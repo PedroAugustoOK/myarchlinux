@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-11-15. Foundation and four bounded Minflair audit stages complete; comprehensive operational and interface reverse engineering remains in progress.
+Last updated: 2026-11-15. Foundation and five bounded Minflair audit stages complete; comprehensive operational and interface reverse engineering remains in progress.
 
 ## Confirmed decisions
 
@@ -26,9 +26,13 @@ See [security and QML audit](docs/audits/2026-11-15-security-qml.md), [service i
 
 See [functional and visual architecture](docs/audits/2026-11-15-functional-visual.md), [curated nodes](docs/audits/functional-nodes.csv) and [curated edges](docs/audits/functional-edges.csv). Previous graph and lexical index remain intact; the curated graph is a partial manual migration, not exhaustive. Use `python tools/dependency_query.py state.app --reverse --depth 3` for conditional indexed paths; traversal does not establish safe removal. ConvexDesktop independently hosts a continuously active Convex loader, while the bar overlay enables its Bar content for pill mode. One monitor was observed; multi-monitor behavior remains unverified. MPRIS force-kill appears in a right-click branch whose actual reachability is unverified. No components removed or rewritten.
 
+## Fifth-stage bar lifecycle findings
+
+See [core bar lifecycle](docs/audits/2026-11-15-core-bar-lifecycle.md). The pinned original AppState is now tested with Qt6 offscreen and inert service stubs; selected slot, signal, alias and repeated-toggle behavior passed. This is not a test of live hosts or full style switching. ConvexDesktop keeps a Convex loader active while its host exists; the Island host uses conditional loaders and has explicit close completion and notification fallback paths. Loader/surface ordering, style changes with open widgets, real notification service failures, zero-duration transitions and multi-monitor remain pending. The expanded graph and query type filter remain an incomplete evidence index. No changes to Minflair or user session were made.
+
 ## Next priorities
 
-Close critical operational gaps in the second and third audits, especially privileged battery rule verification via a separately approved procedure, transitive theme/font/system helpers, dry-run and recovery fault cases, and package overlap. Complete semantic validation of AppState candidates and QML dynamic consumers, service failure behavior, animation and multi-monitor lifecycle. Review individual visual asset provenance before any reuse. Measure resource costs over time before recommending removals. Keep source, declared and runtime evidence distinct.
+Close critical operational gaps in the second and third audits, especially privileged battery rule verification via a separately approved procedure, transitive theme/font/system helpers, dry-run and recovery fault cases, and package overlap. Validate WidgetLoader and Island/Convex host interactions in genuinely isolated QML/Wayland fixtures, including event ordering and zero-duration animations, and continue semantic validation of dynamic consumers. Investigate multi-monitor lifecycle without touching the live configuration. Review individual visual asset provenance before any reuse. Measure resource costs over time before recommending removals. Keep source, declared and runtime evidence distinct.
 
 ## Recovery on a fresh Arch installation
 

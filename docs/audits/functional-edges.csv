@@ -35,3 +35,10 @@ shell.root,shell.ipc,INSTANTIATES,config/quickshell/shell.qml:23-36,shell root i
 ui.overlay,ui.bar,INSTANTIATES,config/quickshell/Modules/Bar/BarOverlayWindow.qml:336-344,bar overlay instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
 ui.convexdesktop,service.hypr,READS,config/quickshell/Modules/Bar/Styles/Convex/ConvexDesktop.qml:22-29,ConvexDesktop instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
 service.notifdata,state.settings,READS,config/quickshell/Core/Services/NotificationData.qml:27-33,obscuration binding,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.island,ui.islandpill,INSTANTIATES,config/quickshell/Modules/Bar/Styles/Island/IslandBar.qml:346-353,IslandBar instance exists,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.islandpill,ui.island,INVOKES,config/quickshell/Modules/Bar/Styles/Island/IslandCenterPill.qml:403-412,closing animation stops,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.islandpill,ui.notiflayer,READS,config/quickshell/Modules/Bar/Styles/Island/IslandCenterPill.qml:17-19,center pill active,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.notiflayer,service.notifications,READS,config/quickshell/Modules/Bar/Components/BaseNotifLayer.qml:18-20,notification service provided,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.convexdesktop,ui.convexpanels,INSTANTIATES,config/quickshell/Modules/Bar/Styles/Convex/ConvexDesktop.qml:115-123,desktop object exists,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.convexpanels,state.app,BINDS,config/quickshell/Modules/Bar/Styles/Convex/ConvexPanels.qml:20-23 and 36-42,panels instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.overlaywindow,state.app,EMITS,config/quickshell/Core/Windows/OverlayWindow.qml:74-81,exclusive window opened,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6

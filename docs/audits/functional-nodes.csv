@@ -26,3 +26,7 @@ ext.pipewire,external service,PipeWire,Quickshell.Services.Pipewire,SOURCE-CONFI
 ext.notifications,external service,NotificationServer,Quickshell.Services.Notifications,SOURCE-CONFIRMED
 proc.metrics,process,metrics daemon,config/quickshell/Scripts/system/get_processes.py,SOURCE-CONFIRMED
 state.settingsfile,configuration,Settings JSON,HOME/.cache/quickshell/settings_prefs.json,SOURCE-CONFIRMED
+ui.islandpill,qml component,IslandCenterPill,config/quickshell/Modules/Bar/Styles/Island/IslandCenterPill.qml,SOURCE-CONFIRMED
+ui.notiflayer,qml component,BaseNotifLayer,config/quickshell/Modules/Bar/Components/BaseNotifLayer.qml,SOURCE-CONFIRMED
+ui.convexpanels,qml component,ConvexPanels,config/quickshell/Modules/Bar/Styles/Convex/ConvexPanels.qml,SOURCE-CONFIRMED
+ui.overlaywindow,qml component,OverlayWindow,config/quickshell/Core/Windows/OverlayWindow.qml,SOURCE-CONFIRMED

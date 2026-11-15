@@ -30,9 +30,10 @@ def paths(edges, start, reverse=False, max_depth=5):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('node')
-    parser.add_argument('--reverse', action='store_true', help='show consumers instead of dependencies')
+    parser.add_argument('--reverse', action='store_true', help='show indexed actors targeting this node')
     parser.add_argument('--depth', type=int, default=3, choices=range(1, 7))
     parser.add_argument('--include-pending', action='store_true')
+    parser.add_argument('--types', help='comma-separated relation types to traverse, e.g. READS,BINDS')
     args = parser.parse_args()
     nodes = {n['id'] for n in load(BASE / 'functional-nodes.csv')}
     if args.node not in nodes:
@@ -40,6 +41,9 @@ def main():
     edges = load(BASE / 'functional-edges.csv')
     if not args.include_pending:
         edges = [e for e in edges if e['status'] != 'PENDING']
+    if args.types:
+        wanted = {value.strip().upper() for value in args.types.split(',') if value.strip()}
+        edges = [e for e in edges if e['type'] in wanted]
     for end, path, cycle in paths(edges, args.node, args.reverse, args.depth):
         print(f"{args.node} -> {end}{' [cycle]' if cycle else ''}")
         for e in path:

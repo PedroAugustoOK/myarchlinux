@@ -1,6 +1,8 @@
 import csv
 import importlib.util
 import unittest
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +17,12 @@ class GraphTests(unittest.TestCase):
         self.assertEqual([x[0] for x in forward], ['b', 'c', 'a'])
         self.assertTrue(forward[-1][2])
         self.assertEqual([x[0] for x in query.paths(edges, 'c', reverse=True, max_depth=2)], ['b', 'a'])
+
+    def test_type_filter_cli(self):
+        out = subprocess.check_output([sys.executable, str(ROOT / 'tools/dependency_query.py'),
+                                       'state.settings', '--depth', '1', '--types', 'INVOKES'], text=True)
+        self.assertIn('--INVOKES-->', out)
+        self.assertNotIn('--PERSISTS-->', out)
 
     def test_curated_graph_integrity(self):
         nodes = query.load(query.BASE / 'functional-nodes.csv')
