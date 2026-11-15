@@ -52,3 +52,28 @@ op.cli.update,op.dunst,call,cli/src/update.rs:135-139 and 417-507,update and not
 op.dunst,state.dbus-activation,rename,cli/src/update.rs:460-470 and 485-495,service file exists,SOURCE-CONFIRMED
 op.cli.install,op.system-services,call,cli/src/install.rs:125-126 and 1104-1122,services component enabled,SOURCE-CONFIRMED
 op.system-services,ext.systemd,enable/start,cli/src/install.rs:1104-1117,not already enabled or active,SOURCE-CONFIRMED
+qml.AppState,qml.SettingsService,property read,config/quickshell/Core/Services/AppState.qml:183-189,slot selection without explicit style,SOURCE-CONFIRMED
+qml.AppState,ext.SystemTray,model read,config/quickshell/Core/Services/AppState.qml:26-28 and 75-87,tray resolution,SOURCE-CONFIRMED
+qml.AppState,qml.AppState,signal consumption/state transition,config/quickshell/Core/Services/AppState.qml:53-54 and 313-318,widget signal emitted,SOURCE-CONFIRMED
+qml.WidgetLoader,qml.AppState,signal consumption,config/quickshell/Core/Windows/WidgetLoader.qml:62-106,nonexclusive and shouldLoadWindow,SOURCE-CONFIRMED
+qml.WidgetLoader,ext.widget-socket,delete/create socket,config/quickshell/Core/Windows/WidgetLoader.qml:42-59 and 137-147,widget id nonempty,SOURCE-CONFIRMED
+qml.IslandBar,qml.AppState,property write,config/quickshell/Modules/Bar/Styles/Island/IslandBar.qml:175-195,panel opening or closing,SOURCE-CONFIRMED
+qml.SettingsService,qml.HyprlandService,method call,config/quickshell/Core/Services/SettingsService.qml:478-480,settings loader exits,SOURCE-CONFIRMED
+qml.HyprlandService,qml.SettingsService,property read,config/quickshell/Core/Services/HyprlandService.qml:109-112,animation setting changed,SOURCE-CONFIRMED
+qml.HyprlandService,ext.Hyprland,event consumption,config/quickshell/Core/Services/HyprlandService.qml:455-474,Hyprland raw event,SOURCE-CONFIRMED
+qml.HyprlandService,ext.hyprctl-jq,subprocess query,config/quickshell/Core/Services/HyprlandService.qml:427-430 and 477-480,fullscreen or keyboard query,SOURCE-CONFIRMED
+qml.HyprlandService,ext.hypr-prefs-python,subprocess read/write,config/quickshell/Core/Services/HyprlandService.qml:88 and 553-556,load or power saver,SOURCE-CONFIRMED
+qml.MprisService,ext.Mpris,model/events,config/quickshell/Core/Services/MprisService.qml:384-396,players present,SOURCE-CONFIRMED
+qml.MprisService,ext.playerctl,fallback subprocess,config/quickshell/Core/Services/MprisService.qml:43-85,shuffle or loop unsupported by player,SOURCE-CONFIRMED
+qml.MprisService,ext.music-scanner,subprocess JSON,config/quickshell/Core/Services/MprisService.qml:314-335,service instantiated,SOURCE-CONFIRMED
+qml.AudioService,ext.Pipewire,property read/write,config/quickshell/Core/Services/AudioService.qml:11-14 and 44-54,default source available,SOURCE-CONFIRMED
+qml.AudioService,qml.SettingsService,method call,config/quickshell/Core/Services/AudioService.qml:77-86,mic state changes after settings load,SOURCE-CONFIRMED
+qml.SystemInfoService,ext.udevadm,resident process/event,config/quickshell/Core/Services/SystemInfoService.qml:173-194,service instantiated,SOURCE-CONFIRMED
+qml.WifiControl,ext.wifi-helper,subprocess JSON,config/quickshell/Modules/ControlCenter/Widgets/QuickSettings/Components/WifiControl.qml:77-103,control visible every 2 seconds,SOURCE-CONFIRMED
+qml.BatteryControl,ext.battery-helper,subprocess status/toggle,config/quickshell/Modules/ControlCenter/Widgets/QuickSettings/Components/BatteryLimitControl.qml:31-52 and 76-79,visible status or user click,SOURCE-CONFIRMED
+qml.NotificationService,ext.NotificationServer,instantiation/event consumption,config/quickshell/Core/Services/NotificationService.qml:386-413,service instance active,SOURCE-CONFIRMED
+qml.ConvexDesktop,qml.ConvexBar,loader instantiation,config/quickshell/Modules/Bar/Styles/Convex/ConvexDesktop.qml:159-177,ConvexDesktop instantiated,SOURCE-CONFIRMED
+qml.BarOverlayWindow,qml.IslandBar,host/focus/geometry,config/quickshell/Modules/Bar/BarOverlayWindow.qml:23-31 and 373-390,Island and non-game mode,SOURCE-CONFIRMED
+qml.PersonalizationSettings,qml.ComponentService,method call,config/quickshell/Modules/Settings/PersonalizationSettings/PersonalizationSettings.qml:28-31,font controls evaluated,SOURCE-CONFIRMED
+op.theme-reapply,state.disabled-components,preference read,config/quickshell/Scripts/theme/apply_theme.py:12 and 49-51,theme application,SOURCE-CONFIRMED
+qml.SettingsService,state.disabled-components,preference read,config/quickshell/Core/Services/SettingsService.qml:291,save SDDM settings,SOURCE-CONFIRMED

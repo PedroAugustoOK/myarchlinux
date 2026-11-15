@@ -1,0 +1,103 @@
+# Operational security and QML service architecture
+
+Reference `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`, 2026-11-15. SOURCE-CONFIRMED refers to inspected source at this revision, VERIFIED to direct local observation or the explicitly identified isolated fixture, HYPOTHESIS to inference, PENDING to unverified behavior. This is a targeted third-stage audit, **not complete coverage of all service lifecycles, QML bindings, consumers, monitor behavior, or all dry-run branches**. Initial inventory [qml-services.csv](qml-services.csv) lists all 20 files directly in `Core/Services`; reference counts are lexical candidates, not a runtime or complete dependency count. [appstate-references.csv](appstate-references.csv) indexes explicit `AppState.member` occurrences, with line numbers and heuristic read/write/call labels; comments, aliases, unqualified accesses, dynamic lookups and signal connections can cause false positives or omissions. Interpret with code, not as deletion evidence.
+
+## Operational security
+
+### Battery privilege boundary
+
+VERIFIED: the current user can write the installed battery helper; it is a regular file owned by the current user, mode 0755, under user-owned home/config directories. `/etc/sudoers.d` is root-owned mode 0750; access to the proposed rule was denied. **Neither existence, ownership, mode, content, nor effective activation of `/etc/sudoers.d/quickshell-battery` could be established without privilege.** Do not infer absence from permission denied. No privileged command or escalation test was run.
+
+SOURCE-CONFIRMED: `cli/src/install.rs:500-593,1509-1608` conditionally creates a sudoers entry for a user-writable helper on detected laptop hardware; Rust stages, chmods and renames but the inspected writer does not call `visudo`. `install.sh:405-408` and `update.sh:383-385` write/chmod directly. Update can recreate the rule while battery integration is enabled; disabling selection is not shown to remove a previously created rule. Search for `quickshell-battery` in `cli/src`, `install.sh`, `update.sh` found creation but no corresponding removal; other paths remain unverified. Shell rule text lacks Rust's explicit quoting of the path.
+
+`BatteryLimitControl.qml:31-45,49-80` polls unprivileged `status` while visible and invokes `sudo <helper> toggle` on click; `QuickSettings.qml:136-137` instantiates the control. `toggle_battery_limit.sh:13-79,97-155,157-219` detects known kernel/vendor sysfs interfaces, reads status and writes bounded vendor-specific threshold values. Privileged capability needed is the relevant controlled sysfs write; the display/status read need not inherently run as root. If an effective NOPASSWD rule permits executing the user-writable script as root, the trust boundary is unsafe because that user can alter the authorized program. This is a **source-confirmed conditional risk**, not a confirmed active vulnerability on this laptop.
+
+Possible future alternatives: root-owned non-user-writable narrowly scoped helper and parent directories, fixed allowlisted sysfs paths and values, explicit authorization via a reviewed polkit service, or an existing hardware-specific service; assess hardware support and privilege policy first. **Proposed mitigation only, requires user approval before changes:** a qualified administrator first inspects the effective rule and permissions with a read-only privileged procedure, preserves a protected copy and validates sudo configuration with `visudo`; if confirmed, plans removal/replacement using `visudo` and a root-controlled helper with a rollback and battery-feature impact assessment. No mitigation has been applied or authorized in this investigation.
+
+### Dry-run and preferences
+
+| Path | Observed/source effect class | Evidence / limit |
+|---|---|---|
+| `bootstrap.sh --dry-run` | Potential persistent user and system changes plus network before forwarded installer flag | `bootstrap.sh:60-169`; no isolated bootstrap execution. |
+| Rust update `--pull --dry-run` | Network and persistent checkout modification possible | `update.rs:24-42,581-609`; local Git fixture confirmed checkout advance in stage 2 and was reproduced here solely to preserve a repeatable test. |
+| Rust install/update preferences | Temporary writes and reads | `install.rs:175-196`; selection can save temporary prefs; guarded package/sudo/theme actions reviewed at main branches, not a proof of zero additional effects. |
+| Shell install/update preferences | Temporary `mktemp`, copy and rename, cleanup | `install.sh:150-160`, `update.sh:161-173`, `lib/components.sh:162-176`; shell temp file is an effect. |
+| Rust/shell AUR and GTK | Reads/preview under inspected dry-run guards; normal execution may network/write | `install.rs:306-314,367-405`, `lib/components.sh:63-80`; exhaustive indirect side effects and abnormal cleanup remain PENDING. |
+| Non-dry-run selection | Persistent preference can be saved before later preflight failure | `install.rs:53-70,95`, `install.sh:168-183,226-237`; no transaction. |
+
+Preference contract is **disabled-component list**, separate from `~/.cache/quickshell/settings_prefs.json` (which may contain credentials; not read). Paths below are defaults; never infer a setting is applied everywhere from a successful write.
+
+| Reader/writer | Default / overrides | Load and update | Divergence |
+|---|---|---|---|
+| Rust CLI | `MINFLAIR_PREFS`, else `${XDG_CONFIG_HOME:-$HOME/.config}/minflair/preferences.conf` | Selection/commands read and write atomically via sibling rename; `prefs.rs:10-80` | Non-default XDG can point elsewhere than runtime. |
+| Shell | `MINFLAIR_PREFS`, else `$HOME/.config/minflair/preferences.conf` | `lib/components.sh:12-13,134-176`; scripts select and save | Does not default to XDG path. |
+| Python component helper | `MINFLAIR_PREFS`, else HOME config; manifest override `MINFLAIR_MANIFEST` | `Scripts/minflair_components.py:22-24,58-67`; theme/font/cursor appliers import and query it at invocation (`apply_theme.py:12,49-51`, `apply_font.py:192-203`, `apply_cursor.py:35-36`) | Override can align CLI/Python, but QML hardcoded reads still differ. |
+| QML ComponentService | hardcoded HOME config; no observed override | `ComponentService.qml:17-49`: refresh starts `cat`, completion triggers initial refresh; consumers include personalization settings | Cache may remain stale after external edits until refresh; no general file watcher established. Missing/read error handling requires further verification. |
+| QML SDDM gating | hardcoded HOME preference file | `SettingsService.qml:291`, `WallpaperManager.qml:87` grep at respective saves | May apply SDDM side effects despite CLI selecting different path. |
+
+VERIFIED isolated test `tests/test_audit_contracts.py`: with non-default XDG, installed binary reports XDG CLI path while Python helper reports HOME path; no real prefs read/written. Binary provenance remains unverified. The fixture does not demonstrate live reactivity or all environment combinations. ComponentService's parser is a `SplitParser` processing each callback (`ComponentService.qml:31-46`); exact chunking and stale-state behavior need isolated QML verification, not assumptions.
+
+### Backup and recovery
+
+SOURCE-CONFIRMED: enabled existing paths copied using `cp -a` into timestamped backups; source deployment also uses `cp -a`; update restores zsh history and special cases SDDM/dunst (`cli/src/install.rs:611-699`, `update.rs:109-125,241-293`; shell `lib/components.sh:521-574`). Missing paths are skipped; archive copies are not whole-system snapshots. `docs/INSTALL.md:235-248` proposes manual merge copying, without deleting newly added files. No general rollback was found in inspected main paths. Timestamp precision/collision effects and interrupted operations remain PENDING.
+
+VERIFIED isolated `cp -a` fixture: original content, tested 0640 permission and symlink were restored; user-only destination file survived deploy; a file created by the new source **remained after manual merge restore**. This demonstrates file-level behavior under this filesystem and `cp`, not ownership/ACL/xattr fidelity, symlink-ancestor attacks, failure recovery, package/service rollback, collision handling, or actual installer execution. Future recovery requirements include inventory of added/overwritten paths, integrity verification, metadata coverage and explicit system-state scope; no replacement implemented.
+
+## Service architecture and state flow
+
+SOURCE-CONFIRMED: `shell.qml:13-151` creates ShellRoot, PipeWire tracker, IPC, one `NotificationService`, layershell windows and `ShellModules`; QtQuick `Item`, properties, bindings, signals, `Connections`, `Loader` and `Timer` are Qt/QML, while `ShellRoot`, `PanelWindow`, `Process`, `SocketServer`, `IpcHandler`, MPRIS/PipeWire/Hyprland/Wayland integrations are Quickshell APIs. `NotificationService` and `NotificationData` lack `pragma Singleton`; the other 18 files in the inventory declare it. Singleton declaration does not establish creation at shell startup: QML references, actual imports, lazy loaders and engine lifetime must be traced individually. No full shell was started for testing.
+
+### AppState
+
+`AppState.qml:11-33` declares `activeWidget` initially empty and `activeWidgetsList` empty; `isFocusWidgetOpen` derives from widget lookup. Island width/height default to 180/constant and aliases `barIslandWidth`/`barIslandHeight` refer to the same underlying properties, not separate storage. It also holds Convex dimensions, open/closing flags, tray item and notification geometry. Tray items come from Quickshell SystemTray; pinned-item validation avoids index reuse after an item disappears (`AppState.qml:34-50,75-150,320-325`).
+
+`toggleWidget` and `openWidget` are **signals**, not ordinary methods (`AppState.qml:53-54`); emission is handled locally via `onToggleWidget`/`onOpenWidget` and also by eligible `WidgetLoader` connections. The IPC handlers in `shell.qml:23-36`, bar buttons and socket servers emit these signals. `openWidgetInternal` assigns widget slots: focus widgets close other focus widgets but retain bar widgets; bar widgets replace occupants of the same style-dependent slot (`AppState.qml:183-202,230-274`). `closeWidget` removes the item and may clear active widget/tray (`:204-228`). `onActiveWidgetChanged` reconciles list changes (`:295-318`); multiple direct assignments can invoke this path as well as explicit calls, making order significant. `WidgetLoader.qml:15-20,25-48,62-106,109-133` suppresses separately hosted windows for bar-managed widgets, defers standalone opening while island closes, activates a Loader and unloads after `fullyClosed`; `:51-59,137-150` removes a per-widget temporary socket then enables its server. Socket removal and IPC ownership make launching another complete shell unsuitable for this audit. `IslandBar.qml:123-128,175-219` writes aliased geometry and closing state; Convex hosts and notification components also consume/write global state. Full per-property writers and indirect observers remain PENDING; the reference index is a starting point, not a complete proof.
+
+### SettingsService
+
+`SettingsService.qml:10-42` supplies defaults including Convex, Island options, fonts and clock; `Component.onCompleted` starts loading plus browser/helper discovery (`:97-101`). JSON read through `cat` and `onExited` parses properties, assigns other services, applies cursor/font helpers, normalizes bar style to Island or Convex and sets `settingsLoaded` even after missing file or parse failure (`:303-312,430-480`). Missing/empty fallback schedules save and applies defaults; malformed JSON catches/logs and applies balanced power profile, not a proven transactional rollback of partially applied assignments. When loaded, change handlers debounce save by 500 ms (`:102-225`); saver invokes a shell process using restrictive umask, temporary file and rename (`:275-299`), but `settingsSaver` has no inspected success/failure handler (`:489-491`), so persistence failure propagation is PENDING. Settings may trigger theme/font processes, monitor and power changes; settings and domain state are interdependent, not just visual. Changes to bar style flow to `BarSettings.qml:17-30`, `Bar.qml:12-17`, and window hosts. Sensitive settings contents were not inspected.
+
+### HyprlandService and integrations
+
+`HyprlandService.qml:1-69` uses Quickshell Hyprland and holds compositor/mouse/wallpaper settings with load/sync and game-mode guards. Changes schedule patch/apply operations; Python `read_hypr_prefs.py` supplies JSON and `update_hypr_prefs.py` writes settings (`:88,392-394,553-570`). Raw Hyprland events drive layout queries and fullscreen checks; `hyprctl activewindow -j | jq` differentiates true fullscreen, `hyprctl devices -j | jq` resolves keyboard (`:427-480`); startup timer invokes `hyprctl eval` (`:402-412`). `readHyprPrefsProc.onExited` marks loaded regardless of code (`:553-560`); partial/failed read behavior requires test. Multiple API/query paths have distinct data and event roles; apparent repeated fullscreen queries per event are a measurement hypothesis, not proven redundant. `ConvexDesktop.qml:27-29` consumes fullscreen state. Source-level cycle: SettingsService startup calls `HyprlandService.triggerStartupTimer` while HyprlandService checks `SettingsService.settingsLoaded` (`SettingsService.qml:478-480`, `HyprlandService.qml:109-112`); this is mutual dependency, not proven harmful runtime recursion.
+
+### Processes and service consumers
+
+| Service/control | Production and lifecycle evidenced | Consumers / failure limitations |
+|---|---|---|
+| SystemStats | `get_system_info.py` on init, daemon `get_processes.py <interval> cpu --daemon --no-processes`; streamed JSON updates properties; interval change stops/restarts (`SystemStats.qml:37-62,94-150`; `get_processes.py:777-812`). | SystemUsage, Settings SystemInfo and lock identity; malformed JSON logged, child exit/restart policy not established. |
+| SystemInfo | `udevadm monitor` resident, 150 ms event debounce and 60 s battery fallback (`SystemInfoService.qml:173-210`). | Battery and power controls; monitor failure handling PENDING. |
+| Mpris | Quickshell `Mpris.players` Instantiator registers/unregisters players, responds to state/title; scanner Python once on component completion; 1 s timer while playing emits position notification; `playerctl` fallback for unsupported shuffle/loop (`MprisService.qml:43-85,314-340,361-396`). | Island media selection and music widgets; scanner errors and fallback outcomes only partly covered. `killConfiguredPlayer` can issue `killall -9` by derived binary name (`:285-310`); not executed. |
+| Audio | PipeWire default source; `PwObjectTracker`; pending saved mic settings retry every 250 ms until two matching checks (`AudioService.qml:11-24,32-60,77-129,148-150`). | Settings persistence and audio controls; stalled device may keep retrying; impact not measured. |
+| Notifications | Quickshell `NotificationServer` delivers events, tracks notifications and connects summary/body/closed; model/service instance passed to bars (`NotificationService.qml:386-413`, `shell.qml:60-62,130-140`). | popup/notification center; behavior when another daemon owns the bus remains PENDING. |
+| Wi-Fi | Visible control's 2 s Timer invokes Python `wifi.py status`, parses JSON; scan triggered by active/visibility conditions (`WifiControl.qml:66-103`). | Quick settings; actual network backend and error recovery need further tracing. |
+| Hyprland | raw-event connections and conditional `hyprctl`/`jq`/Python, as above | Bar, settings and display behavior. No claim of polling frequency without event measurement. |
+
+VERIFIED observation: six `/proc` samples over approximately 10 seconds at 2-second intervals during the existing interactive session, not a controlled workload. For the existing `qs`, RSS was approximately 313.2 MiB and PSS 241.0 MiB at each sample; one Python child showed 15.6 MiB RSS and 9.4 MiB PSS. Five interval CPU estimates (one core = 100%) were 2.99–12.97% for `qs` and 0.50–1.00% for that child. Values include unrelated shell work and concurrent session activity, are not attributable cost or benchmark; the first collection attempt hit a process-exit race and was rerun. Sampling did not count short-lived subprocesses or events.
+
+## Convex and Island
+
+| Responsibility | Classification and evidence |
+|---|---|
+| Style choice, properties and notification/panel objects | Shared interface with different implementations: `Bar.qml:10-17,52-88` activates the matching style loader; `BarSettings.qml:17-30` writes preference. |
+| Mapped surfaces | Shared with different hosts: `shell.qml:126-141` keeps bar windows mapped after settings load. `BarOverlayWindow.qml:12-31,86-90` uses layer shell mask and focus; mapped windows do not imply their Loader content is preserved. |
+| Convex layout | Specific: `ConvexBar.qml:30-80` shape and shared left/right sections, center; `ConvexDesktop.qml:159-177` has its own active Convex loader and assigns hosts. Do not assume `Bar.qml` is the sole Convex instantiation. |
+| Island pills and routing | Specific: `IslandBar.qml:12-23,92-128,175-219` routes widgets across left/center/right based on media and preference, publishes geometry and close state. |
+| Widget identity and state | Shared behavior differs: `AppState.qml:183-202,230-274` assigns slots according to style; `WidgetLoader.qml:15-20` routes hosted widgets away from ordinary windows. |
+| Focus, overlay, notifications | Shared behavior differs: Island host uses geometry/masks and keyboard focus (`BarOverlayWindow.qml:23-31,373-390`); notifications depend on style (`NotificationData.qml:28-33`). Full event/focus/animation lifecycle PENDING. |
+| Animations and multi-monitor | Some `Behavior`/NumberAnimation gated by Hyprland settings e.g. `IslandRightPill.qml:155-197`; screen assignment and multi-monitor lifecycle are PENDING. |
+
+Portability assessments (relative, not license permission): `ConvexShape.qml` MODERATE due to project theme/constants; `ConvexBar.qml` HIGH due to shared service/UI contracts; `IslandBar.qml` HIGH due to AppState, SettingsService, MprisService and host geometry; `BarOverlayWindow.qml` HIGH due to Quickshell `PanelWindow`, WlrLayershell and masking; `AppState` HIGH due to tray, style and widget orchestration. Validate each component's resource and indirect imports before reuse. GPL and asset provenance still require review.
+
+## Proposals and remaining coverage
+
+| Functionality / implementation | Proposal | Impact / alternative / confidence |
+|---|---|---|
+| Widget routing and persistent settings | Functionality KEEP; implementation ISOLATE | Bars, IPC and windows depend on it; explicit contracts may reduce coupling; medium, enumerate all indirect consumers. |
+| Battery control | Functionality INVESTIGATE; implementation REIMPLEMENT LATER if needed | Hardware limits would be lost without a replacement; privileged boundary must be redesigned and approved; high conditional security concern but actual rule unknown. |
+| MPRIS/audio/notifications | Functionality KEEP provisionally; implementation INVESTIGATE | Shell loses media, device state or notification behavior if removed; adapters possible, availability/failure tests pending. |
+| Metrics | Functionality INVESTIGATE; implementation ISOLATE | System/lock displays consume data; on-demand alternatives require workload measurement; medium. |
+| Convex/Island | Functionality KEEP (confirmed project goal); implementation INVESTIGATE | Loss of intended visuals and behavior; visual reuse constrained by coupling and license. |
+| Node provisioning | REMOVE CANDIDATE from earlier audit | Still low confidence; downstream operational and package consumers remain untraced. |
+
+Validation: `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v` passed three isolated fixtures: path resolution, local Git pull despite dry-run, and filesystem merge/restore. They exercise path resolution and filesystem copy semantics, not live installation, true complete QML execution, privileged rule, services or all dry-run branches. The original upstream remains unchanged. Remaining critical work includes privileged read-only rule verification if user authorizes a suitable procedure; exhaustive dry-run/backup fault cases; full service properties, signals, dynamic consumers and lifecycle; external network/notification failure behavior; independent visual-resource/license audit; multi-monitor and full Convex/Island transitions; repeatable measurements under controlled workloads. These gaps prevent claiming completion of the entire requested stage.

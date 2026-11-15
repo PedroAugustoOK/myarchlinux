@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-11-15. Foundation and two bounded Minflair audit stages complete; comprehensive operational and interface reverse engineering remains in progress.
+Last updated: 2026-11-15. Foundation and three bounded Minflair audit stages complete; comprehensive operational and interface reverse engineering remains in progress.
 
 ## Confirmed decisions
 
@@ -18,9 +18,13 @@ Foundation, recovery notes, initial GitHub synchronization, environment and inst
 
 See [operational architecture, comparison, effects and validation](docs/audits/2026-11-15-operational-architecture.md) and the expanded dependency graph. Rust and shell provide separate install/update pipelines; bootstrap delegates to Rust, but historical invocation on this laptop is unknown. Selection disables future application rather than removing installed files. Backup covers selected files, not a complete system rollback. A local-only isolated Git fixture confirmed the installed built binary advances a checkout with `update --pull --dry-run` before failing on a deliberately missing package list; later phases and binary build provenance remain unverified. A separate isolated fixture verified that Rust CLI and Python helper resolve different preference paths with non-default XDG_CONFIG_HOME; live consequences remain unverified. The observed Python metrics child serves system usage, settings and lock-screen consumers in source. Additional operational removals are proposals only.
 
+## Third-stage security and QML findings
+
+See [security and QML audit](docs/audits/2026-11-15-security-qml.md), [service inventory](docs/audits/qml-services.csv), and [AppState reference index](docs/audits/appstate-references.csv). The installed battery helper is user-writable; access to the sudoers directory was denied, so an active unsafe rule is not confirmed. Do not test privilege escalation. Three isolated tests reproduce XDG path divergence, the local Git dry-run pull, and partial file-merge restoration; neither changes the live install. Main state routing and several service and bar paths are mapped, not exhaustive. One short process sample is documented with limitations. No removal or rewrite approved.
+
 ## Next priorities
 
-Close critical operational gaps listed in the second-stage audit, especially transitive theme/font/system helpers, parity, package overlap, dry-run and recovery tests, service failures and startup supervision. Then investigate QML services, consumers, animations and Convex/Island lifecycle. Measure resource costs over time before recommending removals. Keep source, declared and runtime evidence distinct.
+Close critical operational gaps in the second and third audits, especially privileged battery rule verification via a separately approved procedure, transitive theme/font/system helpers, dry-run and recovery fault cases, and package overlap. Extend QML dynamic consumers, service failure behavior, animations, multi-monitor and Convex/Island lifecycle. Measure resource costs over time before recommending removals. Keep source, declared and runtime evidence distinct.
 
 ## Recovery on a fresh Arch installation
 

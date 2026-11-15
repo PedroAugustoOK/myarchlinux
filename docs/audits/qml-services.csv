@@ -1,0 +1,21 @@
+id,path,kind,responsibility,textual_reference_files,evidence_status
+qml.AppState,config/quickshell/Core/Services/AppState.qml,singleton,Widget routing and bar/tray/notification state,40,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.AudioService,config/quickshell/Core/Services/AudioService.qml,singleton,Microphone PipeWire state and restoration,3,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.CavaService,config/quickshell/Core/Services/CavaService.qml,singleton,Cava audio visualization data,2,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.ClipboardService,config/quickshell/Core/Services/ClipboardService.qml,singleton,Clipboard model and search/actions,1,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.ComponentService,config/quickshell/Core/Services/ComponentService.qml,singleton,Disabled component preference cache,1,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.DisplayProfileService,config/quickshell/Core/Services/DisplayProfileService.qml,singleton,Display/game/caffeine/night-light state,29,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.GithubService,config/quickshell/Core/Services/GithubService.qml,singleton,GitHub profile and contribution integration,2,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.HyprlandService,config/quickshell/Core/Services/HyprlandService.qml,singleton,Hyprland preferences and compositor state,33,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.MprisService,config/quickshell/Core/Services/MprisService.qml,singleton,MPRIS player selection and control,14,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.NotificationData,config/quickshell/Core/Services/NotificationData.qml,ordinary QML type,Per-notification representation,1,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.NotificationService,config/quickshell/Core/Services/NotificationService.qml,ordinary QML type,Notification server and models,1,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.OsdService,config/quickshell/Core/Services/OsdService.qml,singleton,On-screen display state,5,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.PomodoroService,config/quickshell/Core/Services/PomodoroService.qml,singleton,Pomodoro timing and state,3,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.QuoteService,config/quickshell/Core/Services/QuoteService.qml,singleton,Quote data and selection,3,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.RecorderService,config/quickshell/Core/Services/RecorderService.qml,singleton,Recording state/control,5,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.SettingsService,config/quickshell/Core/Services/SettingsService.qml,singleton,Settings load/save and integrations,65,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.SystemInfoService,config/quickshell/Core/Services/SystemInfoService.qml,singleton,"Clock, power, battery and performance profile",21,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.SystemStats,config/quickshell/Core/Services/SystemStats.qml,singleton,System and GPU metrics,6,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.UpdateService,config/quickshell/Core/Services/UpdateService.qml,singleton,Package update status/checks,4,SOURCE-CONFIRMED identity; role and references initial static inventory
+qml.WallpaperManager,config/quickshell/Core/Services/WallpaperManager.qml,singleton,Wallpaper selection and application,7,SOURCE-CONFIRMED identity; role and references initial static inventory
