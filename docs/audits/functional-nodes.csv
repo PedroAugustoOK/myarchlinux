@@ -1,0 +1,28 @@
+id,type,name,location,status
+shell.root,qml instance,ShellRoot,config/quickshell/shell.qml,SOURCE-CONFIRMED
+shell.modules,qml component,ShellModules,config/quickshell/Core/Windows/ShellModules.qml,SOURCE-CONFIRMED
+shell.ipc,ipc handler,Widgets IPC,config/quickshell/shell.qml,SOURCE-CONFIRMED
+state.app,singleton,AppState,config/quickshell/Core/Services/AppState.qml,SOURCE-CONFIRMED
+state.settings,singleton,SettingsService,config/quickshell/Core/Services/SettingsService.qml,SOURCE-CONFIRMED
+service.hypr,singleton,HyprlandService,config/quickshell/Core/Services/HyprlandService.qml,SOURCE-CONFIRMED
+service.mpris,singleton,MprisService,config/quickshell/Core/Services/MprisService.qml,SOURCE-CONFIRMED
+service.audio,singleton,AudioService,config/quickshell/Core/Services/AudioService.qml,SOURCE-CONFIRMED
+service.notifications,qml instance,NotificationService,config/quickshell/Core/Services/NotificationService.qml,SOURCE-CONFIRMED
+service.notifdata,qml type,NotificationData,config/quickshell/Core/Services/NotificationData.qml,SOURCE-CONFIRMED
+service.stats,singleton,SystemStats,config/quickshell/Core/Services/SystemStats.qml,SOURCE-CONFIRMED
+ui.loader,qml component,WidgetLoader,config/quickshell/Core/Windows/WidgetLoader.qml,SOURCE-CONFIRMED
+ui.overlay,qml component,BarOverlayWindow,config/quickshell/Modules/Bar/BarOverlayWindow.qml,SOURCE-CONFIRMED
+ui.bar,qml component,Bar,config/quickshell/Modules/Bar/Bar.qml,SOURCE-CONFIRMED
+ui.convexdesktop,qml component,ConvexDesktop,config/quickshell/Modules/Bar/Styles/Convex/ConvexDesktop.qml,SOURCE-CONFIRMED
+ui.convex,qml component,ConvexBar,config/quickshell/Modules/Bar/Styles/Convex/ConvexBar.qml,SOURCE-CONFIRMED
+ui.island,qml component,IslandBar,config/quickshell/Modules/Bar/Styles/Island/IslandBar.qml,SOURCE-CONFIRMED
+ui.musiccontrols,qml component,MusicPlayerControls,config/quickshell/Modules/Music/Components/MusicPlayerControls.qml,SOURCE-CONFIRMED
+ui.systemusage,qml component,MemoryCard,config/quickshell/Modules/SystemUsage/MemoryCard.qml,SOURCE-CONFIRMED
+theme.constants,singleton,Constants,config/quickshell/Core/Constants.qml,SOURCE-CONFIRMED
+theme.palette,singleton,Theme,config/quickshell/Core/Theme.qml,SOURCE-CONFIRMED
+ext.hypr,external service,Hyprland,Quickshell.Hyprland,SOURCE-CONFIRMED
+ext.mpris,external service,MPRIS,Quickshell.Services.Mpris,SOURCE-CONFIRMED
+ext.pipewire,external service,PipeWire,Quickshell.Services.Pipewire,SOURCE-CONFIRMED
+ext.notifications,external service,NotificationServer,Quickshell.Services.Notifications,SOURCE-CONFIRMED
+proc.metrics,process,metrics daemon,config/quickshell/Scripts/system/get_processes.py,SOURCE-CONFIRMED
+state.settingsfile,configuration,Settings JSON,HOME/.cache/quickshell/settings_prefs.json,SOURCE-CONFIRMED

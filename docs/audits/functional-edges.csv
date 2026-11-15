@@ -1,0 +1,37 @@
+source,target,type,evidence,condition,status,confidence,revision
+shell.root,shell.modules,INSTANTIATES,config/quickshell/shell.qml:149-151,shell root instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+shell.root,service.notifications,INSTANTIATES,config/quickshell/shell.qml:60-62,shell root instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+shell.root,ui.overlay,INSTANTIATES,config/quickshell/shell.qml:130-134,settings loaded for visibility,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+shell.root,ui.convexdesktop,INSTANTIATES,config/quickshell/shell.qml:136-141,settings loaded for visibility,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+shell.ipc,state.app,EMITS,config/quickshell/shell.qml:23-36,widgets IPC called,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+shell.modules,ui.loader,INSTANTIATES,config/quickshell/Core/Windows/ShellModules.qml:15-38,ShellModules instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.loader,state.app,SUBSCRIBES,config/quickshell/Core/Windows/WidgetLoader.qml:62-106,enabled and nonexclusive and shouldLoadWindow,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.loader,state.settings,READS,config/quickshell/Core/Windows/WidgetLoader.qml:15-20,routing evaluation,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+state.app,state.settings,READS,config/quickshell/Core/Services/AppState.qml:183-189,barStyle argument omitted,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+state.settings,service.hypr,INVOKES,config/quickshell/Core/Services/SettingsService.qml:478-480,settings load exits,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+service.hypr,state.settings,READS,config/quickshell/Core/Services/HyprlandService.qml:109-112,animations changed,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+service.hypr,ext.hypr,SUBSCRIBES,config/quickshell/Core/Services/HyprlandService.qml:455-474,Hyprland raw event,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+state.settings,state.settingsfile,LOADS,config/quickshell/Core/Services/SettingsService.qml:303-312,settings load,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+state.settings,state.settingsfile,PERSISTS,config/quickshell/Core/Services/SettingsService.qml:275-299,debounced save,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.bar,state.settings,BINDS,config/quickshell/Modules/Bar/Bar.qml:12-17,bar instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.bar,ui.convex,LOADS,config/quickshell/Modules/Bar/Bar.qml:62-88,convex and styleEnabled,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.bar,ui.island,LOADS,config/quickshell/Modules/Bar/Bar.qml:52-78,island and styleEnabled,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.convexdesktop,ui.convex,LOADS,config/quickshell/Modules/Bar/Styles/Convex/ConvexDesktop.qml:159-177,ConvexDesktop content instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.island,state.app,READS,config/quickshell/Modules/Bar/Styles/Island/IslandBar.qml:12-15,island instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.island,state.app,WRITES,config/quickshell/Modules/Bar/Styles/Island/IslandBar.qml:123-128,island idle geometry sync,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.island,service.mpris,BINDS,config/quickshell/Modules/Bar/Styles/Island/IslandBar.qml:18-19,island right mode auto or music,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.convex,theme.constants,READS,config/quickshell/Modules/Bar/Styles/Convex/ConvexBar.qml:46-56,convex instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.overlay,state.settings,READS,config/quickshell/Modules/Bar/BarOverlayWindow.qml:18-30,bar host routing,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+service.notifications,ext.notifications,SUBSCRIBES,config/quickshell/Core/Services/NotificationService.qml:386-413,server instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+service.notifications,service.notifdata,INSTANTIATES,config/quickshell/Core/Services/NotificationService.qml:242-249,new notification,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+service.notifdata,state.app,READS,config/quickshell/Core/Services/NotificationData.qml:27-33,obscuration binding,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+service.mpris,ext.mpris,SUBSCRIBES,config/quickshell/Core/Services/MprisService.qml:384-396,player model,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.musiccontrols,service.mpris,INVOKES,config/quickshell/Modules/Music/Components/MusicPlayerControls.qml:80,close player interaction,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+service.audio,ext.pipewire,READS,config/quickshell/Core/Services/AudioService.qml:11-14,default source,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+service.stats,proc.metrics,SPAWNS,config/quickshell/Core/Services/SystemStats.qml:37-47,singleton initialization,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.systemusage,service.stats,BINDS,config/quickshell/Modules/SystemUsage/MemoryCard.qml:10-11,memory card instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+theme.constants,service.hypr,READS,config/quickshell/Core/Constants.qml:27-33,duration factor evaluated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+shell.root,shell.ipc,INSTANTIATES,config/quickshell/shell.qml:23-36,shell root instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.overlay,ui.bar,INSTANTIATES,config/quickshell/Modules/Bar/BarOverlayWindow.qml:336-344,bar overlay instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+ui.convexdesktop,service.hypr,READS,config/quickshell/Modules/Bar/Styles/Convex/ConvexDesktop.qml:22-29,ConvexDesktop instantiated,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
+service.notifdata,state.settings,READS,config/quickshell/Core/Services/NotificationData.qml:27-33,obscuration binding,SOURCE-CONFIRMED,HIGH,d2d47d005932455ba5dadf82d7b7fec48c0d0ad6
