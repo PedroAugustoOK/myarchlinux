@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-11-15. Foundation and a bounded initial Minflair audit complete; comprehensive reverse engineering remains in progress.
+Last updated: 2026-11-15. Foundation and two bounded Minflair audit stages complete; comprehensive operational and interface reverse engineering remains in progress.
 
 ## Confirmed decisions
 
@@ -14,9 +14,13 @@ Private GitHub repository: https://github.com/PedroAugustoOK/myarchlinux (main).
 
 Foundation, recovery notes, initial GitHub synchronization, environment and installed-tree inspection, initial operational and architectural mapping, preliminary classifications and typed graph. No original installation was modified. The audit is incomplete: full CLI/shell call chains, runtime lifecycles, transitive consumers, graph cycles, complete inventory, license provenance and safe tests remain pending. All classifications are proposals, not approved decisions. `update --pull --dry-run` can pull according to source; do not execute it on the live checkout. Settings JSON may contain a token; never collect or publish it.
 
+## Second-stage operational findings
+
+See [operational architecture, comparison, effects and validation](docs/audits/2026-11-15-operational-architecture.md) and the expanded dependency graph. Rust and shell provide separate install/update pipelines; bootstrap delegates to Rust, but historical invocation on this laptop is unknown. Selection disables future application rather than removing installed files. Backup covers selected files, not a complete system rollback. A local-only isolated Git fixture confirmed the installed built binary advances a checkout with `update --pull --dry-run` before failing on a deliberately missing package list; later phases and binary build provenance remain unverified. A separate isolated fixture verified that Rust CLI and Python helper resolve different preference paths with non-default XDG_CONFIG_HOME; live consequences remain unverified. The observed Python metrics child serves system usage, settings and lock-screen consumers in source. Additional operational removals are proposals only.
+
 ## Next priorities
 
-Trace installation/update and recovery flows end-to-end, then map bar and services including consumers and side effects. Validate with isolated tests and safe read-only observations. Measure resource costs over time before recommending removals. Keep source, declared and runtime evidence distinct. See audit for detailed tasks and risks.
+Close critical operational gaps listed in the second-stage audit, especially transitive theme/font/system helpers, parity, package overlap, dry-run and recovery tests, service failures and startup supervision. Then investigate QML services, consumers, animations and Convex/Island lifecycle. Measure resource costs over time before recommending removals. Keep source, declared and runtime evidence distinct.
 
 ## Recovery on a fresh Arch installation
 

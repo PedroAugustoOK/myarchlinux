@@ -12,3 +12,43 @@ IslandBar,MprisService,property binding,config/quickshell/Modules/Bar/Styles/Isl
 WidgetLoader,SettingsService,conditional routing,config/quickshell/Core/Windows/WidgetLoader.qml:16-19,widget enabled,SOURCE-CONFIRMED
 SettingsService,settings_prefs.json,process read/write,config/quickshell/Core/Services/SettingsService.qml:286-290 and 303-312,load or debounced save,SOURCE-CONFIRMED
 update CLI,git pull,subprocess,cli/src/update.rs:33-35 and 581-595,--pull including dry-run,SOURCE-CONFIRMED
+op.bootstrap,op.cli.install,exec/delegation,bootstrap.sh:161-169,after build and marker,SOURCE-CONFIRMED
+op.bootstrap,state.repo-marker,write,bootstrap.sh:127-149,bootstrap succeeds,SOURCE-CONFIRMED
+op.cli.install,op.manifest,parse/validate,cli/src/install.rs:39-40,install,SOURCE-CONFIRMED
+op.cli.update,op.manifest,parse/validate,cli/src/update.rs:41-42,after pull and existing-install check,SOURCE-CONFIRMED
+op.cli.install,op.selection,call,cli/src/install.rs:53-70,install selection,SOURCE-CONFIRMED
+op.cli.update,op.selection,call,cli/src/update.rs:52-69,update selection,SOURCE-CONFIRMED
+op.selection,state.disabled-components,read/write,cli/src/selection.rs:36-80; cli/src/prefs.rs:10-80,selection or flags,SOURCE-CONFIRMED
+op.cli.components,state.disabled-components,read/write,cli/src/components.rs:40-48 and 136-190,enable or disable,SOURCE-CONFIRMED
+op.cli.components,op.cli.update,call,cli/src/components.rs:247-266,--apply,SOURCE-CONFIRMED
+op.cli.doctor,op.manifest,read/validate,cli/src/doctor.rs:67-101,repository found,SOURCE-CONFIRMED
+op.cli.doctor,ext.pacman,subprocess read,cli/src/doctor.rs:434-445,--packages,SOURCE-CONFIRMED
+op.cli.install,op.backup,call,cli/src/install.rs:105-107 and 596-647,enabled paths,SOURCE-CONFIRMED
+op.cli.update,op.backup,call,cli/src/update.rs:109-125,enabled paths and SDDM,SOURCE-CONFIRMED
+op.backup,state.backup,copy,cli/src/install.rs:611-643,existing enabled destination,SOURCE-CONFIRMED
+op.deploy,state.home-config,copy/merge,cli/src/install.rs:657-695,enabled paths,SOURCE-CONFIRMED
+op.cli.install,op.deploy,call,cli/src/install.rs:105-107,install,SOURCE-CONFIRMED
+op.cli.update,op.deploy,call,cli/src/update.rs:122-125,update,SOURCE-CONFIRMED
+op.manifest,op.packages,filter contract,cli/src/manifest.rs:148-153; cli/src/install.rs:421-438,disabled package names,SOURCE-CONFIRMED
+op.packages,ext.pacman,subprocess,cli/src/install.rs:421-433,package mode,SOURCE-CONFIRMED
+op.packages,ext.aur-helper,subprocess,cli/src/install.rs:436-453,selected AUR packages,SOURCE-CONFIRMED
+op.ddc,state.i2c,privileged write and process,cli/src/install.rs:456-488,ddc enabled,SOURCE-CONFIRMED
+op.battery,state.sudoers,privileged write,cli/src/install.rs:500-593,battery enabled and laptop detected,SOURCE-CONFIRMED
+op.cli.update,op.reload-desktop,call,cli/src/update.rs:145-157,not dry-run,SOURCE-CONFIRMED
+op.reload-desktop,ext.qs,stop/restart,cli/src/update.rs:549-578,Hyprland signature present,SOURCE-CONFIRMED
+op.cli.update,op.theme-reapply,call,cli/src/update.rs:141-143 and 524-545,cached colors and not dry-run,SOURCE-CONFIRMED
+op.theme-reapply,state.hypr-colors,write/reload,config/quickshell/Scripts/theme/theme_appliers/hyprland.py:39-61,Hyprland applier selected,SOURCE-CONFIRMED
+op.shell.install,op.shell.components-lib,source,install.sh:70-80,script execution,SOURCE-CONFIRMED
+op.shell.update,op.shell.components-lib,source,update.sh:73-81,script execution,SOURCE-CONFIRMED
+op.shell.components-lib,state.home-config,copy/merge,lib/components.sh:554-574,enabled paths and not dry-run,SOURCE-CONFIRMED
+runtime.ComponentService,state.disabled-components,read,config/quickshell/Core/Services/ComponentService.qml:17-31,refresh; hardcoded HOME path,SOURCE-CONFIRMED
+runtime.SystemStats,ext.metrics-python,subprocess/JSON,config/quickshell/Core/Services/SystemStats.qml:37-47 and 94-104,singleton initialization,SOURCE-CONFIRMED and VERIFIED child
+runtime.SystemUsage,runtime.SystemStats,property read,config/quickshell/Modules/SystemUsage/MemoryCard.qml:10-11,system usage UI,SOURCE-CONFIRMED
+runtime.LockScreen,runtime.SystemStats,property read,config/quickshell/Modules/LockScreen/Components/AuthBox.qml:247-270,lock UI,SOURCE-CONFIRMED
+op.monitor-helper,state.monitor-overrides,read/write,config/quickshell/Scripts/system/hypr_monitors.py:19-31 and 62-80,monitor change,SOURCE-CONFIRMED
+op.hypr-config,state.monitor-overrides,optional import,config/hypr/hyprland.lua:7,generated Lua exists,SOURCE-CONFIRMED
+op.cli.update,ext.git-pull,subprocess,cli/src/update.rs:33-35 and 581-595,--pull even with --dry-run,SOURCE-CONFIRMED and VERIFIED isolated binary
+op.cli.update,op.dunst,call,cli/src/update.rs:135-139 and 417-507,update and not dry-run,SOURCE-CONFIRMED
+op.dunst,state.dbus-activation,rename,cli/src/update.rs:460-470 and 485-495,service file exists,SOURCE-CONFIRMED
+op.cli.install,op.system-services,call,cli/src/install.rs:125-126 and 1104-1122,services component enabled,SOURCE-CONFIRMED
+op.system-services,ext.systemd,enable/start,cli/src/install.rs:1104-1117,not already enabled or active,SOURCE-CONFIRMED
