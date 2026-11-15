@@ -1,0 +1,14 @@
+source,target,type,evidence,condition,confidence
+Hyprland autostart,qs,process,config/hypr/autostart.lua:1-10,hyprland.start,SOURCE-CONFIRMED and VERIFIED parent
+qs,shell.qml,entry point,config/quickshell/shell.qml:13,default configuration,SOURCE-CONFIRMED runtime path pending
+shell.qml,NotificationService,instantiation,config/quickshell/shell.qml:60-62,shell active,SOURCE-CONFIRMED
+shell.qml,BarOverlayWindow,instantiation,config/quickshell/shell.qml:130-134,settings loaded,SOURCE-CONFIRMED
+BarSettings,SettingsService.barStyle,property write,config/quickshell/Modules/Settings/BarSettings/BarSettings.qml:17-30,user selection,SOURCE-CONFIRMED
+Bar,SettingsService.barStyle,property binding,config/quickshell/Modules/Bar/Bar.qml:12-17,bar active,SOURCE-CONFIRMED
+Bar,ConvexBar,dynamic loader,config/quickshell/Modules/Bar/Bar.qml:62-88,convex and enabled,SOURCE-CONFIRMED
+Bar,IslandBar,dynamic loader,config/quickshell/Modules/Bar/Bar.qml:52-78,island and enabled,SOURCE-CONFIRMED
+IslandBar,AppState,shared state read/write,config/quickshell/Modules/Bar/Styles/Island/IslandBar.qml:12-15 and 123-128,island active,SOURCE-CONFIRMED
+IslandBar,MprisService,property binding,config/quickshell/Modules/Bar/Styles/Island/IslandBar.qml:18-19,island active,SOURCE-CONFIRMED
+WidgetLoader,SettingsService,conditional routing,config/quickshell/Core/Windows/WidgetLoader.qml:16-19,widget enabled,SOURCE-CONFIRMED
+SettingsService,settings_prefs.json,process read/write,config/quickshell/Core/Services/SettingsService.qml:286-290 and 303-312,load or debounced save,SOURCE-CONFIRMED
+update CLI,git pull,subprocess,cli/src/update.rs:33-35 and 581-595,--pull including dry-run,SOURCE-CONFIRMED

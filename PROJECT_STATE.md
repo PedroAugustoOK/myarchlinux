@@ -1,23 +1,27 @@
 # Project state
 
-Last updated: 2026-11-15. Foundation in progress.
+Last updated: 2026-11-15. Foundation and a bounded initial Minflair audit complete; comprehensive reverse engineering remains in progress.
 
 ## Confirmed decisions
 
-Hyprland compositor; Arch Linux initial development base; Minflair primary visual reference; Frameshell later functional reference; Quickshell under evaluation; Convex and Island bar styles are initial targets. Default applications and integrations are undecided. No shell rewrite or removal in this phase.
+Hyprland compositor; Arch Linux initial development base; Minflair primary visual reference; Frameshell later functional reference; Quickshell under evaluation; Convex and Island are initial bar targets. Default applications and integrations are undecided. No shell rewrite or removal in this phase.
 
-## Status and continuity
+## Verified state
 
-The audit is starting on the laptop. Existing separate MyArch work is not modified. Consult docs/audits for evidence and pending work. Upstream and installed revisions must be established separately. All component classifications are proposals until approved.
+Private GitHub repository: https://github.com/PedroAugustoOK/myarchlinux (main). Existing separate MyArch work was not modified. On the laptop, Minflair checkout is clean and shallow at `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`; GitHub upstream main returned the same SHA at inspection. This is not proof that all installed files came from that revision. The installed Quickshell tree matches the checkout except for an extra frame directory; Hyprland configuration has differences and extra files. See [initial audit](docs/audits/2026-11-15-minflair-initial.md) and [initial graph](docs/audits/dependency-edges.csv) for methods, evidence, versions, runtime snapshot and limitations.
+
+## Completed and in progress
+
+Foundation, recovery notes, initial GitHub synchronization, environment and installed-tree inspection, initial operational and architectural mapping, preliminary classifications and typed graph. No original installation was modified. The audit is incomplete: full CLI/shell call chains, runtime lifecycles, transitive consumers, graph cycles, complete inventory, license provenance and safe tests remain pending. All classifications are proposals, not approved decisions. `update --pull --dry-run` can pull according to source; do not execute it on the live checkout. Settings JSON may contain a token; never collect or publish it.
 
 ## Next priorities
 
-Establish the private remote and verify push; inventory the actual installation and runtime; pin upstream; inspect operational scripts and CLI before mapping shell modules and consumers.
+Trace installation/update and recovery flows end-to-end, then map bar and services including consumers and side effects. Validate with isolated tests and safe read-only observations. Measure resource costs over time before recommending removals. Keep source, declared and runtime evidence distinct. See audit for detailed tasks and risks.
 
 ## Recovery on a fresh Arch installation
 
-1. Install Git using the Arch package manager and install Codex CLI following the current official OpenAI instructions; authenticate GitHub and Codex separately.
+1. Install Git using the Arch package manager and install Codex CLI following current official OpenAI instructions; authenticate GitHub and Codex separately.
 2. Clone the private repository using authorized GitHub credentials and enter it.
-3. Read AGENTS.md, this file, and the latest relevant audit documents and Git history before resuming.
-4. Check `git status -sb`, `git log -5 --oneline` and the remote branch; continue from the recorded pending work rather than repeating completed investigations.
+3. Read AGENTS.md, this file, the audit documents and Git history before resuming.
+4. Check `git status -sb`, `git log -5 --oneline` and the remote branch; continue recorded pending work rather than repeating completed investigations.
 5. Git does not preserve ignored or untracked files, unpushed changes, credentials, or complete system state. Maintain a separate secure backup of unversioned data and verify remote synchronization before reinstalling.
