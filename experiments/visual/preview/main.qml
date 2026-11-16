@@ -3,7 +3,7 @@ import QtQuick.Window
 
 Window {
     id: window
-    width: 1000; height: 420; visible: true
+    width: 1280; height: 720; visible: true
     title: "MyArchLinux — partial Island preview"
     PreviewScene { id: scene; anchors.fill: parent; focus: true
         Keys.onSpacePressed: togglePanel()

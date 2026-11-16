@@ -28,7 +28,7 @@ TestCase {
         }
         if (progress===1 || targetRight || centerProgress===1) {
             let found=false
-            for(let yy=15; yy<140; yy++) for(let xx=Math.max(0,centerProgress===1 ? scene.centerPill.x : targetRight ? scene.rightPill.x+4 : scene.leftPill.x-4); xx<(centerProgress===1 ? scene.centerPill.x+scene.centerPill.width : targetRight ? scene.rightPill.x+scene.rightPill.width+4 : scene.leftPill.x+scene.leftPill.width-4); xx++) {
+            for(let yy=15; yy<140; yy++) for(let xx=Math.max(0,centerProgress===1 ? scene.centerPill.x : targetRight ? scene.rightPill.x+4 : scene.leftPill.x-4); xx<Math.min(width,(centerProgress===1 ? scene.centerPill.x+scene.centerPill.width : targetRight ? scene.rightPill.x+scene.rightPill.width+4 : scene.leftPill.x+scene.leftPill.width-4)); xx++) {
                 if (img.pixel(xx,yy).r>0.55) found=true
             }
             verify(found,"synthetic expanded content must be visible")

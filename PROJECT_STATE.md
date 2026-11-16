@@ -101,3 +101,7 @@ The experimental Island is **READY WITH LIMITATIONS** as a visual reference, not
 ## Stage 18 — Single Island preview
 
 The experimental preview offers Three-Pill and Single modes. The latter reuses the adapted logo, clock and synthetic visualizer with source-derived dynamic geometry. Explicit synthetic media availability and playback are separate; panel intent and visual target are separate. Mode changes close/reset transitions and preserve preferences. No system services or layer surface were introduced. See [Single mode assessment](docs/visual/island-single-mode.md) and [preview instructions](experiments/visual/preview/README.md). The partial center, synthetic content, shadow and compact-layout limitations remain; the shell is not implemented.
+
+## Stage 19 — experimental dashboard
+
+The preview loads a source-layout-derived dashboard in Three-Pill and Single with synthetic profile, contributions, updates and quotes. The loaded content determines the expanded panel dimensions; other fixtures retain their dimensions. This is a partial visual adaptation, not a GitHub or update integration and not full dashboard fidelity. Original DashboardContent and TypewriterText are preserved and hash checked. Larger 1280×720 synthetic captures and compact limits are documented in [dashboard experiment](docs/visual/island-dashboard-experiment.md). No production shell or services were introduced.

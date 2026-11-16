@@ -1,5 +1,6 @@
 import QtQuick
 import "../adapted" as Visual
+import "dashboard" as Dashboard
 
 Rectangle {
     id: scene
@@ -98,10 +99,12 @@ Rectangle {
     }
     Component {
         id: dashboard
-        Item {
-            implicitWidth: 160; implicitHeight: 90
-            property var widget
-            Text { anchors.centerIn: parent; text: host.activeIslandTarget === "right" ? "Right panel" : "Preview panel"; color: "#d1d1d1"; font.pixelSize: 13 }
+        Dashboard.DashboardContent { animationsEnabled: scene.animationsEnabled }
+    }
+    Component {
+        id: rightPlaceholder
+        Item { implicitWidth: 160; implicitHeight: 90; property var widget
+            Text { anchors.centerIn: parent; text: "Right panel"; color: "#d1d1d1"; font.pixelSize: 13 }
         }
     }
     Component {
@@ -119,12 +122,12 @@ Rectangle {
     QtObject {
         id: metrics
         function getTargetPadding(name) { return 16 }
-        function getTargetWidth(name, item, ignored) { return 192 }
-        function getTargetHeight(name, item) { return 122 }
+        function getTargetWidth(name, item, ignored) { return name === "dashboard" ? (item && item.implicitWidth > 0 ? item.implicitWidth + 32 : 24) : 192 }
+        function getTargetHeight(name, item) { return name === "dashboard" ? (item && item.implicitHeight > 0 ? item.implicitHeight + 32 : 36) : 122 }
         function getTargetRadius(name) { return 32 }
-        function getContentWidth(name, item) { return 160 }
-        function getContentHeight(name, item) { return 90 }
-        function getComponent(name) { return name === "calendar" ? calendarPanel : dashboard }
+        function getContentWidth(name, item) { return name === "dashboard" ? (item ? item.implicitWidth : 0) : 160 }
+        function getContentHeight(name, item) { return name === "dashboard" ? (item ? item.implicitHeight : 0) : 90 }
+        function getComponent(name) { return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : rightPlaceholder }
     }
     Item {
         id: barArea

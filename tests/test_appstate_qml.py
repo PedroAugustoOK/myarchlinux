@@ -17,6 +17,8 @@ RUNNER = Path('/usr/lib/qt6/bin/qmltestrunner')
 class OriginalAppStateTest(unittest.TestCase):
     def test_reference_hashes(self):
         expected = {
+            'TypewriterText.qml': 'd9752544a03cb1793b8bc35f5c44337632fd7e63a09625092c768a85003069fa',
+            'DashboardContent.qml': '829eaf3f5479175761283fabd4b0e6c92ab67d798e3f8559676c4fdc2e72a651',
             'ConvexShape.qml': '30cf8ce1ea3307b9ee76cdfdf1374387443d4944bbb2365e566899941ebe4e50',
             'IslandBackground.qml': 'ded348a4cacbb2de8e4fbcd8fb1753e0f482c03117bc09bad9437056fae13cad',
             'Workspaces.qml': '0ea6b10a8d57f4f0f9e08da855f28e153daa6d3810718e272ab3743cc5a0eeec',

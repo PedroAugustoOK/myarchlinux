@@ -4,6 +4,8 @@
 
 | Faithful reference copy | Original upstream path | SHA-256 |
 |---|---|---|
+| `original/TypewriterText.qml` | `config/quickshell/Core/Components/TypewriterText.qml` | `d9752544a03cb1793b8bc35f5c44337632fd7e63a09625092c768a85003069fa` |
+| `original/DashboardContent.qml` | `config/quickshell/Modules/Dashboard/DashboardContent.qml` | `829eaf3f5479175761283fabd4b0e6c92ab67d798e3f8559676c4fdc2e72a651` |
 | `original/ConvexShape.qml` | `config/quickshell/Modules/Bar/Styles/Convex/ConvexShape.qml` | `30cf8ce1ea3307b9ee76cdfdf1374387443d4944bbb2365e566899941ebe4e50` |
 | `original/IslandBackground.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandBackground.qml` | `ded348a4cacbb2de8e4fbcd8fb1753e0f482c03117bc09bad9437056fae13cad` |
 | `original/IslandRightPill.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandRightPill.qml` | `53b7b09ca90a711bbda446c9944f3996c07132436509bd7b16c0aa6194e4f789` |
@@ -29,3 +31,5 @@ Stage 14 preserved IslandRightPill and a marked derivative; synthetic media and 
 Stage 15 adds a partial experimental center based on the original IslandCenterPill contracts, not a full extraction. Source/license and differences are described in [center expansion](../../docs/visual/island-center-expansion.md).
 
 Stage 16 extracted the three additional references above on 2026-11-16; their file headers contain no specific author notices. The logo derivative and source-derived synthetic indicators are described in the [fidelity assessment](../../docs/visual/island-fidelity-refinement.md). External icons and fonts are not included.
+
+Stage 19 preserved DashboardContent.qml and TypewriterText.qml on 2026-11-16; both were inspected for file-specific notices. Their derivatives are separate and the remaining dashboard widgets are partial synthetic implementations. See [dashboard experiment](../../docs/visual/island-dashboard-experiment.md).

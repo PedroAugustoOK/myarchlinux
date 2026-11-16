@@ -17,7 +17,7 @@ TestCase {
         compare(scene.leftPill.parent.y,8)
         scene.animationsEnabled=false; mouseClick(scene.leftPill,18,18,Qt.LeftButton); wait(80)
         verify(scene.controller.isOpen)
-        compare(scene.leftPill.width,192); compare(scene.leftPill.height,122)
+        compare(scene.leftPill.width,scene.leftPill.activeItem.implicitWidth+32); compare(scene.leftPill.height,scene.leftPill.activeItem.implicitHeight+32)
         verify(scene.leftPill.activeItem !== null)
         mouseClick(scene.leftPill,18,18,Qt.LeftButton); verify(scene.controller.isOpen)
         scene.closePanel(); compare(scene.leftPill.width,36)
@@ -228,9 +228,35 @@ TestCase {
         scene.requestNamedPanel("calendar"); tryCompare(scene.centerPill,"openProgress",1,1500)
         verify(scene.controller.isOpen); scene.closePanel()
     }
+    function test_dashboard_content_and_modes() {
+        let scene=createTemporaryObject(factory,this); scene.width=1280; scene.height=720; scene.animationsEnabled=false
+        scene.openPanel(); tryVerify(function(){return scene.leftPill.activeItem !== null})
+        let d=scene.leftPill.activeItem
+        compare(d.implicitWidth,714); compare(scene.leftPill.width,d.implicitWidth+32); compare(scene.leftPill.height,d.implicitHeight+32)
+        let profile=findChild(d,"profileCard"), contrib=findChild(d,"contributionsCard"), updates=findChild(d,"updatesCard"), quote=findChild(d,"quoteCard")
+        verify(profile !== null && contrib !== null && updates !== null && quote !== null)
+        compare(profile.implicitWidth,280); compare(contrib.implicitWidth,420); compare(profile.radius,12); compare(contrib.cellCount,364)
+        verify(profile.mapToItem(d,0,0).x < contrib.mapToItem(d,0,0).x)
+        compare(contrib.cellSize,11); compare(contrib.cellSpacing,3)
+        verify(contrib.scroll.contentWidth > contrib.scroll.width); contrib.scroll.contentX=contrib.scroll.contentWidth-contrib.scroll.width; verify(contrib.scroll.contentX>0); contrib.scroll.contentX=0; compare(contrib.scroll.contentX,0)
+        d.profileAvailable=false; verify(!profile.profileAvailable); d.profileAvailable=true
+        for (let state of ["current","available","checking","updating"]) { d.updateState=state; compare(updates.updateState,state) }
+        d.quoteIndex=1; compare(quote.quoteIndex,1)
+        mouseClick(quote,quote.width/2,quote.height/2,Qt.LeftButton); compare(quote.quoteIndex,0)
+        let typed=findChild(quote,"quoteText"); verify(typed !== null); compare(typed._charCount,typed.text.length)
+        quote.animationsEnabled=true; quote.quoteIndex=1; wait(60); verify(typed._charCount < typed.text.length)
+        quote.animationsEnabled=false; compare(typed._charCount,typed.text.length)
+        let button=findChild(updates,"syntheticUpdateButton"); verify(button !== null)
+        mouseClick(button,button.width/2,button.height/2,Qt.LeftButton); compare(updates.updateState,"current")
+        verify(scene.leftPill.height < scene.height); scene.closePanel(); tryVerify(function(){return scene.leftPill.activeItem===null})
+        scene.singlePill=true; scene.openPanel(); tryVerify(function(){return scene.centerPill.activeItem!==null})
+        compare(scene.centerPill.activeItem.implicitWidth,714); compare(scene.centerPill.width,746)
+        scene.closePanel(); tryVerify(function(){return scene.centerPill.activeItem===null})
+    }
     function test_animated_interruption() {
         let scene=createTemporaryObject(factory,this)
         scene.openPanel(); tryCompare(scene.leftPill,"openProgress",1,1500)
+        verify(scene.leftPill.activeItem !== null); tryCompare(scene.leftPill,"width",scene.leftPill.activeItem.implicitWidth+32,1000)
         scene.closePanel(); wait(50)
         verify(scene.leftPill.openProgress>0 && scene.leftPill.openProgress<1)
         scene.openPanel(); tryCompare(scene.leftPill,"openProgress",1,1500)
