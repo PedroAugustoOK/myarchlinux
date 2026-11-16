@@ -15,6 +15,10 @@ IslandBackground {
     property real smallPadding: 8
     property real largePadding: 16
     signal dashboardRequested()
+    property int activeWorkspace: 1
+    property var occupiedWorkspaces: [1, 3]
+    property int workspaceCount: 5
+    signal workspaceRequested(int workspace)
 
     required property QtObject islandBar
     required property QtObject islandComponents
@@ -76,6 +80,9 @@ IslandBackground {
                 AnimatedMinflair {
                     anchors.centerIn: parent
                     iconSize: root.logoGlyphW
+                    animationsEnabled: root.animationsEnabled
+                    enableIntroAnim: root.animationsEnabled
+                    enableIntervalAnim: root.animationsEnabled
                 }
 
                 MouseArea {
@@ -92,6 +99,11 @@ IslandBackground {
 
                 Layout.alignment: Qt.AlignVCenter
                 compact: true
+                activeWorkspace: root.activeWorkspace
+                occupiedWorkspaces: root.occupiedWorkspaces
+                workspaceCount: root.workspaceCount
+                animationsEnabled: root.animationsEnabled
+                onSelected: workspace => root.workspaceRequested(workspace)
                 bgColor: "transparent"
                 containerPadding: 0
                 dotSpacing: islandBar.idleSpacing

@@ -142,6 +142,24 @@ TestCase {
         tryVerify(function(){return !scene.controller.isRemoving})
         tryCompare(scene.centerPill,"width",scene.clock.implicitWidth+20,1000)
     }
+    function test_workspace_synthetic_states() {
+        let scene=createTemporaryObject(factory,this); scene.animationsEnabled=false; scene.showWorkspaces=true
+        wait(100)
+        let one=findChild(scene.leftPill,"workspace-1"), two=findChild(scene.leftPill,"workspace-2"), three=findChild(scene.leftPill,"workspace-3")
+        verify(one !== null && two !== null && three !== null)
+        compare(one.width,18); compare(two.width,6); compare(one.height,6)
+        scene.activeWorkspace=2; wait(30); compare(one.width,6); compare(two.width,18)
+        let occupied=findChild(scene.leftPill,"indicator-3"), empty=findChild(scene.leftPill,"indicator-4")
+        verify(occupied.color.a>empty.color.a)
+        scene.activeWorkspace=3; scene.activeWorkspace=4; scene.activeWorkspace=5; wait(30)
+        compare(findChild(scene.leftPill,"workspace-5").width,18)
+    }
+    function test_workspace_animated_changes() {
+        let scene=createTemporaryObject(factory,this); scene.showWorkspaces=true; wait(350)
+        scene.activeWorkspace=2; wait(50); scene.activeWorkspace=4; wait(400)
+        compare(findChild(scene.leftPill,"workspace-4").width,18)
+        compare(findChild(scene.leftPill,"workspace-2").width,6)
+    }
     function test_animated_interruption() {
         let scene=createTemporaryObject(factory,this)
         scene.openPanel(); tryCompare(scene.leftPill,"openProgress",1,1500)

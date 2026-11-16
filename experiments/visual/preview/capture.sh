@@ -10,7 +10,7 @@ env -i HOME="$tmp" PATH=/usr/bin:/bin LANG=C XDG_RUNTIME_DIR="$tmp" XDG_CONFIG_H
 python3 - "$tmp/experiments/visual/preview/references" <<'PYCODE'
 import pathlib, struct, sys
 root = pathlib.Path(sys.argv[1])
-for name in ('idle','half','expanded','compact','workspaces','seconds','date','twelve-hour','media-paused','media-playing','tray','right-expanded','center-expanded','center-half','center-compact'):
+for name in ('idle','half','expanded','compact','workspaces','seconds','date','twelve-hour','media-paused','media-playing','tray','right-expanded','center-expanded','center-half','center-compact','workspace-alternate'):
     data = (root / (name + '.png')).read_bytes()
     if data[:8] != b'\x89PNG\r\n\x1a\n' or data[12:16] != b'IHDR':
         raise SystemExit('Invalid PNG: ' + name)

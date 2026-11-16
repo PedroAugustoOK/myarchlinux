@@ -13,6 +13,7 @@ Window {
             else if (event.key === Qt.Key_S) { clockSeconds=!clockSeconds; event.accepted=true }
             else if (event.key === Qt.Key_D) { clockShowDate=!clockShowDate; event.accepted=true }
             else if (event.key === Qt.Key_H) { clock24h=!clock24h; event.accepted=true }
+            else if (event.key === Qt.Key_J) { activeWorkspace=activeWorkspace%5+1; event.accepted=true }
             else if (event.key === Qt.Key_C) { toggleCenter(); event.accepted=true }
             else if (event.key === Qt.Key_R) { toggleRight(); event.accepted=true }
             else if (event.key === Qt.Key_M) { mediaMode=(mediaMode+1)%3; event.accepted=true }
@@ -22,7 +23,7 @@ Window {
     }
     Text {
         anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottomMargin: 18
-        text: "Preview controls: Space open/close · W workspaces · A animations · S seconds · D date · H 12/24h · C center · R right · M media · T tray · Esc exit"
+        text: "Preview controls: Space open/close · W workspaces · A animations · S seconds · D date · H 12/24h · J workspace · C center · R right · M media · T tray · Esc exit"
         color: "#b8b3c2"; font.pixelSize: 12
     }
 }

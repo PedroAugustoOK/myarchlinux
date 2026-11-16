@@ -1,6 +1,6 @@
 # Experimental visual extraction
 
-**Research fixture only, not production shell.** Pinned source: https://github.com/t4lentles5/minflair at `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`, extracted 2026-11-15. The source repository's README declares GPLv3; its complete `LICENSE` is included here. No file-specific notices or authors were present in these three files; a shallow checkout cannot identify all contributors. Preserve original notices should additional ones be discovered. Do not infer that other resources share this license.
+**Research fixture only, not production shell.** Pinned source: https://github.com/t4lentles5/minflair at `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`, extracted 2026-11-15. The source repository's README declares GPLv3; its complete `LICENSE` is included here. No file-specific notices or authors were present in the inspected files; a shallow checkout cannot identify all contributors. Preserve original notices should additional ones be discovered. Do not infer that other resources share this license.
 
 | Faithful reference copy | Original upstream path | SHA-256 |
 |---|---|---|
@@ -9,13 +9,16 @@
 | `original/IslandRightPill.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandRightPill.qml` | `53b7b09ca90a711bbda446c9944f3996c07132436509bd7b16c0aa6194e4f789` |
 | `original/IslandClock.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandClock.qml` | `eb8f548286c3666407fd12ea39e110b0e2b88b0837f9e6fc938d348f4bf40149` |
 | `original/IslandLeftPill.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandLeftPill.qml` | `44f1288c49ee297b4f98cb0d06c0623ae2d0eef38a8656859ba486414c3e77a1` |
+| `original/AnimatedMinflair.qml` | `config/quickshell/Core/Components/AnimatedMinflair.qml` | `7fae7aaa7a6cba2b656f88f3f281aee3394f90da25720d660cc1feecf495b18a` |
+| `original/Workspaces.qml` | `config/quickshell/Modules/Bar/Components/Workspaces.qml` | `0ea6b10a8d57f4f0f9e08da855f28e153daa6d3810718e272ab3743cc5a0eeec` |
+| `original/MiniCavaBars.qml` | `config/quickshell/Modules/Bar/Components/MiniCavaBars.qml` | `188972dcc499ef472bb87cda8416be9d4f430f8d2de2cb2b474d34c5e7fb437e` |
 | `original/ThemedShadow.qml` | `config/quickshell/Core/Components/ThemedShadow.qml` | `c9d1c3f067eff13b746bd2c270d48d838d426b3c3734aa523dc410deb7210906` |
 
 ThemedShadow is included solely as the original IslandBackground's required visual dependency; it uses Qt's `RectangularShadow` and system policy data. Reference files are byte-for-byte copies and are hash-checked. `adapted/` contains modified derivatives, not upstream reference copies. The [GPL decision](../../docs/decisions/0001-visual-reuse-gplv3.md) and [differential report](../../docs/visual/visual-extraction-experiment.md) describe scope, changes and limitations.
 
 Run from repository root: `python -m unittest discover -s tests -v`. The QML fixture requires the pinned local checkout (or `MINFLAIR_AUDIT_SOURCE`) and `/usr/lib/qt6/bin/qmltestrunner`; it uses isolated temporary HOME/XDG, offscreen/software Qt and inert service stubs. Missing requirements cause a visible skip; a skip means differential behavior is **not validated**. No upstream installer, real socket, service or compositor is used. This fixture is not a production dependency or a complete GUI test harness.
 
-The IslandLeftPill reference was extracted on 2026-11-15 under the same repository GPLv3 notice; no file-specific copyright or author header was present. Its separate derivative is experimental; synthetic logo, workspaces and dashboard exist only in test fixtures. See [pill experiment](../../docs/visual/island-left-pill-experiment.md).
+The IslandLeftPill reference was extracted on 2026-11-15 under the same repository GPLv3 notice; no file-specific copyright or author header was present. Its separate derivative is experimental; the original differential fixture uses synthetic logo, workspaces and dashboard. See [pill experiment](../../docs/visual/island-left-pill-experiment.md).
 
 A [partial integrated Island preview](preview/README.md) provides a normal window and reproducible synthetic captures. It does not change the reuse status or resolve the shadow limitations.
 
@@ -24,3 +27,5 @@ Stage 13 preserved IslandClock and introduced a marked derivative plus ClockText
 Stage 14 preserved IslandRightPill and a marked derivative; synthetic media and tray are laboratory-owned substitutes. See [right pill audit](../../docs/visual/island-right-pill-experiment.md).
 
 Stage 15 adds a partial experimental center based on the original IslandCenterPill contracts, not a full extraction. Source/license and differences are described in [center expansion](../../docs/visual/island-center-expansion.md).
+
+Stage 16 extracted the three additional references above on 2026-11-16; their file headers contain no specific author notices. The logo derivative and source-derived synthetic indicators are described in the [fidelity assessment](../../docs/visual/island-fidelity-refinement.md). External icons and fonts are not included.

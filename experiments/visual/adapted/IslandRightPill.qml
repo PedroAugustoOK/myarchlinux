@@ -86,6 +86,7 @@ IslandBackground {
             SyntheticMedia {
                 showMedia: root.showMedia
                 playing: root.isMusicActive
+                animationsEnabled: root.animationsEnabled
                 onRequested: root.panelRequested()
                 id: mediaArt
 

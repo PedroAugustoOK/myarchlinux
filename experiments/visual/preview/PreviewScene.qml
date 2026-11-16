@@ -15,6 +15,7 @@ Rectangle {
     signal calendarRequested()
     property bool animationsEnabled: true
     property bool showWorkspaces: false
+    property int activeWorkspace: 1
     property int mediaMode: 0 // 0 control, 1 paused, 2 playing
     property bool trayVisible: false
     property string pendingTarget: ""
@@ -128,6 +129,8 @@ Rectangle {
             color: "#030107"; enableShadow: false
             animationsEnabled: scene.animationsEnabled
             showWorkspaceIndicators: scene.showWorkspaces
+            activeWorkspace: scene.activeWorkspace
+            onWorkspaceRequested: workspace => scene.activeWorkspace=workspace
             onDashboardRequested: scene.togglePanel()
         }
     }

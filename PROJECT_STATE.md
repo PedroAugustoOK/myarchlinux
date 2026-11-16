@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-11-15. Foundation, five bounded Minflair audits and a sixth-stage architecture proposal are documented; the proposal awaits user review and implementation has not started.
+Last updated: 2026-11-16. Foundation, five bounded Minflair audits and a sixth-stage architecture proposal are documented; the proposal awaits user review and implementation has not started.
 
 ## Updated project vision — user direction for stage 7
 
@@ -89,3 +89,7 @@ Review the experimental visual extraction with the user; validate shadow effects
 3. Read AGENTS.md, this file, the audit documents and Git history before resuming.
 4. Check `git status -sb`, `git log -5 --oneline` and the remote branch; continue recorded pending work rather than repeating completed investigations.
 5. Git does not preserve ignored or untracked files, unpushed changes, credentials, or complete system state. Maintain a separate secure backup of unversioned data and verify remote synchronization before reinstalling.
+
+## Stage 16 — Island fidelity refinement
+
+The experimental preview now uses an adapted original AnimatedMinflair vector and source-derived synthetic workspace indicators and equalizer geometry. The user reported earlier animations fluid; post-change performance has not been benchmarked. Three additional GPLv3 reference files and hashes are preserved; no external assets were copied. Offscreen tests compare the original and adapted logo statically and exercise intro and disabling animation. The workspace and media models remain synthetic and are not full upstream implementations. A short-lived normal Qt 6.12 window reported GraphicsInfo.OpenGL and captured only the QML item; GPU and hardware acceleration were not established. Shadows remain pending. Read [fidelity assessment](docs/visual/island-fidelity-refinement.md) and [preview instructions](experiments/visual/preview/README.md) before continuing. No shell or real services were added.
