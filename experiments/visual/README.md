@@ -6,6 +6,7 @@
 |---|---|---|
 | `original/ConvexShape.qml` | `config/quickshell/Modules/Bar/Styles/Convex/ConvexShape.qml` | `30cf8ce1ea3307b9ee76cdfdf1374387443d4944bbb2365e566899941ebe4e50` |
 | `original/IslandBackground.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandBackground.qml` | `ded348a4cacbb2de8e4fbcd8fb1753e0f482c03117bc09bad9437056fae13cad` |
+| `original/IslandClock.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandClock.qml` | `eb8f548286c3666407fd12ea39e110b0e2b88b0837f9e6fc938d348f4bf40149` |
 | `original/IslandLeftPill.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandLeftPill.qml` | `44f1288c49ee297b4f98cb0d06c0623ae2d0eef38a8656859ba486414c3e77a1` |
 | `original/ThemedShadow.qml` | `config/quickshell/Core/Components/ThemedShadow.qml` | `c9d1c3f067eff13b746bd2c270d48d838d426b3c3734aa523dc410deb7210906` |
 
@@ -16,3 +17,5 @@ Run from repository root: `python -m unittest discover -s tests -v`. The QML fix
 The IslandLeftPill reference was extracted on 2026-11-15 under the same repository GPLv3 notice; no file-specific copyright or author header was present. Its separate derivative is experimental; synthetic logo, workspaces and dashboard exist only in test fixtures. See [pill experiment](../../docs/visual/island-left-pill-experiment.md).
 
 A [partial integrated Island preview](preview/README.md) provides a normal window and reproducible synthetic captures. It does not change the reuse status or resolve the shadow limitations.
+
+Stage 13 preserved IslandClock and introduced a marked derivative plus ClockText helper; recording is intentionally absent from the idle-only preview. See [clock audit](../../docs/visual/island-clock-experiment.md).

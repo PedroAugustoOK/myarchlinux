@@ -10,12 +10,15 @@ Window {
         Keys.onPressed: event => {
             if (event.key === Qt.Key_A) { animationsEnabled=!animationsEnabled; event.accepted=true }
             else if (event.key === Qt.Key_W) { showWorkspaces=!showWorkspaces; event.accepted=true }
+            else if (event.key === Qt.Key_S) { clockSeconds=!clockSeconds; event.accepted=true }
+            else if (event.key === Qt.Key_D) { clockShowDate=!clockShowDate; event.accepted=true }
+            else if (event.key === Qt.Key_H) { clock24h=!clock24h; event.accepted=true }
             else if (event.key === Qt.Key_Escape) { window.close(); event.accepted=true }
         }
     }
     Text {
         anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottomMargin: 18
-        text: "Preview controls: Space open/close · W workspaces · A animations · Esc exit"
+        text: "Preview controls: Space open/close · W workspaces · A animations · S seconds · D date · H 12/24h · Esc exit"
         color: "#b8b3c2"; font.pixelSize: 12
     }
 }

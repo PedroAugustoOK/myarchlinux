@@ -66,6 +66,10 @@ See [IslandLeftPill experiment](docs/visual/island-left-pill-experiment.md). The
 
 A normal-window [preview and capture instructions](experiments/visual/preview/README.md) use the adapted left pill and background, with explicitly synthetic center, right, logo, workspaces and dashboard. `experiments/visual/preview/run.sh` opens it; Space/click, W, A and Esc control the lab. Five tracked PNGs are synthetic offscreen/software QML renders, not screenshots of the installed Minflair. Automated layout, click, expansion, interruption and resize tests run without a compositor; shadows and full host/animation fidelity remain unvalidated. The Minflair session and configuration were not changed. No production shell or Prompt 13 started.
 
+## Thirteenth-stage Island clock — experimental
+
+User reported the stage-12 preview animations are fluid; preserve that feedback without treating it as a benchmark. [IslandClock experiment](docs/visual/island-clock-experiment.md) documents the original and adapted clock, partial idle-only center, reference hash, tests, screenshots and missing recording/notifications/OSD. No full IslandCenterPill was extracted. The active session exposes the nine restricted quickshell MCP tools and a Qt Text documentation call succeeded. Preview S/D/H toggle seconds/date/12-hour; marker click opens only, Space toggles. At width 320 the expanded left bounds overlap center; no unapproved geometry correction was made. Shadows remain unvalidated, and all production shell decisions remain pending.
+
 ## Next priorities
 
 Review the experimental visual extraction with the user; validate shadow effects, host integration, live-equivalent rendering, motion and resources in a safely isolated environment before claiming visual fidelity or production readiness. Seek user approval for scope, visual fidelity and architecture before implementation. When authorized, resolve critical host/animation and multi-output tests in a disposable compositor, and review asset provenance. Preserve the operational security gaps; do not use sudo without explicit authorization. Keep source, isolated, runtime, hypotheses and decisions distinct.

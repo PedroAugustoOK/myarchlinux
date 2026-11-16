@@ -8,6 +8,11 @@ Rectangle {
     property alias centerPill: center
     property alias rightPill: right
     property alias controller: host
+    property alias clock: clock
+    property alias clockSeconds: clock.clockSeconds
+    property alias clock24h: clock.clock24h
+    property alias clockShowDate: clock.clockShowDate
+    signal calendarRequested()
     property bool animationsEnabled: true
     property bool showWorkspaces: false
     function openPanel() { host.isRemoving=false; host.isOpen=true; left.openProgress=1 }
@@ -60,7 +65,16 @@ Rectangle {
             x: Math.round((barArea.width - width) / 2); y: 0
             width: clock.implicitWidth + 20; height: 36; radius: 18
             color: "#030107"; enableShadow: false
-            Text { id: clock; anchors.centerIn: parent; text: "12:34"; color: "#d1d1d1"; font.family: "Geist"; font.pixelSize: 12; font.bold: true }
+            HoverHandler { id: centerHover; enabled: !host.isOpen && !host.isRemoving }
+            transform: Translate {
+                y: centerHover.hovered && !host.isOpen && !host.isRemoving ? 4 : 0
+                Behavior on y { enabled: scene.animationsEnabled; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+            }
+            Visual.IslandClock {
+                id: clock; anchors.centerIn: parent
+                clickable: !host.isOpen && !host.isRemoving
+                onCalendarRequested: scene.calendarRequested()
+            }
         }
         Visual.IslandBackground {
             id: right
