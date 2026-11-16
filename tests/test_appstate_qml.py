@@ -1,5 +1,6 @@
 """Run original pinned AppState with inert QML service stubs and no Wayland/DBus."""
 import os
+import re
 import hashlib
 from pathlib import Path
 import shutil
@@ -74,7 +75,12 @@ class OriginalAppStateTest(unittest.TestCase):
             run=subprocess.run([str(RUNNER),'-input',str(TEST),'-import',str(modules)],env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=20)
             print("\nQt Quick Test output:\n" + run.stdout, flush=True)
             self.assertEqual(run.returncode,0,run.stdout)
-            self.assertRegex(run.stdout, r"Totals: [0-9]+ passed, 0 failed, 0 skipped", run.stdout)
+            self.assertRegex(run.stdout, r"Totals: [0-9]+ passed, 0 failed, [0-9]+ skipped", run.stdout)
+            skipped = re.findall(r"SKIP\s+: qmltestrunner::([^ (]+)", run.stdout)
+            self.assertTrue(all(name == "VisualDifferential::test_island_shadow_raster" for name in skipped), skipped)
+            self.assertIn("VisualDifferential::test_island_shadow_raster", run.stdout)
+            self.assertIn("PASS   : qmltestrunner::VisualDifferential::test_transparent_composition", run.stdout)
+            self.assertIn("PASS   : qmltestrunner::VisualDifferential::test_island_shadow_contract", run.stdout)
             self.assertIn("VisualDifferential::test_convex_paths", run.stdout)
             self.assertIn("VisualDifferential::test_island_raster", run.stdout)
             self.assertIn("OriginalConvexGeometry::test_segment_landmarks", run.stdout)

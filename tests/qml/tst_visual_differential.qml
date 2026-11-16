@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.Core as Core
+import qs.Core.Services as Services
 import VisualOriginal as Original
 import VisualAdapted as Adapted
 
@@ -13,6 +14,8 @@ TestCase {
     Component { id: newShape; Adapted.ConvexShape { width: 200; height: 40; enableShadow: false; leftW: 50; centerX: 80; centerW: 60; rightW: 50; baseHeight: 40 } }
     Component { id: origIsland; Original.IslandBackground { width: 120; height: 36; enableShadow: false } }
     Component { id: newIsland; Adapted.IslandBackground { width: 120; height: 36; enableShadow: false; colorAnimationDuration: 0 } }
+    Component { id: originalFrame; Item { width: 160; height: 80; Original.IslandBackground { x:20; y:20; width:120; height:36; enableShadow: true } } }
+    Component { id: adaptedFrame; Item { width: 160; height: 80; Adapted.IslandBackground { x:20; y:20; width:120; height:36; enableShadow: true; compositorShadow: true } } }
     Component { id: content; Rectangle { width: 10; height: 10; color: "red" } }
 
     function test_convex_paths() {
@@ -34,7 +37,8 @@ TestCase {
     function comparePixels(a, b, w, h) {
         wait(80)
         let ia = grabImage(a), ib = grabImage(b), visible = 0, differences = 0
-        compare(ia.width, ib.width); compare(ia.height, ib.height)
+        compare(a.width, w); compare(b.width, w); compare(a.height, h); compare(b.height, h)
+        compare(ia.width, w); compare(ib.width, w); compare(ia.height, h); compare(ib.height, h)
         for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
             let ca=ia.pixel(x,y), cb=ib.pixel(x,y)
             if (ca.a > 0) visible++
@@ -53,6 +57,84 @@ TestCase {
         let blue = grabImage(a).pixel(25,20)
         verify(blue.b > blue.r && blue.b > 0.1, "expected blue Convex fill must be rendered")
     }
+    function test_convex_shadow_layer_policy() {
+        let a=createTemporaryObject(origShape, this), b=createTemporaryObject(newShape, this)
+        b.x=210; a.enableShadow=true; b.enableShadow=true
+        Services.HyprlandService.hyprShadow=true; b.compositorShadow=true
+        compare(a.children[0].layer.enabled,b.children[0].layer.enabled)
+        verify(a.children[0].layer.enabled)
+        a.opacity=0; b.opacity=0
+        compare(a.children[0].layer.enabled,b.children[0].layer.enabled)
+        verify(!a.children[0].layer.enabled)
+        Services.HyprlandService.hyprShadow=false
+    }
+    function test_island_interrupted_color_endpoint() {
+        let oldDuration=Core.Constants.animNormal, oldColor=String(Core.Theme.bg)
+        Core.Constants.animNormal=200
+        let a=createTemporaryObject(origIsland, this), b=createTemporaryObject(newIsland, this)
+        b.x=160; b.colorAnimationDuration=200
+        Core.Theme.bg="red"; b.color="red"; wait(50)
+        Core.Theme.bg="blue"; b.color="blue"; wait(350)
+        comparePixels(a,b,120,36)
+        let pixel=grabImage(a).pixel(60,18)
+        verify(pixel.b > pixel.r + 0.5, "interrupted transition should end blue")
+        a.width=95; b.width=95; a.radius=7; b.radius=7
+        compare(a.width,b.width); compare(a.radius,b.radius)
+        comparePixels(a,b,95,36)
+        Core.Theme.bg=oldColor; Core.Constants.animNormal=oldDuration
+        wait(350)
+    }
+    function test_transparent_composition() {
+        let a=createTemporaryObject(origIsland, this), b=createTemporaryObject(newIsland, this)
+        b.x=160
+        let previous=Core.Constants.animNormal, oldColor=String(Core.Theme.bg)
+        Core.Constants.animNormal=0; Core.Theme.bg=Qt.rgba(0.8,0.1,0.1,0.5)
+        b.color=Qt.rgba(0.8,0.1,0.1,0.5)
+        wait(100)
+        comparePixels(a,b,120,36)
+        let center=grabImage(a).pixel(60,18), corner=grabImage(a).pixel(0,0)
+        verify(center.r > center.g + 0.15, "semi-transparent fill must be visible")
+        verify(corner.g > center.g + 0.15, "rounded corner must differ from composite fill")
+        Core.Theme.bg=oldColor; Core.Constants.animNormal=previous
+    }
+    function test_island_shadow_raster() {
+        Services.HyprlandService.hyprShadow=true
+        let a=createTemporaryObject(originalFrame, this), b=createTemporaryObject(adaptedFrame, this)
+        b.x=200; wait(200)
+        let enabled=grabImage(a)
+        a.children[0].enableShadow=false; wait(150)
+        let disabled=grabImage(a), changed=0
+        for (let y=0; y<80; y++) for (let x=0; x<160; x++) {
+            let e=enabled.pixel(x,y), d=disabled.pixel(x,y)
+            if (e.r!==d.r || e.g!==d.g || e.b!==d.b || e.a!==d.a) changed++
+        }
+        if (changed === 0) {
+            Services.HyprlandService.hyprShadow=false
+            skip("software fixture did not show a shadow; raster fidelity is unvalidated")
+            return
+        }
+        a.children[0].enableShadow=true
+        comparePixels(a,b,160,80)
+        Services.HyprlandService.hyprShadow=false
+    }
+    function test_island_shadow_contract() {
+        let a=createTemporaryObject(origIsland, this), b=createTemporaryObject(newIsland, this)
+        b.x=160
+        Services.HyprlandService.hyprShadow=true
+        Services.HyprlandService.hyprShadowRange=12
+        Services.HyprlandService.hyprShadowRenderPower=3
+        b.compositorShadow=true; b.shadowRange=12; b.shadowSpread=3
+        a.enableShadow=true; b.enableShadow=true
+        let x=a.children[0], y=b.children[0]
+        compare(x.blur,y.blur); compare(x.spread,y.spread); compare(x.radius,y.radius)
+        compare(x.color,y.color); compare(x.visible,y.visible); verify(x.visible)
+        Services.DisplayProfileService.gameModeActive=true; b.shadowAllowed=false
+        compare(x.visible,y.visible); verify(!x.visible)
+        Services.DisplayProfileService.gameModeActive=false
+        Services.HyprlandService.hyprShadow=false
+        Services.HyprlandService.hyprShadowRange=8
+        Services.HyprlandService.hyprShadowRenderPower=0
+    }
     function test_island_raster() {
         let previous=Core.Constants.animNormal; Core.Constants.animNormal=0
         let a=createTemporaryObject(origIsland, this), b=createTemporaryObject(newIsland, this)
@@ -61,11 +143,11 @@ TestCase {
         comparePixels(a,b,120,36)
         a.width=90; b.width=90; a.height=48; b.height=48; a.radius=8; b.radius=8
         comparePixels(a,b,90,48)
-        let oldColor=Core.Theme.bg; Core.Theme.bg="#b04466"; b.color="#b04466"
+        let oldColor=String(Core.Theme.bg); Core.Theme.bg="#b04466"; b.color="#b04466"
         comparePixels(a,b,90,48)
         let pink = grabImage(a).pixel(60,24)
         verify(pink.r > pink.g && pink.r > 0.1, "expected Island fill must be rendered")
-        Core.Theme.bg=oldColor
+        Core.Theme.bg=oldColor; b.color=oldColor
         let ca=content.createObject(a), cb=content.createObject(b)
         compare(a.content.length,b.content.length)
         compare(ca.parent.width,cb.parent.width)

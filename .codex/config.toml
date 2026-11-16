@@ -1,0 +1,6 @@
+# Project-scoped documentation and static validation only.
+[mcp_servers.quickshell]
+command = "bash"
+args = ["-c", "exec env -i HOME=\"$HOME\" PATH=/usr/bin:/bin LANG=C.UTF-8 \"$HOME/.cache/myarchlinux/quickshell-mcp-2.17.0/bin/quickshell-mcp\""]
+enabled_tools = ["quickshell_list_versions", "quickshell_get_type", "quickshell_get_qt_type", "quickshell_search_all", "quickshell_find_pattern", "quickshell_validate_qml", "quickshell_check_compatibility", "quickshell_explain_error", "quickshell_provenance"]
+startup_timeout_sec = 30
