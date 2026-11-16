@@ -1,3 +1,5 @@
+> **Stage 11 update:** a bounded original/adapted IslandLeftPill comparison is documented in the [pill experiment](island-left-pill-experiment.md); synthetic content and missing shadow fidelity limit its conclusions.
+
 > **Prompt 08 update:** selective visual-code reuse is now approved for the bounded experimental scope; see the [GPLv3 decision](../decisions/0001-visual-reuse-gplv3.md) and [extraction report](visual-extraction-experiment.md). The source-derived specification below remains historically accurate; it is not production approval.
 
 # Minflair visual specification for MyArchLinux — review draft

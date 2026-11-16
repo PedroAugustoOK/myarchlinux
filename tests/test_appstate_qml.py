@@ -19,6 +19,7 @@ class OriginalAppStateTest(unittest.TestCase):
         expected = {
             'ConvexShape.qml': '30cf8ce1ea3307b9ee76cdfdf1374387443d4944bbb2365e566899941ebe4e50',
             'IslandBackground.qml': 'ded348a4cacbb2de8e4fbcd8fb1753e0f482c03117bc09bad9437056fae13cad',
+            'IslandLeftPill.qml': '44f1288c49ee297b4f98cb0d06c0623ae2d0eef38a8656859ba486414c3e77a1',
             'ThemedShadow.qml': 'c9d1c3f067eff13b746bd2c270d48d838d426b3c3734aa523dc410deb7210906',
         }
         for filename, sha in expected.items():
@@ -47,11 +48,14 @@ class OriginalAppStateTest(unittest.TestCase):
             (io/'Process.qml').write_text('import QtQuick\nQtObject { property var command; property bool running: false; signal exited() }\n')
             (io/'SocketServer.qml').write_text('import QtQuick\nQtObject { property string path; property bool active: false; property Component handler }\n')
             (io/'Socket.qml').write_text('import QtQuick\nQtObject { property bool connected: false }\n')
-            components=module('qs/Core/Components', 'module qs.Core.Components\nDummy 1.0 Dummy.qml\nThemedShadow 1.0 ThemedShadow.qml\n')
+            components=module('qs/Core/Components', 'module qs.Core.Components\nDummy 1.0 Dummy.qml\nThemedShadow 1.0 ThemedShadow.qml\nAnimatedMinflair 1.0 AnimatedMinflair.qml\n')
             shutil.copyfile(LAB/'original/ThemedShadow.qml', components/'ThemedShadow.qml')
+            (components/'AnimatedMinflair.qml').write_text('import QtQuick\nRectangle { property real iconSize: 20; width: iconSize; height: iconSize; color: "red" }\n')
+            bars=module('qs/Modules/Bar/Components', 'module qs.Modules.Bar.Components\nWorkspaces 1.0 Workspaces.qml\n')
+            (bars/'Workspaces.qml').write_text('import QtQuick\nItem { property bool compact; property color bgColor; property int containerPadding; property int dotSpacing; implicitWidth: 30; implicitHeight: 10 }\n')
             for name in ('original', 'adapted'):
-                lab = module('Visual' + name.title(), 'module Visual' + name.title() + '\nConvexShape 1.0 ConvexShape.qml\nIslandBackground 1.0 IslandBackground.qml\n')
-                for component in ('ConvexShape.qml', 'IslandBackground.qml'):
+                lab = module('Visual' + name.title(), 'module Visual' + name.title() + '\nConvexShape 1.0 ConvexShape.qml\nIslandBackground 1.0 IslandBackground.qml\nIslandLeftPill 1.0 IslandLeftPill.qml\n')
+                for component in ('ConvexShape.qml', 'IslandBackground.qml', 'IslandLeftPill.qml'):
                     shutil.copyfile(LAB/name/component, lab/component)
             (components/'Dummy.qml').write_text('import QtQuick\nQtObject {}\n')
             visual=module('qs/VisualFixture', 'module qs.VisualFixture\nConvexShape 1.0 ConvexShape.qml\n')
@@ -61,13 +65,13 @@ class OriginalAppStateTest(unittest.TestCase):
             tray=module('Quickshell/Services/SystemTray', 'module Quickshell.Services.SystemTray\nsingleton SystemTray 1.0 SystemTray.qml\n')
             (tray/'SystemTray.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property var items: null }\n')
             core=module('qs/Core', 'module qs.Core\nsingleton Constants 1.0 Constants.qml\nsingleton Theme 1.0 Theme.qml\n')
-            (core/'Constants.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property int islandBarHeight: 36; property int size4Xl: 40; property int sizeLg: 16; property int sizeXs: 8; property int animNormal: 250 }\n')
+            (core/'Constants.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property int islandBarHeight: 36; property int size4Xl: 40; property int sizeLg: 16; property int sizeXs: 8; property int animNormal: 250; property int animExpressive: 500 }\n')
             (core/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property color bg: "black"; property color shadow: "black"; property bool isDark: true }\n')
             svc=module('qs/Core/Services', 'module qs.Core.Services\nsingleton AppState 1.0 AppState.qml\nsingleton SettingsService 1.0 SettingsService.qml\nsingleton DisplayProfileService 1.0 DisplayProfileService.qml\nsingleton HyprlandService 1.0 HyprlandService.qml\nsingleton SystemInfoService 1.0 SystemInfoService.qml\n')
             shutil.copyfile(source, svc/'AppState.qml')
-            (svc/'SettingsService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string barStyle: "convex"; readonly property bool barConvexMode: barStyle === "convex"; readonly property bool barIslandMode: barStyle === "island" }\n')
+            (svc/'SettingsService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool islandShowWorkspaces: false; property string barStyle: "convex"; readonly property bool barConvexMode: barStyle === "convex"; readonly property bool barIslandMode: barStyle === "island" }\n')
             (svc/'DisplayProfileService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool gameModeActive: false }\n')
-            (svc/'HyprlandService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool hyprShadow: false; property int hyprShadowRange: 8; property real hyprShadowRenderPower: 0 }\n')
+            (svc/'HyprlandService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool enableAnimations: false; property bool hyprShadow: false; property int hyprShadowRange: 8; property real hyprShadowRenderPower: 0 }\n')
             (svc/'SystemInfoService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string powerProfile: "balanced" }\n')
             env={'HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),'XDG_CACHE_HOME':str(home/'cache'),
                  'XDG_RUNTIME_DIR':str(home),'QT_QPA_PLATFORM':'offscreen','QT_QUICK_BACKEND':'software',
@@ -81,6 +85,9 @@ class OriginalAppStateTest(unittest.TestCase):
             self.assertRegex(run.stdout, r"Totals: [0-9]+ passed, 0 failed, [0-9]+ skipped", run.stdout)
             skipped = re.findall(r"SKIP\s+: qmltestrunner::([^ (]+)", run.stdout)
             self.assertTrue(all(name == "VisualDifferential::test_island_shadow_raster" for name in skipped), skipped)
+            for name in ('test_interpolation', 'test_workspace_width', 'test_click_request', 'test_animation_endpoints'):
+                self.assertIn('PASS   : qmltestrunner::IslandPillDifferential::' + name, run.stdout)
+            self.assertNotIn('TypeError:', run.stdout)
             self.assertIn("VisualDifferential::test_island_shadow_raster", run.stdout)
             self.assertIn("PASS   : qmltestrunner::VisualDifferential::test_transparent_composition", run.stdout)
             self.assertIn("PASS   : qmltestrunner::VisualDifferential::test_island_shadow_contract", run.stdout)

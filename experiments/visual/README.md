@@ -6,8 +6,11 @@
 |---|---|---|
 | `original/ConvexShape.qml` | `config/quickshell/Modules/Bar/Styles/Convex/ConvexShape.qml` | `30cf8ce1ea3307b9ee76cdfdf1374387443d4944bbb2365e566899941ebe4e50` |
 | `original/IslandBackground.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandBackground.qml` | `ded348a4cacbb2de8e4fbcd8fb1753e0f482c03117bc09bad9437056fae13cad` |
+| `original/IslandLeftPill.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandLeftPill.qml` | `44f1288c49ee297b4f98cb0d06c0623ae2d0eef38a8656859ba486414c3e77a1` |
 | `original/ThemedShadow.qml` | `config/quickshell/Core/Components/ThemedShadow.qml` | `c9d1c3f067eff13b746bd2c270d48d838d426b3c3734aa523dc410deb7210906` |
 
 ThemedShadow is included solely as the original IslandBackground's required visual dependency; it uses Qt's `RectangularShadow` and system policy data. Reference files are byte-for-byte copies and are hash-checked. `adapted/` contains modified derivatives, not upstream reference copies. The [GPL decision](../../docs/decisions/0001-visual-reuse-gplv3.md) and [differential report](../../docs/visual/visual-extraction-experiment.md) describe scope, changes and limitations.
 
 Run from repository root: `python -m unittest discover -s tests -v`. The QML fixture requires the pinned local checkout (or `MINFLAIR_AUDIT_SOURCE`) and `/usr/lib/qt6/bin/qmltestrunner`; it uses isolated temporary HOME/XDG, offscreen/software Qt and inert service stubs. Missing requirements cause a visible skip; a skip means differential behavior is **not validated**. No upstream installer, real socket, service or compositor is used. This fixture is not a production dependency or a complete GUI test harness.
+
+The IslandLeftPill reference was extracted on 2026-11-15 under the same repository GPLv3 notice; no file-specific copyright or author header was present. Its separate derivative is experimental; synthetic logo, workspaces and dashboard exist only in test fixtures. See [pill experiment](../../docs/visual/island-left-pill-experiment.md).
