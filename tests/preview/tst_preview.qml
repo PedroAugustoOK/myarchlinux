@@ -41,6 +41,37 @@ TestCase {
         let img=grabImage(scene); compare(img.width,320); compare(img.height,200)
         verify(img.pixel(Math.round(scene.centerPill.x+scene.centerPill.width/2),26).r < 0.2)
     }
+    function test_right_modes_and_switch() {
+        let scene=createTemporaryObject(factory,this)
+        scene.animationsEnabled=false
+        compare(scene.rightPill.width,36)
+        mouseClick(scene.rightPill,10,18,Qt.LeftButton)
+        compare(scene.controller.activeIslandTarget,"right"); verify(scene.controller.isOpen)
+        scene.toggleRight(); verify(!scene.controller.isOpen)
+        scene.mediaMode=1; compare(scene.rightPill.width,36)
+        scene.mediaMode=2; compare(scene.rightPill.width,58)
+        scene.trayVisible=true; wait(60); compare(scene.rightPill.width,92)
+        scene.openPanel(); compare(scene.controller.activeIslandTarget,"left")
+        scene.toggleRight(); compare(scene.controller.activeIslandTarget,"right")
+        verify(scene.controller.isOpen && !scene.controller.isRemoving)
+        compare(scene.leftPill.openProgress,0); compare(scene.rightPill.openProgress,1)
+        tryVerify(function(){return scene.leftPill.activeItem===null && scene.rightPill.activeItem!==null})
+        scene.togglePanel(); compare(scene.controller.activeIslandTarget,"left")
+        compare(scene.rightPill.openProgress,0); compare(scene.leftPill.openProgress,1)
+        scene.closePanel(); verify(!scene.controller.isOpen && !scene.controller.isRemoving)
+        scene.width=320; scene.toggleRight(); wait(60)
+        verify(scene.rightPill.x < scene.centerPill.x+scene.centerPill.width, "compact right overlaps center")
+    }
+    function test_animated_target_switch() {
+        let scene=createTemporaryObject(factory,this)
+        scene.openPanel(); tryCompare(scene.leftPill,"openProgress",1,1500)
+        scene.toggleRight(); tryCompare(scene.rightPill,"openProgress",1,2000)
+        compare(scene.controller.activeIslandTarget,"right"); compare(scene.leftPill.openProgress,0)
+        scene.toggleRight(); wait(60); scene.toggleRight()
+        tryCompare(scene.rightPill,"openProgress",1,1500); verify(scene.controller.isOpen)
+        scene.toggleRight(); wait(50); scene.animationsEnabled=false
+        tryVerify(function(){return !scene.controller.isRemoving}); compare(scene.rightPill.openProgress,0)
+    }
     function test_animated_interruption() {
         let scene=createTemporaryObject(factory,this)
         scene.openPanel(); tryCompare(scene.leftPill,"openProgress",1,1500)

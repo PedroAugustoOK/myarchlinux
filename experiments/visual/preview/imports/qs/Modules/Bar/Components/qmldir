@@ -1,2 +1,4 @@
 module qs.Modules.Bar.Components
 Workspaces 1.0 Workspaces.qml
+SyntheticMedia 1.0 SyntheticMedia.qml
+SyntheticTray 1.0 SyntheticTray.qml

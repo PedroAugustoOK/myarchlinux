@@ -22,4 +22,6 @@ class PreviewTest(unittest.TestCase):
             self.assertRegex(run.stdout,r'Totals: [0-9]+ passed, 0 failed, 0 skipped')
             self.assertIn('PASS   : qmltestrunner::IntegratedIslandPreview::test_layout_and_interactions',run.stdout)
             self.assertIn('PASS   : qmltestrunner::IntegratedIslandPreview::test_animated_interruption',run.stdout)
+            self.assertIn('PASS   : qmltestrunner::IntegratedIslandPreview::test_right_modes_and_switch',run.stdout)
+            self.assertIn('PASS   : qmltestrunner::IntegratedIslandPreview::test_animated_target_switch',run.stdout)
             self.assertNotIn('TypeError:',run.stdout)

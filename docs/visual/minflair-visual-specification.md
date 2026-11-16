@@ -1,3 +1,5 @@
+> **Stage 14 update:** the original-based right pill and synthetic media/tray are integrated into the [partial preview](../../experiments/visual/preview/README.md); see [differential assessment](island-right-pill-experiment.md). Real children and shadows remain unverified.
+
 > **Stage 12 update:** a [partial integrated Island preview](../../experiments/visual/preview/README.md) and synthetic captures are available. Center/right and contents remain placeholders; no shadow fidelity or complete IslandBar is claimed.
 
 > **Stage 11 update:** a bounded original/adapted IslandLeftPill comparison is documented in the [pill experiment](island-left-pill-experiment.md); synthetic content and missing shadow fidelity limit its conclusions.
