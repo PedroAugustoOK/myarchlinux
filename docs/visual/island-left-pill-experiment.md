@@ -27,3 +27,7 @@ The existing Qt Quick Test runner registers tiny synthetic `AnimatedMinflair` (r
 ## MCP and verification
 
 No quickshell-named tool was exposed to the current agent session. A previous isolated Codex-client test remains valid but does not prove availability or allowlist enforcement here. No global trust or server configuration was changed; refer to [MCP diagnosis](codex-shadow-diagnostics.md). Python 3.14.10, Qt 6.12.0 and `python -m unittest discover -s tests -v` run with temporary HOME/XDG, offscreen/software and inert services. Final full suite: 8 Python tests passed, 0 failed, 0 skipped; nested Qt Quick Test reported 31 passed, 0 failed, 1 skipped (including setup/cleanup). The remaining skip is the shadow raster; the earlier WidgetLoader enabled override warning persists. Initial null-property teardown warnings were corrected by destroying pills before their synthetic hosts. No changes were made to installed Minflair or the active session.
+
+## Stage 12 preview
+
+A [partial integrated preview](../../experiments/visual/preview/README.md) uses the adapted component with synthetic host and content. Original/adapted differential evidence above remains unchanged; placeholders and shadows are not validated as Minflair visuals.

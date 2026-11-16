@@ -62,6 +62,10 @@ See [Codex and shadow diagnostics](docs/visual/codex-shadow-diagnostics.md). `to
 
 See [IslandLeftPill experiment](docs/visual/island-left-pill-experiment.md). The pinned original and minimal adapted derivative are compared with a synthetic host, logo, workspaces and dashboard in Qt offscreen/software. Geometry at five progress points, selected shadow-free pixels, a click request, loader lifecycle and animation endpoints were tested. No real assets, complete bar, actual compositor or real dashboard are represented. Shadows and temporal frame fidelity remain pending. The current agent session has no exposed quickshell MCP tools; isolated Codex verification from stage 10 remains valid but is not proof of actual-session loading. No source installation or session was modified.
 
+## Twelfth-stage partial Island preview — experimental
+
+A normal-window [preview and capture instructions](experiments/visual/preview/README.md) use the adapted left pill and background, with explicitly synthetic center, right, logo, workspaces and dashboard. `experiments/visual/preview/run.sh` opens it; Space/click, W, A and Esc control the lab. Five tracked PNGs are synthetic offscreen/software QML renders, not screenshots of the installed Minflair. Automated layout, click, expansion, interruption and resize tests run without a compositor; shadows and full host/animation fidelity remain unvalidated. The Minflair session and configuration were not changed. No production shell or Prompt 13 started.
+
 ## Next priorities
 
 Review the experimental visual extraction with the user; validate shadow effects, host integration, live-equivalent rendering, motion and resources in a safely isolated environment before claiming visual fidelity or production readiness. Seek user approval for scope, visual fidelity and architecture before implementation. When authorized, resolve critical host/animation and multi-output tests in a disposable compositor, and review asset provenance. Preserve the operational security gaps; do not use sudo without explicit authorization. Keep source, isolated, runtime, hypotheses and decisions distinct.

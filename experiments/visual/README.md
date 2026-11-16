@@ -14,3 +14,5 @@ ThemedShadow is included solely as the original IslandBackground's required visu
 Run from repository root: `python -m unittest discover -s tests -v`. The QML fixture requires the pinned local checkout (or `MINFLAIR_AUDIT_SOURCE`) and `/usr/lib/qt6/bin/qmltestrunner`; it uses isolated temporary HOME/XDG, offscreen/software Qt and inert service stubs. Missing requirements cause a visible skip; a skip means differential behavior is **not validated**. No upstream installer, real socket, service or compositor is used. This fixture is not a production dependency or a complete GUI test harness.
 
 The IslandLeftPill reference was extracted on 2026-11-15 under the same repository GPLv3 notice; no file-specific copyright or author header was present. Its separate derivative is experimental; synthetic logo, workspaces and dashboard exist only in test fixtures. See [pill experiment](../../docs/visual/island-left-pill-experiment.md).
+
+A [partial integrated Island preview](preview/README.md) provides a normal window and reproducible synthetic captures. It does not change the reuse status or resolve the shadow limitations.
