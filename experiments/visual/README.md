@@ -22,3 +22,5 @@ A [partial integrated Island preview](preview/README.md) provides a normal windo
 Stage 13 preserved IslandClock and introduced a marked derivative plus ClockText helper; recording is intentionally absent from the idle-only preview. See [clock audit](../../docs/visual/island-clock-experiment.md).
 
 Stage 14 preserved IslandRightPill and a marked derivative; synthetic media and tray are laboratory-owned substitutes. See [right pill audit](../../docs/visual/island-right-pill-experiment.md).
+
+Stage 15 adds a partial experimental center based on the original IslandCenterPill contracts, not a full extraction. Source/license and differences are described in [center expansion](../../docs/visual/island-center-expansion.md).

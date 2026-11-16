@@ -72,6 +72,76 @@ TestCase {
         scene.toggleRight(); wait(50); scene.animationsEnabled=false
         tryVerify(function(){return !scene.controller.isRemoving}); compare(scene.rightPill.openProgress,0)
     }
+    function test_center_geometry_and_loader() {
+        let scene=createTemporaryObject(factory,this)
+        scene.animationsEnabled=false
+        let idle=scene.clock.implicitWidth+20
+        compare(scene.centerPill.width,idle)
+        mouseClick(scene.clock,scene.clock.width/2,scene.clock.height/2,Qt.LeftButton)
+        compare(scene.controller.activeIslandTarget,"center"); compare(scene.controller.effectivePanel,"calendar")
+        tryVerify(function(){return scene.centerPill.activeItem!==null})
+        for (let progress of [0,0.15,0.5,0.85,1]) {
+            scene.centerPill.openProgress=progress; wait(20)
+            fuzzyCompare(scene.centerPill.width,idle+(192-idle)*progress,0.0001)
+            fuzzyCompare(scene.centerPill.height,36+86*progress,0.0001)
+            fuzzyCompare(scene.centerPill.radius,18+14*progress,0.0001)
+            compare(scene.centerPill.x,Math.round((scene.width-scene.centerPill.width)/2))
+            fuzzyCompare(scene.centerPill.idleOpacity,Math.min(1,Math.max(0,1-progress/0.15)),0.0001)
+            fuzzyCompare(scene.centerPill.panelOpacity,Math.min(1,Math.max(0,(progress-0.2)/0.8)),0.0001)
+            fuzzyCompare(scene.centerPill.panelScale,0.94+0.06*Math.min(1,Math.max(0,(progress-0.15)/0.85)),0.0001)
+        }
+        scene.controller.isOpen=false; scene.controller.isRemoving=true
+        for (let progress of [0,0.15,0.5,0.85,1]) {
+            scene.centerPill.openProgress=progress
+            fuzzyCompare(scene.centerPill.panelOpacity,Math.min(1,Math.max(0,(progress-0.4)/0.6)),0.0001)
+            fuzzyCompare(scene.centerPill.panelScale,0.94+0.06*Math.min(1,Math.max(0,(progress-0.3)/0.7)),0.0001)
+        }
+        scene.centerPill.openProgress=1; scene.closePanel()
+        tryVerify(function(){return scene.centerPill.activeItem===null})
+        compare(scene.centerPill.openProgress,0)
+    }
+    function test_three_target_coordination() {
+        let scene=createTemporaryObject(factory,this); scene.animationsEnabled=false
+        for (let pair of [["left","center"],["center","left"],["center","right"],["right","center"],["left","right"],["right","left"]]) {
+            if (scene.controller.isOpen) scene.closePanel()
+            scene.requestPanel(pair[0]); scene.requestPanel(pair[1]); wait(40)
+            compare(scene.controller.activeIslandTarget,pair[1]); verify(scene.controller.isOpen)
+            compare(scene.leftPill.openProgress,pair[1]==="left"?1:0)
+            compare(scene.centerPill.openProgress,pair[1]==="center"?1:0)
+            compare(scene.rightPill.openProgress,pair[1]==="right"?1:0)
+            compare(scene.controller.effectivePanel,pair[1]==="left"?"dashboard":pair[1]==="center"?"calendar":"controlCenter")
+        }
+        scene.mediaMode=2; scene.requestPanel("right"); compare(scene.controller.effectivePanel,"music")
+        scene.clockShowDate=true; wait(100)
+        compare(scene.centerPill.width,scene.clock.implicitWidth+20)
+        for(let width of [320,640,1280]) {
+            scene.width=width; scene.requestPanel("center"); wait(30)
+            compare(scene.centerPill.x,Math.round((width-scene.centerPill.width)/2))
+            if (width === 320) verify(scene.rightPill.x < scene.centerPill.x+scene.centerPill.width, "compact center/right overlap")
+            scene.closePanel()
+        }
+    }
+    function test_center_interruption_and_pending() {
+        let scene=createTemporaryObject(factory,this)
+        scene.toggleCenter(); wait(50); scene.clockSeconds=true; scene.clockShowDate=true
+        tryCompare(scene.centerPill,"openProgress",1,1500)
+        scene.closePanel(); wait(50); verify(scene.centerPill.openProgress>0 && scene.centerPill.openProgress<1)
+        scene.toggleCenter(); wait(50); scene.clockSeconds=true; scene.clockShowDate=true
+        tryCompare(scene.centerPill,"openProgress",1,1500)
+        verify(scene.controller.isOpen && !scene.controller.isRemoving)
+        scene.requestPanel("left"); wait(40)
+        scene.controller.checkFinishClosing(); verify(scene.controller.isRemoving)
+        scene.requestPanel("right")
+        tryCompare(scene.rightPill,"openProgress",1,2500)
+        compare(scene.controller.activeIslandTarget,"right"); compare(scene.pendingTarget,"")
+        compare(scene.centerPill.openProgress,0); compare(scene.leftPill.openProgress,0)
+        scene.requestPanel("center"); wait(50); scene.animationsEnabled=false
+        tryVerify(function(){return scene.controller.activeIslandTarget==="center" && scene.controller.isOpen})
+        compare(scene.centerPill.openProgress,1); compare(scene.rightPill.openProgress,0)
+        scene.animationsEnabled=true; scene.closePanel(); tryCompare(scene.centerPill,"openProgress",0,1500)
+        tryVerify(function(){return !scene.controller.isRemoving})
+        tryCompare(scene.centerPill,"width",scene.clock.implicitWidth+20,1000)
+    }
     function test_animated_interruption() {
         let scene=createTemporaryObject(factory,this)
         scene.openPanel(); tryCompare(scene.leftPill,"openProgress",1,1500)

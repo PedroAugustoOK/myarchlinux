@@ -8,10 +8,10 @@ Rectangle {
     property alias centerPill: center
     property alias rightPill: right
     property alias controller: host
-    property alias clock: clock
-    property alias clockSeconds: clock.clockSeconds
-    property alias clock24h: clock.clock24h
-    property alias clockShowDate: clock.clockShowDate
+    property alias clock: center.clock
+    property alias clockSeconds: center.clock.clockSeconds
+    property alias clock24h: center.clock.clock24h
+    property alias clockShowDate: center.clock.clockShowDate
     signal calendarRequested()
     property bool animationsEnabled: true
     property bool showWorkspaces: false
@@ -21,19 +21,20 @@ Rectangle {
     onAnimationsEnabledChanged: {
         if (!animationsEnabled && host.isRemoving) Qt.callLater(function() {
             if (!scene.animationsEnabled && host.isRemoving) {
-                if (host.activeIslandTarget === "left") left.openProgress=0; else right.openProgress=0
+                targetPill(host.activeIslandTarget).openProgress=0
                 host.checkFinishClosing()
             }
         })
     }
+    function targetPill(target) { return target === "left" ? left : target === "right" ? right : center }
     function startTarget(target) {
         host.activeIslandTarget=target; host.isRemoving=false; host.isOpen=true
-        if (target === "left") left.openProgress=1; else right.openProgress=1
+        targetPill(target).openProgress=1
     }
     function openPanel() { requestPanel("left") }
     function closePanel() {
         host.isOpen=false; host.isRemoving=true
-        if (host.activeIslandTarget === "left") left.openProgress=0; else right.openProgress=0
+        targetPill(host.activeIslandTarget).openProgress=0
         if (!animationsEnabled) host.checkFinishClosing()
     }
     function requestPanel(target) {
@@ -47,16 +48,17 @@ Rectangle {
     }
     function togglePanel() { requestPanel("left") }
     function toggleRight() { requestPanel("right") }
+    function toggleCenter() { requestPanel("center") }
     // Deterministic sampling only; not a temporal animation measurement.
     function sample(progress) {
         animationsEnabled=false; host.isOpen=progress>0; host.isRemoving=false
-        host.activeIslandTarget="left"; right.openProgress=0; left.openProgress=progress
+        host.activeIslandTarget="left"; right.openProgress=0; center.openProgress=0; left.openProgress=progress
     }
     QtObject {
         id: host
         property string activeIslandTarget: "left"
         readonly property bool showMediaOnRight: scene.mediaMode !== 0
-        readonly property string effectivePanel: scene.mediaMode === 0 ? "controlCenter" : "music"
+        readonly property string effectivePanel: activeIslandTarget === "left" ? "dashboard" : activeIslandTarget === "center" ? "calendar" : (scene.mediaMode === 0 ? "controlCenter" : "music")
         property bool isOpen: false
         property bool isRemoving: false
         readonly property real idleGlyph: 20
@@ -66,7 +68,7 @@ Rectangle {
         readonly property real edgeMargin: 16
         readonly property real pillGap: 10
         function checkFinishClosing() {
-            if (!isRemoving || isOpen) return
+            if (!isRemoving || isOpen || scene.targetPill(activeIslandTarget).openProgress > 0.001) return
             isRemoving=false
             if (scene.pendingTarget !== "") { let next=scene.pendingTarget; scene.pendingTarget=""; scene.startTarget(next) }
         }
@@ -79,34 +81,37 @@ Rectangle {
             Text { anchors.centerIn: parent; text: host.activeIslandTarget === "right" ? "Right panel" : "Preview panel"; color: "#d1d1d1"; font.pixelSize: 13 }
         }
     }
+    Component {
+        id: calendarPanel
+        Item {
+            implicitWidth: 160; implicitHeight: 90; property var widget
+            Column {
+                anchors.centerIn: parent; spacing: 8
+                Text { text: "NOVEMBER 2026"; color: "#d1d1d1"; font.pixelSize: 12; font.bold: true }
+                Text { text: "M    T    W    T    F    S    S"; color: "#a77ef5"; font.pixelSize: 10 }
+                Text { text: "16   17   18   19   20   21   22"; color: "#d1d1d1"; font.pixelSize: 10 }
+            }
+        }
+    }
     QtObject {
         id: metrics
+        function getTargetPadding(name) { return 16 }
         function getTargetWidth(name, item, ignored) { return 192 }
         function getTargetHeight(name, item) { return 122 }
         function getTargetRadius(name) { return 32 }
         function getContentWidth(name, item) { return 160 }
         function getContentHeight(name, item) { return 90 }
-        function getComponent(name) { return dashboard }
+        function getComponent(name) { return name === "calendar" ? calendarPanel : dashboard }
     }
     Item {
         id: barArea
         anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
         anchors.topMargin: 8; height: parent.height - 8
-        Visual.IslandBackground {
+        Visual.IslandCenterPartial {
             id: center
-            x: Math.round((barArea.width - width) / 2); y: 0
-            width: clock.implicitWidth + 20; height: 36; radius: 18
-            color: "#030107"; enableShadow: false
-            HoverHandler { id: centerHover; enabled: !host.isOpen && !host.isRemoving }
-            transform: Translate {
-                y: centerHover.hovered && !host.isOpen && !host.isRemoving ? 4 : 0
-                Behavior on y { enabled: scene.animationsEnabled; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-            }
-            Visual.IslandClock {
-                id: clock; anchors.centerIn: parent
-                clickable: !host.isOpen && !host.isRemoving
-                onCalendarRequested: scene.calendarRequested()
-            }
+            islandBar: host; islandComponents: metrics; islandContainer: barArea
+            color: "#030107"; enableShadow: false; animationsEnabled: scene.animationsEnabled
+            onCalendarRequested: { scene.calendarRequested(); scene.toggleCenter() }
         }
         Visual.IslandRightPill {
             id: right

@@ -24,4 +24,6 @@ class PreviewTest(unittest.TestCase):
             self.assertIn('PASS   : qmltestrunner::IntegratedIslandPreview::test_animated_interruption',run.stdout)
             self.assertIn('PASS   : qmltestrunner::IntegratedIslandPreview::test_right_modes_and_switch',run.stdout)
             self.assertIn('PASS   : qmltestrunner::IntegratedIslandPreview::test_animated_target_switch',run.stdout)
+            for name in ('test_center_geometry_and_loader','test_three_target_coordination','test_center_interruption_and_pending'):
+                self.assertIn('PASS   : qmltestrunner::IntegratedIslandPreview::'+name,run.stdout)
             self.assertNotIn('TypeError:',run.stdout)

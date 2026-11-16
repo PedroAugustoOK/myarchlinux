@@ -6,11 +6,12 @@ TestCase {
     name: "CapturePreview"
     visible: true; width: 640; height: 200; when: windowShown
     Component { id: factory; P.PreviewScene { width: 640; height: 200 } }
-    function capture(name,progress,width,workspaces,seconds,date,format24,media,tray,targetRight) {
+    function capture(name,progress,width,workspaces,seconds,date,format24,media,tray,targetRight,centerProgress) {
         let scene=createTemporaryObject(factory,this)
         scene.width=width; scene.sample(progress); scene.showWorkspaces=workspaces
         scene.mediaMode=media || 0; scene.trayVisible=!!tray
         if (targetRight) { scene.animationsEnabled=false; scene.toggleRight() }
+        if (centerProgress !== undefined) { scene.animationsEnabled=false; scene.toggleCenter(); scene.centerPill.openProgress=centerProgress }
         scene.clockSeconds=!!seconds; scene.clockShowDate=!!date; scene.clock24h=(format24 !== false)
         wait(180)
         let img=grabImage(scene)
@@ -21,9 +22,9 @@ TestCase {
         let leftX=Math.round(scene.leftPill.x+6+(progress>0 ? -4 : 0))
         let leftY=Math.round(8+Math.min(scene.leftPill.height/2,30)+(progress>0 ? 4 : 0))
         verify(img.pixel(leftX,leftY).r<background.r-0.05, "left pill must be rendered")
-        if (progress===1 || targetRight) {
+        if (progress===1 || targetRight || centerProgress===1) {
             let found=false
-            for(let yy=15; yy<140; yy++) for(let xx=Math.max(0,targetRight ? scene.rightPill.x+4 : scene.leftPill.x-4); xx<(targetRight ? scene.rightPill.x+scene.rightPill.width+4 : scene.leftPill.x+scene.leftPill.width-4); xx++) {
+            for(let yy=15; yy<140; yy++) for(let xx=Math.max(0,centerProgress===1 ? scene.centerPill.x : targetRight ? scene.rightPill.x+4 : scene.leftPill.x-4); xx<(centerProgress===1 ? scene.centerPill.x+scene.centerPill.width : targetRight ? scene.rightPill.x+scene.rightPill.width+4 : scene.leftPill.x+scene.leftPill.width-4); xx++) {
                 if (img.pixel(xx,yy).r>0.55) found=true
             }
             verify(found,"synthetic expanded content must be visible")
@@ -31,6 +32,9 @@ TestCase {
         console.log("CAPTURE_FONT", scene.clock.resolvedFontFamily)
         img.save("experiments/visual/preview/references/"+name+".png")
     }
+    function test_center_expanded() { capture("center-expanded",0,640,false,false,false,true,0,false,false,1) }
+    function test_center_half() { capture("center-half",0,640,false,false,false,true,0,false,false,0.5) }
+    function test_center_compact() { capture("center-compact",0,320,false,false,false,true,0,false,false,1) }
     function test_idle() { capture("idle",0,640,false) }
     function test_expanded() { capture("expanded",1,640,false) }
     function test_half() { capture("half",0.5,640,false) }
