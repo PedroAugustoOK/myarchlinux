@@ -2,6 +2,12 @@
 
 Last updated: 2026-11-15. Foundation, five bounded Minflair audits and a sixth-stage architecture proposal are documented; the proposal awaits user review and implementation has not started.
 
+## Updated project vision — user direction for stage 7
+
+MyArchLinux is intended as a cohesive, minimal, modular, keyboard-focused Arch Linux environment that progressively replaces Omarchy for daily use, not merely a shell or dotfiles collection. Minflair is the primary visual reference; Omarchy is a later usability and functionality reference, including possible packages/AUR, themes, wallpaper, launcher, Omasnap, Wi-Fi and Bluetooth; Frameshell remains a complementary future functional reference. Those capabilities are investigation topics, not approved implementation. Quickshell/QML remain under evaluation.
+
+The user set this order: (1) visual reverse engineering of Minflair; (2) MyArchLinux visual specification; (3) incremental own shell; (4) Arch environment development/integration; (5) performance, usability and maintenance refinement. Prior architecture remains a proposal pending approval. Do not implement the shell or begin a broad Omarchy/Frameshell audit in this stage.
+
 ## Confirmed decisions
 
 Hyprland compositor; Arch Linux initial development base; Minflair primary visual reference; Frameshell later functional reference; Quickshell under evaluation; Convex and Island are initial bar targets. Default applications and integrations are undecided. No shell rewrite or removal in this phase.
@@ -38,7 +44,7 @@ Original AppState and WidgetLoader were run together with inert Quickshell proce
 
 ## Next priorities
 
-Await user review of scope, core policy and architecture. When authorized, resolve critical host/animation and multi-output tests in a disposable compositor, and review asset provenance. Preserve the operational security gaps; do not use sudo without explicit authorization. Keep source, isolated, runtime, hypotheses and decisions distinct.
+Complete the present visual specification and seek user review of visual fidelity, scope, core policy and architecture. When authorized, resolve critical host/animation and multi-output tests in a disposable compositor, and review asset provenance. Preserve the operational security gaps; do not use sudo without explicit authorization. Keep source, isolated, runtime, hypotheses and decisions distinct.
 
 ## Recovery on a fresh Arch installation
 
