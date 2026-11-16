@@ -10,7 +10,7 @@ The user set this order: (1) visual reverse engineering of Minflair; (2) MyArchL
 
 ## Confirmed decisions
 
-Hyprland compositor; Arch Linux initial development base; Minflair primary visual reference; Frameshell later functional reference; Quickshell under evaluation; Convex and Island are initial bar targets. Default applications and integrations are undecided. No shell rewrite or removal in this phase.
+Hyprland compositor; Arch Linux initial development base; Minflair primary visual reference; Frameshell later functional reference; Quickshell under evaluation; Convex and Island are initial bar targets. Default applications and integrations are undecided. The user approved selective Minflair visual code reuse, minimal adaptation, comparative testing and GPLv3 for the future shell in Prompt 08; see [decision](docs/decisions/0001-visual-reuse-gplv3.md). The exact version-only/or-later formulation, final distribution composition, assets and architecture remain undecided. No full shell implementation or removal is approved in this phase.
 
 ## Verified state
 
@@ -46,9 +46,13 @@ Original AppState and WidgetLoader were run together with inert Quickshell proce
 
 See [visual specification and coverage](docs/visual/minflair-visual-specification.md) and [priority asset provenance](docs/visual/visual-assets-and-licenses.md). The current priority is a source-grounded visual identity specification for Convex and Island before implementation; Omarchy is a later usability and functional reference, not investigated in this stage. The architecture proposal remains unapproved. The original Convex `getPath` is tested offscreen at selected points with inert stubs; eight cubic segments are source-confirmed and isolated-tested. Seven Python tests and nested Qt Quick Test (16 passes including setup/cleanup, zero skips) passed. No screenshot was made, so rendered appearance, actual font/theme, animation timing, complete geometry, multi-output and live host interactions remain pending. Original assets were not copied. Font package licenses were inspected locally, while individual icon provenance is largely unresolved. The battery sudoers, dry-run, XDG, backup and MPRIS risks above remain open.
 
+## Eighth-stage visual extraction — experimental, not production
+
+See [extraction report](docs/visual/visual-extraction-experiment.md), [laboratory and provenance](experiments/visual/README.md), and [GPLv3 decision](docs/decisions/0001-visual-reuse-gplv3.md). ConvexShape and IslandBackground have faithful reference copies and small adapted derivatives; original ThemedShadow is included only for the reference fixture. The originals are hash-checked. Eight sampled Convex path cases match exactly, and shadow-free same-backend raster cases match with positive fill checks. Initial image comparisons accidentally captured an invisible container; these were discarded and the fixture corrected. Shadow, GPU/Wayland, animation timing and production host integration remain pending. Components are conditionally suitable for experimentation, not approved for production. No Minflair installation or session was modified.
+
 ## Next priorities
 
-Review the partial visual specification with the user; obtain safe isolated visual references and validate remaining geometry, motion, colors and fonts before treating it as complete. Seek user approval for scope, visual fidelity and architecture before implementation. When authorized, resolve critical host/animation and multi-output tests in a disposable compositor, and review asset provenance. Preserve the operational security gaps; do not use sudo without explicit authorization. Keep source, isolated, runtime, hypotheses and decisions distinct.
+Review the experimental visual extraction with the user; validate shadow effects, host integration, live-equivalent rendering, motion and resources in a safely isolated environment before claiming visual fidelity or production readiness. Seek user approval for scope, visual fidelity and architecture before implementation. When authorized, resolve critical host/animation and multi-output tests in a disposable compositor, and review asset provenance. Preserve the operational security gaps; do not use sudo without explicit authorization. Keep source, isolated, runtime, hypotheses and decisions distinct.
 
 ## Recovery on a fresh Arch installation
 

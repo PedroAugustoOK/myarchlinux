@@ -1,17 +1,29 @@
 """Run original pinned AppState with inert QML service stubs and no Wayland/DBus."""
 import os
+import hashlib
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
 
+LAB = Path(__file__).resolve().parents[1] / 'experiments/visual'
 ROOT = Path(os.environ.get('MINFLAIR_AUDIT_SOURCE', Path.home() / '.minflair'))
 REV = 'd2d47d005932455ba5dadf82d7b7fec48c0d0ad6'
 TEST = Path(__file__).parent / 'qml'
 RUNNER = Path('/usr/lib/qt6/bin/qmltestrunner')
 
 class OriginalAppStateTest(unittest.TestCase):
+    def test_reference_hashes(self):
+        expected = {
+            'ConvexShape.qml': '30cf8ce1ea3307b9ee76cdfdf1374387443d4944bbb2365e566899941ebe4e50',
+            'IslandBackground.qml': 'ded348a4cacbb2de8e4fbcd8fb1753e0f482c03117bc09bad9437056fae13cad',
+            'ThemedShadow.qml': 'c9d1c3f067eff13b746bd2c270d48d838d426b3c3734aa523dc410deb7210906',
+        }
+        for filename, sha in expected.items():
+            with self.subTest(filename=filename):
+                self.assertEqual(hashlib.sha256((LAB/'original'/filename).read_bytes()).hexdigest(), sha)
+
     def test_original_with_inert_imports(self):
         source = ROOT / 'config/quickshell/Core/Services/AppState.qml'
         loader_source = ROOT / 'config/quickshell/Core/Windows/WidgetLoader.qml'
@@ -34,7 +46,12 @@ class OriginalAppStateTest(unittest.TestCase):
             (io/'Process.qml').write_text('import QtQuick\nQtObject { property var command; property bool running: false; signal exited() }\n')
             (io/'SocketServer.qml').write_text('import QtQuick\nQtObject { property string path; property bool active: false; property Component handler }\n')
             (io/'Socket.qml').write_text('import QtQuick\nQtObject { property bool connected: false }\n')
-            components=module('qs/Core/Components', 'module qs.Core.Components\nDummy 1.0 Dummy.qml\n')
+            components=module('qs/Core/Components', 'module qs.Core.Components\nDummy 1.0 Dummy.qml\nThemedShadow 1.0 ThemedShadow.qml\n')
+            shutil.copyfile(LAB/'original/ThemedShadow.qml', components/'ThemedShadow.qml')
+            for name in ('original', 'adapted'):
+                lab = module('Visual' + name.title(), 'module Visual' + name.title() + '\nConvexShape 1.0 ConvexShape.qml\nIslandBackground 1.0 IslandBackground.qml\n')
+                for component in ('ConvexShape.qml', 'IslandBackground.qml'):
+                    shutil.copyfile(LAB/name/component, lab/component)
             (components/'Dummy.qml').write_text('import QtQuick\nQtObject {}\n')
             visual=module('qs/VisualFixture', 'module qs.VisualFixture\nConvexShape 1.0 ConvexShape.qml\n')
             shutil.copyfile(shape_source, visual/'ConvexShape.qml')
@@ -49,7 +66,7 @@ class OriginalAppStateTest(unittest.TestCase):
             shutil.copyfile(source, svc/'AppState.qml')
             (svc/'SettingsService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string barStyle: "convex"; readonly property bool barConvexMode: barStyle === "convex"; readonly property bool barIslandMode: barStyle === "island" }\n')
             (svc/'DisplayProfileService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool gameModeActive: false }\n')
-            (svc/'HyprlandService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool hyprShadow: false; property int hyprShadowRange: 8 }\n')
+            (svc/'HyprlandService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool hyprShadow: false; property int hyprShadowRange: 8; property real hyprShadowRenderPower: 0 }\n')
             (svc/'SystemInfoService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string powerProfile: "balanced" }\n')
             env={'HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),'XDG_CACHE_HOME':str(home/'cache'),
                  'XDG_RUNTIME_DIR':str(home),'QT_QPA_PLATFORM':'offscreen','QT_QUICK_BACKEND':'software',
@@ -58,6 +75,8 @@ class OriginalAppStateTest(unittest.TestCase):
             print("\nQt Quick Test output:\n" + run.stdout, flush=True)
             self.assertEqual(run.returncode,0,run.stdout)
             self.assertRegex(run.stdout, r"Totals: [0-9]+ passed, 0 failed, 0 skipped", run.stdout)
+            self.assertIn("VisualDifferential::test_convex_paths", run.stdout)
+            self.assertIn("VisualDifferential::test_island_raster", run.stdout)
             self.assertIn("OriginalConvexGeometry::test_segment_landmarks", run.stdout)
             self.assertIn("OriginalAppState::test_convexSlotsAndFocus", run.stdout)
             self.assertIn("OriginalWidgetLoaderWithStubs::test_late_completion_after_reopen", run.stdout)

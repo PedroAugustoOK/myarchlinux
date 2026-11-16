@@ -1,3 +1,5 @@
+> **Prompt 08 update:** user-approved selective QML reuse is documented in the [GPLv3 decision](../decisions/0001-visual-reuse-gplv3.md). This prior asset inventory remains a historical assessment; approval does not extend automatically to fonts, SVGs or other assets.
+
 # Priority visual assets and provenance
 
 Reference: Minflair `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`; paths below refer to `config/quickshell/` at that revision. This is an evidence inventory, not legal advice or permission to copy. No original asset or font is included in MyArchLinux. An upstream project license does not automatically establish rights in every included third-party asset. Reference aesthetics, an independently written specification, independent implementation, adaptation of source, and redistribution of an asset are distinct activities; each reuse decision requires review.

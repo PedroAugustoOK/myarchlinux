@@ -1,3 +1,5 @@
+> **Prompt 08 update:** selective visual-code reuse is now approved for the bounded experimental scope; see the [GPLv3 decision](../decisions/0001-visual-reuse-gplv3.md) and [extraction report](visual-extraction-experiment.md). The source-derived specification below remains historically accurate; it is not production approval.
+
 # Minflair visual specification for MyArchLinux — review draft
 
 Reference source: Minflair `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`. This is an independent descriptive specification and **not approval to copy code/assets or implement a shell**. SOURCE-CONFIRMED = inspected pinned source; VERIFIED ISOLATED = original QML expression tested with stubs; VISUALLY VERIFIED = observed pixels under documented conditions; DOCUMENTED = upstream claim; INFERRED = interpretation; PENDING = unresolved. No actual Minflair screenshot was collected or published: the live session can contain private content. No statement here is labeled VISUALLY VERIFIED. Drawings below are original **schematic reconstructions, not captures or scale drawings**.

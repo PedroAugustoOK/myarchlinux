@@ -1,5 +1,7 @@
 # MyArchLinux architecture proposal and roadmap
 
+> **Prompt 08 update:** the user has approved selective visual-code reuse and GPLv3 for the future shell. The original alternatives below remain historical proposals, not final architecture; see the [decision](../decisions/0001-visual-reuse-gplv3.md) and [experiment](../visual/visual-extraction-experiment.md).
+
 **Status: PROPOSED — awaiting user review.** This document does not authorize implementation, removal or direct reuse. Existing user-confirmed decisions: Arch Linux development, Hyprland compositor, Minflair visual reference, future Frameshell study, Convex and Island styles, and controlled project configuration. Quickshell remains under evaluation. Functional requirements and classification are in [functional scope](functional-scope-proposal.md). Evidence is the local Minflair revision `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`, [core lifecycle audit](../audits/2026-11-15-core-bar-lifecycle.md), prior audits and versioned documentation linked below. All interfaces and invariants below are **proposals**, not claimed Quickshell APIs or confirmed user decisions.
 
 ## Recommendation: own a small composition, evaluate Quickshell first
