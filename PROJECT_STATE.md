@@ -97,3 +97,7 @@ The experimental preview now uses an adapted original AnimatedMinflair vector an
 ## Stage 17 — consolidated Island preview
 
 The experimental Island is **READY WITH LIMITATIONS** as a visual reference, not production-ready. Workspace click-to-host and animation-interruption coverage now catches and fixes a stuck intermediate width. A normal Qt 6.12 window reported GraphicsInfo.OpenGL; an isolated original/adapted IslandBackground shadow comparison matched for one controlled parameter set with visible exterior pixels. Software shadow comparison remains skipped and broader effects are pending. The QML preview and user session remain separate. Candidate Quickshell host contracts and unapproved architecture decisions are documented in [readiness](docs/visual/island-consolidation-readiness.md). No real PanelWindow or services were created.
+
+## Stage 18 — Single Island preview
+
+The experimental preview offers Three-Pill and Single modes. The latter reuses the adapted logo, clock and synthetic visualizer with source-derived dynamic geometry. Explicit synthetic media availability and playback are separate; panel intent and visual target are separate. Mode changes close/reset transitions and preserve preferences. No system services or layer surface were introduced. See [Single mode assessment](docs/visual/island-single-mode.md) and [preview instructions](experiments/visual/preview/README.md). The partial center, synthetic content, shadow and compact-layout limitations remain; the shell is not implemented.

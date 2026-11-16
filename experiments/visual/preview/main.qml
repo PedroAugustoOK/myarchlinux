@@ -8,7 +8,9 @@ Window {
     PreviewScene { id: scene; anchors.fill: parent; focus: true
         Keys.onSpacePressed: togglePanel()
         Keys.onPressed: event => {
-            if (event.key === Qt.Key_A) { animationsEnabled=!animationsEnabled; event.accepted=true }
+            if (event.key === Qt.Key_I) { singlePill=!singlePill; event.accepted=true }
+            else if (event.key === Qt.Key_P) { rightMode=rightMode === "auto" ? "music" : rightMode === "music" ? "control_center" : "auto"; event.accepted=true }
+            else if (event.key === Qt.Key_A) { animationsEnabled=!animationsEnabled; event.accepted=true }
             else if (event.key === Qt.Key_W) { showWorkspaces=!showWorkspaces; event.accepted=true }
             else if (event.key === Qt.Key_S) { clockSeconds=!clockSeconds; event.accepted=true }
             else if (event.key === Qt.Key_D) { clockShowDate=!clockShowDate; event.accepted=true }
@@ -23,7 +25,7 @@ Window {
     }
     Text {
         anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottomMargin: 18
-        text: "Preview controls: Space open/close · W workspaces · A animations · S seconds · D date · H 12/24h · J workspace · C center · R right · M media · T tray · Esc exit"
+        text: "Preview controls: I mode · P right preference · Space open/close · W workspaces · A animations · S seconds · D date · H 12/24h · J workspace · C center · R right · M media · T tray · Esc exit"
         color: "#b8b3c2"; font.pixelSize: 12
     }
 }

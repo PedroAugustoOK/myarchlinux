@@ -36,6 +36,32 @@ TestCase {
         console.log("CAPTURE_FONT", scene.clock.resolvedFontFamily)
         img.save("experiments/visual/preview/references/"+name+".png")
     }
+    function captureSingle(name, media, seconds, date, format24, expanded, width) {
+        let scene=createTemporaryObject(factory,this); scene.width=width || 640
+        scene.animationsEnabled=false; scene.singlePill=true; scene.mediaMode=media
+        scene.clockSeconds=!!seconds; scene.clockShowDate=!!date; scene.clock24h=(format24 !== false)
+        if (expanded) scene.requestNamedPanel("calendar")
+        wait(180)
+        verify(!scene.leftPill.visible && !scene.rightPill.visible)
+        let img=grabImage(scene); compare(img.width,scene.width); compare(img.height,200)
+        verify(img.pixel(0,0).r > img.pixel(Math.round(scene.centerPill.x+6),26).r+0.05, "center must render")
+        let star=findChild(scene.centerPill,"singleStar")
+        if (!expanded) {
+            verify(star && star.visible); let point=star.mapToItem(scene,10,10)
+            let pixel=img.pixel(Math.round(point.x),Math.round(point.y))
+            verify(pixel.b>pixel.g+0.1 && pixel.b>0.4,"single vector logo must render")
+        } else verify(scene.centerPill.activeItem !== null, "expanded content must exist")
+        console.log("CAPTURE_FONT",scene.clock.resolvedFontFamily)
+        img.save("experiments/visual/preview/references/"+name+".png")
+    }
+    function test_single_idle() { captureSingle("single-idle",0) }
+    function test_single_paused() { captureSingle("single-paused",1) }
+    function test_single_playing() { captureSingle("single-playing",2) }
+    function test_single_seconds() { captureSingle("single-seconds",0,true) }
+    function test_single_date() { captureSingle("single-date",0,false,true) }
+    function test_single_twelve() { captureSingle("single-twelve",0,false,false,false) }
+    function test_single_expanded() { captureSingle("single-expanded",0,false,false,true,true) }
+    function test_single_compact() { captureSingle("single-compact",2,false,true,true,false,320) }
     function test_center_expanded() { capture("center-expanded",0,640,false,false,false,true,0,false,false,1) }
     function test_center_half() { capture("center-half",0,640,false,false,false,true,0,false,false,0.5) }
     function test_center_compact() { capture("center-compact",0,320,false,false,false,true,0,false,false,1) }

@@ -2,6 +2,8 @@
 // Source: t4lentles5/minflair d2d47d005932455ba5dadf82d7b7fec48c0d0ad6.
 // License and provenance: ../LICENSE and ../README.md. Not the complete component.
 import QtQuick
+import qs.Core.Components
+import qs.Modules.Bar.Components
 
 IslandBackground {
     id: root
@@ -9,11 +11,13 @@ IslandBackground {
     required property QtObject islandComponents
     required property Item islandContainer
     property bool animationsEnabled: true
+    property bool singlePill: false
+    property bool mediaPlaying: false
     property real openProgress: 0
     readonly property bool isTarget: islandBar.activeIslandTarget === "center" && (islandBar.isOpen || islandBar.isRemoving)
     readonly property bool isHovered: centerHover.hovered && !islandBar.isOpen && openProgress === 0
     readonly property bool isTranslated: isHovered || isTarget || openProgress > 0
-    readonly property real idleW: clock.implicitWidth + 20
+    readonly property real idleW: (singlePill ? idleRow.implicitWidth : clock.implicitWidth) + 20
     property real smoothIdleW: idleW
     readonly property real panelW: isTarget ? islandComponents.getTargetWidth(islandBar.effectivePanel, panelLoader.item, 0) : smoothIdleW
     readonly property real panelH: isTarget ? islandComponents.getTargetHeight(islandBar.effectivePanel, panelLoader.item) : islandBar.idleHeight
@@ -27,6 +31,8 @@ IslandBackground {
     readonly property alias panelOpacity: panelContent.opacity
     readonly property alias panelScale: panelContent.scale
     signal calendarRequested()
+    signal dashboardRequested()
+    signal musicRequested()
 
     z: isTarget ? 10 : 1
     x: Math.round((islandContainer.width - width) / 2)
@@ -39,11 +45,26 @@ IslandBackground {
     Item {
         id: idleContent
         anchors.centerIn: parent
-        width: clock.implicitWidth; height: clock.implicitHeight
+        width: idleRow.implicitWidth; height: idleRow.implicitHeight
         opacity: Math.min(1, Math.max(0, 1 - root.openProgress / 0.15))
         visible: opacity > 0.001
-        IslandClock { id: clock; anchors.centerIn: parent; clickable: !islandBar.isOpen && !islandBar.isRemoving; onCalendarRequested: root.calendarRequested() }
+        Row {
+            id: idleRow; anchors.centerIn: parent; spacing: root.singlePill ? 8 : 5
+            Item {
+                objectName: "singleStar"; visible: root.singlePill; width: 20; height: 20
+                AnimatedMinflair { anchors.centerIn: parent; iconSize: 20; animationsEnabled: root.animationsEnabled && root.singlePill }
+                MouseArea { anchors.fill: parent; enabled: !islandBar.isOpen; onClicked: root.dashboardRequested() }
+            }
+            IslandClock { id: clock; anchors.verticalCenter: parent.verticalCenter; clickable: !islandBar.isOpen && !islandBar.isRemoving; onCalendarRequested: root.calendarRequested() }
+            Item {
+                objectName: "singleVisualizer"; visible: root.singlePill && root.mediaPlaying; width: 14; height: 16
+                anchors.verticalCenter: parent.verticalCenter
+                SyntheticBars { anchors.centerIn: parent; maxBarHeight: 16; animationsEnabled: root.animationsEnabled }
+                MouseArea { anchors.fill: parent; enabled: !islandBar.isOpen; onClicked: root.musicRequested() }
+            }
+        }
     }
+
     Item {
         id: panelContent
         anchors.fill: parent; anchors.margins: islandComponents.getTargetPadding(islandBar.effectivePanel)

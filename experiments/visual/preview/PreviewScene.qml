@@ -14,9 +14,15 @@ Rectangle {
     property alias clockShowDate: center.clock.clockShowDate
     signal calendarRequested()
     property bool animationsEnabled: true
+    property bool singlePill: false
+    property string rightMode: "auto"
+    property bool resetting: false
+    property string pendingPanel: ""
     property bool showWorkspaces: false
     property int activeWorkspace: 1
-    property int mediaMode: 0 // 0 control, 1 paused, 2 playing
+    property int mediaMode: 0 // keyboard fixture: 0 none, 1 paused, 2 playing
+    property bool mediaAvailable: mediaMode !== 0 // synthetic metadata available
+    property bool mediaPlaying: mediaMode === 2
     property bool trayVisible: false
     property string pendingTarget: ""
     onAnimationsEnabledChanged: {
@@ -27,29 +33,44 @@ Rectangle {
             }
         })
     }
-    function targetPill(target) { return target === "left" ? left : target === "right" ? right : center }
-    function startTarget(target) {
-        host.activeIslandTarget=target; host.isRemoving=false; host.isOpen=true
-        targetPill(target).openProgress=1
+    onSinglePillChanged: {
+        resetting=true; pendingTarget=""; pendingPanel=""
+        host.isOpen=false; host.isRemoving=false
+        left.openProgress=0; center.openProgress=0; right.openProgress=0
+        host.currentPanel=""; resetting=false
     }
-    function openPanel() { requestPanel("left") }
+    function targetPill(target) { return target === "left" ? left : target === "right" ? right : center }
+    function targetForPanel(panel) {
+        if (singlePill) return "center"
+        if (panel === "dashboard") return "left"
+        if (panel === "music") return host.showMediaOnRight ? "right" : "center"
+        if (panel === "controlCenter") return host.showMediaOnRight ? "center" : "right"
+        return "center"
+    }
+    function startTarget(target, panel) {
+        host.activeIslandTarget=target; host.currentPanel=panel || (target === "left" ? "dashboard" : target === "center" ? "calendar" : (host.showMediaOnRight ? "music" : "controlCenter"))
+        host.isRemoving=false; host.isOpen=true; targetPill(target).openProgress=1
+    }
+    function openPanel() { requestNamedPanel("dashboard") }
     function closePanel() {
         host.isOpen=false; host.isRemoving=true
         targetPill(host.activeIslandTarget).openProgress=0
         if (!animationsEnabled) host.checkFinishClosing()
     }
-    function requestPanel(target) {
+    function requestNamedPanel(panel) {
+        let target=targetForPanel(panel)
         if (host.isRemoving) {
-            if (host.activeIslandTarget===target) { pendingTarget=""; startTarget(target) }
-            else pendingTarget=target
+            if (host.activeIslandTarget===target && host.currentPanel===panel) { pendingTarget=""; pendingPanel=""; startTarget(target,panel) }
+            else { pendingTarget=target; pendingPanel=panel }
         } else if (host.isOpen) {
-            if (host.activeIslandTarget===target) { pendingTarget=""; closePanel() }
-            else { pendingTarget=target; closePanel() }
-        } else startTarget(target)
+            if (host.activeIslandTarget===target && host.currentPanel===panel) { pendingTarget=""; pendingPanel=""; closePanel() }
+            else { pendingTarget=target; pendingPanel=panel; closePanel() }
+        } else startTarget(target,panel)
     }
-    function togglePanel() { requestPanel("left") }
-    function toggleRight() { requestPanel("right") }
-    function toggleCenter() { requestPanel("center") }
+    function requestPanel(target) { requestNamedPanel(target === "left" ? "dashboard" : target === "center" ? "calendar" : (host.showMediaOnRight ? "music" : "controlCenter")) }
+    function togglePanel() { requestNamedPanel("dashboard") }
+    function toggleRight() { requestNamedPanel(host.showMediaOnRight ? "music" : "controlCenter") }
+    function toggleCenter() { requestNamedPanel("calendar") }
     // Deterministic sampling only; not a temporal animation measurement.
     function sample(progress) {
         animationsEnabled=false; host.isOpen=progress>0; host.isRemoving=false
@@ -58,8 +79,9 @@ Rectangle {
     QtObject {
         id: host
         property string activeIslandTarget: "left"
-        readonly property bool showMediaOnRight: scene.mediaMode !== 0
-        readonly property string effectivePanel: activeIslandTarget === "left" ? "dashboard" : activeIslandTarget === "center" ? "calendar" : (scene.mediaMode === 0 ? "controlCenter" : "music")
+        readonly property bool showMediaOnRight: scene.rightMode === "music" || (scene.rightMode === "auto" && scene.mediaAvailable)
+        property string currentPanel: ""
+        readonly property string effectivePanel: currentPanel
         property bool isOpen: false
         property bool isRemoving: false
         readonly property real idleGlyph: 20
@@ -71,7 +93,7 @@ Rectangle {
         function checkFinishClosing() {
             if (!isRemoving || isOpen || scene.targetPill(activeIslandTarget).openProgress > 0.001) return
             isRemoving=false
-            if (scene.pendingTarget !== "") { let next=scene.pendingTarget; scene.pendingTarget=""; scene.startTarget(next) }
+            if (scene.pendingTarget !== "") { let next=scene.pendingTarget, panel=scene.pendingPanel; scene.pendingTarget=""; scene.pendingPanel=""; scene.startTarget(next,panel) }
         }
     }
     Component {
@@ -110,24 +132,29 @@ Rectangle {
         anchors.topMargin: 8; height: parent.height - 8
         Visual.IslandCenterPartial {
             id: center
+            singlePill: scene.singlePill; mediaPlaying: scene.mediaPlaying
+            onDashboardRequested: scene.requestNamedPanel("dashboard")
+            onMusicRequested: scene.requestNamedPanel("music")
             islandBar: host; islandComponents: metrics; islandContainer: barArea
-            color: "#030107"; enableShadow: false; animationsEnabled: scene.animationsEnabled
+            color: "#030107"; enableShadow: false; animationsEnabled: scene.animationsEnabled && !scene.resetting
             onCalendarRequested: { scene.calendarRequested(); scene.toggleCenter() }
         }
         Visual.IslandRightPill {
             id: right
+            visible: !scene.singlePill
             islandBar: host; islandComponents: metrics; islandContainer: barArea; centerPill: center
             color: "#030107"; enableShadow: false
-            animationsEnabled: scene.animationsEnabled
-            mediaAvailable: scene.mediaMode !== 0; mediaPlaying: scene.mediaMode === 2
+            animationsEnabled: scene.animationsEnabled && !scene.resetting
+            mediaAvailable: scene.mediaAvailable; mediaPlaying: scene.mediaPlaying
             trayEnabled: scene.trayVisible; syntheticTrayAvailable: scene.trayVisible
             onPanelRequested: scene.toggleRight()
         }
         Visual.IslandLeftPill {
             id: left
+            visible: !scene.singlePill
             islandBar: host; islandComponents: metrics; centerPill: center
             color: "#030107"; enableShadow: false
-            animationsEnabled: scene.animationsEnabled
+            animationsEnabled: scene.animationsEnabled && !scene.resetting && !scene.singlePill
             showWorkspaceIndicators: scene.showWorkspaces
             activeWorkspace: scene.activeWorkspace
             onWorkspaceRequested: workspace => scene.activeWorkspace=workspace

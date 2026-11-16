@@ -188,6 +188,46 @@ TestCase {
         compare(findChild(scene.leftPill,"workspace-4").width,18)
         compare(findChild(scene.leftPill,"workspace-2").width,6)
     }
+    function test_single_idle_and_routing() {
+        let scene=createTemporaryObject(factory,this); scene.animationsEnabled=false
+        scene.showWorkspaces=true; scene.trayVisible=true; scene.activeWorkspace=3
+        scene.singlePill=true; wait(100)
+        verify(!scene.leftPill.visible && !scene.rightPill.visible)
+        let star=findChild(scene.centerPill,"singleStar"), bars=findChild(scene.centerPill,"singleVisualizer")
+        verify(star !== null && star.visible && scene.clock.visible && bars !== null && !bars.visible)
+        compare(scene.centerPill.width,scene.centerPill.clock.implicitWidth+20+8+20)
+        let idle=scene.centerPill.width
+        scene.mediaMode=1; wait(20); verify(!bars.visible)
+        scene.mediaMode=2; wait(20); verify(bars.visible); compare(scene.centerPill.width,idle+8+14)
+        scene.clockSeconds=true; wait(20); verify(scene.centerPill.width>idle+8+14)
+        let beforeDate=scene.centerPill.width; scene.clockShowDate=true; wait(20); verify(scene.centerPill.width>beforeDate)
+        scene.clock24h=false; wait(20)
+        for (let width of [320,640,1280,1920]) { scene.width=width; wait(20); compare(scene.centerPill.x,Math.round((width-scene.centerPill.width)/2)) }
+        scene.width=640; wait(20)
+        mouseClick(star,10,10,Qt.LeftButton); compare(scene.controller.activeIslandTarget,"center"); compare(scene.controller.effectivePanel,"dashboard")
+        scene.closePanel(); mouseClick(scene.clock,scene.clock.width/2,scene.clock.height/2,Qt.LeftButton)
+        compare(scene.controller.effectivePanel,"calendar"); scene.closePanel()
+        mouseClick(bars,7,8,Qt.LeftButton); compare(scene.controller.effectivePanel,"music"); scene.closePanel()
+        scene.requestNamedPanel("controlCenter"); compare(scene.controller.activeIslandTarget,"center"); compare(scene.controller.effectivePanel,"controlCenter"); scene.closePanel()
+        scene.singlePill=false; wait(20); verify(scene.leftPill.visible && scene.rightPill.visible)
+        verify(scene.showWorkspaces && scene.trayVisible); compare(scene.activeWorkspace,3)
+        scene.rightMode="control_center"; verify(!scene.controller.showMediaOnRight)
+        scene.rightMode="music"; scene.mediaMode=0; verify(scene.controller.showMediaOnRight)
+        scene.rightMode="auto"; verify(!scene.controller.showMediaOnRight); scene.mediaMode=1; verify(scene.controller.showMediaOnRight)
+        scene.mediaAvailable=false; scene.mediaPlaying=true; scene.singlePill=true; wait(30)
+        verify(!scene.controller.showMediaOnRight && bars.visible, "metadata and playback are independent")
+    }
+    function test_single_mode_during_transition() {
+        let scene=createTemporaryObject(factory,this)
+        scene.openPanel(); wait(80); scene.singlePill=true; wait(100)
+        verify(!scene.controller.isOpen && !scene.controller.isRemoving); compare(scene.leftPill.openProgress,0); compare(scene.pendingTarget,"")
+        scene.requestNamedPanel("dashboard"); tryCompare(scene.centerPill,"openProgress",1,1500)
+        scene.closePanel(); wait(60); scene.singlePill=false; wait(100)
+        verify(!scene.controller.isOpen && !scene.controller.isRemoving); compare(scene.centerPill.openProgress,0)
+        tryVerify(function(){return scene.centerPill.activeItem===null})
+        scene.requestNamedPanel("calendar"); tryCompare(scene.centerPill,"openProgress",1,1500)
+        verify(scene.controller.isOpen); scene.closePanel()
+    }
     function test_animated_interruption() {
         let scene=createTemporaryObject(factory,this)
         scene.openPanel(); tryCompare(scene.leftPill,"openProgress",1,1500)

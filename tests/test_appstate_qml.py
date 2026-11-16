@@ -57,10 +57,10 @@ class OriginalAppStateTest(unittest.TestCase):
             shutil.copyfile(LAB/'original/ThemedShadow.qml', components/'ThemedShadow.qml')
             (components/'ThemedText.qml').write_text('import QtQuick\nimport qs.Core\nimport qs.Core.Services\nText { property int customSize: 12; font.family: Constants.fontFamily; font.pixelSize: Math.round(customSize * SettingsService.fontScale); color: Theme.fg }\n')
             (components/'AnimatedMinflair.qml').write_text('import QtQuick\nRectangle { property real iconSize: 20; property bool animationsEnabled: false; property bool enableIntroAnim: false; property bool enableIntervalAnim: false; width: iconSize; height: iconSize; color: "red" }\n')
-            bars=module('qs/Modules/Bar/Components', 'module qs.Modules.Bar.Components\nWorkspaces 1.0 Workspaces.qml\nRecordingIndicator 1.0 RecordingIndicator.qml\nSyntheticMedia 1.0 SyntheticMedia.qml\nSyntheticTray 1.0 SyntheticTray.qml\nSystemTrayGroup 1.0 SystemTrayGroup.qml\n')
+            bars=module('qs/Modules/Bar/Components', 'module qs.Modules.Bar.Components\nWorkspaces 1.0 Workspaces.qml\nRecordingIndicator 1.0 RecordingIndicator.qml\nSyntheticMedia 1.0 SyntheticMedia.qml\nSyntheticBars 1.0 SyntheticBars.qml\nSyntheticTray 1.0 SyntheticTray.qml\nSystemTrayGroup 1.0 SystemTrayGroup.qml\n')
             (bars/'Workspaces.qml').write_text('import QtQuick\nItem { property int activeWorkspace: 1; property var occupiedWorkspaces: []; property int workspaceCount: 5; property bool animationsEnabled: false; signal selected(int workspace); property bool compact; property color bgColor; property int containerPadding; property int dotSpacing; implicitWidth: 30; implicitHeight: 10 }\n')
             (bars/'RecordingIndicator.qml').write_text('import QtQuick\nItem { property int customHeight: 0; visible: false; implicitWidth: 0; implicitHeight: 0 }\n')
-            for component in ('SyntheticMedia.qml', 'SyntheticTray.qml'):
+            for component in ('SyntheticMedia.qml', 'SyntheticBars.qml', 'SyntheticTray.qml'):
                 shutil.copyfile(LAB/'preview/imports/qs/Modules/Bar/Components'/component, bars/component)
             (bars/'SystemTrayGroup.qml').write_text('import QtQuick\nimport qs.Core.Services\nSyntheticTray { available: SettingsService.syntheticTrayAvailable }\n')
             for name in ('original', 'adapted'):
