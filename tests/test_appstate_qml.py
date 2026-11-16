@@ -15,14 +15,15 @@ class OriginalAppStateTest(unittest.TestCase):
     def test_original_with_inert_imports(self):
         source = ROOT / 'config/quickshell/Core/Services/AppState.qml'
         loader_source = ROOT / 'config/quickshell/Core/Windows/WidgetLoader.qml'
-        if not source.is_file() or not loader_source.is_file() or not RUNNER.is_file():
+        shape_source = ROOT / 'config/quickshell/Modules/Bar/Styles/Convex/ConvexShape.qml'
+        if not source.is_file() or not loader_source.is_file() or not shape_source.is_file() or not RUNNER.is_file():
             self.skipTest('pinned source and Qt6 qmltestrunner required')
         sha = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
         if sha != REV:
             self.skipTest('source revision is not the audited commit')
-        clean = subprocess.run(['git', '-C', str(ROOT), 'diff', '--quiet', 'HEAD', '--', str(source.relative_to(ROOT)), str(loader_source.relative_to(ROOT))]).returncode == 0
+        clean = subprocess.run(['git', '-C', str(ROOT), 'diff', '--quiet', 'HEAD', '--', str(source.relative_to(ROOT)), str(loader_source.relative_to(ROOT)), str(shape_source.relative_to(ROOT))]).returncode == 0
         if not clean:
-            self.skipTest('AppState source differs from pinned commit')
+            self.skipTest('audited QML source differs from pinned commit')
         with tempfile.TemporaryDirectory(prefix='myarch-qml-') as tmp:
             p = Path(tmp); modules = p/'imports'; home=p/'home'; home.mkdir()
             def module(rel, qmldir):
@@ -35,16 +36,21 @@ class OriginalAppStateTest(unittest.TestCase):
             (io/'Socket.qml').write_text('import QtQuick\nQtObject { property bool connected: false }\n')
             components=module('qs/Core/Components', 'module qs.Core.Components\nDummy 1.0 Dummy.qml\n')
             (components/'Dummy.qml').write_text('import QtQuick\nQtObject {}\n')
+            visual=module('qs/VisualFixture', 'module qs.VisualFixture\nConvexShape 1.0 ConvexShape.qml\n')
+            shutil.copyfile(shape_source, visual/'ConvexShape.qml')
             windows=module('qs/Core/Windows', 'module qs.Core.Windows\nWidgetLoader 1.0 WidgetLoader.qml\n')
             shutil.copyfile(loader_source, windows/'WidgetLoader.qml')
             tray=module('Quickshell/Services/SystemTray', 'module Quickshell.Services.SystemTray\nsingleton SystemTray 1.0 SystemTray.qml\n')
             (tray/'SystemTray.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property var items: null }\n')
-            core=module('qs/Core', 'module qs.Core\nsingleton Constants 1.0 Constants.qml\n')
-            (core/'Constants.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property int islandBarHeight: 36; property int size4Xl: 40 }\n')
-            svc=module('qs/Core/Services', 'module qs.Core.Services\nsingleton AppState 1.0 AppState.qml\nsingleton SettingsService 1.0 SettingsService.qml\nsingleton DisplayProfileService 1.0 DisplayProfileService.qml\n')
+            core=module('qs/Core', 'module qs.Core\nsingleton Constants 1.0 Constants.qml\nsingleton Theme 1.0 Theme.qml\n')
+            (core/'Constants.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property int islandBarHeight: 36; property int size4Xl: 40; property int sizeLg: 16; property int sizeXs: 8; property int animNormal: 250 }\n')
+            (core/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property color bg: "black"; property color shadow: "black"; property bool isDark: true }\n')
+            svc=module('qs/Core/Services', 'module qs.Core.Services\nsingleton AppState 1.0 AppState.qml\nsingleton SettingsService 1.0 SettingsService.qml\nsingleton DisplayProfileService 1.0 DisplayProfileService.qml\nsingleton HyprlandService 1.0 HyprlandService.qml\nsingleton SystemInfoService 1.0 SystemInfoService.qml\n')
             shutil.copyfile(source, svc/'AppState.qml')
             (svc/'SettingsService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string barStyle: "convex"; readonly property bool barConvexMode: barStyle === "convex"; readonly property bool barIslandMode: barStyle === "island" }\n')
             (svc/'DisplayProfileService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool gameModeActive: false }\n')
+            (svc/'HyprlandService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool hyprShadow: false; property int hyprShadowRange: 8 }\n')
+            (svc/'SystemInfoService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string powerProfile: "balanced" }\n')
             env={'HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),'XDG_CACHE_HOME':str(home/'cache'),
                  'XDG_RUNTIME_DIR':str(home),'QT_QPA_PLATFORM':'offscreen','QT_QUICK_BACKEND':'software',
                  'QML_IMPORT_PATH':str(modules),'PATH':'/usr/bin:/bin','DBUS_SESSION_BUS_ADDRESS':'unix:path=/nonexistent','LANG':'C'}
@@ -52,6 +58,7 @@ class OriginalAppStateTest(unittest.TestCase):
             print("\nQt Quick Test output:\n" + run.stdout, flush=True)
             self.assertEqual(run.returncode,0,run.stdout)
             self.assertRegex(run.stdout, r"Totals: [0-9]+ passed, 0 failed, 0 skipped", run.stdout)
+            self.assertIn("OriginalConvexGeometry::test_segment_landmarks", run.stdout)
             self.assertIn("OriginalAppState::test_convexSlotsAndFocus", run.stdout)
             self.assertIn("OriginalWidgetLoaderWithStubs::test_late_completion_after_reopen", run.stdout)
 

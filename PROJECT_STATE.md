@@ -38,13 +38,17 @@ See [core bar lifecycle](docs/audits/2026-11-15-core-bar-lifecycle.md). The pinn
 
 ## Sixth-stage proposal — awaiting approval
 
-Read [functional scope](docs/architecture/functional-scope-proposal.md), [critical contracts and validation](docs/architecture/critical-contracts-validation.md) and [architecture proposal and roadmap](docs/architecture/architecture-proposal.md). The recommended direction is a bounded Quickshell/QML evaluation and project-owned contract-guided composition; neither is accepted. Initial content, widget switch policy, multi-monitor policy, notifications/media and visual reuse require user decisions. Do not begin implementation or Prompt 07 automatically.
+Read [functional scope](docs/architecture/functional-scope-proposal.md), [critical contracts and validation](docs/architecture/critical-contracts-validation.md) and [architecture proposal and roadmap](docs/architecture/architecture-proposal.md). The recommended direction is a bounded Quickshell/QML evaluation and project-owned contract-guided composition; neither is accepted. Initial content, widget switch policy, multi-monitor policy, notifications/media and visual reuse require user decisions. This remains a proposal; do not begin implementation without user approval.
 
 Original AppState and WidgetLoader were run together with inert Quickshell process/socket/window substitutes and a synthetic child. A stale `fullyClosed` signal after reopen causes the original loader to unload in that fixture; real component reachability remains unverified. Seven Python tests and nested Qt Quick Test reported zero skips in this environment; see validation report for exact command, versions, warning and limits. Previous sudoers, dry-run, XDG, backup, MPRIS and licensing risks remain open.
 
+## Seventh-stage visual specification — partial, awaiting review
+
+See [visual specification and coverage](docs/visual/minflair-visual-specification.md) and [priority asset provenance](docs/visual/visual-assets-and-licenses.md). The current priority is a source-grounded visual identity specification for Convex and Island before implementation; Omarchy is a later usability and functional reference, not investigated in this stage. The architecture proposal remains unapproved. The original Convex `getPath` is tested offscreen at selected points with inert stubs; eight cubic segments are source-confirmed and isolated-tested. Seven Python tests and nested Qt Quick Test (16 passes including setup/cleanup, zero skips) passed. No screenshot was made, so rendered appearance, actual font/theme, animation timing, complete geometry, multi-output and live host interactions remain pending. Original assets were not copied. Font package licenses were inspected locally, while individual icon provenance is largely unresolved. The battery sudoers, dry-run, XDG, backup and MPRIS risks above remain open.
+
 ## Next priorities
 
-Complete the present visual specification and seek user review of visual fidelity, scope, core policy and architecture. When authorized, resolve critical host/animation and multi-output tests in a disposable compositor, and review asset provenance. Preserve the operational security gaps; do not use sudo without explicit authorization. Keep source, isolated, runtime, hypotheses and decisions distinct.
+Review the partial visual specification with the user; obtain safe isolated visual references and validate remaining geometry, motion, colors and fonts before treating it as complete. Seek user approval for scope, visual fidelity and architecture before implementation. When authorized, resolve critical host/animation and multi-output tests in a disposable compositor, and review asset provenance. Preserve the operational security gaps; do not use sudo without explicit authorization. Keep source, isolated, runtime, hypotheses and decisions distinct.
 
 ## Recovery on a fresh Arch installation
 
