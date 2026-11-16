@@ -1,3 +1,5 @@
+> **Stage 10 update:** see [Codex and shadow diagnostics](codex-shadow-diagnostics.md) for the isolated Codex client verification and stronger shadow controls. Project-session trust and shadow pixel fidelity remain unresolved.
+
 # MCP integration and visual fidelity — stage 9
 
 ## MCP installation and security

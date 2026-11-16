@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtTest
 import qs.Core as Core
 import qs.Core.Services as Services
@@ -16,8 +17,20 @@ TestCase {
     Component { id: newIsland; Adapted.IslandBackground { width: 120; height: 36; enableShadow: false; colorAnimationDuration: 0 } }
     Component { id: originalFrame; Item { width: 160; height: 80; Original.IslandBackground { x:20; y:20; width:120; height:36; enableShadow: true } } }
     Component { id: adaptedFrame; Item { width: 160; height: 80; Adapted.IslandBackground { x:20; y:20; width:120; height:36; enableShadow: true; compositorShadow: true } } }
+    Component { id: bareRectangle; Item { width:160; height:80; Rectangle { x:20; y:20; width:120; height:36; color:"red"; radius:12 } } }
+    Component { id: bareShadow; Item { width:160; height:80; RectangularShadow { x:20; y:20; width:120; height:36; color:"red"; blur:0; radius:12 } } }
     Component { id: content; Rectangle { width: 10; height: 10; color: "red" } }
 
+    function cleanup() {
+        Core.Theme.bg = "black"
+        Core.Theme.shadow = "black"
+        Core.Constants.animNormal = 250
+        Services.HyprlandService.hyprShadow = false
+        Services.HyprlandService.hyprShadowRange = 8
+        Services.HyprlandService.hyprShadowRenderPower = 0
+        Services.DisplayProfileService.gameModeActive = false
+        Services.SystemInfoService.powerProfile = "balanced"
+    }
     function test_convex_paths() {
         let a = createTemporaryObject(origShape, this), b = createTemporaryObject(newShape, this)
         let cases = [
@@ -101,19 +114,45 @@ TestCase {
         Services.HyprlandService.hyprShadow=true
         let a=createTemporaryObject(originalFrame, this), b=createTemporaryObject(adaptedFrame, this)
         b.x=200; wait(200)
+        let island=a.children[0], shadow=island.children[0]
+        let candidate=b.children[0], adaptedShadow=candidate.children[0]
+        verify(island.enableShadow && island.visible && shadow.active && shadow.visible)
+        verify(shadow.opacity > 0 && shadow.color.a > 0)
+        compare(island.x,20); compare(island.y,20)
+        compare(island.width,120); compare(island.height,36)
+        compare(shadow.width,120); compare(shadow.height,36)
+        compare(shadow.radius,adaptedShadow.radius); compare(shadow.blur,adaptedShadow.blur)
+        compare(shadow.spread,adaptedShadow.spread); compare(shadow.color,adaptedShadow.color)
+        verify(adaptedShadow.visible)
         let enabled=grabImage(a)
-        a.children[0].enableShadow=false; wait(150)
+        island.enableShadow=false; wait(150)
+        verify(!shadow.active && !shadow.visible)
         let disabled=grabImage(a), changed=0
         for (let y=0; y<80; y++) for (let x=0; x<160; x++) {
             let e=enabled.pixel(x,y), d=disabled.pixel(x,y)
             if (e.r!==d.r || e.g!==d.g || e.b!==d.b || e.a!==d.a) changed++
         }
+        let control=createTemporaryObject(bareShadow, this)
+        control.x=0; control.y=0; a.visible=false; b.visible=false
+        wait(150)
+        verify(control.visible && control.children[0].visible)
+        compare(control.children[0].width,120); compare(control.children[0].height,36)
+        let controlEnabled=grabImage(control).pixel(80,38)
+        control.children[0].visible=false; wait(150)
+        let controlDisabled=grabImage(control).pixel(80,38)
+        console.log("BARE_RECTANGULAR_SHADOW", controlEnabled, controlDisabled)
+        control.visible=false
+        let ordinary=createTemporaryObject(bareRectangle, this); wait(150)
+        let ordinaryPixel=grabImage(ordinary).pixel(80,38)
+        verify(ordinaryPixel.r > ordinaryPixel.g + 0.5, "ordinary rectangle positive control")
+        ordinary.visible=false
+        a.visible=true; b.visible=true
         if (changed === 0) {
             Services.HyprlandService.hyprShadow=false
-            skip("software fixture did not show a shadow; raster fidelity is unvalidated")
+            skip("offscreen fixture did not show a shadow; raster fidelity is unvalidated")
             return
         }
-        a.children[0].enableShadow=true
+        island.enableShadow=true
         comparePixels(a,b,160,80)
         Services.HyprlandService.hyprShadow=false
     }

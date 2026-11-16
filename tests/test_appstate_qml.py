@@ -72,6 +72,9 @@ class OriginalAppStateTest(unittest.TestCase):
             env={'HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),'XDG_CACHE_HOME':str(home/'cache'),
                  'XDG_RUNTIME_DIR':str(home),'QT_QPA_PLATFORM':'offscreen','QT_QUICK_BACKEND':'software',
                  'QML_IMPORT_PATH':str(modules),'PATH':'/usr/bin:/bin','DBUS_SESSION_BUS_ADDRESS':'unix:path=/nonexistent','LANG':'C'}
+            if os.environ.get('MYARCH_QT_BACKEND') == 'default':
+                del env['QT_QUICK_BACKEND']
+                env['QSG_INFO'] = '1'
             run=subprocess.run([str(RUNNER),'-input',str(TEST),'-import',str(modules)],env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=20)
             print("\nQt Quick Test output:\n" + run.stdout, flush=True)
             self.assertEqual(run.returncode,0,run.stdout)
