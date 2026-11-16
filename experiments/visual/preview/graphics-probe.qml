@@ -5,7 +5,7 @@ import "." as P
 // Controlled, short-lived ordinary window; capture only the synthetic item.
 Window {
     width: 640; height: 200; visible: true
-    P.PreviewScene { id: scene; anchors.fill: parent; animationsEnabled: false }
+    P.PreviewScene { id: scene; width: 640; height: 200; anchors.centerIn: parent; animationsEnabled: false }
     Timer {
         running: true; repeat: false; interval: 1200
         onTriggered: {

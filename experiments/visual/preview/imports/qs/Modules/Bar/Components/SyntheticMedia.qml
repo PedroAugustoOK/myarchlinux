@@ -22,12 +22,12 @@ Item {
         Text { anchors.centerIn: parent; text: "♪"; font.pixelSize: 12; color: "#d1d1d1"; visible: root.showMedia }
     }
     Row {
-        x: root.artSize+8; anchors.verticalCenter: parent.verticalCenter; spacing: 2; visible: root.showMedia && root.playing
+        objectName: "visualizer"; x: root.artSize+8; anchors.verticalCenter: parent.verticalCenter; spacing: 2; visible: root.showMedia && root.playing
         Repeater { model: 4; Item {
             required property int index
             width: 2; height: 20
             Rectangle {
-                anchors.centerIn: parent; width: 2; radius: 1; color: "#a77ef5"
+                objectName: "bar-" + index; anchors.centerIn: parent; width: 2; radius: 1; color: "#a77ef5"
                 height: Math.max(3, Math.min(20, 3 + (root.levels[index] / 100) * 17))
                 Behavior on height { enabled: root.animationsEnabled; NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
             }

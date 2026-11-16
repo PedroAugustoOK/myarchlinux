@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import qs.Modules.Bar.Components as Fixtures
 import "../../experiments/visual/preview" as P
 
 TestCase {
@@ -114,7 +115,7 @@ TestCase {
         scene.mediaMode=2; scene.requestPanel("right"); compare(scene.controller.effectivePanel,"music")
         scene.clockShowDate=true; wait(100)
         compare(scene.centerPill.width,scene.clock.implicitWidth+20)
-        for(let width of [320,640,1280]) {
+        for(let width of [320,640,1280,1920]) {
             scene.width=width; scene.requestPanel("center"); wait(30)
             compare(scene.centerPill.x,Math.round((width-scene.centerPill.width)/2))
             if (width === 320) verify(scene.rightPill.x < scene.centerPill.x+scene.centerPill.width, "compact center/right overlap")
@@ -153,6 +154,33 @@ TestCase {
         verify(occupied.color.a>empty.color.a)
         scene.activeWorkspace=3; scene.activeWorkspace=4; scene.activeWorkspace=5; wait(30)
         compare(findChild(scene.leftPill,"workspace-5").width,18)
+    }
+    function test_workspace_click_through_host() {
+        let scene=createTemporaryObject(factory,this); scene.animationsEnabled=false; scene.showWorkspaces=true
+        wait(100)
+        let one=findChild(scene.leftPill,"workspace-1"), two=findChild(scene.leftPill,"workspace-2")
+        verify(one !== null && two !== null && two.visible)
+        let before=findChild(scene.leftPill,"indicator-1").color.a
+        mouseClick(two,two.width/2,two.height/2,Qt.LeftButton); wait(50)
+        compare(scene.activeWorkspace,2); compare(two.width,18); compare(one.width,6)
+        verify(findChild(scene.leftPill,"indicator-1").color.a !== before)
+        mouseClick(two,two.width/2,two.height/2,Qt.LeftButton); compare(scene.activeWorkspace,2)
+        scene.animationsEnabled=true
+        let three=findChild(scene.leftPill,"workspace-3"), four=findChild(scene.leftPill,"workspace-4")
+        mouseClick(three,three.width/2,three.height/2,Qt.LeftButton); wait(40)
+        mouseClick(four,four.width/2,four.height/2,Qt.LeftButton); wait(40)
+        scene.animationsEnabled=false; wait(50)
+        compare(scene.activeWorkspace,4); compare(four.width,18); compare(three.width,6)
+    }
+    Component { id: mediaFactory; Fixtures.SyntheticMedia { width:42; height:36; showMedia:true; playing:true; animationsEnabled:false } }
+    function test_media_deterministic_levels() {
+        let media=createTemporaryObject(mediaFactory,this)
+        let bars=findChild(media,"visualizer"), first=findChild(media,"bar-0"), second=findChild(media,"bar-1")
+        verify(bars !== null && bars.visible && first !== null && second !== null)
+        media.levels=[0,50,100,0]; wait(30)
+        compare(first.height,3); compare(second.height,11.5); compare(findChild(media,"bar-2").height,20)
+        media.levels=[100,0,50,100]; compare(first.height,20); compare(second.height,3)
+        media.playing=false; verify(!bars.visible)
     }
     function test_workspace_animated_changes() {
         let scene=createTemporaryObject(factory,this); scene.showWorkspaces=true; wait(350)

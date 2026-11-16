@@ -35,6 +35,18 @@ TestCase {
         }
         compare(diff,0,'disabled intro returns to static vector')
     }
+    function test_periodic_disable_and_resume() {
+        let b=createTemporaryObject(second,test,{enableIntervalAnim:true,animationsEnabled:true,expressiveDuration:10,ultraSlowDuration:100})
+        let main=findChild(b,"mainStarShape"), cross=findChild(b,"xStarShape")
+        verify(main !== null && cross !== null)
+        tryVerify(function(){return Math.abs(main.rotation)>0.1},1200)
+        b.animationsEnabled=false; wait(50)
+        compare(main.rotation,0); compare(cross.rotation,45); compare(main.scale,1); compare(cross.scale,1)
+        wait(200); compare(main.rotation,0)
+        b.animationsEnabled=true
+        tryVerify(function(){return Math.abs(main.rotation)>0.1},1200)
+        b.destroy(); wait(50)
+    }
     function test_intro_endpoints() {
         Services.HyprlandService.enableAnimations=true; Core.Constants.durationFactor=0.1; Core.Constants.animFast=15
         let a=createTemporaryObject(first,test,{enableIntroAnim:true})

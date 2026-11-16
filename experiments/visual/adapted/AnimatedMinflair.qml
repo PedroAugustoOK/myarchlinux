@@ -45,6 +45,7 @@ Item {
 
         Item {
             id: mainStarShape
+            objectName: "mainStarShape"
 
             width: 24
             height: 24
@@ -74,6 +75,7 @@ Item {
 
         Item {
             id: xStarShape
+            objectName: "xStarShape"
 
             width: 24
             height: 24

@@ -41,6 +41,7 @@ Item {
                 }
                 MouseArea { id: mouse; anchors.centerIn: parent; width: Math.max(parent.width,14); height: Math.max(parent.height,18); hoverEnabled:true; onClicked: root.selected(slot.index+1) }
                 Behavior on width { enabled: root.animationsEnabled; NumberAnimation { duration:250; easing.type:Easing.OutCubic } }
+                Connections { target: root; function onAnimationsEnabledChanged() { if (!root.animationsEnabled) slot.width = Qt.binding(function() { return slot.active ? root.activePillWidth : root.dotHeight }) } }
             }
         }
     }
