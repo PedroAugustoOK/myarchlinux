@@ -18,6 +18,7 @@ Rectangle {
     property var lastClipboardIntent: null
     property var lastActionIntent: null
     property alias clipboardHistory: clipboardHistory
+    property alias usageState: usageFixture
     property int syntheticOsdStep: 0
     function showSyntheticNotification() { transientState.showNotification("Example App","New message","This is a synthetic notification.",false) }
     function showSecondNotification() { transientState.showNotification("Example App","Another message","A second synthetic notification replaces the first.",false) }
@@ -98,6 +99,14 @@ Rectangle {
     function sample(progress) {
         animationsEnabled=false; host.isOpen=progress>0; host.isRemoving=false
         host.activeIslandTarget="left"; right.openProgress=0; center.openProgress=0; left.openProgress=progress
+    }
+    QtObject {
+        id: usageFixture
+        property var cpu: ({name:"Demo 8-Core Processor",usage:42,temp:"58°C",speed:"4.2 GHz",cores:"8"})
+        property var memory: ({usage:30,usedGib:9.6,total:"32 GiB"})
+        property var disks: [{name:"Demo System",usage:49,usedGib:125.4,totalGib:256.0,mount:"/"},{name:"Demo Archive",usage:75,usedGib:750.0,totalGib:1000.0,mount:"/mnt/archive"}]
+        property bool hasGpu:true
+        property var gpus: [{name:"Demo Graphics",usage:67,temp:"61°C",vram:"4 / 8 GiB"},{name:"Workshop GPU",usage:24,temp:"42°C",vram:"None"}]
     }
     QtObject {
         id: clipboardHistory
@@ -205,15 +214,16 @@ Rectangle {
         onIntent: actionId => scene.lastActionIntent={panel:"screenshot",action:actionId}
         onCloseRequested:scene.closePanel()
     } }
+    Component { id: systemUsagePanel; Panels.SystemUsage { usageState:usageFixture; animationsEnabled:scene.animationsEnabled } }
     QtObject {
         id: metrics
         function getTargetPadding(name) { return name === "" || name === "powerMenu" || name === "screenshot" ? 0 : 16 }
-        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot") ? (item && item.implicitWidth > 0 ? item.implicitWidth + getTargetPadding(name)*2 : 24) : 192 }
-        function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot") ? (item && item.implicitHeight > 0 ? item.implicitHeight + getTargetPadding(name)*2 : 36) : 122 }
+        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage") ? (item && item.implicitWidth > 0 ? item.implicitWidth + getTargetPadding(name)*2 : 24) : 192 }
+        function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage") ? (item && item.implicitHeight > 0 ? item.implicitHeight + getTargetPadding(name)*2 : 36) : 122 }
         function getTargetRadius(name) { return name === "powerMenu" || name === "screenshot" ? 12 : 32 }
-        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot") ? (item ? item.implicitWidth : 0) : 160 }
-        function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot") ? (item ? item.implicitHeight : 0) : 90 }
-        function getComponent(name) { return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : name === "music" ? musicPanel : name === "controlCenter" ? controlPanel : name === "notificationsCenter" ? notificationCenterPanel : name === "launcher" ? launcherPanel : name === "clipboard" ? clipboardPanel : name === "powerMenu" ? powerMenuPanel : name === "screenshot" ? screenshotPanel : null }
+        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage") ? (item ? item.implicitWidth : 0) : 160 }
+        function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage") ? (item ? item.implicitHeight : 0) : 90 }
+        function getComponent(name) { return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : name === "music" ? musicPanel : name === "controlCenter" ? controlPanel : name === "notificationsCenter" ? notificationCenterPanel : name === "launcher" ? launcherPanel : name === "clipboard" ? clipboardPanel : name === "powerMenu" ? powerMenuPanel : name === "screenshot" ? screenshotPanel : name === "systemUsage" ? systemUsagePanel : null }
     }
     Item {
         id: barArea

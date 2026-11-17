@@ -107,3 +107,7 @@ The historical Clipboard entry above is superseded by a **PARTIAL/SYNTHETIC** ke
 ### Stage 28 update
 
 The historical Power Menu and Screenshot entries above are now **PARTIAL/SYNTHETIC** visual fixtures with no executable system actions. The source-derived geometry, keyboard checks and limitations are in the [action menu experiment](island-action-menus-experiment.md).
+
+### Stage 29 update
+
+The earlier System Usage entry is a historical baseline. It now has a **PARTIAL/SYNTHETIC** source-derived four-card laboratory composition; see the [System Usage experiment](island-system-usage-experiment.md). No operational monitor was implemented.

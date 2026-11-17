@@ -70,3 +70,7 @@ Clipboard coverage is **PARTIAL/SYNTHETIC**: source-derived text/image geometry,
 ### Stage 28: action menus
 
 Power Menu, Screenshot and their shared ActionMenu have **PARTIAL/SYNTHETIC** visual and interaction evidence; source SVGs, exact tooltip appearance, temporal comparison and layer-shell focus remain pending. See the [action menu experiment](island-action-menus-experiment.md).
+
+### Stage 29: System Usage
+
+System Usage coverage is **PARTIAL/SYNTHETIC**: source-derived row and 24-segment geometry, selected animation endpoints and Qt synthetic captures are documented in the [System Usage experiment](island-system-usage-experiment.md). Original raster comparison, exact source assets/selectors, all animation trajectories and operational services remain pending. The Record Full icon was corrected as a local geometric substitute; prior captures remain historical.

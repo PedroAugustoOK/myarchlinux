@@ -141,3 +141,7 @@ The Island preview includes a partial source-derived Clipboard with fictitious t
 ## Stage 28 — inert Power and Screenshot menus
 
 The preview now includes shared source-derived horizontal action menus for Power and Screenshot, with synthetic confirmations and simulated recording state. F4/F5 open them; zero padding and radius 12 are confined to these two panels. No executed component contains energy, session, screen-capture or recorder operations. Reference hashes, captures, tested behavior and fidelity limitations are in the [action menu experiment](docs/visual/island-action-menus-experiment.md). Control Center stays frozen; no production shell or system service was implemented.
+
+## Stage 29 — synthetic System Usage
+
+The Island preview includes a partial source-derived System Usage with Storage + Memory and CPU + conditional GPU, 24-segment radial indicators, device selectors and deterministic fictitious metrics. F6 toggles it; no hardware monitoring or real metrics were added. The Record Full icon now uses a separate video-camera drawing from Shutdown. Provenance, captures, tests and limitations are in the [System Usage experiment](docs/visual/island-system-usage-experiment.md). Control Center remains frozen; full raster/motion fidelity and production integration remain pending.

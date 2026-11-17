@@ -48,6 +48,15 @@ TestCase {
         s.animationsEnabled=true; s.syntheticState.recordingRunning=true; wait(450); compare(s.centerPill.width,448); s.animationsEnabled=false
         s.requestNamedPanel("clipboard"); tryVerify(()=>s.centerPill.activeItem && s.centerPill.activeItem.objectName==="clipboardPanel"); compare(s.centerPill.width,672); compare(s.centerPill.radius,32)
     }
+    function test_record_and_shutdown_icons_differ() {
+        let s=createTemporaryObject(factory,test), p=open(s,"powerMenu"); p.initialFocusItem.currentIndex=4; wait(80)
+        let power=findChild(findChild(p,"action-shutdown"),"actionIcon"); verify(power!==null); let powerPos=power.mapToItem(s,0,0); let powerImg=grabImage(s); let color=String(power.ink)
+        s.requestNamedPanel("screenshot"); tryVerify(()=>s.centerPill.activeItem && s.centerPill.activeItem.objectName==="screenCapture"); let c=s.centerPill.activeItem; c.initialFocusItem.currentIndex=7; wait(80)
+        let record=findChild(findChild(c,"action-record_full"),"actionIcon"); verify(record!==null); compare(String(record.ink),color); let recPos=record.mapToItem(s,0,0); let recImg=grabImage(s), changed=0, visible=0
+        for(let y=0;y<16;y++) for(let x=0;x<16;x++) {let a=powerImg.pixel(Math.floor(powerPos.x)+x,Math.floor(powerPos.y)+y), b=recImg.pixel(Math.floor(recPos.x)+x,Math.floor(recPos.y)+y); if(a.r<0.4 || b.r<0.4) visible++; if(Math.abs(a.r-b.r)>0.15 || Math.abs(a.b-b.b)>0.15) changed++}
+        verify(visible>10); verify(changed>5,"record icon must differ from shutdown")
+        c.initialFocusItem.currentIndex=0; wait(40); verify(String(record.ink)!==color); compare(c.actions.length,8)
+    }
     function test_positive_render() {
         let s=createTemporaryObject(factory,test), p=open(s,"screenshot"); wait(120); let img=grabImage(s), positive=0
         for(let y=10;y<65;y++) for(let x=380;x<900;x+=2) {let px=img.pixel(x,y); if(px.b>0.5 && px.r>0.4) positive++} verify(positive>40,"highlight must render")

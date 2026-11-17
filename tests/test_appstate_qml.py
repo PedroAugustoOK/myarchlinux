@@ -17,6 +17,14 @@ RUNNER = Path('/usr/lib/qt6/bin/qmltestrunner')
 class OriginalAppStateTest(unittest.TestCase):
     def test_reference_hashes(self):
         expected = {
+            'SystemUsageContent.qml': '0d80c203cbcbd151d1e30c2f25c0d2f49dc75f85ce98b86ba6198b45f60efe00',
+            'SystemUsageCard.qml': '07bdaf45c5a21132e36778c7d682c544286c4d9055d021ed66e0cadeaafe6096',
+            'SystemUsageMetric.qml': '630e953b293697aa94dccb18fd782153e06306ace0a2cca7a2edad8c62035e7d',
+            'StorageCard.qml': '3d7072b1a2fe98c418038578ca82f454ec0270a5535cfd4b1ae80f33120045ed',
+            'MemoryCard.qml': '4eab740e84ac9ee2418f2604ec7f129acd00cfcde715a1f028b1e8727896954e',
+            'CpuCard.qml': 'fbc950ff49ff5a23f48777f7e7f4c868b273753626e4a46fffc4db4571bf29cc',
+            'GpuCard.qml': '63091b8c9f536f94a65f8a0934907faa0ccdb67fe747791641ae60a3025c2d4a',
+
             'PowerMenuContent.qml': 'cfa78600596e516152230b926823b15fcfa02f28b8102871c12950b8d3fb04b1',
             'ScreenCaptureContent.qml': '0a82647a47f367019b0d954d5e4691fbb3b970d0125fe353bef95f2eb2e42279',
             'ActionMenu.qml': '3de8029fdc8efcb847e53ddf37559837d20fff3a25ae26b2e065f903d4fcac0c',

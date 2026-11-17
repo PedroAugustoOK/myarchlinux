@@ -86,3 +86,5 @@ Stage 26: press **F2** to toggle the synthetic Launcher. Typing, arrows, Enter a
 Stage 27: **F3** opens/closes the synthetic Clipboard, with fictitious text/image entries. Enter emits an inert local intent and Delete removes a fixture; no clipboard history or system clipboard is accessed. Reproduce captures with `experiments/visual/preview/capture-clipboard.sh`. See [Clipboard assessment](../../../docs/visual/island-clipboard-experiment.md).
 
 Stage 28: **F4** toggles the inert Power Menu and **F5** the inert Screenshot menu. Actions only record local intents; synthetic recording changes no system state. Reproduce QML captures with `experiments/visual/preview/capture-action-menus.sh`. See [action menu assessment](../../../docs/visual/island-action-menus-experiment.md).
+
+Stage 29: **F6** toggles synthetic System Usage. CPU, memory, disks and GPUs are fictitious fixtures; selectors do not access hardware. Reproduce isolated captures with `experiments/visual/preview/capture-system-usage.sh`; see the [System Usage assessment](../../../docs/visual/island-system-usage-experiment.md).

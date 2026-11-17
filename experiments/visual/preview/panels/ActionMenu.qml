@@ -36,7 +36,8 @@ ListView {
                 let id=cell.modelData.id
                 if(id==="lock") { c.rect(3,7,10,7); c.moveTo(5,7); c.lineTo(5,5); c.arc(8,5,3,Math.PI,0); c.lineTo(11,7) }
                 else if(id==="suspend") { c.arc(8,8,6,0.8,5.2); c.arc(11,5,5,2,4.5,true) }
-                else if(id==="shutdown" || id==="record_full") { c.arc(8,8,6,-0.8,4.0); c.moveTo(8,1); c.lineTo(8,8) }
+                else if(id==="record_full") { c.rect(2,4,8,8); c.moveTo(10,6); c.lineTo(14,4); c.lineTo(14,12); c.lineTo(10,10) }
+                else if(id==="shutdown") { c.arc(8,8,6,-0.8,4.0); c.moveTo(8,1); c.lineTo(8,8) }
                 else if(id==="reboot") { c.arc(8,8,5,0,5.2); c.moveTo(12,1); c.lineTo(12,5); c.lineTo(8,5) }
                 else if(id==="logout") { c.rect(2,2,8,12); c.moveTo(7,8); c.lineTo(14,8); c.moveTo(11,5); c.lineTo(14,8); c.lineTo(11,11) }
                 else if(id==="cancel") { c.moveTo(3,3); c.lineTo(13,13); c.moveTo(13,3); c.lineTo(3,13) }

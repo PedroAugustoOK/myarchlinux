@@ -1,0 +1,61 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// Source-derived SystemUsageCard/Metric; data and icons are synthetic.
+Rectangle {
+    id:root
+    property string kind:"usage"
+    property string title:""
+    property string icon:"◇"
+    property real usage:0
+    property var metrics:[]
+    property var choices:[]
+    property int selectedIndex:0
+    property bool animationsEnabled:true
+    signal selectionRequested(int index)
+    objectName:kind+"Card"
+    color:"#27232e"; radius:16; border.width:1; border.color:"#514b5b"; clip:true
+    implicitWidth:Math.max(220,mainRow.implicitWidth+24); implicitHeight:mainRow.implicitHeight+24
+    RowLayout {
+        id:mainRow; anchors.fill:parent; anchors.margins:12; spacing:14
+        ColumnLayout {
+            Layout.fillWidth:true; Layout.fillHeight:true; spacing:12
+            RowLayout { Layout.fillWidth:true; spacing:8
+                Rectangle { Layout.preferredWidth:24; Layout.preferredHeight:24; radius:8; color:"#3b304c"
+                    Text { anchors.centerIn:parent; text:root.icon; color:"#a77ef5"; font.pixelSize:14 }
+                }
+                Item { Layout.fillWidth:true; implicitHeight:root.choices.length>1 ? 32 : titleText.implicitHeight; clip:true
+                    Text { id:titleText; objectName:root.kind+"Title"; anchors.verticalCenter:parent.verticalCenter; width:parent.width; visible:root.choices.length<=1; text:root.title; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:12; font.weight:Font.DemiBold; elide:Text.ElideRight }
+                    ComboBox { id:selector; objectName:root.kind+"Selector"; anchors.fill:parent; visible:root.choices.length>1; model:root.choices; currentIndex:root.selectedIndex
+                        onActivated:index=>root.selectionRequested(index)
+                        font.family:"Geist"; font.pixelSize:12
+                        contentItem:Text { leftPadding:8; rightPadding:24; text:selector.displayText; color:"#d1d1d1"; font:selector.font; verticalAlignment:Text.AlignVCenter; elide:Text.ElideRight }
+                        background:Rectangle { radius:8; color:"#211e27"; border.color:"#514b5b" }
+                        indicator:Text { x:selector.width-width-8; y:(selector.height-height)/2; text:"⌄"; color:"#a77ef5"; font.pixelSize:14; rotation:selector.popup.visible ? 180 : 0
+                            Behavior on rotation { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutCubic } }
+                        }
+                        delegate:ItemDelegate { required property var modelData; required property int index; width:selector.width; height:32; highlighted:selector.highlightedIndex===index
+                            contentItem:Text { text:parent.modelData; color:parent.highlighted ? "#a77ef5" : "#d1d1d1"; font.family:"Geist"; font.pixelSize:12; verticalAlignment:Text.AlignVCenter; elide:Text.ElideRight }
+                            background:Rectangle { radius:6; color:parent.highlighted ? "#393044" : "transparent" }
+                        }
+                        popup:Popup { y:selector.height+2; width:selector.width; padding:4; implicitHeight:Math.min(contentItem.implicitHeight+8,200)
+                            background:Rectangle { radius:8; color:"#211e27"; border.width:1; border.color:"#514b5b" }
+                            contentItem:ListView { clip:true; implicitHeight:contentHeight; model:selector.popup.visible ? selector.delegateModel : null; currentIndex:selector.highlightedIndex }
+                        }
+                    }
+                }
+            }
+            ColumnLayout { Layout.fillWidth:true; spacing:2
+                Repeater { model:root.metrics
+                    RowLayout { required property var modelData; spacing:4; visible:modelData.visible!==false
+                        Text { text:modelData.label.toUpperCase(); color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:8; font.bold:true }
+                        Text { objectName:root.kind+"Metric-"+modelData.label; text:modelData.value; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:9; font.weight:Font.Medium; elide:Text.ElideRight; Layout.fillWidth:true }
+                    }
+                }
+            }
+            Item { Layout.fillHeight:true }
+        }
+        UsageRing { kind:root.kind; usage:root.usage; animationsEnabled:root.animationsEnabled; Layout.preferredWidth:90; Layout.preferredHeight:90; Layout.alignment:Qt.AlignVCenter|Qt.AlignRight }
+    }
+}
