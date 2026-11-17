@@ -10,6 +10,11 @@ Window {
         Keys.onPressed: event => {
             if (event.key === Qt.Key_I) { singlePill=!singlePill; event.accepted=true }
             else if (event.key === Qt.Key_P) { rightMode=rightMode === "auto" ? "music" : rightMode === "music" ? "control_center" : "auto"; event.accepted=true }
+            else if (event.key === Qt.Key_N) { showSyntheticNotification(); event.accepted=true }
+            else if (event.key === Qt.Key_B) { showSecondNotification(); event.accepted=true }
+            else if (event.key === Qt.Key_K) { showCriticalNotification(); event.accepted=true }
+            else if (event.key === Qt.Key_V) { cycleVolumeOsd(); event.accepted=true }
+            else if (event.key === Qt.Key_O) { showDiscreteOsd(); event.accepted=true }
             else if (event.key === Qt.Key_A) { animationsEnabled=!animationsEnabled; event.accepted=true }
             else if (event.key === Qt.Key_W) { showWorkspaces=!showWorkspaces; event.accepted=true }
             else if (event.key === Qt.Key_S) { clockSeconds=!clockSeconds; event.accepted=true }
@@ -25,7 +30,7 @@ Window {
     }
     Text {
         anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottomMargin: 18
-        text: "Preview controls: I mode · P right preference · Space open/close · W workspaces · A animations · S seconds · D date · H 12/24h · J workspace · C center · R right · M media · T tray · Esc exit"
+        text: "Preview controls: I mode · P right preference · N/B/K notifications · V/O OSD · Space open/close · W workspaces · A animations · S seconds · D date · H 12/24h · J workspace · C center · R right · M media · T tray · Esc exit"
         color: "#b8b3c2"; font.pixelSize: 12
     }
 }

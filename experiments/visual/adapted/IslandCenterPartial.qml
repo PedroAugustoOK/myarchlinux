@@ -14,9 +14,18 @@ IslandBackground {
     property bool singlePill: false
     property bool mediaPlaying: false
     property real openProgress: 0
+    readonly property alias transientState: transientState
+    readonly property bool hasActiveNotifications: transientState.notificationActive
+    readonly property bool hasActiveOsd: transientState.osdActive && !hasActiveNotifications && openProgress===0
+    property real notifProgress: hasActiveNotifications && !transientState.removing ? 1 : 0
+    property real osdProgress: hasActiveOsd ? 1 : 0
+    property real osdW: transientState.osdWidth
+    readonly property real baseW: notifProgress>0 ? smoothIdleW+(transientState.notificationWidth-smoothIdleW)*notifProgress : smoothIdleW+(osdW-smoothIdleW)*osdProgress
+    readonly property real baseH: islandBar.idleHeight+(transientState.notificationHeight-islandBar.idleHeight)*notifProgress
+    readonly property real baseR: islandBar.idleRadius+(20-islandBar.idleRadius)*notifProgress
     readonly property bool isTarget: islandBar.activeIslandTarget === "center" && (islandBar.isOpen || islandBar.isRemoving)
-    readonly property bool isHovered: centerHover.hovered && !islandBar.isOpen && openProgress === 0
-    readonly property bool isTranslated: isHovered || isTarget || openProgress > 0
+    readonly property bool isHovered: centerHover.hovered && !islandBar.isOpen && openProgress === 0 && !hasActiveNotifications && !hasActiveOsd
+    readonly property bool isTranslated: isHovered || isTarget || openProgress > 0 || (hasActiveNotifications && notifProgress>0) || (hasActiveOsd && osdProgress>0)
     readonly property real idleW: (singlePill ? idleRow.implicitWidth : clock.implicitWidth) + 20
     property real smoothIdleW: idleW
     readonly property real panelW: isTarget ? islandComponents.getTargetWidth(islandBar.effectivePanel, panelLoader.item, 0) : smoothIdleW
@@ -37,16 +46,16 @@ IslandBackground {
     z: isTarget ? 10 : 1
     x: Math.round((islandContainer.width - width) / 2)
     y: 0
-    width: smoothIdleW + (smoothPanelW - smoothIdleW) * openProgress
-    height: islandBar.idleHeight + (smoothPanelH - islandBar.idleHeight) * openProgress
-    radius: islandBar.idleRadius + (smoothPanelR - islandBar.idleRadius) * openProgress
+    width: baseW + (smoothPanelW - baseW) * openProgress
+    height: baseH + (smoothPanelH - baseH) * openProgress
+    radius: baseR + (smoothPanelR - baseR) * openProgress
     HoverHandler { id: centerHover; enabled: !islandBar.isOpen && root.openProgress === 0; margin: root.isHovered ? 8 : 0 }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; enabled: root.openProgress > 0.05 }
     Item {
         id: idleContent
         anchors.centerIn: parent
         width: idleRow.implicitWidth; height: idleRow.implicitHeight
-        opacity: Math.min(1, Math.max(0, 1 - root.openProgress / 0.15))
+        opacity: Math.min(1, Math.max(0, 1 - Math.max(root.openProgress,Math.max(root.notifProgress,root.osdProgress)) / 0.15))
         visible: opacity > 0.001
         Row {
             id: idleRow; anchors.centerIn: parent; spacing: root.singlePill ? 8 : 5
@@ -55,7 +64,7 @@ IslandBackground {
                 AnimatedMinflair { anchors.centerIn: parent; iconSize: 20; animationsEnabled: root.animationsEnabled && root.singlePill }
                 MouseArea { anchors.fill: parent; enabled: !islandBar.isOpen; onClicked: root.dashboardRequested() }
             }
-            IslandClock { id: clock; anchors.verticalCenter: parent.verticalCenter; clickable: !islandBar.isOpen && !islandBar.isRemoving; onCalendarRequested: root.calendarRequested() }
+            IslandClock { id: clock; anchors.verticalCenter: parent.verticalCenter; clickable: !islandBar.isOpen && !islandBar.isRemoving && !root.hasActiveNotifications && !root.hasActiveOsd; onCalendarRequested: root.calendarRequested() }
             Item {
                 objectName: "singleVisualizer"; visible: root.singlePill && root.mediaPlaying; width: 14; height: 16
                 anchors.verticalCenter: parent.verticalCenter
@@ -65,6 +74,7 @@ IslandBackground {
         }
     }
 
+    TransientOverlay { id: transientState; anchors.fill: parent; center: root; animationsEnabled: root.animationsEnabled }
     Item {
         id: panelContent
         anchors.fill: parent; anchors.margins: islandComponents.getTargetPadding(islandBar.effectivePanel)
@@ -85,6 +95,16 @@ IslandBackground {
         }
     }
     transform: Translate { y: root.isTranslated ? 4 : 0; Behavior on y { enabled: root.animationsEnabled; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } } }
+    onAnimationsEnabledChanged: if (!animationsEnabled) Qt.callLater(function() {
+        if (!root.animationsEnabled) {
+            root.notifProgress=Qt.binding(function(){return root.hasActiveNotifications && !transientState.removing ? 1 : 0})
+            root.osdProgress=Qt.binding(function(){return root.hasActiveOsd ? 1 : 0})
+            root.osdW=Qt.binding(function(){return transientState.osdWidth})
+        }
+    })
+    Behavior on notifProgress { enabled: root.animationsEnabled; NumberAnimation { duration: transientState.removing ? 150 : 250; easing.type: Easing.OutCubic } }
+    Behavior on osdProgress { enabled: root.animationsEnabled; NumberAnimation { duration: root.hasActiveOsd ? 150 : 250; easing.type: Easing.OutCubic } }
+    Behavior on osdW { enabled: root.animationsEnabled; NumberAnimation { duration: 150; easing.type: Easing.OutQuint } }
     Behavior on smoothIdleW { enabled: root.animationsEnabled; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
     Behavior on smoothPanelW { enabled: root.animationsEnabled && root.openProgress >= 0.85; NumberAnimation { duration: 350; easing.type: Easing.OutQuint } }
     Behavior on smoothPanelH { enabled: root.animationsEnabled && root.openProgress >= 0.85; NumberAnimation { duration: 350; easing.type: Easing.OutQuint } }

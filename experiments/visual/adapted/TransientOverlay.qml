@@ -1,0 +1,118 @@
+// Partial source-contract experiment based on Minflair IslandCenterPill / BaseNotifLayer.
+// Source revision and GPLv3 license: ../README.md and ../LICENSE. Synthetic events only.
+import QtQuick
+import QtQuick.Layouts
+Item {
+    id: root
+    required property Item center
+    property bool animationsEnabled: true
+    property bool notificationActive: false
+    property bool removing: false
+    property bool critical: false
+    property bool effectiveHover: false
+    property bool slotBActive: false
+    property var dataA: ({})
+    property var dataB: ({})
+    property real remainingRatio: 1
+    property int notificationDuration: 5500
+    property real dragOffset: 0
+    property bool osdActive: false
+    property bool showProgress: true
+    property bool muted: false
+    property real level: 0
+    property string osdTitle: "Volume"
+    property string osdValue: "0%"
+    property string osdIcon: "♫"
+    readonly property real notificationWidth: 380
+    readonly property real notificationHeight: Math.max((slotBActive ? bodyB.implicitHeight : bodyA.implicitHeight) + 28,36)
+    readonly property real osdWidth: showProgress ? 260 : (discreteRow.implicitWidth>0 ? Math.round(discreteRow.implicitWidth+32) : 175)
+    readonly property alias notificationOpacity: notifContent.opacity
+    readonly property alias osdOpacity: osdContent.opacity
+    readonly property alias hover: notifMouse.containsMouse
+    objectName: "transientOverlay"
+    function defaultDuration(title, isCritical) {
+        if (isCritical) return 0
+        if (title==="Volume" || title==="Brightness" || title==="Microphone") return 1800
+        if (title==="Power Menu") return 10000
+        return 5500
+    }
+    function showNotification(app,title,body,isCritical,duration) {
+        let data={app:app || "", title:title || "", body:body || "", critical:!!isCritical}
+        let had=notificationActive && !removing
+        removalTimer.stop(); unhoverTimer.stop(); elapsed.stop()
+        if (!had) { dataA=data; slotBActive=false } else if (slotBActive) { dataA=data; slotBActive=false } else { dataB=data; slotBActive=true }
+        critical=!!isCritical; removing=false; notificationActive=true; remainingRatio=1; dragOffset=0
+        effectiveHover=notifMouse.containsMouse
+        notificationDuration=duration===undefined ? defaultDuration(title,critical) : Math.max(250,duration)
+        if (!critical) { elapsed.duration=notificationDuration; elapsed.start(); if (effectiveHover) elapsed.pause() }
+    }
+    function dismissNotification() {
+        if (!notificationActive) return
+        elapsed.stop(); unhoverTimer.stop(); effectiveHover=false; removing=true; dragOffset=0
+        if (animationsEnabled) removalTimer.restart(); else finishRemoval()
+    }
+    function finishRemoval() { if (removing) { removing=false; notificationActive=false } }
+    function showOsd(title,value,amount,isMuted,progress,icon,duration) {
+        osdTitle=title; osdValue=value; level=Math.max(0,Math.min(1,amount)); muted=!!isMuted; showProgress=!!progress; osdIcon=icon || "•"
+        osdActive=true; osdTimer.interval=duration===undefined ? (showProgress ? 1500 : 2000) : Math.max(1,duration); osdTimer.restart()
+    }
+    function clear() { elapsed.stop(); osdTimer.stop(); removalTimer.stop(); unhoverTimer.stop(); notificationActive=false; removing=false; osdActive=false; remainingRatio=1; dragOffset=0 }
+    onAnimationsEnabledChanged: if (!animationsEnabled && removing) finishRemoval()
+    NumberAnimation { id: elapsed; target: root; property: "remainingRatio"; from: 1; to: 0; onFinished: if (root.notificationActive && !root.critical && !root.effectiveHover) root.dismissNotification() }
+    Timer { id: osdTimer; repeat: false; onTriggered: root.osdActive=false }
+    Timer { id: removalTimer; interval: 150; repeat: false; onTriggered: root.finishRemoval() }
+    Timer { id: unhoverTimer; interval: 350; repeat: false; onTriggered: { if (!notifMouse.containsMouse) { root.effectiveHover=false; if (elapsed.paused) elapsed.resume() } } }
+    Item {
+        id: notifContent; objectName: "notificationLayer"; anchors.fill: parent; clip: true
+        opacity: root.center.openProgress>0 ? Math.min(1,Math.max(0,(0.35-root.center.openProgress)/0.35))*root.center.notifProgress : root.center.notifProgress
+        scale: root.center.openProgress>0 ? 0.95+0.05*Math.min(1,Math.max(0,(0.35-root.center.openProgress)/0.35)) : 0.95+0.05*root.center.notifProgress
+        visible: opacity>0.001
+        transform: Translate { x: root.dragOffset }
+        NotificationBody { id: bodyA; objectName: "notificationSlotA"; anchors.fill: parent; anchors.margins: 12; notifData: root.dataA; opacity: root.slotBActive ? 0 : 1; scale: root.slotBActive ? 0.98 : 1
+            transform: Translate { y: root.slotBActive ? -4 : 0; Behavior on y { enabled: root.animationsEnabled; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } } }
+            Behavior on opacity { enabled: root.animationsEnabled; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+            Behavior on scale { enabled: root.animationsEnabled; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+        }
+        NotificationBody { id: bodyB; objectName: "notificationSlotB"; anchors.fill: parent; anchors.margins: 12; notifData: root.dataB; opacity: root.slotBActive ? 1 : 0; scale: root.slotBActive ? 1 : 0.98
+            transform: Translate { y: root.slotBActive ? 0 : -4; Behavior on y { enabled: root.animationsEnabled; NumberAnimation { duration: 350; easing.type: Easing.OutQuint } } }
+            Behavior on opacity { enabled: root.animationsEnabled; NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
+            Behavior on scale { enabled: root.animationsEnabled; NumberAnimation { duration: 350; easing.type: Easing.OutQuint } }
+        }
+        Rectangle { objectName: "notificationTimerTrack"; anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: 12; anchors.rightMargin: 12; height: 2; radius: 1; color: "#25202d"; visible: (root.slotBActive ? root.dataB.title : root.dataA.title)!=="Volume" && (root.slotBActive ? root.dataB.title : root.dataA.title)!=="Brightness" && (root.slotBActive ? root.dataB.title : root.dataA.title)!=="Microphone"
+            Rectangle { objectName: "notificationTimerFill"; width: parent.width*root.remainingRatio; height: parent.height; radius: 1; color: "#a77ef5" }
+        }
+        MouseArea {
+            id: notifMouse; objectName: "notificationMouse"; anchors.fill: parent; hoverEnabled: true; enabled: root.center.openProgress===0 && root.notificationActive
+            property point startPoint
+            property bool moved: false
+            onEntered: { unhoverTimer.stop(); root.effectiveHover=true; if (elapsed.running) elapsed.pause() }
+            onExited: unhoverTimer.restart()
+            onPressed: mouse=>{ startPoint=mapToItem(null,mouse.x,mouse.y); moved=false; root.dragOffset=0 }
+            onPositionChanged: mouse=>{ if (pressed) { let p=mapToItem(null,mouse.x,mouse.y), dx=p.x-startPoint.x, dy=p.y-startPoint.y; if (Math.abs(dx)>6 || Math.abs(dy)>6) moved=true; if (Math.abs(dx)>Math.abs(dy)) root.dragOffset=dx; else if (dy < -15) root.dismissNotification() } }
+            onReleased: { if (Math.abs(root.dragOffset)>root.width/4) root.dismissNotification(); else root.dragOffset=0 }
+            onClicked: if (!moved) root.dismissNotification()
+        }
+    }
+    Behavior on dragOffset { enabled: root.animationsEnabled && !notifMouse.pressed; NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
+    Item {
+        id: osdContent; objectName: "osdLayer"; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16
+        opacity: Math.min(1,Math.max(0,(root.center.osdProgress-0.15)/0.85)) * (root.center.openProgress>0 || root.center.hasActiveNotifications ? 0 : 1)
+        visible: opacity>0.001
+        RowLayout {
+            anchors.fill: parent; spacing: 8; visible: root.showProgress
+            Text { text: root.osdIcon; font.pixelSize: 14; color: root.muted ? "#77717d" : "#a77ef5" }
+            Rectangle { objectName: "osdTrack"; Layout.fillWidth: true; Layout.alignment: Qt.AlignVCenter; height: 5; radius: 2.5; color: "#282331"
+                Rectangle { objectName: "osdFill"; width: parent.width*root.level; height: parent.height; radius: parent.radius; color: root.muted ? "#77717d" : "#a77ef5"; Behavior on width { enabled: root.animationsEnabled; NumberAnimation { duration: 150; easing.type: Easing.OutQuad } } }
+            }
+            Text { objectName: "osdValue"; text: root.osdValue; font.family: "Geist"; font.pixelSize: 9; font.weight: Font.DemiBold; color: root.muted ? "#77717d" : "#d1d1d1" }
+        }
+        RowLayout {
+            id: discreteRow; anchors.centerIn: parent; spacing: 12; visible: !root.showProgress
+            Text { text: root.osdIcon; font.pixelSize: 14; color: root.muted ? "#77717d" : "#a77ef5" }
+            Text { objectName: "osdTitle"; text: root.osdTitle; font.family: "Geist"; font.pixelSize: 9; font.weight: Font.Medium; color: root.muted ? "#77717d" : "#d1d1d1" }
+            Rectangle { height: 18; implicitWidth: badge.implicitWidth+12; implicitHeight: height; radius: 9; color: "#17121d"; border.width: 1; border.color: root.muted ? "#44404a" : "#a77ef5"
+                Text { id: badge; anchors.centerIn: parent; text: root.osdValue; color: root.muted ? "#77717d" : "#a77ef5"; font.family: "Geist"; font.pixelSize: 8; font.bold: true }
+            }
+        }
+    }
+}

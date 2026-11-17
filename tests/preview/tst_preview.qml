@@ -364,6 +364,92 @@ TestCase {
         scene.singlePill=true; scene.requestNamedPanel("music"); tryVerify(function(){return scene.centerPill.activeItem!==null})
         compare(scene.centerPill.activeItem.implicitWidth,410); compare(scene.centerPill.width,442)
     }
+    function test_transient_geometry_priority_and_lifecycle() {
+        let scene=createTemporaryObject(factory,this); scene.width=1280; scene.height=720; scene.animationsEnabled=false
+        mouseMove(scene,5,700); let t=scene.transientState, center=scene.centerPill
+        t.showOsd("Volume","70%",0.7,false,true,"♫",700); wait(30)
+        verify(t.osdActive && center.hasActiveOsd); compare(center.width,260); compare(center.height,36)
+        let fill=findChild(t,"osdFill"), track=findChild(t,"osdTrack"); verify(fill!==null && fill.width>0); fuzzyCompare(fill.width,track.width*0.7,0.01)
+        t.showNotification("Demo","Message","A short synthetic body",true); wait(30)
+        verify(t.notificationActive && !center.hasActiveOsd); compare(center.width,380); compare(center.radius,20)
+        verify(t.notificationHeight>=36 && t.notificationOpacity>0.9 && t.osdOpacity===0)
+        let shortHeight=t.notificationHeight
+        t.showNotification("Demo","Long message","A longer synthetic notification body that wraps into two lines for the controlled visual fixture.",true); wait(80)
+        verify(t.slotBActive && t.notificationHeight>=shortHeight)
+        t.dismissNotification(); wait(30); verify(!t.notificationActive && center.hasActiveOsd); compare(center.width,260)
+        t.showOsd("Caps Lock","Enabled",1,false,false,"⇧",500); wait(30)
+        verify(!t.showProgress && center.width===t.osdWidth && center.width!==260)
+        t.clear(); wait(30); compare(center.width,center.smoothIdleW); compare(center.idleOpacity,1)
+        t.showOsd("Volume","20%",0.2,false,true,"♫",80); t.showNotification("Demo","Critical","Blocks the OSD",true); wait(120)
+        verify(!t.osdActive && t.notificationActive); t.dismissNotification(); wait(30); compare(center.width,center.smoothIdleW)
+        scene.singlePill=true; t.showNotification("Demo","Critical","Until dismissed",true); wait(30)
+        verify(t.notificationActive); scene.singlePill=false; verify(t.notificationActive)
+        scene.requestNamedPanel("calendar"); wait(50); compare(center.openProgress,1); compare(t.notificationOpacity,0)
+        scene.closePanel(); wait(30); verify(t.notificationOpacity>0.9); t.clear()
+    }
+    function test_transient_timer_hover_drag_and_replacement() {
+        let scene=createTemporaryObject(factory,this); scene.width=1280; scene.height=720; scene.animationsEnabled=false
+        mouseMove(scene,5,700); let t=scene.transientState
+        compare(t.defaultDuration("Message",false),5500); compare(t.defaultDuration("Volume",false),1800); compare(t.defaultDuration("Power Menu",false),10000); compare(t.defaultDuration("Critical",true),0)
+        t.showOsd("Volume","20%",0.2,false,true,"♫",300); wait(170)
+        t.showOsd("Volume","70%",0.7,false,true,"♫",300); wait(170); verify(t.osdActive); wait(180); verify(!t.osdActive)
+        t.showNotification("Demo","Short","Timed body",false,350); wait(70)
+        let mouse=findChild(t,"notificationMouse"); verify(mouse!==null); mouseMove(mouse,mouse.width/2,mouse.height/2); wait(80)
+        let held=t.remainingRatio; wait(400); verify(t.notificationActive); fuzzyCompare(t.remainingRatio,held,0.03)
+        mouseMove(scene,5,700); wait(750); verify(!t.notificationActive)
+        t.showNotification("Demo","Critical","Drag test",true); wait(30)
+        mouseDrag(mouse,mouse.width/2,mouse.height/2,40,0,Qt.LeftButton); wait(180); verify(t.notificationActive); compare(t.dragOffset,0)
+        mouseClick(mouse,mouse.width/2,mouse.height/2,Qt.LeftButton); verify(!t.notificationActive)
+        t.showNotification("Demo","One","First",true); t.showNotification("Demo","Two","Second",true); t.showNotification("Demo","Three","Third",true)
+        compare((t.slotBActive ? t.dataB : t.dataA).title,"Three"); t.clear()
+    }
+    function test_transient_motion_and_no_music() {
+        let scene=createTemporaryObject(factory,this); scene.width=1280; scene.height=720; mouseMove(scene,5,700)
+        let t=scene.transientState, center=scene.centerPill
+        t.showOsd("Volume","50%",0.5,false,true,"♫",1000); wait(50)
+        verify(center.osdProgress>0 && center.osdProgress<1); tryCompare(center,"osdProgress",1,1000)
+        t.showNotification("Demo","Motion","Animated fixture",true); compare(t.osdOpacity,0); wait(70)
+        verify(center.notifProgress>0 && center.notifProgress<1); tryCompare(center,"notifProgress",1,1000)
+        t.dismissNotification(); wait(40); scene.animationsEnabled=false; wait(50)
+        verify(!t.notificationActive && !t.removing); compare(center.notifProgress,0)
+        scene.rightMode="music"; scene.mediaMode=0; scene.requestNamedPanel("music"); tryVerify(function(){return scene.rightPill.activeItem!==null})
+        let music=scene.rightPill.activeItem, slider=findChild(music,"musicProgress")
+        scene.syntheticState.playerConfigured=false
+        compare(slider.value,0); verify(!slider.enabled); compare(findChild(music,"musicElapsed").text,"0:00"); compare(findChild(music,"musicDuration").text,"0:00")
+        scene.syntheticState.playerConfigured=true; compare(slider.value,0); compare(findChild(music,"musicDuration").text,"0:00")
+        scene.mediaMode=1; compare(slider.value,75/240); compare(findChild(music,"musicElapsed").text,"1:15"); compare(findChild(music,"musicDuration").text,"4:00")
+        scene.mediaMode=2; compare(slider.value,75/240); scene.mediaMode=0; compare(slider.value,0); compare(scene.syntheticState.position,75); compare(scene.syntheticState.duration,240)
+    }
+    function test_notification_replacement_motion_and_gestures() {
+        let scene=createTemporaryObject(factory,this); scene.width=1280; scene.height=720; mouseMove(scene,5,700)
+        let t=scene.transientState, center=scene.centerPill
+        t.showNotification("Demo","First","First synthetic body",true); tryCompare(center,"notifProgress",1,1000)
+        t.showNotification("Demo","Second","Second synthetic body",true); wait(60)
+        let a=findChild(t,"notificationSlotA"), b=findChild(t,"notificationSlotB")
+        verify(a.opacity>0 && a.opacity<1 && b.opacity>0 && b.opacity<1, "replacement must crossfade")
+        tryCompare(b,"opacity",1,1000); compare(t.dataB.title,"Second")
+        t.dismissNotification(); wait(40); t.showNotification("Demo","Third","Replacement during removal",true)
+        wait(200); verify(t.notificationActive && !t.removing); compare((t.slotBActive?t.dataB:t.dataA).title,"Third")
+        scene.animationsEnabled=false; wait(30); let mouse=findChild(t,"notificationMouse")
+        mouseDrag(mouse,mouse.width/2,mouse.height/2,140,0,Qt.LeftButton); wait(40); verify(!t.notificationActive,"horizontal threshold dismisses")
+        t.showNotification("Demo","Vertical","Swipe upward",true); wait(30)
+        mouseDrag(mouse,mouse.width/2,mouse.height/2,0,-25,Qt.LeftButton); wait(40); verify(!t.notificationActive,"vertical gesture dismisses")
+    }
+    function test_osd_values_and_panel_suppression() {
+        let scene=createTemporaryObject(factory,this); scene.width=1280; scene.height=720; scene.animationsEnabled=false
+        let t=scene.transientState, center=scene.centerPill
+        for (let sample of [["Volume",-0.2,0],["Microphone",0.5,0.5],["Brightness",1.5,1]]) {
+            t.showOsd(sample[0],"Test",sample[1],false,true,"•",1000); compare(t.level,sample[2]); compare(center.width,260)
+        }
+        for (let title of ["Caps Lock","Touchpad","Keyboard Layout"]) {
+            t.showOsd(title,"Enabled",1,false,false,"•",1000); compare(t.osdTitle,title); verify(t.osdWidth>0)
+        }
+        t.clear(); scene.requestNamedPanel("calendar"); wait(30)
+        t.showOsd("Volume","40%",0.4,false,true,"♫",1000); wait(30)
+        verify(t.osdActive && !center.hasActiveOsd); compare(t.osdOpacity,0); compare(scene.controller.effectivePanel,"calendar")
+        scene.closePanel(); wait(30); verify(center.hasActiveOsd); t.clear()
+        t.showOsd("Brightness","50%",0.5,false,true,"☼",1000); scene.destroy(); wait(30)
+    }
     function test_animated_interruption() {
         let scene=createTemporaryObject(factory,this)
         scene.openPanel(); tryCompare(scene.leftPill,"openProgress",1,1500)

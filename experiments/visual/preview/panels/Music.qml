@@ -40,7 +40,7 @@ Item {
                 Slider {
                     id: progress; objectName: "musicProgress"; implicitHeight: 14; Layout.fillWidth: true; from: 0; to: 1
                     enabled: root.state.media && root.state.duration>0
-                    value: root.state.duration>0 ? Math.max(0,Math.min(1,root.state.position/root.state.duration)) : 0
+                    value: root.state.media && root.state.duration>0 ? Math.max(0,Math.min(1,root.state.position/root.state.duration)) : 0
                     onMoved: root.intent("seek",value*root.state.duration)
                     background: Rectangle { x: progress.leftPadding; y: progress.topPadding+progress.availableHeight/2-height/2; width: progress.availableWidth; height: progress.hovered || progress.pressed ? 5 : 3; radius: height/2; color: "#403948"
                         Rectangle { width: parent.width*progress.visualPosition; height: parent.height; radius: height/2; color: "#a77ef5" }
@@ -49,9 +49,9 @@ Item {
                     handle: Rectangle { x: progress.leftPadding+progress.visualPosition*(progress.availableWidth-width); y: progress.topPadding+progress.availableHeight/2-height/2; width: progress.pressed ? 12 : progress.hovered ? 10 : 6; height: width; radius: width/2; color: "#d1d1d1"; visible: progress.enabled }
                 }
                 RowLayout { Layout.fillWidth: true
-                    Text { text: root.formatTime(root.state.position); color: "#aaa3b2"; font.family: "Geist"; font.pixelSize: 10 }
+                    Text { objectName: "musicElapsed"; text: root.formatTime(root.state.media ? root.state.position : 0); color: "#aaa3b2"; font.family: "Geist"; font.pixelSize: 10 }
                     Item { Layout.fillWidth: true }
-                    Text { text: root.formatTime(root.state.duration); color: "#aaa3b2"; font.family: "Geist"; font.pixelSize: 10 }
+                    Text { objectName: "musicDuration"; text: root.formatTime(root.state.media ? root.state.duration : 0); color: "#aaa3b2"; font.family: "Geist"; font.pixelSize: 10 }
                 }
                 RowLayout {
                     Layout.fillWidth: true; spacing: 0

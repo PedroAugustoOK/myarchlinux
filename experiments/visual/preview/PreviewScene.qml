@@ -12,6 +12,16 @@ Rectangle {
     property alias controller: host
     property alias syntheticState: synthetic
     property alias clock: center.clock
+    property alias transientState: center.transientState
+    property int syntheticOsdStep: 0
+    function showSyntheticNotification() { transientState.showNotification("Example App","New message","This is a synthetic notification.",false) }
+    function showSecondNotification() { transientState.showNotification("Example App","Another message","A second synthetic notification replaces the first.",false) }
+    function showCriticalNotification() { transientState.showNotification("Example App","Critical alert","This fictional alert remains until dismissed.",true) }
+    function cycleVolumeOsd() {
+        let values=[20,40,70,0], value=values[syntheticOsdStep%4]; syntheticOsdStep++
+        transientState.showOsd("Volume",value===0 ? "Muted" : value+"%",value/100,value===0,true,"♫")
+    }
+    function showDiscreteOsd() { transientState.showOsd("Caps Lock","Enabled",1,false,false,"⇧") }
     property alias clockSeconds: center.clock.clockSeconds
     property alias clock24h: center.clock.clock24h
     property alias clockShowDate: center.clock.clockShowDate

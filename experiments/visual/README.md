@@ -11,6 +11,9 @@
 | `original/QuickSettingsTile.qml` | `config/quickshell/Modules/ControlCenter/Widgets/QuickSettings/Components/QuickSettingsTile.qml` | `d19b00307dd2cfd39c8004f720f353f4612e18ebc55b02f844eb0ac8d532546c` |
 | `original/MiniMusicWidget.qml` | `config/quickshell/Modules/Music/MiniMusicWidget.qml` | `a90b4db3cf89430cb15d7b07def0fdbf5ec821b32f80187b4ae5daf0aee5c1c4` |
 | `original/MusicCavaBars.qml` | `config/quickshell/Modules/Music/Components/MusicCavaBars.qml` | `3b46f8aeb968a492f596f040946fe9388d678d9b514113e904ebd8d3063962f5` |
+| `original/IslandCenterPill.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandCenterPill.qml` | `2b7199c34ef1105d8096aacc5564bddb1e2701607fdf9077d68977e3b80c4173` |
+| `original/BaseNotifLayer.qml` | `config/quickshell/Modules/Bar/Components/BaseNotifLayer.qml` | `f48cb6f3a2cc08bcaac04afa07ad7d52e6d677b77db8cbb4db2167d521ebcc5f` |
+| `original/NotificationDelegateContent.qml` | `config/quickshell/Modules/Notifications/NotificationDelegateContent.qml` | `313aacd222b147920a6212421eb39eb2eec60a86a82ab545f75d115d0d9daa18` |
 | `original/CalendarWidget.qml` | `config/quickshell/Modules/Calendar/CalendarWidget.qml` | `75234a58ac1c5602adc9380e5c00e281a6fd8f233ae61bc6e854e8399fc9b5e2` |
 | `original/ConvexShape.qml` | `config/quickshell/Modules/Bar/Styles/Convex/ConvexShape.qml` | `30cf8ce1ea3307b9ee76cdfdf1374387443d4944bbb2365e566899941ebe4e50` |
 | `original/IslandBackground.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandBackground.qml` | `ded348a4cacbb2de8e4fbcd8fb1753e0f482c03117bc09bad9437056fae13cad` |
@@ -43,3 +46,5 @@ Stage 19 preserved DashboardContent.qml and TypewriterText.qml on 2026-11-16; bo
 Stage 20 preserved CalendarWidget.qml on 2026-11-17; its separate derivative and minimal text input are documented in the [calendar experiment](../../docs/visual/island-calendar-experiment.md). The original file had no file-specific author header; upstream GPLv3 provenance remains applicable.
 
 Stage 21 preserved five Control Center and Music reference files on 2026-11-17. The laboratory panel implementations are partial source-derived QML using synthetic data; see [control and music assessment](../../docs/visual/island-control-music-experiment.md) for adaptation limits and actions.
+
+Stage 22 preserved three additional notification/center references on 2026-11-17, with no file-specific author header observed. The transient presentation is a separate partial derivative; see [transient assessment](../../docs/visual/island-transient-experiment.md). No original daemon or service is used.
