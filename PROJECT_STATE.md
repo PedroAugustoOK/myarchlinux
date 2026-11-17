@@ -145,3 +145,7 @@ The preview now includes shared source-derived horizontal action menus for Power
 ## Stage 29 — synthetic System Usage
 
 The Island preview includes a partial source-derived System Usage with Storage + Memory and CPU + conditional GPU, 24-segment radial indicators, device selectors and deterministic fictitious metrics. F6 toggles it; no hardware monitoring or real metrics were added. The Record Full icon now uses a separate video-camera drawing from Shutdown. Provenance, captures, tests and limitations are in the [System Usage experiment](docs/visual/island-system-usage-experiment.md). Control Center remains frozen; full raster/motion fidelity and production integration remain pending.
+
+## Stage 30 — synthetic System Tray menus
+
+The Island preview now uses local fictitious application menus, pinned identities and bounded center geometry, with nested mouse navigation and inert leaf actions. F7 or existing synthetic tray icons open them. The source does not establish a complete tray keyboard-focus contract, and this fixture does not claim one. Source hashes, captures, validation and fidelity limits are in the [tray menu experiment](docs/visual/island-tray-menu-experiment.md). No real tray, application action, production shell or service was integrated; Control Center remains frozen.

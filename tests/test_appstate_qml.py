@@ -17,6 +17,8 @@ RUNNER = Path('/usr/lib/qt6/bin/qmltestrunner')
 class OriginalAppStateTest(unittest.TestCase):
     def test_reference_hashes(self):
         expected = {
+            'TrayMenu.qml': '8776c8730031836504b22c4faaec2ba568ee404de1b3f15de22f51ad5299ffc1',
+            'TrayMenuItemDelegate.qml': 'dff26c248ba9a1dc3b37acebb41a488d16e5b4453768d3c84134030c7e31dfd2',
             'SystemUsageContent.qml': '0d80c203cbcbd151d1e30c2f25c0d2f49dc75f85ce98b86ba6198b45f60efe00',
             'SystemUsageCard.qml': '07bdaf45c5a21132e36778c7d682c544286c4d9055d021ed66e0cadeaafe6096',
             'SystemUsageMetric.qml': '630e953b293697aa94dccb18fd782153e06306ace0a2cca7a2edad8c62035e7d',

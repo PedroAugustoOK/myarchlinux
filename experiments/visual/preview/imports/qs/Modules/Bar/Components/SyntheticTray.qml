@@ -2,6 +2,7 @@ import QtQuick
 Item {
     id: root
     property bool available: false
+    signal requested(int index)
     property bool compact: false
     property bool hasBackground: false
     property real maxWidth: 88
@@ -14,6 +15,6 @@ Item {
     implicitWidth: available ? Math.min(maxWidth, 2*itemSize+itemSpacing) : 0
     implicitHeight: 12
     Row { spacing: root.itemSpacing; anchors.centerIn: parent; visible: root.available
-        Repeater { model: 2; Rectangle { width: root.itemSize; height: root.itemSize; radius: width/2; color: index ? "#a77ef5" : "#d1d1d1" } }
+        Repeater { model: 2; Rectangle { required property int index; objectName:"syntheticTrayIcon-"+index; width: root.itemSize; height: root.itemSize; radius: width/2; color: index ? "#a77ef5" : "#d1d1d1"; MouseArea { anchors.fill:parent; cursorShape:Qt.PointingHandCursor; onClicked:root.requested(parent.index) } } }
     }
 }

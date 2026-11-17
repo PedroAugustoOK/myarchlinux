@@ -74,3 +74,7 @@ Power Menu, Screenshot and their shared ActionMenu have **PARTIAL/SYNTHETIC** vi
 ### Stage 29: System Usage
 
 System Usage coverage is **PARTIAL/SYNTHETIC**: source-derived row and 24-segment geometry, selected animation endpoints and Qt synthetic captures are documented in the [System Usage experiment](island-system-usage-experiment.md). Original raster comparison, exact source assets/selectors, all animation trajectories and operational services remain pending. The Record Full icon was corrected as a local geometric substitute; prior captures remain historical.
+
+### Stage 30: tray menus
+
+Expanded tray menus have **PARTIAL/SYNTHETIC** evidence for bounded geometry, mouse navigation and captured local fixtures. Exact upstream raster/motion, source assets and real SystemTray integration remain pending; see [tray menu experiment](island-tray-menu-experiment.md).

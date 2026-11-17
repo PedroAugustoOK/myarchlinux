@@ -17,6 +17,7 @@ IslandBackground {
     property int expressiveDuration: 500
     property int fastDuration: 150
     signal panelRequested()
+    signal trayRequested(int index)
 
     required property QtObject islandBar
     required property QtObject islandComponents
@@ -99,6 +100,8 @@ IslandBackground {
 
             SyntheticTray {
                 available: root.syntheticTrayAvailable
+                enabled: !islandBar.isOpen && !islandBar.isRemoving
+                onRequested: index => root.trayRequested(index)
                 id: trayGroup
 
                 Layout.alignment: Qt.AlignVCenter

@@ -111,3 +111,7 @@ The historical Power Menu and Screenshot entries above are now **PARTIAL/SYNTHET
 ### Stage 29 update
 
 The earlier System Usage entry is a historical baseline. It now has a **PARTIAL/SYNTHETIC** source-derived four-card laboratory composition; see the [System Usage experiment](island-system-usage-experiment.md). No operational monitor was implemented.
+
+### Stage 30 update
+
+The historical `systemTray_` menu entry above now has **PARTIAL/SYNTHETIC** local presentation and identity routing; see the [tray menu experiment](island-tray-menu-experiment.md). It remains independent of the real SystemTray and is not an operational integration.

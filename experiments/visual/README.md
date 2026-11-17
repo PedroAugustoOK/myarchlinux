@@ -22,6 +22,8 @@
 | `original/MemoryCard.qml` | `config/quickshell/Modules/SystemUsage/MemoryCard.qml` | `4eab740e84ac9ee2418f2604ec7f129acd00cfcde715a1f028b1e8727896954e` |
 | `original/CpuCard.qml` | `config/quickshell/Modules/SystemUsage/CpuCard.qml` | `fbc950ff49ff5a23f48777f7e7f4c868b273753626e4a46fffc4db4571bf29cc` |
 | `original/GpuCard.qml` | `config/quickshell/Modules/SystemUsage/GpuCard.qml` | `63091b8c9f536f94a65f8a0934907faa0ccdb67fe747791641ae60a3025c2d4a` |
+| `original/TrayMenu.qml` | `config/quickshell/Modules/Bar/Widgets/SystemTray/TrayMenu.qml` | `8776c8730031836504b22c4faaec2ba568ee404de1b3f15de22f51ad5299ffc1` |
+| `original/TrayMenuItemDelegate.qml` | `config/quickshell/Modules/Bar/Widgets/SystemTray/TrayMenuItemDelegate.qml` | `dff26c248ba9a1dc3b37acebb41a488d16e5b4453768d3c84134030c7e31dfd2` |
 | `original/TypewriterText.qml` | `config/quickshell/Core/Components/TypewriterText.qml` | `d9752544a03cb1793b8bc35f5c44337632fd7e63a09625092c768a85003069fa` |
 | `original/DashboardContent.qml` | `config/quickshell/Modules/Dashboard/DashboardContent.qml` | `829eaf3f5479175761283fabd4b0e6c92ab67d798e3f8559676c4fdc2e72a651` |
 | `original/ControlCenterContent.qml` | `config/quickshell/Modules/ControlCenter/ControlCenterContent.qml` | `0beab67beb37a27c85b0e34d169f53eaf5224c2413652a6fb5a86a02b72a629a` |

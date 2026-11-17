@@ -19,6 +19,38 @@ Rectangle {
     property var lastActionIntent: null
     property alias clipboardHistory: clipboardHistory
     property alias usageState: usageFixture
+    property var lastTrayIntent:null
+    property var pinnedTrayApp:null
+    property var pendingTrayApp:null
+    property var trayApplications: [
+        {id:"demo-audio",title:"Audio Workshop",children:[
+            {id:"open",text:"Open",enabled:true,icon:"◇"},{isSeparator:true},
+            {id:"mute",text:"Mute notifications",enabled:true,checked:true},
+            {id:"disabled",text:"Unavailable option",enabled:false},
+            {id:"output",text:"Output Device",enabled:true,children:[
+                {id:"headphones",text:"Studio Headphones",enabled:true,checked:true},
+                {id:"advanced",text:"Advanced",enabled:true,children:[{id:"example",text:"Example Option",enabled:true},{id:"reset",text:"Reset selection",enabled:true}]}
+            ]}, {isSeparator:true},{id:"quit",text:"Quit",enabled:true}
+        ]},
+        {id:"demo-sync",title:"Sync Laboratory",children:[
+            {id:"sync",text:"Sync Now",enabled:true,icon:"↻"},{id:"pause",text:"Pause Sync",enabled:true},
+            {id:"recent",text:"Recent Activity",enabled:true,children:[{id:"today",text:"Today",enabled:true},{id:"history",text:"History",enabled:true}]},
+            {isSeparator:true},{id:"preferences",text:"Preferences",enabled:true},{id:"quit",text:"Quit",enabled:true}
+        ]},
+        {id:"demo-empty",title:"Empty Demo",children:[]}
+    ]
+    function trayForPanel(name) { let match=/^systemTray_(0|[1-9][0-9]*)$/.exec(name); if(!match) return null; let i=Number(match[1]); return i<trayApplications.length ? trayApplications[i] : null }
+    function hasTrayApp(id) { return trayApplications.some(a=>a.id===id) }
+    function recordTrayAction(appId,itemId,path,checked) {
+        lastTrayIntent={applicationId:appId,itemId:itemId,path:path}
+        if(itemId!=="mute") return
+        let next=JSON.parse(JSON.stringify(trayApplications)), app=next.find(a=>a.id===appId)
+        if(app) { let item=app.children.find(n=>n.id===itemId); if(item) item.checked=!checked; trayApplications=next }
+    }
+    onTrayApplicationsChanged: {
+        if(pendingTrayApp && !hasTrayApp(pendingTrayApp.id)) { pendingTrayApp=null; pendingTarget=""; pendingPanel="" }
+        if(pinnedTrayApp && !hasTrayApp(pinnedTrayApp.id) && host.isOpen && host.currentPanel.startsWith("systemTray_")) closePanel()
+    }
     property int syntheticOsdStep: 0
     function showSyntheticNotification() { transientState.showNotification("Example App","New message","This is a synthetic notification.",false) }
     function showSecondNotification() { transientState.showNotification("Example App","Another message","A second synthetic notification replaces the first.",false) }
@@ -55,7 +87,7 @@ Rectangle {
     }
     onSinglePillChanged: {
         if (host.needsInputFocus(host.currentPanel)) scene.forceActiveFocus()
-        resetting=true; pendingTarget=""; pendingPanel=""
+        resetting=true; pendingTarget=""; pendingPanel=""; pendingTrayApp=null
         host.isOpen=false; host.isRemoving=false
         left.openProgress=0; center.openProgress=0; right.openProgress=0
         host.currentPanel=""; resetting=false
@@ -68,7 +100,8 @@ Rectangle {
         if (panel === "controlCenter") return host.showMediaOnRight ? "center" : "right"
         return "center"
     }
-    function startTarget(target, panel) {
+    function startTarget(target, panel, trayApp) {
+        if (trayApp) pinnedTrayApp=trayApp
         host.activeIslandTarget=target; host.currentPanel=panel || (target === "left" ? "dashboard" : target === "center" ? "calendar" : (host.showMediaOnRight ? "music" : "controlCenter"))
         host.isRemoving=false; host.isOpen=true; targetPill(target).openProgress=1
         if (host.needsInputFocus(panel)) Qt.callLater(function() { if (host.isOpen && host.currentPanel === panel && center.activeItem && center.activeItem.initialFocusItem) center.activeItem.initialFocusItem.forceActiveFocus() })
@@ -81,15 +114,17 @@ Rectangle {
         if (!animationsEnabled) host.checkFinishClosing()
     }
     function requestNamedPanel(panel) {
+        if (panel.startsWith("systemTray_") && !trayForPanel(panel)) return
         if (metrics.getComponent(panel) === null) return
+        let trayApp=trayForPanel(panel)
         let target=targetForPanel(panel)
         if (host.isRemoving) {
-            if (host.activeIslandTarget===target && host.currentPanel===panel) { pendingTarget=""; pendingPanel=""; startTarget(target,panel) }
-            else { pendingTarget=target; pendingPanel=panel }
+            if (host.activeIslandTarget===target && host.currentPanel===panel && (!trayApp || (pinnedTrayApp && trayApp.id===pinnedTrayApp.id))) { pendingTarget=""; pendingPanel=""; pendingTrayApp=null; startTarget(target,panel,trayApp) }
+            else { pendingTarget=target; pendingPanel=panel; pendingTrayApp=trayApp }
         } else if (host.isOpen) {
-            if (host.activeIslandTarget===target && host.currentPanel===panel) { pendingTarget=""; pendingPanel=""; closePanel() }
-            else { pendingTarget=target; pendingPanel=panel; closePanel() }
-        } else startTarget(target,panel)
+            if (host.activeIslandTarget===target && host.currentPanel===panel && (!trayApp || (pinnedTrayApp && trayApp.id===pinnedTrayApp.id))) { pendingTarget=""; pendingPanel=""; pendingTrayApp=null; closePanel() }
+            else { pendingTarget=target; pendingPanel=panel; pendingTrayApp=trayApp; closePanel() }
+        } else startTarget(target,panel,trayApp)
     }
     function requestPanel(target) { requestNamedPanel(target === "left" ? "dashboard" : target === "center" ? "calendar" : (host.showMediaOnRight ? "music" : "controlCenter")) }
     function togglePanel() { requestNamedPanel("dashboard") }
@@ -171,7 +206,7 @@ Rectangle {
         function checkFinishClosing() {
             if (!isRemoving || isOpen || scene.targetPill(activeIslandTarget).openProgress > 0.001) return
             isRemoving=false
-            if (scene.pendingTarget !== "") { let next=scene.pendingTarget, panel=scene.pendingPanel; scene.pendingTarget=""; scene.pendingPanel=""; scene.startTarget(next,panel) }
+            if (scene.pendingTarget !== "") { let next=scene.pendingTarget, panel=scene.pendingPanel, app=scene.pendingTrayApp; scene.pendingTarget=""; scene.pendingPanel=""; scene.pendingTrayApp=null; if (!app || scene.hasTrayApp(app.id)) scene.startTarget(next,panel,app) }
         }
     }
     Component {
@@ -215,15 +250,20 @@ Rectangle {
         onCloseRequested:scene.closePanel()
     } }
     Component { id: systemUsagePanel; Panels.SystemUsage { usageState:usageFixture; animationsEnabled:scene.animationsEnabled } }
+    Component { id: trayMenuPanel; Panels.TrayMenu {
+        app:scene.pinnedTrayApp; animationsEnabled:scene.animationsEnabled
+        onActionRequested:(appId,itemId,path,checked)=>scene.recordTrayAction(appId,itemId,path,checked)
+        onCloseRequested:scene.closePanel()
+    } }
     QtObject {
         id: metrics
         function getTargetPadding(name) { return name === "" || name === "powerMenu" || name === "screenshot" ? 0 : 16 }
-        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage") ? (item && item.implicitWidth > 0 ? item.implicitWidth + getTargetPadding(name)*2 : 24) : 192 }
-        function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage") ? (item && item.implicitHeight > 0 ? item.implicitHeight + getTargetPadding(name)*2 : 36) : 122 }
+        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name.startsWith("systemTray_")) ? (item && item.implicitWidth > 0 ? item.implicitWidth + getTargetPadding(name)*2 : 24) : 192 }
+        function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name.startsWith("systemTray_")) ? (item && item.implicitHeight > 0 ? item.implicitHeight + getTargetPadding(name)*2 : 36) : 122 }
         function getTargetRadius(name) { return name === "powerMenu" || name === "screenshot" ? 12 : 32 }
-        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage") ? (item ? item.implicitWidth : 0) : 160 }
-        function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage") ? (item ? item.implicitHeight : 0) : 90 }
-        function getComponent(name) { return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : name === "music" ? musicPanel : name === "controlCenter" ? controlPanel : name === "notificationsCenter" ? notificationCenterPanel : name === "launcher" ? launcherPanel : name === "clipboard" ? clipboardPanel : name === "powerMenu" ? powerMenuPanel : name === "screenshot" ? screenshotPanel : name === "systemUsage" ? systemUsagePanel : null }
+        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name.startsWith("systemTray_")) ? (item ? item.implicitWidth : 0) : 160 }
+        function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name.startsWith("systemTray_")) ? (item ? item.implicitHeight : 0) : 90 }
+        function getComponent(name) { if ((name===host.currentPanel && scene.pinnedTrayApp && scene.hasTrayApp(scene.pinnedTrayApp.id) && name.startsWith("systemTray_")) || scene.trayForPanel(name)) return trayMenuPanel; return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : name === "music" ? musicPanel : name === "controlCenter" ? controlPanel : name === "notificationsCenter" ? notificationCenterPanel : name === "launcher" ? launcherPanel : name === "clipboard" ? clipboardPanel : name === "powerMenu" ? powerMenuPanel : name === "screenshot" ? screenshotPanel : name === "systemUsage" ? systemUsagePanel : null }
     }
     Item {
         id: barArea
@@ -247,6 +287,7 @@ Rectangle {
             mediaAvailable: scene.mediaAvailable; mediaPlaying: scene.mediaPlaying
             trayEnabled: scene.trayVisible; syntheticTrayAvailable: scene.trayVisible
             onPanelRequested: scene.toggleRight()
+            onTrayRequested: index => scene.requestNamedPanel("systemTray_"+index)
         }
         Visual.IslandLeftPill {
             id: left
