@@ -129,3 +129,7 @@ A rendered-text bounds check confirmed and corrected notification clipping in th
 ## Stage 25 — synthetic notification history
 
 The standalone Island preview now loads an experimental source-derived notification history in either mode, with locally controlled synthetic grouping, mute, clearing, list and empty states. Unknown panel IDs are rejected. Original reference files and hashes, captures, validation and important fidelity limitations are recorded in [notification center experiment](docs/visual/island-notification-center-experiment.md). This is not a notification service; full raster, motion and interaction coverage remains pending. Control Center stays frozen; no live desktop or operational service was changed.
+
+## Stage 26 — synthetic keyboard-focused launcher
+
+The preview now includes a source-derived, synthetic Launcher with keyboard search, actions, isolated Qt window focus and inert activation intents in both Island modes. F2 toggles it; Escape closes the panel. Calculator and search modes are deliberately limited fixtures, not operational integrations. Original source hashes, test/capture evidence and fidelity gaps are in [launcher experiment](docs/visual/island-launcher-experiment.md). Layer-shell focus, full source-equivalent animation and production architecture remain pending. No real applications, clipboard, system services or desktop configuration were accessed.

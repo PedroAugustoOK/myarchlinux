@@ -7,6 +7,9 @@
 | `original/NotificationCenter.qml` | `config/quickshell/Modules/NotificationCenter/NotificationCenter.qml` | `e70e833554133f4d737e37c26d7f182565ea06bdb35cb0998b7ba5be8a8e312e` |
 | `original/NotificationGroupDelegate.qml` | `config/quickshell/Modules/NotificationCenter/Components/NotificationGroupDelegate.qml` | `2436f10777591f7dfd5d93fbdbaffe2b746428061fe9630e8323b56465db448f` |
 | `original/NotificationItemDelegate.qml` | `config/quickshell/Modules/NotificationCenter/Components/NotificationItemDelegate.qml` | `2f485494435215070ad4c7932d18d0722d5ed841186e7706d59d64ab9f338ec2` |
+| `original/LauncherContent.qml` | `config/quickshell/Modules/Launcher/LauncherContent.qml` | `3c38eeb4b1d0df47da4971b1450c31ff9a5acc99023d14bc30225030d830e722` |
+| `original/LauncherItemDelegate.qml` | `config/quickshell/Modules/Launcher/Components/LauncherItemDelegate.qml` | `c1c1e8766a4127c0fce30d46a81f6a0c4babb9c11ae3649c8eccefc63235a02d` |
+| `original/ThemedSearchBar.qml` | `config/quickshell/Core/Components/ThemedSearchBar.qml` | `2e81b86d5020d02df8fb0a0bdf4ccb052b0ed501dca39109d4d9fadffdf81432` |
 | `original/TypewriterText.qml` | `config/quickshell/Core/Components/TypewriterText.qml` | `d9752544a03cb1793b8bc35f5c44337632fd7e63a09625092c768a85003069fa` |
 | `original/DashboardContent.qml` | `config/quickshell/Modules/Dashboard/DashboardContent.qml` | `829eaf3f5479175761283fabd4b0e6c92ab67d798e3f8559676c4fdc2e72a651` |
 | `original/ControlCenterContent.qml` | `config/quickshell/Modules/ControlCenter/ControlCenterContent.qml` | `0beab67beb37a27c85b0e34d169f53eaf5224c2413652a6fb5a86a02b72a629a` |

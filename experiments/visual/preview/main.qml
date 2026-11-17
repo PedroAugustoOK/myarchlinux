@@ -5,10 +5,11 @@ Window {
     id: window
     width: 1280; height: 720; visible: true
     title: "MyArchLinux — partial Island preview"
-    PreviewScene { id: scene; anchors.fill: parent; focus: true
+    PreviewScene { id: scene; objectName:"previewScene"; anchors.fill: parent; focus: true
         Keys.onSpacePressed: togglePanel()
         Keys.onPressed: event => {
-            if (event.key === Qt.Key_Y) { requestNamedPanel("notificationsCenter"); event.accepted=true }
+            if (event.key === Qt.Key_F2) { requestNamedPanel("launcher"); event.accepted=true }
+            else if (event.key === Qt.Key_Y) { requestNamedPanel("notificationsCenter"); event.accepted=true }
             else if (event.key === Qt.Key_I) { singlePill=!singlePill; event.accepted=true }
             else if (event.key === Qt.Key_P) { rightMode=rightMode === "auto" ? "music" : rightMode === "music" ? "control_center" : "auto"; event.accepted=true }
             else if (event.key === Qt.Key_N) { showSyntheticNotification(); event.accepted=true }
@@ -31,7 +32,7 @@ Window {
     }
     Text {
         anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottomMargin: 18
-        text: "Preview controls: Y history · I mode · P right preference · N/B/K notifications · V/O OSD · Space open/close · W workspaces · A animations · S seconds · D date · H 12/24h · J workspace · C center · R right · M media · T tray · Esc exit"
+        text: "Preview controls: F2 launcher · Y history · I mode · P right preference · N/B/K notifications · V/O OSD · Space open/close · W workspaces · A animations · S seconds · D date · H 12/24h · J workspace · C center · R right · M media · T tray · Esc exit"
         color: "#b8b3c2"; font.pixelSize: 12
     }
 }

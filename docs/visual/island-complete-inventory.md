@@ -95,3 +95,7 @@ Before edits, main was clean and synchronized at `9d85cf3feaec2a551f0bfe2d225826
 ### Stage 25 update
 
 The stage 24 table above is a historical baseline. `notificationsCenter` now has a **PARTIAL, SYNTHETIC** source-derived laboratory implementation; its current evidence and unimplemented details are in the [stage 25 experiment](island-notification-center-experiment.md). No other missing inventory entry was implemented.
+
+### Stage 26 update
+
+The launcher entry above records the stage 24 baseline. It now has a **PARTIAL, SYNTHETIC** keyboard-focused laboratory implementation; see the [launcher experiment](island-launcher-experiment.md) for evidence and limitations. It is not an operational launcher.

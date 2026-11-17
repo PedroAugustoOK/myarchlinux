@@ -90,7 +90,12 @@ IslandBackground {
             anchors.top: parent.top; anchors.horizontalCenter: parent.horizontalCenter
             active: root.isTarget; sourceComponent: islandComponents.getComponent(islandBar.effectivePanel)
             opacity: status === Loader.Ready ? 1 : 0
-            onStatusChanged: if (status === Loader.Ready && item && item.widget !== undefined) item.widget = islandBar
+            onStatusChanged: if (status === Loader.Ready && item) {
+                if (item.widget !== undefined) item.widget = islandBar
+                if (islandBar.isOpen && islandBar.effectivePanel === "launcher" && item.initialFocusItem) {
+                    Qt.callLater(function() { if (panelLoader.item && islandBar.isOpen && islandBar.effectivePanel === "launcher") panelLoader.item.initialFocusItem.forceActiveFocus() })
+                }
+            }
             Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
         }
     }

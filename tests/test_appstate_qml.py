@@ -17,6 +17,9 @@ RUNNER = Path('/usr/lib/qt6/bin/qmltestrunner')
 class OriginalAppStateTest(unittest.TestCase):
     def test_reference_hashes(self):
         expected = {
+            'LauncherContent.qml': '3c38eeb4b1d0df47da4971b1450c31ff9a5acc99023d14bc30225030d830e722',
+            'LauncherItemDelegate.qml': 'c1c1e8766a4127c0fce30d46a81f6a0c4babb9c11ae3649c8eccefc63235a02d',
+            'ThemedSearchBar.qml': '2e81b86d5020d02df8fb0a0bdf4ccb052b0ed501dca39109d4d9fadffdf81432',
             'NotificationCenter.qml': 'e70e833554133f4d737e37c26d7f182565ea06bdb35cb0998b7ba5be8a8e312e',
             'NotificationGroupDelegate.qml': '2436f10777591f7dfd5d93fbdbaffe2b746428061fe9630e8323b56465db448f',
             'NotificationItemDelegate.qml': '2f485494435215070ad4c7932d18d0722d5ed841186e7706d59d64ab9f338ec2',
