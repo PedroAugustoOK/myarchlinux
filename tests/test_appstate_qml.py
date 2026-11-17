@@ -18,6 +18,7 @@ class OriginalAppStateTest(unittest.TestCase):
     def test_reference_hashes(self):
         expected = {
             'TypewriterText.qml': 'd9752544a03cb1793b8bc35f5c44337632fd7e63a09625092c768a85003069fa',
+            'CalendarWidget.qml': '75234a58ac1c5602adc9380e5c00e281a6fd8f233ae61bc6e854e8399fc9b5e2',
             'DashboardContent.qml': '829eaf3f5479175761283fabd4b0e6c92ab67d798e3f8559676c4fdc2e72a651',
             'ConvexShape.qml': '30cf8ce1ea3307b9ee76cdfdf1374387443d4944bbb2365e566899941ebe4e50',
             'IslandBackground.qml': 'ded348a4cacbb2de8e4fbcd8fb1753e0f482c03117bc09bad9437056fae13cad',
@@ -66,11 +67,13 @@ class OriginalAppStateTest(unittest.TestCase):
                 shutil.copyfile(LAB/'preview/imports/qs/Modules/Bar/Components'/component, bars/component)
             (bars/'SystemTrayGroup.qml').write_text('import QtQuick\nimport qs.Core.Services\nSyntheticTray { available: SettingsService.syntheticTrayAvailable }\n')
             for name in ('original', 'adapted'):
-                lab = module('Visual' + name.title(), 'module Visual' + name.title() + '\nConvexShape 1.0 ConvexShape.qml\nIslandBackground 1.0 IslandBackground.qml\nIslandLeftPill 1.0 IslandLeftPill.qml\nIslandClock 1.0 IslandClock.qml\nClockText 1.0 ClockText.qml\nIslandRightPill 1.0 IslandRightPill.qml\nIslandMediaArt 1.0 IslandMediaArt.qml\nAnimatedMinflair 1.0 AnimatedMinflair.qml\n')
-                for component in ('ConvexShape.qml', 'IslandBackground.qml', 'IslandLeftPill.qml', 'IslandClock.qml', 'IslandRightPill.qml', 'AnimatedMinflair.qml'):
+                lab = module('Visual' + name.title(), 'module Visual' + name.title() + '\nConvexShape 1.0 ConvexShape.qml\nCalendarWidget 1.0 CalendarWidget.qml\nIslandBackground 1.0 IslandBackground.qml\nIslandLeftPill 1.0 IslandLeftPill.qml\nIslandClock 1.0 IslandClock.qml\nClockText 1.0 ClockText.qml\nIslandRightPill 1.0 IslandRightPill.qml\nIslandMediaArt 1.0 IslandMediaArt.qml\nAnimatedMinflair 1.0 AnimatedMinflair.qml\n')
+                for component in ('ConvexShape.qml', 'CalendarWidget.qml', 'IslandBackground.qml', 'IslandLeftPill.qml', 'IslandClock.qml', 'IslandRightPill.qml', 'AnimatedMinflair.qml'):
                     shutil.copyfile(LAB/name/component, lab/component)
                 (lab/'IslandMediaArt.qml').write_text('import QtQuick\nimport qs.Core.Services\nimport qs.Modules.Bar.Components\nSyntheticMedia { showMedia: SettingsService.islandRightMode === \"music\"; playing: MprisService.isPlaying }\n')
-                if name == 'adapted': shutil.copyfile(LAB/name/'ClockText.qml',lab/'ClockText.qml')
+                if name == 'adapted':
+                    shutil.copyfile(LAB/name/'ClockText.qml',lab/'ClockText.qml')
+                    shutil.copyfile(LAB/name/'CalendarText.qml',lab/'CalendarText.qml')
             (components/'Dummy.qml').write_text('import QtQuick\nQtObject {}\n')
             visual=module('qs/VisualFixture', 'module qs.VisualFixture\nConvexShape 1.0 ConvexShape.qml\n')
             shutil.copyfile(shape_source, visual/'ConvexShape.qml')
@@ -79,8 +82,8 @@ class OriginalAppStateTest(unittest.TestCase):
             tray=module('Quickshell/Services/SystemTray', 'module Quickshell.Services.SystemTray\nsingleton SystemTray 1.0 SystemTray.qml\n')
             (tray/'SystemTray.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property var items: null }\n')
             core=module('qs/Core', 'module qs.Core\nsingleton Constants 1.0 Constants.qml\nsingleton Theme 1.0 Theme.qml\n')
-            (core/'Constants.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property real durationFactor: 1; property int animUltraSlow: 400; property int size3Xl: 32; property string fontFamily: "Geist"; property int sizeXl: 20; property int sizeSm: 12; property int size3Xs: 2; property int animFast: 150; property int size2Xs: 4; property int size2Xl: 24; property int islandBarHeight: 36; property int size4Xl: 40; property int sizeLg: 16; property int sizeXs: 8; property int animNormal: 250; property int animExpressive: 500 }\n')
-            (core/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property color fg: "#d1d1d1"; property color muted: Qt.rgba(fg.r,fg.g,fg.b,0.4); property color accent: "#a77ef5"; property color bg: "black"; property color shadow: "black"; property bool isDark: true }\n')
+            (core/'Constants.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property real durationFactor: 1; property int animUltraSlow: 400; property int size3Xl: 32; property string fontFamily: "Geist"; property int sizeXl: 20; property int sizeMd: 14; property int sizeSm: 12; property int size3Xs: 2; property int animFast: 150; property int size2Xs: 4; property int size2Xl: 24; property int islandBarHeight: 36; property int size4Xl: 40; property int sizeLg: 16; property int sizeXs: 8; property int animNormal: 250; property int animExpressive: 500 }\n')
+            (core/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property color fg: "#d1d1d1"; property color muted: Qt.rgba(fg.r,fg.g,fg.b,0.4); property color accent: "#a77ef5"; property color bgSecondary: Qt.rgba(fg.r*0.3+accent.r*0.7,fg.g*0.3+accent.g*0.7,fg.b*0.3+accent.b*0.7,0.06); property color bg: "black"; property color shadow: "black"; property bool isDark: true }\n')
             svc=module('qs/Core/Services', 'module qs.Core.Services\nsingleton AppState 1.0 AppState.qml\nsingleton SettingsService 1.0 SettingsService.qml\nsingleton DisplayProfileService 1.0 DisplayProfileService.qml\nsingleton HyprlandService 1.0 HyprlandService.qml\nsingleton SystemInfoService 1.0 SystemInfoService.qml\nsingleton RecorderService 1.0 RecorderService.qml\nsingleton MprisService 1.0 MprisService.qml\n')
             shutil.copyfile(source, svc/'AppState.qml')
             (svc/'SettingsService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string islandRightMode: "control"; property bool islandShowTray: false; property bool syntheticTrayAvailable: false; property bool clock24h: true; property bool clockSeconds: false; property bool clockShowDate: false; property real fontScale: 1; property bool islandShowWorkspaces: false; property string barStyle: "convex"; readonly property bool barConvexMode: barStyle === "convex"; readonly property bool barIslandMode: barStyle === "island" }\n')

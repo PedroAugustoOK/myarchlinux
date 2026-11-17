@@ -19,6 +19,7 @@ Rectangle {
     property string rightMode: "auto"
     property bool resetting: false
     property string pendingPanel: ""
+    property string calendarLocaleName: "en_US"
     property bool showWorkspaces: false
     property int activeWorkspace: 1
     property int mediaMode: 0 // keyboard fixture: 0 none, 1 paused, 2 playing
@@ -109,24 +110,16 @@ Rectangle {
     }
     Component {
         id: calendarPanel
-        Item {
-            implicitWidth: 160; implicitHeight: 90; property var widget
-            Column {
-                anchors.centerIn: parent; spacing: 8
-                Text { text: "NOVEMBER 2026"; color: "#d1d1d1"; font.pixelSize: 12; font.bold: true }
-                Text { text: "M    T    W    T    F    S    S"; color: "#a77ef5"; font.pixelSize: 10 }
-                Text { text: "16   17   18   19   20   21   22"; color: "#d1d1d1"; font.pixelSize: 10 }
-            }
-        }
+        Visual.CalendarWidget { today: scene.clock.currentTime; calendarLocale: Qt.locale(scene.calendarLocaleName) }
     }
     QtObject {
         id: metrics
         function getTargetPadding(name) { return 16 }
-        function getTargetWidth(name, item, ignored) { return name === "dashboard" ? (item && item.implicitWidth > 0 ? item.implicitWidth + 32 : 24) : 192 }
-        function getTargetHeight(name, item) { return name === "dashboard" ? (item && item.implicitHeight > 0 ? item.implicitHeight + 32 : 36) : 122 }
+        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar") ? (item && item.implicitWidth > 0 ? item.implicitWidth + 32 : 24) : 192 }
+        function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar") ? (item && item.implicitHeight > 0 ? item.implicitHeight + 32 : 36) : 122 }
         function getTargetRadius(name) { return 32 }
-        function getContentWidth(name, item) { return name === "dashboard" ? (item ? item.implicitWidth : 0) : 160 }
-        function getContentHeight(name, item) { return name === "dashboard" ? (item ? item.implicitHeight : 0) : 90 }
+        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar") ? (item ? item.implicitWidth : 0) : 160 }
+        function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar") ? (item ? item.implicitHeight : 0) : 90 }
         function getComponent(name) { return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : rightPlaceholder }
     }
     Item {

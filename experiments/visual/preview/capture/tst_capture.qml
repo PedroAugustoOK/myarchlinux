@@ -17,7 +17,7 @@ TestCase {
         let img=grabImage(scene)
         compare(img.width,width); compare(img.height,200)
         let background=img.pixel(0,0)
-        let pill=img.pixel(Math.round(scene.centerPill.x+6),26)
+        let pill=img.pixel(Math.max(0,Math.round(scene.centerPill.x+6)),26)
         verify(background.r > pill.r + 0.05,"pill must be visible against backdrop")
         let leftX=Math.round(scene.leftPill.x+6+(progress>0 ? -4 : 0))
         let leftY=Math.round(8+Math.min(scene.leftPill.height/2,30)+(progress>0 ? 4 : 0))
@@ -44,7 +44,7 @@ TestCase {
         wait(180)
         verify(!scene.leftPill.visible && !scene.rightPill.visible)
         let img=grabImage(scene); compare(img.width,scene.width); compare(img.height,200)
-        verify(img.pixel(0,0).r > img.pixel(Math.round(scene.centerPill.x+6),26).r+0.05, "center must render")
+        verify(img.pixel(0,0).r > img.pixel(Math.max(0,Math.round(scene.centerPill.x+6)),26).r+0.05, "center must render")
         let star=findChild(scene.centerPill,"singleStar")
         if (!expanded) {
             verify(star && star.visible); let point=star.mapToItem(scene,10,10)

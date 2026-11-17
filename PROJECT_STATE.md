@@ -105,3 +105,7 @@ The experimental preview offers Three-Pill and Single modes. The latter reuses t
 ## Stage 19 — experimental dashboard
 
 The preview loads a source-layout-derived dashboard in Three-Pill and Single with synthetic profile, contributions, updates and quotes. The loaded content determines the expanded panel dimensions; other fixtures retain their dimensions. This is a partial visual adaptation, not a GitHub or update integration and not full dashboard fidelity. Original DashboardContent and TypewriterText are preserved and hash checked. Larger 1280×720 synthetic captures and compact limits are documented in [dashboard experiment](docs/visual/island-dashboard-experiment.md). No production shell or services were introduced.
+
+## Stage 20 — experimental calendar
+
+The preview now loads a minimally adapted original CalendarWidget in both Island modes. The date and locale are explicit laboratory inputs; navigation, reset, Qt DayOfWeekRow and MonthGrid remain. Host dimensions derive from the loaded item. Static original/adapted raster and interaction tests pass under controlled conditions; this is not full renderer or runtime fidelity. No agenda service, network, real shell or PanelWindow was added. The preserved source, hashes, captures and limitations are in [calendar experiment](docs/visual/island-calendar-experiment.md).
