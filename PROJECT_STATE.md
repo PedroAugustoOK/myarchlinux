@@ -137,3 +137,7 @@ The preview now includes a source-derived, synthetic Launcher with keyboard sear
 ## Stage 27 — synthetic Clipboard preview
 
 The Island preview includes a partial source-derived Clipboard with fictitious text and geometric image entries, filtering, selection, inert copy intents, removal and Clear All. F3 toggles it; the explicitly shared focus contract also preserves F2 Launcher behavior in tested scenarios. The preview never reads or modifies the real clipboard or history. Reference hashes, tested behavior, captures and fidelity limits are in the [Clipboard experiment](docs/visual/island-clipboard-experiment.md). Real services, layer-shell focus and full original raster/motion remain pending; Control Center stays frozen.
+
+## Stage 28 — inert Power and Screenshot menus
+
+The preview now includes shared source-derived horizontal action menus for Power and Screenshot, with synthetic confirmations and simulated recording state. F4/F5 open them; zero padding and radius 12 are confined to these two panels. No executed component contains energy, session, screen-capture or recorder operations. Reference hashes, captures, tested behavior and fidelity limitations are in the [action menu experiment](docs/visual/island-action-menus-experiment.md). Control Center stays frozen; no production shell or system service was implemented.

@@ -103,3 +103,7 @@ The launcher entry above records the stage 24 baseline. It now has a **PARTIAL, 
 ### Stage 27 update
 
 The historical Clipboard entry above is superseded by a **PARTIAL/SYNTHETIC** keyboard and visual fixture. See the [Clipboard experiment](island-clipboard-experiment.md). It is not a clipboard service and does not access real history.
+
+### Stage 28 update
+
+The historical Power Menu and Screenshot entries above are now **PARTIAL/SYNTHETIC** visual fixtures with no executable system actions. The source-derived geometry, keyboard checks and limitations are in the [action menu experiment](island-action-menus-experiment.md).

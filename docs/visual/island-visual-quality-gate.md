@@ -66,3 +66,7 @@ Launcher coverage is **PARTIAL/SYNTHETIC**: selected geometry, isolated window k
 ### Stage 27: Clipboard
 
 Clipboard coverage is **PARTIAL/SYNTHETIC**: source-derived text/image geometry, isolated keyboard focus, synthetic deletion and captured rendering have bounded evidence in the [Clipboard experiment](island-clipboard-experiment.md). Equivalent original raster and motion, real clipboard services and layer-shell focus remain pending.
+
+### Stage 28: action menus
+
+Power Menu, Screenshot and their shared ActionMenu have **PARTIAL/SYNTHETIC** visual and interaction evidence; source SVGs, exact tooltip appearance, temporal comparison and layer-shell focus remain pending. See the [action menu experiment](island-action-menus-experiment.md).

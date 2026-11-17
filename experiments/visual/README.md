@@ -12,6 +12,9 @@
 | `original/ThemedSearchBar.qml` | `config/quickshell/Core/Components/ThemedSearchBar.qml` | `2e81b86d5020d02df8fb0a0bdf4ccb052b0ed501dca39109d4d9fadffdf81432` |
 | `original/ClipboardContent.qml` | `config/quickshell/Modules/Clipboard/ClipboardContent.qml` | `c3222cd109c28c371c291222d70c98087d1a194b35f23a8c61b88dbcf0b0d284` |
 | `original/ClipboardItemDelegate.qml` | `config/quickshell/Modules/Clipboard/Components/ClipboardItemDelegate.qml` | `e199da7f8844a99c44545f3206101e3b5db93946ecf836525fb885b2e5b75ad6` |
+| `original/PowerMenuContent.qml` | `config/quickshell/Modules/PowerMenu/PowerMenuContent.qml` | `cfa78600596e516152230b926823b15fcfa02f28b8102871c12950b8d3fb04b1` |
+| `original/ScreenCaptureContent.qml` | `config/quickshell/Modules/ScreenCapture/ScreenCaptureContent.qml` | `0a82647a47f367019b0d954d5e4691fbb3b970d0125fe353bef95f2eb2e42279` |
+| `original/ActionMenu.qml` | `config/quickshell/Core/Components/ActionMenu.qml` | `3de8029fdc8efcb847e53ddf37559837d20fff3a25ae26b2e065f903d4fcac0c` |
 | `original/TypewriterText.qml` | `config/quickshell/Core/Components/TypewriterText.qml` | `d9752544a03cb1793b8bc35f5c44337632fd7e63a09625092c768a85003069fa` |
 | `original/DashboardContent.qml` | `config/quickshell/Modules/Dashboard/DashboardContent.qml` | `829eaf3f5479175761283fabd4b0e6c92ab67d798e3f8559676c4fdc2e72a651` |
 | `original/ControlCenterContent.qml` | `config/quickshell/Modules/ControlCenter/ControlCenterContent.qml` | `0beab67beb37a27c85b0e34d169f53eaf5224c2413652a6fb5a86a02b72a629a` |

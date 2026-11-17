@@ -16,6 +16,7 @@ Rectangle {
     property alias transientState: center.transientState
     property var lastLauncherIntent: null
     property var lastClipboardIntent: null
+    property var lastActionIntent: null
     property alias clipboardHistory: clipboardHistory
     property int syntheticOsdStep: 0
     function showSyntheticNotification() { transientState.showNotification("Example App","New message","This is a synthetic notification.",false) }
@@ -125,6 +126,7 @@ Rectangle {
     }
     QtObject {
         id: synthetic
+        property bool recordingRunning: false
         property bool wifi: true; property bool bluetooth: true
         property string networkName: "Studio Network"; property string bluetoothDevice: "Studio Headphones"
         property bool wifiScanning: false; property bool bluetoothScanning: false
@@ -144,7 +146,7 @@ Rectangle {
     }
     QtObject {
         id: host
-        function needsInputFocus(name) { return name === "launcher" || name === "clipboard" }
+        function needsInputFocus(name) { return name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" }
         property string activeIslandTarget: "left"
         readonly property bool showMediaOnRight: scene.rightMode === "music" || (scene.rightMode === "auto" && scene.mediaAvailable)
         property string currentPanel: ""
@@ -193,15 +195,25 @@ Rectangle {
         onCopyRequested: intent => scene.lastClipboardIntent=intent
         onCloseRequested: scene.closePanel()
     } }
+    Component { id: powerMenuPanel; Panels.PowerMenu {
+        animationsEnabled:scene.animationsEnabled
+        onIntent: actionId => scene.lastActionIntent={panel:"powerMenu",action:actionId}
+        onCloseRequested:scene.closePanel()
+    } }
+    Component { id: screenshotPanel; Panels.ScreenCapture {
+        syntheticState:synthetic; animationsEnabled:scene.animationsEnabled
+        onIntent: actionId => scene.lastActionIntent={panel:"screenshot",action:actionId}
+        onCloseRequested:scene.closePanel()
+    } }
     QtObject {
         id: metrics
-        function getTargetPadding(name) { return 16 }
-        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard") ? (item && item.implicitWidth > 0 ? item.implicitWidth + 32 : 24) : 192 }
-        function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard") ? (item && item.implicitHeight > 0 ? item.implicitHeight + 32 : 36) : 122 }
-        function getTargetRadius(name) { return 32 }
-        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard") ? (item ? item.implicitWidth : 0) : 160 }
-        function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard") ? (item ? item.implicitHeight : 0) : 90 }
-        function getComponent(name) { return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : name === "music" ? musicPanel : name === "controlCenter" ? controlPanel : name === "notificationsCenter" ? notificationCenterPanel : name === "launcher" ? launcherPanel : name === "clipboard" ? clipboardPanel : null }
+        function getTargetPadding(name) { return name === "" || name === "powerMenu" || name === "screenshot" ? 0 : 16 }
+        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot") ? (item && item.implicitWidth > 0 ? item.implicitWidth + getTargetPadding(name)*2 : 24) : 192 }
+        function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot") ? (item && item.implicitHeight > 0 ? item.implicitHeight + getTargetPadding(name)*2 : 36) : 122 }
+        function getTargetRadius(name) { return name === "powerMenu" || name === "screenshot" ? 12 : 32 }
+        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot") ? (item ? item.implicitWidth : 0) : 160 }
+        function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot") ? (item ? item.implicitHeight : 0) : 90 }
+        function getComponent(name) { return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : name === "music" ? musicPanel : name === "controlCenter" ? controlPanel : name === "notificationsCenter" ? notificationCenterPanel : name === "launcher" ? launcherPanel : name === "clipboard" ? clipboardPanel : name === "powerMenu" ? powerMenuPanel : name === "screenshot" ? screenshotPanel : null }
     }
     Item {
         id: barArea
