@@ -92,8 +92,8 @@ IslandBackground {
             opacity: status === Loader.Ready ? 1 : 0
             onStatusChanged: if (status === Loader.Ready && item) {
                 if (item.widget !== undefined) item.widget = islandBar
-                if (islandBar.isOpen && islandBar.effectivePanel === "launcher" && item.initialFocusItem) {
-                    Qt.callLater(function() { if (panelLoader.item && islandBar.isOpen && islandBar.effectivePanel === "launcher") panelLoader.item.initialFocusItem.forceActiveFocus() })
+                if (islandBar.isOpen && islandBar.needsInputFocus !== undefined && islandBar.needsInputFocus(islandBar.effectivePanel) && item.initialFocusItem) {
+                    Qt.callLater(function() { if (panelLoader.item && islandBar.isOpen && islandBar.needsInputFocus !== undefined && islandBar.needsInputFocus(islandBar.effectivePanel)) panelLoader.item.initialFocusItem.forceActiveFocus() })
                 }
             }
             Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }

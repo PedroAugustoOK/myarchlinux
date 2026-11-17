@@ -99,3 +99,7 @@ The stage 24 table above is a historical baseline. `notificationsCenter` now has
 ### Stage 26 update
 
 The launcher entry above records the stage 24 baseline. It now has a **PARTIAL, SYNTHETIC** keyboard-focused laboratory implementation; see the [launcher experiment](island-launcher-experiment.md) for evidence and limitations. It is not an operational launcher.
+
+### Stage 27 update
+
+The historical Clipboard entry above is superseded by a **PARTIAL/SYNTHETIC** keyboard and visual fixture. See the [Clipboard experiment](island-clipboard-experiment.md). It is not a clipboard service and does not access real history.

@@ -133,3 +133,7 @@ The standalone Island preview now loads an experimental source-derived notificat
 ## Stage 26 — synthetic keyboard-focused launcher
 
 The preview now includes a source-derived, synthetic Launcher with keyboard search, actions, isolated Qt window focus and inert activation intents in both Island modes. F2 toggles it; Escape closes the panel. Calculator and search modes are deliberately limited fixtures, not operational integrations. Original source hashes, test/capture evidence and fidelity gaps are in [launcher experiment](docs/visual/island-launcher-experiment.md). Layer-shell focus, full source-equivalent animation and production architecture remain pending. No real applications, clipboard, system services or desktop configuration were accessed.
+
+## Stage 27 — synthetic Clipboard preview
+
+The Island preview includes a partial source-derived Clipboard with fictitious text and geometric image entries, filtering, selection, inert copy intents, removal and Clear All. F3 toggles it; the explicitly shared focus contract also preserves F2 Launcher behavior in tested scenarios. The preview never reads or modifies the real clipboard or history. Reference hashes, tested behavior, captures and fidelity limits are in the [Clipboard experiment](docs/visual/island-clipboard-experiment.md). Real services, layer-shell focus and full original raster/motion remain pending; Control Center stays frozen.

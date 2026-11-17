@@ -62,3 +62,7 @@ Qt layout polish may complete after a synchronous content replacement: an immedi
 ### Stage 26: Launcher
 
 Launcher coverage is **PARTIAL/SYNTHETIC**: selected geometry, isolated window keyboard/focus, inert actions and QML captures have evidence in the [Launcher experiment](island-launcher-experiment.md). Original raster, full motion, every pointer interaction, compositor focus and operational services remain pending. This supplements rather than changes the preceding component classifications.
+
+### Stage 27: Clipboard
+
+Clipboard coverage is **PARTIAL/SYNTHETIC**: source-derived text/image geometry, isolated keyboard focus, synthetic deletion and captured rendering have bounded evidence in the [Clipboard experiment](island-clipboard-experiment.md). Equivalent original raster and motion, real clipboard services and layer-shell focus remain pending.

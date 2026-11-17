@@ -17,6 +17,8 @@ RUNNER = Path('/usr/lib/qt6/bin/qmltestrunner')
 class OriginalAppStateTest(unittest.TestCase):
     def test_reference_hashes(self):
         expected = {
+            'ClipboardContent.qml': 'c3222cd109c28c371c291222d70c98087d1a194b35f23a8c61b88dbcf0b0d284',
+            'ClipboardItemDelegate.qml': 'e199da7f8844a99c44545f3206101e3b5db93946ecf836525fb885b2e5b75ad6',
             'LauncherContent.qml': '3c38eeb4b1d0df47da4971b1450c31ff9a5acc99023d14bc30225030d830e722',
             'LauncherItemDelegate.qml': 'c1c1e8766a4127c0fce30d46a81f6a0c4babb9c11ae3649c8eccefc63235a02d',
             'ThemedSearchBar.qml': '2e81b86d5020d02df8fb0a0bdf4ccb052b0ed501dca39109d4d9fadffdf81432',

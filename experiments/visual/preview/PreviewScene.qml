@@ -15,6 +15,8 @@ Rectangle {
     property alias clock: center.clock
     property alias transientState: center.transientState
     property var lastLauncherIntent: null
+    property var lastClipboardIntent: null
+    property alias clipboardHistory: clipboardHistory
     property int syntheticOsdStep: 0
     function showSyntheticNotification() { transientState.showNotification("Example App","New message","This is a synthetic notification.",false) }
     function showSecondNotification() { transientState.showNotification("Example App","Another message","A second synthetic notification replaces the first.",false) }
@@ -50,7 +52,7 @@ Rectangle {
         })
     }
     onSinglePillChanged: {
-        if (host.currentPanel === "launcher") scene.forceActiveFocus()
+        if (host.needsInputFocus(host.currentPanel)) scene.forceActiveFocus()
         resetting=true; pendingTarget=""; pendingPanel=""
         host.isOpen=false; host.isRemoving=false
         left.openProgress=0; center.openProgress=0; right.openProgress=0
@@ -67,11 +69,11 @@ Rectangle {
     function startTarget(target, panel) {
         host.activeIslandTarget=target; host.currentPanel=panel || (target === "left" ? "dashboard" : target === "center" ? "calendar" : (host.showMediaOnRight ? "music" : "controlCenter"))
         host.isRemoving=false; host.isOpen=true; targetPill(target).openProgress=1
-        if (panel === "launcher") Qt.callLater(function() { if (host.isOpen && host.currentPanel === "launcher" && center.activeItem && center.activeItem.initialFocusItem) center.activeItem.initialFocusItem.forceActiveFocus() })
+        if (host.needsInputFocus(panel)) Qt.callLater(function() { if (host.isOpen && host.currentPanel === panel && center.activeItem && center.activeItem.initialFocusItem) center.activeItem.initialFocusItem.forceActiveFocus() })
     }
     function openPanel() { requestNamedPanel("dashboard") }
     function closePanel() {
-        if (host.currentPanel === "launcher") scene.forceActiveFocus()
+        if (host.needsInputFocus(host.currentPanel)) scene.forceActiveFocus()
         host.isOpen=false; host.isRemoving=true
         targetPill(host.activeIslandTarget).openProgress=0
         if (!animationsEnabled) host.checkFinishClosing()
@@ -95,6 +97,20 @@ Rectangle {
     function sample(progress) {
         animationsEnabled=false; host.isOpen=progress>0; host.isRemoving=false
         host.activeIslandTarget="left"; right.openProgress=0; center.openProgress=0; left.openProgress=progress
+    }
+    QtObject {
+        id: clipboardHistory
+        property var history: [
+            {itemId:"a1", text:"Sample configuration value", isImage:false},
+            {itemId:"img1", text:"Synthetic image", isImage:true},
+            {itemId:"a2", text:"A fictional command example", isImage:false},
+            {itemId:"a3", text:"https://example.invalid/notes", isImage:false},
+            {itemId:"a4", text:"QML layout experiment", isImage:false},
+            {itemId:"img2", text:"Synthetic image two", isImage:true},
+            {itemId:"a5", text:"Island animation checklist", isImage:false},
+            {itemId:"a6", text:"Sample configuration value", isImage:false},
+            {itemId:"a7", text:"A deliberately long synthetic text entry for examining truncation and alignment in the visual laboratory.", isImage:false}
+        ]
     }
     QtObject {
         id: notificationHistory
@@ -128,6 +144,7 @@ Rectangle {
     }
     QtObject {
         id: host
+        function needsInputFocus(name) { return name === "launcher" || name === "clipboard" }
         property string activeIslandTarget: "left"
         readonly property bool showMediaOnRight: scene.rightMode === "music" || (scene.rightMode === "auto" && scene.mediaAvailable)
         property string currentPanel: ""
@@ -171,15 +188,20 @@ Rectangle {
         onActivationRequested: intent => scene.lastLauncherIntent=intent
         onCloseRequested: scene.closePanel()
     } }
+    Component { id: clipboardPanel; Panels.Clipboard {
+        historyState:clipboardHistory; animationsEnabled:scene.animationsEnabled
+        onCopyRequested: intent => scene.lastClipboardIntent=intent
+        onCloseRequested: scene.closePanel()
+    } }
     QtObject {
         id: metrics
         function getTargetPadding(name) { return 16 }
-        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher") ? (item && item.implicitWidth > 0 ? item.implicitWidth + 32 : 24) : 192 }
-        function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher") ? (item && item.implicitHeight > 0 ? item.implicitHeight + 32 : 36) : 122 }
+        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard") ? (item && item.implicitWidth > 0 ? item.implicitWidth + 32 : 24) : 192 }
+        function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard") ? (item && item.implicitHeight > 0 ? item.implicitHeight + 32 : 36) : 122 }
         function getTargetRadius(name) { return 32 }
-        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher") ? (item ? item.implicitWidth : 0) : 160 }
-        function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher") ? (item ? item.implicitHeight : 0) : 90 }
-        function getComponent(name) { return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : name === "music" ? musicPanel : name === "controlCenter" ? controlPanel : name === "notificationsCenter" ? notificationCenterPanel : name === "launcher" ? launcherPanel : null }
+        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard") ? (item ? item.implicitWidth : 0) : 160 }
+        function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard") ? (item ? item.implicitHeight : 0) : 90 }
+        function getComponent(name) { return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : name === "music" ? musicPanel : name === "controlCenter" ? controlPanel : name === "notificationsCenter" ? notificationCenterPanel : name === "launcher" ? launcherPanel : name === "clipboard" ? clipboardPanel : null }
     }
     Item {
         id: barArea
