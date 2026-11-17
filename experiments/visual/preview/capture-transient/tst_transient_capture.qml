@@ -4,6 +4,7 @@ import ".." as P
 TestCase {
     id: test; name: "TransientCapture"; width:1280; height:720; visible:true; when:windowShown
     Component { id: factory; P.PreviewScene { width:1280; height:720; animationsEnabled:false } }
+    Component { id: viewportFactory; Item { clip:true } }
     function capture(name,kind,single,hover) {
         let scene=createTemporaryObject(factory,test); scene.singlePill=single; mouseMove(scene,5,700)
         let t=scene.transientState
@@ -26,7 +27,31 @@ TestCase {
         for(let y=12;y<Math.min(150,12+scene.centerPill.height);y+=2) for(let x=x0;x<x1;x+=2) { let p=image.pixel(x,y); if(p.b>p.g+0.07 || p.r>0.45) colored++ }
         verify(colored>8,"synthetic transient must visibly render")
         console.log("TRANSIENT_CAPTURE",name,"width",scene.centerPill.width,"height",scene.centerPill.height,"font",scene.clock.resolvedFontFamily)
-        image.save("experiments/visual/preview/references/"+name+".png"); t.clear()
+        image.save("experiments/visual/preview/references/"+name+".png")
+        if (["notification-short","notification-long","notification-critical","notification-replacement","osd-volume","osd-caps"].indexOf(name)>=0) {
+            // Crop by rendering an unscaled viewport of the actual scene.  The
+            // margin includes the capsule's Translate and the lower timer bar.
+            let pos=scene.centerPill.mapToItem(scene,0,0)
+            let cropX=Math.floor(pos.x)-8, cropY=Math.floor(pos.y)-8
+            let viewport=createTemporaryObject(viewportFactory,test,{width:Math.ceil(scene.centerPill.width)+16,height:Math.ceil(scene.centerPill.height)+16})
+            scene.parent=viewport; scene.x=-cropX; scene.y=-cropY; wait(40)
+            let detail=grabImage(viewport), visiblePixels=0, backdropPixels=0
+            compare(detail.width,viewport.width); compare(detail.height,viewport.height)
+            for(let y=0;y<detail.height;y++) for(let x=0;x<detail.width;x++) {
+                let pixel=detail.pixel(x,y)
+                if(pixel.a>0.9 && pixel.r<0.1) backdropPixels++
+                if(pixel.a>0.1 && (pixel.r>0.35 || pixel.b>pixel.g+0.07)) visiblePixels++
+            }
+            verify(backdropPixels>100 && visiblePixels>10,"detail must contain surface and visible content")
+            if (name.indexOf("notification-")===0) {
+                let bar=findChild(t,"notificationTimerFill"), point=bar.mapToItem(viewport,Math.min(bar.width/2,20),bar.height/2)
+                let ink=detail.pixel(Math.floor(point.x),Math.floor(point.y))
+                verify(ink && ink.b>ink.g+0.1 && ink.b>0.4,"timer bar must remain inside detail frame")
+            }
+            console.log("DETAIL_CAPTURE",name,"width",detail.width,"height",detail.height)
+            detail.save("experiments/visual/preview/references/detail-"+name+".png")
+        }
+        t.clear()
     }
     function test_notification_transition() {
         let scene=createTemporaryObject(factory,test); scene.animationsEnabled=true; mouseMove(scene,5,700)

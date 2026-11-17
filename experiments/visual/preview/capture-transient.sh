@@ -14,4 +14,13 @@ for name in ('notification-transition','notification-short','notification-long',
     if b[:8]!=b'\x89PNG\r\n\x1a\n' or b[12:16]!=b'IHDR' or struct.unpack('>II',b[16:24])!=(1280,720):
         raise SystemExit('invalid capture '+name)
 PY
+python3 - "$tmp/experiments/visual/preview/references" <<'PYDETAIL'
+import pathlib, struct, sys
+p=pathlib.Path(sys.argv[1])
+for name in ('notification-short','notification-long','notification-critical','notification-replacement','osd-volume','osd-caps'):
+    b=(p/('detail-'+name+'.png')).read_bytes()
+    if b[:8]!=b'\x89PNG\r\n\x1a\n' or b[12:16]!=b'IHDR': raise SystemExit('invalid detail '+name)
+    width,height=struct.unpack('>II',b[16:24])
+    if width != (396 if name.startswith('notification-') else 276 if name=='osd-volume' else width) or not 52<=height<=216 or not 106<=width<=396: raise SystemExit('unexpected detail size '+name)
+PYDETAIL
 cp "$tmp/experiments/visual/preview/references/"*.png "$here/references/"
