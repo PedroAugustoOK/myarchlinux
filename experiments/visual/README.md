@@ -6,6 +6,11 @@
 |---|---|---|
 | `original/TypewriterText.qml` | `config/quickshell/Core/Components/TypewriterText.qml` | `d9752544a03cb1793b8bc35f5c44337632fd7e63a09625092c768a85003069fa` |
 | `original/DashboardContent.qml` | `config/quickshell/Modules/Dashboard/DashboardContent.qml` | `829eaf3f5479175761283fabd4b0e6c92ab67d798e3f8559676c4fdc2e72a651` |
+| `original/ControlCenterContent.qml` | `config/quickshell/Modules/ControlCenter/ControlCenterContent.qml` | `0beab67beb37a27c85b0e34d169f53eaf5224c2413652a6fb5a86a02b72a629a` |
+| `original/QuickSettings.qml` | `config/quickshell/Modules/ControlCenter/Widgets/QuickSettings/QuickSettings.qml` | `9c7a508d39089c1a9c0ea0dc3c4b279f91809918c6499c86785e9800346751e8` |
+| `original/QuickSettingsTile.qml` | `config/quickshell/Modules/ControlCenter/Widgets/QuickSettings/Components/QuickSettingsTile.qml` | `d19b00307dd2cfd39c8004f720f353f4612e18ebc55b02f844eb0ac8d532546c` |
+| `original/MiniMusicWidget.qml` | `config/quickshell/Modules/Music/MiniMusicWidget.qml` | `a90b4db3cf89430cb15d7b07def0fdbf5ec821b32f80187b4ae5daf0aee5c1c4` |
+| `original/MusicCavaBars.qml` | `config/quickshell/Modules/Music/Components/MusicCavaBars.qml` | `3b46f8aeb968a492f596f040946fe9388d678d9b514113e904ebd8d3063962f5` |
 | `original/CalendarWidget.qml` | `config/quickshell/Modules/Calendar/CalendarWidget.qml` | `75234a58ac1c5602adc9380e5c00e281a6fd8f233ae61bc6e854e8399fc9b5e2` |
 | `original/ConvexShape.qml` | `config/quickshell/Modules/Bar/Styles/Convex/ConvexShape.qml` | `30cf8ce1ea3307b9ee76cdfdf1374387443d4944bbb2365e566899941ebe4e50` |
 | `original/IslandBackground.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandBackground.qml` | `ded348a4cacbb2de8e4fbcd8fb1753e0f482c03117bc09bad9437056fae13cad` |
@@ -36,3 +41,5 @@ Stage 16 extracted the three additional references above on 2026-11-16; their fi
 Stage 19 preserved DashboardContent.qml and TypewriterText.qml on 2026-11-16; both were inspected for file-specific notices. Their derivatives are separate and the remaining dashboard widgets are partial synthetic implementations. See [dashboard experiment](../../docs/visual/island-dashboard-experiment.md).
 
 Stage 20 preserved CalendarWidget.qml on 2026-11-17; its separate derivative and minimal text input are documented in the [calendar experiment](../../docs/visual/island-calendar-experiment.md). The original file had no file-specific author header; upstream GPLv3 provenance remains applicable.
+
+Stage 21 preserved five Control Center and Music reference files on 2026-11-17. The laboratory panel implementations are partial source-derived QML using synthetic data; see [control and music assessment](../../docs/visual/island-control-music-experiment.md) for adaptation limits and actions.

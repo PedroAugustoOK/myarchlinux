@@ -5,7 +5,7 @@ import "../../experiments/visual/preview" as P
 
 TestCase {
     name: "IntegratedIslandPreview"
-    visible: true; width: 640; height: 220; when: windowShown
+    visible: true; width: 1280; height: 720; when: windowShown
     Component { id: factory; P.PreviewScene { width: 640; height: 200 } }
     function test_layout_and_interactions() {
         let scene=createTemporaryObject(factory,this)
@@ -298,6 +298,71 @@ TestCase {
         tryVerify(function(){return scene.centerPill.activeItem===null})
         scene.requestNamedPanel("calendar"); tryCompare(scene.centerPill,"openProgress",1,1500)
         compare(scene.centerPill.activeItem.viewMonth,10); scene.closePanel()
+    }
+    function test_control_center_synthetic_interactions() {
+        let scene=createTemporaryObject(factory,this); scene.width=1280; scene.height=720; scene.animationsEnabled=false
+        scene.requestNamedPanel("controlCenter"); tryVerify(function(){return scene.rightPill.activeItem!==null})
+        let cc=scene.rightPill.activeItem
+        compare(cc.implicitWidth,500); compare(scene.rightPill.width,532); compare(scene.rightPill.height,cc.implicitHeight+32)
+        let wifi=findChild(cc,"wifiTile"), bt=findChild(cc,"bluetoothTile"), perf=findChild(cc,"performanceWidget")
+        verify(wifi!==null && bt!==null && perf.visible && scene.syntheticState.wifi)
+        mouseClick(wifi,wifi.width-20,wifi.height/2,Qt.LeftButton); compare(cc.activePageIndex,1); verify(!perf.visible)
+        mouseClick(findChild(cc,"backButton"),5,10,Qt.LeftButton); compare(cc.activePageIndex,0)
+        let icon=findChild(wifi,"tileIcon"); mouseClick(icon,19,19,Qt.LeftButton); verify(!scene.syntheticState.wifi)
+        mouseClick(icon,19,19,Qt.LeftButton); verify(scene.syntheticState.wifi)
+        mouseClick(bt,bt.width-20,bt.height/2,Qt.LeftButton); compare(cc.activePageIndex,2)
+        scene.closePanel(); tryVerify(function(){return scene.rightPill.activeItem===null})
+        scene.requestNamedPanel("controlCenter"); tryVerify(function(){return scene.rightPill.activeItem!==null})
+        cc=scene.rightPill.activeItem; compare(cc.activePageIndex,0)
+        let night=findChild(cc,"nightTile"); mouseClick(findChild(night,"tileIcon"),19,19,Qt.LeftButton); verify(scene.syntheticState.night)
+        for (let pair of [["caffeineTile","caffeine"],["gameTile","game"],["batteryTile","battery"]]) {
+            let tile=findChild(cc,pair[0]), ticon=findChild(tile,"tileIcon"); mouseClick(ticon,19,19,Qt.LeftButton); verify(scene.syntheticState[pair[1]])
+        }
+        scene.syntheticState.batteryAvailable=false; verify(!findChild(cc,"batteryTile").available)
+        let volume=findChild(cc,"volumeSlider"), volumeBar=findChild(volume,"labSlider")
+        verify(volume!==null && volumeBar!==null); mouseDrag(volumeBar,volumeBar.handle.x+volumeBar.handle.width/2,volumeBar.height/2,volumeBar.width*0.3,0,Qt.LeftButton)
+        verify(scene.syntheticState.volume>0.6)
+        let mute=findChild(volume,"muteIcon"); mouseClick(mute,mute.width/2,mute.height/2,Qt.LeftButton); verify(scene.syntheticState.volumeMuted)
+        let selector=findChild(cc,"performanceSelect"); verify(selector!==null); selector.activated(2); compare(scene.syntheticState.performance,"performance")
+        scene.singlePill=true; scene.requestNamedPanel("controlCenter"); tryVerify(function(){return scene.centerPill.activeItem!==null})
+        compare(scene.centerPill.activeItem.implicitWidth,500); compare(scene.centerPill.width,532)
+    }
+    function test_control_page_animation_and_reset() {
+        let scene=createTemporaryObject(factory,this); scene.width=1280; scene.height=720
+        scene.requestNamedPanel("controlCenter"); tryCompare(scene.rightPill,"openProgress",1,1600)
+        let cc=scene.rightPill.activeItem; verify(cc!==null); wait(200)
+        let wifi=findChild(cc,"wifiTile"), main=findChild(cc,"quickSettingsMain")
+        mouseClick(wifi,wifi.width-20,wifi.height/2,Qt.LeftButton); compare(cc.activePageIndex,1)
+        wait(60); verify(main.x<0 && main.x>-cc.width, "page must move during animation")
+        tryCompare(main,"x",-cc.width,1000)
+        cc.activePageIndex=0; wait(60); scene.animationsEnabled=false; wait(30); compare(main.x,0)
+        compare(findChild(cc,"secondaryPage").x,cc.width)
+        scene.animationsEnabled=true; cc.activePageIndex=1; wait(60)
+        scene.closePanel(); tryVerify(function(){return scene.rightPill.activeItem===null},1500)
+        scene.requestNamedPanel("controlCenter"); tryCompare(scene.rightPill,"openProgress",1,1500)
+        compare(scene.rightPill.activeItem.activePageIndex,0)
+    }
+    function test_music_synthetic_interactions() {
+        let scene=createTemporaryObject(factory,this); scene.width=1280; scene.height=720; scene.animationsEnabled=false; scene.mediaMode=1
+        scene.requestNamedPanel("music"); tryVerify(function(){return scene.rightPill.activeItem!==null})
+        let music=scene.rightPill.activeItem; compare(music.implicitWidth,410); compare(scene.rightPill.width,442)
+        verify(findChild(music,"musicArtwork")!==null && findChild(music,"musicBar-27")!==null)
+        compare(findChild(music,"musicBar-0").height,2)
+        let play=findChild(music,"music-play"); verify(play!==null); mouseMove(play,play.width/2,play.height/2); wait(30); compare(play.parent.scale,1.05)
+        mouseClick(play,play.width/2,play.height/2,Qt.LeftButton)
+        compare(scene.mediaMode,2); verify(scene.syntheticState.playing); verify(findChild(music,"musicBar-0").height>2)
+        let next=findChild(music,"music-next"); mouseClick(next,next.width/2,next.height/2,Qt.LeftButton); compare(scene.syntheticState.track,1)
+        let shuffle=findChild(music,"music-shuffle"); mouseClick(shuffle,shuffle.width/2,shuffle.height/2,Qt.LeftButton); verify(scene.syntheticState.shuffle)
+        let loop=findChild(music,"music-loop"); mouseClick(loop,loop.width/2,loop.height/2,Qt.LeftButton); verify(scene.syntheticState.loop)
+        scene.syntheticState.levels=Array(36).fill(100); compare(findChild(music,"musicBar-0").height,18)
+        let seek=findChild(music,"musicProgress"); mouseDrag(seek,seek.handle.x+seek.handle.width/2,seek.height/2,seek.width*0.45,0,Qt.LeftButton); verify(scene.syntheticState.position>120)
+        scene.syntheticState.performance="power-saver"; compare(findChild(music,"musicBar-0").height,2)
+        scene.syntheticState.longTitle="A deliberately very long fictional track title for elision validation"; verify(findChild(music,"musicTitle").text.length>40)
+        scene.syntheticState.artwork=false; verify(findChild(music,"musicArtwork")!==null)
+        scene.mediaMode=0; compare(findChild(music,"musicTitle").text,"No Music"); verify(!findChild(music,"musicProgress").enabled)
+        scene.syntheticState.duration=0; verify(!findChild(music,"musicProgress").enabled)
+        scene.singlePill=true; scene.requestNamedPanel("music"); tryVerify(function(){return scene.centerPill.activeItem!==null})
+        compare(scene.centerPill.activeItem.implicitWidth,410); compare(scene.centerPill.width,442)
     }
     function test_animated_interruption() {
         let scene=createTemporaryObject(factory,this)

@@ -1,6 +1,7 @@
 import QtQuick
 import "../adapted" as Visual
 import "dashboard" as Dashboard
+import "panels" as Panels
 
 Rectangle {
     id: scene
@@ -9,6 +10,7 @@ Rectangle {
     property alias centerPill: center
     property alias rightPill: right
     property alias controller: host
+    property alias syntheticState: synthetic
     property alias clock: center.clock
     property alias clockSeconds: center.clock.clockSeconds
     property alias clock24h: center.clock.clock24h
@@ -79,6 +81,25 @@ Rectangle {
         host.activeIslandTarget="left"; right.openProgress=0; center.openProgress=0; left.openProgress=progress
     }
     QtObject {
+        id: synthetic
+        property bool wifi: true; property bool bluetooth: true
+        property string networkName: "Studio Network"; property string bluetoothDevice: "Studio Headphones"
+        property bool wifiScanning: false; property bool bluetoothScanning: false
+        property bool night: false; property bool caffeine: false; property bool game: false
+        property bool battery: false; property bool batteryAvailable: true
+        property real brightness: 0.65; property real volume: 0.55; property real mic: 0.4
+        property bool volumeMuted: false; property bool micMuted: false
+        property string performance: "balanced"; property bool powerSaver: performance === "power-saver"
+        property bool playerConfigured: true; property bool media: scene.mediaAvailable; property bool playing: scene.mediaPlaying
+        property bool artwork: true; property bool shuffle: false; property bool loop: false
+        property int track: 0
+        property string longTitle: ""
+        readonly property string title: longTitle !== "" ? longTitle : ["Synthetic Horizons", "A Quiet Workshop", "Evening Signals"][track]
+        readonly property string artist: "Fictional Artist"
+        property real duration: 240; property real position: 75
+        property var levels: [8, 18, 26, 45, 70, 54, 32, 16, 12, 24, 39, 63, 81, 65, 42, 25, 12, 20, 37, 52, 74, 60, 48, 29, 15, 27, 44, 61, 84, 68, 49, 32, 19, 12, 24, 35]
+    }
+    QtObject {
         id: host
         property string activeIslandTarget: "left"
         readonly property bool showMediaOnRight: scene.rightMode === "music" || (scene.rightMode === "auto" && scene.mediaAvailable)
@@ -102,12 +123,17 @@ Rectangle {
         id: dashboard
         Dashboard.DashboardContent { animationsEnabled: scene.animationsEnabled }
     }
-    Component {
-        id: rightPlaceholder
-        Item { implicitWidth: 160; implicitHeight: 90; property var widget
-            Text { anchors.centerIn: parent; text: "Right panel"; color: "#d1d1d1"; font.pixelSize: 13 }
+    Component { id: musicPanel; Panels.Music {
+        state: synthetic; animationsEnabled: scene.animationsEnabled
+        onIntent: (action,value) => {
+            if (action === "seek") synthetic.position=Math.max(0,Math.min(synthetic.duration,value))
+            else if (action === "play") scene.mediaMode=scene.mediaMode===2 ? 1 : 2
+            else if (action === "shuffle") synthetic.shuffle=!synthetic.shuffle
+            else if (action === "loop") synthetic.loop=!synthetic.loop
+            else if (action === "next" || action === "previous") synthetic.track=(synthetic.track+(action === "next" ? 1 : 2))%3
         }
-    }
+    } }
+    Component { id: controlPanel; Panels.ControlCenter { state: synthetic; animationsEnabled: scene.animationsEnabled } }
     Component {
         id: calendarPanel
         Visual.CalendarWidget { today: scene.clock.currentTime; calendarLocale: Qt.locale(scene.calendarLocaleName) }
@@ -115,12 +141,12 @@ Rectangle {
     QtObject {
         id: metrics
         function getTargetPadding(name) { return 16 }
-        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar") ? (item && item.implicitWidth > 0 ? item.implicitWidth + 32 : 24) : 192 }
-        function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar") ? (item && item.implicitHeight > 0 ? item.implicitHeight + 32 : 36) : 122 }
+        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter") ? (item && item.implicitWidth > 0 ? item.implicitWidth + 32 : 24) : 192 }
+        function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter") ? (item && item.implicitHeight > 0 ? item.implicitHeight + 32 : 36) : 122 }
         function getTargetRadius(name) { return 32 }
-        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar") ? (item ? item.implicitWidth : 0) : 160 }
-        function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar") ? (item ? item.implicitHeight : 0) : 90 }
-        function getComponent(name) { return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : rightPlaceholder }
+        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter") ? (item ? item.implicitWidth : 0) : 160 }
+        function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter") ? (item ? item.implicitHeight : 0) : 90 }
+        function getComponent(name) { return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : name === "music" ? musicPanel : controlPanel }
     }
     Item {
         id: barArea

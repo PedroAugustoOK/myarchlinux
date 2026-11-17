@@ -109,3 +109,7 @@ The preview loads a source-layout-derived dashboard in Three-Pill and Single wit
 ## Stage 20 — experimental calendar
 
 The preview now loads a minimally adapted original CalendarWidget in both Island modes. The date and locale are explicit laboratory inputs; navigation, reset, Qt DayOfWeekRow and MonthGrid remain. Host dimensions derive from the loaded item. Static original/adapted raster and interaction tests pass under controlled conditions; this is not full renderer or runtime fidelity. No agenda service, network, real shell or PanelWindow was added. The preserved source, hashes, captures and limitations are in [calendar experiment](docs/visual/island-calendar-experiment.md).
+
+## Stage 21 — experimental Control Center and Music
+
+The Island preview now loads two partial source-derived visual panels using synthetic local state. Control Center includes tiles, three sliders, performance and animated Wi-Fi/Bluetooth pages; Music includes a synthetic rounded artwork/fallback, metadata, seek, controls and 28 bars. Loaded dimensions replace the prior placeholder; Single and Three-Pill use the existing routing. These are not full source copies or operational services, and original icons, image masking and secondary states remain unverified or absent. Original reference hashes, evidence and limitations are in [control and music experiment](docs/visual/island-control-music-experiment.md). The real desktop and Minflair remain unchanged; no full shell was implemented.
