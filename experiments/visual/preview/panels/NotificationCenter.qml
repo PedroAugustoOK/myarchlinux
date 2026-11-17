@@ -1,0 +1,62 @@
+import QtQuick
+import QtQuick.Layouts
+
+Item {
+    id:root
+    required property var state
+    property bool animationsEnabled:true
+    property var expandedGroups: ({})
+    property bool isClearingAll:false
+    property var clearingIds: []
+    readonly property var groups: buildGroups()
+    objectName:"notificationCenter"
+    implicitWidth:400; implicitHeight:450
+    width:implicitWidth; height:implicitHeight
+    function timeAgo(timestamp) { let seconds=Math.max(0, Math.floor((root.state.now - timestamp)/1000)); if(seconds<60) return "Just now"; let minutes=Math.floor(seconds/60); if(minutes<60) return minutes + (minutes===1 ? " minute ago" : " minutes ago"); let hours=Math.floor(minutes/60); return hours + (hours===1 ? " hour ago" : " hours ago") }
+    function buildGroups() {
+        let result=[], byKey={}
+        for (let n of root.state.history) {
+            n=Object.assign({}, n, {relative:timeAgo(n.timestamp)}); let name=(n.appName || "").trim() || "Other", key=name.toLowerCase(), group=byKey[key]
+            if (!group) { group={key:key,name:name,latest:n,items:[]}; byKey[key]=group; result.push(group) }
+            group.items.push(n)
+            if ((n.timestamp || 0) > (group.latest.timestamp || 0)) group.latest=n
+        }
+        return result
+    }
+    function toggleGroup(key) { let next=Object.assign({},expandedGroups); next[key]=!next[key]; expandedGroups=next }
+    function removeItem(id) { root.state.history=root.state.history.filter(n => n.notificationId !== id) }
+    function removeGroup(key) { root.state.history=root.state.history.filter(n => ((n.appName||"").trim() || "Other").toLowerCase() !== key) }
+    function finishClear() { if (!isClearingAll) return; root.state.history=root.state.history.filter(n => clearingIds.indexOf(n.notificationId) < 0); clearingIds=[]; isClearingAll=false }
+    function clearAll() { if (isClearingAll || !root.state.history.length) return; clearingIds=root.state.history.map(n=>n.notificationId); isClearingAll=true; if (animationsEnabled) clearTimer.restart(); else finishClear() }
+    onAnimationsEnabledChanged: if (!animationsEnabled && isClearingAll) { clearTimer.stop(); finishClear() }
+    Component.onDestruction: { if (isClearingAll) finishClear() }
+    Timer { id:clearTimer; interval:180; onTriggered:root.finishClear() }
+    ColumnLayout {
+        anchors.fill:parent; spacing:16
+        RowLayout { Layout.fillWidth:true; spacing:8
+            ColumnLayout { spacing:2
+                Text { text:"Notifications"; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:16; font.bold:true }
+                Text { objectName:"historyCount"; text:root.state.history.length ? root.state.history.length+(root.state.history.length===1 ? " active notification" : " active notifications") : "All caught up"; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:11 }
+            }
+            Item { Layout.fillWidth:true }
+            Rectangle { objectName:"muteButton"; Layout.preferredWidth:58; Layout.preferredHeight:26; radius:8; color:root.state.dnd ? "#a77ef5" : "#292530"; Text { anchors.centerIn:parent; text:root.state.dnd ? "Unmute" : "Mute"; color:root.state.dnd ? "#030107" : "#d1d1d1"; font.pixelSize:11 } MouseArea { anchors.fill:parent; onClicked:root.state.dnd=!root.state.dnd } }
+            Rectangle { objectName:"clearButton"; Layout.preferredWidth:64; Layout.preferredHeight:26; radius:8; color:"#292530"; opacity:root.state.history.length && !root.isClearingAll ? 1 : 0.4; Text { anchors.centerIn:parent; text:"Clear All"; color:"#d1d1d1"; font.pixelSize:11 } MouseArea { anchors.fill:parent; enabled:root.state.history.length>0 && !root.isClearingAll; onClicked:root.clearAll() } }
+        }
+        Item { Layout.fillWidth:true; Layout.fillHeight:true; clip:true
+            Column { objectName:"emptyHistory"; anchors.centerIn:parent; spacing:12; opacity:root.state.history.length===0 && !root.isClearingAll ? 1 : 0; visible:opacity>0.001
+                Behavior on opacity { enabled:root.animationsEnabled; NumberAnimation { duration:250; easing.type:Easing.OutCubic } }
+                Text { anchors.horizontalCenter:parent.horizontalCenter; text:"♧"; color:"#a77ef5"; font.pixelSize:38 }
+                Text { anchors.horizontalCenter:parent.horizontalCenter; text:"All caught up!"; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:15; font.bold:true }
+                Text { anchors.horizontalCenter:parent.horizontalCenter; text:"No new notifications at the moment."; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:11 }
+            }
+            ListView { id:list; objectName:"historyList"; width:parent.width; height:parent.height; clip:true; spacing:8; model:root.groups; opacity:root.isClearingAll ? 0 : 1; x:root.isClearingAll ? 40 : 0; scale:root.isClearingAll ? 0.94 : 1
+                visible:opacity>0.001 && (root.state.history.length>0 || root.isClearingAll)
+                Behavior on opacity { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutCubic } }
+                Behavior on x { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutCubic } }
+                Behavior on scale { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutCubic } }
+                displaced: Transition { enabled:root.animationsEnabled; NumberAnimation { properties:"y"; duration:250; easing.type:Easing.OutCubic } }
+                delegate:NotificationGroup { required property var modelData; width:list.width; groupData:modelData; expanded:root.expandedGroups[modelData.key]===true; animationsEnabled:root.animationsEnabled; onToggleRequested:key=>root.toggleGroup(key); onRemoveItem:id=>root.removeItem(id); onRemoveGroup:key=>root.removeGroup(key) }
+            }
+        }
+    }
+}

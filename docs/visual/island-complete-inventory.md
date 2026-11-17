@@ -91,3 +91,7 @@ A future visual v1 requires: (1) an explicitly approved scope covering each incl
 ## Validation
 
 Before edits, main was clean and synchronized at `9d85cf3feaec2a551f0bfe2d225826e00c6fafc9`; Minflair checkout was clean at the pinned SHA. Reexecuted `python -m unittest discover -s tests -v` in the controlled Qt 6.12 offscreen/software test environment: 9 Python tests passed; nested differential 47 passed, 0 failed, **1 skipped** (software shadow raster), preview 33 passed, 0 failed, 0 skipped. The known `WidgetLoader` `enabled` override QWARN remains. These are laboratory tests, not verification of any newly inventoried live panel. No QML, screenshot or session configuration was changed in this investigation.
+
+### Stage 25 update
+
+The stage 24 table above is a historical baseline. `notificationsCenter` now has a **PARTIAL, SYNTHETIC** source-derived laboratory implementation; its current evidence and unimplemented details are in the [stage 25 experiment](island-notification-center-experiment.md). No other missing inventory entry was implemented.

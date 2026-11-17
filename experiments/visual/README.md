@@ -4,6 +4,9 @@
 
 | Faithful reference copy | Original upstream path | SHA-256 |
 |---|---|---|
+| `original/NotificationCenter.qml` | `config/quickshell/Modules/NotificationCenter/NotificationCenter.qml` | `e70e833554133f4d737e37c26d7f182565ea06bdb35cb0998b7ba5be8a8e312e` |
+| `original/NotificationGroupDelegate.qml` | `config/quickshell/Modules/NotificationCenter/Components/NotificationGroupDelegate.qml` | `2436f10777591f7dfd5d93fbdbaffe2b746428061fe9630e8323b56465db448f` |
+| `original/NotificationItemDelegate.qml` | `config/quickshell/Modules/NotificationCenter/Components/NotificationItemDelegate.qml` | `2f485494435215070ad4c7932d18d0722d5ed841186e7706d59d64ab9f338ec2` |
 | `original/TypewriterText.qml` | `config/quickshell/Core/Components/TypewriterText.qml` | `d9752544a03cb1793b8bc35f5c44337632fd7e63a09625092c768a85003069fa` |
 | `original/DashboardContent.qml` | `config/quickshell/Modules/Dashboard/DashboardContent.qml` | `829eaf3f5479175761283fabd4b0e6c92ab67d798e3f8559676c4fdc2e72a651` |
 | `original/ControlCenterContent.qml` | `config/quickshell/Modules/ControlCenter/ControlCenterContent.qml` | `0beab67beb37a27c85b0e34d169f53eaf5224c2413652a6fb5a86a02b72a629a` |
