@@ -17,6 +17,8 @@ RUNNER = Path('/usr/lib/qt6/bin/qmltestrunner')
 class OriginalAppStateTest(unittest.TestCase):
     def test_reference_hashes(self):
         expected = {
+            'WallpaperCardDelegate.qml': '96bcf177e686dfee5d33c543bf04e639c984389493dbcabe4e1e7ad528764f50',
+            'WallpaperSelectorContent.qml': '58b3d9db4aff852ae3f145cb2382eb0c6e277a38fb54eef099760fbd42ccb9fe',
             'TrayMenu.qml': '8776c8730031836504b22c4faaec2ba568ee404de1b3f15de22f51ad5299ffc1',
             'TrayMenuItemDelegate.qml': 'dff26c248ba9a1dc3b37acebb41a488d16e5b4453768d3c84134030c7e31dfd2',
             'SystemUsageContent.qml': '0d80c203cbcbd151d1e30c2f25c0d2f49dc75f85ce98b86ba6198b45f60efe00',

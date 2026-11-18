@@ -78,3 +78,13 @@ System Usage coverage is **PARTIAL/SYNTHETIC**: source-derived row and 24-segmen
 ### Stage 30: tray menus
 
 Expanded tray menus have **PARTIAL/SYNTHETIC** evidence for bounded geometry, mouse navigation and captured local fixtures. Exact upstream raster/motion, source assets and real SystemTray integration remain pending; see [tray menu experiment](island-tray-menu-experiment.md).
+
+## Stage 31 wallpaper matrix
+
+| Dimension | Evidence | Remaining limit |
+|---|---|---|
+| Geometry | 1008 × 216 content and 1040 × 248 capsule tested; compact widths sampled | clipping/overlap policy not designed |
+| Appearance | software QML captures show synthetic images, title, selection and rounded corners | pre-masked substitute; original MultiEffect GPU raster not validated |
+| Interaction | Qt window focus, search, keyboard and synthetic click tested | compositor/layer-shell focus and full interaction matrix remain pending |
+| Motion | source-derived scroll and border transitions | comprehensive temporal and interruption comparison pending |
+| Safety | fixed local asset IDs and inert in-memory selection | not a wallpaper manager |

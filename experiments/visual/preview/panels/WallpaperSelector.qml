@@ -1,0 +1,93 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// Synthetic gallery; sources are supplied by the laboratory, never discovered from disk.
+Item {
+    id: root
+    property var wallpaperState
+    property bool animationsEnabled: true
+    property alias initialFocusItem: search
+    property alias query: search.text
+    property alias contentX: gallery.contentX
+    property int visibleCards:4
+    readonly property int cardItemWidth:240
+    readonly property int cardItemHeight:162
+    readonly property int cardSpacing:16
+    readonly property int searchBarHeight:38
+    property int selectedIndex:-1
+    property var results:[]
+    signal wallpaperRequested(string wallpaperId)
+    signal closeRequested()
+    implicitWidth:visibleCards*cardItemWidth+Math.max(0,visibleCards-1)*cardSpacing
+    implicitHeight:searchBarHeight+16+cardItemHeight
+    width:implicitWidth; height:implicitHeight; objectName:"wallpaperSelector"
+    function filter() {
+        scroll.stop(); gallery.contentX=0
+        let q=search.text.toLowerCase(), all=wallpaperState ? wallpaperState.items : []
+        results=all.filter(w=>w.name.toLowerCase().includes(q))
+        let idx=results.findIndex(w=>w.id===(wallpaperState ? wallpaperState.appliedId : ""))
+        selectedIndex=results.length ? Math.max(0,idx) : -1
+        if(selectedIndex>=0) { gallery.forceLayout(); ensureVisible(selectedIndex, false) }
+    }
+    function ensureVisible(index, animate) {
+        if(index<0 || index>=results.length) return
+        let step=cardItemWidth+cardSpacing, max=Math.max(0,(results.length-visibleCards)*step)
+        let first=Math.floor((gallery.contentX+5)/step), last=first+visibleCards-1, target=gallery.contentX
+        if(index<first) target=index*step
+        else if(index>last) target=(index-visibleCards+1)*step
+        target=Math.max(0,Math.min(max,target)); scroll.stop()
+        if(animationsEnabled && animate!==false) {scroll.from=gallery.contentX;scroll.to=target;scroll.start()}
+        else gallery.contentX=target
+    }
+    function select(index) { if(!results.length) return; selectedIndex=Math.max(0,Math.min(index,results.length-1)); ensureVisible(selectedIndex,true) }
+    function activate() { if(selectedIndex>=0 && results[selectedIndex]) { wallpaperRequested(results[selectedIndex].id); closeRequested() } }
+    function navigate(key) {
+        if(key===Qt.Key_Escape || key===Qt.Key_F8) {closeRequested();return true}
+        if(key===Qt.Key_Right) select(selectedIndex+1)
+        else if(key===Qt.Key_Left) select(selectedIndex-1)
+        else if(key===Qt.Key_Down || key===Qt.Key_PageDown) select(selectedIndex+4)
+        else if(key===Qt.Key_Up || key===Qt.Key_PageUp) select(selectedIndex-4)
+        else if(key===Qt.Key_Home) select(0)
+        else if(key===Qt.Key_End) select(results.length-1)
+        else if(key===Qt.Key_Return || key===Qt.Key_Enter) activate()
+        else return false
+        return true
+    }
+    onAnimationsEnabledChanged: if(!animationsEnabled) {scroll.stop(); ensureVisible(selectedIndex,false)}
+    Connections { target:root.wallpaperState; function onItemsChanged(){root.filter()} }
+    Component.onCompleted:filter()
+    NumberAnimation { id:scroll; target:gallery; property:"contentX"; duration:350; easing.type:Easing.OutQuint }
+    Column {
+        anchors.fill:parent; spacing:16
+        Rectangle {
+            objectName:"wallpaperSearch"; width:parent.width; height:38; radius:14; color:"#211e27"
+            RowLayout { anchors.fill:parent; anchors.leftMargin:16; anchors.rightMargin:16; spacing:12
+                Text { text:"⌕"; color:"#aaa3b3"; font.pixelSize:21 }
+                TextField {
+                    id:search; objectName:"wallpaperInput"; Layout.fillWidth:true; background:null
+                    placeholderText:"Search wallpapers..."; placeholderTextColor:"#aaa3b3"; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:12; selectByMouse:true
+                    onTextChanged:root.filter()
+                    Keys.priority:Keys.BeforeItem
+                    Keys.onPressed:event=>{if(root.navigate(event.key)) event.accepted=true}
+                }
+                Text { objectName:"wallpaperClear"; visible:search.text!==""; text:"×"; color:"#aaa3b3"; font.pixelSize:18
+                    MouseArea { anchors.fill:parent; anchors.margins:-5; onClicked:{search.clear();search.forceActiveFocus()} }
+                }
+            }
+        }
+        Item {
+            width:parent.width; height:162
+            Text { objectName:"wallpaperEmpty"; anchors.centerIn:parent; visible:root.results.length===0; text:search.text==="" ? "No synthetic wallpapers available" : "No wallpapers found"; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:13 }
+            ListView {
+                id:gallery; objectName:"wallpaperGallery"; anchors.fill:parent; orientation:ListView.Horizontal; spacing:16; clip:true
+                model:root.results; currentIndex:root.selectedIndex; highlightFollowsCurrentItem:false
+                boundsBehavior:Flickable.StopAtBounds; flickableDirection:Flickable.HorizontalFlick
+                add:Transition { NumberAnimation { properties:"opacity"; from:0; to:1; duration:root.animationsEnabled ? 250 : 0; easing.type:Easing.OutQuint } }
+                populate:Transition { NumberAnimation { properties:"opacity"; from:0; to:1; duration:root.animationsEnabled ? 250 : 0; easing.type:Easing.OutQuint } }
+                delegate:WallpaperCard { required property var modelData; wallpaper:modelData; selected:root.selectedIndex===index; animationsEnabled:root.animationsEnabled; onActivated:i=>{root.select(i);root.activate()} }
+                ScrollBar.horizontal:ScrollBar { policy:ScrollBar.AlwaysOff }
+            }
+        }
+    }
+}

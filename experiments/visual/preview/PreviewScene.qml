@@ -14,6 +14,8 @@ Rectangle {
     property alias syntheticState: synthetic
     property alias clock: center.clock
     property alias transientState: center.transientState
+    property var lastWallpaperIntent: null
+    property alias wallpaperState: wallpaperFixture
     property var lastLauncherIntent: null
     property var lastClipboardIntent: null
     property var lastActionIntent: null
@@ -136,6 +138,20 @@ Rectangle {
         host.activeIslandTarget="left"; right.openProgress=0; center.openProgress=0; left.openProgress=progress
     }
     QtObject {
+        id: wallpaperFixture
+        property string appliedId: "wall-1"
+        property var items: [
+            {id:"wall-1",name:"Amber Horizon"},
+            {id:"wall-2",name:"Blue Portrait"},
+            {id:"wall-3",name:"Chromatic Square"},
+            {id:"wall-4",name:"Distant Geometry"},
+            {id:"wall-5",name:"Evening Circuit"},
+            {id:"wall-6",name:"Fictional Light"},
+            {id:"wall-7",name:"Gradient Study"},
+            {id:"wall-8",name:"High Contrast Wallpaper With A Deliberately Long Synthetic Name"}
+        ]
+    }
+    QtObject {
         id: usageFixture
         property var cpu: ({name:"Demo 8-Core Processor",usage:42,temp:"58°C",speed:"4.2 GHz",cores:"8"})
         property var memory: ({usage:30,usedGib:9.6,total:"32 GiB"})
@@ -190,7 +206,7 @@ Rectangle {
     }
     QtObject {
         id: host
-        function needsInputFocus(name) { return name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" }
+        function needsInputFocus(name) { return name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "wallpaper" }
         property string activeIslandTarget: "left"
         readonly property bool showMediaOnRight: scene.rightMode === "music" || (scene.rightMode === "auto" && scene.mediaAvailable)
         property string currentPanel: ""
@@ -249,6 +265,11 @@ Rectangle {
         onIntent: actionId => scene.lastActionIntent={panel:"screenshot",action:actionId}
         onCloseRequested:scene.closePanel()
     } }
+    Component { id: wallpaperPanel; Panels.WallpaperSelector {
+        wallpaperState:wallpaperFixture; animationsEnabled:scene.animationsEnabled
+        onWallpaperRequested: wallpaperId => { scene.lastWallpaperIntent={id:wallpaperId}; wallpaperFixture.appliedId=wallpaperId }
+        onCloseRequested:scene.closePanel()
+    } }
     Component { id: systemUsagePanel; Panels.SystemUsage { usageState:usageFixture; animationsEnabled:scene.animationsEnabled } }
     Component { id: trayMenuPanel; Panels.TrayMenu {
         app:scene.pinnedTrayApp; animationsEnabled:scene.animationsEnabled
@@ -258,12 +279,12 @@ Rectangle {
     QtObject {
         id: metrics
         function getTargetPadding(name) { return name === "" || name === "powerMenu" || name === "screenshot" ? 0 : 16 }
-        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name.startsWith("systemTray_")) ? (item && item.implicitWidth > 0 ? item.implicitWidth + getTargetPadding(name)*2 : 24) : 192 }
-        function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name.startsWith("systemTray_")) ? (item && item.implicitHeight > 0 ? item.implicitHeight + getTargetPadding(name)*2 : 36) : 122 }
+        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item && item.implicitWidth > 0 ? item.implicitWidth + getTargetPadding(name)*2 : 24) : 192 }
+        function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item && item.implicitHeight > 0 ? item.implicitHeight + getTargetPadding(name)*2 : 36) : 122 }
         function getTargetRadius(name) { return name === "powerMenu" || name === "screenshot" ? 12 : 32 }
-        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name.startsWith("systemTray_")) ? (item ? item.implicitWidth : 0) : 160 }
-        function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name.startsWith("systemTray_")) ? (item ? item.implicitHeight : 0) : 90 }
-        function getComponent(name) { if ((name===host.currentPanel && scene.pinnedTrayApp && scene.hasTrayApp(scene.pinnedTrayApp.id) && name.startsWith("systemTray_")) || scene.trayForPanel(name)) return trayMenuPanel; return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : name === "music" ? musicPanel : name === "controlCenter" ? controlPanel : name === "notificationsCenter" ? notificationCenterPanel : name === "launcher" ? launcherPanel : name === "clipboard" ? clipboardPanel : name === "powerMenu" ? powerMenuPanel : name === "screenshot" ? screenshotPanel : name === "systemUsage" ? systemUsagePanel : null }
+        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item ? item.implicitWidth : 0) : 160 }
+        function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item ? item.implicitHeight : 0) : 90 }
+        function getComponent(name) { if ((name===host.currentPanel && scene.pinnedTrayApp && scene.hasTrayApp(scene.pinnedTrayApp.id) && name.startsWith("systemTray_")) || scene.trayForPanel(name)) return trayMenuPanel; return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : name === "music" ? musicPanel : name === "controlCenter" ? controlPanel : name === "notificationsCenter" ? notificationCenterPanel : name === "launcher" ? launcherPanel : name === "clipboard" ? clipboardPanel : name === "powerMenu" ? powerMenuPanel : name === "screenshot" ? screenshotPanel : name === "systemUsage" ? systemUsagePanel : name === "wallpaper" ? wallpaperPanel : null }
     }
     Item {
         id: barArea

@@ -8,7 +8,8 @@ Window {
     PreviewScene { id: scene; objectName:"previewScene"; anchors.fill: parent; focus: true
         Keys.onSpacePressed: togglePanel()
         Keys.onPressed: event => {
-            if (event.key === Qt.Key_F7) { requestNamedPanel("systemTray_0"); event.accepted=true }
+            if (event.key === Qt.Key_F8) { requestNamedPanel("wallpaper"); event.accepted=true }
+            else if (event.key === Qt.Key_F7) { requestNamedPanel("systemTray_0"); event.accepted=true }
             else if (event.key === Qt.Key_F6) { requestNamedPanel("systemUsage"); event.accepted=true }
             else if (event.key === Qt.Key_F4) { requestNamedPanel("powerMenu"); event.accepted=true }
             else if (event.key === Qt.Key_F5) { requestNamedPanel("screenshot"); event.accepted=true }
@@ -37,7 +38,7 @@ Window {
     }
     Text {
         anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottomMargin: 18
-        text: "Preview controls: F7 tray menu · F6 usage · F4 power · F5 capture · F3 clipboard · F2 launcher · Y history · I mode · P right preference · N/B/K notifications · V/O OSD · Space open/close · W workspaces · A animations · S seconds · D date · H 12/24h · J workspace · C center · R right · M media · T tray · Esc exit"
+        text: "Preview controls: F8 wallpaper · F7 tray menu · F6 usage · F4 power · F5 capture · F3 clipboard · F2 launcher · Y history · I mode · P right preference · N/B/K notifications · V/O OSD · Space open/close · W workspaces · A animations · S seconds · D date · H 12/24h · J workspace · C center · R right · M media · T tray · Esc exit"
         color: "#b8b3c2"; font.pixelSize: 12
     }
 }

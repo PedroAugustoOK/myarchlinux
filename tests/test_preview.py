@@ -27,4 +27,6 @@ class PreviewTest(unittest.TestCase):
             for name in ('test_center_geometry_and_loader','test_three_target_coordination','test_center_interruption_and_pending'):
                 self.assertIn('PASS   : qmltestrunner::IntegratedIslandPreview::'+name,run.stdout)
             self.assertIn('PASS   : qmltestrunner::IntegratedIslandPreview::test_workspace_synthetic_states',run.stdout)
+            self.assertIn('PASS   : qmltestrunner::SyntheticWallpaper::test_geometry_search_keyboard_and_intent',run.stdout)
+            self.assertIn('PASS   : qmltestrunner::SyntheticWallpaper::test_window_shortcut_and_escape',run.stdout)
             self.assertNotIn('TypeError:',run.stdout)

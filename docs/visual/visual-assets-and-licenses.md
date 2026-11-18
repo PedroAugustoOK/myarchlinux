@@ -22,3 +22,7 @@ Reference: Minflair `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`; paths below refe
 **Local read-only observations:** `fc-match Geist` resolved to `Geist-Regular.otf`, and `fc-match 'JetbrainsMono NF'` to `JetBrainsMonoNerdFont-Regular.ttf`. A deliberately nonexistent family resolved to Noto Sans through fontconfig. This is not evidence that Qt rendered those faces in the live shell, nor that it uses the same fallback for every glyph. No font files, captures, personal data, or source assets were published.
 
 Minflair's README attributes icon families including Tabler, Material Symbols and Simple Icons and lists external themes; these are DOCUMENTED claims, not a per-file provenance audit. Remaining work: establish exact priority SVG origin and version, license notices and modifications; determine font fallback in a safe isolated rendering; obtain explicit approval before any actual reuse.
+
+## Stage 31 wallpaper fixtures
+
+The project-created mathematical PNGs under `experiments/visual/preview/wallpapers` and their generated pre-masked software variants are licensed under the laboratory GPLv3. Their generator records the construction; no personal or external image is included. The two preserved upstream wallpaper QML files, revision, source paths, hashes, adaptations and software-rendering difference are listed in the [wallpaper assessment](island-wallpaper-experiment.md). The upstream files are references only and must not be instantiated with their operational services.

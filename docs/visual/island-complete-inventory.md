@@ -115,3 +115,7 @@ The earlier System Usage entry is a historical baseline. It now has a **PARTIAL/
 ### Stage 30 update
 
 The historical `systemTray_` menu entry above now has **PARTIAL/SYNTHETIC** local presentation and identity routing; see the [tray menu experiment](island-tray-menu-experiment.md). It remains independent of the real SystemTray and is not an operational integration.
+
+## Stage 31 update
+
+The earlier **MISSING** classification for `wallpaper` records the stage-24 inventory. The laboratory now has an inert synthetic implementation; see the [assessment](island-wallpaper-experiment.md) for software mask substitution, unverified graphics-backend effect fidelity and the 1040-unit compact-width limitation. This completes experimental representations of the named panels, not validation of Island Visual v1 or any production service.
