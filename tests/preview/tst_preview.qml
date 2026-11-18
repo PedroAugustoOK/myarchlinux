@@ -32,7 +32,7 @@ TestCase {
         scene.clockSeconds=false; scene.clockShowDate=false; scene.clock24h=true
         scene.width=320; wait(50)
         scene.sample(1); wait(80)
-        verify(scene.leftPill.x + scene.leftPill.width > scene.centerPill.x, "compact expanded bounds overlap")
+        verify(!scene.centerPill.visible, "overlapping inactive center is hidden")
         scene.sample(0); wait(80)
         fuzzyCompare(scene.centerPill.x,(320-scene.centerPill.width)/2,0.5)
         verify(scene.leftPill.x>=16)
@@ -61,7 +61,7 @@ TestCase {
         compare(scene.rightPill.openProgress,0); compare(scene.leftPill.openProgress,1)
         scene.closePanel(); verify(!scene.controller.isOpen && !scene.controller.isRemoving)
         scene.width=320; scene.toggleRight(); wait(60)
-        verify(scene.rightPill.x < scene.centerPill.x+scene.centerPill.width, "compact right overlaps center")
+        verify(!scene.centerPill.visible, "overlapping inactive center is hidden")
     }
     function test_animated_target_switch() {
         let scene=createTemporaryObject(factory,this)
@@ -118,7 +118,7 @@ TestCase {
         for(let width of [320,640,1280,1920]) {
             scene.width=width; scene.requestPanel("center"); wait(30)
             compare(scene.centerPill.x,Math.round((width-scene.centerPill.width)/2))
-            if (width === 320) verify(scene.rightPill.x < scene.centerPill.x+scene.centerPill.width, "compact center/right overlap")
+            if (width === 320) verify(!scene.rightPill.visible, "inactive pill is hidden when it would overlap")
             scene.closePanel()
         }
     }

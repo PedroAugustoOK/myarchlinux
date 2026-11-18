@@ -149,6 +149,7 @@ Item {
 
         DayOfWeekRow {
             objectName: "calendarWeekdays"
+            Layout.minimumWidth: 0
             Layout.fillWidth: true
             locale: root.calendarLocale
 
@@ -166,6 +167,7 @@ Item {
             id: grid
             objectName: "calendarGrid"
 
+            Layout.minimumWidth: 0
             Layout.fillWidth: true
             month: root.viewMonth
             year: root.viewYear

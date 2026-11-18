@@ -60,8 +60,9 @@ TestCase {
     function test_compact_geometry() {
         for (let w of [320,640,1024,1280,1920]) {
             let s=createTemporaryObject(factory,test); s.width=w; let p=open(s)
-            compare(s.centerPill.width,1040); compare(p.implicitWidth,1008)
-            if(w<1040) verify(s.centerPill.x<0 || s.centerPill.x+s.centerPill.width>w)
+            let count=Math.max(1,Math.min(4,Math.floor((w-48)/256)))
+            compare(p.visibleCards,count); compare(p.implicitWidth,count*240+(count-1)*16)
+            verify(s.centerPill.x>=16 && s.centerPill.x+s.centerPill.width<=w-16)
             s.destroy()
         }
     }

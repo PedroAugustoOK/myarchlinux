@@ -46,7 +46,9 @@ IslandBackground {
     z: isTarget ? 10 : 1
     x: Math.round((islandContainer.width - width) / 2)
     y: 0
-    width: baseW + (smoothPanelW - baseW) * openProgress
+    width: isTarget && islandComponents.compactResizable(islandBar.effectivePanel)
+           ? Math.min(Math.max(0, islandContainer.width - 32), baseW + (smoothPanelW - baseW) * openProgress)
+           : baseW + (smoothPanelW - baseW) * openProgress
     height: baseH + (smoothPanelH - baseH) * openProgress
     radius: baseR + (smoothPanelR - baseR) * openProgress
     HoverHandler { id: centerHover; enabled: !islandBar.isOpen && root.openProgress === 0; margin: root.isHovered ? 8 : 0 }

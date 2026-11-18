@@ -10,7 +10,8 @@ Item {
     property alias initialFocusItem: search
     property alias query: search.text
     property alias contentX: gallery.contentX
-    property int visibleCards:4
+    property real availableWidth: 1008
+    readonly property int visibleCards: Math.max(1, Math.min(4, Math.floor((availableWidth + cardSpacing) / (cardItemWidth + cardSpacing))))
     readonly property int cardItemWidth:240
     readonly property int cardItemHeight:162
     readonly property int cardSpacing:16
@@ -53,6 +54,11 @@ Item {
         else if(key===Qt.Key_Return || key===Qt.Key_Enter) activate()
         else return false
         return true
+    }
+    onVisibleCardsChanged: { scroll.stop(); resizeSettle.restart() }
+    Timer {
+        id: resizeSettle; interval: 0; repeat: false
+        onTriggered: if (root.selectedIndex >= 0) { gallery.forceLayout(); root.ensureVisible(root.selectedIndex, false) }
     }
     onAnimationsEnabledChanged: if(!animationsEnabled) {scroll.stop(); ensureVisible(selectedIndex,false)}
     Connections { target:root.wallpaperState; function onItemsChanged(){root.filter()} }

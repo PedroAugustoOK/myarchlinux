@@ -13,6 +13,8 @@ ListView {
     orientation:ListView.Horizontal; spacing:0; model:actionModel; currentIndex:0
     clip:true; focus:true; keyNavigationEnabled:false
     highlightFollowsCurrentItem:true; highlightMoveDuration:animationsEnabled ? 250 : 0
+    onWidthChanged: resizeTimer.restart()
+    Timer { id:resizeTimer; interval:0; repeat:false; onTriggered:root.positionViewAtIndex(root.currentIndex,ListView.Contain) }
     onActionModelChanged: if(currentIndex>=actionModel.length) currentIndex=Math.max(0,actionModel.length-1)
     Keys.onPressed:event=>{
         if(event.key===Qt.Key_Left) currentIndex=Math.max(0,currentIndex-1)
@@ -20,6 +22,7 @@ ListView {
         else if(event.key===Qt.Key_Return || event.key===Qt.Key_Enter || event.key===Qt.Key_Space) actionTriggered(currentIndex)
         else if(event.key===Qt.Key_Escape) closeRequested()
         else return
+        if (event.key===Qt.Key_Left || event.key===Qt.Key_Right) positionViewAtIndex(currentIndex,ListView.Contain)
         event.accepted=true
     }
     highlight:Item { width:64; height:48; Rectangle { anchors.fill:parent; anchors.margins:2; radius:12; color:"#a77ef5" } }

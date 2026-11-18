@@ -53,7 +53,7 @@ IslandBackground {
     readonly property alias activeItem: rightLoader.item
 
     z: isTarget ? 10 : 1
-    x: Math.min(islandContainer.width - width - islandBar.edgeMargin, Math.round(centerPill.x + centerPill.width + islandBar.pillGap))
+    x: Math.min(islandContainer.width - width - islandBar.edgeMargin - (isTarget ? 4 : 0), Math.round(centerPill.x + centerPill.width + islandBar.pillGap))
     y: 0
     width: idleW + (panelW - idleW) * openProgress
     height: idleH + (panelH - idleH) * openProgress

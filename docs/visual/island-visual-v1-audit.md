@@ -128,3 +128,7 @@ These are qualitative engineering estimates, not measured effort or an approved 
 ## Proposed exit criteria
 
 No open P0 or in-scope P1; declared supported viewport/scale policy with measured bounds, no critical clipping/overlap or inaccessible focused control; both modes and transient priority pass interaction/lifecycle and interruption checks; no stranded animations or stale Loader; comparable typography/icon/asset decisions and distribution provenance; positive and negative raster controls for masks/shadows with explicit backend limitations; representative source/lab temporal sampling with tolerances; synthetic actions remain inert; tests and captures reproducible with known sources, Qt, font, scale and palette. Record any consciously accepted appearance differences individually. Wayland layer-shell focus, scale, multi-output and service behavior remain separate **PENDING** integration gates; the current audit cannot certify them.
+
+## Stage 33 update — V23-02 partially resolved
+
+The experimental [compact geometry report](island-compact-geometry.md) supersedes the earlier open defect's Calendar/Wallpaper measurements: both now fit the five measured viewports with keyboard/mouse checks, and selected center panels receive bounded widths. V23-02 remains **PARTIALLY RESOLVED**, not closed: Dashboard, Music, System Usage, frozen Control Center and 380-wide transients still overflow at some compact widths; full internal accessibility is not established for every other panel. Original mask, shadow, motion and runtime gates remain unchanged.

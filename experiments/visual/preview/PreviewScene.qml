@@ -242,7 +242,7 @@ Rectangle {
     Component { id: controlPanel; Panels.ControlCenter { state: synthetic; animationsEnabled: scene.animationsEnabled } }
     Component {
         id: calendarPanel
-        Visual.CalendarWidget { today: scene.clock.currentTime; calendarLocale: Qt.locale(scene.calendarLocaleName) }
+        Visual.CalendarWidget { today: scene.clock.currentTime; calendarLocale: Qt.locale(scene.calendarLocaleName); calendarWidth: Math.min(320, Math.max(0, scene.width - 64)) }
     }
     Component { id: notificationCenterPanel; Panels.NotificationCenter { state: notificationHistory; animationsEnabled:scene.animationsEnabled } }
     Component { id: launcherPanel; Panels.Launcher {
@@ -266,7 +266,7 @@ Rectangle {
         onCloseRequested:scene.closePanel()
     } }
     Component { id: wallpaperPanel; Panels.WallpaperSelector {
-        wallpaperState:wallpaperFixture; animationsEnabled:scene.animationsEnabled
+        wallpaperState:wallpaperFixture; animationsEnabled:scene.animationsEnabled; availableWidth:Math.max(0,scene.width - 64)
         onWallpaperRequested: wallpaperId => { scene.lastWallpaperIntent={id:wallpaperId}; wallpaperFixture.appliedId=wallpaperId }
         onCloseRequested:scene.closePanel()
     } }
@@ -278,11 +278,12 @@ Rectangle {
     } }
     QtObject {
         id: metrics
+        function compactResizable(name) { return name === "calendar" || name === "wallpaper" || name === "launcher" || name === "clipboard" || name === "notificationsCenter" || name === "powerMenu" || name === "screenshot" || name.startsWith("systemTray_") }
         function getTargetPadding(name) { return name === "" || name === "powerMenu" || name === "screenshot" ? 0 : 16 }
-        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item && item.implicitWidth > 0 ? item.implicitWidth + getTargetPadding(name)*2 : 24) : 192 }
+        function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item && item.implicitWidth > 0 ? (compactResizable(name) ? Math.min(item.implicitWidth + getTargetPadding(name)*2, Math.max(0, scene.width-32)) : item.implicitWidth + getTargetPadding(name)*2) : 24) : 192 }
         function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item && item.implicitHeight > 0 ? item.implicitHeight + getTargetPadding(name)*2 : 36) : 122 }
         function getTargetRadius(name) { return name === "powerMenu" || name === "screenshot" ? 12 : 32 }
-        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item ? item.implicitWidth : 0) : 160 }
+        function getContentWidth(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item ? (compactResizable(name) ? Math.min(item.implicitWidth, Math.max(0,scene.width-32-getTargetPadding(name)*2)) : item.implicitWidth) : 0) : 160 }
         function getContentHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item ? item.implicitHeight : 0) : 90 }
         function getComponent(name) { if ((name===host.currentPanel && scene.pinnedTrayApp && scene.hasTrayApp(scene.pinnedTrayApp.id) && name.startsWith("systemTray_")) || scene.trayForPanel(name)) return trayMenuPanel; return name === "dashboard" ? dashboard : name === "calendar" ? calendarPanel : name === "music" ? musicPanel : name === "controlCenter" ? controlPanel : name === "notificationsCenter" ? notificationCenterPanel : name === "launcher" ? launcherPanel : name === "clipboard" ? clipboardPanel : name === "powerMenu" ? powerMenuPanel : name === "screenshot" ? screenshotPanel : name === "systemUsage" ? systemUsagePanel : name === "wallpaper" ? wallpaperPanel : null }
     }
@@ -292,6 +293,7 @@ Rectangle {
         anchors.topMargin: 8; height: parent.height - 8
         Visual.IslandCenterPartial {
             id: center
+            visible: !(left.isTarget && left.x + left.width + host.pillGap > center.x || right.isTarget && right.x < center.x + center.width + host.pillGap) || center.hasActiveNotifications || center.hasActiveOsd
             singlePill: scene.singlePill; mediaPlaying: scene.mediaPlaying
             onDashboardRequested: scene.requestNamedPanel("dashboard")
             onMusicRequested: scene.requestNamedPanel("music")
@@ -301,7 +303,7 @@ Rectangle {
         }
         Visual.IslandRightPill {
             id: right
-            visible: !scene.singlePill
+            visible: !scene.singlePill && !(center.isTarget && right.x < center.x + center.width + host.pillGap) && !(left.isTarget && left.x + left.width + host.pillGap > right.x)
             islandBar: host; islandComponents: metrics; islandContainer: barArea; centerPill: center
             color: "#030107"; enableShadow: false
             animationsEnabled: scene.animationsEnabled && !scene.resetting
@@ -312,7 +314,7 @@ Rectangle {
         }
         Visual.IslandLeftPill {
             id: left
-            visible: !scene.singlePill
+            visible: !scene.singlePill && !(center.isTarget && left.x + left.width + host.pillGap > center.x) && !(right.isTarget && right.x < left.x + left.width + host.pillGap)
             islandBar: host; islandComponents: metrics; centerPill: center
             color: "#030107"; enableShadow: false
             animationsEnabled: scene.animationsEnabled && !scene.resetting && !scene.singlePill
