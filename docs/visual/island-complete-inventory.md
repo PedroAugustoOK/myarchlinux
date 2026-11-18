@@ -119,3 +119,7 @@ The historical `systemTray_` menu entry above now has **PARTIAL/SYNTHETIC** loca
 ## Stage 31 update
 
 The earlier **MISSING** classification for `wallpaper` records the stage-24 inventory. The laboratory now has an inert synthetic implementation; see the [assessment](island-wallpaper-experiment.md) for software mask substitution, unverified graphics-backend effect fidelity and the 1040-unit compact-width limitation. This completes experimental representations of the named panels, not validation of Island Visual v1 or any production service.
+
+## Stage 32 consolidated audit
+
+Current experimental coverage for all eleven named IDs, the dynamic tray menu and transient/idle elements is consolidated in the [Island Visual v1 audit](island-visual-v1-audit.md). The stage-24 MISSING entries above are historical. The current implementations remain PARTIAL/SYNTHETIC, with compact-width defect V23-02 open and backend, motion and runtime evidence still incomplete. Control Center remains provisional and frozen.

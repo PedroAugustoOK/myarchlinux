@@ -88,3 +88,7 @@ Expanded tray menus have **PARTIAL/SYNTHETIC** evidence for bounded geometry, mo
 | Interaction | Qt window focus, search, keyboard and synthetic click tested | compositor/layer-shell focus and full interaction matrix remain pending |
 | Motion | source-derived scroll and border transitions | comprehensive temporal and interruption comparison pending |
 | Safety | fixed local asset IDs and inert in-memory selection | not a wallpaper manager |
+
+## Stage 32 consolidated gate — not ready
+
+The current [Island Visual v1 audit](island-visual-v1-audit.md) supersedes the historical scope of the matrix above while preserving its original observations. It includes every named panel, idle composition, tray, transient and OSD with six-dimensional evidence, a prioritized defect register and exit criteria. V23-01, V23-08 and the stage-29 Record Full icon correction remain resolved; compact geometry V23-02 is still open. An isolated stage-32 probe measures the 1040-wide wallpaper capsule outside compact viewports. Software wallpaper masking is a documented substitute; shadow, compatible-backend mask and full motion comparisons remain pending. The 373-file [capture inventory](island-capture-inventory.csv) distinguishes historical and unestablished current evidence. Neither the baseline's shadow skip nor successful synthetic-window focus implies a production pass.
