@@ -1,0 +1,159 @@
+import QtQuick
+import QtTest
+import "../../experiments/visual/preview" as P
+TestCase {
+    id:test; name:"CompactAccessibility35"; width:1280; height:720; visible:true; when:windowShown
+    Component { id:factory; P.PreviewScene { animationsEnabled:false; focus:true } }
+    Component { id:negative; Item { width:100; height:100; clip:true; Rectangle { objectName:"outside"; x:110; y:10; width:20; height:20 } Rectangle { objectName:"inside"; x:10; y:10; width:20; height:20 } } }
+    // Check the clickable center against the scene and every clipping ancestor.
+    function reachable(item,scene) {
+        if (!item || item.width<=0 || item.height<=0) return false
+        let x=item.width/2,y=item.height/2, p=item.mapToItem(scene,x,y)
+        if(p.x<0 || p.y<0 || p.x>=scene.width || p.y>=scene.height) return false
+        for(let n=item;n && n!==scene;n=n.parent) {
+            if(!n.visible || !n.enabled || n.opacity<0.01) return false
+            if(n.clip) {let q=item.mapToItem(n,x,y); if(q.x<0 || q.y<0 || q.x>=n.width || q.y>=n.height) return false}
+        }
+        return true
+    }
+    function visibleChild(root,name) {
+        if(root.objectName===name && root.visible) return root
+        let nodes=root.children || []; for(let n of nodes) {let found=visibleChild(n,name); if(found) return found} return null
+    }
+    function sceneAt(w,single) {return createTemporaryObject(factory,test,{width:w,height:720,singlePill:single})}
+    function open(s,name) {s.requestNamedPanel(name); let pill=s.targetPill(s.controller.activeIslandTarget); tryVerify(()=>pill.activeItem!==null); wait(80); return pill.activeItem}
+    function test_negative_clip_control() {
+        let box=createTemporaryObject(negative,test), a=findChild(box,"inside"), b=findChild(box,"outside")
+        verify(reachable(a,box)); verify(!reachable(b,box)); b.x=30; verify(reachable(b,box)); box.destroy()
+    }
+    function test_scene_bounds_matrix() {
+        let sizes=[[320,720],[640,720],[1024,768],[1280,720],[1920,1080]]
+        for(let single of [false,true]) for(let size of sizes) {
+            let s=sceneAt(size[0],single); s.height=size[1]
+            for(let name of ["dashboard","music","systemUsage","controlCenter","calendar","wallpaper","notificationsCenter","launcher","clipboard","powerMenu","screenshot","systemTray_0"]) {
+                open(s,name); let pill=s.targetPill(s.controller.activeIslandTarget), pos=pill.mapToItem(s,0,0)
+                verify(pos.x>=15 && pos.x+pill.width<=s.width-15 && pos.y>=0 && pos.y+pill.height<=s.height+0.5,
+                       name+" outside "+size+" single="+single+" bounds="+JSON.stringify([pos.x,pos.y,pill.width,pill.height]))
+                s.closePanel(); tryVerify(()=>!s.controller.isRemoving)
+            }
+            s.destroy()
+        }
+    }
+    function test_dashboard_scroll_interactions() {
+        for(let single of [false,true]) for(let w of [320,640,1280]) {
+            let s=sceneAt(w,single), d=open(s,"dashboard"); let contrib=findChild(d,"contributionsScroll"); verify(contrib!==null)
+            contrib.contentX=0; let vertical=d.contentY
+            mouseDrag(contrib,contrib.width-20,40,-100,0,Qt.LeftButton); wait(80); verify(contrib.contentX>0,"horizontal contributions drag"); fuzzyCompare(d.contentY,vertical,2)
+            if(d.contentHeight>d.height) {
+                mouseDrag(d,5,d.height-30,0,-400,Qt.LeftButton); tryVerify(()=>d.contentY>0); tryVerify(()=>!d.moving,2000); wait(80)
+                let quote=findChild(d,"quoteCard"); tryVerify(()=>reachable(quote,s),1500); let old=quote.quoteIndex; mouseClick(quote,quote.width/2,quote.height/2); compare(quote.quoteIndex,(old+1)%2)
+            }
+            s.closePanel(); tryVerify(()=>!s.controller.isRemoving); s.destroy()
+        }
+    }
+    function test_usage_popups() {
+        for(let single of [false,true]) {
+            let s=sceneAt(320,single), p=open(s,"systemUsage")
+            for(let pair of [["storageSelector","diskIndex"],["gpuSelector","gpuIndex"]]) {
+                let combo=findChild(p,pair[0]); verify(reachable(combo,s),pair[0]); mouseClick(combo,combo.width/2,combo.height/2); tryVerify(()=>combo.popup.visible)
+                let content=combo.popup.contentItem, pos=content.mapToItem(s,0,0)
+                verify(pos.x>=-0.5 && pos.y>=-0.5 && pos.x+content.width<=s.width+0.5 && pos.y+content.height<=s.height+0.5,"popup must remain within scene")
+                if(pair[0]==="storageSelector") {keyClick(Qt.Key_Down); keyClick(Qt.Key_Return)}
+                else {tryVerify(()=>content.itemAtIndex(1)!==null); let option=content.itemAtIndex(1); mouseClick(option,option.width/2,option.height/2)}
+                tryCompare(p,pair[1],1)
+            }
+            s.closePanel(); tryVerify(()=>s.centerPill.activeItem===null); s.destroy()
+        }
+    }
+    function test_launcher_clipboard_keyboard() {
+        let s=sceneAt(320,false), l=open(s,"launcher"); tryVerify(()=>l.initialFocusItem.activeFocus)
+        keyClick(Qt.Key_Right); compare(l.expandedIndex,0); compare(l.actionIndex,0)
+        let row=findChild(l,"launcherResult-0"); verify(reachable(row,s)); keyClick(Qt.Key_Return)
+        compare(s.lastLauncherIntent.action,"New window"); verify(!s.controller.isOpen)
+        tryVerify(()=>s.centerPill.activeItem===null); let c=open(s,"clipboard"); tryVerify(()=>c.initialFocusItem.activeFocus)
+        for(let i=0;i<8;i++) keyClick(Qt.Key_Down)
+        compare(c.selectedIndex,8); let last=findChild(c,"clipboardItem-a7"); verify(reachable(last,s),"selected last clipboard item")
+        keyClick(Qt.Key_Delete); compare(s.clipboardHistory.history.length,8); verify(c.initialFocusItem.activeFocus)
+        keyClick(Qt.Key_Escape); tryVerify(()=>s.centerPill.activeItem===null); s.destroy()
+    }
+    function test_popup_resize() {
+        let s=sceneAt(320,false), p=open(s,"systemUsage"), combo=findChild(p,"gpuSelector")
+        mouseClick(combo,combo.width/2,combo.height/2); tryVerify(()=>combo.popup.visible)
+        for(let w of [640,1280,320]) {
+            s.width=w; wait(100); verify(combo.popup.visible)
+            let item=combo.popup.contentItem, pt=item.mapToItem(s,0,0)
+            verify(pt.x>=-0.5 && pt.y>=-0.5 && pt.x+item.width<=s.width+0.5 && pt.y+item.height<=s.height+0.5,"popup bounds after resize "+w)
+        }
+        keyClick(Qt.Key_Escape); verify(!combo.popup.visible); s.closePanel(); s.destroy()
+    }
+    function test_music_controls() {
+        for(let route of ["center","right","single"]) {
+            let s=sceneAt(320,route==="single"); s.mediaMode=1; s.rightMode=route==="right" ? "music" : "control_center"; s.syntheticState.longTitle="A long synthetic title to exercise compact elision"
+            let p=open(s,"music"), next=findChild(p,"music-next"), previous=findChild(p,"music-previous"), play=findChild(p,"music-play"), shuffle=findChild(p,"music-shuffle"), loop=findChild(p,"music-loop"), slider=findChild(p,"musicProgress")
+            for(let item of [next,previous,play,shuffle,loop,slider]) verify(reachable(item,s),"music control "+item.objectName)
+            mouseClick(next,next.width/2,next.height/2); compare(s.syntheticState.track,1); mouseClick(previous,previous.width/2,previous.height/2); compare(s.syntheticState.track,0)
+            mouseClick(play,play.width/2,play.height/2); compare(s.mediaMode,2); mouseClick(shuffle,shuffle.width/2,shuffle.height/2); verify(s.syntheticState.shuffle)
+            mouseClick(loop,loop.width/2,loop.height/2); verify(s.syntheticState.loop)
+            let old=s.syntheticState.position; mouseDrag(slider,slider.handle.x+slider.handle.width/2,slider.height/2,30,0,Qt.LeftButton); verify(s.syntheticState.position>old)
+            s.closePanel(); tryVerify(()=>!s.controller.isRemoving); s.destroy()
+        }
+    }
+    function test_control_wrapper_mouse() {
+        let s=sceneAt(320,false), p=open(s,"controlCenter"); verify(p.contentWidth>p.width)
+        let volume=findChild(p,"volumeSlider"), mute=findChild(volume,"muteIcon"); verify(reachable(mute,s),"volume mute before scroll")
+        mouseClick(mute,mute.width/2,mute.height/2); verify(s.syntheticState.volumeMuted)
+        mouseDrag(p,200,100,-180,0,Qt.LeftButton); tryVerify(()=>p.contentX>0); tryVerify(()=>!p.moving,2000)
+        let performance=findChild(p,"performanceSelect"); verify(reachable(performance,s),"bottom control after drag")
+        let bt=findChild(p,"bluetoothTile"); verify(reachable(bt,s),"right-side tile after drag"); mouseClick(bt,bt.width-20,bt.height/2); compare(p.activePageIndex,2)
+        s.closePanel(); tryVerify(()=>!s.controller.isRemoving); s.destroy()
+    }
+    function test_tray_nested_mouse() {
+        let s=sceneAt(320,false), p=open(s,"systemTray_0")
+        let output=findChild(p,"trayItem-output"); verify(reachable(output,s)); mouseClick(output,40,16); compare(p.menuStack.length,2); wait(80)
+        let advanced=findChild(p,"trayItem-advanced"); verify(reachable(advanced,s)); mouseClick(advanced,40,16); compare(p.menuStack.length,3); wait(80)
+        let action=findChild(p,"trayItem-example"); verify(reachable(action,s)); mouseClick(action,40,16); compare(s.lastTrayIntent.itemId,"example"); verify(!s.controller.isOpen)
+        tryVerify(()=>s.centerPill.activeItem===null); s.destroy()
+    }
+    function test_long_tray_scroll_and_close() {
+        let s=sceneAt(320,false), entries=[]; for(let i=0;i<18;i++) entries.push({id:"entry"+i,text:"Synthetic item "+i,enabled:true})
+        s.trayApplications=[{id:"long",title:"Long synthetic menu",children:entries}]; let p=open(s,"systemTray_0"), scroll=findChild(p,"trayScroll")
+        verify(scroll.contentHeight>scroll.height); let flick=scroll.contentItem
+        for(let i=0;i<12 && flick.contentY<flick.contentHeight-flick.height-2;i++) {mouseWheel(scroll,40,scroll.height/2,0,-120,Qt.NoButton,Qt.NoModifier); wait(80)}
+        tryVerify(()=>!flick.moving,2000); let last=findChild(p,"trayItem-entry17"); verify(reachable(last,s),"last tray item must be reachable by scrolling")
+        mouseClick(last,40,16); compare(s.lastTrayIntent.itemId,"entry17"); verify(!s.controller.isOpen); s.destroy()
+    }
+    function test_animated_resize_and_reopen() {
+        for(let name of ["dashboard","music","systemUsage","controlCenter","wallpaper"]) {
+            let s=sceneAt(1280,false); s.animationsEnabled=true; s.requestNamedPanel(name)
+            let pill=s.targetPill(s.controller.activeIslandTarget); tryVerify(()=>pill.activeItem!==null); tryVerify(()=>pill.openProgress>0 && pill.openProgress<1,1000)
+            s.width=320
+            for(let i=0;i<3;i++) {wait(80); let pos=pill.mapToItem(s,0,0); verify(pos.x>=15 && pos.x+pill.width<=s.width-15,name+" animated bounds")}
+            tryVerify(()=>pill.openProgress>0.99,1500); s.closePanel(); tryVerify(()=>s.controller.isRemoving); wait(50); s.width=640; s.requestNamedPanel("calendar")
+            tryVerify(()=>s.controller.currentPanel==="calendar" && s.controller.isOpen,2500); s.animationsEnabled=false
+            tryVerify(()=>s.centerPill.activeItem!==null); s.width=1280; s.closePanel(); tryVerify(()=>s.centerPill.activeItem===null); s.destroy()
+        }
+    }
+    function test_compact_transient_gesture_priority() {
+        let s=sceneAt(320,false), t=s.transientState; mouseMove(s,5,700)
+        t.showOsd("Volume","50%",0.5,false,true,"♫",5000); t.showNotification("Demo","Critical","Synthetic long message for narrow layout.",true); wait(80)
+        verify(t.notificationActive && t.osdOpacity===0); verify(!s.leftPill.visible && !s.rightPill.visible)
+        t.showOsd("Brightness","70%",0.7,false,true,"☼",5000); verify(t.notificationActive && t.osdOpacity===0)
+        let area=findChild(t,"notificationMouse"); verify(reachable(area,s)); mouseDrag(area,area.width/2,area.height/2,-120,0,Qt.LeftButton); tryVerify(()=>!t.notificationActive); tryVerify(()=>s.centerPill.hasActiveOsd)
+        t.clear(); s.destroy()
+    }
+    function test_history_long_scroll() {
+        let s=sceneAt(320,true), items=[]
+        for(let i=0;i<15;i++) items.push({notificationId:100+i,appName:"Synthetic "+i,summary:"A deliberately long fictional title for item "+i,body:"Synthetic long text for layout validation.",timestamp:i})
+        s.notificationHistory.history=items; let p=open(s,"notificationsCenter"), list=findChild(p,"historyList"); verify(list.contentHeight>list.height)
+        for(let i=0;i<40 && list.contentY<list.contentHeight-list.height-2;i++) {mouseWheel(list,list.width/2,list.height/2,0,-120,Qt.NoButton,Qt.NoModifier); wait(60)}
+        tryVerify(()=>!list.moving,2000); let last=findChild(p,"historyGroup-synthetic 14"); verify(reachable(last,s),"last notification reachable after mouse scrolling")
+        let item=visibleChild(last,"historyItem"), remove=visibleChild(item,"removeItemButton"); verify(reachable(remove,s)); mouseClick(remove,remove.width/2,remove.height/2); compare(s.notificationHistory.history.length,14)
+        s.closePanel(); tryVerify(()=>s.centerPill.activeItem===null); s.destroy()
+    }
+    function test_history_expansion_removal_and_clear() {
+        let s=sceneAt(320,false), p=open(s,"notificationsCenter"), g=findChild(p,"historyGroup-example mail"); verify(reachable(g,s)); mouseClick(g,30,30); verify(p.expandedGroups["example mail"]); wait(50)
+        let item=visibleChild(g,"historyItem"), button=visibleChild(item,"removeItemButton"); verify(reachable(button,s),"expanded notification remove"); mouseClick(button,button.width/2,button.height/2); compare(s.notificationHistory.history.length,3)
+        let mute=findChild(p,"muteButton"), clear=findChild(p,"clearButton"); verify(reachable(mute,s)); mouseClick(mute,mute.width/2,mute.height/2); verify(s.notificationHistory.dnd)
+        verify(reachable(clear,s)); mouseClick(clear,clear.width/2,clear.height/2); compare(s.notificationHistory.history.length,0); verify(findChild(p,"emptyHistory").visible)
+    }
+}
