@@ -2,27 +2,41 @@
 import QtQuick
 import QtQuick.Layouts
 
-GridLayout {
+Flickable {
     id: root
+    property real availableWidth: 714
+    property real availableHeight: 10000
+    readonly property bool compact: availableWidth < 714
+    implicitWidth: compact ? availableWidth : layout.implicitWidth
+    implicitHeight: compact ? Math.min(layout.implicitHeight, availableHeight) : layout.implicitHeight
+    width: implicitWidth; height: implicitHeight
+    contentWidth: width; contentHeight: layout.implicitHeight
+    clip: true; boundsBehavior: Flickable.StopAtBounds
+    flickableDirection: Flickable.VerticalFlick
 
     property bool profileAvailable: true
     property string updateState: "available"
     property int quoteIndex: 0
     property bool animationsEnabled: true
     property var widget
-    property bool isVertical: false
+    property bool isVertical: compact
 
-    columns: isVertical ? 1 : 2
-    rows: isVertical ? 2 : 1
-    rowSpacing: isVertical ? 16 : 14
+    GridLayout {
+    id: layout
+    width: root.width; height: implicitHeight
+
+    columns: root.isVertical ? 1 : 2
+    rows: root.isVertical ? 2 : 1
+    rowSpacing: root.isVertical ? 16 : 14
     columnSpacing: 14
-    implicitWidth: isVertical ? 440 : (leftCol.implicitWidth + rightCol.implicitWidth + columnSpacing)
-    implicitHeight: isVertical ? (leftCol.implicitHeight + rightCol.implicitHeight + rowSpacing) : Math.max(leftCol.implicitHeight, rightCol.implicitHeight)
+    implicitWidth: root.isVertical ? root.availableWidth : (leftCol.implicitWidth + rightCol.implicitWidth + columnSpacing)
+    implicitHeight: root.isVertical ? (leftCol.implicitHeight + rightCol.implicitHeight + rowSpacing) : Math.max(leftCol.implicitHeight, rightCol.implicitHeight)
 
     ColumnLayout {
         id: leftCol
 
         spacing: root.isVertical ? 16 : 14
+        Layout.minimumWidth: root.compact ? 0 : -1
         Layout.fillWidth: true
         Layout.preferredWidth: root.isVertical ? -1 : githubWidget.implicitWidth
         Layout.fillHeight: !root.isVertical
@@ -30,6 +44,7 @@ GridLayout {
         implicitHeight: githubWidget.implicitHeight
 
         ProfileCard {
+            Layout.minimumWidth: root.compact ? 0 : -1
             animationsEnabled: root.animationsEnabled
             profileAvailable: root.profileAvailable
             id: githubWidget
@@ -47,6 +62,7 @@ GridLayout {
 
         Layout.alignment: Qt.AlignTop
         spacing: root.isVertical ? 16 : 14
+        Layout.minimumWidth: root.compact ? 0 : -1
         Layout.fillWidth: true
         Layout.preferredWidth: root.isVertical ? -1 : contentColWidth
         Layout.fillHeight: !root.isVertical
@@ -54,6 +70,7 @@ GridLayout {
         implicitHeight: githubContributionsWidget.implicitHeight + updatesCard.implicitHeight + quoteWidget.implicitHeight + spacing * 2
 
         ContributionsCard {
+            Layout.minimumWidth: root.compact ? 0 : -1
             id: githubContributionsWidget
 
             Layout.fillWidth: true
@@ -61,6 +78,7 @@ GridLayout {
         }
 
         UpdatesCard {
+            Layout.minimumWidth: root.compact ? 0 : -1
             updateState: root.updateState
             id: updatesCard
 
@@ -70,6 +88,7 @@ GridLayout {
         }
 
         QuoteCard {
+            Layout.minimumWidth: root.compact ? 0 : -1
             quoteIndex: root.quoteIndex
             animationsEnabled: root.animationsEnabled
             id: quoteWidget
@@ -80,4 +99,5 @@ GridLayout {
 
     }
 
+    }
 }

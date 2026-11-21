@@ -227,10 +227,10 @@ Rectangle {
     }
     Component {
         id: dashboard
-        Dashboard.DashboardContent { animationsEnabled: scene.animationsEnabled }
+        Dashboard.DashboardContent { animationsEnabled: scene.animationsEnabled; availableWidth: Math.min(714, Math.max(0, scene.width - 64)); availableHeight: Math.max(0, scene.height - 60) }
     }
     Component { id: musicPanel; Panels.Music {
-        state: synthetic; animationsEnabled: scene.animationsEnabled
+        state: synthetic; animationsEnabled: scene.animationsEnabled; availableWidth: Math.max(0, scene.width - 64)
         onIntent: (action,value) => {
             if (action === "seek") synthetic.position=Math.max(0,Math.min(synthetic.duration,value))
             else if (action === "play") scene.mediaMode=scene.mediaMode===2 ? 1 : 2
@@ -239,7 +239,7 @@ Rectangle {
             else if (action === "next" || action === "previous") synthetic.track=(synthetic.track+(action === "next" ? 1 : 2))%3
         }
     } }
-    Component { id: controlPanel; Panels.ControlCenter { state: synthetic; animationsEnabled: scene.animationsEnabled } }
+    Component { id: controlPanel; Panels.ControlCenterViewport { state: synthetic; animationsEnabled: scene.animationsEnabled; availableWidth:Math.max(0,scene.width - 64); availableHeight:Math.max(0,scene.height - 60) } }
     Component {
         id: calendarPanel
         Visual.CalendarWidget { today: scene.clock.currentTime; calendarLocale: Qt.locale(scene.calendarLocaleName); calendarWidth: Math.min(320, Math.max(0, scene.width - 64)) }
@@ -270,7 +270,7 @@ Rectangle {
         onWallpaperRequested: wallpaperId => { scene.lastWallpaperIntent={id:wallpaperId}; wallpaperFixture.appliedId=wallpaperId }
         onCloseRequested:scene.closePanel()
     } }
-    Component { id: systemUsagePanel; Panels.SystemUsage { usageState:usageFixture; animationsEnabled:scene.animationsEnabled } }
+    Component { id: systemUsagePanel; Panels.SystemUsage { usageState:usageFixture; animationsEnabled:scene.animationsEnabled; availableWidth:Math.max(0, scene.width - 64) } }
     Component { id: trayMenuPanel; Panels.TrayMenu {
         app:scene.pinnedTrayApp; animationsEnabled:scene.animationsEnabled
         onActionRequested:(appId,itemId,path,checked)=>scene.recordTrayAction(appId,itemId,path,checked)
@@ -278,7 +278,7 @@ Rectangle {
     } }
     QtObject {
         id: metrics
-        function compactResizable(name) { return name === "calendar" || name === "wallpaper" || name === "launcher" || name === "clipboard" || name === "notificationsCenter" || name === "powerMenu" || name === "screenshot" || name.startsWith("systemTray_") }
+        function compactResizable(name) { return name === "dashboard" || name === "calendar" || name === "wallpaper" || name === "systemUsage" || name === "music" || name === "controlCenter" || name === "launcher" || name === "clipboard" || name === "notificationsCenter" || name === "powerMenu" || name === "screenshot" || name.startsWith("systemTray_") }
         function getTargetPadding(name) { return name === "" || name === "powerMenu" || name === "screenshot" ? 0 : 16 }
         function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item && item.implicitWidth > 0 ? (compactResizable(name) ? Math.min(item.implicitWidth + getTargetPadding(name)*2, Math.max(0, scene.width-32)) : item.implicitWidth + getTargetPadding(name)*2) : 24) : 192 }
         function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item && item.implicitHeight > 0 ? item.implicitHeight + getTargetPadding(name)*2 : 36) : 122 }
@@ -303,7 +303,7 @@ Rectangle {
         }
         Visual.IslandRightPill {
             id: right
-            visible: !scene.singlePill && !(center.isTarget && right.x < center.x + center.width + host.pillGap) && !(left.isTarget && left.x + left.width + host.pillGap > right.x)
+            visible: !scene.singlePill && !((center.isTarget || center.hasActiveNotifications || center.hasActiveOsd) && right.x < center.x + center.width + host.pillGap) && !(left.isTarget && left.x + left.width + host.pillGap > right.x)
             islandBar: host; islandComponents: metrics; islandContainer: barArea; centerPill: center
             color: "#030107"; enableShadow: false
             animationsEnabled: scene.animationsEnabled && !scene.resetting
@@ -314,7 +314,7 @@ Rectangle {
         }
         Visual.IslandLeftPill {
             id: left
-            visible: !scene.singlePill && !(center.isTarget && left.x + left.width + host.pillGap > center.x) && !(right.isTarget && right.x < left.x + left.width + host.pillGap)
+            visible: !scene.singlePill && !((center.isTarget || center.hasActiveNotifications || center.hasActiveOsd) && left.x + left.width + host.pillGap > center.x) && !(right.isTarget && right.x < left.x + left.width + host.pillGap)
             islandBar: host; islandComponents: metrics; centerPill: center
             color: "#030107"; enableShadow: false
             animationsEnabled: scene.animationsEnabled && !scene.resetting && !scene.singlePill

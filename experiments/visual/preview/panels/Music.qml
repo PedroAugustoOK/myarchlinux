@@ -11,8 +11,9 @@ Item {
     required property QtObject state
     property bool animationsEnabled: true
     signal intent(string action, real value)
-    readonly property real playerWidth: 410
-    readonly property real artSize: metadata.implicitHeight
+    property real availableWidth: 410
+    readonly property real playerWidth: Math.min(410, availableWidth)
+    readonly property real artSize: Math.min(metadata.implicitHeight, Math.max(60, playerWidth - 172))
     implicitWidth: playerWidth; implicitHeight: main.implicitHeight
     width: implicitWidth; height: implicitHeight
     ColumnLayout {
@@ -29,7 +30,7 @@ Item {
                 Text { anchors.centerIn: parent; text: root.state.artwork ? "✦" : "♫"; font.pixelSize: parent.width*0.4; color: "#a77ef5" }
             }
             ColumnLayout {
-                id: metadata; Layout.fillWidth: true; spacing: 4
+                id: metadata; Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 4
                 Rectangle {
                     Layout.preferredHeight: 24; Layout.preferredWidth: badge.implicitWidth+24; radius: 12
                     color: root.state.playerConfigured ? "#292531" : "#a77ef5"

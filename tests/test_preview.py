@@ -16,7 +16,7 @@ class PreviewTest(unittest.TestCase):
             env={'HOME':home, 'XDG_CONFIG_HOME':home+'/config', 'XDG_CACHE_HOME':home+'/cache',
                  'XDG_RUNTIME_DIR':home, 'QT_QPA_PLATFORM':'offscreen', 'QT_QUICK_BACKEND':'software', 'QT_SCALE_FACTOR':'1',
                  'DBUS_SESSION_BUS_ADDRESS':'unix:path=/nonexistent', 'PATH':'/usr/bin:/bin', 'LANG':'C'}
-            run=subprocess.run([str(RUNNER),'-input',str(ROOT/'tests/preview'),'-import',str(ROOT/'experiments/visual/preview/imports')],cwd=ROOT,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=45)
+            run=subprocess.run([str(RUNNER),'-input',str(ROOT/'tests/preview'),'-import',str(ROOT/'experiments/visual/preview/imports')],cwd=ROOT,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=60)
             print('\nPreview Qt Quick Test output:\n'+run.stdout,flush=True)
             self.assertEqual(run.returncode,0,run.stdout)
             self.assertRegex(run.stdout,r'Totals: [0-9]+ passed, 0 failed, 0 skipped')

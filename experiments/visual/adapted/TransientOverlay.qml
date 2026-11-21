@@ -23,9 +23,9 @@ Item {
     property string osdTitle: "Volume"
     property string osdValue: "0%"
     property string osdIcon: "♫"
-    readonly property real notificationWidth: 380
+    readonly property real notificationWidth: Math.min(380, Math.max(0, center.islandContainer.width - 32))
     readonly property real notificationHeight: Math.max((slotBActive ? bodyB.implicitHeight : bodyA.implicitHeight) + 28,36)
-    readonly property real osdWidth: showProgress ? 260 : (discreteRow.implicitWidth>0 ? Math.round(discreteRow.implicitWidth+32) : 175)
+    readonly property real osdWidth: Math.min(Math.max(0, center.islandContainer.width - 32), showProgress ? 260 : (discreteRow.implicitWidth>0 ? Math.round(discreteRow.implicitWidth+32) : 175))
     readonly property alias notificationOpacity: notifContent.opacity
     readonly property alias osdOpacity: osdContent.opacity
     readonly property alias hover: notifMouse.containsMouse
@@ -104,14 +104,14 @@ Item {
             Rectangle { objectName: "osdTrack"; Layout.fillWidth: true; Layout.alignment: Qt.AlignVCenter; height: 5; radius: 2.5; color: "#282331"
                 Rectangle { objectName: "osdFill"; width: parent.width*root.level; height: parent.height; radius: parent.radius; color: root.muted ? "#77717d" : "#a77ef5"; Behavior on width { enabled: root.animationsEnabled; NumberAnimation { duration: 150; easing.type: Easing.OutQuad } } }
             }
-            Text { objectName: "osdValue"; text: root.osdValue; font.family: "Geist"; font.pixelSize: 9; font.weight: Font.DemiBold; color: root.muted ? "#77717d" : "#d1d1d1" }
+            Text { objectName: "osdValue"; Layout.maximumWidth: Math.max(0, Math.max(0, root.center.islandContainer.width - 32) * 0.4); elide: Text.ElideRight; text: root.osdValue; font.family: "Geist"; font.pixelSize: 9; font.weight: Font.DemiBold; color: root.muted ? "#77717d" : "#d1d1d1" }
         }
         RowLayout {
-            id: discreteRow; anchors.centerIn: parent; spacing: 12; visible: !root.showProgress
+            id: discreteRow; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width); spacing: 12; visible: !root.showProgress
             Text { text: root.osdIcon; font.pixelSize: 14; color: root.muted ? "#77717d" : "#a77ef5" }
-            Text { objectName: "osdTitle"; text: root.osdTitle; font.family: "Geist"; font.pixelSize: 9; font.weight: Font.Medium; color: root.muted ? "#77717d" : "#d1d1d1" }
-            Rectangle { height: 18; implicitWidth: badge.implicitWidth+12; implicitHeight: height; radius: 9; color: "#17121d"; border.width: 1; border.color: root.muted ? "#44404a" : "#a77ef5"
-                Text { id: badge; anchors.centerIn: parent; text: root.osdValue; color: root.muted ? "#77717d" : "#a77ef5"; font.family: "Geist"; font.pixelSize: 8; font.bold: true }
+            Text { objectName: "osdTitle"; Layout.fillWidth: true; Layout.minimumWidth: 0; elide: Text.ElideRight; text: root.osdTitle; font.family: "Geist"; font.pixelSize: 9; font.weight: Font.Medium; color: root.muted ? "#77717d" : "#d1d1d1" }
+            Rectangle { height: 18; implicitWidth: Math.min(badge.implicitWidth+12, Math.max(0, Math.max(0, root.center.islandContainer.width - 32) * 0.4)); implicitHeight: height; radius: 9; color: "#17121d"; border.width: 1; border.color: root.muted ? "#44404a" : "#a77ef5"
+                Text { id: badge; objectName: "osdBadgeText"; anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; text: root.osdValue; color: root.muted ? "#77717d" : "#a77ef5"; font.family: "Geist"; font.pixelSize: 8; font.bold: true }
             }
         }
     }
