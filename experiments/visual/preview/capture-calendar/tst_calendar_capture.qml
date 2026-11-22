@@ -16,6 +16,7 @@ TestCase {
         verify(title!==null && title.text.length>5 && grid!==null && grid.visible)
         mouseMove(scene,10,scene.height-10); wait(30)
         if (hover) { let day=findChild(cal,"calendarDay-2026-10-17"); verify(day!==null); mouseMove(day,day.width/2,day.height/2); wait(50) }
+        tryVerify(()=>cal.parent.opacity===1,2000)
         let img=grabImage(scene); compare(img.width,1280); compare(img.height,720)
         if (offset===0) {
             let day=findChild(cal,"calendarDay-2026-10-16"); verify(day!==null && day.isToday)

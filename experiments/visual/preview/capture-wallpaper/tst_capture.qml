@@ -14,6 +14,15 @@ TestCase {
         wait(250)
         if(mode==="scroll") {p.select(7); wait(100)}
         if(mode==="hover") {let card=findChild(p,"wallpaperCard-1"); mouseMove(card,120,80); tryVerify(()=>card.hovered); wait(30)}
+        tryVerify(()=>p.parent.opacity===1,2000)
+        // Static capture: retain input focus but suppress the blinking insertion cursor.
+        tryVerify(()=>p.initialFocusItem.activeFocus,2000)
+        p.initialFocusItem.cursorVisible=false; compare(p.initialFocusItem.cursorVisible,false)
+        if(mode==="scroll") {compare(p.selectedIndex,7); compare(p.contentX,1024)}
+        for(let i=0;i<p.results.length;i++) {
+            let card=findChild(p,"wallpaperCard-"+i)
+            if(card) {let img=findChild(card,"wallpaperSoftwareImage"); if(img && img.visible) tryCompare(img,"status",Image.Ready,2000)}
+        }
         let image=grabImage(s); compare(image.width,1280); compare(image.height,720)
         image.save("experiments/visual/preview/references/wallpaper-"+name+".png")
         if(name==="initial" || name==="empty") {

@@ -16,6 +16,8 @@ TestCase {
         tryVerify(function(){return target.activeItem!==null}); let content=target.activeItem
         if (panel==="controlCenter") content.activePageIndex=page
         mouseMove(scene,5,scene.height-5); wait(180)
+        // The Loader has its own fade even when scene animations are disabled.
+        tryVerify(()=>content.parent.opacity===1,2000)
         verify(target.width===content.implicitWidth+32 && target.height===content.implicitHeight+32)
         verify(target.x>=0 && target.x+target.width<=scene.width && 8+target.height<=scene.height,"panel must fit viewport")
         if (panel==="music") verify(findChild(content,"musicArtwork")!==null && findChild(content,"musicBar-27")!==null)

@@ -13,6 +13,7 @@ TestCase {
         if(variant==="deep") p.activate(p.displayedItems.findIndex(n=>n.id==="advanced"))
         wait(100); if(variant==="hover") {let item=findChild(p,"trayItem-output"); mouseMove(item,40,16); verify(item.isHovered)}
         if(variant==="long") {let scroll=findChild(p,"trayScroll"); verify(scroll.contentHeight>scroll.height); scroll.contentItem.contentY=scroll.contentHeight-scroll.height; wait(40)}
+        tryVerify(()=>p.parent.opacity===1,2000); compare(p.contentSlideX,0); compare(p.contentOpacity,1)
         verify(p.width>=220 && p.width<=340 && p.height>=120 && p.height<=380); compare(s.centerPill.width,p.implicitWidth+32); compare(s.centerPill.height,p.implicitHeight+32)
         let img=grabImage(s), positive=0; for(let y=20;y<450;y+=3) for(let x=440;x<840;x+=3){let px=img.pixel(x,y); if(px.r>0.35 || px.b>0.45) positive++} verify(positive>15)
         img.save("experiments/visual/preview/references/tray-menu-"+name+".png")
