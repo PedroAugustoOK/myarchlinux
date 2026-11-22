@@ -60,3 +60,64 @@ The next investigation should compare the complete effective ancestor opacity/tr
 ## Final verification
 
 `python -m unittest discover -s tests -v` completed with **14 Python passes**, **47 differential Qt passes and one known shadow skip**, **113 integrated Qt passes**, and **16 stage-35 compact Qt passes**; no failures. The known WidgetLoader warning and Wallpaper incubation QINFO remain. Each of the five final capture-pipeline processes per group exited successfully: the Music/Control fixture reported 15 Qt passes per run, Tray 10, Wallpaper 9 and Calendar 9. The standalone comparison controls passed. The diagnostic's final pre-grab state logging and manifest were separately exercised with two Calendar processes; they are instrumentation, not an additional claim of universal repeatability.
+
+## Stage 37 — visual-state snapshots and render synchronization
+
+### Baseline and method
+
+The initial tree was clean on `main` at `00ce9095eceb3a59058542c40b56bbe1267ef184`, matching the fetched remote; the read-only Minflair checkout was clean at the pinned revision. The baseline had 14 Python passes, 47 differential Qt passes with the known shadow skip, 113 integrated and 16 compact Qt passes, no failures, and the existing WidgetLoader warning. The previous stage's results above remain historical.
+
+`audit36/repeat.py` remains the single RGBA comparator. Its optional `--snapshot` instrumentation logs JSON immediately before each grab in the disposable fixture copy. It records the active item's ancestor chain through the scene: normalized QML type and object name, geometry, implicit size, opacity, visibility, clipping, scale, rotation, z, mapped origin and two mapped basis vectors, estimated ancestor-opacity product, Loader status, open progress, focus, hover where exposed, selection, scroll and selected child geometry/font/image state. The basis mapping captures the effect of explicit transforms without serializing QML transform objects or memory addresses. An array position identifies a node within that chain, not a globally stable item identity. Values are JSON numeric values without deliberate rounding. Selected children are inspected, not the whole scene graph; missing properties and internal renderer state are not evidence of equivalence.
+
+Snapshots are stored by group, run, scenario and capture phase; `results.json` lists deterministic recursive property differences alongside pixel counts, bounding boxes and hashes. `--priority` runs only `music-empty`, `tray-menu-second`, `wallpaper-empty` and `calendar-three`, directly invoking the same Qt fixture in an isolated temporary HOME/XDG/offscreen process rather than the full capture script. `--original` uses the uninstrumented fixture; `--snapshot-extra` adds another state snapshot to expose timing perturbation. `--region --snapshot` crops each **full-scene capture** using the mapped bounds of the panel; it requires an axis-aligned unit transform and rejects unsupported transforms. It does not independently render an isolated component. A negative test verifies rejection of a non-unit transform; separate controls verify exact JSON comparisons, a tiny numeric change, string change, missing association, RGBA differences and metadata-only changes.
+
+Reproduce with new output directories outside the lab:
+
+```sh
+python experiments/visual/preview/audit36/repeat.py --priority --snapshot --region --runs 5 --output /tmp/island37-regions
+python experiments/visual/preview/audit36/repeat.py --priority --snapshot --sync-render --request-frame --runs 5 --output /tmp/island37-frames
+python experiments/visual/preview/audit36/primitives.py --runs 5 --output /tmp/island37-primitives
+```
+
+### Qt behavior and instrumentation limits
+
+Qt 6.12's [TestCase documentation](https://doc.qt.io/qt-6.12/qml-qttest-testcase.html) describes `grabImage`, `waitForPolish` and `waitForRendering`; it does not promise that equal QML properties imply equal scene-graph state. The installed `QtTest/TestCase.qml` delegates `grabImage` to `qtest_results`. The [Qt 6.12.0 implementation](https://github.com/qt/qtdeclarative/blob/v6.12.0/src/qmltest/quicktestresult.cpp) calls `QQuickWindow::grabWindow()` then crops using the item's local x/y and size. It also implements `waitForRendering` by waiting for a subsequent `frameSwapped` signal. A direct `grabImage()` of a nested panel therefore cannot be assumed to use mapped scene coordinates: an initial component-grab probe was invalidated and is not used as evidence. The mapped full-scene crops above preserve the original rendered composition, but are not an independent item render.
+
+In the synthetic offscreen/software Music probe, `waitForPolish(scene)` returned true while `waitForRendering(scene)` timed out when no frame was requested. In the minimal primitive fixture, the static initial sample likewise returned false; after enabling an image, it returned true. These observations are consistent with the source's wait for a future signal, not proof of a backend defect. A further diagnostic explicitly calls `QQuickWindow.update()`, waits for polish across the window and then waits for the next `frameSwapped`. This remains a diagnostic experiment, not a global render-loop change or a proven synchronization fix; other Qt backends and actual compositor behavior were not tested.
+
+### Observations and intervention
+
+Five instrumented full-pipeline executions gave the following between-process categories (each later run compared with run zero); all listed state comparisons were equal for the instrumented subset:
+
+| Group | Pixels differ / pairs | Snapshot differs / pairs |
+|---|---:|---:|
+| Music | 16 / 28 | 0 / 28 |
+| Tray | 5 / 32 | 0 / 32 |
+| Wallpaper | 5 / 28 | 0 / 28 |
+| Calendar | 7 / 28 | 0 / 28 |
+
+All corresponding same-process second samples had equal pixels and snapshots. In the priority cases, one Music pair differed at 21,418 pixels, `[435,28,845,191]`, max channel delta 46; Tray differed at 2,672 pixels, `[530,34,738,259]`, max 40; Wallpaper differed at 1,700 pixels, `[138,30,1141,169]`, max 32. Their instrumented snapshots had zero property differences. The priority Calendar case did not diverge in that five-run sample; other Calendar captures did. [Music snapshot and comparison](../../experiments/visual/preview/audit36/evidence/stage37-music-snapshot.json) preserve a specific mapped example; its 21,418 changed pixels all lie in the extracted 410×163 panel region. A common changed Music color was `(166,126,244,255)` versus `(167,126,245,255)`; this pattern motivates, but does not establish, a compositing or quantization hypothesis.
+
+A separate minimal Rectangle/Text fixture, with an additional synthetic Image case, produced zero differing pixels in four comparisons to the first of five processes per case. This constrains the tested primitive compositions only: it does not reproduce the complete Island hierarchy, animation lifecycle or scene graph. Font family Geist was observed for the selected clock text; glyph fallback and all other rendered nodes were not exhaustively inspected.
+
+A controlled diagnostic temporarily set the loaded item's opacity to 0.5 and immediately restored its original value before grabbing; this can break a QML binding and was confined to a disposable fixture. It did **not** eliminate cross-process differences (Music 3/4, Wallpaper 2/4); it is not a product correction. On separate five-process priority runs, original fixtures produced Music 1/4 and Wallpaper 4/4 differing pairs; the existing instrumented repeat produced Music 1/4 and Wallpaper 0/4; an additional snapshot produced Music 0/4 and Wallpaper 2/4. Tray and Calendar were 0/4 in these short priority runs. These are small uncontrolled-frequency samples, not evidence that logging causes or fixes the difference. The full-pipeline sample above did reproduce Tray and other Calendar cases.
+
+No production QML, animations, original source or historical PNGs were changed. Snapshots equal with pixels different means only that the **recorded** properties matched; it does not prove a renderer bug. Remaining possibilities include unobserved child/scene-graph state and render or composition state. Neither opacity intervention, extra logging, scene-item polish nor a requested frame has yet established a causal correction. V32-02 remains **PARTIALLY RESOLVED / P2**; Visual v1 remains unapproved.
+
+The final window-level polish/requested-frame probe completed in all five processes for each priority group: both checks reported true. Between-process pixel differences nevertheless remained in Music **1/4** and Wallpaper **2/4**; Tray and Calendar were **0/4**. All recorded snapshots matched. Thus this documented synchronization is observable, but is not sufficient to close V32-02 in these samples.
+
+| Contract | Result | Evidence or restriction |
+|---|---|---|
+| Instrumentation | PASS, scoped | Selected ancestors and children, effective mapped geometry and opacity are captured; the graph and renderer internals are not exhaustive. |
+| State comparison | PASS | Exact recursive comparison and scenario/phase association have positive and negative controls. |
+| Rendering | PARTIAL | Qt source and frame signals examined; requested frames and window polish were observed, but did not eliminate divergence. |
+| Isolation | PARTIAL | Mapped regions retain full composition; simple separate primitives were stable. The full panel was not independently rendered under equivalent conditions. |
+| Causality | PARTIAL | No new root cause established; temporary opacity intervention and logging changes did not prove a fix. |
+| Stability | FAIL in tested scope | Between-process RGBA differences persist in priority Music and Wallpaper, and other cases in the larger run. |
+| Pixels | PASS | Exact RGBA comparison, pixel count and bounds with no tolerance; metadata-only control retained. |
+| Regression | PASS within existing tests | Full isolated suite and targeted capture checks are reported below; no runtime UI changes. |
+| Safety | PASS within lab | Temporary synthetic Qt windows, isolated HOME/XDG and inaccessible D-Bus; no live desktop services. |
+
+Recommended next work: inspect the software scene-graph composition/render-node opacity or pixel format path using an isolated, version-matched Qt probe, or compare equivalent source and rendered frame state with a verifiable barrier. Treat render-node caching/quantization as a hypothesis until independently demonstrated; do not alter global opacity, assets, the backend or the UI to force equivalence.
+
+Final isolated verification: **15 Python tests passed**, including two comparator-control methods; **47 differential Qt tests passed with the existing one shadow skip**, **113 integrated Qt tests passed**, and **16 compact Qt tests passed**, with no failures. The pre-existing WidgetLoader property-cache warning and Wallpaper incubation QINFO remain. The primitive and priority capture experiments are separate from these totals. The failed no-frame `waitForRendering` probe is an observed diagnostic result, not a suite pass or a reason to force a production change.

@@ -1,0 +1,36 @@
+    // Diagnostic only: map basis vectors to the scene to include explicit transforms.
+    function audit37State(label, phase, item, scene, pill) {
+        function node(n) {
+            let a=n.mapToItem(scene,0,0), b=n.mapToItem(scene,1,0), c=n.mapToItem(scene,0,1)
+            let type=String(n).split('(')[0].replace(/_QMLTYPE_[0-9]+/g,'_QMLTYPE').replace(/_QML_[0-9]+/g,'_QML')
+            let result={type:type, objectName:n.objectName || '', x:n.x, y:n.y, width:n.width, height:n.height,
+                    implicitWidth:n.implicitWidth, implicitHeight:n.implicitHeight, opacity:n.opacity,
+                    visible:n.visible, clip:n.clip, scale:n.scale, rotation:n.rotation, z:n.z,
+                    origin:[a.x,a.y], basisX:[b.x-a.x,b.y-a.y], basisY:[c.x-a.x,c.y-a.y]}
+            if(n.text!==undefined) result.text=n.text
+            if(n.font!==undefined) result.font={requested:n.font.family, pixelSize:n.font.pixelSize, weight:n.font.weight,
+                                                resolved:n.fontInfo ? n.fontInfo.family : null}
+            if(n.source!==undefined && n.status!==undefined && n.sourceSize!==undefined) result.image={sourceName:String(n.source).split('/').pop(), status:n.status,
+                sourceSize:[n.sourceSize.width,n.sourceSize.height], fillMode:n.fillMode}
+            return result
+        }
+        let chain=[], opacity=1
+        for(let n=item;n;n=n.parent) {
+            chain.push(node(n)); opacity*=n.opacity
+            if(n===scene) break
+        }
+        let names=['musicArtwork','musicBar-27','trayTitle','trayDivider','wallpaperInput','wallpaperEmpty','wallpaperSoftwareImage','calendarTitle','calendarGrid']
+        let children={}
+        for(let name of names) {let n=findChild(item,name); if(n) children[name]=node(n)}
+        let loader=item.parent
+        return {label:label, phase:phase, chain:chain, effectiveOpacity:opacity, children:children,
+                pill:{openProgress:pill.openProgress, isTarget:pill.isTarget, isHovered:pill.isHovered,
+                      isTranslated:pill.isTranslated}, loaderStatus:loader.status,
+                panel:scene.controller.currentPanel, sceneFocus:scene.activeFocus,
+                inputFocus:item.initialFocusItem ? item.initialFocusItem.activeFocus : null,
+                selected:item.selectedIndex===undefined ? null : item.selectedIndex,
+                scroll:item.contentX===undefined ? null : item.contentX,
+                menuDepth:item.menuStack ? item.menuStack.length : null,
+                menuSlide:item.contentSlideX===undefined ? null : item.contentSlideX,
+                mediaMode:scene.mediaMode, font:scene.clock.resolvedFontFamily}
+    }

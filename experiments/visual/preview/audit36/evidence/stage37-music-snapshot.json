@@ -1,0 +1,331 @@
+{
+  "comparison": {
+    "bbox": [
+      435,
+      28,
+      845,
+      191
+    ],
+    "bytes_equal": false,
+    "different_pixels": 21418,
+    "dimensions_a": [
+      1280,
+      720
+    ],
+    "dimensions_b": [
+      1280,
+      720
+    ],
+    "experiment": "between-processes",
+    "file": "music-empty.png",
+    "group": "music",
+    "max_channel_delta": 46,
+    "pixels_equal": false,
+    "region": {
+      "bbox": [
+        0,
+        0,
+        410,
+        163
+      ],
+      "bytes_equal": false,
+      "different_pixels": 21418,
+      "dimensions_a": [
+        410,
+        164
+      ],
+      "dimensions_b": [
+        410,
+        164
+      ],
+      "max_channel_delta": 46,
+      "pixels_equal": false,
+      "sha256_a": "e07e34b67c69b1b54349927e21ca4767c279b89df6766cdc1b46c387e2dc328e",
+      "sha256_b": "f24f84fecca7221141977d2b254ab3dc6258816fdb825ea50dc9dbaf5f385f81"
+    },
+    "run": 1,
+    "sha256_a": "a9303371628634668c61e7b851c6c4c41847d89a9b42e99b73499e8d86059b52",
+    "sha256_b": "c23669662a30114ae03215318301149e1b3db07a171297beda04262a91883c91",
+    "snapshot_differences": []
+  },
+  "description": "Mapped scene-region snapshot; comparison is run 0 versus run 1.",
+  "scenario": "music-empty",
+  "snapshot": {
+    "chain": [
+      {
+        "basisX": [
+          1,
+          0
+        ],
+        "basisY": [
+          0,
+          1
+        ],
+        "clip": false,
+        "height": 164,
+        "implicitHeight": 164,
+        "implicitWidth": 410,
+        "objectName": "musicPanel",
+        "opacity": 1,
+        "origin": [
+          435,
+          28
+        ],
+        "rotation": 0,
+        "scale": 1,
+        "type": "Music_QMLTYPE",
+        "visible": true,
+        "width": 410,
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "basisX": [
+          1,
+          0
+        ],
+        "basisY": [
+          0,
+          1
+        ],
+        "clip": false,
+        "height": 164,
+        "implicitHeight": 164,
+        "implicitWidth": 410,
+        "objectName": "",
+        "opacity": 1,
+        "origin": [
+          435,
+          28
+        ],
+        "rotation": 0,
+        "scale": 1,
+        "type": "QQuickLoader_QML",
+        "visible": true,
+        "width": 410,
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "basisX": [
+          1,
+          0
+        ],
+        "basisY": [
+          0,
+          1
+        ],
+        "clip": true,
+        "height": 164,
+        "implicitHeight": 0,
+        "implicitWidth": 0,
+        "objectName": "",
+        "opacity": 1,
+        "origin": [
+          435,
+          28
+        ],
+        "rotation": 0,
+        "scale": 1,
+        "type": "QQuickItem",
+        "visible": true,
+        "width": 410,
+        "x": 16,
+        "y": 16,
+        "z": 0
+      },
+      {
+        "basisX": [
+          1,
+          0
+        ],
+        "basisY": [
+          0,
+          1
+        ],
+        "clip": false,
+        "height": 196,
+        "implicitHeight": 0,
+        "implicitWidth": 0,
+        "objectName": "",
+        "opacity": 1,
+        "origin": [
+          419,
+          12
+        ],
+        "rotation": 0,
+        "scale": 1,
+        "type": "QQuickItem",
+        "visible": true,
+        "width": 442,
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "basisX": [
+          1,
+          0
+        ],
+        "basisY": [
+          0,
+          1
+        ],
+        "clip": false,
+        "height": 196,
+        "implicitHeight": 0,
+        "implicitWidth": 0,
+        "objectName": "",
+        "opacity": 1,
+        "origin": [
+          419,
+          12
+        ],
+        "rotation": 0,
+        "scale": 1,
+        "type": "IslandCenterPartial_QMLTYPE",
+        "visible": true,
+        "width": 442,
+        "x": 419,
+        "y": 0,
+        "z": 10
+      },
+      {
+        "basisX": [
+          1,
+          0
+        ],
+        "basisY": [
+          0,
+          1
+        ],
+        "clip": false,
+        "height": 712,
+        "implicitHeight": 0,
+        "implicitWidth": 0,
+        "objectName": "",
+        "opacity": 1,
+        "origin": [
+          0,
+          8
+        ],
+        "rotation": 0,
+        "scale": 1,
+        "type": "QQuickItem",
+        "visible": true,
+        "width": 1280,
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      {
+        "basisX": [
+          1,
+          0
+        ],
+        "basisY": [
+          0,
+          1
+        ],
+        "clip": false,
+        "height": 720,
+        "implicitHeight": 0,
+        "implicitWidth": 0,
+        "objectName": "",
+        "opacity": 1,
+        "origin": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": 1,
+        "type": "PreviewScene_QMLTYPE",
+        "visible": true,
+        "width": 1280,
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    ],
+    "children": {
+      "musicArtwork": {
+        "basisX": [
+          1,
+          0
+        ],
+        "basisY": [
+          0,
+          1
+        ],
+        "clip": false,
+        "height": 164,
+        "implicitHeight": 0,
+        "implicitWidth": 0,
+        "objectName": "musicArtwork",
+        "opacity": 1,
+        "origin": [
+          435,
+          28
+        ],
+        "rotation": 0,
+        "scale": 1,
+        "type": "QQuickRectangle",
+        "visible": true,
+        "width": 164,
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "musicBar-27": {
+        "basisX": [
+          1,
+          0
+        ],
+        "basisY": [
+          0,
+          1
+        ],
+        "clip": false,
+        "height": 2,
+        "implicitHeight": 0,
+        "implicitWidth": 0,
+        "objectName": "musicBar-27",
+        "opacity": 1,
+        "origin": [
+          796,
+          182
+        ],
+        "rotation": 0,
+        "scale": 1,
+        "type": "QQuickRectangle_QML",
+        "visible": true,
+        "width": 3,
+        "x": 0,
+        "y": 8,
+        "z": 0
+      }
+    },
+    "effectiveOpacity": 1,
+    "font": "Geist",
+    "inputFocus": null,
+    "loaderStatus": 1,
+    "mediaMode": 0,
+    "menuDepth": null,
+    "menuSlide": null,
+    "panel": "music",
+    "pill": {
+      "isHovered": false,
+      "isTarget": true,
+      "isTranslated": true,
+      "openProgress": 1
+    },
+    "sceneFocus": false,
+    "scroll": null,
+    "selected": null
+  },
+  "snapshot_run_0_sha256": "d9596c50e05ac13e860dcfd913c4eda5c4d9f897d519e4200a9244822f1894af",
+  "snapshot_run_1_sha256": "d9596c50e05ac13e860dcfd913c4eda5c4d9f897d519e4200a9244822f1894af",
+  "snapshots_equal": true
+}
