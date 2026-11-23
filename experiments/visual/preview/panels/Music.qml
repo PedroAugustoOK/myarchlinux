@@ -64,7 +64,8 @@ Item {
                                 anchors.centerIn: parent; width: modelData==="play" ? 32 : 28; height: width; radius: width/2
                                 color: modelData==="play" ? "#a77ef5" : "transparent"; scale: mouse.containsMouse && modelData==="play" ? 1.05 : 1
                                 Behavior on scale { enabled: root.animationsEnabled; NumberAnimation { duration: 150 } }
-                                Text { anchors.centerIn: parent; text: modelData==="play" ? (root.state.playing ? "Ⅱ" : "▶") : modelData==="previous" ? "|◀" : modelData==="next" ? "▶|" : modelData==="shuffle" ? "⤨" : "↻"; font.pixelSize: 14; color: modelData==="play" ? "#030107" : ((modelData==="shuffle" && root.state.shuffle) || (modelData==="loop" && root.state.loop)) ? "#a77ef5" : "#d1d1d1" }
+                                MusicTransportIcon { objectName: visible ? "musicIcon-"+modelData : ""; anchors.centerIn: parent; visible: modelData==="play" || modelData==="previous" || modelData==="next"; symbol: modelData==="play" ? (root.state.playing ? "pause" : "play") : modelData; color: modelData==="play" ? "#030107" : "#d1d1d1" }
+                                Text { objectName: visible ? "musicIcon-"+modelData : ""; anchors.centerIn: parent; visible: modelData==="shuffle" || modelData==="loop"; text: modelData==="shuffle" ? "⤨" : "↻"; font.pixelSize: 14; color: ((modelData==="shuffle" && root.state.shuffle) || (modelData==="loop" && root.state.loop)) ? "#a77ef5" : "#d1d1d1" }
                                 MouseArea { id: mouse; objectName: "music-"+modelData; anchors.fill: parent; hoverEnabled:true; enabled: root.state.media
                                     onClicked: root.intent(modelData,0)
                                 }

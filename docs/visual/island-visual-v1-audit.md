@@ -156,3 +156,7 @@ The [bounded composition investigation](island-capture-reproducibility.md#stage-
 ## Stage 39 update — V23-03 partially resolved
 
 The stage-32 V23-03 OPEN entry above is historical. The [icon-fidelity inventory](island-icon-fidelity.md) examines ten prioritized elements and records source, alternatives and unresolved per-asset provenance. One project-drawn 16×16 search symbol replaces a font-dependent glyph in Launcher, Clipboard and Wallpaper; qualitative captures and isolated interaction/geometry tests are recorded. **V23-03 is PARTIALLY RESOLVED / P2**, not closed: Music, idle media, action menus, notification, tray and usage fidelity or provenance remain partial or intentionally synthetic. No exact raster equivalence or readiness of Island Visual v1 is claimed. V32-02's B-category limits remain applicable.
+
+## Stage 40 update — Music transport subset
+
+The [Music transport assessment](island-icon-fidelity.md#stage-40--music-transport-controls) documents project-drawn play/pause and previous/next symbols, source contracts, per-asset candidate comparisons and remaining differences. These local groups are **PARTIAL**, while Shuffle/Loop symbol replacement is **DEFERRED**; provenance is **PARTIAL**. **V23-03 remains PARTIALLY RESOLVED / P2** globally. V23-04 artwork and V32-02 capture reproducibility are unchanged; no real playback or original SVG was integrated.
