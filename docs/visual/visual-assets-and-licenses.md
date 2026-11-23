@@ -26,3 +26,7 @@ Minflair's README attributes icon families including Tabler, Material Symbols an
 ## Stage 31 wallpaper fixtures
 
 The project-created mathematical PNGs under `experiments/visual/preview/wallpapers` and their generated pre-masked software variants are licensed under the laboratory GPLv3. Their generator records the construction; no personal or external image is included. The two preserved upstream wallpaper QML files, revision, source paths, hashes, adaptations and software-rendering difference are listed in the [wallpaper assessment](island-wallpaper-experiment.md). The upstream files are references only and must not be instantiated with their operational services.
+
+## Stage 39 icon review
+
+The [icon-fidelity inventory](island-icon-fidelity.md) records pinned file hashes and per-element decisions. Minflair's `search.svg`, `player-play.svg` and `player-pause.svg` were inspected as source references but their exact original revisions and individual rights were not established; they remain deferred for redistribution. The official Tabler and Material library licenses do not themselves prove those individual files' histories. `power.svg` and `clock.svg` retain the attribution clues and unresolved exact provenance recorded above. Dynamic application icons and artwork have independent rights. No upstream SVG or font was added in this stage; the new search magnifier is project-drawn QML under the experimental lab's GPLv3 license.

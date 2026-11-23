@@ -48,7 +48,7 @@ Item {
         RowLayout { objectName:"clipboardSearchRow"; width:parent.width; height:40; spacing:8
             Rectangle { Layout.fillWidth:true; Layout.preferredHeight:40; radius:14; color:"#211e27"
                 RowLayout { anchors.fill:parent; anchors.leftMargin:16; anchors.rightMargin:16; spacing:12
-                    Text { text:"⌕"; color:"#aaa3b3"; font.pixelSize:21 }
+                    SearchIcon { color:"#aaa3b3" }
                     TextField { id:search; objectName:"clipboardInput"; Layout.fillWidth:true; background:null; placeholderText:"Search clipboard history..."; placeholderTextColor:"#aaa3b3"; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:12; selectByMouse:true
                         Keys.priority:Keys.BeforeItem
                         Keys.onPressed: event=> { if(root.navigate(event.key)) event.accepted=true }

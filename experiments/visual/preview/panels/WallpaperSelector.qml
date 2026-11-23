@@ -69,7 +69,7 @@ Item {
         Rectangle {
             objectName:"wallpaperSearch"; width:parent.width; height:38; radius:14; color:"#211e27"
             RowLayout { anchors.fill:parent; anchors.leftMargin:16; anchors.rightMargin:16; spacing:12
-                Text { text:"⌕"; color:"#aaa3b3"; font.pixelSize:21 }
+                SearchIcon { color:"#aaa3b3" }
                 TextField {
                     id:search; objectName:"wallpaperInput"; Layout.fillWidth:true; background:null
                     placeholderText:"Search wallpapers..."; placeholderTextColor:"#aaa3b3"; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:12; selectByMouse:true
