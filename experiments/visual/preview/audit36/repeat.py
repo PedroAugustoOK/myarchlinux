@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Repeat existing isolated capture pipelines without touching tracked references."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 import math
@@ -83,10 +84,13 @@ def compare(first, second):
     result = {'sha256_a': hashlib.sha256(a).hexdigest(), 'sha256_b': hashlib.sha256(b).hexdigest(),
               'dimensions_a': [w, h], 'dimensions_b': [w2, h2], 'bytes_equal': a == b}
     if (w, h) != (w2, h2):
-        result.update(pixels_equal=False, different_pixels=None, bbox=None, max_channel_delta=None)
+        result.update(pixels_equal=False, different_pixels=None, bbox=None, max_channel_delta=None,
+                      channel_delta_histogram=None, pixel_max_delta_histogram=None)
         return result
     xs, ys = [], []
     max_delta = 0
+    channels = [Counter() for _ in range(4)]
+    maxima = Counter()
     for row in range(h):
         start = row * w * 4
         if x[start:start+w*4] == y[start:start+w*4]:
@@ -95,10 +99,18 @@ def compare(first, second):
             i = start + col * 4
             if x[i:i+4] != y[i:i+4]:
                 xs.append(col); ys.append(row)
-                max_delta = max(max_delta, *(abs(a-b) for a, b in zip(x[i:i+4], y[i:i+4])))
+                deltas = [abs(a-b) for a, b in zip(x[i:i+4], y[i:i+4])]
+                for index, delta in enumerate(deltas):
+                    if delta:
+                        channels[index][delta] += 1
+                pixel_max = max(deltas)
+                maxima[pixel_max] += 1
+                max_delta = max(max_delta, pixel_max)
     result.update(pixels_equal=not xs, different_pixels=len(xs),
                   bbox=[min(xs), min(ys), max(xs)+1, max(ys)+1] if xs else None,
-                  max_channel_delta=max_delta)
+                  max_channel_delta=max_delta,
+                  channel_delta_histogram={name: dict(sorted(channel.items())) for name, channel in zip('RGBA',channels)},
+                  pixel_max_delta_histogram=dict(sorted(maxima.items())))
     return result
 
 
@@ -113,13 +125,15 @@ def main():
     parser.add_argument('--request-frame', action='store_true', help='request a QQuickWindow update before waiting for rendering')
     parser.add_argument('--probe-opacity', action='store_true', help='probe a temporary item-opacity change and restore before grab')
     parser.add_argument('--priority', action='store_true', help='run only the priority fixture case for each group')
+    parser.add_argument('--sample-pixels', action='store_true', help='log selected QImage pixels before PNG encoding for priority music/wallpaper')
+    parser.add_argument('--probe-flat-artwork', action='store_true', help='replace Music artwork gradient stops in the disposable copy only')
     parser.add_argument('--original', action='store_true', help='run original fixture without instrumentation or second grab')
     parser.add_argument('--region', action='store_true', help='compare the mapped panel region cropped from each scene capture')
     parser.add_argument('--output', type=Path, required=True, help='new output directory for captured evidence')
     args = parser.parse_args()
     if args.runs < 2:
         parser.error('at least two runs are needed')
-    if args.original and (args.snapshot or args.snapshot_extra or args.sync_render or args.settle_loader or args.region or args.probe_opacity or args.request_frame):
+    if args.original and (args.snapshot or args.snapshot_extra or args.sync_render or args.settle_loader or args.region or args.probe_opacity or args.request_frame or args.sample_pixels or args.probe_flat_artwork):
         parser.error('--original cannot be combined with instrumentation')
     if args.snapshot_extra and not args.snapshot:
         parser.error('--snapshot-extra requires --snapshot')
@@ -127,6 +141,10 @@ def main():
         parser.error('--region requires --snapshot')
     if args.request_frame and not args.sync_render:
         parser.error('--request-frame requires --sync-render')
+    if args.sample_pixels and (not args.priority or any(g not in ('music','wallpaper') for g in args.groups)):
+        parser.error('--sample-pixels requires --priority and music/wallpaper groups')
+    if args.probe_flat_artwork and (not args.priority or args.groups != ['music']):
+        parser.error('--probe-flat-artwork requires --priority --groups music')
     out = args.output.resolve()
     if SOURCE.resolve() == out or SOURCE.resolve() in out.parents:
         parser.error('output must be outside the visual laboratory')
@@ -139,7 +157,8 @@ def main():
         'groups': args.groups, 'runs': args.runs, 'settle_loader': args.settle_loader, 'snapshot': args.snapshot,
         'priority': args.priority, 'original': args.original, 'sync_render': args.sync_render,
         'request_frame': args.request_frame, 'probe_opacity': args.probe_opacity,
-        'snapshot_extra': args.snapshot_extra, 'region': args.region, 'fixture_sha256': {},
+        'snapshot_extra': args.snapshot_extra, 'region': args.region, 'sample_pixels': args.sample_pixels,
+        'probe_flat_artwork': args.probe_flat_artwork, 'fixture_sha256': {},
         'environment': 'capture scripts: isolated HOME/XDG, inaccessible D-Bus, C locale, offscreen/software, scale 1',
     }
     (out/'manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')
@@ -149,6 +168,17 @@ def main():
         lab.parent.mkdir(parents=True)
         shutil.copytree(SOURCE, lab)
         preview = lab / 'preview'
+        if args.probe_flat_artwork:
+            music = preview/'panels/Music.qml'
+            source = music.read_text()
+            manifest['probe_music_sha256_before'] = hashlib.sha256(source.encode()).hexdigest()
+            for color in ('#765091', '#30243e'):
+                if source.count(color) != 1:
+                    raise ValueError('unexpected Music gradient fixture')
+                source = source.replace(color, '#54406a')
+            music.write_text(source)
+            manifest['probe_music_sha256_after'] = hashlib.sha256(source.encode()).hexdigest()
+            (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
         for group in args.groups:
             folder, prefix, scene, needle, expression = GROUPS[group]
             fixture = next((preview / folder).glob('*.qml'))
@@ -201,6 +231,13 @@ def main():
             if original.count(marker) != 1:
                 raise ValueError('grab statement must match exactly once: '+str(fixture))
             prepared = original.replace(needle, needle + extra).replace(marker, state + marker)
+            if args.sample_pixels:
+                image_var = 'img' if group == 'music' else 'image'
+                points = [(447,28),(646,35)] if group == 'music' else [(142,30),(216,45)]
+                sample = ''.join('console.log("AUDIT38_PIXEL",'+expression+','+str(x)+','+str(y)+','+
+                                 ','.join(image_var+'.'+c+'('+str(x)+','+str(y)+')' for c in ('red','green','blue','alpha'))+');\n        '
+                                 for x,y in points)
+                prepared = prepared.replace(needle, sample+needle, 1)
             if args.request_frame:
                 prepared = prepared.replace('import QtTest\n', 'import QtTest\nimport QtQuick.Window\n', 1)
             if args.snapshot:
@@ -246,6 +283,27 @@ def main():
                     (run_dir/'snapshots.json').write_text(json.dumps(snapshots, sort_keys=True, indent=2)+'\n')
                 for p in ref.glob(prefix+'*.png'):
                     shutil.copy2(p, run_dir/p.name)
+                if args.sample_pixels:
+                    samples = []
+                    for line in process.stdout.splitlines():
+                        match = re.search(r'AUDIT38_PIXEL (\S+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)$', line)
+                        if not match:
+                            continue
+                        label = match.group(1)
+                        x, y, red, green, blue, alpha = map(int, match.groups()[1:])
+                        width, height, decoded = pixels(run_dir/(label+'.png'))
+                        if not (0 <= x < width and 0 <= y < height):
+                            raise ValueError('pixel sample outside capture')
+                        offset = 4*(y*width+x)
+                        saved = list(decoded[offset:offset+4])
+                        sample = {'label':label, 'x':x, 'y':y,
+                                  'before_png':[red,green,blue,alpha], 'decoded_png':saved}
+                        samples.append(sample)
+                        if sample['before_png'] != saved:
+                            raise ValueError('sample differs before and after PNG encoding: '+label)
+                    if len(samples) != 2:
+                        raise ValueError('expected two pre-PNG samples for '+group)
+                    (run_dir/'pixel-samples.json').write_text(json.dumps(samples,indent=2)+'\n')
                 print(group, 'run', run+1, 'captured', flush=True)
             fixture.write_text(original)
             root = out/group

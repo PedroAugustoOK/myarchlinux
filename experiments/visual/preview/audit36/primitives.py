@@ -33,10 +33,12 @@ def main():
                 raise RuntimeError(run.stdout)
             dest = output/str(i); dest.mkdir()
             (dest/'capture.log').write_text(run.stdout)
-            for name in ('primitive-0.png','primitive-1.png'):
+            for name in ('primitive-0.png','primitive-1.png','composition-0.png','composition-1.png',
+                         'composition-2.png','composition-3.png'):
                 shutil.copy2(Path(home)/name, dest/name)
     rows=[]
-    for name in ('primitive-0.png','primitive-1.png'):
+    for name in ('primitive-0.png','primitive-1.png','composition-0.png','composition-1.png',
+                 'composition-2.png','composition-3.png'):
         for i in range(1,args.runs):
             row={'file':name,'run':i}; row.update(compare(output/'0'/name,output/str(i)/name)); rows.append(row)
     (output/'results.json').write_text(json.dumps(rows,indent=2)+'\n')

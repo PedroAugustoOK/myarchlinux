@@ -2,8 +2,10 @@
 import importlib.util
 from pathlib import Path
 import subprocess
+import struct
 import tempfile
 import unittest
+import zlib
 
 MODULE = Path(__file__).resolve().parents[1] / 'experiments/visual/preview/audit36/repeat.py'
 spec = importlib.util.spec_from_file_location('capture_repeat', MODULE)
@@ -12,6 +14,23 @@ spec.loader.exec_module(repeat)
 
 
 class CaptureComparisonTest(unittest.TestCase):
+    def test_channel_histograms_include_alpha_and_multilevel_changes(self):
+        def png(path, raw):
+            def chunk(name, data):
+                return struct.pack('>I', len(data))+name+data+struct.pack('>I', zlib.crc32(name+data))
+            header = struct.pack('>IIBBBBB', 2, 1, 8, 6, 0, 0, 0)
+            path.write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR', header)+
+                             chunk(b'IDAT', zlib.compress(b'\0'+bytes(raw)))+chunk(b'IEND', b''))
+        with tempfile.TemporaryDirectory(prefix='capture-histogram-') as temporary:
+            base, altered = Path(temporary)/'base.png', Path(temporary)/'altered.png'
+            png(base, [10,20,30,255,0,0,0,255])
+            png(altered, [11,20,30,254,0,3,0,255])
+            result = repeat.compare(base, altered)
+            self.assertEqual(result['different_pixels'], 2)
+            self.assertEqual(result['bbox'], [0,0,2,1])
+            self.assertEqual(result['pixel_max_delta_histogram'], {1:1,3:1})
+            self.assertEqual(result['channel_delta_histogram'], {'R':{1:1},'G':{3:1},'B':{},'A':{1:1}})
+
     def test_snapshot_comparison_and_capture_association(self):
         snapshots = {'example': {'first': {'opacity': 1.0, 'chain': [{'x': 1.25, 'name': 'panel'}]},
                                  'repeat': {'opacity': 1.0, 'chain': [{'x': 1.25, 'name': 'panel'}]}}}
@@ -48,6 +67,9 @@ class CaptureComparisonTest(unittest.TestCase):
             self.assertFalse(changed['pixels_equal'])
             self.assertEqual(changed['different_pixels'], 1)
             self.assertEqual(changed['bbox'], [1, 0, 2, 1])
+            self.assertEqual(changed['pixel_max_delta_histogram'], {255: 1})
+            self.assertEqual(changed['channel_delta_histogram'],
+                             {'R': {255: 1}, 'G': {255: 1}, 'B': {255: 1}, 'A': {}})
             encoded = repeat.compare(base, metadata)
             self.assertFalse(encoded['bytes_equal'])
             self.assertTrue(encoded['pixels_equal'])
