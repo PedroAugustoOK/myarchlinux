@@ -172,3 +172,7 @@ The idle settings and synthetic music glyphs are now project-drawn 16×16 Canvas
 ## Stage 43 update — notification-center icon subset
 
 The empty state and header now use tested project-drawn bell/bell-off and trash shapes with retained text labels. These groups and disabled appearance remain locally **PARTIAL**; application, navigation and group icons remain **DEFERRED**. [Source, provenance and evidence](island-icon-fidelity.md#stage-43--notification-center-symbols). Global V23-03 remains **PARTIALLY RESOLVED / P2**; V23-06, V23-04 and V32-02 are separate.
+
+## Stage 44 update — navigation and menu subset
+
+A limited project-drawn navigation icon supplies close, chevron and check to the existing synthetic consumers; the source group's trash versus laboratory cross remains a documented difference. The Notification Center header now exposes and guards accessible press actions and its 12-unit symbols have direct pixel checks. [Evidence, geometry and Stage 45 disposition](island-icon-fidelity.md#stage-44--navigation-and-menu-marks). **V23-03 remains PARTIALLY RESOLVED / P2**; other defect statuses are unchanged.

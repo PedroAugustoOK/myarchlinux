@@ -53,7 +53,7 @@ Item {
                         Keys.priority:Keys.BeforeItem
                         Keys.onPressed: event=> { if(root.navigate(event.key)) event.accepted=true }
                     }
-                    Text { objectName:"clipboardClearQuery"; visible:search.text!==""; text:"×"; color:"#aaa3b3"; font.pixelSize:18
+                    NavigationIcon { objectName:"clipboardClearQuery"; visible:search.text!==""; symbol:"close"; color:"#aaa3b3"; implicitWidth:10.28125; implicitHeight:25
                         MouseArea { anchors.fill:parent; anchors.margins:-5; onClicked:{search.clear(); search.forceActiveFocus()} }
                     }
                 }
@@ -92,7 +92,7 @@ Item {
                         Item { objectName:"clipboardImagePreview"; x:16; anchors.verticalCenter:parent.verticalCenter; width:140; height:88; visible:row.modelData.isImage
                             Rectangle { anchors.fill:parent; radius:8; color:"#51406d"; Rectangle { x:14; y:15; width:50; height:50; radius:25; color:"#a77ef5" } Rectangle { x:65; y:37; width:54; height:32; radius:6; color:"#f57eb6" } }
                         }
-                        Text { id:deleteButton; objectName:"clipboardDelete-"+row.modelData.itemId; anchors.right:parent.right; anchors.rightMargin:12; anchors.verticalCenter:parent.verticalCenter; text:"×"; color:"#aaa3b3"; font.pixelSize:20
+                        NavigationIcon { id:deleteButton; objectName:"clipboardDelete-"+row.modelData.itemId; anchors.right:parent.right; anchors.rightMargin:12; anchors.verticalCenter:parent.verticalCenter; symbol:"close"; color:"#aaa3b3"; implicitWidth:11.4375; implicitHeight:28
                             MouseArea { anchors.fill:parent; anchors.margins:-7; enabled:!row.removing; onClicked:root.requestDelete(row.modelData.itemId) }
                         }
                     }

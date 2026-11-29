@@ -32,7 +32,7 @@ Rectangle {
             Rectangle { Layout.preferredWidth: 24; Layout.preferredHeight: 24; radius: 12; color: "#a77ef5"; Text { anchors.centerIn: parent; text: root.notification.urgency === "critical" ? "!" : "•"; color:"#030107"; font.bold:true; font.pixelSize:16 } }
             Text { Layout.fillWidth:true; text: root.notification.appName || "Other"; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:10; font.bold:true; elide:Text.ElideRight }
             Text { text: root.notification.relative || "Just now"; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:10 }
-            Text { objectName:"removeItemButton"; text:"×"; color:"#d1d1d1"; font.pixelSize:18; MouseArea { anchors.fill:parent; anchors.margins:-5; onClicked:root.remove() } }
+            NavigationIcon { objectName:"removeItemButton"; symbol:"close"; color:"#d1d1d1"; implicitWidth:10.28125; implicitHeight:25; MouseArea { anchors.fill:parent; anchors.margins:-5; onClicked:root.remove() } }
         }
         Text { objectName:"historyItemTitle"; Layout.fillWidth:true; text:root.notification.summary || ""; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:13; font.bold:true; maximumLineCount:1; elide:Text.ElideRight }
         Text { objectName:"historyItemBody"; Layout.fillWidth:true; visible:text!==""; text:root.notification.body || ""; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:12; wrapMode:Text.Wrap; maximumLineCount:root.expanded ? 12 : 2; elide:Text.ElideRight }

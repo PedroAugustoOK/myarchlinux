@@ -83,7 +83,7 @@ Item {
                     Keys.priority:Keys.BeforeItem
                     Keys.onPressed: event => { if(root.navigate(event.key)) event.accepted=true }
                 }
-                Text { objectName:"launcherClear"; visible:search.text!==""; text:"×"; color:"#aaa3b3"; font.pixelSize:18
+                NavigationIcon { objectName:"launcherClear"; visible:search.text!==""; symbol:"close"; color:"#aaa3b3"; implicitWidth:10.28125; implicitHeight:25
                     MouseArea { anchors.fill:parent; anchors.margins:-5; onClicked:{ search.clear(); search.forceActiveFocus() } }
                 }
             }
@@ -107,7 +107,7 @@ Item {
                         Text { text:row.modelData.icon || "◇"; color:root.selectedIndex===row.index ? "#a77ef5" : "#aaa3b3"; font.pixelSize:20; Layout.preferredWidth:24; horizontalAlignment:Text.AlignHCenter }
                         Text { text:row.modelData.name; color:root.selectedIndex===row.index ? "#a77ef5" : "#d1d1d1"; font.family:"Geist"; font.pixelSize:13; font.bold:root.selectedIndex===row.index; elide:Text.ElideRight; Layout.fillWidth:true }
                         Text { text:row.modelData.subtitle || ""; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:10; elide:Text.ElideRight; Layout.maximumWidth:180 }
-                        Text { objectName:"launcherChevron-"+row.index; visible:row.modelData.actions.length>0; text:"⌄"; rotation:root.expandedIndex===row.index ? 180 : 0; color:"#aaa3b3"; font.pixelSize:15
+                        NavigationIcon { objectName:"launcherChevron-"+row.index; visible:row.modelData.actions.length>0; symbol:"down"; rotation:root.expandedIndex===row.index ? 180 : 0; color:"#aaa3b3"; implicitWidth:7.671875; implicitHeight:31
                             Behavior on rotation { enabled:root.animationsEnabled; NumberAnimation { duration:250; easing.type:Easing.OutQuint } }
                             MouseArea { anchors.fill:parent; anchors.margins:-8; onClicked:{root.selectedIndex=row.index; root.expandedIndex=root.expandedIndex===row.index ? -1 : row.index; root.actionIndex=-1} }
                         }

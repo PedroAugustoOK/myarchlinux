@@ -77,7 +77,7 @@ Item {
                     Keys.priority:Keys.BeforeItem
                     Keys.onPressed:event=>{if(root.navigate(event.key)) event.accepted=true}
                 }
-                Text { objectName:"wallpaperClear"; visible:search.text!==""; text:"×"; color:"#aaa3b3"; font.pixelSize:18
+                NavigationIcon { objectName:"wallpaperClear"; visible:search.text!==""; symbol:"close"; color:"#aaa3b3"; implicitWidth:10.28125; implicitHeight:25
                     MouseArea { anchors.fill:parent; anchors.margins:-5; onClicked:{search.clear();search.forceActiveFocus()} }
                 }
             }

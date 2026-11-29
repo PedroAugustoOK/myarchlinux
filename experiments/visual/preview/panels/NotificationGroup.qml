@@ -25,11 +25,14 @@ Item {
                 Rectangle { Layout.preferredWidth:24; Layout.preferredHeight:24; radius:12; color:"#a77ef5"; Text { anchors.centerIn:parent; text:"•"; color:"#030107"; font.pixelSize:16 } }
                 Text { Layout.fillWidth:true; text:root.groupData.name.toUpperCase(); color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:10; font.bold:true; elide:Text.ElideRight }
                 Text { text:root.groupData.latest.relative || "Just now"; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:10 }
-                Text { objectName:"removeGroupButton"; text:"×"; color:"#d1d1d1"; font.pixelSize:18; MouseArea { anchors.fill:parent; anchors.margins:-5; onClicked:root.removeGroup(root.groupData.key) } }
+                NavigationIcon { objectName:"removeGroupButton"; symbol:"close"; color:"#d1d1d1"; implicitWidth:10.28125; implicitHeight:25; MouseArea { anchors.fill:parent; anchors.margins:-5; onClicked:root.removeGroup(root.groupData.key) } }
             }
             Text { Layout.fillWidth:true; text:root.groupData.latest.summary || ""; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:13; font.bold:true; maximumLineCount:1; elide:Text.ElideRight }
             Text { Layout.fillWidth:true; text:root.groupData.latest.body || ""; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:12; maximumLineCount:2; elide:Text.ElideRight; wrapMode:Text.Wrap }
-            Text { text: root.expanded ? "Show less  ⌃" : (root.groupData.items.length-1)+" more notification"+(root.groupData.items.length===2 ? "" : "s")+"  ⌄"; color:"#a77ef5"; font.family:"Geist"; font.pixelSize:11 }
+            Row { spacing:4
+                Text { text: root.expanded ? "Show less" : (root.groupData.items.length-1)+" more notification"+(root.groupData.items.length===2 ? "" : "s"); color:"#a77ef5"; font.family:"Geist"; font.pixelSize:11 }
+                NavigationIcon { objectName:"groupChevron"; anchors.verticalCenter:parent.verticalCenter; symbol:root.expanded ? "up" : "down"; color:"#a77ef5"; width:10; height:10 }
+            }
         }
         Item {
             id:extra; anchors.top:cover.bottom; anchors.topMargin:16; width:parent.width; height:root.expanded ? extraColumn.implicitHeight : 0; clip:true

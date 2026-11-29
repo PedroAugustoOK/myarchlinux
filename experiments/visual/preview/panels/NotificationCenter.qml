@@ -23,6 +23,7 @@ Item {
         }
         return result
     }
+    function toggleMute() { root.state.dnd=!root.state.dnd }
     function toggleGroup(key) { let next=Object.assign({},expandedGroups); next[key]=!next[key]; expandedGroups=next }
     function removeItem(id) { root.state.history=root.state.history.filter(n => n.notificationId !== id) }
     function removeGroup(key) { root.state.history=root.state.history.filter(n => ((n.appName||"").trim() || "Other").toLowerCase() !== key) }
@@ -43,21 +44,24 @@ Item {
                 objectName:"muteButton"; Layout.preferredWidth:58; Layout.preferredHeight:26; radius:8
                 color:root.state.dnd ? "#a77ef5" : "#292530"
                 Accessible.role: Accessible.Button; Accessible.name: root.state.dnd ? "Unmute" : "Mute"
+                Accessible.onPressAction: root.toggleMute()
                 Row { objectName:"muteContent"; anchors.centerIn:parent; spacing:2
                     NotificationIcon { objectName:"muteIcon"; symbol:root.state.dnd ? "bell-off" : "bell"; tint:root.state.dnd ? "#030107" : "#a77ef5" }
                     Text { text:root.state.dnd ? "Unmute" : "Mute"; color:root.state.dnd ? "#030107" : "#d1d1d1"; font.pixelSize:11 }
                 }
-                MouseArea { anchors.fill:parent; onClicked:root.state.dnd=!root.state.dnd }
+                MouseArea { anchors.fill:parent; onClicked:root.toggleMute() }
             }
             Rectangle {
                 objectName:"clearButton"; Layout.preferredWidth:64; Layout.preferredHeight:26; radius:8; color:"#292530"
-                opacity:root.state.history.length && !root.isClearingAll ? 1 : 0.4
+                enabled:root.state.history.length>0 && !root.isClearingAll
+                opacity:enabled ? 1 : 0.4
                 Accessible.role: Accessible.Button; Accessible.name: "Clear All"
+                Accessible.onPressAction: if (enabled) root.clearAll()
                 Row { objectName:"clearContent"; anchors.centerIn:parent; spacing:2
                     NotificationIcon { objectName:"clearIcon"; symbol:"trash"; tint:"#a77ef5" }
                     Text { text:"Clear All"; color:"#d1d1d1"; font.pixelSize:11 }
                 }
-                MouseArea { objectName:"clearHistoryMouse"; anchors.fill:parent; enabled:root.state.history.length>0 && !root.isClearingAll; onClicked:root.clearAll() }
+                MouseArea { objectName:"clearHistoryMouse"; anchors.fill:parent; enabled:parent.enabled; onClicked:root.clearAll() }
             }
         }
         Item { Layout.fillWidth:true; Layout.fillHeight:true; clip:true

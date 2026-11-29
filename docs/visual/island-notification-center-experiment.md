@@ -21,3 +21,7 @@ Initial baseline at `c6473b868ce00e27ab787a70a74b9e224320120e`: 9 Python tests p
 ## Stage 43 — notification symbols
 
 The historical icon description above predates the independently drawn 48-unit empty bell and 12-unit bell/bell-off and trash header icons. Visible action labels, native accessible names, control sizes, history model, ID snapshot, animations and compact policy remain. The [Stage 43 icon assessment](island-icon-fidelity.md#stage-43--notification-center-symbols) records source and asset evidence, before/after captures, interaction tests and limits. This does not modify transient notifications or connect a notification daemon.
+
+## Stage 44 — navigation marks and accessible actions
+
+Group and individual close marks and the group chevron use the small project-drawn `NavigationIcon`; existing event handlers, removal timing and history semantics are unchanged. The clear button now exposes its enabled state at the accessible item and both header actions handle native accessible press; this was tested at QML signal/property level, not with an assistive client. See [Stage 44](island-icon-fidelity.md#stage-44--navigation-and-menu-marks).

@@ -22,8 +22,8 @@ Rectangle {
     RowLayout { anchors.fill:parent; anchors.leftMargin:12; anchors.rightMargin:12; spacing:12; visible:!root.entry.isSeparator
         Text { visible:!!root.entry.icon; Layout.preferredWidth:16; Layout.preferredHeight:16; text:root.entry.icon || ""; color:root.isHovered ? "#a77ef5" : "#d1d1d1"; font.pixelSize:14; horizontalAlignment:Text.AlignHCenter; verticalAlignment:Text.AlignVCenter }
         Text { objectName:"trayLabel"; Layout.fillWidth:true; text:root.entry.text || ""; color:root.entry.enabled===false ? "#aaa3b3" : "#d1d1d1"; font.family:"Geist"; font.pixelSize:12; elide:Text.ElideRight }
-        Text { objectName:"trayCheck"; visible:!!root.entry.checked; text:"✓"; color:"#a77ef5"; font.pixelSize:12 }
-        Text { objectName:"trayChevron"; visible:!!root.entry.children && root.entry.children.length>0; text:"›"; color:root.isHovered ? "#d1d1d1" : "#aaa3b3"; font.pixelSize:16; transform:Translate { x:root.isHovered ? 2.5 : 0; Behavior on x { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutQuad } } } }
+        NavigationIcon { objectName:"trayCheck"; visible:!!root.entry.checked; symbol:"check"; color:"#a77ef5"; implicitWidth:9.9375; implicitHeight:21 }
+        NavigationIcon { objectName:"trayChevron"; visible:!!root.entry.children && root.entry.children.length>0; symbol:"right"; color:root.isHovered ? "#d1d1d1" : "#aaa3b3"; implicitWidth:8; implicitHeight:22; transform:Translate { x:root.isHovered ? 2.5 : 0; Behavior on x { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutQuad } } } }
     }
     MouseArea { id:area; anchors.fill:parent; hoverEnabled:true; visible:!root.entry.isSeparator && root.entry.enabled!==false; cursorShape:Qt.PointingHandCursor; onClicked:root.activated() }
 }

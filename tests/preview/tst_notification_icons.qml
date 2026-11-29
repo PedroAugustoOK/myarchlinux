@@ -36,6 +36,17 @@ TestCase {
         sample.visible=true; sample.symbol="missing"; wait(50); compare(sum(pixels(grabImage(surface))),0)
         sample.symbol="bell"
     }
+    function test_small_symbols_render() {
+        sample.width=12; sample.height=12; sample.tint="#d1d1d1"; sample.visible=true
+        sample.symbol="bell"; wait(40); let bell=pixels(grabImage(surface)); verify(sum(bell)>3)
+        sample.symbol="bell-off"; wait(40); let off=pixels(grabImage(surface)); verify(sum(off)>3)
+        let different=0; for(let i=0;i<bell.length;i++) if(bell[i]!==off[i]) different++
+        verify(different>0,"12-unit bell-off must differ from bell")
+        sample.symbol="trash"; wait(40); verify(sum(pixels(grabImage(surface)))>3)
+        sample.tint="#ff0000"; wait(40); compare(sum(pixels(grabImage(surface))),0)
+        sample.symbol="missing"; sample.tint="#d1d1d1"; wait(40); compare(sum(pixels(grabImage(surface))),0)
+        sample.width=48; sample.height=48; sample.symbol="bell"
+    }
     function test_controls_and_history() {
         for (let width of [320,1280]) for (let single of [false,true]) {
             let scene=createTemporaryObject(factory,test,{width:width,singlePill:single})
@@ -53,11 +64,16 @@ TestCase {
             mouseClick(mute,29,13); verify(scene.notificationHistory.dnd)
             compare(mi.symbol,"bell-off"); compare(mi.tint,Qt.color("#030107")); compare(mute.Accessible.name,"Unmute")
             mouseClick(mute,29,13); verify(!scene.notificationHistory.dnd); compare(mi.symbol,"bell")
-            scene.notificationHistory.history=[]; verify(!cm.enabled); compare(clear.opacity,0.4)
+            mute.Accessible.pressAction(); verify(scene.notificationHistory.dnd)
+            mute.Accessible.pressAction(); verify(!scene.notificationHistory.dnd)
+            scene.notificationHistory.history=[]; verify(!cm.enabled && !clear.enabled); compare(clear.opacity,0.4)
+            clear.Accessible.pressAction(); compare(scene.notificationHistory.history.length,0)
             let empty=findChild(panel,"emptyBell"); verify(empty.visible); compare(empty.width,48); compare(empty.height,48)
             mouseClick(clear,32,13); compare(scene.notificationHistory.history.length,0)
             mouseClick(mute,29,13); verify(scene.notificationHistory.dnd && !cm.enabled); compare(mi.symbol,"bell-off")
             mouseClick(mute,29,13); verify(!scene.notificationHistory.dnd)
+            scene.notificationHistory.history=[{notificationId:11,appName:"Demo",summary:"Test",body:"",timestamp:1}]
+            verify(clear.enabled); clear.Accessible.pressAction(); compare(scene.notificationHistory.history.length,0)
             scene.notificationHistory.history=[{notificationId:11,appName:"Demo",summary:"Test",body:"",timestamp:1}]
             scene.animationsEnabled=true; mouseClick(clear,32,13); verify(panel.isClearingAll && !cm.enabled)
             scene.notificationHistory.history=scene.notificationHistory.history.concat([{notificationId:12,appName:"New",summary:"New",body:"",timestamp:2}])
