@@ -29,3 +29,7 @@ Final verification: `python -m unittest discover -s tests -v` reported 9 Python 
 ## Stage 40 — transport symbols
 
 The experimental Music panel now uses project-drawn Canvas symbols for play/pause and previous/next, with 16×16 and 14×14 logical boxes respectively. Existing 32/28-unit button surfaces, hover, MouseAreas, synthetic intents, artwork and layouts remain. Shuffle/loop glyphs and the two-state loop model remain deliberately unchanged. [Source contracts, provenance, before/after crops and tests](island-icon-fidelity.md#stage-40--music-transport-controls) distinguish this partial visual refinement from Minflair raster fidelity and from real playback. V23-03 remains partial; the artwork V23-04 and capture reproducibility V32-02 remain independent.
+
+## Stage 41 — completed project-drawn transport set
+
+Shuffle and loop are now 12×12 project-drawn Canvas paths with the existing foreground/accent state binding. All five controls use one icon object each; their click areas, hover, synthetic intents and two-state loop are unchanged. The local disabled appearance remains a known difference from upstream tint handling. See [Stage 41 evidence and capture safety](island-icon-fidelity.md#stage-41--shuffle-loop-and-capture-safety). No artwork, media service, visualizer or compact layout was changed.

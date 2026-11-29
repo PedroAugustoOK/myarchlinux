@@ -160,3 +160,7 @@ The stage-32 V23-03 OPEN entry above is historical. The [icon-fidelity inventory
 ## Stage 40 update — Music transport subset
 
 The [Music transport assessment](island-icon-fidelity.md#stage-40--music-transport-controls) documents project-drawn play/pause and previous/next symbols, source contracts, per-asset candidate comparisons and remaining differences. These local groups are **PARTIAL**, while Shuffle/Loop symbol replacement is **DEFERRED**; provenance is **PARTIAL**. **V23-03 remains PARTIALLY RESOLVED / P2** globally. V23-04 artwork and V32-02 capture reproducibility are unchanged; no real playback or original SVG was integrated.
+
+## Stage 41 update — Music icon subset
+
+The Stage 40 entry above is historical. The Music shuffle and loop glyphs have been replaced with tested project-drawn 12-unit paths; the complete set remains locally PARTIAL because equal raster output and disabled tint have not been established. Boolean loop is intentional. The capture script now requires a new, explicit destination and rejects historical reference paths. [Evidence and remaining differences](island-icon-fidelity.md#stage-41--shuffle-loop-and-capture-safety). V23-03 remains **PARTIALLY RESOLVED / P2** globally; V23-04 and V32-02 are independent.
