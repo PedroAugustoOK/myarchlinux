@@ -168,3 +168,7 @@ The Stage 40 entry above is historical. The Music shuffle and loop glyphs have b
 ## Stage 42 update — idle icon subset
 
 The idle settings and synthetic music glyphs are now project-drawn 16×16 Canvas shapes. Source provenance and raster equivalence remain unresolved; the synthetic artwork circle and tray are intentional substitutes. Mode routing, geometry and both scaled pixel fixtures are tested as described in the [idle icon assessment](island-icon-fidelity.md#stage-42--idle-controls-and-synthetic-media). **V23-03 remains PARTIALLY RESOLVED / P2**; V23-04 and V32-02 are independent.
+
+## Stage 43 update — notification-center icon subset
+
+The empty state and header now use tested project-drawn bell/bell-off and trash shapes with retained text labels. These groups and disabled appearance remain locally **PARTIAL**; application, navigation and group icons remain **DEFERRED**. [Source, provenance and evidence](island-icon-fidelity.md#stage-43--notification-center-symbols). Global V23-03 remains **PARTIALLY RESOLVED / P2**; V23-06, V23-04 and V32-02 are separate.

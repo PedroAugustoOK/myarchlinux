@@ -17,3 +17,7 @@ This is a **partial source-derived visual adaptation**, not an exact original ra
 ## Verification
 
 Initial baseline at `c6473b868ce00e27ab787a70a74b9e224320120e`: 9 Python tests passed, nested differential 47 passed and one software-shadow skip, preview 33 passed; the existing `WidgetLoader` property warning remained. The final `python -m unittest discover -s tests -v` was run with isolated Qt offscreen/software and the capture pipeline was run separately. Final result: 9 Python tests passed; the nested differential suite had 47 passes and one unchanged shadow skip, and preview had 39 passes with no failures or skips. The known WidgetLoader `enabled` override warning remains. The capture suite had 7 passes with no failures or skips. A skip is not a shadow pass. The graphical capture tests contain positive pixel checks but do not constitute OCR, complete bounds proof or original raster comparison.
+
+## Stage 43 — notification symbols
+
+The historical icon description above predates the independently drawn 48-unit empty bell and 12-unit bell/bell-off and trash header icons. Visible action labels, native accessible names, control sizes, history model, ID snapshot, animations and compact policy remain. The [Stage 43 icon assessment](island-icon-fidelity.md#stage-43--notification-center-symbols) records source and asset evidence, before/after captures, interaction tests and limits. This does not modify transient notifications or connect a notification daemon.

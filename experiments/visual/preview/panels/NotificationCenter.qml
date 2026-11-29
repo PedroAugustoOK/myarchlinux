@@ -39,13 +39,31 @@ Item {
                 Text { objectName:"historyCount"; text:root.state.history.length ? root.state.history.length+(root.state.history.length===1 ? " active notification" : " active notifications") : "All caught up"; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:11 }
             }
             Item { Layout.fillWidth:true }
-            Rectangle { objectName:"muteButton"; Layout.preferredWidth:58; Layout.preferredHeight:26; radius:8; color:root.state.dnd ? "#a77ef5" : "#292530"; Text { anchors.centerIn:parent; text:root.state.dnd ? "Unmute" : "Mute"; color:root.state.dnd ? "#030107" : "#d1d1d1"; font.pixelSize:11 } MouseArea { anchors.fill:parent; onClicked:root.state.dnd=!root.state.dnd } }
-            Rectangle { objectName:"clearButton"; Layout.preferredWidth:64; Layout.preferredHeight:26; radius:8; color:"#292530"; opacity:root.state.history.length && !root.isClearingAll ? 1 : 0.4; Text { anchors.centerIn:parent; text:"Clear All"; color:"#d1d1d1"; font.pixelSize:11 } MouseArea { anchors.fill:parent; enabled:root.state.history.length>0 && !root.isClearingAll; onClicked:root.clearAll() } }
+            Rectangle {
+                objectName:"muteButton"; Layout.preferredWidth:58; Layout.preferredHeight:26; radius:8
+                color:root.state.dnd ? "#a77ef5" : "#292530"
+                Accessible.role: Accessible.Button; Accessible.name: root.state.dnd ? "Unmute" : "Mute"
+                Row { objectName:"muteContent"; anchors.centerIn:parent; spacing:2
+                    NotificationIcon { objectName:"muteIcon"; symbol:root.state.dnd ? "bell-off" : "bell"; tint:root.state.dnd ? "#030107" : "#a77ef5" }
+                    Text { text:root.state.dnd ? "Unmute" : "Mute"; color:root.state.dnd ? "#030107" : "#d1d1d1"; font.pixelSize:11 }
+                }
+                MouseArea { anchors.fill:parent; onClicked:root.state.dnd=!root.state.dnd }
+            }
+            Rectangle {
+                objectName:"clearButton"; Layout.preferredWidth:64; Layout.preferredHeight:26; radius:8; color:"#292530"
+                opacity:root.state.history.length && !root.isClearingAll ? 1 : 0.4
+                Accessible.role: Accessible.Button; Accessible.name: "Clear All"
+                Row { objectName:"clearContent"; anchors.centerIn:parent; spacing:2
+                    NotificationIcon { objectName:"clearIcon"; symbol:"trash"; tint:"#a77ef5" }
+                    Text { text:"Clear All"; color:"#d1d1d1"; font.pixelSize:11 }
+                }
+                MouseArea { objectName:"clearHistoryMouse"; anchors.fill:parent; enabled:root.state.history.length>0 && !root.isClearingAll; onClicked:root.clearAll() }
+            }
         }
         Item { Layout.fillWidth:true; Layout.fillHeight:true; clip:true
             Column { objectName:"emptyHistory"; anchors.centerIn:parent; spacing:12; opacity:root.state.history.length===0 && !root.isClearingAll ? 1 : 0; visible:opacity>0.001
                 Behavior on opacity { enabled:root.animationsEnabled; NumberAnimation { duration:250; easing.type:Easing.OutCubic } }
-                Text { anchors.horizontalCenter:parent.horizontalCenter; text:"♧"; color:"#a77ef5"; font.pixelSize:38 }
+                NotificationIcon { objectName:"emptyBell"; anchors.horizontalCenter:parent.horizontalCenter; width:48; height:48; symbol:"bell"; tint:"#aaa3b3" }
                 Text { anchors.horizontalCenter:parent.horizontalCenter; text:"All caught up!"; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:15; font.bold:true }
                 Text { anchors.horizontalCenter:parent.horizontalCenter; text:"No new notifications at the moment."; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:11 }
             }
