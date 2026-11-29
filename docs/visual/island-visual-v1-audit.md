@@ -176,3 +176,7 @@ The empty state and header now use tested project-drawn bell/bell-off and trash 
 ## Stage 44 update — navigation and menu subset
 
 A limited project-drawn navigation icon supplies close, chevron and check to the existing synthetic consumers; the source group's trash versus laboratory cross remains a documented difference. The Notification Center header now exposes and guards accessible press actions and its 12-unit symbols have direct pixel checks. [Evidence, geometry and Stage 45 disposition](island-icon-fidelity.md#stage-44--navigation-and-menu-marks). **V23-03 remains PARTIALLY RESOLVED / P2**; other defect statuses are unchanged.
+
+## Stage 45 update — consolidated icon disposition
+
+The [Stage 45 icon matrix](island-icon-fidelity.md#stage-45--consolidated-icon-audit) separates laboratory implementation, source fidelity, provenance and proposed disposition for all ten priority groups and the frozen Control Center. Real consumer-sized navigation marks were tested at 1× and 2× without changing their fractional inherited layout values. **V23-03 remains PARTIALLY RESOLVED / P2; active refinement is concluded** pending user review and remaining evidence. Proposed acceptance is not a decision by the user. V32-01 is recommended as the next bounded graphical-mask capability investigation; other defects retain independent statuses.

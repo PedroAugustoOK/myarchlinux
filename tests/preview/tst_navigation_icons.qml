@@ -8,13 +8,13 @@ TestCase {
     id:test
     name:"NavigationIconFidelity44"; width:1280; height:720; visible:true; when:windowShown
     Rectangle {
-        id:surface; width:40; height:40; color:"white"
+        id:surface; width:80; height:80; color:"white"
         Panels.NavigationIcon { id:mark; x:10; y:10; width:20; height:20; color:"#030107" }
     }
     Component { id:factory; Preview.PreviewScene { width:1280; height:720; animationsEnabled:false; focus:true } }
     function raster() {
-        let image=grabImage(surface), d=mark.Window.window.devicePixelRatio, scale=image.width/surface.width, a=[]
-        verify(scale>0 && scale<=d)
+        let image=grabImage(surface), d=mark.Window.window.devicePixelRatio, scale=d, a=[]
+        verify(image.width>=40*scale && image.height>=40*scale,"grab must cover the DPR-scaled test region")
         for(let y=0;y<40;y++) for(let x=0;x<40;x++) {
             let p=image.pixel(Math.floor(x*scale),Math.floor(y*scale)); a.push(p.r<0.65 && p.g<0.65 && p.b<0.65 ? 1 : 0)
         }
@@ -51,6 +51,27 @@ TestCase {
             compare(scene.notificationHistory.history.length,1); verify(!panel.expandedGroups["example mail"])
             scene.destroy()
         }
+    }
+    function test_consumer_sized_marks() {
+        mark.x=5; mark.y=4; mark.color="#030107"; mark.visible=true
+        let cases=[
+            {name:"launcher", symbol:"down", width:7.671875, height:31, other:"up"},
+            {name:"tray submenu", symbol:"right", width:8, height:22, other:"down"},
+            {name:"tray check", symbol:"check", width:9.9375, height:21, other:"close"},
+            {name:"search clear", symbol:"close", width:10.28125, height:25, other:"check"}
+        ]
+        for(let c of cases) {
+            mark.width=c.width; mark.height=c.height; mark.symbol=c.symbol; mark.requestPaint(); wait(50)
+            let shown=raster(); verify(count(shown)>1,c.name+" must render foreground")
+            for(let y=0;y<40;y++) for(let x=0;x<40;x++)
+                if(x<mark.x || x>=Math.ceil(mark.x+mark.width) || y<mark.y || y>=Math.ceil(mark.y+mark.height))
+                    verify(!shown[y*40+x],c.name+" outside pixel at "+x+","+y+" bounds "+mark.x+","+mark.y+" "+mark.width+"x"+mark.height)
+            mark.symbol=c.other; wait(50); verify(diff(shown,raster())>1,c.name+" must have a distinct shape and orientation")
+            mark.symbol="missing"; wait(40); compare(count(raster()),0)
+            mark.symbol=c.symbol; mark.color="red"; wait(40); compare(count(raster()),0)
+            mark.color="#030107"
+        }
+        mark.x=10; mark.y=10; mark.width=20; mark.height=20; mark.symbol="close"
     }
     function test_shapes_and_negative() {
         tryVerify(()=>mark.available); wait(50)
