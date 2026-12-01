@@ -1,31 +1,20 @@
 # Active development round
 
-- **Round** `convex-layer-shadow-comparison`
+- **Round** `island-paired-pill-motion`
 - **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Comparison base** `bb0af24`
+- **Status** `Authorized`
+- **Comparison base** `2420367`
 - **Work branch** `main`
-- **Next actor and action** Codex measures paired left-pill trajectories with the existing differential fixture.
-- **Delivery** The commit publishing this completed round.
+- **Next actor and action** Codex samples the preserved and adapted left and right pill trajectories.
 - **Authorization** Continue bounded work within the approved Island Visual v1 scope.
 
 > Continue até o limite de cinco horas chegar perto de estourar.
 
 ## Plan and acceptance
 
-Use the existing private Wayland fixture with matched synthetic geometry,
-fill and shadow inputs. Verify a positive exterior layer effect, a negative
-disabled case and matching samples across original and adapted ConvexShape.
-Keep the ordinary preview and all host behavior unchanged. Record any
-renderer differences and distinguish this component from the full Convex host.
-
-## Result and review
-
-Both variants visibly shaded the same sampled exterior and restored it
-when shadow was disabled. Five samples agree within two red-channel
-units. Codex reviewed the matched inputs, layer state, positive effect
-and negative control. [Evidence and limits](../visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison).
-
-`python experiments/visual/preview/audit-wayland/probe.py` reported eight
-passes each on OpenGL and Vulkan. The ordinary preview and preserved
-source are unchanged.
+Extend the paired Qt fixture beyond endpoints. Sample original and adapted
+left and right progress during the same opening and closing intervals.
+Require multiple intermediate samples, agreement within a declared
+tolerance and preserved interruption completion. Deliberately alter one
+fixture duration to check that the comparison can detect a mismatch.
+Run the full suite and record the scope and limits of the evidence.
