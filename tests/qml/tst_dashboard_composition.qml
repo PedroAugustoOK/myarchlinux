@@ -12,6 +12,8 @@ TestCase {
     visible: true
     when: windowShown
 
+    Rectangle { anchors.fill: parent; color: "#030107" }
+
     Original.DashboardContent {
         id: reference
         x: 12
@@ -127,5 +129,50 @@ TestCase {
         } else {
             compare(preview.height, previewHeight)
         }
+    }
+
+    function pixelAt(image, item, x, y) {
+        const point = item.mapToItem(test, x, y)
+        return image.pixel(Math.floor(point.x), Math.floor(point.y))
+    }
+
+    function test_surface_samples() {
+        setupIdentities()
+        reference.isVertical = false
+        reference.width = 714
+        preview.availableWidth = 714
+        preview.contentY = 0
+        const [left, right] = reference.children
+        const sources = [left.children[0], ...right.children]
+        const local = ["profileCard", "contributionsCard", "updatesCard", "quoteCard"]
+            .map(name => findChild(preview, name))
+        tryCompare(sources[0], "width", 280)
+        tryCompare(local[0], "width", 280)
+        tryCompare(sources[1], "width", 420)
+        tryCompare(local[1], "width", 420)
+
+        const image = grabImage(test)
+        for (let i = 0; i < 3; ++i) {
+            const source = sources[i]
+            const lab = local[i]
+            const x = source.width / 2
+            compare(lab.width, source.width)
+            compare(lab.border.width, source.border.width)
+            compare(lab.border.width, 1)
+            compare(lab.color, source.color)
+            compare(pixelAt(image, source, x, 4), source.color)
+            compare(pixelAt(image, lab, x, 4), lab.color)
+            compare(pixelAt(image, source, x, 0), source.border.color)
+            compare(pixelAt(image, lab, x, 0), lab.border.color)
+            verify(source.border.color.r > lab.border.color.r)
+        }
+
+        const quote = local[3]
+        const sourceQuote = sources[3]
+        const x = quote.width / 2
+        compare(quote.width, sourceQuote.width)
+        compare(pixelAt(image, sourceQuote, x, 4), "#030107")
+        compare(pixelAt(image, quote, x, 4), quote.color)
+        compare(pixelAt(image, quote, x, 0), quote.border.color)
     }
 }

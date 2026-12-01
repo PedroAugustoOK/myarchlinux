@@ -2,8 +2,8 @@
 
 - **Round** `island-dashboard-composition-surfaces`
 - **Roadmap item** [V23-05](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex adds targeted wide Dashboard raster samples after the plan is verified remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired Dashboard profile header round under V23-05 and V32-06. Compare display name, handle and biography roles and available space for synthetic profiles at regular and compact allocations.
 - **Comparison base** `f1c350164d8268c410e351893adf4ce0dba25353`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -28,3 +28,25 @@ reference's open composition from the framed lab card.
 - Run the focused comparison and complete isolated validation.
   Review the diff, report the scope and exact next action, and
   publish with a verified remote SHA.
+
+## Result and review
+
+The wide software samples show matching fills in the profile,
+contribution and updates cards, with a darker lab border. The source
+quote point exposes the common backdrop and the lab quote has a
+framed fill. [Surface evidence](../visual/island-dashboard-experiment.md#paired-dashboard-composition-surfaces).
+
+Codex reviewed the diff from the recorded base. Samples lie at the
+straight top center and within the corresponding fills. The fixture
+preserves both palettes and the existing geometry checks. Remote
+main held the plan at
+`f8e9df1aed67ae2057ba428a269a1f4a21cfff60` before implementation.
+
+## Verification
+
+The focused Qt 6.12.1 offscreen/software composition pair reported
+five passes with zero failures or skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+155 differential Qt, 148 integrated Qt and 18 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.

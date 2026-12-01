@@ -374,7 +374,8 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::DashboardProfileDifferential::test_featured_repository', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardProfileDifferential::test_statistics', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardUpdatesDifferential::test_status_roles', run.stdout)
-            self.assertIn('PASS   : qmltestrunner::DashboardCompositionDifferential::test_layout', run.stdout)
+            for name in ('test_layout', 'test_surface_samples'):
+                self.assertIn('PASS   : qmltestrunner::DashboardCompositionDifferential::' + name, run.stdout)
             self.assertIn('PASS   : qmltestrunner::MusicVisualizerDifferential::test_motion', run.stdout)
             for name in ('test_text_roles', 'test_title_motion'):
                 self.assertIn('PASS   : qmltestrunner::MusicMetadataDifferential::' + name, run.stdout)

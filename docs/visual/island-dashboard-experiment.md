@@ -331,3 +331,25 @@ The focused Qt 6.12.1 offscreen/software refresh check reported
 three passes. The complete isolated suite reported 19 Python,
 154 differential Qt, 148 integrated Qt and 18 compact Qt passes,
 zero failures and the known software-shadow skip.
+
+## Paired Dashboard composition surfaces
+
+The [composition fixture](../../tests/qml/tst_dashboard_composition.qml)
+samples both wide 714-unit Dashboard layouts over the same
+`#030107` backdrop. It measures at the center of each top edge
+and four units into the surface. The profile, contribution and
+updates cards render the shared `#17141d` fill. Their one-unit
+border pixels match their QML colors. The source uses the lighter
+synthetic theme border `#444444`, while the lab uses `#37313f`.
+
+The sampled source quote point renders the backdrop. The lab's
+quote region has a visible `#17141d` frame surface and one-unit
+border. These stationary points document the card treatments inside
+the full composition. The fixture uses inert profiles, package counts
+and quotes. The sampled colors leave full image parity and repeatable
+capture classification to the separate evidence policy.
+
+The Qt 6.12.1 offscreen/software focused composition check reported
+five passes. The complete isolated suite reported 19 Python,
+155 differential Qt, 148 integrated Qt and 18 compact Qt passes,
+zero failures and the known software-shadow skip.
