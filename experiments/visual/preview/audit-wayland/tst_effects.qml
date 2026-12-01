@@ -250,18 +250,23 @@ TestCase {
         ]
     }
 
-    function test_notification_text_reference(data) {
+    function notificationTextPair(data) {
         const originalFactory = Qt.createComponent("../../original/NotificationDelegateContent.qml")
         tryCompare(originalFactory, "status", Component.Ready)
         const frame = createTemporaryObject(shadowFrame, test, {width: 1000, color: "#030107"})
         const original = createTemporaryObject(originalFactory, frame, {
             x: 20, y: 20, width: data.width + 24, height: 106,
-            notifData: {appName: "", summary: data.title, body: data.body}
+            notifData: {appName: data.app ?? "", summary: data.title, body: data.body}
         })
         const adapted = createTemporaryObject(adaptedNotification, frame, {
             x: 532, y: 32, width: data.width, height: 82,
             notifData: {app: "", title: data.title, body: data.body}
         })
+        return { frame: frame, original: original, adapted: adapted }
+    }
+
+    function test_notification_text_reference(data) {
+        const { frame, original, adapted } = notificationTextPair(data)
         const originalTitle = findText(original, data.title)
         const originalMessage = findText(original, data.body)
         const adaptedTitle = findChild(adapted, "notificationTitle")
@@ -288,6 +293,56 @@ TestCase {
         }
         console.log("Notification font metrics", adaptedTitle.fontInfo.family,
                     adaptedTitle.font.pixelSize, adaptedMessage.font.pixelSize)
+    }
+
+    function test_notification_app_label_data() {
+        const title = "Example notification"
+        const body = "A local synthetic message uses the same title and body at both widths. ".repeat(5).trim()
+        return [
+            { tag: "regular-app", width: 356, title: title, body: body,
+              app: "Synthetic Notebook", elided: false },
+            { tag: "compact-app", width: 256, title: title, body: body,
+              app: "Local Synthetic Application ".repeat(8).trim(), elided: true },
+        ]
+    }
+
+    function test_notification_app_label(data) {
+        const { frame, original, adapted } = notificationTextPair(data)
+        adapted.height = Qt.binding(() => adapted.implicitHeight)
+        const label = findChild(adapted, "notificationApp")
+        const title = findChild(adapted, "notificationTitle")
+        const message = findChild(adapted, "notificationMessage")
+        tryCompare(message, "lineCount", 2)
+        const firstHeight = adapted.implicitHeight
+        const firstWidth = message.width
+        verify(!label.visible)
+        compare(original.parsedNotif.app, data.app)
+        compare(findText(original, data.app), null)
+
+        adapted.notifData = { app: data.app, title: data.title, body: data.body }
+        tryVerify(() => label.visible && adapted.implicitHeight > firstHeight)
+        verify(waitForRendering(adapted))
+        compare(label.text, data.app)
+        compare(label.font.pixelSize, 9)
+        compare(label.fontInfo.family, title.fontInfo.family)
+        compare(label.lineCount, 1)
+        compare(label.truncated, data.elided)
+        compare(message.lineCount, 2)
+        compare(message.width, firstWidth)
+        const heightDelta = adapted.implicitHeight - firstHeight
+        fuzzyCompare(heightDelta, label.implicitHeight, 0.5)
+        const labelPosition = label.mapToItem(adapted, 0, 0)
+        const titlePosition = title.mapToItem(adapted, 0, 0)
+        const messagePosition = message.mapToItem(adapted, 0, 0)
+        verify(labelPosition.y >= -0.5 && labelPosition.y + label.paintedHeight <= titlePosition.y + 0.5)
+        verify(titlePosition.y + title.paintedHeight <= messagePosition.y + 0.5)
+        verify(messagePosition.y + message.paintedHeight <= adapted.height + 0.5)
+        tryVerify(() => countTextInk(grabImage(frame), frame, label) > 10)
+        console.log("Notification application label height delta", data.width, heightDelta)
+
+        adapted.notifData = { app: "", title: data.title, body: data.body }
+        tryCompare(adapted, "implicitHeight", firstHeight)
+        verify(!label.visible)
     }
 
     function test_wallpaper_effect_and_reference() {

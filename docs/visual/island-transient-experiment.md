@@ -124,3 +124,21 @@ its separately tested burst replacement policy.
 
 V23-06 remains partial for application artwork and the extra application
 line. The comparison measures slot properties under equal timing inputs.
+
+## Application label layout evidence
+
+The private probe gives the preserved delegate and the lab the same
+fictional application name, title and two-line body. The original
+exposes the app in its parsed data and paints the title and body. The
+lab paints the application name as a distinct 9-unit Geist line.
+
+At body widths 356 and 256 the extra line added exactly 12 logical
+units to the measured body height. The wide name fit on one line and
+the deliberately long compact name elided. The body retained its
+allocated width and two lines. Tests verified text bounds, visible
+label ink and the original height after removing the label. The lab
+keeps the application line as an intentional visual difference.
+
+The private Qt 6.12 CPU-backed OpenGL and Vulkan suites each reported
+fourteen passes, zero failures and zero skips. Application artwork is
+outside these samples.
