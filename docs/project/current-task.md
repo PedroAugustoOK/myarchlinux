@@ -1,13 +1,13 @@
 # Active development round
 
-- **Round** `island-isolated-qt-deadline-headroom`
-- **Roadmap item** [Visual specification and experimental validation](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Next actor and action** Codex plans a paired Music metadata round under V32-06. Use the preserved MiniMusicWidget with inert media state and compare title, artist, and the empty metadata fallbacks at the corresponding lab allocations.
-- **Comparison base** `cca41b6a5750c7f5b2a9711f7c6e882e7746fa74`
+- **Round** `island-music-metadata-text-roles`
+- **Roadmap item** [V32-06](../../ROADMAP.md#defect-register)
+- **Status** `Authorized`
+- **Next actor and action** Codex pairs the preserved Music widget with known inert media data after verifying this plan remotely.
+- **Comparison base** `1c1f107b7ff158fbe60e1971adb5161f483fd9a1`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
-- **Authorization** Maintain bounded isolated verification for Island Visual v1.
+- **Authorization** Continue bounded synthetic Music typography and missing-data comparisons.
 
 > Continue o desenvolvimento do MyArchLinux seguindo o AGENTS.md e o fluxo em docs/project/CHATGPT.md. Atualize a referência de origin/main, confira se há mudanças locais e retome pelo docs/project/current-task.md publicado. O último checkpoint confirmado foi 97d60db66a10d582d236b94c5d9ec7645e5e7e94. Se main estiver mais avançada, siga o checkpoint mais recente.
 >
@@ -17,39 +17,14 @@
 
 ## Plan and acceptance
 
-Review recent successful differential, integrated and compact Qt
-timings against the current limits. Increase the differential
-allowance only if the expanded fixture suite has materially
-reduced timing margin. Preserve exit, skip and partial-output
-behavior, and keep all checks bounded.
+Pair the preserved MiniMusicWidget with the lab panel under inert
+media and visual collaborators. Compare the settled title and
+artist roles for a fictional track, blank metadata with media
+present, and no media. Check the lab's long-title elision at the
+256-unit content allocation used in the 320-unit host.
 
-- Record recent observed timings and chosen limits in the validation
-  guide. Keep application code and isolation settings outside scope.
-- Run the Qt runner diagnostic unit checks and the complete isolated
-  suite. Review, record the next visual comparison, publish and verify
-  the remote delivery.
-
-## Result and review
-
-The latest four completed runs reported 25.4–26.3 seconds in Qt for
-the expanded differential fixture. Its previous 30-second process
-limit left under four seconds of margin in the slowest sample.
-The differential limit is now 40 seconds. Integrated and compact
-limits remain 75 and 45 seconds. [Timings and runner behavior](CHATGPT.md#validation-environments).
-
-Codex reviewed the diff from the recorded base. The only execution
-change is the differential runner deadline. Failure propagation,
-expected software-shadow skip and timeout logs keep their existing
-semantics. Remote main held the plan at
-`4f5b0ba2280869f56e001925e32fe1d528e3d6d3` before implementation.
-
-## Verification
-
-`python -m unittest discover -s tests -p test_qt_runner.py -v` passed
-both status and partial-output checks. The complete isolated
-`python -m unittest discover -s tests -v` run with Qt 6.12.1
-offscreen/software reported 19 Python, 148 differential Qt, 148
-integrated Qt and 16 compact Qt passes, zero failures and the known
-software-shadow skip. Qt reported 26.3, 59.0 and 22.8 seconds for
-the differential, integrated and compact suites respectively.
-`git diff --check` passed from the comparison base.
+- Match compatible missing metadata fallbacks and typography while
+  preserving transport, artwork, progress and real-service boundaries.
+- Run the focused Music test, complete isolated suite and disposable
+  Music panel captures. Record evidence and the exact next action.
+- Review the diff, deliver on main and verify the remote SHA.
