@@ -17,6 +17,8 @@ validated Wallpaper effects on CPU-backed OpenGL and Vulkan. Prompt 46,
 published in `41adfc4`, documents the earlier direct offscreen block.
 Use the published branch head for the current repository revision.
 Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
+The [visual specification](docs/visual/minflair-visual-specification.md#current-island-visual-v1-evidence)
+collects the measured contracts and differences for owner review.
 
 ## Status and boundaries
 

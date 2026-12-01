@@ -8,7 +8,57 @@
 
 # Minflair visual specification for MyArchLinux — review draft
 
-Reference source: Minflair `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`. This is an independent descriptive specification and **not approval to copy code/assets or implement a shell**. SOURCE-CONFIRMED = inspected pinned source; VERIFIED ISOLATED = original QML expression tested with stubs; VISUALLY VERIFIED = observed pixels under documented conditions; DOCUMENTED = upstream claim; INFERRED = interpretation; PENDING = unresolved. No actual Minflair screenshot was collected or published: the live session can contain private content. No statement here is labeled VISUALLY VERIFIED. Drawings below are original **schematic reconstructions, not captures or scale drawings**.
+Reference source: Minflair `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
+This review draft describes the reference and the authorized synthetic
+laboratory. SOURCE-CONFIRMED identifies a finding in the pinned code.
+VERIFIED ISOLATED identifies an executed QML comparison with the stated
+inputs. A raster claim identifies the fixture and renderer. DOCUMENTED
+indicates an upstream statement, INFERRED an interpretation, and PENDING
+an unresolved question. The diagrams are original schematic reconstructions.
+
+## Current Island Visual v1 evidence
+
+This section reflects the laboratory at `f585f5948544df37f7c356c1a9298a95c826ea07`
+on 2026-12-01. Most checks use isolated Qt 6.12 software rendering
+and synthetic service inputs. The private effect fixtures use CPU-backed
+OpenGL and Vulkan. The [roadmap](../../ROADMAP.md) tracks each defect,
+and the [project state](../../PROJECT_STATE.md) records the approved
+scope.
+
+| Area | Verified under the declared inputs | Evidence |
+|---|---|---|
+| Island geometry and movement | Paired left, center and right pills agree on selected geometry, directions and intermediate progress. The center fixture compares geometry at eight landmarks in each direction. | [Side pills](island-left-pill-experiment.md#paired-motion-samples), [center pill](island-center-expansion.md#paired-center-pill-motion) |
+| Host handoff and compact layout | Seven paired routing and settled-close cases cover center and side targets, Single mode and media preferences. Synthetic compact bounds cover 320 through 1920 logical units where exercised. Tray and System Usage have separate Qt keyboard and popup evidence. | [Host](island-center-expansion.md#paired-island-host-handoff), [compact](island-compact-geometry.md#stage-35--risk-based-compact-accessibility-validation), [tray](island-tray-menu-experiment.md#v32-03-keyboard-navigation), [selectors](island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds) |
+| Dashboard | Both wide fixtures measure 714 × 367. At 440 units the layouts share card order and spacing. Tested child roles cover profile, contribution cells, update states and quote typography. | [Composition](island-dashboard-experiment.md#paired-dashboard-composition), [quote](island-dashboard-experiment.md#v23-05-matched-quote-typography), [contribution cells](island-dashboard-experiment.md#v23-05-matched-contribution-colors) |
+| Notification and OSD | Paired title and body text, replacement trajectories and artwork masks have separate evidence. Progress and discrete OSD tests cover geometry, text and muted roles. | [Text](island-transient-experiment.md#matched-notification-text-evidence), [replacement](island-transient-experiment.md#paired-replacement-trajectories), [artwork](island-transient-experiment.md#synthetic-artwork-replacement-demo), [progress OSD](island-transient-experiment.md#paired-progress-osd), [discrete OSD](island-transient-experiment.md#paired-discrete-osd) |
+| Other motion and typography | Logo intro and counter-rotation, Music bars, and the prepared Usage ring fill and drain were sampled. Matching profile, update, metric and quote text applies to the tested Geist and synthetic palette inputs. | [Logo](island-fidelity-refinement.md#paired-logo-motion), [Music](island-control-music-experiment.md#paired-music-visualizer-motion), [Usage ring](island-system-usage-experiment.md#paired-system-usage-ring), [metric text](island-system-usage-experiment.md#paired-metric-typography) |
+| Masks and shadows | Positive and negative raster controls support the sampled Wallpaper, Music art, notification art, Island shadow and standalone Convex layer effects. | [Wallpaper](island-wallpaper-experiment.md#private-wayland-validation), [Music art](island-control-music-experiment.md#v23-04-synthetic-cover-art), [Island shadow](codex-shadow-diagnostics.md#private-wayland-island-shadow-comparison), [Convex shadow](codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison) |
+
+### Measured differences for owner review
+
+| Choice in the laboratory | Measured consequence |
+|---|---|
+| Queue the newest panel request during close | Dashboard → Control Center → Calendar skips opening Control Center in the lab. The reference host applies each requested target immediately. [Trace](island-center-expansion.md#paired-island-host-handoff) |
+| Keep the extra application line and a consistent entry direction | The line adds 12 units in both widths. In the B-to-A replacement the reference enters from above and the lab enters from below. [App label](island-transient-experiment.md#application-label-layout-evidence), [timing](island-transient-experiment.md#paired-replacement-trajectories) |
+| Use one known artwork box for the replacement demo | The lab uses 42 units. The paired reference cases used 29 for a one-line body and 42 for a two-line body. [Reference mask](island-transient-experiment.md#private-notification-artwork-reference), [demo](island-transient-experiment.md#synthetic-artwork-replacement-demo) |
+| Keep a separate quote surface and compact scrolling | At equal vertical allocation the lab is 27 units taller. The quote shell adds 32 units and the other card heights account for the remainder. The last card is reachable in the tested 260-unit viewport. [Composition](island-dashboard-experiment.md#paired-dashboard-composition) |
+| Keep project-drawn marks and software artwork stand-ins | Individual source SVG provenance and the remaining raster differences require review. The stand-ins have their own software evidence and the effect path has private RHI evidence. [Icon disposition](island-icon-fidelity.md#stage-45--consolidated-icon-audit), [Wallpaper fallback](island-wallpaper-experiment.md#rendering-and-limits) |
+
+These differences are recorded for review. The owner retains visual
+acceptance and product decisions under the [approved scope](../decisions/0002-project-principles-and-scope.md).
+The current [quality gate](island-visual-quality-gate.md) remains open.
+Layer-shell focus, real output ownership and scale, physical graphics,
+performance and service integration require separate evidence and
+applicable authorization. Capture reproducibility retains its
+[existing evidence policy](island-capture-reproducibility.md).
+
+The complete run at this revision reports 19 Python, 108 differential Qt, 148
+integrated Qt and 16 compact Qt passes with zero failures and one
+known software-shadow skip. The private effect probe reports 17
+passes per backend. Reproduction and the reduced environment are
+described in the [validation guide](../project/CHATGPT.md#validation-environments).
+
+## Initial source study
 
 On the laptop, `hyprctl -j monitors` reported one active output, mode 1920×1080 and scale 1; this is monitor metadata, not evidence of the active bar style, theme, font, fullscreen state or rendered pixels. Source references below are relative to `config/quickshell/` at the pinned revision. QML dimensions are logical units, not measured physical pixels. Any value depending on content, font metrics, state, output scale or theme is shown as an expression or conditional, not a fixed screenshot measurement.
 
@@ -142,6 +192,9 @@ These replacements are conceptual. They do not establish that removing any upstr
 
 ## Fidelity and validation guide
 
+This list records the initial study's criteria and observations. The
+current fixture results are in [the evidence section](#current-island-visual-v1-evidence).
+
 1. Establish a safe reference capture procedure first: clean isolated compositor/session with synthetic widgets, synthetic clock/media/notifications and no private content. Record source commit, actual style, loaded theme and opacity, output resolution, logical dimensions, scale/DPR, font files and versions, animation/power mode and fullscreen state. Confirm metadata and actual rendered font; `fc-match` alone is not proof of Qt's selected face. No such capture was made here.
 2. Compare equivalent states: idle, hover, press, focus, expanded, closing, notification, OSD, fullscreen and style changes only where applicable. Record absent, disabled and loading states separately. Never claim real pixels from the schematic.
 3. Objective checks: source-derived baseline bar heights, padding, section bounds, geometric contour landmarks, pill spacing/target interpolation, clipping, reserved region and contrast values under identical input. Preserve coordinates in logical units and record raster scale. Check behavior with varied text and scale; no arbitrary fidelity percentage.
@@ -149,6 +202,9 @@ These replacements are conceptual. They do not establish that removing any upstr
 5. Subjective review: compare silhouette, visual weight, typography and motion with the user; acceptance depends on user judgment and legal review. No visual reproduction has yet been evaluated.
 
 ## Coverage and readiness
+
+This table records the initial source-study baseline. The current
+laboratory results are recorded [above](#current-island-visual-v1-evidence).
 
 | Area | Source coverage | Pixel/runtime validation | Outstanding |
 |---|---|---|---|
