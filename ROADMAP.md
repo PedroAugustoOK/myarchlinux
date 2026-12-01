@@ -38,4 +38,4 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 3. V23-07 — remaining component motion and effect evidence.
 4. V32-06 — palette and typography.
 
-Codex uses this provisional order, current evidence and the owner's authorized scope to select the next task. The GUI effect scope passed through a separate private Wayland route after the Stage 46 offscreen block. V32-02 is suspended. V32-04 requires a separate runtime-integration decision. Island Visual v1 has not passed its [quality gate](docs/visual/island-visual-quality-gate.md).
+Codex uses this provisional order, current evidence and the owner's authorized scope to select the next task. The GUI effect scope passed through a separate private Wayland route after the Stage 46 offscreen block. V32-02 is suspended. V32-04 requires a separate runtime-integration decision. Island Visual v1 has not passed its [quality gate](docs/visual/island-visual-quality-gate.md#current-island-visual-v1-gate).

@@ -52,7 +52,7 @@ scope.
 
 These differences are recorded for review. The owner retains visual
 acceptance and product decisions under the [approved scope](../decisions/0002-project-principles-and-scope.md).
-The current [quality gate](island-visual-quality-gate.md) remains open.
+The [current quality gate](island-visual-quality-gate.md#current-island-visual-v1-gate) remains open.
 Layer-shell focus, real output ownership and scale, physical graphics,
 performance and service integration require separate evidence and
 applicable authorization. Capture reproducibility retains its

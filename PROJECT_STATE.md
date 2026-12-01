@@ -62,8 +62,8 @@ collects the measured contracts and differences for owner review.
   progress and discrete OSD, and
   [Music progress roles and compact interaction](docs/visual/island-control-music-experiment.md#paired-music-progress-interaction),
   including [pointer mapping and focused keyboard input](docs/visual/island-control-music-experiment.md#compact-music-seek-mapping-and-keyboard).
-- Island Visual v1 is **not approved as complete**. See the [roadmap](ROADMAP.md)
-  for independent defects, priorities and proposed sequence.
+- The [Island Visual v1 gate](docs/visual/island-visual-quality-gate.md#current-island-visual-v1-gate)
+  remains open for visual review. The [roadmap](ROADMAP.md) tracks independent defects.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
   Qt Quick windows. No real services or production shell are authorized here.
 - Preserve the functional desktop, Hyprland, SSH, personal files and configuration.

@@ -1,8 +1,33 @@
-# Island visual quality gate — stage 23
+# Island Visual v1 quality gate
+
+## Current Island Visual v1 gate
+
+The gate remains open for owner review. This reading uses the published
+laboratory at `8dfe4bf040fb3d58dee13c49e117d3ce0c897af5` on
+2026-12-01. The Stage 23 and Stage 32 sections retain the findings
+from their respective revisions. The [roadmap](../../ROADMAP.md#defect-register)
+carries the current defect statuses.
+
+| Stage 32 exit criterion | Current laboratory evidence | Remaining work or decision |
+|---|---|---|
+| Critical clipping, bounds and compact access | V23-01 has a notification-body negative control. V23-02 passed the synthetic 320–1920 logical viewport matrix in both modes and selected clipped-control checks at 1×. | The declared coverage applies to the measured windows and interaction cases. Physical scaling and output ownership are part of a separate runtime decision. [Compact validation](island-compact-geometry.md#stage-35--risk-based-compact-accessibility-validation) |
+| Input, priority and lifecycle | Synthetic interaction covers target handoff, Loader cleanup and interruption, transient priority, tray keyboard, and System Usage popup teardown. The Music midpoint, off-center pointer and focused keyboard cases have independent coverage. | The host and native-slider differences are owner review choices. Broader runtime focus remains V32-04. [Handoff](island-center-expansion.md#paired-island-host-handoff), [tray](island-tray-menu-experiment.md#v32-03-keyboard-navigation), [selectors](island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds), [Music input](island-control-music-experiment.md#compact-music-seek-mapping-and-keyboard) |
+| Source-relative typography, palette, icons and assets | Targeted comparisons cover local labels, card content, roles and reviewed mark groups. The review draft lists observed differences in the notification, Dashboard, Music and tray. | Record which visual differences the owner accepts and which require refinement. Resolve individual third-party asset rights before distribution. [Measured differences](minflair-visual-specification.md#measured-differences-for-owner-review), [icon assessment](island-icon-fidelity.md#stage-45--consolidated-icon-audit), [asset provenance](visual-assets-and-licenses.md) |
+| Mask and shadow raster controls | The private CPU-backed OpenGL and Vulkan probe validates sampled Wallpaper, Music artwork, notification artwork and Island/Convex effects with controls. The software raster shadow check still has a precondition skip. | The CPU-RHI results cover the declared renderer and assets. Hardware and compositor-level behavior remain open. [Wallpaper probe](island-wallpaper-experiment.md#private-wayland-validation), [shadow assessment](codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison) |
+| Representative temporal sampling | Selected pill, transient and host trajectories, Music track hover and empty history fades have measured interior samples and documented tolerances. | V23-06 and V23-07 remain partial. The observed direction, timing and layout differences require review at the component level. [Current evidence](minflair-visual-specification.md#current-island-visual-v1-evidence) |
+| Inert behavior and reproducible evidence | The laboratory runs isolated tests and captures with synthetic inputs. The A/B/C capture policy distinguishes repeatable pixels, qualitative comparisons and insufficient evidence. | V32-02 remains suspended. Use each fixture's evidence class and renderer. The user retains authorization for real service and runtime integration. [Capture policy](island-capture-reproducibility.md#evidence-policy-and-disposition), [approved scope](../decisions/0002-project-principles-and-scope.md) |
+
+The owner reviews the [measured visual differences](minflair-visual-specification.md#measured-differences-for-owner-review)
+before visual acceptance. V32-04 remains a separate decision for
+layer-shell focus, output ownership, physical scale and compositor
+behavior. Bounded synthetic measurements can continue while these
+decisions are pending.
+
+## Stage 23 baseline
 
 This is an experimental quality baseline, not a declaration of production readiness or the end of Island refinement. Source reference: Minflair `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`. The pinned `BaseNotifLayer.qml:22–28` specifies 380 width with zero Island flare, content height + 12×2 + 4, minimum 36; `IslandCenterPill.qml:36–53` gives radius 20 and interpolation. Original references and GPLv3 hashes are preserved in the [laboratory inventory](../../experiments/visual/README.md). No source or asset was copied in this stage.
 
-## Confirmed notification defect
+### Confirmed notification defect
 
 A controlled Qt 6.12 offscreen/software fixture using Geist measured the stage 22 short notification immediately after creation: capsule height **52**, body height **28**, app/title/message painted heights **12/16/13**, message bottom at **y=53**, and timer track starting at **y=50**, all mapped to the notification layer. The text therefore exceeded its body and overlapped the progress track. The separate premeasurement Column was `visible: false`, so its effective child visibility and positioner geometry could be zero or stale; the rendered ColumnLayout still displayed the actual text. Sequence-dependent measurements also showed stale heights after content changed. This establishes a real defect in the controlled fixture; it does not prove the exact cause of an independently viewed user screenshot that was not available for inspection here.
 
@@ -91,4 +116,4 @@ Expanded tray menus have **PARTIAL/SYNTHETIC** evidence for bounded geometry, mo
 
 ## Stage 32 consolidated gate — not ready
 
-The current [Island Visual v1 audit](island-visual-v1-audit.md) supersedes the historical scope of the matrix above while preserving its original observations. It includes every named panel, idle composition, tray, transient and OSD with six-dimensional evidence, a prioritized defect register and exit criteria. V23-01, V23-08 and the stage-29 Record Full icon correction remain resolved; compact geometry V23-02 is still open. An isolated stage-32 probe measures the 1040-wide wallpaper capsule outside compact viewports. Software wallpaper masking is a documented substitute; shadow, compatible-backend mask and full motion comparisons remain pending. The 373-file [capture inventory](island-capture-inventory.csv) distinguishes historical and unestablished current evidence. Neither the baseline's shadow skip nor successful synthetic-window focus implies a production pass.
+The [Stage 32 Island Visual v1 audit](island-visual-v1-audit.md) expanded the scope of the matrix above while preserving its original observations. It includes every named panel, idle composition, tray, transient and OSD with six-dimensional evidence, a prioritized defect register and exit criteria. V23-01, V23-08 and the stage-29 Record Full icon correction remain resolved; compact geometry V23-02 was still open at Stage 32. An isolated stage-32 probe measures the 1040-wide wallpaper capsule outside compact viewports. Software wallpaper masking is a documented substitute; shadow, compatible-backend mask and full motion comparisons remain pending. The 373-file [capture inventory](island-capture-inventory.csv) distinguishes historical and unestablished current evidence. Neither the baseline's shadow skip nor successful synthetic-window focus implies a production pass.
