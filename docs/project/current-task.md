@@ -2,8 +2,8 @@
 
 - **Round** `island-calendar-paired-pointer-roles`
 - **Roadmap item** [V32-06](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex extends the fixed-date Calendar pair with pointer exercises after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired transient notification hover pause and resume round under V23-06 and V23-07. Use the existing replacement fixture with an inert lock/progress model to measure pointer entry and the common leave debounce.
 - **Comparison base** `c6c36472c566e9e1033c11ef765de65958a934de`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -26,3 +26,23 @@ the fixed current day, plus weekday and title roles.
   The source's live-time reset is outside the comparison.
 - Run focused and complete isolated checks. Review and publish
   evidence, exact next action and verified remote SHA.
+
+## Result and review
+
+Both Calendar fixtures navigate the year boundary through actual
+clicks and wheel events. The sampled ordinary, adjacent-month and
+current-day hover roles agree, as do the weekday and title roles.
+[Calendar evidence](../visual/island-calendar-experiment.md#paired-calendar-pointer-and-hover-roles).
+
+Codex reviewed the diff from the recorded base. The fixture fixes the
+date and avoids the source's live-time reset. Remote main held the
+plan at `67ad8f2a978f0f9f191e6717abec0c5a0682d9fd` before implementation.
+
+## Verification
+
+The focused Qt 6.12.1 offscreen/software Calendar suite reported four
+passes with zero failures or skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+160 differential Qt, 148 integrated Qt and 18 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.

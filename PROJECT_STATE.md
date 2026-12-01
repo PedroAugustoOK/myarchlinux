@@ -73,6 +73,7 @@ collects the measured contracts and differences for owner review.
   [Clipboard text rows](docs/visual/island-clipboard-experiment.md#paired-clipboard-text-row-roles),
   [Wallpaper cards](docs/visual/island-wallpaper-experiment.md#paired-wallpaper-card-title-and-border-roles)
   and [search](docs/visual/island-wallpaper-experiment.md#paired-wallpaper-search-text-and-focus),
+  [Calendar pointer roles](docs/visual/island-calendar-experiment.md#paired-calendar-pointer-and-hover-roles),
   progress and discrete OSD, and
   [Music progress roles and compact interaction](docs/visual/island-control-music-experiment.md#paired-music-progress-interaction),
   including [pointer mapping and focused keyboard input](docs/visual/island-control-music-experiment.md#compact-music-seek-mapping-and-keyboard),
@@ -91,7 +92,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [notification history clear-all round](docs/visual/island-notification-center-experiment.md#paired-notification-history-clear-all-motion)
+The [Calendar pointer round](docs/visual/island-calendar-experiment.md#paired-calendar-pointer-and-hover-roles)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader

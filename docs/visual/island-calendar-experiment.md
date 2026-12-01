@@ -13,3 +13,25 @@ The original file runs unmodified with minimal inert theme, Constants and System
 `experiments/visual/preview/capture-calendar.sh` uses a fresh temporary HOME/XDG, nonexistent D-Bus, offscreen/software, scale 1, 1280×720 and fixed synthetic time. It checks visible calendar, current-day highlight, title, geometry and PNG integrity before copying. Geist was reported by the clock fixture. Available captures: [Three-Pill November](../../experiments/visual/preview/references/calendar-three.png), [Single November](../../experiments/visual/preview/references/calendar-single.png), [October](../../experiments/visual/preview/references/calendar-october.png), [December](../../experiments/visual/preview/references/calendar-december.png), [January 2027](../../experiments/visual/preview/references/calendar-january.png), [pt_BR](../../experiments/visual/preview/references/calendar-pt-br.png), and [hover](../../experiments/visual/preview/references/calendar-hover.png). Prior references are preserved in `references/stage19/`. Captures have no real calendar, notifications or private content. [Qt DayOfWeekRow](https://doc.qt.io/qt-6/qml-qtquick-controls-dayofweekrow.html) and [Qt MonthGrid](https://doc.qt.io/qt-6/qml-qtquick-controls-monthgrid.html) supply locale-driven native calendar presentation.
 
 Final verification: `python -m unittest discover -s tests -v` reported 9 Python tests passed; nested differential tests reported 47 passed, zero failed, one skipped (the existing software-shadow precondition), and integrated preview tests reported 18 passed, zero failed and zero skipped. The existing fixture WidgetLoader `enabled` override warning remains. The calendar capture runner reported nine passes including setup and cleanup, and the existing preview capture runner reported 26 passes. The tests exercise actual Qt Quick Test mouse-wheel and hover events in the isolated offscreen environment; they do not assert real desktop input behavior.
+
+## Paired Calendar pointer and hover roles
+
+The [paired Calendar fixture](../../tests/qml/tst_calendar.qml)
+uses the existing fixed 2026-11-16 input and the common Qt locale.
+Actual next and previous clicks and vertical wheel events navigate
+from November through December to January 2027 and back. Both
+title labels use the accent away from the current month and the
+foreground role on return.
+
+The compared weekday label shares muted color, font family and
+size. On pointer entry an ordinary current-month cell uses the
+secondary surface. An adjacent-month cell keeps its transparent
+fill. The fixed current day keeps its accent fill and bold
+background-colored text. These cases compare Qt roles under the
+stated pointer events. The source's live-time reset path stays
+outside the fixture.
+
+The focused Qt 6.12.1 offscreen/software Calendar check reported
+four passes. The complete isolated suite reported 19 Python,
+160 differential Qt, 148 integrated Qt and 18 compact Qt passes
+with zero failures and the known software-shadow skip.
