@@ -110,6 +110,10 @@ files remain local and unstaged; after restoring write and network access, revie
 them, verify `origin/main`, then stage only the Stage 46 files and commit/push
 without force. Do not include the unrelated local files.
 
+**Publication update:** The Stage 46 work was subsequently committed in
+[`41adfc4`](https://github.com/PedroAugustoOK/myarchlinux/commit/41adfc4) and is
+on the published `main`. The technical status of V32-01 remains open.
+
 Final official regression repeated the initial results: 17 Python, 47 differential
 Qt with the same one shadow skip, 138 integrated Qt and 16 compact Qt passes,
 zero failures and no Python skips. The known property-cache warning and Wallpaper

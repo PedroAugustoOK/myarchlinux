@@ -1,6 +1,6 @@
 # MyArchLinux Roadmap
 
-This is the concise phase plan and current defect register. [PROJECT_STATE.md](PROJECT_STATE.md) is the immediate handoff; the [visual audit](docs/visual/island-visual-v1-audit.md) and linked reports contain evidence. Historical register entries may be superseded by later stage updates. Priorities are impact classifications, not deadlines.
+This is the concise phase plan and current defect register. See [PROJECT_STATE.md](PROJECT_STATE.md) for the project snapshot and the [active round](docs/project/current-task.md) for the work to resume. The [visual audit](docs/visual/island-visual-v1-audit.md) and linked reports contain evidence. Historical register entries may be superseded by later stage updates. Priorities are impact classifications, not deadlines.
 
 ## Development phases
 

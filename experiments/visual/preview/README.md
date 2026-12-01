@@ -18,6 +18,11 @@ Palette roles use `#030107`, `#d1d1d1`, `#a77ef5` and `#f57eb6`; the surrounding
 
 ## Reproducible synthetic captures
 
+Run the historical capture command below in a disposable export. It writes into
+the export's versioned `references/` path. The
+[`capture-stage40.sh`](capture-stage40.sh) runner for Music transport crops accepts
+an explicit new output directory.
+
 ```sh
 experiments/visual/preview/capture.sh
 python -m unittest discover -s tests -v

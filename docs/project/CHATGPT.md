@@ -8,20 +8,57 @@ The repository is authoritative for project context. Source code and inspected e
 
 ## Fresh-session bootstrap
 
-1. Verify repository access and current `main` HEAD.
-2. Read [AGENTS.md](../../AGENTS.md), [PROJECT_STATE.md](../../PROJECT_STATE.md), [ROADMAP.md](../../ROADMAP.md), and this file.
-3. Consult applicable [decision records](../decisions/) and only task-specific code and reports.
-4. Consult [history](../history/stages-01-45.md), audits and detailed visual reports on demand; do not load the full archive by default.
+1. Open the [published repository](https://github.com/PedroAugustoOK/myarchlinux) on `main` and identify its current commit. With Git, fetch before inspecting `origin/main` and check local changes separately before switching or editing.
+2. Read [AGENTS.md](../../AGENTS.md), [PROJECT_STATE.md](../../PROJECT_STATE.md), and the [active round](current-task.md) at that revision. Follow any work branch and checkpoint recorded in the round. Identify the round ID, status, last published result, and next action.
+3. Read the relevant [roadmap entry](../../ROADMAP.md), [decisions](../decisions/), code and evidence. Consult [history](../history/stages-01-45.md) and detailed audits when the round calls for them.
 
 If repository access fails, say so and request the minimum necessary context. Do not pretend to have inspected an inaccessible file or commit.
 
 ## Development and review
 
-Use the established cycle: **plan → prompt → execute → validate → document → commit → push → review → user acceptance → next authorized task**. Direct-to-main is valid for reviewed, bounded changes; a short-lived branch can isolate a risky experiment. Never force-push or discard unsynchronized work. No mandatory pull request, additional human reviewer or organizational approval chain is imposed.
+Use one [active round](current-task.md) on published `main`. It contains the exact prompt and material clarifications, authorization, base commit, result, and next action. The project state summarizes the project, the roadmap tracks priorities, and the decision records define durable approvals. Git preserves previous rounds and corrections to the active file.
 
-For a Codex delivery, verify the published commit and inspect the diff, relevant implementation, tests and documentation. Distinguish reported execution from independently rerun verification, identify concrete defects and limitations, avoid repeating completed investigations and recommend a bounded next task. Do not automatically start it. Prompts should be specific, grounded, scoped, verifiable, reversible and proportional, identifying the relevant baseline, restrictions, acceptance and report; avoid repeating established boilerplate or loading unrelated documents.
+### Prepare and authorize
 
-Use Brazilian Portuguese for conversations. Historically Codex prompts have normally been in Brazilian Portuguese; the user may request English prompts. Code, documentation, technical comments and commits are in English. The English used for this migration does not change the standing prompt-language preference.
+ChatGPT reviews the published result or the current project state, then drafts one bounded prompt. Include the round ID, comparison base, objective, scope, acceptance criteria and required verification. Use stable repository paths and cite existing evidence. A prepared prompt is a proposal.
+
+The owner authorizes execution by explicitly approving the scope or pasting the prompt into Codex as a request to execute it. Any approval required by [AGENTS.md](../../AGENTS.md) still applies. Record and publish the verbatim prompt and authorization on `main` before implementation. If ChatGPT has read-only access, include that action in the prompt for Codex. Preserve any later scope changes and correction prompts in the same round. Check the current published round, local changes, and comparison base before proceeding. If the base or scope has changed materially, reconcile it with the owner.
+
+### Execute and publish
+
+Codex makes the authorized changes, runs relevant checks and records what was observed. Report the commands, environment, passes, failures and skips, with links to evidence. A published checkpoint for unfinished work includes the last completed step and the first step to resume. For a blocker, capture the specific prerequisite, decision or failure that prevents progress and identify who takes the next action.
+
+Bounded changes can use `main`; a short-lived branch can isolate an experiment. For branch work, keep the round discoverable from `main` and record the branch and exact checkpoint SHA there after verifying publication. When implementation and handoff share a commit on `main`, identify the delivery as the commit that published the delivery entry. Get its SHA from Git history, or include it in the message to the owner after committing. For a separate implementation commit, record its SHA in the entry. Compare against the recorded base even when `main` has advanced.
+
+Push without force and verify the remote commit. If publication fails, preserve the local commit and record the failure, local SHA and last confirmed remote SHA in the handoff to the owner. Another account can resume from the last **published** checkpoint. Reconcile unpublished work on the original checkout before replacing or restarting the round. Review readiness requires a confirmed remote delivery.
+
+### Review and continue
+
+The owner can tell ChatGPT `Terminou. Revise main @ <SHA> e prepare o próximo prompt.` If no SHA is provided, use the published active round and verify the delivery revision. Inspect the diff from the recorded base, implementation, tests and evidence against the authorized prompt. Distinguish Codex's reported results from independently rerun checks. Record findings and the next action in the active round. If ChatGPT has read-only access, provide the exact review entry for the owner to publish through Codex.
+
+Keep corrections under the same round ID. After owner acceptance, record the decision and publish it before replacing the record with the next round. If the owner redirects work before acceptance, first publish that decision and how to recover the previous round. A new prompt can be drafted alongside the review. Execution begins with authorization of that prompt.
+
+| Status | Next action |
+|---|---|
+| `Prepared` | Owner decides whether to authorize the recorded prompt. |
+| `Authorized` | Codex starts or resumes the exact scope from the recorded checkpoint. |
+| `Ready for review` | ChatGPT reviews the confirmed published delivery, or the owner decides after a recorded satisfactory review. |
+| `Changes requested` | Codex applies the recorded corrections when the owner authorizes them. |
+| `Blocked` | The recorded actor resolves the prerequisite. Codex resumes when the record establishes that the remaining scope is authorized. |
+| `Accepted` | ChatGPT prepares the next candidate from the roadmap. |
+
+For a new round, use the following fields. State which action is pending even when the status has more than one possible next actor.
+
+```text
+Round ID, roadmap item, status, next actor and action
+Comparison base, work branch, published checkpoint or delivery
+Verbatim prompt and authorization
+Result, last completed step, first pending step, and evidence
+Validation commands, environment and observed results
+Review findings and owner decision, when available
+```
+
+Use Brazilian Portuguese for conversations and normally for Codex prompts. Keep code, documentation, technical comments and commits in English. Preserve the language and wording of verbatim prompts and approvals.
 
 ## Desktop-to-notebook SSH workflow
 
@@ -37,6 +74,6 @@ Run `python -m unittest discover -s tests -v` and report actual output. The Stag
 
 `tests/test_appstate_qml.py` reads `MINFLAIR_AUDIT_SOURCE`, defaulting to `~/.minflair`; `OriginalAppStateTest.test_original_with_inert_imports` requires the three named source files, Qt runner, pinned source revision `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`, and clean audited QML paths. It does **not** require the audit binary. `tests/test_audit_contracts.py` uses the same source variable and `MINFLAIR_AUDIT_BINARY`, defaulting to `$MINFLAIR_AUDIT_SOURCE/target/release/minflair`: `Contracts.test_xdg_preference_paths` requires the binary file and source helper script; `Contracts.test_pull_dry_run_changes_isolated_checkout` requires the binary file. Their individual guards check file presence, not binary build provenance. Source pinning does not prove which source built the existing audited executable.
 
-If **both** the Minflair source and binary are unavailable and other dependencies remain available, the expected reduced baseline is 14 Python passes and three skips (the three methods above), no differential Qt execution, 138 integrated and 16 compact Qt passes: aggregate 168 nested reported passes. These are expectations, not newly observed results. Missing Qt, ImageMagick or other tools can introduce further skips/failures. Absence of external audit inputs alone is not a regression of the project-owned visual laboratory. The tests' isolated pull/dry-run operates on a temporary local Git fixture; no live installer is run.
+At `1667cb8`, a reduced run without both Minflair inputs reported 14 Python passes and three skips (the three methods above), 138 integrated and 16 compact Qt passes, with no failures. The differential Qt suite did not run. Missing Qt, ImageMagick or other tools can change the result. The isolated pull/dry-run test uses a temporary local Git fixture.
 
 Known observations include the WidgetLoader property-cache warning, Wallpaper incubation/context-destruction messages, software-shadow skip and [capture reproducibility limits](../visual/island-capture-reproducibility.md). Do not claim they are resolved. Preserve the A/B/C evidence policy: A has demonstrated exact repeated pixels under declared conditions; B is qualitatively comparable but not proven deterministic; C has insufficient provenance or conditions. Do not present synthetic tests as production integration.

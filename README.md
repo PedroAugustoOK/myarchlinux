@@ -4,4 +4,6 @@ MyArchLinux is an incremental project to create a cohesive, minimal, keyboard-fo
 
 The present priority is visual reverse engineering and a reviewable specification. An isolated [experimental visual laboratory](experiments/visual/preview/README.md) already exists with synthetic data and inert actions; it is not a production shell. A project-owned shell and later Arch environment integration require separate authorization.
 
-Start with [PROJECT_STATE.md](PROJECT_STATE.md), [ROADMAP.md](ROADMAP.md), [AGENTS.md](AGENTS.md), and relevant [decisions](docs/decisions/). For ChatGPT sessions consult [CHATGPT.md](docs/project/CHATGPT.md). The former chronological root state is preserved byte-for-byte in [stages 01–45](docs/history/stages-01-45.md); its legacy relative links were written for the repository root and may not resolve from the archive location. Consult history and detailed evidence when needed.
+To resume development from a new account or session, open [PROJECT_STATE.md](PROJECT_STATE.md) and the [active round](docs/project/current-task.md) on the published default branch. The [collaboration workflow](docs/project/CHATGPT.md) explains how to execute or review the round and publish the next handoff. See [AGENTS.md](AGENTS.md) for working instructions, the [roadmap](ROADMAP.md) for priorities, and [decisions](docs/decisions/) for approved scope.
+
+The former chronological root state is preserved byte-for-byte in [stages 01–45](docs/history/stages-01-45.md). Interpret legacy relative links in that archive from the repository root.

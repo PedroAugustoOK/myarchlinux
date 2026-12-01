@@ -1,5 +1,8 @@
 # Project State — Current Handoff
 
+For the exact work to resume, read the [active round](docs/project/current-task.md)
+on the published default branch and follow the [workflow](docs/project/CHATGPT.md).
+
 ## Current phase
 
 MyArchLinux is an experimental, isolated **Island Visual v1** Qt Quick laboratory.
@@ -7,9 +10,10 @@ The project aims at a cohesive, minimal, modular, keyboard-focused and maintaina
 Linux desktop environment that can progressively replace Omarchy in daily use.
 It is not a production shell or necessarily a complete Linux distribution.
 
-The last technical investigation is **Prompt 46 — Graphics Backend and Mask Validation**, environment blocked within the tested isolated paths.
-The last verified technical baseline is `b5a929440dbe66c868780dc1647634f25c205374`.
-Prompt 45.1 is documentation-only; use `git rev-parse HEAD` for the actual current HEAD.
+The last technical investigation is **Prompt 46 — Graphics Backend and Mask
+Validation**, published in `41adfc4` with the environment block documented.
+Its regression results are recorded below. Use the published branch head for
+the current repository revision.
 Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 
 ## Status and boundaries
@@ -44,12 +48,10 @@ The sum **218** combines nested reported passes; it is not
 218 independent cases. The WidgetLoader property-cache warning, Wallpaper
 incubation/context-destruction QINFO and capture nondeterminism remain known.
 
-With both Minflair source and audit executable unavailable, but other dependencies
-present, the expected reduced result is **14 Python passes, 3 Python skips**,
-**no differential Qt execution**, **138 integrated** and **16 compact** passes
-(sum **168** nested reported passes). These are expectations, not a claim that
-this environment has been executed. Extra missing tools can change the result.
-The exact inputs and individual skip conditions are in [ChatGPT workflow](docs/project/CHATGPT.md#validation-environments).
+At `1667cb8`, a reduced run without the external Minflair inputs reported
+**14 Python passes, 3 Python skips, 138 integrated Qt passes and 16 compact Qt
+passes**, with no failures. The differential Qt suite did not run. The exact
+inputs and skip conditions are in the [validation guide](docs/project/CHATGPT.md#validation-environments).
 Run `python -m unittest discover -s tests -v`; report actual passes and skips.
 
 The real workflow is desktop workstation → SSH → development notebook → Codex CLI
@@ -69,14 +71,11 @@ for consumers, remove the versioned `~/.local/share/myarchlinux/rea-7.0.0`
 directory. The registration uses the current versioned Node executable; moving
 or removing that runtime requires updating the registration.
 
-Stage 46 did not validate masks or close V32-01. A future bounded investigation
-may establish a reproducible isolated RHI context before executing effect
-controls; installing components or accessing the functional desktop requires
-separate authorization. Do not automatically start another stage. The current
-execution could not stage because `.git` is read-only or query GitHub because of
-DNS/network restrictions. Stage 46 changes remain local and unstaged; verify
-remote synchronization and stage only those changes before publishing. Preserve
-the unrelated pre-existing local work.
+Stage 46 ended before executing the effect controls. A new investigation needs
+explicit scope and a different, testable path to an isolated RHI context.
+Installing components or accessing the functional desktop requires separate
+authorization. See [V32-01](ROADMAP.md#defect-register) for the open technical
+item. The previous loop handoff is preserved in Git at `d591c6e:STATE.md`.
 
 ## Essential references
 
