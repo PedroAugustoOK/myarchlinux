@@ -18,9 +18,9 @@ an unresolved question. The diagrams are original schematic reconstructions.
 
 ## Current Island Visual v1 evidence
 
-This section builds on the laboratory baseline at
-`f585f5948544df37f7c356c1a9298a95c826ea07` on 2026-12-01.
-Individual reports identify later measurements. Most checks use isolated Qt 6.12 software rendering
+This section summarizes published evidence through laboratory
+revision `3aeb0778985a686b313361ada1526b24167305e9` on 2026-12-01.
+Individual reports identify each measurement. Most checks use isolated Qt 6.12 software rendering
 and synthetic service inputs. The private effect fixtures use CPU-backed
 OpenGL and Vulkan. The [roadmap](../../ROADMAP.md) tracks each defect,
 and the [project state](../../PROJECT_STATE.md) records the approved
@@ -29,7 +29,7 @@ scope.
 | Area | Verified under the declared inputs | Evidence |
 |---|---|---|
 | Island geometry and movement | Paired left, center and right pills agree on selected geometry, directions and intermediate progress. The center fixture compares geometry at eight landmarks in each direction. | [Side pills](island-left-pill-experiment.md#paired-motion-samples), [center pill](island-center-expansion.md#paired-center-pill-motion) |
-| Host handoff and compact layout | Seven paired routing and settled-close cases cover center and side targets, Single mode and media preferences. Synthetic compact bounds cover 320 through 1920 logical units where exercised, including software-rendered subsets at 1.25×, 1.5× and 2×. A queued compact handoff assigns Qt typing to the latest input panel. Tray and System Usage have separate Qt keyboard and popup evidence. | [Host](island-center-expansion.md#paired-island-host-handoff), [queued focus](island-center-expansion.md#compact-latest-panel-input-focus), [compact](island-compact-geometry.md#stage-35--risk-based-compact-accessibility-validation), [scale 2](island-compact-geometry.md#offscreen-compact-geometry-at-scale-two), [fractional scales](island-compact-geometry.md#offscreen-compact-geometry-at-fractional-scales), [tray](island-tray-menu-experiment.md#v32-03-keyboard-navigation), [selectors](island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds) |
+| Host handoff and compact layout | Seven paired routing and settled-close cases cover center and side targets, Single mode and media preferences. Synthetic compact bounds cover 320 through 1920 logical units where exercised, including software-rendered subsets at 1.25×, 1.5× and 2×. A queued compact handoff assigns Qt typing to the latest input panel. Wallpaper recovers after the sampled Loader close phases. Tray and System Usage have separate Qt keyboard and popup evidence. | [Host](island-center-expansion.md#paired-island-host-handoff), [queued focus](island-center-expansion.md#compact-latest-panel-input-focus), [Loader recovery](island-wallpaper-experiment.md#bounded-wallpaper-loader-lifecycle-diagnostic), [compact](island-compact-geometry.md#stage-35--risk-based-compact-accessibility-validation), [scale 2](island-compact-geometry.md#offscreen-compact-geometry-at-scale-two), [fractional scales](island-compact-geometry.md#offscreen-compact-geometry-at-fractional-scales), [tray](island-tray-menu-experiment.md#v32-03-keyboard-navigation), [selectors](island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds) |
 | Dashboard | Both wide fixtures measure 714 × 367. At 440 units the layouts share card order and spacing. Tested child roles cover profile text and statistics, contribution cells and header, update states and quote typography. Compact wheel routing yields to the containing Dashboard at the horizontal boundary. Quote replacement has paired fade samples. | [Composition](island-dashboard-experiment.md#paired-dashboard-composition), [quote](island-dashboard-experiment.md#v23-05-matched-quote-typography), [profile header](island-dashboard-experiment.md#paired-dashboard-profile-header-roles), [contribution cells](island-dashboard-experiment.md#v23-05-matched-contribution-colors), [contribution header](island-dashboard-experiment.md#paired-contribution-card-header), [wheel routing](island-dashboard-experiment.md#paired-contribution-wheel-routing), [quote motion](island-dashboard-experiment.md#paired-dashboard-quote-replacement-motion) |
 | Notification and OSD | Paired title and body text, replacement trajectories, hover timing, horizontal gestures and artwork masks have separate evidence. Progress and discrete OSD tests cover geometry, text and muted roles. | [Text](island-transient-experiment.md#matched-notification-text-evidence), [replacement](island-transient-experiment.md#paired-replacement-trajectories), [hover timing](island-transient-experiment.md#paired-transient-hover-timing), [horizontal drag](island-transient-experiment.md#paired-transient-horizontal-drag), [artwork](island-transient-experiment.md#synthetic-artwork-replacement-demo), [progress OSD](island-transient-experiment.md#paired-progress-osd), [discrete OSD](island-transient-experiment.md#paired-discrete-osd) |
 | Notification history | Matching foreground and muted roles cover the title, zero/one/two counts and empty-state labels at 400 and 260 units with inert collaborators. The 260-unit empty fade was sampled in both directions and during reversal. | [History text](island-notification-center-experiment.md#paired-notification-history-text-roles), [empty fade](island-notification-center-experiment.md#paired-notification-history-empty-fade) |
@@ -68,9 +68,9 @@ performance and service integration require separate evidence and
 applicable authorization. Capture reproducibility retains its
 [existing evidence policy](island-capture-reproducibility.md).
 
-The complete run at the baseline revision reported 19 Python, 108 differential Qt, 148
-integrated Qt and 16 compact Qt passes with zero failures and one
-known software-shadow skip. The private effect probe reports 17
+The complete standard run at the review revision reported 19 Python,
+163 differential Qt, 148 integrated Qt and 22 compact Qt passes with
+zero failures and one known software-shadow skip. The private effect probe reports 17
 passes per backend. Reproduction and the reduced environment are
 described in the [validation guide](../project/CHATGPT.md#validation-environments).
 

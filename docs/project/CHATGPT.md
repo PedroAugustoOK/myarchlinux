@@ -95,7 +95,9 @@ The expanded differential fixture had less than four seconds of
 margin under the previous 30 s deadline at the slowest observed time.
 The 40 s limit restores over 13 seconds of margin against that
 sample. Successful cases finish normally when the process exits.
-These observations describe test execution in this environment.
+At `3aeb077` the expanded suites reported 32.1 s differential,
+59.1 s integrated and 24.8 s compact. These observations describe
+test execution in this environment.
 
 `tests/test_appstate_qml.py` reads `MINFLAIR_AUDIT_SOURCE`, defaulting to `~/.minflair`; `OriginalAppStateTest.test_original_with_inert_imports` requires the three named source files, Qt runner, pinned source revision `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`, and clean audited QML paths. It does **not** require the audit binary. `tests/test_audit_contracts.py` uses the same source variable and `MINFLAIR_AUDIT_BINARY`, defaulting to `$MINFLAIR_AUDIT_SOURCE/target/release/minflair`: `Contracts.test_xdg_preference_paths` requires the binary file and source helper script; `Contracts.test_pull_dry_run_changes_isolated_checkout` requires the binary file. Their individual guards check file presence, not binary build provenance. Source pinning does not prove which source built the existing audited executable.
 

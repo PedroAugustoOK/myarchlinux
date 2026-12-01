@@ -2,8 +2,8 @@
 
 - **Round** `island-visual-review-evidence-refresh`
 - **Roadmap item** [Visual specification and experimental validation](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`
-- **Next actor and action** Codex reconciles the current visual gate with the published measurements after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired Music player badge round under V32-06. Use the existing inert metadata fixture to compare the configured and unconfigured badge geometry, typography and palette.
 - **Comparison base** `3aeb0778985a686b313361ada1526b24167305e9`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -26,3 +26,26 @@ and keep physical integration and deferred asset rights separate.
 - Verify local report and heading links, run the complete standard
   suite, and review the current diff. Publish with the exact next
   bounded action and confirm the remote SHA.
+
+## Result and review
+
+The gate now references the current published synthetic scale,
+handoff, warning recovery and notification evidence. The visual
+draft identifies its current baseline and open owner choices.
+Historical baselines, the asset review and distinct physical runtime
+decision remain available. [Current gate](../visual/island-visual-quality-gate.md#current-island-visual-v1-gate).
+
+Codex reviewed the diff from the recorded base. The concise state
+links to the visual evidence table and avoids repeating component
+details. Remote main held the plan at
+`4ae4439284bf934f973be6dc0f2d39cfa242d7b4` before implementation.
+
+## Verification
+
+Local Markdown checks validated 105 file and heading links across the
+updated review sections. The complete standard
+`python -m unittest discover -s tests -v` run with Qt 6.12.1
+offscreen/software reported 19 Python, 163 differential Qt,
+148 integrated Qt and 22 compact Qt passes, zero failures and the
+known differential software-shadow skip. `git diff --check` passed
+from the comparison base.

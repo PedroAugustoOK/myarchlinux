@@ -30,35 +30,17 @@ collects the measured contracts and differences for owner review.
   remaining visual differences are proposed for acceptance, not user-approved.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private
   CPU-backed OpenGL and Vulkan, with the software stand-in retained.
-- V23-05 Dashboard cards: **partially resolved** after paired quote
-  typography, contribution color, update status,
-  [profile header](docs/visual/island-dashboard-experiment.md#paired-dashboard-profile-header-roles) and profile sections,
-  [wide and vertical composition](docs/visual/island-dashboard-experiment.md#paired-dashboard-composition),
-  [contribution-grid fades](docs/visual/island-dashboard-experiment.md#paired-contribution-grid-edge-fades),
-  the [contribution header](docs/visual/island-dashboard-experiment.md#paired-contribution-card-header),
-  [nested wheel routing](docs/visual/island-dashboard-experiment.md#paired-contribution-wheel-routing),
-  [refresh position](docs/visual/island-dashboard-experiment.md#paired-contribution-refresh-position),
-  and [composition surfaces](docs/visual/island-dashboard-experiment.md#paired-dashboard-composition-surfaces).
-- V23-06 transient notifications: **partially resolved** after the synthetic
-  height, urgency markers, [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence),
-  paired replacement timing, [hover pause](docs/visual/island-transient-experiment.md#paired-transient-hover-timing),
-  [horizontal drag](docs/visual/island-transient-experiment.md#paired-transient-horizontal-drag) and
-  [upward drag](docs/visual/island-transient-experiment.md#paired-transient-upward-drag). The
-  [extra application line](docs/visual/island-transient-experiment.md#application-label-layout-evidence)
-  is a measured laboratory difference. The
-  [synthetic artwork demo](docs/visual/island-transient-experiment.md#synthetic-artwork-replacement-demo)
-  has private hardware-independent RHI and offscreen software evidence.
+- V23-05 Dashboard cards: **partially resolved** with paired
+  [composition and surfaces](docs/visual/island-dashboard-experiment.md#paired-dashboard-composition-surfaces),
+  text and compact contribution input evidence.
+- V23-06 transient notifications: **partially resolved** with paired
+  [text and replacement](docs/visual/island-transient-experiment.md#matched-notification-text-evidence),
+  artwork and gesture evidence. The extra app line and upward gesture
+  are among the [measured review choices](docs/visual/minflair-visual-specification.md#measured-differences-for-owner-review).
 - V23-07 motion and shadows: **partially resolved** with
-  [matched Island and Convex shadows](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison)
-  and paired side- and center-pill motion,
-  logo motion, [compact input handoff](docs/visual/island-center-expansion.md#compact-latest-panel-input-focus), OSD capsule, the
-  [Music visualizer](docs/visual/island-control-music-experiment.md#paired-music-visualizer-motion),
-  [Music track hover](docs/visual/island-control-music-experiment.md#paired-music-track-hover-motion),
-  [Music title replacement](docs/visual/island-control-music-experiment.md#paired-music-title-typewriter-motion),
-  [notification history fades](docs/visual/island-notification-center-experiment.md#paired-notification-history-empty-fade) and
-  [clear-all](docs/visual/island-notification-center-experiment.md#paired-notification-history-clear-all-motion),
-  [Clipboard text removal](docs/visual/island-clipboard-experiment.md#paired-clipboard-text-removal-motion),
-  and [Dashboard quote replacement](docs/visual/island-dashboard-experiment.md#paired-dashboard-quote-replacement-motion).
+  [CPU-RHI shadow controls](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison),
+  paired component transitions and
+  [compact Loader and input evidence](docs/visual/island-center-expansion.md#compact-latest-panel-input-focus).
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
@@ -67,21 +49,8 @@ collects the measured contracts and differences for owner review.
 - V32-05 System Usage: **resolved for the synthetic selector contract**,
   with [device marks and popup bounds](docs/visual/island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds)
   validated in Qt.
-- V32-06 palette and typography: **partially resolved** for the sampled
-  transient text,
-  [notification history text](docs/visual/island-notification-center-experiment.md#paired-notification-history-text-roles),
-  Dashboard and System Usage roles,
-  [tray rows](docs/visual/island-tray-menu-experiment.md#paired-tray-row-text-roles),
-  [Launcher search](docs/visual/island-launcher-experiment.md#paired-launcher-search-text-and-focus)
-  and [result rows](docs/visual/island-launcher-experiment.md#paired-launcher-result-text-roles),
-  [Clipboard text rows](docs/visual/island-clipboard-experiment.md#paired-clipboard-text-row-roles),
-  [Wallpaper cards](docs/visual/island-wallpaper-experiment.md#paired-wallpaper-card-title-and-border-roles)
-  and [search](docs/visual/island-wallpaper-experiment.md#paired-wallpaper-search-text-and-focus),
-  [Calendar pointer roles](docs/visual/island-calendar-experiment.md#paired-calendar-pointer-and-hover-roles),
-  progress and discrete OSD, and
-  [Music progress roles and compact interaction](docs/visual/island-control-music-experiment.md#paired-music-progress-interaction),
-  including [pointer mapping and focused keyboard input](docs/visual/island-control-music-experiment.md#compact-music-seek-mapping-and-keyboard),
-  and [Music metadata](docs/visual/island-control-music-experiment.md#paired-music-metadata-text-roles).
+- V32-06 palette and typography: **partially resolved** for the
+  [sampled component roles](docs/visual/minflair-visual-specification.md#current-island-visual-v1-evidence).
 - The [Island Visual v1 gate](docs/visual/island-visual-quality-gate.md#current-island-visual-v1-gate)
   remains open for visual review. The [roadmap](ROADMAP.md) tracks independent defects.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
