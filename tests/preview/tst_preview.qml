@@ -255,7 +255,28 @@ TestCase {
         compare(gridScroll.contentX, 120)
         verify(earlier.visible && later.visible)
         d.profileAvailable=false; verify(!profile.profileAvailable); d.profileAvailable=true
-        for (let state of ["current","available","checking","updating"]) { d.updateState=state; compare(updates.updateState,state) }
+        const updateBadge = findChild(updates, "updatesBadge")
+        const updateMark = findChild(updates, "updatesStatusMark")
+        const updateTitle = findChild(updates, "updatesStatusTitle")
+        const updateDetail = findChild(updates, "updatesStatusDetail")
+        d.updateState = "available"
+        verify(updateBadge.visible)
+        compare(findChild(updateBadge, "updatesBadgeText").text, "7 NEW")
+        compare(updateTitle.text, "7 packages pending")
+        compare(updateDetail.text, "Pacman: 5 | AUR: 2")
+        d.updateState = "current"
+        verify(!updateBadge.visible)
+        compare(updateTitle.text, "System up to date")
+        scene.animationsEnabled = true
+        d.updateState = "checking"
+        verify(!updateBadge.visible)
+        compare(updateDetail.text, "Please wait")
+        tryVerify(() => updateMark.rotation > 1, 750)
+        scene.animationsEnabled = false
+        tryCompare(updateMark, "rotation", 0)
+        d.updateState = "updating"
+        verify(!updateBadge.visible)
+        compare(updateTitle.text, "Updating system...")
         d.quoteIndex=1; compare(quote.quoteIndex,1)
         mouseClick(quote,quote.width/2,quote.height/2,Qt.LeftButton); compare(quote.quoteIndex,0)
         let typed=findChild(quote,"quoteText"); verify(typed !== null); compare(typed._charCount,typed.text.length)

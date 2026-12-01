@@ -80,6 +80,7 @@ Flickable {
         UpdatesCard {
             Layout.minimumWidth: root.compact ? 0 : -1
             updateState: root.updateState
+            animationsEnabled: root.animationsEnabled
             id: updatesCard
 
             widget: root.widget

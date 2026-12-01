@@ -38,3 +38,18 @@ both ends and mid-scroll. The compact fixture preserves actual horizontal
 drag and card access in both modes at 320, 640 and 1280 units. V23-05 stays
 partially resolved because the other child cards and matched raster remain
 open.
+
+## V23-05 update status states
+
+The preserved checkout's `UpdatesCard.qml:35–151` places a count badge at the
+end of the header, shows distinct available, current and busy text, and
+rotates its reload mark every 1000 ms at default speed while busy. The
+synthetic card now presents those states with fixed counts of five repository
+and two AUR updates. Checking and updating show a wait message. The reload
+mark resets immediately when motion is disabled. The existing in-memory
+button behavior remains active, and the labels elide in compact layouts.
+
+The focused integrated and compact fixtures each reported three passes,
+and disposable captures reported six passes. The unit validates the
+presentation and motion for these synthetic states. Whole-card upstream
+raster and the remaining Dashboard children are still open.

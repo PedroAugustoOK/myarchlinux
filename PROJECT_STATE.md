@@ -26,9 +26,9 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private
   CPU-backed OpenGL and Vulkan, with the software stand-in retained.
 - V23-05 Dashboard cards: **partially resolved** after the contribution grid
-  [edge and wheel update](docs/visual/island-dashboard-experiment.md#v23-05-contribution-grid-edges).
+  and [update-status refinements](docs/visual/island-dashboard-experiment.md#v23-05-update-status-states).
 - V23-06 transient notifications: **partially resolved** after the synthetic
-  [replacement motion update](docs/visual/island-transient-experiment.md#v23-06-replacement-motion).
+  [replacement motion and height updates](docs/visual/island-transient-experiment.md#v23-06-replacement-motion).
 - V23-07 motion and shadows: **partially resolved** with
   [matched Island shadow samples](docs/visual/codex-shadow-diagnostics.md#private-wayland-island-shadow-comparison).
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
@@ -51,6 +51,12 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   operational or destructive actions and unapproved architecture decisions.
 
 ## Validation baseline
+
+At the notification height correction `fded6a0`, the isolated full suite
+reported 17 Python, 47 differential Qt, 142 integrated Qt and 16 compact Qt
+passes, with no failures and the known direct-offscreen software-shadow skip.
+The subsequent Dashboard status refinement passed its focused integrated,
+compact and capture checks.
 
 The V23-06 replacement-motion round reported 17 Python, 47 differential Qt,
 141 integrated Qt and 16 compact Qt passes with zero failures and the known
