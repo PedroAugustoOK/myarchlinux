@@ -1,13 +1,13 @@
 # Active development round
 
-- **Round** `island-compact-offscreen-fractional-scale`
-- **Roadmap item** [V23-02](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Next actor and action** Codex plans a bounded Wallpaper Loader lifecycle diagnostic under V23-07. Reproduce the known incubation message under declared compact closure conditions and test clean teardown and subsequent reopening.
-- **Comparison base** `f857f108698b623956f442c3205973a5d58ab5b2`
+- **Round** `island-wallpaper-loader-lifecycle-diagnostic`
+- **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
+- **Status** `Authorized`
+- **Next actor and action** Codex exercises three synthetic close phases with the Wallpaper Loader after verifying this plan remotely.
+- **Comparison base** `da74b497fef000b31177857eaf5d015f42ad9850`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
-- **Authorization** Continue bounded isolated fractional-scale checks alongside the existing synthetic scale evidence.
+- **Authorization** Continue a bounded isolated Loader lifecycle investigation.
 
 > Continue o desenvolvimento do MyArchLinux seguindo o AGENTS.md e o fluxo em docs/project/CHATGPT.md. Atualize a referência de origin/main, confira se há mudanças locais e retome pelo docs/project/current-task.md publicado. O último checkpoint confirmado foi 97d60db66a10d582d236b94c5d9ec7645e5e7e94. Se main estiver mais avançada, siga o checkpoint mais recente.
 >
@@ -17,34 +17,14 @@
 
 ## Plan and acceptance
 
-Repeat the logical bounds matrix, Music keyboard, Dashboard wheel
-and System Usage popup checks with requested ratios 1.25 and 1.5.
-Confirm the Qt window reports each requested ratio. Record any
-bounds or input failures with their condition.
+In a 320-unit offscreen lab scene, close Wallpaper immediately,
+at Loader readiness and after a gallery delegate becomes ready.
+Verify clean teardown in each case and recovery of focus, query,
+selection and a visible synthetic card on reopening. Associate
+any incubation message with its reproduced test condition.
 
-- Keep application behavior and default scale 1 verification intact.
-  Leave physical outputs and compositor integration separate.
-- Run the complete standard suite, review scope and evidence, publish
-  the result and next action, and verify the remote SHA.
-
-## Result and review
-
-Both isolated windows reported the requested fractional ratios.
-The bounds matrix and the three selected interaction checks passed
-at both ratios. The existing Wallpaper incubation messages recurred
-during bounds traversal.
-[Fractional evidence](../visual/island-compact-geometry.md#offscreen-compact-geometry-at-fractional-scales).
-
-Codex reviewed the documented command, chosen cases and scope. The
-standard 1× runner and application code remain outside the change.
-Remote main held the plan at
-`16ab86623e89e3c8ad936c35c9a8480458c0383a` before implementation.
-
-## Verification
-
-Qt 6.12.1 offscreen/software reported six focused passes at both
-1.25× and 1.5× with zero failures or skips. The standard
-`python -m unittest discover -s tests -v` run reported 19 Python,
-163 differential Qt, 148 integrated Qt and 18 compact Qt passes,
-zero failures and the known differential software-shadow skip.
-`git diff --check` passed from the comparison base.
+- Leave warning handling and runtime policy in place unless the
+  bounded fixture reproduces a functional failure. Preserve the
+  existing suspend decision for capture reproducibility.
+- Run focused and complete isolated checks. Review and record the
+  next action, publish and verify the remote SHA.
