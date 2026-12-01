@@ -196,6 +196,34 @@ TestCase {
             verify(!fade.visible)
     }
 
+    function test_wheel_offsets() {
+        cardWidth = 220
+        setLevels(Array(364).fill(4))
+        const source = findHorizontalFlickable(reference)
+        tryCompare(source, "width", 192)
+        tryCompare(preview.scroll, "width", source.width)
+
+        for (const grid of [source, preview.scroll]) {
+            const end = grid.contentWidth - grid.width
+            verify(end > 240)
+            const x = grid.width / 2
+            const y = grid.height / 2
+            grid.contentX = 0
+            for (const sample of [
+                { dx: 0, dy: -120, position: 120 },
+                { dx: -120, dy: 0, position: 240 },
+                { dx: 0, dy: 120, position: 120 },
+                { dx: 0, dy: 360, position: 0 }
+            ]) {
+                mouseWheel(grid, x, y, sample.dx, sample.dy, Qt.NoButton, Qt.NoModifier)
+                compare(grid.contentX, sample.position)
+            }
+            grid.contentX = end - 10
+            mouseWheel(grid, x, y, 0, -120, Qt.NoButton, Qt.NoModifier)
+            compare(grid.contentX, end)
+        }
+    }
+
     function verifyTextRole(source, lab) {
         compare(lab.text, source.text)
         compare(lab.fontInfo.family, source.fontInfo.family)

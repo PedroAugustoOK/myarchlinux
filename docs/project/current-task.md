@@ -2,8 +2,8 @@
 
 - **Round** `island-dashboard-contribution-wheel-routing`
 - **Roadmap item** [V23-05](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex checks paired contribution offsets and integrated compact wheel routing after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired Dashboard contribution refresh-position round under V23-05. Compare what happens to a browsed grid when the in-memory dataset changes at the same length, grows, or is resized.
 - **Comparison base** `a923fc3a2a7f3ad387f6448de9de1656a4c4cd16`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -29,3 +29,24 @@ wheel policy when the horizontal grid can move and at its boundary.
 - Run focused differential and compact checks and the complete
   isolated suite. Report measurements and limits, then review and
   publish the result and verify the remote SHA.
+
+## Result and review
+
+The two grids agree on wheel offsets and endpoint clamping. In the
+short compact Dashboard, a wheel moves the grid horizontally while
+it can advance. At its right bound the containing Dashboard moves
+vertically. [Wheel evidence](../visual/island-dashboard-experiment.md#paired-contribution-wheel-routing).
+
+Codex reviewed the diff from the recorded base. The paired fixture
+compares visible grids under equal inputs. The compact test covers
+the lab's actual nested event route. Remote main held the plan at
+`022b50487c8c30113dbad10e8af83b9af70ba595` before implementation.
+
+## Verification
+
+The focused Qt 6.12.1 offscreen/software differential and compact
+checks each reported three passes with zero failures or skips.
+The complete `python -m unittest discover -s tests -v` run reported
+19 Python, 153 differential Qt, 148 integrated Qt and 18 compact Qt
+passes, zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.

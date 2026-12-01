@@ -32,7 +32,8 @@ collects the measured contracts and differences for owner review.
   typography, contribution color, update status, profile sections,
   [wide and vertical composition](docs/visual/island-dashboard-experiment.md#paired-dashboard-composition)
   [contribution-grid fades](docs/visual/island-dashboard-experiment.md#paired-contribution-grid-edge-fades)
-  and the [contribution header](docs/visual/island-dashboard-experiment.md#paired-contribution-card-header).
+  the [contribution header](docs/visual/island-dashboard-experiment.md#paired-contribution-card-header),
+  and [nested wheel routing](docs/visual/island-dashboard-experiment.md#paired-contribution-wheel-routing).
 - V23-06 transient notifications: **partially resolved** after the synthetic
   height, urgency markers, [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence)
   and paired replacement timing. The
@@ -85,7 +86,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [Music host keyboard round](docs/visual/island-control-music-experiment.md#compact-music-host-keyboard-reach)
+The [Dashboard wheel round](docs/visual/island-dashboard-experiment.md#paired-contribution-wheel-routing)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader

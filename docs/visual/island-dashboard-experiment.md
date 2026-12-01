@@ -286,3 +286,26 @@ The complete isolated suite reported 19 Python, 115 differential Qt,
 known software-shadow skip. The focused contribution test reported
 five passes. A disposable Dashboard capture reported six passes
 and four valid images.
+
+## Paired contribution wheel routing
+
+The [paired contribution fixture](../../tests/qml/tst_dashboard_contributions.qml)
+uses equal 220-unit cards and 192-unit grid viewports. Actual Qt
+wheel inputs advance both grids by 120 units for either wheel axis,
+move backward for the opposite sign, and clamp at the two endpoints.
+The model contains only synthetic cells.
+
+The [integrated compact fixture](../../tests/compact35/tst_access.qml)
+opens the lab Dashboard in a 320 × 420 scene. A vertical wheel over
+the visible grid advances its horizontal position by 120 units and
+leaves the containing Dashboard's vertical position unchanged.
+At the right endpoint the same input keeps the grid clamped and
+moves the containing Dashboard vertically. This confirms the local
+event routing in the declared Qt window. The paired source fixture
+compares grid offsets only; its containing Dashboard is outside
+this input sample.
+
+The focused Qt 6.12.1 offscreen/software paired and compact checks
+each reported three passes. The complete isolated suite reported
+19 Python, 153 differential Qt, 148 integrated Qt and 18 compact Qt
+passes with zero failures and the known software-shadow skip.

@@ -51,6 +51,31 @@ TestCase {
             s.closePanel(); tryVerify(()=>!s.controller.isRemoving); s.destroy()
         }
     }
+    function test_dashboard_nested_wheel() {
+        const scene = sceneAt(320, true)
+        scene.height = 420
+        const dashboard = open(scene, "dashboard")
+        const grid = findChild(dashboard, "contributionsScroll")
+        const maxY = dashboard.contentHeight - dashboard.height
+        verify(maxY > 60, "the compact Dashboard has vertical travel")
+        const top = grid.mapToItem(dashboard.contentItem, 0, 0).y
+        dashboard.contentY = Math.min(maxY - 30, Math.max(0, top - dashboard.height / 2))
+        verify(reachable(grid, scene), "the contribution grid receives the wheel")
+
+        grid.contentX = 0
+        const initialY = dashboard.contentY
+        const x = grid.width / 2
+        const y = grid.height / 2
+        mouseWheel(grid, x, y, 0, -120, Qt.NoButton, Qt.NoModifier)
+        compare(grid.contentX, 120)
+        compare(dashboard.contentY, initialY)
+
+        grid.contentX = grid.latestX
+        mouseWheel(grid, x, y, 0, -120, Qt.NoButton, Qt.NoModifier)
+        compare(grid.contentX, grid.latestX)
+        tryVerify(() => dashboard.contentY > initialY, 800)
+        scene.destroy()
+    }
     function test_usage_popups() {
         for(let single of [false,true]) {
             let s=sceneAt(320,single), p=open(s,"systemUsage")
