@@ -1,35 +1,21 @@
 # Active development round
 
-- **Round** `island-dashboard-update-status`
-- **Roadmap item** [V23-05](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Comparison base** `fded6a0`
+- **Round** `island-notification-urgency`
+- **Roadmap item** [V23-06](../../ROADMAP.md#defect-register)
+- **Status** `Authorized`
+- **Comparison base** `aa42695`
 - **Work branch** `main`
-- **Next actor and action** Codex resumes from this checkpoint and chooses the next bounded comparison from the roadmap. V23-06 body appearance, V23-05 profile and quote details, and V32-05 selector styling are candidates.
-- **Delivery** The commit that published this completed round.
-- **Authorization** Continue bounded Island Visual v1 laboratory work within the approved scope.
+- **Next actor and action** Codex implements and validates the synthetic urgency marker contract.
+- **Authorization** Continue bounded work within the approved Island Visual v1 scope.
 
-> Continue o desenvolvimento do MyArchLinux. Siga até consumir quase todo o limite de cinco horas.
+> Continue até o limite de cinco horas chegar perto de estourar.
 
 ## Plan and acceptance
 
-Align the local UpdatesCard badge, copy and busy motion with the pinned
-source's visual states. Use fixed fictional counts. Preserve the inert
-button behavior and compact layout. Verify availability, busy and
-reduced-motion behavior with focused Qt tests. Keep operational services
-and original assets outside this round.
-
-## Result and review
-
-The fixed synthetic count and state-specific copy follow the source's
-display contract. The busy mark rotates at default speed and resets when
-motion is disabled. The right-aligned count badge and elided copy retain
-the compact presentation. Codex reviewed the synthetic data paths and
-preserved the existing inert button. [Technical report](../visual/island-dashboard-experiment.md#v23-05-update-status-states).
-
-The focused integrated and compact fixtures each reported three passes,
-and disposable captures reported six. The prior full suite at the
-notification height correction reported 17 Python, 47 differential Qt,
-142 integrated Qt and 16 compact Qt passes with no failures and the known
-direct-offscreen software-shadow skip. Historical captures and source
-copies remain unchanged.
+Use the pinned Minflair no-application-icon path as the reference. Draw local
+normal and critical markers, use its 16-unit top-aligned geometry, and retire
+the measurement that only sized the old icon tile. Keep the synthetic app
+label, actual-width text measurement, replacement motion, dismissal and OSD
+priority. Verify both markers render, their geometry stays constant as text
+wraps, and existing overflow and replacement checks pass. Preserve historical
+captures and the upstream source.
