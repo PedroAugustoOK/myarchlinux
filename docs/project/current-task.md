@@ -2,8 +2,8 @@
 
 - **Round** `island-dashboard-profile-header-roles`
 - **Roadmap items** [V23-05 and V32-06](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex pairs the profile header roles using the existing inert fixtures after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired Dashboard quote replacement-motion round under V23-07. Use the existing quote fixture with deterministic in-memory replacement and compare ordinary fade-out and fade-in and the lab interruption policy.
 - **Comparison base** `7091b1e90f54669df732ca97f0d3c19ab6ec5348`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -27,3 +27,26 @@ when blank. Measure the two-line biography rule and compact bounds.
 - Run focused and complete checks and disposable Dashboard captures.
   Review the scoped diff, publish the outcome and exact next action,
   and verify the remote SHA.
+
+## Result and review
+
+The lab handle now matches the source muted role. The paired
+regular and compact cases verify the name fallback, the optional
+biography and the two-line limit. Default fictional strings and
+the lab avatar retain their existing behavior.
+[Profile evidence](../visual/island-dashboard-experiment.md#paired-dashboard-profile-header-roles).
+
+Codex reviewed the diff from the recorded base. The fixture uses
+fictional inputs and the source remains disabled for interaction.
+Remote main held the plan at
+`b2876bf9715770d29973ad183c5d4e5e9c114057` before implementation.
+
+## Verification
+
+The Qt 6.12.1 offscreen/software focused profile suite reported eight
+passes and zero skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+157 differential Qt, 148 integrated Qt and 18 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+The disposable Dashboard capture reported six passes and produced
+four valid 1280 × 720 PNGs. `git diff --check` passed from the base.

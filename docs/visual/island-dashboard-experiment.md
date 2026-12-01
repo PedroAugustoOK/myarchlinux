@@ -353,3 +353,25 @@ The Qt 6.12.1 offscreen/software focused composition check reported
 five passes. The complete isolated suite reported 19 Python,
 155 differential Qt, 148 integrated Qt and 18 compact Qt passes,
 zero failures and the known software-shadow skip.
+
+## Paired Dashboard profile header roles
+
+The [paired profile fixture](../../tests/qml/tst_dashboard_profile.qml)
+supplies the same fictional display name and handle at 280 and 208
+units. The lab previously used an opaque username color. It now uses
+40% foreground and retains the 12-unit handle, 14-unit bold name
+and 12-unit italic biography roles. The defaults remain the original
+lab profile strings.
+
+Like the pinned reference, the lab uses the fictional username when
+the full name is absent and hides an empty biography. The long
+fixture biography wraps to two lines and elides in both views. The
+lab header labels stay inside the allocated card. The source interaction
+is disabled, the avatar URL is empty, and the lab keeps its own avatar
+and card layout. The comparison covers text and local bounds.
+
+The Qt 6.12.1 offscreen/software profile suite reported eight
+focused passes. The complete isolated suite reported 19 Python,
+157 differential Qt, 148 integrated Qt and 18 compact Qt passes
+with zero failures and the known software-shadow skip. Six
+disposable capture checks passed and produced four valid images.

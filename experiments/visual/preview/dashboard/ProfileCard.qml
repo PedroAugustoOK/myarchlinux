@@ -8,6 +8,10 @@ Rectangle {
     property bool profileLoading: false
     property bool showCommitCount: true
     property bool animationsEnabled: true
+    property string fullName: "Alex Example"
+    property string username: "example-dev"
+    property string biography: "Building thoughtful tools, one small idea at a time."
+    readonly property color foreground: "#d1d1d1"
     implicitWidth: 280; implicitHeight: (profileAvailable ? profile.implicitHeight : missing.implicitHeight) + 32
     radius: 12; color: "#17141d"; border.color: "#37313f"; border.width: 1
     ColumnLayout {
@@ -48,11 +52,39 @@ Rectangle {
                 HoverHandler { id: avatarHover }
             }
             ColumnLayout { Layout.fillWidth: true; spacing: 2
-                Text { objectName: "profileName"; Layout.fillWidth: true; elide: Text.ElideRight; text: "Alex Example"; color: "#d1d1d1"; font.family: "Geist"; font.pixelSize: 14; font.bold: true }
-                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: "@example-dev"; color: "#908a99"; font.family: "Geist"; font.pixelSize: 12 }
+                Text {
+                    objectName: "profileName"
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: root.fullName || root.username
+                    color: root.foreground
+                    font.family: "Geist"
+                    font.pixelSize: 14
+                    font.bold: true
+                }
+                Text {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: "@" + root.username
+                    color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.4)
+                    font.family: "Geist"
+                    font.pixelSize: 12
+                }
             }
         }
-        Text { objectName: "profileBiography"; Layout.fillWidth: true; text: "Building thoughtful tools, one small idea at a time."; color: "#d1d1d1"; font.family: "Geist"; font.pixelSize: 12; font.italic: true; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight }
+        Text {
+            objectName: "profileBiography"
+            Layout.fillWidth: true
+            text: root.biography
+            visible: text.length > 0
+            color: root.foreground
+            font.family: "Geist"
+            font.pixelSize: 12
+            font.italic: true
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
+        }
         Rectangle { Layout.fillWidth: true; height: 1; color: "#37313f" }
         ColumnLayout {
             id: statistics

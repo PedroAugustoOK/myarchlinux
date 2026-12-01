@@ -29,7 +29,8 @@ collects the measured contracts and differences for owner review.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private
   CPU-backed OpenGL and Vulkan, with the software stand-in retained.
 - V23-05 Dashboard cards: **partially resolved** after paired quote
-  typography, contribution color, update status, profile sections,
+  typography, contribution color, update status,
+  [profile header](docs/visual/island-dashboard-experiment.md#paired-dashboard-profile-header-roles) and profile sections,
   [wide and vertical composition](docs/visual/island-dashboard-experiment.md#paired-dashboard-composition)
   [contribution-grid fades](docs/visual/island-dashboard-experiment.md#paired-contribution-grid-edge-fades)
   the [contribution header](docs/visual/island-dashboard-experiment.md#paired-contribution-card-header),
@@ -88,7 +89,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [Dashboard surface round](docs/visual/island-dashboard-experiment.md#paired-dashboard-composition-surfaces)
+The [Dashboard profile header round](docs/visual/island-dashboard-experiment.md#paired-dashboard-profile-header-roles)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader

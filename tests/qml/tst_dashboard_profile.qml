@@ -135,6 +135,63 @@ TestCase {
         verify(!original.visible && !local.visible)
     }
 
+    function checkHeaderLabel(value, width) {
+        const first = findText(reference, value)
+        const second = findText(preview, value)
+        verify(first && second, value)
+        compare(second.text, first.text)
+        compare(second.fontInfo.family, first.fontInfo.family)
+        compare(second.font.pixelSize, first.font.pixelSize)
+        compare(second.font.weight, first.font.weight)
+        compare(second.font.italic, first.font.italic)
+        compare(second.color, first.color)
+        compare(second.elide, first.elide)
+        const left = second.mapToItem(preview, 0, 0).x
+        verify(left >= 0 && left + second.width <= width, value + " fits the lab card")
+        return second
+    }
+
+    function test_header_roles_data() {
+        return [{ tag: "regular", width: 280 }, { tag: "compact", width: 208 }]
+    }
+
+    function test_header_roles(data) {
+        const service = Services.GithubService
+        reference.width = data.width
+        preview.width = data.width
+        service.username = "example-dev"
+        service.fullName = "Alex Example"
+        preview.username = service.username
+        preview.fullName = service.fullName
+        grabImage(test)
+        checkHeaderLabel(service.fullName, data.width)
+        checkHeaderLabel("@" + service.username, data.width)
+
+        const longBio = "A fictional developer describes a deliberately long profile biography for the compact view. "
+                      + "The two-line rule keeps the rest of the profile at a predictable position."
+        service.bio = longBio
+        preview.biography = longBio
+        grabImage(test)
+        const sourceBio = findText(reference, longBio)
+        const labBio = checkHeaderLabel(longBio, data.width)
+        compare(sourceBio.lineCount, 2)
+        compare(labBio.lineCount, sourceBio.lineCount)
+        verify(sourceBio.truncated && labBio.truncated)
+
+        service.fullName = ""
+        preview.fullName = ""
+        service.bio = ""
+        preview.biography = ""
+        grabImage(test)
+        checkHeaderLabel(service.username, data.width)
+        verify(!sourceBio.visible && !labBio.visible)
+
+        service.fullName = "Alex Example"
+        preview.fullName = service.fullName
+        service.bio = "Building thoughtful tools, one small idea at a time."
+        preview.biography = service.bio
+    }
+
     function test_statistics_data() {
         return [{ tag: "regular", width: 280 }, { tag: "compact", width: 208 }]
     }
