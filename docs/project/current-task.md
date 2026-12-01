@@ -2,8 +2,8 @@
 
 - **Round** `island-tray-keyboard`
 - **Roadmap item** [V32-03](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex reviews the published delivery against the keyboard contract below and records the outcome under this round ID.
+- **Status** `Completed`
+- **Next actor and action** Codex selects the next bounded Island Visual v1 task from the roadmap.
 - **Comparison base** `fe3631e604f5451a998957a3329d2fe503403f4d`
 - **Work branch** `main`
 - **Delivery** [`eff1540`](https://github.com/PedroAugustoOK/myarchlinux/commit/eff15404e865a9c0321adb235e585f07cfdcc432).
@@ -51,5 +51,10 @@ inputs present:
 - `git diff --check` passed. The original Minflair copies and historical
   captures have no changes.
 
-Technical review is pending. The owner moved planning, execution and review to
-Codex in the [development workflow](CHATGPT.md#development-and-review).
+Codex reviewed `fe3631e..eff1540` against the recorded contract and reran the
+focused tray fixture in an isolated Qt 6.12 software/offscreen window, with
+10 passes and zero failures or skips. The suite exercised animated F7 opening,
+both presentation modes, submenu return, empty-menu exit, focus restoration,
+scrolling and the existing mouse path. `git diff --check fe3631e..eff1540`
+passed. The full suite counts above are from the original delivery. This
+closes the synthetic-preview round. Production focus remains V32-04.

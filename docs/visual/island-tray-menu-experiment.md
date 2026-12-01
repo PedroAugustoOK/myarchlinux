@@ -46,10 +46,12 @@ events through the animated Three-Pill preview window and the compact 320-unit
 Single preview. They cover opening from F7 and the synthetic tray, skipping
 separators and disabled rows, nested return, keyboard scrolling, inert action
 emission, empty menus, focus restoration and the existing mouse path.
-V32-03 is resolved for the documented laboratory contract, pending review.
+V32-03 is resolved for the documented laboratory contract.
 Layer-shell and compositor focus remain part of V32-04.
 
 The focused Qt 6.12 offscreen/software run reported 10 passes. The full
 `python -m unittest discover -s tests -v` run with the external Minflair audit
 inputs reported 17 Python, 47 differential Qt, 140 integrated Qt and 16 compact
 Qt passes, with zero failures and the known differential software-shadow skip.
+The Codex review of `eff1540` reran the focused fixture and confirmed all 10
+passes.
