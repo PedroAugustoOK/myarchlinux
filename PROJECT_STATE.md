@@ -36,8 +36,9 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
 - V32-03 tray keyboard navigation: **resolved in the synthetic preview**.
   [Qt keyboard and focus evidence](docs/visual/island-tray-menu-experiment.md#v32-03-keyboard-navigation).
-- V32-05 System Usage: **partially resolved** after the
-  [device and selector icon update](docs/visual/island-system-usage-experiment.md#v32-05-icon-refinement).
+- V32-05 System Usage: **resolved for the synthetic selector contract**,
+  with [device marks and popup bounds](docs/visual/island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds)
+  validated in Qt.
 - Island Visual v1 is **not approved as complete**. See the [roadmap](ROADMAP.md)
   for independent defects, priorities and proposed sequence.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
@@ -51,6 +52,10 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   operational or destructive actions and unapproved architecture decisions.
 
 ## Validation baseline
+
+The System Usage selector round reported 17 Python, 47 differential Qt,
+145 integrated Qt and 16 compact Qt passes, zero failures and the known
+software-shadow skip.
 
 The notification urgency round reported 17 Python, 47 differential Qt,
 143 integrated Qt and 16 compact Qt passes, zero failures and the known

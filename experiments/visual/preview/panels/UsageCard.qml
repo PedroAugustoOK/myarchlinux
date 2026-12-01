@@ -32,18 +32,25 @@ Rectangle {
                     Text { id:titleText; objectName:root.kind+"Title"; anchors.verticalCenter:parent.verticalCenter; width:parent.width; visible:root.choices.length<=1; text:root.title; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:12; font.weight:Font.DemiBold; elide:Text.ElideRight }
                     ComboBox { id:selector; objectName:root.kind+"Selector"; anchors.fill:parent; visible:root.choices.length>1; model:root.choices; currentIndex:root.selectedIndex
                         onActivated:index=>root.selectionRequested(index)
-                        font.family:"Geist"; font.pixelSize:12
-                        contentItem:Text { leftPadding:8; rightPadding:24; text:selector.displayText; color:"#d1d1d1"; font:selector.font; verticalAlignment:Text.AlignVCenter; elide:Text.ElideRight }
-                        background:Rectangle { radius:8; color:"#211e27"; border.color:"#514b5b" }
-                        indicator:NavigationIcon { objectName:root.kind+"SelectorChevron"; width:13; height:13; x:selector.width-width-8; y:(selector.height-height)/2; symbol:"down"; color:selector.popup.visible ? "#a77ef5" : "#d1d1d1"; rotation:selector.popup.visible ? 180 : 0
-                            Behavior on rotation { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutCubic } }
+                        onVisibleChanged: if (!visible && popup && popup.visible) popup.close()
+                        leftPadding: 10
+                        rightPadding: 30
+                        font.family:"Geist"; font.pixelSize:12; font.weight:Font.DemiBold
+                        contentItem:Text { text:selector.displayText; color:selector.popup.visible ? "#a77ef5" : "#d1d1d1"; font:selector.font; verticalAlignment:Text.AlignVCenter; elide:Text.ElideRight }
+                        background:Rectangle {
+                            radius:8
+                            color:selector.hovered || selector.down || selector.popup.visible ? "#302838" : "#211e27"
+                            border.color:selector.popup.visible || selector.visualFocus ? "#a77ef5" : "#514b5b"
                         }
-                        delegate:ItemDelegate { required property var modelData; required property int index; width:selector.width; height:32; highlighted:selector.highlightedIndex===index
+                        indicator:NavigationIcon { objectName:root.kind+"SelectorChevron"; width:13; height:13; x:selector.width-width-10; y:(selector.height-height)/2; symbol:"down"; color:selector.popup.visible ? "#a77ef5" : "#aaa3b3"; rotation:selector.popup.visible ? 180 : 0
+                            Behavior on rotation { enabled:root.animationsEnabled; NumberAnimation { duration:250; easing.type:Easing.OutBack } }
+                        }
+                        delegate:ItemDelegate { required property var modelData; required property int index; width:ListView.view ? ListView.view.width : 0; height:32; highlighted:selector.highlightedIndex===index
                             contentItem:Text { text:parent.modelData; color:parent.highlighted ? "#a77ef5" : "#d1d1d1"; font.family:"Geist"; font.pixelSize:12; verticalAlignment:Text.AlignVCenter; elide:Text.ElideRight }
-                            background:Rectangle { radius:6; color:parent.highlighted ? "#393044" : "transparent" }
+                            background:Rectangle { radius:8; color:parent.highlighted ? "#393044" : "transparent" }
                         }
-                        popup:Popup { y:selector.height+2; width:selector.width; padding:4; implicitHeight:Math.min(contentItem.implicitHeight+8,200)
-                            background:Rectangle { radius:8; color:"#211e27"; border.width:1; border.color:"#514b5b" }
+                        popup:Popup { y:selector.height+2; width:selector.width; padding:8; implicitHeight:Math.min(contentItem.implicitHeight+2*padding,200)
+                            background:Rectangle { radius:12; color:"#211e27"; border.width:1; border.color:"#514b5b" }
                             contentItem:ListView { clip:true; implicitHeight:contentHeight; model:selector.popup.visible ? selector.delegateModel : null; currentIndex:selector.highlightedIndex }
                         }
                     }

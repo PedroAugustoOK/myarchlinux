@@ -43,6 +43,27 @@ TestCase {
     function test_window_f6() {
         let comp=Qt.createComponent("../../experiments/visual/preview/main.qml"); compare(comp.status,Component.Ready); let w=comp.createObject(test); w.requestActivate(); wait(80); let s=findChild(w,"previewScene"); s.animationsEnabled=false; s.forceActiveFocus(); keyClick(Qt.Key_F6); tryVerify(()=>s.centerPill.activeItem && s.centerPill.activeItem.objectName==="systemUsage"); compare(s.centerPill.width,682); w.destroy()
     }
+    function test_selector_popup_rows_and_model_shrink() {
+        const scene = createTemporaryObject(factory, test)
+        const panel = open(scene)
+        const selector = findChild(panel, "storageSelector")
+        selector.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryVerify(() => selector.popup.visible)
+        const list = selector.popup.contentItem
+        tryVerify(() => list.itemAtIndex(1) !== null)
+        const row = list.itemAtIndex(1)
+        compare(row.width, list.width)
+        compare(row.height, 32)
+        compare(selector.background.border.color, "#a77ef5")
+        compare(selector.popup.padding, 8)
+        compare(selector.popup.background.radius, 12)
+
+        scene.usageState.disks = [scene.usageState.disks[0]]
+        verify(!selector.visible)
+        tryVerify(() => !selector.popup.visible)
+        compare(panel.diskIndex, 0)
+    }
     function test_render() {
         let s=createTemporaryObject(factory,test), p=open(s); wait(120); let img=grabImage(s), count=0
         for(let y=30;y<330;y+=3) for(let x=300;x<980;x+=3) {let px=img.pixel(x,y); if(px.r>0.35 && px.b>0.4) count++} verify(count>100,"cards and rings must visibly render")

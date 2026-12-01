@@ -35,6 +35,25 @@ and the compact popup fixture had three, with no failures or skips. These
 are project-drawn symbols. Matching the original SVG raster and the full
 ThemedSelect styling remains open.
 
+## V32-05 selector surfaces and popup bounds
+
+At the pinned revision, `ThemedSelect.qml:105–212,330–355` uses a 10-unit
+chevron inset, 10/30 text insets, an accent open border, 8-unit popup
+padding, a 12-unit popup radius and 32-unit rows. The lab adopts those
+dimensions and the open-state roles with its local palette. A keyboard
+focus outline is also retained for the local control.
+
+The old delegates were as wide as the outer popup. With padding, the
+reproduced desktop fixture had a 220-unit row in a 212-unit viewport.
+Rows now follow the ListView width. When a synthetic device disappears
+and the remaining model no longer needs a selector, the popup closes
+and the selected index remains valid. Qt 6.12 offscreen/software reported
+nine focused System Usage passes and three compact popup passes, with
+no failures. Native keyboard and mouse selection remain in use.
+V32-05 is resolved for the documented laboratory selector and icon
+contracts. Source SVG parity and full original widget raster are separate
+visual evidence.
+
 ## Captures and bounds
 
 Run `experiments/visual/preview/capture-system-usage.sh`. It renders fresh synthetic QML in a temporary environment, checks dimensions and positive visible content, and preserves previous references. Conditions: Qt 6.12, offscreen/software, scale 1, Geist when available, lab dark palette, 1280×720 logical scene; values and device names are fictitious. Scenes: [balanced](../../experiments/visual/preview/references/usage-balanced.png), [low](../../experiments/visual/preview/references/usage-low.png), [high](../../experiments/visual/preview/references/usage-high.png), [no GPU](../../experiments/visual/preview/references/usage-no-gpu.png), [Single](../../experiments/visual/preview/references/usage-single.png), [corrected record icon](../../experiments/visual/preview/references/usage-record-full-icon.png). Unscaled 106×106 detail regions: [0%](../../experiments/visual/preview/references/detail-usage-0.png), [25%](../../experiments/visual/preview/references/detail-usage-25.png), [50%](../../experiments/visual/preview/references/detail-usage-50.png), [60%](../../experiments/visual/preview/references/detail-usage-60.png), [75%](../../experiments/visual/preview/references/detail-usage-75.png), [100%](../../experiments/visual/preview/references/detail-usage-100.png). Open selector popups were rendered in the isolated Qt window and inspected: [disk selector](../../experiments/visual/preview/references/usage-storage-selector.png) and [GPU selector](../../experiments/visual/preview/references/usage-gpu-selector.png). An initial capture exposed the default light Qt popup; the local ComboBox styling was corrected to match the dark laboratory palette before these captures.
