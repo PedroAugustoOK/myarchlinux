@@ -2,8 +2,8 @@
 
 - **Round** `island-compact-music-keyboard-reach`
 - **Roadmap item** [V23-02](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex exercises native focus traversal in the compact synthetic host after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans the compact Dashboard contribution-wheel comparison under V23-05. Exercise the paired grid offsets and verify the lab permits vertical scrolling of the containing Dashboard when the grid cannot advance.
 - **Comparison base** `b7b2ffc525f1cd3a16e7abb8dfcbc6e930b8429d`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -27,3 +27,24 @@ local arrow-key seeking and verify that disabled media cannot seek.
 - Run the focused compact check and full isolated suite. Review the
   scoped diff, publish evidence with the exact next action, and
   verify the remote SHA.
+
+## Result and review
+
+Tab reaches the visible native Slider from scene focus on all three
+320-unit Music routes. Right and Left seek through local state, while
+Right after media is disabled leaves the synthetic position unchanged.
+[Host keyboard evidence](../visual/island-control-music-experiment.md#compact-music-host-keyboard-reach).
+
+Codex reviewed the diff from the recorded base. The fixture checks
+bounds, absence of autofocus and real Qt key events without forcing
+Slider focus. Remote main held the plan at
+`cbb57287fbcb31a412897d8270efff69516e3439` before implementation.
+
+## Verification
+
+The focused Qt 6.12.1 offscreen/software compact fixture reported
+three passes and zero skips. The full
+`python -m unittest discover -s tests -v` run reported 19 Python,
+152 differential Qt, 148 integrated Qt and 17 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.

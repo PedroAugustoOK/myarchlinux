@@ -98,6 +98,39 @@ TestCase {
             s.closePanel(); tryVerify(()=>!s.controller.isRemoving); s.destroy()
         }
     }
+    function test_music_keyboard_seek() {
+        for (const route of ["center", "right", "single"]) {
+            const scene = sceneAt(320, route === "single")
+            scene.mediaMode = 1
+            scene.rightMode = route === "right" ? "music" : "control_center"
+            scene.forceActiveFocus()
+            const panel = open(scene, "music")
+            const slider = findChild(panel, "musicProgress")
+            verify(reachable(slider, scene), route + " slider is inside the scene")
+            verify(!slider.activeFocus, route + " Music does not autofocus")
+
+            let tabs = 0
+            while (!slider.activeFocus && tabs < 12) {
+                keyClick(Qt.Key_Tab)
+                ++tabs
+            }
+            verify(slider.activeFocus, route + " slider reachable through Tab")
+            console.info("Music slider tabs", route, tabs)
+            const initial = scene.syntheticState.position
+            keyClick(Qt.Key_Right)
+            verify(scene.syntheticState.position > initial)
+            keyClick(Qt.Key_Left)
+            fuzzyCompare(scene.syntheticState.position, initial, 0.001)
+
+            scene.mediaMode = 0
+            verify(!slider.enabled)
+            keyClick(Qt.Key_Right)
+            compare(scene.syntheticState.position, initial)
+            scene.closePanel()
+            tryVerify(() => !scene.controller.isRemoving)
+            scene.destroy()
+        }
+    }
     function test_control_wrapper_mouse() {
         let s=sceneAt(320,false), p=open(s,"controlCenter"); verify(p.contentWidth>p.width)
         let volume=findChild(p,"volumeSlider"), mute=findChild(volume,"muteIcon"); verify(reachable(mute,s),"volume mute before scroll")

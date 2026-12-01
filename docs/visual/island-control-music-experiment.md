@@ -239,3 +239,22 @@ Five focused Qt 6.12.1 offscreen/software runs passed. The complete
 isolated suite reported 19 Python, 152 differential Qt, 148 integrated
 Qt and 16 compact Qt passes, zero failures and the known
 software-shadow skip.
+
+## Compact Music host keyboard reach
+
+The [compact host fixture](../../tests/compact35/tst_access.qml)
+opens synthetic Music at 320 units in the center, right and Single
+routes. The fixture focuses the scene before opening the panel. The
+native Slider has no initial panel autofocus. One Qt Tab event
+reaches the visible Slider from this setup on all three routes.
+
+Right emits a local seek and Left restores the initial position.
+After media is disabled, the Slider disables and Right leaves the
+synthetic position unchanged. The measured route covers the Qt
+fixture's focus ordering from the scene. Compositor and desktop
+focus remain a separate integration decision.
+
+The focused software run reported three passes. The complete isolated
+suite reported 19 Python, 152 differential Qt, 148 integrated Qt
+and 17 compact Qt passes, zero failures and the known software-shadow
+skip.

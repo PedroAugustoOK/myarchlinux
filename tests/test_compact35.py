@@ -23,4 +23,5 @@ class Compact35Test(unittest.TestCase):
             )
             self.assertEqual(run.returncode, 0, run.stdout)
             self.assertIn('PASS   : qmltestrunner::CompactAccessibility35::test_negative_clip_control', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::CompactAccessibility35::test_music_keyboard_seek', run.stdout)
             self.assertNotIn('TypeError:', run.stdout)

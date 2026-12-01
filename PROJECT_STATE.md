@@ -23,6 +23,7 @@ collects the measured contracts and differences for owner review.
 ## Status and boundaries
 
 - V23-02 compact geometry: **resolved within the declared synthetic-window scope**.
+  [Music host keyboard reach](docs/visual/island-control-music-experiment.md#compact-music-host-keyboard-reach) covers three routes.
 - V23-03 icon fidelity: **partially resolved; active refinement concluded**;
   remaining visual differences are proposed for acceptance, not user-approved.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private
@@ -84,7 +85,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [Music title motion round](docs/visual/island-control-music-experiment.md#paired-music-title-typewriter-motion)
+The [Music host keyboard round](docs/visual/island-control-music-experiment.md#compact-music-host-keyboard-reach)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader
