@@ -85,6 +85,11 @@ inspected files contain no separate notices. The reference runs with
 disabled interaction and fictional profile data. The adapted card
 retains the source-derived visual layout and local inert content.
 
+The update-status fixture reads the individually inspected
+`Modules/Dashboard/UpdatesCard.qml` from that pinned object under the
+same provenance. Package-count and state values are inert. The
+fixture disables interaction and uses synthetic status marks.
+
 `NotificationIcon.qml` was inspected individually and preserved
 byte-for-byte on 2026-12-01. The file contains no individual license or
 author notice. The private fixture substitutes inert SVG geometry and

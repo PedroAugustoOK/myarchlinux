@@ -100,6 +100,7 @@ class OriginalAppStateTest(unittest.TestCase):
                 ('Core/Components/ThemedButton.qml', components/'ThemedButton.qml'),
                 ('Modules/Dashboard/QuoteWidget.qml', modules/'DashboardReference/QuoteWidget.qml'),
                 ('Modules/Dashboard/GithubWidget.qml', modules/'DashboardReference/GithubWidget.qml'),
+                ('Modules/Dashboard/UpdatesCard.qml', modules/'DashboardReference/UpdatesCard.qml'),
                 ('Modules/Dashboard/GithubContributionsWidget.qml',
                  modules/'DashboardReference/GithubContributionsWidget.qml'),
                 ('Modules/Bar/Styles/Island/IslandBar.qml', modules/'VisualOriginal/IslandBar.qml'),
@@ -111,13 +112,14 @@ class OriginalAppStateTest(unittest.TestCase):
             (modules/'DashboardReference/qmldir').write_text(
                 'module DashboardReference\nQuoteWidget 1.0 QuoteWidget.qml\n'
                 'GithubContributionsWidget 1.0 GithubContributionsWidget.qml\nGithubWidget 1.0 GithubWidget.qml\n'
+                'UpdatesCard 1.0 UpdatesCard.qml\n'
             )
             shutil.copyfile(LAB/'original/ThemedShadow.qml', components/'ThemedShadow.qml')
             (components/'ThemedText.qml').write_text('import QtQuick\nimport qs.Core\nimport qs.Core.Services\nText { property int customSize: 12; font.family: Constants.fontFamily; font.pixelSize: Math.round(customSize * SettingsService.fontScale); color: Theme.fg }\n')
             (components/'AnimatedMinflair.qml').write_text('import QtQuick\nRectangle { property real iconSize: 20; property bool animationsEnabled: false; property bool enableIntroAnim: false; property bool enableIntervalAnim: false; width: iconSize; height: iconSize; color: "red" }\n')
             (components/'SvgIcon.qml').write_text(
                 'import QtQuick\nItem { property string icon; property color iconColor; property color color; '
-                'property bool flat; property real iconSize; implicitWidth: iconSize; implicitHeight: iconSize }\n'
+                'property bool flat; property real iconSize: 16; implicitWidth: iconSize; implicitHeight: iconSize }\n'
             )
             bars=module('qs/Modules/Bar/Components', 'module qs.Modules.Bar.Components\nWorkspaces 1.0 Workspaces.qml\nRecordingIndicator 1.0 RecordingIndicator.qml\nSyntheticMedia 1.0 SyntheticMedia.qml\nSyntheticBars 1.0 SyntheticBars.qml\nSyntheticTray 1.0 SyntheticTray.qml\nSystemTrayGroup 1.0 SystemTrayGroup.qml\nMiniCavaBars 1.0 MiniCavaBars.qml\n')
             bar_module = module('qs/Modules/Bar', 'module qs.Modules.Bar\nDummy 1.0 Dummy.qml\n')
@@ -205,6 +207,7 @@ QtObject {
             with (svc/'qmldir').open('a') as qmldir:
                 qmldir.write('singleton QuoteService 1.0 QuoteService.qml\n')
                 qmldir.write('singleton GithubService 1.0 GithubService.qml\n')
+                qmldir.write('singleton UpdateService 1.0 UpdateService.qml\n')
             (svc/'QuoteService.qml').write_text(
                 'pragma Singleton\nimport QtQuick\nQtObject { '
                 'property var currentQuote: ({ text: "", author: "A fictional maker" }); '
@@ -234,6 +237,12 @@ QtObject {
 }
 """
             )
+            (svc/'UpdateService.qml').write_text(
+                'pragma Singleton\nimport QtQuick\nQtObject { '
+                'property string pacmanUpdatesCount: "5"; property string aurUpdatesCount: "2"; '
+                'property bool isCheckingUpdates: false; property bool isSystemUpdating: false; '
+                'function checkUpdates() {} }\n'
+            )
             env={'HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),'XDG_CACHE_HOME':str(home/'cache'),
                  'XDG_RUNTIME_DIR':str(home),'QT_QPA_PLATFORM':'offscreen','QT_QUICK_BACKEND':'software',
                  'QML_IMPORT_PATH':str(modules),'PATH':'/usr/bin:/bin','DBUS_SESSION_BUS_ADDRESS':'unix:path=/nonexistent','LANG':'C'}
@@ -259,6 +268,7 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::IslandHostDifferential::test_rapid_handoff', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardContributionsDifferential::test_palette', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardProfileDifferential::test_featured_repository', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::DashboardUpdatesDifferential::test_status_roles', run.stdout)
             self.assertNotIn('TypeError:', run.stdout)
             self.assertNotIn('ReferenceError:', run.stdout)
             self.assertIn("VisualDifferential::test_island_shadow_raster", run.stdout)

@@ -171,3 +171,21 @@ local marks and general profile layout remain independent.
 Qt 6.12 offscreen/software reported 77 differential passes with the
 known shadow skip, five focused integrated passes, three compact
 passes and six disposable capture passes, with zero failures.
+
+## V23-05 matched update status roles
+
+The [paired updates fixture](../../tests/qml/tst_dashboard_updates.qml)
+loads the pinned `UpdatesCard.qml` into temporary imports with inert
+package counts and flags. Available, current, checking and updating
+agree on the heading, title, detail typography and status-mark
+allocation. The laboratory now uses 14-unit padding, the 16-unit
+mark with muted checking tint, 9-unit muted detail and the
+source-derived secondary badge surface. The 18-unit badge appears
+only for the available state in these inputs.
+
+The fixture verifies visible status text on both sides and keeps
+compact elision within the local card. The existing synthetic button
+and packaged-data stand-ins remain independent from the reference.
+Qt 6.12 offscreen/software reported 84 differential passes and the
+known shadow skip, five focused integrated passes, three compact
+passes and six disposable capture passes, with zero failures.
