@@ -1,31 +1,21 @@
 # Active development round
 
-- **Round** `island-visual-specification-evidence`
-- **Tracking** [Visual specification](../visual/minflair-visual-specification.md)
-- **Status** `Completed`
-- **Comparison base** `f585f59`
+- **Round** `island-osd-capsule-trajectories`
+- **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
+- **Status** `Authorized`
+- **Comparison base** `cf5e766`
 - **Work branch** `main`
-- **Next actor and action** Codex samples the progress and opacity of the OSD capsule as it enters and exits.
-- **Delivery** The commit publishing this completed round.
+- **Next actor and action** Codex measures the paired OSD capsule entry, exit and reduced-motion settling.
 - **Authorization** Continue bounded work within the approved Island Visual v1 scope.
 
 > Continue até o limite de cinco horas chegar perto de estourar.
 
 ## Plan and acceptance
 
-Update the visual specification with the current matched fixtures,
-synthetic behavior, measured differences, and remaining product and
-runtime gates. Preserve the initial source-only record and connect
-the current roadmap and project state. Check linked local paths and
-anchors and reconcile the claims with published validation results.
-Leave all implementation and acceptance decisions at their recorded
-scope.
-
-## Result and review
-
-The specification now links current paired and synthetic evidence,
-isolated graphics results and the measured differences for owner
-review. Codex preserved the initial source study and explicit runtime
-gates. Local paths and anchors were checked against the repository,
-and validation counts were reconciled with the published logs.
-[Current evidence](../visual/minflair-visual-specification.md#current-island-visual-v1-evidence).
+Use the existing paired center fixture with inactive notifications
+and identical synthetic progress OSD. Compare intermediate capsule
+width, progress and opacity on entry and exit. Verify idle geometry
+and settling when reduced motion is selected during an exit. Run
+the isolated complete suite and record scope and any observed
+differences. Leave real OSD services and compositor behavior outside
+the fixture.
