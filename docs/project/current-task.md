@@ -1,13 +1,13 @@
 # Active development round
 
-- **Round** `island-dashboard-quote-replacement-motion`
+- **Round** `island-notification-history-clear-all-motion`
 - **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Next actor and action** Codex plans a paired notification-history clear-all round under V23-07. Measure the two in-memory clear transitions and check the lab snapshot when a new synthetic entry arrives mid-clear.
-- **Comparison base** `017bb037b28ec2baa1c6378752b31b7483a5d4f9`
+- **Status** `Authorized`
+- **Next actor and action** Codex measures paired clear-all states using independent in-memory histories after verifying this plan remotely.
+- **Comparison base** `b624ad0355cc4eeb2afe7911db44d21cb96005bb`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
-- **Authorization** Continue bounded synthetic Dashboard motion comparisons.
+- **Authorization** Continue bounded synthetic history visual and lifecycle comparisons.
 
 > Continue o desenvolvimento do MyArchLinux seguindo o AGENTS.md e o fluxo em docs/project/CHATGPT.md. Atualize a referência de origin/main, confira se há mudanças locais e retome pelo docs/project/current-task.md publicado. O último checkpoint confirmado foi 97d60db66a10d582d236b94c5d9ec7645e5e7e94. Se main estiver mais avançada, siga o checkpoint mais recente.
 >
@@ -17,33 +17,12 @@
 
 ## Plan and acceptance
 
-Use actual Qt clicks and deterministic in-memory quotes. Sample the
-source and lab fade-out and fade-in phases, quote replacement point
-and settled opacity. Exercise a separate lab replacement interrupted
-by disabling animations and verify a single completion.
+Measure the source and lab clear-all transitions at 260 units.
+Observe intermediate opacity, scale and placement. Append one
+fictional entry during the animation to verify the source fixture's
+completion call and the lab's captured-ID policy and final count.
 
-- Preserve local quote state and avoid any operational service.
-  Record timing differences and bounds of the comparison.
-- Run focused and complete isolated checks. Review the recorded base,
-  publish results and the next action, and verify the remote SHA.
-
-## Result and review
-
-The paired clicks show comparable fading and quote replacement
-timing within the sampled tolerances. Disabling the lab animation
-during a separate fade completes one replacement at full opacity.
-[Quote motion evidence](../visual/island-dashboard-experiment.md#paired-dashboard-quote-replacement-motion).
-
-Codex reviewed the diff from the recorded base and confirmed the
-source quote provider is deterministic and in-memory. The fixture
-checks both motion phases and the settled text. Remote main held the
-plan at `18feacf8aa6d188940b4e72f97cc6cf6d26c238e` before implementation.
-
-## Verification
-
-Five focused Qt 6.12.1 offscreen/software runs reported five passes
-each, zero failures and zero skips. The complete
-`python -m unittest discover -s tests -v` run reported 19 Python,
-158 differential Qt, 148 integrated Qt and 18 compact Qt passes,
-zero failures and the known differential software-shadow skip.
-`git diff --check` passed from the comparison base.
+- Preserve the existing visibility, palette and removal policies.
+  Record differences without connecting any real service.
+- Run focused and complete isolated checks. Review the scoped diff,
+  record the next action, publish and verify the remote SHA.
