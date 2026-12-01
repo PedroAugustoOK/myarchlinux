@@ -27,7 +27,12 @@ TestCase {
         QtObject {
             property string summary
             property bool popup: true
-            readonly property bool isLocked: false
+            property bool isLocked: false
+            property int lockCalls: 0
+            property int unlockCalls: 0
+            readonly property real progress: 0.42
+            function lock(scope) { isLocked = true; ++lockCalls }
+            function unlock(scope) { isLocked = false; ++unlockCalls }
             readonly property int urgency: 1
         }
     }
@@ -150,5 +155,59 @@ TestCase {
 
         service.activeList.message = null
         adapted.clear()
+    }
+
+    function cleanup() {
+        mouseMove(test, 420, 100)
+        reference.enabled = false
+        center.enabled = false
+        service.activeList.message = null
+        reference.notifDataA = null
+        reference.notifDataB = null
+        reference.activeSlot = "A"
+        reference.effectiveHover = false
+        adapted.clear()
+    }
+
+    function test_hover_timing() {
+        mouseMove(test, 420, 100)
+        reference.enabled = true
+        const message = createTemporaryObject(data, test, { summary: "Synthetic hover" })
+        verify(message)
+        service.activeList.message = message
+        mouseMove(reference, 180, 30)
+        tryCompare(reference, "effectiveHover", true)
+        verify(message.isLocked)
+        compare(message.lockCalls, 1)
+        compare(reference.remainingTimeRatio, 1)
+
+        mouseMove(test, 420, 100)
+        wait(200)
+        verify(reference.effectiveHover && message.isLocked)
+        compare(message.unlockCalls, 0)
+        tryCompare(reference, "effectiveHover", false, 300)
+        compare(message.unlockCalls, 1)
+        verify(!message.isLocked)
+        compare(reference.remainingTimeRatio, message.progress)
+
+        center.enabled = true
+        adapted.showNotification("Example", "Synthetic hover", "Fixture", false)
+        tryVerify(() => adapted.remainingRatio < 1, 250)
+        mouseMove(center, 180, 30)
+        tryCompare(adapted, "effectiveHover", true)
+        const held = adapted.remainingRatio
+        const fill = findChild(adapted, "notificationTimerFill")
+        verify(fill && fill.visible)
+        fuzzyCompare(fill.width / fill.parent.width, held, 0.001)
+        wait(80)
+        compare(adapted.remainingRatio, held)
+
+        mouseMove(test, 420, 100)
+        wait(200)
+        verify(adapted.effectiveHover)
+        compare(adapted.remainingRatio, held)
+        tryCompare(adapted, "effectiveHover", false, 300)
+        tryVerify(() => adapted.remainingRatio < held, 250)
+        verify(adapted.notificationActive)
     }
 }

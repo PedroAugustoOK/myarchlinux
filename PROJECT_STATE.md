@@ -31,15 +31,15 @@ collects the measured contracts and differences for owner review.
 - V23-05 Dashboard cards: **partially resolved** after paired quote
   typography, contribution color, update status,
   [profile header](docs/visual/island-dashboard-experiment.md#paired-dashboard-profile-header-roles) and profile sections,
-  [wide and vertical composition](docs/visual/island-dashboard-experiment.md#paired-dashboard-composition)
-  [contribution-grid fades](docs/visual/island-dashboard-experiment.md#paired-contribution-grid-edge-fades)
+  [wide and vertical composition](docs/visual/island-dashboard-experiment.md#paired-dashboard-composition),
+  [contribution-grid fades](docs/visual/island-dashboard-experiment.md#paired-contribution-grid-edge-fades),
   the [contribution header](docs/visual/island-dashboard-experiment.md#paired-contribution-card-header),
   [nested wheel routing](docs/visual/island-dashboard-experiment.md#paired-contribution-wheel-routing),
   [refresh position](docs/visual/island-dashboard-experiment.md#paired-contribution-refresh-position),
   and [composition surfaces](docs/visual/island-dashboard-experiment.md#paired-dashboard-composition-surfaces).
 - V23-06 transient notifications: **partially resolved** after the synthetic
-  height, urgency markers, [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence)
-  and paired replacement timing. The
+  height, urgency markers, [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence),
+  paired replacement timing and [hover pause](docs/visual/island-transient-experiment.md#paired-transient-hover-timing). The
   [extra application line](docs/visual/island-transient-experiment.md#application-label-layout-evidence)
   is a measured laboratory difference. The
   [synthetic artwork demo](docs/visual/island-transient-experiment.md#synthetic-artwork-replacement-demo)
@@ -92,7 +92,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [Calendar pointer round](docs/visual/island-calendar-experiment.md#paired-calendar-pointer-and-hover-roles)
+The [transient hover round](docs/visual/island-transient-experiment.md#paired-transient-hover-timing)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader

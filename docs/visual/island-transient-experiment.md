@@ -249,3 +249,24 @@ The isolated complete suite reported 17 Python, 102 differential Qt,
 148 integrated Qt and 16 compact Qt passes with zero failures and the
 known differential software-shadow skip. The disposable transient
 capture reported sixteen passes.
+
+## Paired transient hover timing
+
+The [paired transient fixture](../../tests/qml/tst_notification_motion.qml)
+uses actual pointer motion and a fake source notification with a
+fixed remaining progress of 0.42. Entering the source hover area
+locks the fixture once. A 200 ms sample after leave is still held.
+When the 350 ms debounce expires the source unlocks once and reloads
+the supplied remaining progress.
+
+The lab holds the actual local countdown ratio and its timer fill
+under the pointer and through the same leave debounce. The ratio
+begins decreasing again after the hold clears. The source takes its
+remaining ratio from the inert provider. The lab resumes its own
+countdown. This covers equivalent hover timing controls and their
+different time inputs in the synthetic fixture.
+
+The Qt 6.12.1 offscreen/software transient fixture reported four
+focused passes. The complete isolated suite reported 19 Python,
+161 differential Qt, 148 integrated Qt and 18 compact Qt passes
+with zero failures and the known software-shadow skip.

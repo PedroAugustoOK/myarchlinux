@@ -2,8 +2,8 @@
 
 - **Round** `island-transient-notification-hover-timing`
 - **Roadmap items** [V23-06 and V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex enables pointer input in the paired transient fixture with inert lock and progress data after remote plan verification.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired transient horizontal drag round under V23-06. Start from the inert hover fixture, add an in-memory removal spy, and compare below-threshold snap-back and above-threshold dismissal under real Qt pointer input.
 - **Comparison base** `6f94d14e21c822f65629b36078b68ea282cea174`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -28,3 +28,24 @@ and progresses after the debounce.
   the fixture.
 - Run focused and complete isolated checks. Review the diff, record
   evidence and the next action, publish and verify the remote SHA.
+
+## Result and review
+
+Both fixtures hold through pointer entry and the shared leave debounce.
+The source reloads its fake remaining progress after one unlock.
+The lab resumes its local countdown and displayed ratio.
+[Hover timing](../visual/island-transient-experiment.md#paired-transient-hover-timing).
+
+Codex reviewed the diff from the recorded base. All lock and progress
+state is local to the fixture. The tests cover entry, the interior
+of the debounce, release and resumed timing. Remote main held the
+plan at `ebbd9902e1e89c9093d4ce24e318dfcb44c53e0b` before implementation.
+
+## Verification
+
+The Qt 6.12.1 offscreen/software transient fixture reported four
+focused passes with no failures or skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+161 differential Qt, 148 integrated Qt and 18 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.
