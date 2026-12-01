@@ -56,6 +56,32 @@ rounded corner, missing artwork and no media in the integrated Music panel.
 The offscreen software fixture checks the stand-in and existing transport
 interactions. V23-04 is resolved for this synthetic cover contract. External
 art sources, source SVG parity and display hardware remain outside the result.
+
+## Paired Music visualizer motion
+
+The [visualizer fixture](../../tests/qml/tst_music_visualizer.qml) drives
+the preserved `MusicCavaBars.qml` and the loaded preview panel with the
+same inert 36-value spectrum. It checks 28 bars, 3-unit width, 2-unit
+gaps, source sample mapping and centerline placement. Both reach the
+2-unit minimum when paused, power-saving or given no samples. The
+laboratory clamps its input to the 2-to-18-unit display range.
+
+Rise and fall traces compare representative first, middle and last
+heights every 16 ms, requiring multiple interior samples of the
+100 ms OutQuad motion within 0.8 units. The original uses its
+duration factor of one. The lab now uses the same fractional centerline
+formula, eliminating alignment rounding through vertical anchors. A
+reduced-motion test reproduced an active height animation continuing
+after the setting changed. The lab now stops each motion and applies
+its target immediately when reduced motion is selected.
+
+The fixture uses synthetic levels, playback and power states. Audio
+acquisition, MPRIS delivery and performance are outside the result.
+
+The isolated complete suite reported 17 Python, 90 differential Qt,
+148 integrated Qt and 16 compact Qt passes, zero failures and the
+known differential software-shadow skip. The disposable panel capture
+reported fifteen passes.
 The full isolated suite reported 17 Python, 47 differential Qt, 141 integrated
 Qt and 16 compact Qt passes, with zero failures and the known direct-offscreen
 software-shadow skip.

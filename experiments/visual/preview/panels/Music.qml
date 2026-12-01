@@ -135,9 +135,46 @@ Item {
                     Row { anchors.centerIn: parent; spacing: 2; height: 18
                         Repeater { model: 28
                             Item { required property int index; width: 3; height: 18
-                                Rectangle { objectName: "musicBar-"+index; anchors.centerIn: parent; width: 3; radius: 1.5; color: "#a77ef5"
-                                    height: !root.state.playing || root.state.powerSaver ? 2 : 2+(Math.max(0,Math.min(100,root.state.levels[Math.min(35,Math.floor(index*35/27))] || 0))/100)*16
-                                    Behavior on height { enabled: root.animationsEnabled; NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
+                                Rectangle {
+                                    id: bar
+                                    objectName: "musicBar-" + index
+                                    readonly property int sampleIndex: Math.floor(index * 35 / 27)
+                                    readonly property real sample: Math.max(0, Math.min(100, root.state.levels[sampleIndex] || 0))
+                                    readonly property real targetHeight: !root.state.playing || root.state.powerSaver
+                                                                         ? 2 : 2 + sample * 0.16
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    y: (parent.height - height) / 2
+                                    width: 3
+                                    height: 2
+                                    radius: 1.5
+                                    color: "#a77ef5"
+
+                                    function syncHeight(animate) {
+                                        heightMotion.stop()
+                                        if (animate) {
+                                            heightMotion.from = bar.height
+                                            heightMotion.to = bar.targetHeight
+                                            heightMotion.start()
+                                        } else {
+                                            bar.height = bar.targetHeight
+                                        }
+                                    }
+                                    onTargetHeightChanged: syncHeight(root.animationsEnabled)
+                                    Component.onCompleted: syncHeight(false)
+                                    Connections {
+                                        target: root
+                                        function onAnimationsEnabledChanged() {
+                                            if (!root.animationsEnabled)
+                                                bar.syncHeight(false)
+                                        }
+                                    }
+                                    NumberAnimation {
+                                        id: heightMotion
+                                        target: bar
+                                        property: "height"
+                                        duration: 100
+                                        easing.type: Easing.OutQuad
+                                    }
                                 }
                             }
                         }
