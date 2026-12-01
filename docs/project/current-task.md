@@ -2,8 +2,8 @@
 
 - **Round** `island-wallpaper-search-text-and-focus`
 - **Roadmap item** [V32-06](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex compares the preserved search control configured as the pinned gallery after verifying the plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a bounded isolated validation deadline review. Compare current suite timings with the documented limits and update the differential allowance if the added visual fixtures have reduced its margin.
 - **Comparison base** `c164bacbb22c14e8243d1337555e6d1f7601c8b6`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -28,3 +28,27 @@ foreground, placeholder, shape and focus with synthetic names.
 - Run the focused check, complete isolated suite and disposable
   Wallpaper captures. Review, record the exact next action, and
   verify the published remote SHA.
+
+## Result and review
+
+The paired test exposed the lab's 12-unit Wallpaper input. It now
+matches the reference's 14-unit size and foreground at both widths.
+The surface and placeholder differences remain documented. Actual
+Qt focus and typing produced the expected local filter state without
+an apply intent. [Wallpaper search evidence](../visual/island-wallpaper-experiment.md#paired-wallpaper-search-text-and-focus).
+
+Codex reviewed the diff from the recorded base. The two names carry
+non-resolving fixture IDs. The preserved source search control has
+inert collaborators. Remote main held the plan at
+`f4d761ca16ce9f1a44a238a1ec823b7675bab0c9` before implementation.
+
+## Verification
+
+The focused Qt 6.12.1 offscreen/software Wallpaper pair reported
+seven passes without skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+148 differential Qt, 148 integrated Qt and 16 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+The disposable `qmltestrunner -input capture-wallpaper` run with
+preview imports reported nine passes and produced nine valid PNGs.
+`git diff --check` passed from the comparison base.

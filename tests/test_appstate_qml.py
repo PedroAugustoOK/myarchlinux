@@ -332,6 +332,8 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::NotificationMotionDifferential::test_replacement', run.stdout)
             self.assertIn('PASS   : qmltestrunner::ClipboardRowDifferential::test_removal_motion', run.stdout)
             self.assertIn('PASS   : qmltestrunner::WallpaperCardDifferential::test_title_and_border', run.stdout)
+            for width in (1008, 240):
+                self.assertIn(f'PASS   : qmltestrunner::WallpaperSearchDifferential::test_field({width})', run.stdout)
             for width in (640, 260):
                 for case in ('LauncherSearchDifferential::test_text_and_focus',
                              'LauncherResultDifferential::test_roles_and_bounds',

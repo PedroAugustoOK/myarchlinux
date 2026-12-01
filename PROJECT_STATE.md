@@ -63,7 +63,8 @@ collects the measured contracts and differences for owner review.
   [Launcher search](docs/visual/island-launcher-experiment.md#paired-launcher-search-text-and-focus)
   and [result rows](docs/visual/island-launcher-experiment.md#paired-launcher-result-text-roles),
   [Clipboard text rows](docs/visual/island-clipboard-experiment.md#paired-clipboard-text-row-roles),
-  [Wallpaper titles and borders](docs/visual/island-wallpaper-experiment.md#paired-wallpaper-card-title-and-border-roles),
+  [Wallpaper cards](docs/visual/island-wallpaper-experiment.md#paired-wallpaper-card-title-and-border-roles)
+  and [search](docs/visual/island-wallpaper-experiment.md#paired-wallpaper-search-text-and-focus),
   progress and discrete OSD, and
   [Music progress roles and compact interaction](docs/visual/island-control-music-experiment.md#paired-music-progress-interaction),
   including [pointer mapping and focused keyboard input](docs/visual/island-control-music-experiment.md#compact-music-seek-mapping-and-keyboard).
@@ -81,7 +82,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [Wallpaper card round](docs/visual/island-wallpaper-experiment.md#paired-wallpaper-card-title-and-border-roles)
+The [Wallpaper search round](docs/visual/island-wallpaper-experiment.md#paired-wallpaper-search-text-and-focus)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the deadlines. The known software-shadow skip, WidgetLoader

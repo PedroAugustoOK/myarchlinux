@@ -72,7 +72,7 @@ Item {
                 SearchIcon { color:"#aaa3b3" }
                 TextField {
                     id:search; objectName:"wallpaperInput"; Layout.fillWidth:true; background:null
-                    placeholderText:"Search wallpapers..."; placeholderTextColor:"#aaa3b3"; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:12; selectByMouse:true
+                    placeholderText:"Search wallpapers..."; placeholderTextColor:"#aaa3b3"; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:14; selectByMouse:true
                     onTextChanged:root.filter()
                     Keys.priority:Keys.BeforeItem
                     Keys.onPressed:event=>{if(root.navigate(event.key)) event.accepted=true}

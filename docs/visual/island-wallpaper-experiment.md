@@ -182,3 +182,30 @@ Qt 6.12.1 offscreen/software reported three focused passes. The
 complete isolated suite reported 19 Python, 144 differential Qt,
 148 integrated Qt and 16 compact Qt passes with zero failures and
 the known software-shadow skip.
+
+## Paired Wallpaper search text and focus
+
+The [paired fixture](../../tests/qml/tst_wallpaper_search.qml)
+configures the preserved search control from the pinned
+[Wallpaper selector](../../experiments/visual/original/WallpaperSelectorContent.qml#L318)
+with its 38-unit height and 14-unit text. The earlier lab input used
+12 units. The lab now uses 14 units and retains the shared foreground,
+placeholder wording and 14-unit surface radius.
+
+The 1008- and 240-unit allocations keep both fields inside the search
+surface after layout. The lab's larger row gap places its field seven
+units farther right. It keeps the brighter placeholder and opaque
+surface, consistent with the lab Launcher. The source uses the
+40% foreground placeholder and translucent secondary surface.
+
+Qt pointer focus and typing `ri` reach the inert source query signal.
+The lab filters two in-memory names to the Ridge fixture without
+emitting an apply intent. These data have no artwork paths. The
+comparison covers the search field and leaves gallery composition,
+clear-control geometry and artwork masks to their own evidence.
+
+The Qt 6.12.1 offscreen/software Wallpaper pair reported seven
+focused passes. The complete isolated suite reported 19 Python,
+148 differential Qt, 148 integrated Qt and 16 compact Qt passes,
+zero failures and the known software-shadow skip. Nine disposable
+capture checks passed and produced nine valid images.
