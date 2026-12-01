@@ -2,8 +2,8 @@
 
 - **Round** `island-music-progress-seek-mapping`
 - **Roadmap items** [V23-02 and V32-06](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex extends the paired inert Music fixture with off-center pointer and native keyboard checks after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired notification-history title, count and empty-state typography round under V32-06. Start from the preserved NotificationCenter.qml and give it synthetic history and inert visual collaborators.
 - **Comparison base** `271807d52c012e67bc4f456c5b3168b86e5a311f`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -30,3 +30,26 @@ bounded endpoints and native arrow-key behavior with explicit focus.
 - Run the focused Music fixture and the complete isolated suite.
   Review the diff, update evidence and handoff, then publish and
   verify the remote SHA.
+
+## Result and review
+
+The 320-unit fixture distinguished the source's full-area mapping from
+the native Slider's handle travel at both off-center samples. Held
+pointer endpoints clamped to the duration range. Focused arrow keys
+emitted local seek intents and the opposite key returned to the
+starting position. [Evidence and scope](../visual/island-control-music-experiment.md#compact-music-seek-mapping-and-keyboard).
+
+Codex reviewed the diff from the recorded base. The checks observe
+the emitted intent and actual synthetic state, allow event-coordinate
+rounding and exercise the original test player independently.
+Remote main held the plan at
+`9ceca01c78494849f08b87c0df90874290f32485` before implementation.
+
+## Verification
+
+Qt 6.12.1 offscreen/software with the pinned reference and inert imports
+reported five focused passes and zero skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+116 differential Qt, 148 integrated Qt and 16 compact Qt passes, zero
+failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.

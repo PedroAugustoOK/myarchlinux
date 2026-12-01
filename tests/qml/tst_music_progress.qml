@@ -200,14 +200,77 @@ TestCase {
         mouseRelease(slider, sliderX, sliderY, Qt.LeftButton)
         verify(!slider.pressed)
         verifyGeometry(track, fill, thumb, 5, 10)
-        verify(musicIntent.count > 0)
-        const [action, value] = musicIntent.signalArguments[musicIntent.count - 1]
-        compare(action, "seek")
-        compare(panel.state.position, value)
+        const value = lastSeek(panel)
         fuzzyCompare(value, 120, panel.state.duration / (track.width - 12))
         fuzzyCompare(fill.width / track.width, sourceFill.width / sourceTrack.width, 0.01)
 
         mouseMove(test, 500, 30)
         verifyGeometry(track, fill, thumb, 3, 6)
+    }
+
+    function lastSeek(panel) {
+        verify(musicIntent.count > 0)
+        const [action, value] = musicIntent.signalArguments[musicIntent.count - 1]
+        compare(action, "seek")
+        compare(panel.state.position, value)
+        return value
+    }
+
+    function test_pointer_mapping_and_keyboard() {
+        const scene = openMusic(320)
+        const panel = scene.centerPill.activeItem
+        const slider = findChild(panel, "musicProgress")
+        const track = findChild(panel, "musicTrack")
+        const sourceArea = reference.children[0]
+        const sourceY = sourceArea.height / 2
+        const sliderY = slider.height / 2
+        const fractions = [0.25, 0.75]
+        const sourcePositions = []
+
+        mousePress(sourceArea, sourceArea.width / 2, sourceY, Qt.LeftButton)
+        for (const fraction of fractions) {
+            mouseMove(sourceArea, fraction * sourceArea.width, sourceY, 0, Qt.LeftButton)
+            fuzzyCompare(player.position, fraction * player.length, player.length / sourceArea.width)
+            sourcePositions.push(player.position)
+        }
+        mouseRelease(sourceArea, 0.75 * sourceArea.width, sourceY, Qt.LeftButton)
+
+        musicIntent.target = panel
+        verify(musicIntent.valid)
+        mousePress(slider, track.x + track.width / 2, sliderY, Qt.LeftButton)
+        verify(slider.pressed)
+        const handleWidth = slider.handle.width
+        compare(handleWidth, 12)
+        const travel = track.width - handleWidth
+        for (let i = 0; i < fractions.length; ++i) {
+            const fraction = fractions[i]
+            const offset = fraction * track.width
+            musicIntent.clear()
+            mouseMove(slider, track.x + offset, sliderY, 0, Qt.LeftButton)
+            const expected = (offset - handleWidth / 2) / travel
+            const value = lastSeek(panel)
+            fuzzyCompare(value, expected * panel.state.duration, panel.state.duration / travel)
+            verify(i === 0 ? value < sourcePositions[i] : value > sourcePositions[i])
+        }
+
+        musicIntent.clear()
+        mouseMove(slider, track.x + track.width - 1, sliderY, 0, Qt.LeftButton)
+        compare(lastSeek(panel), panel.state.duration)
+        musicIntent.clear()
+        mouseMove(slider, track.x + 1, sliderY, 0, Qt.LeftButton)
+        compare(lastSeek(panel), 0)
+        mouseRelease(slider, track.x + 1, sliderY, Qt.LeftButton)
+        compare(panel.state.position, 0)
+
+        panel.state.position = 120
+        compare(slider.value, 0.5)
+        slider.forceActiveFocus()
+        verify(slider.activeFocus)
+        musicIntent.clear()
+        keyClick(Qt.Key_Right)
+        verify(lastSeek(panel) > 120)
+        musicIntent.clear()
+        keyClick(Qt.Key_Left)
+        fuzzyCompare(lastSeek(panel), 120, 0.001)
     }
 }

@@ -55,7 +55,8 @@ collects the measured contracts and differences for owner review.
 - V32-06 palette and typography: **partially resolved** for the sampled
   notification text, Dashboard roles,
   System Usage colors and text, progress and discrete OSD, and
-  [Music progress roles and compact interaction](docs/visual/island-control-music-experiment.md#paired-music-progress-interaction).
+  [Music progress roles and compact interaction](docs/visual/island-control-music-experiment.md#paired-music-progress-interaction),
+  including [pointer mapping and focused keyboard input](docs/visual/island-control-music-experiment.md#compact-music-seek-mapping-and-keyboard).
 - Island Visual v1 is **not approved as complete**. See the [roadmap](ROADMAP.md)
   for independent defects, priorities and proposed sequence.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
@@ -70,7 +71,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [Dashboard contribution header round](docs/visual/island-dashboard-experiment.md#paired-contribution-card-header)
+The [compact Music seek round](docs/visual/island-control-music-experiment.md#compact-music-seek-mapping-and-keyboard)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the deadlines. The known software-shadow skip, WidgetLoader

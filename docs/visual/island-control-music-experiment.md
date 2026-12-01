@@ -142,3 +142,28 @@ the commands. The complete suite reported 19 Python, 113 differential
 Qt, 148 integrated Qt and 16 compact Qt passes, with zero failures
 and the known differential software-shadow skip. Focused Music and
 disposable panel capture reported four and fifteen passes respectively.
+
+## Compact Music seek mapping and keyboard
+
+The same paired fixture now holds the pointer through quarter and
+three-quarter track positions with a synthetic 240-second duration.
+The source maps pointer position across the full MouseArea. With its
+12-unit pressed handle, the lab maps the pointer across the track
+width minus the handle width, subtracting half the handle width from
+the pointer offset before normalization. Samples agree with each
+formula within a logical pixel of event-coordinate rounding. The
+lab seeks earlier than the source at one quarter and later at three
+quarters. Both lab endpoints report exact values of 0 and 240
+seconds in the held-pointer test.
+
+The preview test checks each seek intent against the local state.
+It then assigns 120 seconds to synthetic state, focuses the native
+slider and sends Right and Left. Right advances the value and Left
+returns it to the starting value. Explicit focus limits the result
+to the focused control's Qt keyboard behavior. The observed source
+and lab mappings remain in use.
+
+The Qt 6.12.1 offscreen/software Music fixture reported five focused
+passes without skips. The complete isolated suite reported 19 Python,
+116 differential Qt, 148 integrated Qt and 16 compact Qt passes with
+zero failures and the known differential software-shadow skip.
