@@ -67,7 +67,8 @@ collects the measured contracts and differences for owner review.
   and [search](docs/visual/island-wallpaper-experiment.md#paired-wallpaper-search-text-and-focus),
   progress and discrete OSD, and
   [Music progress roles and compact interaction](docs/visual/island-control-music-experiment.md#paired-music-progress-interaction),
-  including [pointer mapping and focused keyboard input](docs/visual/island-control-music-experiment.md#compact-music-seek-mapping-and-keyboard).
+  including [pointer mapping and focused keyboard input](docs/visual/island-control-music-experiment.md#compact-music-seek-mapping-and-keyboard),
+  and [Music metadata](docs/visual/island-control-music-experiment.md#paired-music-metadata-text-roles).
 - The [Island Visual v1 gate](docs/visual/island-visual-quality-gate.md#current-island-visual-v1-gate)
   remains open for visual review. The [roadmap](ROADMAP.md) tracks independent defects.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
@@ -82,7 +83,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [Wallpaper search round](docs/visual/island-wallpaper-experiment.md#paired-wallpaper-search-text-and-focus)
+The [Music metadata round](docs/visual/island-control-music-experiment.md#paired-music-metadata-text-roles)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader

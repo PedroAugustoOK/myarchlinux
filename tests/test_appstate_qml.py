@@ -160,6 +160,19 @@ class OriginalAppStateTest(unittest.TestCase):
                 'property var groupData; property var notificationService; height: 26; '
                 'signal clearGroupRequested(); signal toggleRequested() }\n'
             )
+            music = module(
+                'qs/Modules/Music/Components',
+                'module qs.Modules.Music.Components\nMusicProgressBar 1.0 MusicProgressBar.qml\n'
+                'MusicPlayerControls 1.0 MusicPlayerControls.qml\nMusicCavaBars 1.0 MusicCavaBars.qml\n',
+            )
+            (music/'MusicProgressBar.qml').write_text('import QtQuick\nItem { implicitHeight: 28 }\n')
+            (music/'MusicPlayerControls.qml').write_text(
+                'import QtQuick\nItem { property int currentLoopState: 0; property bool isShuffleActive: false; '
+                'implicitHeight: 36 }\n'
+            )
+            (music/'MusicCavaBars.qml').write_text(
+                'import QtQuick\nItem { property var cavaData: []; implicitHeight: 18 }\n'
+            )
             for name in ('original', 'adapted'):
                 lab = module('Visual' + name.title(), 'module Visual' + name.title() + '\nConvexShape 1.0 ConvexShape.qml\nCalendarWidget 1.0 CalendarWidget.qml\nIslandBackground 1.0 IslandBackground.qml\nIslandLeftPill 1.0 IslandLeftPill.qml\nIslandClock 1.0 IslandClock.qml\nClockText 1.0 ClockText.qml\nIslandRightPill 1.0 IslandRightPill.qml\nIslandMediaArt 1.0 IslandMediaArt.qml\nAnimatedMinflair 1.0 AnimatedMinflair.qml\n')
                 for component in ('ConvexShape.qml', 'CalendarWidget.qml', 'IslandBackground.qml', 'IslandLeftPill.qml', 'IslandClock.qml', 'IslandRightPill.qml', 'AnimatedMinflair.qml'):
@@ -176,6 +189,7 @@ class OriginalAppStateTest(unittest.TestCase):
                     with (lab/'qmldir').open('a') as qmldir:
                         qmldir.write('IslandBar 1.0 IslandBar.qml\nMusicCavaBars 1.0 MusicCavaBars.qml\n'
                                      'MusicProgressBar 1.0 MusicProgressBar.qml\n'
+                                     'MiniMusicWidget 1.0 MiniMusicWidget.qml\n'
                                      'LauncherItemDelegate 1.0 LauncherItemDelegate.qml\n'
                                      'ClipboardItemDelegate 1.0 ClipboardItemDelegate.qml\n'
                                      'NotificationCenter 1.0 NotificationCenter.qml\n'
@@ -184,7 +198,7 @@ class OriginalAppStateTest(unittest.TestCase):
                                      'SystemUsageCard 1.0 SystemUsageCard.qml\n'
                                      'SystemUsageMetric 1.0 SystemUsageMetric.qml\n')
                     for component in ('ClipboardItemDelegate.qml', 'LauncherItemDelegate.qml',
-                                      'MusicCavaBars.qml', 'NotificationCenter.qml',
+                                      'MiniMusicWidget.qml', 'MusicCavaBars.qml', 'NotificationCenter.qml',
                                       'SystemUsageCard.qml', 'SystemUsageMetric.qml',
                                       'TrayMenuItemDelegate.qml', 'WallpaperCardDelegate.qml'):
                         shutil.copyfile(LAB/name/component, lab/component)
@@ -234,13 +248,17 @@ QtObject {
             (core/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property color fg: "#d1d1d1"; property color muted: Qt.rgba(fg.r,fg.g,fg.b,0.4); property color accent: "#a77ef5"; property color accentComplementary: "#f57eb6"; property color bgAccent: Qt.rgba(accent.r,accent.g,accent.b,0.1); property color bgSecondary: Qt.rgba(fg.r*0.3+accent.r*0.7,fg.g*0.3+accent.g*0.7,fg.b*0.3+accent.b*0.7,0.06); property color bgTertiary: "#17141d"; property color bg: "black"; property color black: "black"; property color white: "white"; property color shadow: "black"; property color border: "#444444"; property bool isDark: true }\n')
             svc=module('qs/Core/Services', 'module qs.Core.Services\nsingleton AppState 1.0 AppState.qml\nsingleton SettingsService 1.0 SettingsService.qml\nsingleton DisplayProfileService 1.0 DisplayProfileService.qml\nsingleton HyprlandService 1.0 HyprlandService.qml\nsingleton SystemInfoService 1.0 SystemInfoService.qml\nsingleton RecorderService 1.0 RecorderService.qml\nsingleton MprisService 1.0 MprisService.qml\nsingleton OsdService 1.0 OsdService.qml\n')
             with (svc/'qmldir').open('a') as qmldir:
-                qmldir.write('singleton WallpaperManager 1.0 WallpaperManager.qml\n')
+                qmldir.write('singleton WallpaperManager 1.0 WallpaperManager.qml\n'
+                             'singleton CavaService 1.0 CavaService.qml\n')
             (svc/'WallpaperManager.qml').write_text(
                 'pragma Singleton\nimport QtQuick\nQtObject { readonly property string currentWallpaper: ""; '
                 'readonly property string currentWallpaperPath: "" }\n'
             )
+            (svc/'CavaService.qml').write_text(
+                'pragma Singleton\nimport QtQuick\nQtObject { readonly property var cavaData: [] }\n'
+            )
             shutil.copyfile(source, svc/'AppState.qml')
-            (svc/'SettingsService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string islandRightMode: "control"; property bool islandSinglePill: false; property bool islandShowTray: false; property bool syntheticTrayAvailable: false; property bool clock24h: true; property bool clockSeconds: false; property bool clockShowDate: false; property real fontScale: 1; property bool islandShowWorkspaces: false; property string barStyle: "convex"; readonly property bool barConvexMode: barStyle === "convex"; readonly property bool barIslandMode: barStyle === "island" }\n')
+            (svc/'SettingsService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string islandRightMode: "control"; property bool islandSinglePill: false; property bool islandShowTray: false; property bool syntheticTrayAvailable: false; property bool clock24h: true; property bool clockSeconds: false; property bool clockShowDate: false; property real fontScale: 1; property string musicPlayer: "fixture-player"; property bool islandShowWorkspaces: false; property string barStyle: "convex"; readonly property bool barConvexMode: barStyle === "convex"; readonly property bool barIslandMode: barStyle === "island" }\n')
             (svc/'DisplayProfileService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool gameModeActive: false }\n')
             (svc/'HyprlandService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool enableAnimations: false; property bool hyprShadow: false; property int hyprShadowRange: 8; property real hyprShadowRenderPower: 0 }\n')
             (svc/'SystemInfoService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property date currentTime: new Date(2026, 10, 16, 12, 34, 56); property string powerProfile: "balanced" }\n')
@@ -251,6 +269,8 @@ import QtQuick
 QtObject {
     property var activePlayer: null
     property bool isPlaying: false
+    readonly property string activePlayerName: "Synthetic Player"
+    function getDisplayName(name) { return name }
     function formatTime(seconds) {
         if (isNaN(seconds) || seconds < 0)
             return "0:00"
@@ -355,6 +375,7 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::DashboardUpdatesDifferential::test_status_roles', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardCompositionDifferential::test_layout', run.stdout)
             self.assertIn('PASS   : qmltestrunner::MusicVisualizerDifferential::test_motion', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::MusicMetadataDifferential::test_text_roles', run.stdout)
             for name in ('test_hover_press_and_compact_seek', 'test_hover_track_motion',
                          'test_playback_and_missing_media', 'test_pointer_mapping_and_keyboard'):
                 self.assertIn('PASS   : qmltestrunner::MusicProgressDifferential::' + name, run.stdout)

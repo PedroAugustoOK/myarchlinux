@@ -190,3 +190,27 @@ Five focused Qt 6.12.1 offscreen/software repetitions passed.
 The complete isolated suite reported 19 Python, 121 differential
 Qt, 148 integrated Qt and 16 compact Qt passes with zero failures
 and the known software-shadow skip.
+
+## Paired Music metadata text roles
+
+The [metadata fixture](../../tests/qml/tst_music_metadata.qml) runs
+the preserved [MiniMusicWidget](../../experiments/visual/original/MiniMusicWidget.qml)
+with a fictional player and inert control, progress and spectrum
+collaborators. It compares settled text after shortening the source
+typewriter interval in the fixture.
+
+Both sides use a 14-unit bold foreground title and a 12-unit
+complementary artist label. With blank metadata and media present,
+the lab previously rendered empty labels. It now shows the reference
+fallbacks `Not Playing` and `Unknown Artist`. With no media and a
+configured player, both show `No Music` and the same player hint.
+The long synthetic title is elided inside the lab's 256-unit
+allocation. The comparison covers text roles, fallbacks and compact
+title geometry. The active media, artwork and transport contracts
+have their own fixtures.
+
+The Qt 6.12.1 offscreen/software focused fixture reported three
+passes. The complete isolated suite reported 19 Python, 151
+differential Qt, 148 integrated Qt and 16 compact Qt passes,
+zero failures and the known software-shadow skip. Fifteen
+disposable panel capture checks passed and produced thirteen PNGs.

@@ -93,8 +93,26 @@ Item {
                     color: root.state.playerConfigured ? "#292531" : "#a77ef5"
                     Text { id: badge; anchors.centerIn: parent; text: root.state.playerConfigured ? "Synthetic Player" : "Configure Player"; color: root.state.playerConfigured ? "#d1d1d1" : "#030107"; font.family: "Geist"; font.pixelSize: 10; font.bold: true }
                 }
-                Lab.TypewriterText { objectName: "musicTitle"; Layout.fillWidth: true; text: root.state.media ? root.state.title : "No Music"; color: "#d1d1d1"; customSize: 14; font.bold: true; elide: Text.ElideRight; animationsEnabled: root.animationsEnabled }
-                Lab.TypewriterText { Layout.fillWidth: true; text: root.state.media ? root.state.artist : (root.state.playerConfigured ? "Open a music player to get started" : "Click below to configure"); color: "#f57eb6"; customSize: 12; elide: Text.ElideRight; animationsEnabled: root.animationsEnabled }
+                Lab.TypewriterText {
+                    objectName: "musicTitle"
+                    Layout.fillWidth: true
+                    text: root.state.media ? (root.state.title || "Not Playing") : "No Music"
+                    color: "#d1d1d1"
+                    customSize: 14
+                    font.bold: true
+                    elide: Text.ElideRight
+                    animationsEnabled: root.animationsEnabled
+                }
+                Lab.TypewriterText {
+                    Layout.fillWidth: true
+                    text: root.state.media ? (root.state.artist || "Unknown Artist")
+                                           : (root.state.playerConfigured ? "Open a music player to get started"
+                                                                          : "Click below to configure")
+                    color: "#f57eb6"
+                    customSize: 12
+                    elide: Text.ElideRight
+                    animationsEnabled: root.animationsEnabled
+                }
                 Slider {
                     id: progress; objectName: "musicProgress"; implicitHeight: 14; Layout.fillWidth: true; from: 0; to: 1
                     hoverEnabled: true
