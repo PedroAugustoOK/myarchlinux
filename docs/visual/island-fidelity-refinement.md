@@ -24,3 +24,24 @@ This remains an experimental partial preview, not IslandBar or a shell. The refe
 `python -m unittest discover -s tests -v` uses isolated offscreen/software Qt 6.12.0. Nine Python tests passed; nested differential QML: 43 passed, 0 failed, 1 skipped (unobservable shadow); integrated preview QML: 11 passed, 0 failed, 0 skipped. An existing QML warning says the synthetic WidgetLoader `enabled` property overrides a base member. A skip is not a pass. `experiments/visual/preview/capture.sh` produces 16 validated images using fixed inputs, 1× scale and Geist resolved in that environment; half-progress frames are direct samples, not temporal proof. The captures do not represent real services or personal desktop content.
 
 `experiments/visual/preview/graphics-probe.sh` opens one temporary normal window, captures its synthetic QML item, and exits. On the inspected Wayland session, Qt 6.12.0's attached `GraphicsInfo.api` reported OpenGL; the compositor chose a 940×1016 capture at display scale 1. Neither GPU identity nor hardware acceleration was established. It does not prove shadows or compare raster equality across renderers. See [Qt GraphicsInfo](https://doc.qt.io/qt-6.12/qml-qtquick-graphicsinfo.html) and [preview instructions](../../experiments/visual/preview/README.md). The full composition remains synthetic in important areas; compact widths can still overlap as previously documented. The earlier user report of smoothness is not a post-change benchmark.
+
+## Paired logo motion
+
+The [paired Qt fixture](../../tests/qml/tst_logo.qml) now samples both
+preserved and adapted logo layers every 20 ms. The intro uses duration
+factor 0.5 and a 75 ms stagger. It requires visible scale rise, a
+main-star lead, overshoot of both shapes and exact settled transforms.
+The periodic fixture uses equal 150 ms pauses and 360 ms rotations.
+It checks intermediate counter-rotation, overshoot in both directions
+and the static reset before the next cycle.
+
+Both fixture durations are compressed to keep offscreen validation
+bounded. Measured layer rotations agree within five degrees and scales
+within 0.02. The existing static raster and the logo's lab-specific
+reduced-motion and restart checks still apply. This compares the
+individual component under matched inputs and does not measure
+session startup, physical performance or rendered intermediate pixels.
+
+The complete isolated suite reported 17 Python, 73 differential Qt,
+146 integrated Qt and 16 compact Qt passes, zero failures and the
+known differential software-shadow skip.

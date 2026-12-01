@@ -33,7 +33,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   and [paired replacement timing](docs/visual/island-transient-experiment.md#paired-replacement-trajectories).
 - V23-07 motion and shadows: **partially resolved** with
   [matched Island and Convex shadows](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison)
-  and paired side- and center-pill motion and
+  and paired side- and center-pill motion,
+  [logo motion](docs/visual/island-fidelity-refinement.md#paired-logo-motion) and
   [host handoff](docs/visual/island-center-expansion.md#paired-island-host-handoff).
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
@@ -59,7 +60,7 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 
 ## Validation baseline
 
-The [paired Island host round](docs/visual/island-center-expansion.md#paired-island-host-handoff)
+The [paired logo motion round](docs/visual/island-fidelity-refinement.md#paired-logo-motion)
 has the latest full-suite results. The known software-shadow skip, WidgetLoader
 property-cache warning and Wallpaper incubation/context messages remain.
 Nested Qt and Python counts describe their respective suites.

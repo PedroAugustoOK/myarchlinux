@@ -224,6 +224,8 @@ QtObject {
             for name in ('test_interpolation', 'test_workspace_width', 'test_click_request', 'test_animation_endpoints'):
                 self.assertIn('PASS   : qmltestrunner::IslandPillDifferential::' + name, run.stdout)
             self.assertIn('PASS   : qmltestrunner::LogoDifferential::test_static_vector', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::LogoDifferential::test_intro_trajectory', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::LogoDifferential::test_periodic_trajectory', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandRightDifferential::test_states_and_geometry', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandClockDifferential::test_clock_variations', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_motion', run.stdout)
