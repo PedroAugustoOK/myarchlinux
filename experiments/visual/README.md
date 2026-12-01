@@ -34,6 +34,7 @@
 | `original/IslandCenterPill.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandCenterPill.qml` | `2b7199c34ef1105d8096aacc5564bddb1e2701607fdf9077d68977e3b80c4173` |
 | `original/BaseNotifLayer.qml` | `config/quickshell/Modules/Bar/Components/BaseNotifLayer.qml` | `f48cb6f3a2cc08bcaac04afa07ad7d52e6d677b77db8cbb4db2167d521ebcc5f` |
 | `original/NotificationDelegateContent.qml` | `config/quickshell/Modules/Notifications/NotificationDelegateContent.qml` | `313aacd222b147920a6212421eb39eb2eec60a86a82ab545f75d115d0d9daa18` |
+| `original/NotificationIcon.qml` | `config/quickshell/Modules/Notifications/Components/NotificationIcon.qml` | `a088c42222261e177a1a72f7fe89691b96ef4bcafa41f5548f72b5676c87cbee` |
 | `original/CalendarWidget.qml` | `config/quickshell/Modules/Calendar/CalendarWidget.qml` | `75234a58ac1c5602adc9380e5c00e281a6fd8f233ae61bc6e854e8399fc9b5e2` |
 | `original/ConvexShape.qml` | `config/quickshell/Modules/Bar/Styles/Convex/ConvexShape.qml` | `30cf8ce1ea3307b9ee76cdfdf1374387443d4944bbb2365e566899941ebe4e50` |
 | `original/IslandBackground.qml` | `config/quickshell/Modules/Bar/Styles/Island/IslandBackground.qml` | `ded348a4cacbb2de8e4fbcd8fb1753e0f482c03117bc09bad9437056fae13cad` |
@@ -76,6 +77,12 @@ The contribution-cell fixture also reads
 imports under the same provenance. The two inspected files contain no
 individual notices. The laboratory retains only source-derived layout
 and color roles with a local, deterministic dataset.
+
+`NotificationIcon.qml` was inspected individually and preserved
+byte-for-byte on 2026-12-01. The file contains no individual license or
+author notice. The private fixture substitutes inert SVG geometry and
+supplies project-generated image pixels under the upstream GPLv3
+provenance above.
 
 Stage 20 preserved CalendarWidget.qml on 2026-11-17; its separate derivative and minimal text input are documented in the [calendar experiment](../../docs/visual/island-calendar-experiment.md). The original file had no file-specific author header; upstream GPLv3 provenance remains applicable.
 

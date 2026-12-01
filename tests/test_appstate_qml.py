@@ -49,6 +49,7 @@ class OriginalAppStateTest(unittest.TestCase):
             'IslandCenterPill.qml': '2b7199c34ef1105d8096aacc5564bddb1e2701607fdf9077d68977e3b80c4173',
             'BaseNotifLayer.qml': 'f48cb6f3a2cc08bcaac04afa07ad7d52e6d677b77db8cbb4db2167d521ebcc5f',
             'NotificationDelegateContent.qml': '313aacd222b147920a6212421eb39eb2eec60a86a82ab545f75d115d0d9daa18',
+            'NotificationIcon.qml': 'a088c42222261e177a1a72f7fe89691b96ef4bcafa41f5548f72b5676c87cbee',
             'CalendarWidget.qml': '75234a58ac1c5602adc9380e5c00e281a6fd8f233ae61bc6e854e8399fc9b5e2',
             'DashboardContent.qml': '829eaf3f5479175761283fabd4b0e6c92ab67d798e3f8559676c4fdc2e72a651',
             'ConvexShape.qml': '30cf8ce1ea3307b9ee76cdfdf1374387443d4944bbb2365e566899941ebe4e50',

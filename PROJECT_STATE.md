@@ -32,7 +32,9 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   height, urgency markers, [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence)
   and paired replacement timing. The
   [extra application line](docs/visual/island-transient-experiment.md#application-label-layout-evidence)
-  is a measured laboratory difference.
+  is a measured laboratory difference. The
+  [source artwork mask](docs/visual/island-transient-experiment.md#private-notification-artwork-reference)
+  passed in the private fixture.
 - V23-07 motion and shadows: **partially resolved** with
   [matched Island and Convex shadows](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison)
   and paired side- and center-pill motion,
@@ -67,8 +69,8 @@ has the latest full-suite results. The known software-shadow skip, WidgetLoader
 property-cache warning and Wallpaper incubation/context messages remain.
 Nested Qt and Python counts describe their respective suites.
 
-The [notification text probe](docs/visual/island-transient-experiment.md#application-label-layout-evidence)
-reported fourteen passes each on private CPU-backed OpenGL and Vulkan, with
+The [notification artwork probe](docs/visual/island-transient-experiment.md#private-notification-artwork-reference)
+reported sixteen passes each on private CPU-backed OpenGL and Vulkan, with
 zero failures or skips. [Capture reproducibility](docs/visual/island-capture-reproducibility.md)
 has a separate evidence policy.
 

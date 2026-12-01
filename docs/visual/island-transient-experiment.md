@@ -142,3 +142,27 @@ keeps the application line as an intentional visual difference.
 The private Qt 6.12 CPU-backed OpenGL and Vulkan suites each reported
 fourteen passes, zero failures and zero skips. Application artwork is
 outside these samples.
+
+## Private notification artwork reference
+
+The [preserved source](../../experiments/visual/original/NotificationIcon.qml)
+is loaded as a dependency of the original delegate under the private
+Wayland probe. SVG placeholders keep geometry inert. The image is the
+project-generated portrait already used in the Music fixture.
+
+In the matched Geist inputs, a one-line body at width 356 allocated a
+29-unit square and a two-line body at width 256 allocated 42 units.
+Both match the delegate's measured title/body height rounded to an
+integer. The image uses an aspect-preserving, left-aligned crop and
+an 8-unit corner mask. Private CPU OpenGL and Vulkan both showed image
+content at the center, matching an unmasked crop control within five
+8-bit values per channel, and a background-colored corner where the
+control remained colored. Clearing the image restored the 16-unit
+urgency mark, 2-unit top inset and an unloaded image.
+
+The reference hash check passed. Each backend reported sixteen passes
+with zero failures or skips. The no-art fixture explicitly supplies a
+false image field because the preserved source's boolean binding
+otherwise receives undefined from an incomplete synthetic record.
+This is a source artwork result. A laboratory artwork state and
+application-owned assets remain outside the measured cases.

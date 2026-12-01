@@ -44,6 +44,14 @@ TestCase {
     Component { id: shadowFrame; Rectangle { width: 400; height: 150; color: "white" } }
     Component { id: adaptedNotification; Adapted.NotificationBody {} }
     Component {
+        id: unmaskedArtwork
+        Image {
+            fillMode: Image.PreserveAspectCrop
+            horizontalAlignment: Image.AlignLeft
+            sourceSize: Qt.size(width, height)
+        }
+    }
+    Component {
         id: adaptedShadow
         Adapted.IslandBackground {
             color: "#888888"
@@ -256,7 +264,8 @@ TestCase {
         const frame = createTemporaryObject(shadowFrame, test, {width: 1000, color: "#030107"})
         const original = createTemporaryObject(originalFactory, frame, {
             x: 20, y: 20, width: data.width + 24, height: 106,
-            notifData: {appName: data.app ?? "", summary: data.title, body: data.body}
+            notifData: {appName: data.app ?? "", summary: data.title, body: data.body,
+                        appIcon: "", image: false}
         })
         const adapted = createTemporaryObject(adaptedNotification, frame, {
             x: 532, y: 32, width: data.width, height: 82,
@@ -343,6 +352,74 @@ TestCase {
         adapted.notifData = { app: "", title: data.title, body: data.body }
         tryCompare(adapted, "implicitHeight", firstHeight)
         verify(!label.visible)
+    }
+
+    function test_notification_artwork_reference_data() {
+        return [
+            { tag: "wide-short-artwork", width: 356, title: "Synthetic artwork",
+              body: "Short local image fixture.", lines: 1 },
+            { tag: "compact-long-artwork", width: 256, title: "Synthetic artwork",
+              body: "The synthetic art box follows the measured notification text. ".repeat(6).trim(),
+              lines: 2 },
+        ]
+    }
+
+    function test_notification_artwork_reference(data) {
+        const factory = Qt.createComponent("../../original/NotificationDelegateContent.qml")
+        tryCompare(factory, "status", Component.Ready)
+        const frame = createTemporaryObject(shadowFrame, test, { width: 740, color: "#030107" })
+        const source = Qt.resolvedUrl("../wallpapers/synthetic-2.png")
+        const reference = createTemporaryObject(factory, frame, {
+            x: 20, y: 20, width: data.width + 24, height: 106,
+            notifData: { summary: data.title, body: data.body, image: source }
+        })
+        const row = reference.children.find(child =>
+            child.children.some(item => item.hasAppIcon !== undefined))
+        verify(row !== undefined)
+        const icon = row.children.find(item => item.hasAppIcon !== undefined)
+        const backdrop = icon.children.find(item => item.children.some(child => child.status !== undefined))
+        const picture = backdrop.children.find(child => child.status !== undefined)
+        verify(icon.hasAppIcon && !icon.isUrgencyIcon)
+        tryCompare(picture, "status", Image.Ready)
+        tryCompare(findText(reference, data.body), "lineCount", data.lines)
+        tryCompare(icon, "width", reference.calculatedIconSize)
+        compare(icon.height, icon.width)
+        verify(icon.width > 16)
+        compare(picture.horizontalAlignment, Image.AlignLeft)
+        verify(picture.paintedHeight > icon.height)
+
+        const control = createTemporaryObject(unmaskedArtwork, frame, {
+            x: 500, y: 35, width: icon.width, height: icon.height, source: source
+        })
+        tryCompare(control, "status", Image.Ready)
+        const iconOrigin = icon.mapToItem(frame, 0, 0)
+        const controlOrigin = control.mapToItem(frame, 0, 0)
+        const center = Math.floor(icon.width / 2)
+        let raster
+        tryVerify(() => {
+            raster = grabImage(frame)
+            return sample(raster, iconOrigin, center, center).g > 0.2
+                && sample(raster, controlOrigin, center, center).g > 0.2
+        })
+        const expected = sample(raster, controlOrigin, center, center)
+        const actual = sample(raster, iconOrigin, center, center)
+        fuzzyCompare(actual.r, expected.r, 5 / 255)
+        fuzzyCompare(actual.g, expected.g, 5 / 255)
+        fuzzyCompare(actual.b, expected.b, 5 / 255)
+        const background = sample(raster, iconOrigin, -2, 0)
+        const corner = sample(raster, iconOrigin, 0, 0)
+        const square = sample(raster, controlOrigin, 0, 0)
+        fuzzyCompare(corner.g, background.g, 2 / 255)
+        verify(square.g - background.g > 0.1, "unmasked corner must display image pixels")
+        console.log("Notification reference artwork size", data.width, icon.width)
+
+        reference.notifData = { summary: data.title, body: data.body, appIcon: "", image: false, urgency: 2 }
+        verify(!icon.hasAppIcon && icon.isUrgencyIcon)
+        compare(icon.getUrgencyIcon(), "warning")
+        tryCompare(icon, "width", 16)
+        compare(icon.height, 16)
+        compare(icon.mapToItem(row, 0, 0).y, 2)
+        tryCompare(picture, "status", Image.Null)
     }
 
     function test_wallpaper_effect_and_reference() {

@@ -34,6 +34,9 @@ QtObject {
     readonly property int sizeLg: 16
     readonly property int sizeSm: 12
     readonly property int sizeXs: 8
+    readonly property int size2Xl: 24
+    readonly property int size3Xl: 32
+    readonly property int size3Xs: 2
     readonly property int animFast: 0
     readonly property int animNormal: 0
 }
@@ -70,6 +73,7 @@ QtObject { readonly property string powerProfile: "balanced" }
     "qs/Core/Components/qmldir": """module qs.Core.Components
 ThemedText 1.0 ThemedText.qml
 ThemedShadow 1.0 ThemedShadow.qml
+SvgIcon 1.0 SvgIcon.qml
 """,
     "qs/Core/Components/ThemedText.qml": """import QtQuick
 Text {
@@ -82,11 +86,14 @@ Text {
 NotificationIcon 1.0 NotificationIcon.qml
 NotificationProgressBar 1.0 NotificationProgressBar.qml
 """,
-    "qs/Modules/Notifications/Components/NotificationIcon.qml": """import QtQuick
+    "qs/Core/Components/SvgIcon.qml": """import QtQuick
 Item {
-    property var notifData
+    property string icon
+    property real iconSize
+    property color iconColor
+    property bool flat
     property color bgColor
-    readonly property bool isUrgencyIcon: true
+    property bool isCircle
 }
 """,
     "qs/Modules/Notifications/Components/NotificationProgressBar.qml": """import QtQuick
@@ -140,6 +147,8 @@ def main():
             path.write_text(contents, encoding="utf-8")
         shutil.copyfile(VISUAL_LAB / "original/ThemedShadow.qml",
                         work / "imports/qs/Core/Components/ThemedShadow.qml")
+        shutil.copyfile(VISUAL_LAB / "original/NotificationIcon.qml",
+                        work / "imports/qs/Modules/Notifications/Components/NotificationIcon.qml")
         (work / "run.sh").write_text(RUN_INSIDE, encoding="utf-8")
         command = [
             "unshare", "--user", "--map-root-user", "--net",
