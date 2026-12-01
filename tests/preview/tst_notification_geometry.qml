@@ -111,6 +111,49 @@ TestCase {
         scene.closePanel(); tryVerify(function(){return scene.centerPill.activeItem===null}); verify(t.notificationOpacity>0.9)
         t.dismissNotification(); wait(30); compare(scene.centerPill.idleOpacity,1)
     }
+
+    function test_synthetic_artwork_replacement_data() {
+        return [{ tag: "wide", width: 1280 }, { tag: "compact", width: 320 }]
+    }
+
+    function test_synthetic_artwork_replacement(data) {
+        const scene = createTemporaryObject(sceneFactory, test, { width: data.width })
+        const overlay = scene.transientState
+        scene.showSyntheticNotification()
+        let active = findChild(overlay, "notificationSlotA")
+        verify(findChild(active, "notificationIcon").visible)
+
+        scene.showSecondNotification()
+        active = findChild(overlay, "notificationSlotB")
+        const art = findChild(active, "notificationArtwork")
+        const fallback = findChild(active, "notificationArtworkFallback")
+        const image = findChild(active, "notificationArtworkImage")
+        const message = findChild(active, "notificationMessage")
+        tryCompare(art, "width", 42)
+        compare(art.height, 42)
+        verify(art.visible && fallback.visible && !findChild(active, "notificationIcon").visible)
+        compare(image.source.toString(), "")
+        compare(image.status, Image.Null)
+        const artworkSample = art.mapToItem(scene, 10, 21)
+        tryVerify(() => grabImage(scene).pixel(Math.round(artworkSample.x),
+                                              Math.round(artworkSample.y)).b > 0.3)
+        tryCompare(message, "lineCount", 2)
+        verify(textFits(active))
+        const artRight = art.mapToItem(active, art.width, 0).x
+        verify(message.mapToItem(active, 0, 0).x >= artRight + 11.5)
+        const layer = findChild(overlay, "notificationLayer")
+        const track = findChild(layer, "notificationTimerTrack")
+        verify(message.mapToItem(layer, 0, 0).y + message.paintedHeight <= track.y + 0.5)
+        compare(scene.centerPill.width, Math.min(380, data.width - 32))
+
+        scene.showCriticalNotification()
+        active = findChild(overlay, "notificationSlotA")
+        verify(!findChild(active, "notificationArtwork").active)
+        const urgency = findChild(active, "notificationIcon")
+        verify(urgency.visible && urgency.critical)
+        compare(urgency.width, 16)
+    }
+
     function test_replacement_during_entry() {
         let scene=createTemporaryObject(sceneFactory,test); scene.animationsEnabled=true; mouseMove(scene,5,700)
         let t=scene.transientState; t.showNotification("Example App","Short","One line.",true); wait(60)

@@ -1,18 +1,21 @@
 // Partial synthetic notification content based on Minflair NotificationDelegateContent.qml.
-// GPLv3 provenance: ../README.md. No application icons or notification service.
+// GPLv3 provenance: ../README.md. Artwork uses the bundled synthetic image only.
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 Item {
     id: root
     property var notifData: ({})
     property string fontFamily: "Geist"
+    readonly property bool artworkRequested: !!root.notifData.artwork
+    readonly property int artworkSize: 42
     objectName: "notificationBody"
     function polishContent() {
         contentRow.ensurePolished()
         texts.ensurePolished()
     }
     // The visible text determines the required height at its actual allocated width.
-    implicitHeight: Math.max(24,
+    implicitHeight: Math.max(artworkRequested ? artworkSize : 24,
         (app.visible ? app.implicitHeight : 0) +
         (title.visible ? title.implicitHeight : 0) +
         (message.visible ? message.implicitHeight : 0))
@@ -22,6 +25,7 @@ Item {
         Canvas {
             readonly property bool critical: !!root.notifData.critical
             objectName: "notificationIcon"
+            visible: !root.artworkRequested
             Layout.alignment: Qt.AlignTop | Qt.AlignLeft
             Layout.topMargin: 2
             Layout.preferredWidth: 16
@@ -53,6 +57,63 @@ Item {
                     c.lineTo(8, 11)
                 }
                 c.stroke()
+            }
+        }
+        Loader {
+            objectName: "notificationArtwork"
+            active: root.artworkRequested
+            visible: active
+            Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
+            Layout.preferredWidth: root.artworkSize
+            Layout.preferredHeight: root.artworkSize
+            sourceComponent: Item {
+                id: artwork
+                readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
+
+                Rectangle {
+                    objectName: "notificationArtworkFallback"
+                    anchors.fill: parent
+                    radius: 8
+                    visible: !image.visible
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: "#765091" }
+                        GradientStop { position: 1; color: "#30243e" }
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        text: "✦"
+                        color: "#d1d1d1"
+                        font.pixelSize: 16
+                    }
+                }
+                Image {
+                    id: image
+                    objectName: "notificationArtworkImage"
+                    anchors.fill: parent
+                    source: artwork.software ? "" : Qt.resolvedUrl("../preview/wallpapers/synthetic-2.png")
+                    sourceSize: Qt.size(width, height)
+                    fillMode: Image.PreserveAspectCrop
+                    horizontalAlignment: Image.AlignLeft
+                    visible: status === Image.Ready
+                    layer.enabled: visible
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1
+                        maskSource: ShaderEffectSource {
+                            visible: false
+                            hideSource: true
+                            smooth: true
+                            sourceItem: Rectangle {
+                                width: image.width
+                                height: image.height
+                                radius: 8
+                                antialiasing: true
+                                color: "white"
+                            }
+                        }
+                    }
+                }
             }
         }
         ColumnLayout {

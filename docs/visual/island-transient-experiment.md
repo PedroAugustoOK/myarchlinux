@@ -166,3 +166,29 @@ false image field because the preserved source's boolean binding
 otherwise receives undefined from an incomplete synthetic record.
 This is a source artwork result. A laboratory artwork state and
 application-owned assets remain outside the measured cases.
+
+## Synthetic artwork replacement demo
+
+The existing **B** replacement demo now requests one project-generated
+image through its synthetic message record. The lab allocates a
+42-unit square for this two-line example, applies an 8-unit corner
+mask and uses the source's left-aligned aspect crop. The fixed
+allocation avoids coupling the artwork width to the same layout that
+wraps its text. The regular urgency and critical examples retain their
+16-unit marks. On the software backend a rounded gradient stand-in
+occupies the same artwork box.
+
+The private probe drove the real demo route at 320 scene units and
+verified loaded artwork, image ink, clipped corners and return to the
+critical mark. Qt 6.12 CPU OpenGL and Vulkan each reported seventeen
+passes with zero failures or skips. The integrated software fixture
+checked 320 and 1280 scene units, visible stand-in pixels, two body
+lines, text bounds and the timer track.
+
+The original's variable artwork size remains documented above. The
+demonstration uses one selected geometry and one bundled asset.
+
+The isolated complete suite reported 17 Python, 73 differential Qt,
+148 integrated Qt and 16 compact Qt passes, zero failures and the known
+differential software-shadow skip. The disposable transient capture
+reported sixteen passes.

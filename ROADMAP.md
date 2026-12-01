@@ -21,7 +21,7 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 | [V23-03](docs/visual/island-icon-fidelity.md#stage-45--consolidated-icon-audit) | Icon fidelity: **partially resolved; active refinement concluded** | P2 | Acceptance of remaining deviations needs user review; resume only on a concrete priority defect or request. |
 | [V23-04](docs/visual/island-control-music-experiment.md#v23-04-synthetic-cover-art) | Music artwork: **resolved for the synthetic cover** | P2 | Keep the private RHI mask controls and the software stand-in. |
 | [V23-05](docs/visual/island-dashboard-experiment.md#v23-05-matched-contribution-colors) | Dashboard card fidelity: **partially resolved** | P2 | Synthetic profile, update statuses, paired quote and contribution cells covered. Remaining children and whole-card raster are open. |
-| [V23-06](docs/visual/island-transient-experiment.md#private-notification-artwork-reference) | Transient notification appearance/motion: **partially resolved** | P2 | Matched text, timing and the reference artwork mask are validated. The extra app line and B-to-A direction are recorded differences. Lab artwork remains open. |
+| [V23-06](docs/visual/island-transient-experiment.md#synthetic-artwork-replacement-demo) | Transient notification appearance/motion: **partially resolved** | P2 | Matched text and timing plus source and synthetic artwork masks validated. The extra app line, fixed artwork size and B-to-A direction are documented differences. |
 | [V23-07](docs/visual/island-center-expansion.md#paired-island-host-handoff) | Motion and shadows: **partially resolved** | P2 | Isolated Island/Convex shadows, pill and logo motion, and host routing validated. Direct versus queued handoff differs. Broader component and physical runtime evidence remain separate. |
 | [V23-08](docs/visual/island-visual-quality-gate.md) | Detail capture framing: **resolved** | Low (historical) | Preserve framing and timer-bar controls. |
 | [V32-01](docs/visual/island-wallpaper-experiment.md#private-wayland-validation) | Wallpaper mask/gradient validation: **resolved in private CPU-RHI scope** | P2 | Keep software fallback and retain OpenGL/Vulkan controls. Physical GPU and production integration are outside this result. |
@@ -34,7 +34,7 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 ## Proposed sequence
 
 1. V23-05 — remaining Dashboard visuals and matched comparisons.
-2. V23-06 — remaining synthetic artwork evidence.
+2. V23-06 — review the recorded synthetic differences before visual acceptance.
 3. V23-07 — remaining component motion and effect evidence.
 4. V32-06 — palette and typography.
 

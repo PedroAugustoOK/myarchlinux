@@ -422,6 +422,42 @@ TestCase {
         tryCompare(picture, "status", Image.Null)
     }
 
+    function test_notification_artwork_preview() {
+        const scene = createTemporaryObject(sceneFactory, test, { width: 320 })
+        const overlay = scene.transientState
+        scene.showSyntheticNotification()
+        scene.showSecondNotification()
+        const body = findChild(overlay, "notificationSlotB")
+        const art = findChild(body, "notificationArtwork")
+        const fallback = findChild(body, "notificationArtworkFallback")
+        const image = findChild(body, "notificationArtworkImage")
+        tryCompare(image, "status", Image.Ready)
+        tryCompare(art, "width", 42)
+        compare(art.height, 42)
+        verify(image.visible && image.layer.enabled && !fallback.visible)
+        verify(image.paintedHeight > art.height)
+        compare(image.horizontalAlignment, Image.AlignLeft)
+
+        const origin = art.mapToItem(scene, 0, 0)
+        let frame
+        tryVerify(() => {
+            frame = grabImage(scene)
+            return sample(frame, origin, 21, 21).g > 0.2
+        })
+        const corner = sample(frame, origin, 0, 0)
+        const background = sample(frame, origin, -2, 0)
+        fuzzyCompare(corner.r, background.r, 2 / 255)
+        fuzzyCompare(corner.g, background.g, 2 / 255)
+        fuzzyCompare(corner.b, background.b, 2 / 255)
+
+        scene.showCriticalNotification()
+        const active = findChild(overlay, "notificationSlotA")
+        verify(!findChild(active, "notificationArtwork").active)
+        const urgency = findChild(active, "notificationIcon")
+        verify(urgency.visible && urgency.critical)
+        compare(urgency.width, 16)
+    }
+
     function test_wallpaper_effect_and_reference() {
         const scene = createTemporaryObject(sceneFactory, test)
         scene.requestNamedPanel("wallpaper")

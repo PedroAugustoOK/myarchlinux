@@ -44,8 +44,8 @@ Item {
         if (title==="Power Menu") return 10000
         return 5500
     }
-    function showNotification(app,title,body,isCritical,duration) {
-        let data={app:app || "", title:title || "", body:body || "", critical:!!isCritical}
+    function showNotification(app,title,body,isCritical,duration,artwork) {
+        let data={app:app || "", title:title || "", body:body || "", critical:!!isCritical, artwork:!!artwork}
         const replacing = notificationActive && !removing
         removalTimer.stop(); unhoverTimer.stop(); elapsed.stop()
         const activeSlot = slotBActive ? bodyB : bodyA

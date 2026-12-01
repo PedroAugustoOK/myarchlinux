@@ -55,7 +55,11 @@ Rectangle {
     }
     property int syntheticOsdStep: 0
     function showSyntheticNotification() { transientState.showNotification("Example App","New message","This is a synthetic notification.",false) }
-    function showSecondNotification() { transientState.showNotification("Example App","Another message","A second synthetic notification replaces the first.",false) }
+    function showSecondNotification() {
+        transientState.showNotification("Example App", "Another message",
+            "This synthetic replacement uses a project-generated image and a two-line message to demonstrate the notification artwork.",
+            false, undefined, true)
+    }
     function showCriticalNotification() { transientState.showNotification("Example App","Critical alert","This fictional alert remains until dismissed.",true) }
     function cycleVolumeOsd() {
         let values=[20,40,70,0], value=values[syntheticOsdStep%4]; syntheticOsdStep++
