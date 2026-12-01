@@ -56,6 +56,7 @@ TestCase {
     }
 
     function cleanup() {
+        preview.animationsEnabled = false
         entries = []
     }
 
@@ -129,5 +130,61 @@ TestCase {
                 matchLabel(image, emptyDetail)
             }
         }
+    }
+
+    function compareFade(source, lab, target) {
+        let previous = source.opacity
+        let interior = 0
+        for (let sample = 0; sample < 21; ++sample) {
+            wait(16)
+            const opacity = source.opacity
+            fuzzyCompare(lab.opacity, opacity, 0.08)
+            verify(target === 1 ? opacity >= previous : opacity <= previous)
+            if (opacity !== previous && opacity > 0.01 && opacity < 0.99)
+                ++interior
+            previous = opacity
+            if (opacity === target && lab.opacity === target)
+                break
+        }
+        verify(interior >= 2, "fade exposes at least two interior samples")
+        compare(source.opacity, target)
+        compare(lab.opacity, target)
+        compare(source.visible, target === 1)
+        compare(lab.visible, target === 1)
+    }
+
+    function test_empty_fade() {
+        panelWidth = 260
+        const source = labelWith(reference, "All caught up!").parent
+        const lab = labelWith(preview, "All caught up!").parent
+        const oneEntry = [{
+            appName: "Example Mail", summary: "First", body: "Synthetic message",
+            notificationId: 1, timestamp: 5000
+        }]
+        tryCompare(source, "opacity", 1)
+        compare(lab.opacity, 1)
+        preview.animationsEnabled = true
+
+        entries = oneEntry
+        compareFade(source, lab, 0)
+        entries = []
+        compareFade(source, lab, 1)
+
+        entries = oneEntry
+        tryVerify(() => source.opacity > 0.2 && source.opacity < 0.8, 150)
+        const before = source.opacity
+        fuzzyCompare(lab.opacity, before, 0.08)
+        entries = []
+        fuzzyCompare(source.opacity, before, 0.01)
+        fuzzyCompare(lab.opacity, before, 0.08)
+        compareFade(source, lab, 1)
+
+        preview.animationsEnabled = false
+        entries = oneEntry
+        compare(lab.opacity, 0)
+        verify(!lab.visible)
+        entries = []
+        compare(lab.opacity, 1)
+        verify(lab.visible)
     }
 }

@@ -2,8 +2,8 @@
 
 - **Round** `island-notification-history-empty-fade`
 - **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex extends the paired history fixture after verifying this plan on remote main.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired tray-row text round under V32-06. Load the preserved delegate with inert entries and compare enabled and disabled roles, compact elision and disabled click suppression.
 - **Comparison base** `e39b9c8d8a964bbd9b28a8318868376ac6ede55c`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -29,3 +29,25 @@ before the input changes.
 - Run the focused history fixture and full isolated suite. Record
   reference duration, tolerances and the exact next action.
 - Review the complete diff, publish the result and verify remote main.
+
+## Result and review
+
+At 260 units the existing 250 ms OutCubic treatments agreed in
+entry, exit and mid-fade reversal. The lab also completed both
+endpoints immediately when animations were disabled before the
+change. [History evidence](../visual/island-notification-center-experiment.md#paired-notification-history-empty-fade).
+
+Codex reviewed the diff from the recorded base. The compare loop
+requires changing interior opacity and settled visibility on each side.
+The inputs use in-memory entries and the existing inert collaborators.
+Remote main held the plan at
+`173e0731e0d62e4b1fae747b6f498e15232f1c64` before implementation.
+
+## Verification
+
+Five focused Qt 6.12.1 offscreen/software repetitions reported three
+passes each, including setup and cleanup, with zero failures or skips.
+The complete `python -m unittest discover -s tests -v` run reported
+19 Python, 122 differential Qt, 148 integrated Qt and 16 compact Qt
+passes, zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.

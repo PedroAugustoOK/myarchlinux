@@ -51,3 +51,26 @@ complete isolated suite reported 19 Python, 120 differential Qt,
 148 integrated Qt and 16 compact Qt passes, zero failures and the
 known software-shadow skip. Seven disposable capture checks passed
 and produced five scene PNGs and three detail PNGs.
+
+## Paired notification-history empty fade
+
+The preserved [empty-state behavior](../../experiments/visual/original/NotificationCenter.qml#L221)
+uses the normal 250 ms duration and OutCubic. The [lab panel](../../experiments/visual/preview/panels/NotificationCenter.qml)
+already uses those settings. The [paired fixture](../../tests/qml/tst_notification_history.qml)
+updates the same zero- or one-item synthetic history in a 260-unit
+allocation. It samples opacity every 16 ms and compares the two
+sides within 0.08, with at least two changing interior samples.
+Both show and hide converge on the same opacity and visibility.
+Replacing the entry with an empty history while fading out reverses
+toward visible from the sampled opacity.
+
+With lab animations disabled before each input change, the empty
+presentation reaches each endpoint immediately. These samples use
+inert group collaborators and cover input-driven empty presentation.
+Clear-all, desktop presentation and other history motion have
+separate contracts.
+
+Five focused Qt 6.12.1 offscreen/software runs passed. The complete
+isolated suite reported 19 Python, 122 differential Qt, 148 integrated
+Qt and 16 compact Qt passes with zero failures and the known
+software-shadow skip.
