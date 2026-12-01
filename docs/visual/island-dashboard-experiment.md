@@ -150,3 +150,24 @@ outside the paired raster measurement.
 Qt 6.12 offscreen/software reported 72 differential passes and the known
 shadow skip, five focused integrated passes, three compact passes and
 six disposable capture passes, with zero failures.
+
+## V23-05 matched featured repository
+
+The [profile fixture](../../tests/qml/tst_dashboard_profile.qml) loads
+the pinned `GithubWidget.qml` with inert profile data and disabled
+interaction. The featured card now uses a 12-unit heading with a
+separate local mark, a 10-unit muted description elided to two lines,
+and independent language, star and fork groups. Gaps and the optional
+groups follow the source. The fixture supplies fictional metadata
+and an empty avatar URL.
+
+At profile widths 280 and 208, the paired cases agreed on the card
+size, radius, local text placement and resolved Geist metrics. Sampled
+description ink agreed within two red-channel levels. When optional
+metadata is absent, the text and groups drop out and the card shrinks
+to the same height. An unavailable repository hides the card. The
+local marks and general profile layout remain independent.
+
+Qt 6.12 offscreen/software reported 77 differential passes with the
+known shadow skip, five focused integrated passes, three compact
+passes and six disposable capture passes, with zero failures.

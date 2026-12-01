@@ -78,6 +78,13 @@ imports under the same provenance. The two inspected files contain no
 individual notices. The laboratory retains only source-derived layout
 and color roles with a local, deterministic dataset.
 
+The paired featured-repository fixture also reads the pinned
+`Modules/Dashboard/GithubWidget.qml`, `Core/Components/InfoRow.qml` and
+`Core/Components/ThemedButton.qml` into temporary imports. The individually
+inspected files contain no separate notices. The reference runs with
+disabled interaction and fictional profile data. The adapted card
+retains the source-derived visual layout and local inert content.
+
 `NotificationIcon.qml` was inspected individually and preserved
 byte-for-byte on 2026-12-01. The file contains no individual license or
 author notice. The private fixture substitutes inert SVG geometry and

@@ -60,16 +60,9 @@ Rectangle {
             }
         }
         Rectangle { Layout.fillWidth: true; height: 1; color: "#37313f" }
-        Rectangle {
-            objectName: "featuredRepository"; Layout.fillWidth: true; implicitHeight: repo.implicitHeight + 24
-            radius: 8; color: "#23202a"; border.color: "#37313f"; scale: repoHover.hovered ? 1.02 : 1
-            Behavior on scale { enabled: root.animationsEnabled; NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
-            HoverHandler { id: repoHover }
-            ColumnLayout { id: repo; anchors.fill: parent; anchors.margins: 12; spacing: 4
-                Text { text: "◈  example-project"; color: "#d1d1d1"; font.family: "Geist"; font.pixelSize: 13; font.bold: true }
-                Text { Layout.fillWidth: true; text: "A small collection of useful ideas."; color: "#aaa3b2"; font.family: "Geist"; font.pixelSize: 11; wrapMode: Text.Wrap }
-                Text { text: "●  QML        ☆  128        ⑂  24"; color: "#a77ef5"; font.family: "Geist"; font.pixelSize: 11 }
-            }
+        ProfileRepository {
+            Layout.fillWidth: true
+            animationsEnabled: root.animationsEnabled
         }
     }
     Column { id: missing; anchors.centerIn: parent; width: parent.width-32; spacing: 12; visible: !root.profileAvailable

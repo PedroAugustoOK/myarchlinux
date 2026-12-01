@@ -91,11 +91,15 @@ class OriginalAppStateTest(unittest.TestCase):
             components=module('qs/Core/Components', 'module qs.Core.Components\nDummy 1.0 Dummy.qml\nThemedShadow 1.0 ThemedShadow.qml\nAnimatedMinflair 1.0 AnimatedMinflair.qml\nThemedText 1.0 ThemedText.qml\nSvgIcon 1.0 SvgIcon.qml\n')
             with (components/'qmldir').open('a') as qmldir:
                 qmldir.write('TypewriterText 1.0 TypewriterText.qml\nDivider 1.0 Divider.qml\nCard 1.0 Card.qml\n')
+                qmldir.write('InfoRow 1.0 InfoRow.qml\nThemedButton 1.0 ThemedButton.qml\n')
             shutil.copyfile(LAB/'original/TypewriterText.qml', components/'TypewriterText.qml')
             for name, destination in (
                 ('Core/Components/Divider.qml', components/'Divider.qml'),
                 ('Core/Components/Card.qml', components/'Card.qml'),
+                ('Core/Components/InfoRow.qml', components/'InfoRow.qml'),
+                ('Core/Components/ThemedButton.qml', components/'ThemedButton.qml'),
                 ('Modules/Dashboard/QuoteWidget.qml', modules/'DashboardReference/QuoteWidget.qml'),
+                ('Modules/Dashboard/GithubWidget.qml', modules/'DashboardReference/GithubWidget.qml'),
                 ('Modules/Dashboard/GithubContributionsWidget.qml',
                  modules/'DashboardReference/GithubContributionsWidget.qml'),
                 ('Modules/Bar/Styles/Island/IslandBar.qml', modules/'VisualOriginal/IslandBar.qml'),
@@ -106,13 +110,13 @@ class OriginalAppStateTest(unittest.TestCase):
                 ]))
             (modules/'DashboardReference/qmldir').write_text(
                 'module DashboardReference\nQuoteWidget 1.0 QuoteWidget.qml\n'
-                'GithubContributionsWidget 1.0 GithubContributionsWidget.qml\n'
+                'GithubContributionsWidget 1.0 GithubContributionsWidget.qml\nGithubWidget 1.0 GithubWidget.qml\n'
             )
             shutil.copyfile(LAB/'original/ThemedShadow.qml', components/'ThemedShadow.qml')
             (components/'ThemedText.qml').write_text('import QtQuick\nimport qs.Core\nimport qs.Core.Services\nText { property int customSize: 12; font.family: Constants.fontFamily; font.pixelSize: Math.round(customSize * SettingsService.fontScale); color: Theme.fg }\n')
             (components/'AnimatedMinflair.qml').write_text('import QtQuick\nRectangle { property real iconSize: 20; property bool animationsEnabled: false; property bool enableIntroAnim: false; property bool enableIntervalAnim: false; width: iconSize; height: iconSize; color: "red" }\n')
             (components/'SvgIcon.qml').write_text(
-                'import QtQuick\nItem { property string icon; property color iconColor; '
+                'import QtQuick\nItem { property string icon; property color iconColor; property color color; '
                 'property bool flat; property real iconSize; implicitWidth: iconSize; implicitHeight: iconSize }\n'
             )
             bars=module('qs/Modules/Bar/Components', 'module qs.Modules.Bar.Components\nWorkspaces 1.0 Workspaces.qml\nRecordingIndicator 1.0 RecordingIndicator.qml\nSyntheticMedia 1.0 SyntheticMedia.qml\nSyntheticBars 1.0 SyntheticBars.qml\nSyntheticTray 1.0 SyntheticTray.qml\nSystemTrayGroup 1.0 SystemTrayGroup.qml\nMiniCavaBars 1.0 MiniCavaBars.qml\n')
@@ -182,8 +186,8 @@ QtObject {
             tray=module('Quickshell/Services/SystemTray', 'module Quickshell.Services.SystemTray\nsingleton SystemTray 1.0 SystemTray.qml\n')
             (tray/'SystemTray.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property var items: null }\n')
             core=module('qs/Core', 'module qs.Core\nsingleton Constants 1.0 Constants.qml\nsingleton Theme 1.0 Theme.qml\n')
-            (core/'Constants.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property real durationFactor: 1; property int animUltraSlow: 400; property int size3Xl: 32; property string fontFamily: "Geist"; property int sizeXl: 20; property int sizeMd: 14; property int sizeSm: 12; property int size3Xs: 2; property int animFast: 150; property int size2Xs: 4; property int size2Xl: 24; property int islandBarHeight: 36; property int size4Xl: 40; property int sizeLg: 16; property int sizeXs: 8; property int animNormal: 250; property int animExpressive: 500; property int animSlow: 350 }\n')
-            (core/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property color fg: "#d1d1d1"; property color muted: Qt.rgba(fg.r,fg.g,fg.b,0.4); property color accent: "#a77ef5"; property color bgSecondary: Qt.rgba(fg.r*0.3+accent.r*0.7,fg.g*0.3+accent.g*0.7,fg.b*0.3+accent.b*0.7,0.06); property color bgTertiary: "#17141d"; property color bg: "black"; property color shadow: "black"; property color border: "#444444"; property bool isDark: true }\n')
+            (core/'Constants.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property real durationFactor: 1; property int animUltraSlow: 400; property int size3Xl: 32; property string fontFamily: "Geist"; property int sizeXl: 20; property int sizeMd: 14; property int sizeSm: 12; property int size3Xs: 2; property int animFast: 150; property int size2Xs: 4; property int size2Xl: 24; property int islandBarHeight: 36; property int size4Xl: 40; property int sizeLg: 16; property int sizeXs: 8; property int animNormal: 250; property int animExpressive: 500; property int animSlow: 350; property int animUltraFast: 100 }\n')
+            (core/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property color fg: "#d1d1d1"; property color muted: Qt.rgba(fg.r,fg.g,fg.b,0.4); property color accent: "#a77ef5"; property color accentComplementary: "#f57eb6"; property color bgSecondary: Qt.rgba(fg.r*0.3+accent.r*0.7,fg.g*0.3+accent.g*0.7,fg.b*0.3+accent.b*0.7,0.06); property color bgTertiary: "#17141d"; property color bg: "black"; property color shadow: "black"; property color border: "#444444"; property bool isDark: true }\n')
             svc=module('qs/Core/Services', 'module qs.Core.Services\nsingleton AppState 1.0 AppState.qml\nsingleton SettingsService 1.0 SettingsService.qml\nsingleton DisplayProfileService 1.0 DisplayProfileService.qml\nsingleton HyprlandService 1.0 HyprlandService.qml\nsingleton SystemInfoService 1.0 SystemInfoService.qml\nsingleton RecorderService 1.0 RecorderService.qml\nsingleton MprisService 1.0 MprisService.qml\nsingleton OsdService 1.0 OsdService.qml\n')
             shutil.copyfile(source, svc/'AppState.qml')
             (svc/'SettingsService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string islandRightMode: "control"; property bool islandSinglePill: false; property bool islandShowTray: false; property bool syntheticTrayAvailable: false; property bool clock24h: true; property bool clockSeconds: false; property bool clockShowDate: false; property real fontScale: 1; property bool islandShowWorkspaces: false; property string barStyle: "convex"; readonly property bool barConvexMode: barStyle === "convex"; readonly property bool barIslandMode: barStyle === "island" }\n')
@@ -207,8 +211,28 @@ QtObject {
                 'function generateRandomQuote() {} }\n'
             )
             (svc/'GithubService.qml').write_text(
-                'pragma Singleton\nimport QtQuick\nQtObject { property string username: "example-dev"; '
-                'property var contributionData: [] }\n'
+                """pragma Singleton
+import QtQuick
+QtObject {
+    property string username: "example-dev"
+    property string fullName: "Alex Example"
+    property string bio: ""
+    property url avatarUrl: ""
+    property bool isFetching: false
+    property bool hasToken: true
+    property int totalCommits: 1284
+    property int totalStars: 342
+    property int publicRepos: 28
+    property int privateRepos: 0
+    property int totalForks: 76
+    property string topRepoName: "example-project"
+    property string topRepoDesc: ""
+    property string topRepoLang: ""
+    property int topRepoStars: 0
+    property int topRepoForks: 0
+    property var contributionData: []
+}
+"""
             )
             env={'HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),'XDG_CACHE_HOME':str(home/'cache'),
                  'XDG_RUNTIME_DIR':str(home),'QT_QPA_PLATFORM':'offscreen','QT_QUICK_BACKEND':'software',
@@ -234,6 +258,7 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::DashboardQuoteDifferential::test_typography', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandHostDifferential::test_rapid_handoff', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardContributionsDifferential::test_palette', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::DashboardProfileDifferential::test_featured_repository', run.stdout)
             self.assertNotIn('TypeError:', run.stdout)
             self.assertNotIn('ReferenceError:', run.stdout)
             self.assertIn("VisualDifferential::test_island_shadow_raster", run.stdout)
