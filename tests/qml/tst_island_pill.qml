@@ -3,6 +3,7 @@ import QtTest
 import qs.Core.Services as Services
 import VisualOriginal as Original
 import VisualAdapted as Adapted
+import "paired_motion.js" as Motion
 
 TestCase {
     id: test
@@ -105,16 +106,31 @@ TestCase {
     function test_animation_endpoints() {
         let p=createPair(); Services.HyprlandService.enableAnimations=true; p.b.animationsEnabled=true
         p.h1.isOpen=true; p.h2.isOpen=true; p.a.openProgress=1; p.b.openProgress=1
-        wait(650); fuzzyCompare(p.a.openProgress,1,0.001); fuzzyCompare(p.b.openProgress,1,0.001)
+        Motion.compareSamples(test, p, true)
+        tryCompare(p.a, "openProgress", 1); tryCompare(p.b, "openProgress", 1)
         p.h1.isRemoving=true; p.h2.isRemoving=true; p.a.openProgress=0; p.b.openProgress=0
         wait(60); verify(p.a.openProgress>0 && p.a.openProgress<1); verify(p.b.openProgress>0 && p.b.openProgress<1)
         p.h1.isRemoving=false; p.h2.isRemoving=false; p.a.openProgress=1; p.b.openProgress=1
         wait(650); fuzzyCompare(p.a.openProgress,1,0.001); fuzzyCompare(p.b.openProgress,1,0.001)
         compareGeometry(p)
         p.h1.isRemoving=true; p.h2.isRemoving=true
-        p.a.openProgress=0; p.b.openProgress=0; wait(400)
-        fuzzyCompare(p.a.openProgress,0,0.001); fuzzyCompare(p.b.openProgress,0,0.001)
+        p.a.openProgress=0; p.b.openProgress=0
+        Motion.compareSamples(test, p, false)
+        tryCompare(p.a, "openProgress", 0); tryCompare(p.b, "openProgress", 0)
         compare(p.h1.completions,p.h2.completions); verify(p.h1.completions>0)
+        dispose(p)
+    }
+
+    function test_motion_detects_duration_difference() {
+        const p = createPair()
+        Services.HyprlandService.enableAnimations = true
+        p.b.animationsEnabled = true
+        p.b.expressiveDuration = 100
+        p.h1.isOpen = true
+        p.h2.isOpen = true
+        p.a.openProgress = 1
+        p.b.openProgress = 1
+        tryVerify(() => Math.abs(p.a.openProgress - p.b.openProgress) > 0.2, 1000)
         dispose(p)
     }
 }

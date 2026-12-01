@@ -1,5 +1,12 @@
 # Island Visual v1 — consolidated fidelity audit (stage 32)
 
+The following audit records the stage 32 baseline. See the
+[current project state](../../PROJECT_STATE.md) and [roadmap](../../ROADMAP.md)
+for the later dispositions.
+
+For current paired component traces, see
+[left and right pill motion](island-left-pill-experiment.md#paired-motion-samples).
+
 ## Decision and scope
 
 **Not ready for the Visual v1 gate.** All eleven named panels and the dynamic tray menu have experimental representations; coverage is not equivalence. The most concrete high-impact problem is the lack of a compact-viewport policy: in the tested 320-wide scene, the wallpaper selector's search field and selected first card are outside the viewport. Temporal comparisons, compatible-backend masks, shadow coverage, fonts/assets and layer-shell/multi-output behavior are incomplete. No operational integrations are implied or required by this visual gate. The current Control Center is a **known provisional implementation**, frozen in this audit. Separate Network, Bluetooth, Audio, Display and Agents panels remain the confirmed direction, not implementation approval.

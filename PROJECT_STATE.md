@@ -30,7 +30,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 - V23-06 transient notifications: **partially resolved** after the synthetic
   replacement motion, height and [urgency marker](docs/visual/island-transient-experiment.md#v23-06-synthetic-urgency-markers) updates.
 - V23-07 motion and shadows: **partially resolved** with
-  [matched Island and Convex shadow samples](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison).
+  [matched Island and Convex shadows](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison)
+  and [paired side-pill motion](docs/visual/island-left-pill-experiment.md#paired-motion-samples).
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
@@ -52,6 +53,10 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   operational or destructive actions and unapproved architecture decisions.
 
 ## Validation baseline
+
+The paired motion round reported 17 Python, 48 differential Qt,
+145 integrated Qt and 16 compact Qt passes, zero failures and the known
+software-shadow skip.
 
 The System Usage selector round reported 17 Python, 47 differential Qt,
 145 integrated Qt and 16 compact Qt passes, zero failures and the known

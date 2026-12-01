@@ -31,3 +31,23 @@ No quickshell-named tool was exposed to the current agent session. A previous is
 ## Stage 12 preview
 
 A [partial integrated preview](../../experiments/visual/preview/README.md) uses the adapted component with synthetic host and content. Original/adapted differential evidence above remains unchanged; placeholders and shadows are not validated as Minflair visuals.
+
+## Paired motion samples
+
+The pinned original and adapted left and right fixtures start their
+open/close animations in the same event turn. Each run samples progress
+every 20 ms during the first 200 ms of the transition. At least two
+changing interior samples are required per direction. The paired progress
+must agree within 0.06, with monotonic reference motion. Endpoints and
+the existing close-interrupt-reopen cases remain checked.
+
+A deliberate negative control sets only the adapted left opening duration
+to 100 ms against the reference 500 ms. The observed progress difference
+must exceed 0.20 before completion. This demonstrates that the fixture
+can distinguish a timing change even though both endpoints still agree.
+
+The Qt 6.12 offscreen/software results apply to the matched synthetic host
+inputs and the sampled intervals. They are not frame-rate, compositor
+scheduling, whole-shell trajectory or pixel-raster claims. The integrated
+center, physical output behavior and broader motion remain outside this
+paired result.

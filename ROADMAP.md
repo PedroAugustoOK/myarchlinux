@@ -22,7 +22,7 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 | [V23-04](docs/visual/island-control-music-experiment.md#v23-04-synthetic-cover-art) | Music artwork: **resolved for the synthetic cover** | P2 | Keep the private RHI mask controls and the software stand-in. |
 | [V23-05](docs/visual/island-dashboard-experiment.md#v23-05-profile-geometry) | Dashboard card fidelity: **partially resolved** | P2 | Profile geometry, contribution scrolling, update statuses and quote motion covered. Loading and matched raster remain open. |
 | [V23-06](docs/visual/island-transient-experiment.md#v23-06-synthetic-urgency-markers) | Transient notification appearance/motion: **partially resolved** | P2 | Replacement timing and the synthetic urgency geometry are validated. Matched body raster and reference trajectories remain open. |
-| [V23-07](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison) | Motion and shadows: **partially resolved** | P2 | Island and standalone Convex shadow samples validated on both private RHI backends. Paired motion and host behavior remain open. |
+| [V23-07](docs/visual/island-left-pill-experiment.md#paired-motion-samples) | Motion and shadows: **partially resolved** | P2 | Island and standalone Convex shadow samples plus paired side-pill motion validated. Matched center/host trajectories remain open. |
 | [V23-08](docs/visual/island-visual-quality-gate.md) | Detail capture framing: **resolved** | Low (historical) | Preserve framing and timer-bar controls. |
 | [V32-01](docs/visual/island-wallpaper-experiment.md#private-wayland-validation) | Wallpaper mask/gradient validation: **resolved in private CPU-RHI scope** | P2 | Keep software fallback and retain OpenGL/Vulkan controls. Physical GPU and production integration are outside this result. |
 | [V32-02](docs/visual/island-capture-reproducibility.md) | Capture reproducibility: **partially resolved; investigation suspended** | P2 | Use A/B/C evidence policy; do not restart automatically. |
@@ -33,9 +33,9 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 
 ## Proposed sequence
 
-1. V23-07 — paired component motion.
-2. V23-06 — matched notification body and reference motion evidence.
-3. V23-05 — remaining Dashboard visual comparison.
+1. V23-06 — matched notification body and reference motion evidence.
+2. V23-05 — remaining Dashboard visual comparison.
+3. V23-07 — remaining center and host evidence.
 4. V32-06 — palette and typography.
 
 Codex uses this provisional order, current evidence and the owner's authorized scope to select the next task. The GUI effect scope passed through a separate private Wayland route after the Stage 46 offscreen block. V32-02 is suspended. V32-04 requires a separate runtime-integration decision. Island Visual v1 has not passed its [quality gate](docs/visual/island-visual-quality-gate.md).
