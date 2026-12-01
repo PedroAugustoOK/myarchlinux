@@ -314,7 +314,7 @@ QtObject {
                 env['QSG_INFO'] = '1'
             run = run_qt_tests(
                 [str(RUNNER), '-input', str(TEST), '-import', str(modules)],
-                env=env, timeout=30, heading="Differential Qt Quick Test output",
+                env=env, timeout=40, heading="Differential Qt Quick Test output",
             )
             self.assertEqual(run.returncode,0,run.stdout)
             self.assertRegex(run.stdout, r"Totals: [0-9]+ passed, 0 failed, [0-9]+ skipped", run.stdout)

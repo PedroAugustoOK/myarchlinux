@@ -85,7 +85,7 @@ collects the measured contracts and differences for owner review.
 The [Wallpaper search round](docs/visual/island-wallpaper-experiment.md#paired-wallpaper-search-text-and-focus)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
-records the deadlines. The known software-shadow skip, WidgetLoader
+records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader
 property-cache warning and Wallpaper incubation/context messages remain.
 Nested Qt and Python counts describe their respective suites.
 

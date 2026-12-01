@@ -77,12 +77,25 @@ compact Qt passes, zero failures and the known differential
 software-shadow skip. The counts describe their own suites.
 
 `tests/qt_runner.py` preserves merged stdout and stderr, including
-partial output if a suite exceeds its deadline. For this notebook,
-the differential, integrated and compact suites take approximately
-18, 59 and 23 seconds. Their limits are 30, 75 and 45 seconds
-respectively. A timeout fails the test and identifies the suite and
-configured limit. Use the partial log to diagnose the case in
-progress.
+partial output if a suite exceeds its deadline. A timeout fails the
+test and identifies the suite and configured limit. Use the partial
+log to diagnose the case in progress.
+
+Four complete software-rendered runs through the Wallpaper search
+delivery (`cca41b6`) reported the following Qt times on the development
+notebook. The Python deadline also covers process startup.
+
+| Suite | Observed Qt time | Process deadline |
+|---|---:|---:|
+| Differential | 25.4–26.3 s | 40 s |
+| Integrated | 59.0–59.2 s | 75 s |
+| Compact | 22.8–23.0 s | 45 s |
+
+The expanded differential fixture had less than four seconds of
+margin under the previous 30 s deadline at the slowest observed time.
+The 40 s limit restores over 13 seconds of margin against that
+sample. Successful cases finish normally when the process exits.
+These observations describe test execution in this environment.
 
 `tests/test_appstate_qml.py` reads `MINFLAIR_AUDIT_SOURCE`, defaulting to `~/.minflair`; `OriginalAppStateTest.test_original_with_inert_imports` requires the three named source files, Qt runner, pinned source revision `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`, and clean audited QML paths. It does **not** require the audit binary. `tests/test_audit_contracts.py` uses the same source variable and `MINFLAIR_AUDIT_BINARY`, defaulting to `$MINFLAIR_AUDIT_SOURCE/target/release/minflair`: `Contracts.test_xdg_preference_paths` requires the binary file and source helper script; `Contracts.test_pull_dry_run_changes_isolated_checkout` requires the binary file. Their individual guards check file presence, not binary build provenance. Source pinning does not prove which source built the existing audited executable.
 
