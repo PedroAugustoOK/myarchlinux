@@ -29,3 +29,30 @@ waits for the completion signal independently of Qt's near-endpoint
 numeric comparison. These results cover the component geometry and
 motion under identical host inputs. Host state transitions, transient
 motion, raster output and compositor focus remain separate.
+
+## Paired Island host handoff
+
+The [host fixture](../../tests/qml/tst_island_host.qml) loads the pinned
+`Modules/Bar/Styles/Island/IslandBar.qml` from the Git object beside the
+laboratory's `PreviewScene`. The upstream Item runs its original pills
+and AppState against inert inputs and a panel factory with fixed metrics.
+Both sides run in one offscreen Qt Test window. The main panel,
+notification service, compositor and layer shell are outside this run.
+
+Seven matched cases agree on the initial target, panel identity,
+presence of the panel item and settled close. They cover Three-Pill
+Dashboard and Calendar, Control and Music preferences, Auto with and
+without paused media metadata, and Single-Pill Dashboard.
+
+The rapid Dashboard → Control Center → Calendar sequence demonstrates
+different host policies. The original assigns each new target
+immediately. During the laboratory's Dashboard exit, Control Center is
+queued and then replaced by Calendar. The laboratory opens Calendar
+only after exit and never opens the superseded right panel. Both
+settle on Calendar and release overlay state after close. This is a
+measured Item-level difference, and the laboratory keeps its existing
+queue policy.
+
+The isolated complete suite reported 17 Python, 69 differential Qt,
+146 integrated Qt and 16 compact Qt passes, zero failures and the
+known differential software-shadow skip.
