@@ -40,7 +40,7 @@ collects the measured contracts and differences for owner review.
 - V23-07 motion and shadows: **partially resolved** with
   [matched Island and Convex shadows](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison)
   and paired side- and center-pill motion,
-  logo motion, host handoff and the
+  logo motion, host handoff, OSD capsule and the
   [Music visualizer](docs/visual/island-control-music-experiment.md#paired-music-visualizer-motion).
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
@@ -69,8 +69,10 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [validation guide](docs/project/CHATGPT.md#validation-environments)
-has the latest suite counts and deadlines. The known software-shadow skip, WidgetLoader
+The [OSD capsule round](docs/visual/island-transient-experiment.md#paired-osd-capsule-trajectories)
+has the latest suite counts. The
+[validation guide](docs/project/CHATGPT.md#validation-environments)
+records the deadlines. The known software-shadow skip, WidgetLoader
 property-cache warning and Wallpaper incubation/context messages remain.
 Nested Qt and Python counts describe their respective suites.
 

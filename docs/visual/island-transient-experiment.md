@@ -193,6 +193,23 @@ The isolated complete suite reported 17 Python, 73 differential Qt,
 differential software-shadow skip. The disposable transient capture
 reported sixteen passes.
 
+## Paired OSD capsule trajectories
+
+The progress OSD fixture also samples the whole capsule with
+notifications inactive. Entry and exit have multiple 20 ms interior
+samples. Original and lab progress agree within 0.08 and content
+opacity within 0.10. Both widths follow the same idle-to-260
+interpolation, with matched height and radius, and return to their
+common idle width. The laboratory additionally settles at idle width
+and zero opacity when reduced motion is selected during an exit.
+
+This fixture compares the capsule in an inert Qt test window. The
+earlier progress-track measurement addresses the fill independently.
+
+The isolated complete suite reported 19 Python, 109 differential Qt,
+148 integrated Qt and 16 compact Qt passes with zero failures
+and the known differential software-shadow skip.
+
 ## Paired progress OSD
 
 The [paired center fixture](../../tests/qml/tst_island_center.qml)

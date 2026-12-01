@@ -273,6 +273,7 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::IslandRightDifferential::test_states_and_geometry', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandClockDifferential::test_clock_variations', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_motion', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_progress_osd_capsule_trajectories', run.stdout)
             self.assertIn('PASS   : qmltestrunner::NotificationMotionDifferential::test_replacement', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardQuoteDifferential::test_typography', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandHostDifferential::test_rapid_handoff', run.stdout)

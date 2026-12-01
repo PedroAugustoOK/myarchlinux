@@ -289,6 +289,67 @@ TestCase {
         compare(osd.previewFill.width, 0)
     }
 
+    function sampleOsdCapsule(osd, opening) {
+        const { p, sourceTrack } = osd
+        const sourceLayer = sourceTrack.parent.parent
+        let previous = p.a.osdProgress
+        let interior = 0
+        for (let sample = 0; sample < 14; ++sample) {
+            wait(20)
+            const original = p.a.osdProgress
+            const preview = p.b.osdProgress
+            if (original > 0.02 && original < 0.98 && original !== previous)
+                ++interior
+            verify(opening ? original >= previous : original <= previous)
+            previous = original
+            fuzzyCompare(preview, original, 0.08)
+            fuzzyCompare(p.a.width, p.a.idleW + (260 - p.a.idleW) * original, 0.02)
+            fuzzyCompare(p.b.width, p.b.idleW + (260 - p.b.idleW) * preview, 0.02)
+            fuzzyCompare(p.b.transientState.osdOpacity, sourceLayer.opacity, 0.1)
+            compare(p.a.height, p.b.height)
+            compare(p.a.radius, p.b.radius)
+        }
+        verify(interior >= 2)
+        const target = opening ? 1 : 0
+        tryCompare(p.a, "osdProgress", target)
+        tryCompare(p.b, "osdProgress", target)
+    }
+
+    function test_progress_osd_capsule_trajectories() {
+        const osd = progressOsd(0.42)
+        const { p } = osd
+        Services.OsdService.isOpen = false
+        p.b.transientState.clear()
+        compare(p.a.osdProgress, 0)
+        compare(p.b.osdProgress, 0)
+
+        Services.HyprlandService.enableAnimations = true
+        p.b.animationsEnabled = true
+        Services.OsdService.isOpen = true
+        p.b.transientState.showOsd("Volume", "42%", 0.42, false, true, "♫", 5000)
+        sampleOsdCapsule(osd, true)
+        compare(p.b.width, 260)
+        tryCompare(p.a.transform[0], "y", 4)
+        tryCompare(p.b.transform[0], "y", 4)
+
+        Services.OsdService.isOpen = false
+        p.b.transientState.clear()
+        sampleOsdCapsule(osd, false)
+        compare(p.a.width, p.b.width)
+        compare(p.b.width, p.b.idleW)
+        compare(p.b.transientState.osdOpacity, 0)
+
+        p.b.transientState.showOsd("Volume", "42%", 0.42, false, true, "♫", 5000)
+        tryCompare(p.b, "osdProgress", 1)
+        p.b.transientState.clear()
+        tryVerify(() => p.b.osdProgress > 0.05 && p.b.osdProgress < 0.95, 180)
+        p.b.animationsEnabled = false
+        wait(20)
+        compare(p.b.osdProgress, 0)
+        compare(p.b.width, p.b.idleW)
+        compare(p.b.transientState.osdOpacity, 0)
+    }
+
     function test_discrete_osd_data() {
         return [
             { tag: "caps-lock", title: "Caps Lock", value: "Enabled", muted: false },
