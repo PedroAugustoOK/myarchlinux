@@ -2,8 +2,8 @@
 
 - **Round** `island-clipboard-text-removal-motion`
 - **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex adds paired removal samples to the text-only Clipboard fixture after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired Wallpaper card title and border comparison under V32-06. Use the preserved card with inert state and an empty artwork path to observe idle, hover and selected roles in the isolated software renderer.
 - **Comparison base** `0df06efb7c669f6440867c09d4b335549e0c9945`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -27,3 +27,25 @@ check that the lab removes only the requested ID.
   any measured timing or placement differences.
 - Run focused and complete isolated checks, review the diff, and
   publish the results and next action with a verified remote SHA.
+
+## Result and review
+
+The 260-unit fixture observed matching intermediate height, opacity
+and scale within tolerance. The source content stayed near x zero
+while the lab row slid right. The inert source emitted the requested
+full line. The lab removed only the target ID and preserved the next
+entry. [Clipboard motion evidence](../visual/island-clipboard-experiment.md#paired-clipboard-text-removal-motion).
+
+Codex reviewed the diff from the recorded base. The measurement covers
+the live row before completion and checks the actual synthetic history
+afterward. Remote main held the plan at
+`f7e659aed5b7ad7440aa8fb86e271f103ef45700` before implementation.
+
+## Verification
+
+Five focused Qt 6.12.1 offscreen/software Clipboard reruns reported
+five passes each, with zero failures or skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+141 differential Qt, 148 integrated Qt and 16 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.

@@ -322,6 +322,7 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_motion', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_progress_osd_capsule_trajectories', run.stdout)
             self.assertIn('PASS   : qmltestrunner::NotificationMotionDifferential::test_replacement', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::ClipboardRowDifferential::test_removal_motion', run.stdout)
             for width in (640, 260):
                 for case in ('LauncherSearchDifferential::test_text_and_focus',
                              'LauncherResultDifferential::test_roles_and_bounds',

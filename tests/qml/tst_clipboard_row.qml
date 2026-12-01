@@ -15,10 +15,12 @@ TestCase {
     property int allocation: 640
     readonly property string entryText: "A long synthetic clipboard entry for checking compact elision and copy routing"
     readonly property string entryId: "example"
+    readonly property string fullLine: entryId + "\t" + entryText
 
     QtObject {
         id: synthetic
-        property var history: [{ itemId: test.entryId, text: test.entryText, isImage: false }]
+        readonly property var entry: ({ itemId: test.entryId, text: test.entryText, isImage: false })
+        property var history: [entry]
     }
 
     Rectangle {
@@ -32,6 +34,7 @@ TestCase {
             width: test.allocation
             itemText: test.entryText
             itemId: test.entryId
+            itemFullLine: test.fullLine
             isImg: false
             isCurrent: preview.selectedIndex === 0
         }
@@ -48,6 +51,15 @@ TestCase {
 
     SignalSpy { id: sourceCopy; target: reference; signalName: "copyRequested" }
     SignalSpy { id: labCopy; target: preview; signalName: "copyRequested" }
+    SignalSpy { id: sourceDelete; target: reference; signalName: "deleteRequested" }
+
+    function cleanup() {
+        preview.animationsEnabled = false
+        synthetic.history = [synthetic.entry]
+        reference.isDeletingAnim = false
+        tryCompare(reference, "height", 44)
+        tryCompare(reference, "opacity", 1)
+    }
 
     function labelWith(item) {
         if (item.text === entryText)
@@ -104,5 +116,52 @@ TestCase {
         compare(labCopy.signalArguments[0][0].itemId, entryId)
         compare(labCopy.signalArguments[0][0].type, "text")
         compare(synthetic.history.length, 1)
+    }
+
+    function test_removal_motion() {
+        allocation = 260
+        synthetic.history = [synthetic.entry, { itemId: "survivor", text: "Keep this entry", isImage: false }]
+        const list = findChild(preview, "clipboardList")
+        tryVerify(() => list.itemAtIndex(0) !== null)
+        const row = list.itemAtIndex(0)
+        const sourceContent = reference.children[0]
+        const labContent = row.children[0]
+        compare(row.height, 44)
+        compare(reference.height, row.height)
+        compare(labContent.x, 0)
+        compare(sourceContent.x, 0)
+        preview.animationsEnabled = true
+        sourceDelete.clear()
+        sourceCopy.clear()
+        labCopy.clear()
+
+        reference.startDeleteAnimation()
+        preview.requestDelete(entryId)
+        let interior = 0
+        let previousX = 0
+        for (let sample = 0; sample < 7; ++sample) {
+            wait(16)
+            verify(row !== null)
+            compare(synthetic.history.length, 2)
+            fuzzyCompare(row.height, reference.height, 2)
+            fuzzyCompare(row.opacity, reference.opacity, 0.1)
+            fuzzyCompare(labContent.scale, sourceContent.scale, 0.013)
+            fuzzyCompare(sourceContent.x, 0, 0.5)
+            verify(labContent.x >= previousX && labContent.x <= 36)
+            previousX = labContent.x
+            if (row.height > 1 && row.height < 43)
+                ++interior
+        }
+        verify(interior >= 2)
+        verify(previousX > 12, "the lab row slides during removal")
+        tryCompare(sourceDelete, "count", 1)
+        compare(sourceDelete.signalArguments[0][0], fullLine)
+        compare(reference.height, 0)
+        compare(reference.opacity, 0)
+        tryVerify(() => synthetic.history.length === 1)
+        compare(synthetic.history[0].itemId, "survivor")
+        compare(preview.deletingId, "")
+        compare(sourceCopy.count, 0)
+        compare(labCopy.count, 0)
     }
 }

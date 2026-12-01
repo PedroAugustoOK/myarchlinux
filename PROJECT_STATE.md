@@ -44,8 +44,9 @@ collects the measured contracts and differences for owner review.
   and paired side- and center-pill motion,
   logo motion, host handoff, OSD capsule, the
   [Music visualizer](docs/visual/island-control-music-experiment.md#paired-music-visualizer-motion),
-  [Music track hover](docs/visual/island-control-music-experiment.md#paired-music-track-hover-motion)
-  and the [notification history empty fade](docs/visual/island-notification-center-experiment.md#paired-notification-history-empty-fade).
+  [Music track hover](docs/visual/island-control-music-experiment.md#paired-music-track-hover-motion),
+  [notification history empty fade](docs/visual/island-notification-center-experiment.md#paired-notification-history-empty-fade),
+  and [Clipboard text removal](docs/visual/island-clipboard-experiment.md#paired-clipboard-text-removal-motion).
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
@@ -79,7 +80,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [Clipboard text row round](docs/visual/island-clipboard-experiment.md#paired-clipboard-text-row-roles)
+The [Clipboard removal motion round](docs/visual/island-clipboard-experiment.md#paired-clipboard-text-removal-motion)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the deadlines. The known software-shadow skip, WidgetLoader

@@ -55,3 +55,29 @@ The complete isolated suite reported 19 Python, 140 differential
 Qt, 148 integrated Qt and 16 compact Qt passes, zero failures and
 the known software-shadow skip. The disposable capture reported
 nine passes and produced seven valid scene and three detail PNGs.
+
+## Paired Clipboard text removal motion
+
+The [paired fixture](../../tests/qml/tst_clipboard_row.qml) starts
+removal in the preserved delegate and lab at 260 units with two
+synthetic entries. The source declares 180 ms InOutCubic for height,
+150 ms OutQuad for opacity, and 150 ms OutCubic for displacement and
+scale. The lab uses the same durations and curves for these properties.
+
+Seven 16 ms samples compare changing height within two units, opacity
+within 0.10 and content scale within 0.013. The declared source
+displacement is 36 units, and the measured content x stays within
+0.5 units of zero with its fill anchors. The lab slide moves toward
+36 units and exceeds 12 units in those samples. The existing slide
+difference remains for visual review.
+
+The inert source completion emits the requested full fixture line.
+The lab clears its pending deletion and removes the corresponding
+synthetic ID while keeping the second item. Neither implementation
+emits a copy intent during the removal. These samples cover a text
+row and leave image and clear-all motion as separate contracts.
+
+Five focused Qt 6.12.1 offscreen/software runs passed. The complete
+isolated suite reported 19 Python, 141 differential Qt, 148
+integrated Qt and 16 compact Qt passes with zero failures and the
+known software-shadow skip.
