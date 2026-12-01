@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import QtTest
 import ".." as Preview
+import "../../adapted" as Adapted
 
 TestCase {
     id: test
@@ -40,6 +41,18 @@ TestCase {
     }
     Component { id: maskFactory; MaskControl {} }
     Component { id: sceneFactory; Preview.PreviewScene { width: 1280; height: 720; animationsEnabled: false } }
+    Component { id: shadowFrame; Rectangle { width: 400; height: 150; color: "white" } }
+    Component {
+        id: adaptedShadow
+        Adapted.IslandBackground {
+            color: "#888888"
+            shadowColor: "#cc000000"
+            compositorShadow: true
+            shadowRange: 12
+            shadowSpread: 2
+            colorAnimationDuration: 0
+        }
+    }
     Component {
         id: gradientFactory
         Rectangle {
@@ -85,6 +98,39 @@ TestCase {
 
     function sample(frame, origin, x, y) {
         return frame.pixel(Math.round(origin.x + x), Math.round(origin.y + y))
+    }
+
+    function test_island_shadow_reference() {
+        const originalFactory = Qt.createComponent("../../original/IslandBackground.qml")
+        tryCompare(originalFactory, "status", Component.Ready)
+        const frame = createTemporaryObject(shadowFrame, test)
+        const original = createTemporaryObject(originalFactory, frame, {
+            x: 40, y: 48, width: 120, height: 54, radius: 16
+        })
+        const adapted = createTemporaryObject(adaptedShadow, frame, {
+            x: 240, y: 48, width: 120, height: 54, radius: 16
+        })
+
+        let enabled
+        tryVerify(() => {
+            enabled = grabImage(frame)
+            return enabled.red(100, 44) < 230 && enabled.red(300, 44) < 230
+        })
+        verify(enabled.red(100, 20) > 250)
+        verify(Math.abs(enabled.red(100, 70) - 136) <= 2)
+        for (const point of [[100, 40], [100, 44], [36, 75], [164, 75], [100, 106]]) {
+            const left = enabled.red(point[0], point[1])
+            const right = enabled.red(point[0] + 200, point[1])
+            verify(Math.abs(left - right) <= 2, "matched shadow sample at " + point)
+        }
+
+        original.enableShadow = false
+        adapted.enableShadow = false
+        tryVerify(() => {
+            const disabled = grabImage(frame)
+            return disabled.red(100, 44) > 250 && disabled.red(300, 44) > 250
+                && Math.abs(disabled.red(100, 70) - 136) <= 2
+        })
     }
 
     function test_music_cover_and_fallback() {

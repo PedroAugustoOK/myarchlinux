@@ -27,6 +27,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   CPU-backed OpenGL and Vulkan, with the software stand-in retained.
 - V23-06 transient notifications: **partially resolved** after the synthetic
   [replacement motion update](docs/visual/island-transient-experiment.md#v23-06-replacement-motion).
+- V23-07 motion and shadows: **partially resolved** with
+  [matched Island shadow samples](docs/visual/codex-shadow-diagnostics.md#private-wayland-island-shadow-comparison).
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.

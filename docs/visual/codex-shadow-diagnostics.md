@@ -22,4 +22,21 @@ The test now resets simulated Theme, Constants, compositor and power policy afte
 
 Convex path equality and shadow-free pixels remain bounded evidence; Island composited fill and tested shadow properties are bounded evidence. Neither temporal equivalence nor Wayland, GPU, raw alpha, full-size/screen composition or actual shadows are established. Both components remain **SUITABLE WITH CONDITIONS** for experimentation, not production.
 
+## Private Wayland Island shadow comparison
+
+The [private Wayland probe](island-wallpaper-experiment.md#private-wayland-validation)
+exercises the preserved IslandBackground and ThemedShadow with inert settings
+and the adapted IslandBackground under the same geometry, fill, radius,
+12-unit blur, 2-unit spread and shadow color. On an equal white backdrop,
+each enabled shadow must visibly darken a sample outside its shape. Five
+outside samples agree within two red-channel units. Disabling both shadows
+restores the white exterior while preserving the gray fill.
+
+The expanded probe reported seven passes each on CPU-backed OpenGL and
+Vulkan with zero failures or skips. The original software-only skip still
+documents the direct-offscreen precondition. This resolves the sampled
+Island shadow portion of V23-07. Convex layers, real compositor shadows and
+cross-component motion remain open. The lab preview's shadow defaults are
+unchanged.
+
 Next candidate: `IslandLeftPill` has valuable motion but depends on host geometry/target state, `AppState`, `SettingsService`, `HyprlandService`, `AnimatedMinflair`, `Workspaces`, dynamic Loader and a dashboard component. With effects still unvalidated, do not extract it yet. Design an isolated host fixture and dependency/asset provenance first, and obtain reliable effects rendering before broadening this experiment.

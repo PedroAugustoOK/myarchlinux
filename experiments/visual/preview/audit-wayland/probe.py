@@ -10,12 +10,14 @@ VISUAL_LAB = Path(__file__).resolve().parents[2]
 RUNNER = Path("/usr/lib/qt6/bin/qmltestrunner")
 VULKAN_DRIVER = Path("/usr/share/vulkan/icd.d/lvp_icd.json")
 
-# Only the visual inputs of the preserved WallpaperCardDelegate are supplied.
+# Only the visual inputs of the preserved wallpaper and shadow fixtures are supplied.
 STUBS = {
     "qs/Core/qmldir": "module qs.Core\nsingleton Theme 1.0 Theme.qml\nsingleton Constants 1.0 Constants.qml\n",
     "qs/Core/Theme.qml": """pragma Singleton
 import QtQuick
 QtObject {
+    readonly property color bg: "#888888"
+    readonly property color shadow: "#cc000000"
     readonly property color bgSecondary: "#211e27"
     readonly property color border: "#49444f"
     readonly property color black: "black"
@@ -33,7 +35,12 @@ QtObject {
     readonly property int animNormal: 0
 }
 """,
-    "qs/Core/Services/qmldir": "module qs.Core.Services\nsingleton WallpaperManager 1.0 WallpaperManager.qml\n",
+    "qs/Core/Services/qmldir": """module qs.Core.Services
+singleton WallpaperManager 1.0 WallpaperManager.qml
+singleton HyprlandService 1.0 HyprlandService.qml
+singleton DisplayProfileService 1.0 DisplayProfileService.qml
+singleton SystemInfoService 1.0 SystemInfoService.qml
+""",
     "qs/Core/Services/WallpaperManager.qml": """pragma Singleton
 import QtQuick
 QtObject {
@@ -41,7 +48,26 @@ QtObject {
     readonly property string currentWallpaperPath: ""
 }
 """,
-    "qs/Core/Components/qmldir": "module qs.Core.Components\nThemedText 1.0 ThemedText.qml\n",
+    "qs/Core/Services/HyprlandService.qml": """pragma Singleton
+import QtQuick
+QtObject {
+    readonly property bool hyprShadow: true
+    readonly property int hyprShadowRange: 12
+    readonly property real hyprShadowRenderPower: 2
+}
+""",
+    "qs/Core/Services/DisplayProfileService.qml": """pragma Singleton
+import QtQuick
+QtObject { readonly property bool gameModeActive: false }
+""",
+    "qs/Core/Services/SystemInfoService.qml": """pragma Singleton
+import QtQuick
+QtObject { readonly property string powerProfile: "balanced" }
+""",
+    "qs/Core/Components/qmldir": """module qs.Core.Components
+ThemedText 1.0 ThemedText.qml
+ThemedShadow 1.0 ThemedShadow.qml
+""",
     "qs/Core/Components/ThemedText.qml": """import QtQuick
 Text {
     property int customSize: 12
@@ -95,6 +121,8 @@ def main():
             path = work / "imports" / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(contents, encoding="utf-8")
+        shutil.copyfile(VISUAL_LAB / "original/ThemedShadow.qml",
+                        work / "imports/qs/Core/Components/ThemedShadow.qml")
         (work / "run.sh").write_text(RUN_INSIDE, encoding="utf-8")
         command = [
             "unshare", "--user", "--map-root-user", "--net",
