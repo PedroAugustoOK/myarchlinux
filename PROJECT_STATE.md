@@ -30,7 +30,7 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 - V23-06 transient notifications: **partially resolved** after the synthetic
   replacement motion, height and [urgency marker](docs/visual/island-transient-experiment.md#v23-06-synthetic-urgency-markers) updates.
 - V23-07 motion and shadows: **partially resolved** with
-  [matched Island shadow samples](docs/visual/codex-shadow-diagnostics.md#private-wayland-island-shadow-comparison).
+  [matched Island and Convex shadow samples](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison).
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.

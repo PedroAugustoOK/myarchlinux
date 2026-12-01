@@ -54,6 +54,16 @@ TestCase {
         }
     }
     Component {
+        id: adaptedConvex
+        Adapted.ConvexShape {
+            color: "#888888"
+            shadowColor: "#cc000000"
+            compositorShadow: true
+            shadowRange: 12
+            colorAnimationDuration: 0
+        }
+    }
+    Component {
         id: gradientFactory
         Rectangle {
             id: tile
@@ -130,6 +140,42 @@ TestCase {
             const disabled = grabImage(frame)
             return disabled.red(100, 44) > 250 && disabled.red(300, 44) > 250
                 && Math.abs(disabled.red(100, 70) - 136) <= 2
+        })
+    }
+
+    function test_convex_layer_shadow_reference() {
+        const originalFactory = Qt.createComponent("../../original/ConvexShape.qml")
+        tryCompare(originalFactory, "status", Component.Ready)
+        const frame = createTemporaryObject(shadowFrame, test, {width: 620})
+        const geometry = {
+            x: 35, y: 32, width: 220, height: 86, baseHeight: 44,
+            leftW: 48, centerX: 64, centerW: 96, centerHeight: 68, rightW: 48
+        }
+        const original = createTemporaryObject(originalFactory, frame, geometry)
+        geometry.x += 310
+        const adapted = createTemporaryObject(adaptedConvex, frame, geometry)
+        verify(original.children[0].layer.enabled && adapted.children[0].layer.enabled)
+
+        let enabled
+        tryVerify(() => {
+            enabled = grabImage(frame)
+            return enabled.red(147, 103) < 235 && enabled.red(457, 103) < 235
+        })
+        verify(enabled.red(147, 120) > 250)
+        verify(Math.abs(enabled.red(147, 76) - 136) <= 2)
+        for (const point of [[147, 103], [147, 106], [42, 80], [245, 80], [147, 76]]) {
+            const left = enabled.red(point[0], point[1])
+            const right = enabled.red(point[0] + 310, point[1])
+            verify(Math.abs(left - right) <= 2, "matched Convex sample at " + point)
+        }
+
+        original.enableShadow = false
+        adapted.enableShadow = false
+        verify(!original.children[0].layer.enabled && !adapted.children[0].layer.enabled)
+        tryVerify(() => {
+            const disabled = grabImage(frame)
+            return disabled.red(147, 103) > 250 && disabled.red(457, 103) > 250
+                && Math.abs(disabled.red(147, 76) - 136) <= 2
         })
     }
 

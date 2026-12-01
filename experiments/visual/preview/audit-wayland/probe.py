@@ -18,6 +18,7 @@ import QtQuick
 QtObject {
     readonly property color bg: "#888888"
     readonly property color shadow: "#cc000000"
+    readonly property bool isDark: true
     readonly property color bgSecondary: "#211e27"
     readonly property color border: "#49444f"
     readonly property color black: "black"
@@ -31,6 +32,7 @@ import QtQuick
 QtObject {
     readonly property int sizeLg: 16
     readonly property int sizeSm: 12
+    readonly property int sizeXs: 8
     readonly property int animFast: 0
     readonly property int animNormal: 0
 }

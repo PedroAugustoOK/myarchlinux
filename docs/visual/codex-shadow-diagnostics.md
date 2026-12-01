@@ -35,8 +35,22 @@ restores the white exterior while preserving the gray fill.
 The expanded probe reported seven passes each on CPU-backed OpenGL and
 Vulkan with zero failures or skips. The original software-only skip still
 documents the direct-offscreen precondition. This resolves the sampled
-Island shadow portion of V23-07. Convex layers, real compositor shadows and
-cross-component motion remain open. The lab preview's shadow defaults are
-unchanged.
+Island shadow portion of V23-07. Real compositor shadows and motion remain
+open. The lab preview's shadow defaults are unchanged.
+
+## Private Wayland Convex layer comparison
+
+The private Wayland probe also renders the preserved and adapted ConvexShape
+side by side with equal 220 × 86 geometry, fill, shadow color and 12-unit
+blur. At the test points outside the path, both enabled layers produce
+visible shade. Five samples, including one interior fill sample, match
+within two red-channel units. Disabling the layer restores the white
+exterior while preserving the gray fill. This is isolated component evidence.
+The full Convex host, live compositor policy and animated transition
+behavior remain separate.
+
+Qt 6.12 reported eight passes each on private CPU-backed OpenGL and
+Vulkan with zero failures or skips. The direct-offscreen suite and preview
+defaults remain unchanged.
 
 Next candidate: `IslandLeftPill` has valuable motion but depends on host geometry/target state, `AppState`, `SettingsService`, `HyprlandService`, `AnimatedMinflair`, `Workspaces`, dynamic Loader and a dashboard component. With effects still unvalidated, do not extract it yet. Design an isolated host fixture and dependency/asset provenance first, and obtain reliable effects rendering before broadening this experiment.
