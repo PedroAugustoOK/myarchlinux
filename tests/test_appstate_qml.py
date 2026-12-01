@@ -176,11 +176,12 @@ class OriginalAppStateTest(unittest.TestCase):
                     with (lab/'qmldir').open('a') as qmldir:
                         qmldir.write('IslandBar 1.0 IslandBar.qml\nMusicCavaBars 1.0 MusicCavaBars.qml\n'
                                      'MusicProgressBar 1.0 MusicProgressBar.qml\n'
+                                     'LauncherItemDelegate 1.0 LauncherItemDelegate.qml\n'
                                      'NotificationCenter 1.0 NotificationCenter.qml\n'
                                      'TrayMenuItemDelegate 1.0 TrayMenuItemDelegate.qml\n'
                                      'SystemUsageCard 1.0 SystemUsageCard.qml\n'
                                      'SystemUsageMetric 1.0 SystemUsageMetric.qml\n')
-                    for component in ('MusicCavaBars.qml', 'NotificationCenter.qml',
+                    for component in ('LauncherItemDelegate.qml', 'MusicCavaBars.qml', 'NotificationCenter.qml',
                                       'SystemUsageCard.qml', 'SystemUsageMetric.qml', 'TrayMenuItemDelegate.qml'):
                         shutil.copyfile(LAB/name/component, lab/component)
                     (lab/'IslandComponents.qml').write_text(
@@ -320,8 +321,9 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_progress_osd_capsule_trajectories', run.stdout)
             self.assertIn('PASS   : qmltestrunner::NotificationMotionDifferential::test_replacement', run.stdout)
             for width in (640, 260):
-                self.assertIn(f'PASS   : qmltestrunner::LauncherSearchDifferential::test_text_and_focus({width})',
-                              run.stdout)
+                for case in ('LauncherSearchDifferential::test_text_and_focus',
+                             'LauncherResultDifferential::test_roles_and_bounds'):
+                    self.assertIn(f'PASS   : qmltestrunner::{case}({width})', run.stdout)
             for case in ('enabled-wide', 'disabled-wide', 'enabled-compact', 'disabled-compact'):
                 self.assertIn(f'PASS   : qmltestrunner::TrayRowDifferential::test_label_and_activation({case})',
                               run.stdout)

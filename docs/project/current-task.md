@@ -2,8 +2,8 @@
 
 - **Round** `island-launcher-result-text-roles`
 - **Roadmap item** [V32-06](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex pairs the preserved LauncherItemDelegate with the synthetic Launcher result after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired Clipboard text-row comparison under V32-06. Use the preserved delegate in text mode only with a synthetic entry and measure selected and ordinary labels, elision and compact bounds.
 - **Comparison base** `37ca69014523c167c975e327184305b8208b15ce`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -30,3 +30,27 @@ states, and their available width in compact form.
   Launcher captures. Update the report and the exact next action.
 - Review from the comparison base, publish the scoped result and
   verify the remote SHA.
+
+## Result and review
+
+The paired checks reproduced a title size difference and premature
+compact title ellipsis. The lab now matches the 12-unit text roles
+and gives the long subtitle at most a third of the row. The title
+fits at 260 units, and both selection states remain inert.
+[Launcher evidence](../visual/island-launcher-experiment.md#paired-launcher-result-text-roles).
+
+Codex reviewed the diff from the recorded base. Scope is the closed,
+plain result row. The source icon double has no asset and the source
+delegate is disabled. Remote main held the plan at
+`2ed4d72b1038b7a2b554021ae79fba0846e65143` before implementation.
+
+## Verification
+
+The focused Qt 6.12.1 offscreen/software Launcher result and search
+fixtures reported eight passes without skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+136 differential Qt, 148 integrated Qt and 16 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+The disposable `qmltestrunner -input capture-launcher` run with preview
+imports reported ten passes and produced eleven valid PNGs.
+`git diff --check` passed from the comparison base.

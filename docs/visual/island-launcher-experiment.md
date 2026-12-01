@@ -47,3 +47,29 @@ Qt 6.12.1 offscreen/software reported four focused passes. The
 complete isolated suite reported 19 Python, 132 differential Qt,
 148 integrated Qt and 16 compact Qt passes with zero failures
 and the known software-shadow skip.
+
+## Paired Launcher result text roles
+
+The [paired result fixture](../../tests/qml/tst_launcher_result.qml)
+compares the preserved [LauncherItemDelegate](../../experiments/visual/original/LauncherItemDelegate.qml)
+with the lab's fictional Design Preview result. The source receives
+the same label and subtitle with an empty artwork path, no actions,
+and no launcher service. The 640-unit case exposed a 13-versus-12
+unit title difference. At 260 units the old 180-unit subtitle cap
+also left the lab title truncated.
+
+The lab now uses 12-unit text for both labels, with a bold accent
+title when selected, regular foreground when ordinary, and a 40%
+foreground subtitle. It limits the subtitle to one third of the
+row width. The paired allocations agree within one unit for the
+long subtitle, which elides at 260 units, while the lab title fits.
+The fixture exercises selected and ordinary role changes without
+activation. It verifies the closed 44-unit row. Image handling,
+expanded action rows and selected-label scaling retain separate
+visual contracts.
+
+The focused Launcher pair reported eight Qt 6.12.1 offscreen/software
+passes. The complete isolated suite reported 19 Python, 136 differential
+Qt, 148 integrated Qt and 16 compact Qt passes, zero failures and the
+known software-shadow skip. Ten disposable Launcher capture checks
+passed and produced eight scene PNGs and three detail PNGs.
