@@ -23,6 +23,12 @@ Item {
     property string osdTitle: "Volume"
     property string osdValue: "0%"
     property string osdIcon: "♫"
+    readonly property color osdForeground: "#d1d1d1"
+    readonly property color osdAccent: "#a77ef5"
+    readonly property color osdMuted: Qt.rgba(osdForeground.r, osdForeground.g, osdForeground.b, 0.4)
+    readonly property color osdTrackColor: Qt.rgba(osdForeground.r * 0.3 + osdAccent.r * 0.7,
+                                                  osdForeground.g * 0.3 + osdAccent.g * 0.7,
+                                                  osdForeground.b * 0.3 + osdAccent.b * 0.7, 0.06)
     readonly property real notificationWidth: Math.min(380, Math.max(0, center.islandContainer.width - 32))
     readonly property real notificationHeight: Math.max((slotBActive ? bodyB.implicitHeight : bodyA.implicitHeight) + 28,36)
     readonly property real osdWidth: Math.min(Math.max(0, center.islandContainer.width - 32), showProgress ? 260 : (discreteRow.implicitWidth>0 ? Math.round(discreteRow.implicitWidth+32) : 175))
@@ -154,11 +160,69 @@ Item {
         visible: opacity>0.001
         RowLayout {
             anchors.fill: parent; spacing: 8; visible: root.showProgress
-            Text { text: root.osdIcon; font.pixelSize: 14; color: root.muted ? "#77717d" : "#a77ef5" }
-            Rectangle { objectName: "osdTrack"; Layout.fillWidth: true; Layout.alignment: Qt.AlignVCenter; height: 5; radius: 2.5; color: "#282331"
-                Rectangle { objectName: "osdFill"; width: parent.width*root.level; height: parent.height; radius: parent.radius; color: root.muted ? "#77717d" : "#a77ef5"; Behavior on width { enabled: root.animationsEnabled; NumberAnimation { duration: 150; easing.type: Easing.OutQuad } } }
+            Text {
+                objectName: "osdProgressMark"
+                Layout.preferredWidth: 14
+                Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                text: root.osdIcon
+                font.pixelSize: 14
+                color: root.muted ? root.osdMuted : root.osdAccent
             }
-            Text { objectName: "osdValue"; Layout.maximumWidth: Math.max(0, Math.max(0, root.center.islandContainer.width - 32) * 0.4); elide: Text.ElideRight; text: root.osdValue; font.family: "Geist"; font.pixelSize: 9; font.weight: Font.DemiBold; color: root.muted ? "#77717d" : "#d1d1d1" }
+            Rectangle {
+                objectName: "osdTrack"
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                height: 5
+                radius: 2.5
+                color: root.osdTrackColor
+                Rectangle {
+                    id: progressFill
+                    objectName: "osdFill"
+                    readonly property real targetWidth: parent.width * root.level
+                    width: 0
+                    height: parent.height
+                    radius: parent.radius
+                    color: root.muted ? root.osdMuted : root.osdAccent
+
+                    function syncWidth(animate) {
+                        fillMotion.stop()
+                        if (animate) {
+                            fillMotion.from = progressFill.width
+                            fillMotion.to = progressFill.targetWidth
+                            fillMotion.start()
+                        } else {
+                            progressFill.width = progressFill.targetWidth
+                        }
+                    }
+                    onTargetWidthChanged: syncWidth(root.animationsEnabled)
+                    Component.onCompleted: syncWidth(false)
+                    Connections {
+                        target: root
+                        function onAnimationsEnabledChanged() {
+                            if (!root.animationsEnabled)
+                                progressFill.syncWidth(false)
+                        }
+                    }
+                    NumberAnimation {
+                        id: fillMotion
+                        target: progressFill
+                        property: "width"
+                        duration: 150
+                        easing.type: Easing.OutQuad
+                    }
+                }
+            }
+            Text {
+                objectName: "osdValue"
+                Layout.maximumWidth: Math.max(0, Math.max(0, root.center.islandContainer.width - 32) * 0.4)
+                elide: Text.ElideRight
+                text: root.osdValue
+                font.family: "Geist"
+                font.pixelSize: 9
+                font.weight: Font.DemiBold
+                color: root.muted ? root.osdMuted : root.osdForeground
+            }
         }
         RowLayout {
             id: discreteRow; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width); spacing: 12; visible: !root.showProgress

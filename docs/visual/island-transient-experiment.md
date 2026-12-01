@@ -192,3 +192,24 @@ The isolated complete suite reported 17 Python, 73 differential Qt,
 148 integrated Qt and 16 compact Qt passes, zero failures and the known
 differential software-shadow skip. The disposable transient capture
 reported sixteen passes.
+
+## Paired progress OSD
+
+The [paired center fixture](../../tests/qml/tst_island_center.qml)
+drives the original and local progress OSD with the same inert
+values. At a settled capsule it matches the 260 × 36 box, the 14-unit
+mark, the 5-unit track, the 9-unit value text and the foreground,
+secondary and muted roles. The mark artwork remains local. The
+150 ms OutQuad fill comparison samples both sides at 20 ms
+intervals in a fixed track, with a 0.16 normalized tolerance and
+multiple interior samples.
+
+Switching off motion during the preview's fill originally left it
+between the old and new level. The fill now stops and applies its
+target width immediately. The muted capture's original bright-ink
+threshold missed the source-derived muted color. Its check now
+requires rendered glyph ink above the local capsule background.
+
+Qt 6.12 offscreen/software reported 100 differential passes with
+the known shadow skip, six focused integrated passes, three compact
+passes and sixteen disposable capture passes, with zero failures.

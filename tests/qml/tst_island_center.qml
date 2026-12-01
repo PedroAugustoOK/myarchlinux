@@ -83,6 +83,8 @@ TestCase {
             activePair = null
         }
         Services.HyprlandService.enableAnimations = false
+        Services.OsdService.isOpen = false
+        Services.OsdService.isMuted = false
     }
 
     function makePair() {
@@ -192,5 +194,97 @@ TestCase {
         tryCompare(p.b, "openProgress", 0)
         tryCompare(p.first, "closeCompletions", 1)
         tryCompare(p.second, "closeCompletions", 1)
+    }
+
+    function findVisibleText(item, value) {
+        if (item.visible && item.text === value)
+            return item
+        for (const child of item.children) {
+            const match = findVisibleText(child, value)
+            if (match)
+                return match
+        }
+        return null
+    }
+
+    function progressOsd(level) {
+        const p = makePair()
+        const service = Services.OsdService
+        service.icon = "volume"
+        service.title = "Volume"
+        service.valueText = "42%"
+        service.level = level
+        service.isOpen = true
+        p.b.transientState.showOsd("Volume", "42%", level, false, true, "♫", 5000)
+        tryCompare(p.a, "width", 260)
+        tryCompare(p.b, "width", 260)
+        const sourceValue = findVisibleText(p.a, "42%")
+        verify(sourceValue !== null)
+        const sourceTrack = sourceValue.parent.children.find(child => child.radius === 2.5)
+        verify(sourceTrack !== undefined)
+        const previewTrack = findChild(p.b, "osdTrack")
+        const previewFill = findChild(p.b, "osdFill")
+        return {
+            p: p,
+            sourceMark: sourceValue.parent.children.find(child => child.icon === "volume"),
+            sourceValue: sourceValue,
+            sourceTrack: sourceTrack,
+            sourceFill: sourceTrack.children[0],
+            previewMark: findChild(p.b, "osdProgressMark"),
+            previewValue: findChild(p.b, "osdValue"),
+            previewTrack: previewTrack,
+            previewFill: previewFill,
+        }
+    }
+
+    function test_progress_osd_geometry() {
+        const osd = progressOsd(0.42)
+        compare(osd.p.a.height, 36)
+        compare(osd.p.b.height, 36)
+        compare(osd.p.a.x, osd.p.b.x)
+        compare(osd.sourceMark.width, 14)
+        verify(osd.previewMark !== null)
+        compare(osd.previewMark.width, osd.sourceMark.width)
+        compare(osd.previewTrack.width, osd.sourceTrack.width)
+        compare(osd.previewTrack.height, osd.sourceTrack.height)
+        compare(osd.previewTrack.color, osd.sourceTrack.color)
+        compare(osd.previewValue.fontInfo.family, osd.sourceValue.fontInfo.family)
+        compare(osd.previewValue.font.pixelSize, osd.sourceValue.font.pixelSize)
+        compare(osd.previewValue.font.weight, osd.sourceValue.font.weight)
+        tryVerify(() => Math.abs(osd.sourceFill.width / osd.sourceTrack.width - 0.42) < 0.001)
+        fuzzyCompare(osd.previewFill.width, osd.sourceFill.width, 0.3)
+        compare(osd.previewFill.color, osd.sourceFill.color)
+        compare(osd.previewValue.color, osd.sourceValue.color)
+
+        Services.OsdService.isMuted = true
+        osd.p.b.transientState.muted = true
+        compare(osd.previewMark.color, osd.sourceMark.iconColor)
+        compare(osd.previewValue.color, osd.sourceValue.color)
+        compare(osd.previewFill.color, osd.sourceFill.color)
+    }
+
+    function test_progress_osd_motion() {
+        const osd = progressOsd(0)
+        Services.HyprlandService.enableAnimations = true
+        osd.p.b.animationsEnabled = true
+        Services.OsdService.level = 1
+        osd.p.b.transientState.level = 1
+        let interior = 0
+        for (let sample = 0; sample < 9; ++sample) {
+            wait(20)
+            const reference = osd.sourceFill.width / osd.sourceTrack.width
+            const preview = osd.previewFill.width / osd.previewTrack.width
+            if (reference > 0.05 && reference < 0.95)
+                ++interior
+            fuzzyCompare(preview, reference, 0.16)
+        }
+        verify(interior >= 2)
+        tryCompare(osd.previewFill, "width", osd.previewTrack.width)
+
+        osd.p.b.transientState.level = 0
+        tryVerify(() => osd.previewFill.width > 0 && osd.previewFill.width < osd.previewTrack.width, 80)
+        osd.p.b.animationsEnabled = false
+        wait(17)
+        compare(osd.previewFill.width, 0)
     }
 }
