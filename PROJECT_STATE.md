@@ -25,9 +25,9 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   remaining visual differences are proposed for acceptance, not user-approved.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private
   CPU-backed OpenGL and Vulkan, with the software stand-in retained.
-- V23-05 Dashboard cards: **partially resolved** after the contribution grid,
-  update status, profile geometry and loading, quote motion and
-  [paired quote typography](docs/visual/island-dashboard-experiment.md#v23-05-matched-quote-typography) refinements.
+- V23-05 Dashboard cards: **partially resolved** after the update status,
+  profile, paired quote typography and
+  [paired contribution color](docs/visual/island-dashboard-experiment.md#v23-05-matched-contribution-colors) refinements.
 - V23-06 transient notifications: **partially resolved** after the synthetic
   height, urgency markers, [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence)
   and [paired replacement timing](docs/visual/island-transient-experiment.md#paired-replacement-trajectories).
@@ -44,7 +44,7 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   with [device marks and popup bounds](docs/visual/island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds)
   validated in Qt.
 - V32-06 palette and typography: **partially resolved** for the sampled
-  notification and Dashboard quote roles. The broader palette comparison remains open.
+  notification text, Dashboard quote and contribution-cell roles.
 - Island Visual v1 is **not approved as complete**. See the [roadmap](ROADMAP.md)
   for independent defects, priorities and proposed sequence.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated

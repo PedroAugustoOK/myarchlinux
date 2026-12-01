@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import QuoteReference as Original
+import DashboardReference as Original
 import qs.Core.Services as Services
 import "../../experiments/visual/preview/dashboard" as Dashboard
 

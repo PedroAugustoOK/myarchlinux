@@ -128,3 +128,25 @@ The isolated complete suite reported 17 Python, 59 differential Qt,
 known differential software-shadow skip. The six disposable capture
 checks passed. The integrated interaction check also exercised idle
 and hovered quote opacity with motion enabled.
+
+## V23-05 matched contribution colors
+
+The [paired fixture](../../tests/qml/tst_dashboard_contributions.qml)
+loads `GithubContributionsWidget.qml` and `Card.qml` from the pinned
+Git object. The inert dataset includes levels zero through four and an
+unknown level. Both sides use the same foreground, accent and card
+background. The laboratory now uses the source's secondary surface for
+empty cells and the accent at 35%, 60%, 85% and 100% for levels one
+through four. An unknown level uses the empty treatment.
+
+The fixture confirms 11-unit cells, 2-unit radii, 3-unit spacing and
+equal per-level colors. Rendered center RGB values agree within one
+8-bit value per channel for the sampled cells. The five levels also
+produce distinct, increasing red values. Explicit empty data retains
+364 muted placeholders. Normal Dashboard use retains its deterministic
+sample data and scrolling behavior. Header art and edge fades are
+outside the paired raster measurement.
+
+Qt 6.12 offscreen/software reported 72 differential passes and the known
+shadow skip, five focused integrated passes, three compact passes and
+six disposable capture passes, with zero failures.

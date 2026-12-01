@@ -1,15 +1,35 @@
-// Synthetic visual contract derived from Minflair GithubContributionsWidget.qml.
+// Modified from Minflair GithubContributionsWidget.qml at d2d47d005932455ba5dadf82d7b7fec48c0d0ad6.
+// Source and GPLv3 license: ../../README.md and ../../LICENSE. Synthetic data only.
 import QtQuick
 import QtQuick.Layouts
 Rectangle {
     id: root
     objectName: "contributionsCard"
-    property int cellCount: 364
+    property var contributionLevels: null
+    property int cellCount: contributionLevels !== null && contributionLevels.length > 0
+                            ? contributionLevels.length : 364
     readonly property real cellSize: 11
     readonly property real cellSpacing: 3
     readonly property alias scroll: flick
+    readonly property color accent: "#a77ef5"
+    readonly property color foreground: "#d1d1d1"
+    readonly property color emptyCell: Qt.rgba(foreground.r * 0.3 + accent.r * 0.7,
+                                               foreground.g * 0.3 + accent.g * 0.7,
+                                               foreground.b * 0.3 + accent.b * 0.7, 0.06)
     implicitWidth: 420; implicitHeight: 16 + 12 + 95 + 28
     radius: 12; color: "#17141d"; border.color: "#37313f"
+
+    function levelFor(index) {
+        if (contributionLevels !== null)
+            return contributionLevels[index] ?? 0
+        return (index * 13 + Math.floor(index / 7)) % 9 < 4
+               ? 0 : (index * 7 + Math.floor(index / 11)) % 4 + 1
+    }
+
+    function cellColor(level) {
+        const opacity = [0, 0.35, 0.6, 0.85, 1][level]
+        return opacity ? Qt.rgba(accent.r, accent.g, accent.b, opacity) : emptyCell
+    }
 
     component EdgeFade: Rectangle {
         width: Math.min(24, parent.width / 2)
@@ -42,13 +62,16 @@ Rectangle {
                 flickableDirection: Flickable.HorizontalFlick
                 onLatestXChanged: contentX = latestX
                 Grid {
-                    id: grid; rows: 7; flow: Grid.TopToBottom; spacing: 3
+                    id: grid; rows: 7; flow: Grid.TopToBottom; spacing: root.cellSpacing
                     Repeater { model: root.cellCount
                         Rectangle {
                             required property int index
-                            objectName: "contributionCell"; width: 11; height: 11; radius: 2
-                            property int level: ((index * 13 + Math.floor(index/7)) % 9 < 4) ? 0 : ((index * 7 + Math.floor(index/11)) % 4 + 1)
-                            color: ["#292530", "#43375d", "#66518b", "#8667be", "#a77ef5"][level]
+                            objectName: "contributionCell"
+                            width: root.cellSize
+                            height: root.cellSize
+                            radius: 2
+                            readonly property int level: root.levelFor(index)
+                            color: root.cellColor(level)
                         }
                     }
                 }

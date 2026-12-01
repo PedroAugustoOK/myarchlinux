@@ -70,6 +70,13 @@ and carry the upstream GPLv3 provenance described above. The laboratory
 quote implements the source-derived typography and layout with inert
 text and click behavior.
 
+The contribution-cell fixture also reads
+`Modules/Dashboard/GithubContributionsWidget.qml` and
+`Core/Components/Card.qml` from that pinned object into temporary
+imports under the same provenance. The two inspected files contain no
+individual notices. The laboratory retains only source-derived layout
+and color roles with a local, deterministic dataset.
+
 Stage 20 preserved CalendarWidget.qml on 2026-11-17; its separate derivative and minimal text input are documented in the [calendar experiment](../../docs/visual/island-calendar-experiment.md). The original file had no file-specific author header; upstream GPLv3 provenance remains applicable.
 
 Stage 21 preserved five Control Center and Music reference files on 2026-11-17. The laboratory panel implementations are partial source-derived QML using synthetic data; see [control and music assessment](../../docs/visual/island-control-music-experiment.md) for adaptation limits and actions.
