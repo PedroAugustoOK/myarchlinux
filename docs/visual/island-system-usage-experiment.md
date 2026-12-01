@@ -1,5 +1,7 @@
 # Experimental Island System Usage — stage 29
 
+For the current symbols, see [V32-05 icon refinement](#v32-05-icon-refinement).
+
 ## Source and operational boundary
 
 The reference is Minflair commit `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`. `SystemUsageContent.qml`, `SystemUsageCard.qml`, `SystemUsageMetric.qml`, `StorageCard.qml`, `MemoryCard.qml`, `CpuCard.qml` and `GpuCard.qml` are preserved byte-for-byte under `experiments/visual/original/`; their upstream paths and SHA-256 values are in the [laboratory provenance table](../../experiments/visual/README.md) and the reference hash test. `Card`, `ThemedSelect`, `Constants` and `SystemStats` were inspected as source only. SystemStats is not copied, imported or instantiated. Selective reuse follows [GPLv3 decision 0001](../decisions/0001-visual-reuse-gplv3.md).
@@ -15,6 +17,23 @@ The source comments mislabel the rows: the declared tree is **Storage + Memory**
 Disk/GPU selectors are small Qt Quick Controls ComboBoxes rather than the upstream ThemedSelect; their appearance and popup styling are not exact. They update only the synthetic selected device and clamp indices when device arrays shrink. A GPU with VRAM `None` hides that metric. An empty disk array has no disk metrics and a zero ring. CPU/GPU name cleanup and UUID-like disk labels follow relevant original rules. Card icons are substitute glyphs, not copied source SVGs. No third-party images or fonts were added.
 
 The `record_full` action icon previously reused the shutdown drawing. It now has a separate 16×16 geometric video-camera outline; Shutdown's drawing is unchanged. A test compares rendered pixels at equal selected colors and checks selection color and eight action entries. The actions remain inert. Historical stage-28 captures remain unchanged.
+
+## V32-05 icon refinement
+
+The pinned SystemUsageCard specifies a 14-unit device mark in a 24-unit
+container. The pinned ThemedSelect uses a 13-unit selector icon. The preview
+uses four project-drawn Canvas symbols in the device boxes, and its existing
+shared 13-unit navigation chevron for the selectors. The chevron changes
+orientation and color when its ComboBox popup opens. The current popup and
+card geometry, synthetic device selection and inactive-device behavior
+remain in place.
+
+The isolated Qt tests checked visible, distinct ink in all four device
+boxes, the selector indicator with actual keyboard input, and the
+compact popup interaction. The focused System Usage suite had eight passes
+and the compact popup fixture had three, with no failures or skips. These
+are project-drawn symbols. Matching the original SVG raster and the full
+ThemedSelect styling remains open.
 
 ## Captures and bounds
 

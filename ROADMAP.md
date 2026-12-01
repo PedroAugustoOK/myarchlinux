@@ -28,14 +28,14 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 | [V32-02](docs/visual/island-capture-reproducibility.md) | Capture reproducibility: **partially resolved; investigation suspended** | P2 | Use A/B/C evidence policy; do not restart automatically. |
 | [V32-03](docs/visual/island-tray-menu-experiment.md#v32-03-keyboard-navigation) | Tray keyboard navigation: **resolved in the synthetic preview** | P2 | Preserve the Qt key-event coverage. Compositor focus remains part of V32-04. |
 | [V32-04](docs/visual/island-visual-v1-audit.md) | Runtime host, layer-shell and multi-output: **pending separate authorization** | P2 | Define isolated runtime tests and output ownership without touching active session. |
-| [V32-05](docs/visual/island-system-usage-experiment.md) | System Usage selectors and icons: **open** | P2 | Compare selector bounds, inputs and rights-reviewed visual fixtures. |
+| [V32-05](docs/visual/island-system-usage-experiment.md#v32-05-icon-refinement) | System Usage selectors and icons: **partially resolved** | P2 | Device marks and chevrons validated locally. Full selector styling and upstream raster differences remain open. |
 | [V32-06](docs/visual/island-visual-v1-audit.md) | Palette and typography: **open** | P3 | Measure comparable colors and font metrics before changing roles. |
 
 ## Proposed sequence
 
-1. V32-05 — System Usage.
+1. V23-06 — remaining transient notification appearance and matched motion.
 2. V23-05 — remaining Dashboard cards.
-3. V23-06 — remaining transient notification appearance and matched motion.
+3. V32-05 — remaining System Usage selector styling.
 4. V23-07 — Convex layers and broader motion.
 5. V32-06 — palette and typography.
 

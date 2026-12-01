@@ -27,7 +27,14 @@ TestCase {
         s.requestNamedPanel("systemUsage"); tryVerify(()=>s.centerPill.activeItem===null); s.singlePill=true; p=open(s); compare(s.centerPill.width,682)
     }
     function test_selector_keyboard_and_animation() {
-        let s=createTemporaryObject(factory,test), p=open(s); wait(100); let selector=findChild(p,"storageSelector"); selector.forceActiveFocus(); keyClick(Qt.Key_Space); tryVerify(()=>selector.popup.visible); keyClick(Qt.Key_Down); keyClick(Qt.Key_Return); tryVerify(()=>p.diskIndex===1); compare(p.disk.name,"Demo Archive")
+        let s=createTemporaryObject(factory,test), p=open(s); wait(100); let selector=findChild(p,"storageSelector")
+        const chevron = findChild(selector, "storageSelectorChevron")
+        compare(chevron.width, 13)
+        compare(chevron.rotation, 0)
+        selector.forceActiveFocus(); keyClick(Qt.Key_Space); tryVerify(()=>selector.popup.visible)
+        compare(chevron.rotation, 180)
+        keyClick(Qt.Key_Down); keyClick(Qt.Key_Return); tryVerify(()=>p.diskIndex===1); compare(p.disk.name,"Demo Archive")
+        compare(chevron.rotation, 0)
         let gpuSelector=findChild(p,"gpuSelector"); gpuSelector.forceActiveFocus(); keyClick(Qt.Key_Space); tryVerify(()=>gpuSelector.popup.visible); keyClick(Qt.Key_Down); keyClick(Qt.Key_Return); tryVerify(()=>p.gpuIndex===1); compare(p.gpu.name,"Workshop GPU"); verify(!findChild(p,"gpuMetric-vram").visible)
         let ring=findChild(p,"cpuRing"); s.animationsEnabled=true; s.usageState.cpu={name:"Demo",usage:0,temp:"",speed:"",cores:""}; wait(480); compare(findChild(p,"cpuSegment-0").lit,0)
         s.usageState.cpu={name:"Demo",usage:100,temp:"",speed:"",cores:""}; wait(500); compare(ring.activeSegments,24); compare(findChild(p,"cpuSegment-23").lit,1)
@@ -39,5 +46,24 @@ TestCase {
     function test_render() {
         let s=createTemporaryObject(factory,test), p=open(s); wait(120); let img=grabImage(s), count=0
         for(let y=30;y<330;y+=3) for(let x=300;x<980;x+=3) {let px=img.pixel(x,y); if(px.r>0.35 && px.b>0.4) count++} verify(count>100,"cards and rings must visibly render")
+        const signatures = new Set()
+        for (const kind of ["storage", "memory", "cpu", "gpu"]) {
+            const icon = findChild(p, kind + "DeviceIcon")
+            compare(icon.width, 14)
+            compare(icon.height, 14)
+            const position = icon.mapToItem(s, 0, 0)
+            let signature = ""
+            let painted = 0
+            for (let y = 0; y < 14; ++y) {
+                for (let x = 0; x < 14; ++x) {
+                    const ink = img.pixel(Math.round(position.x) + x, Math.round(position.y) + y).b > 0.6
+                    signature += ink ? "1" : "0"
+                    painted += Number(ink)
+                }
+            }
+            verify(painted > 12, kind + " icon must render")
+            signatures.add(signature)
+        }
+        compare(signatures.size, 4)
     }
 }

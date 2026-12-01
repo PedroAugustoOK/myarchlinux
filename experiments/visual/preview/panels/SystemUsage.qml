@@ -20,19 +20,19 @@ Item {
     ColumnLayout {
         id:mainLayout; anchors.fill:parent; spacing:16
         GridLayout { objectName:"usageTopRow"; Layout.fillWidth:true; columns:root.compact ? 1 : 2; rowSpacing:16; columnSpacing:16
-            UsageCard { kind:"storage"; icon:"▣"; title:root.diskLabel(root.disk); usage:root.disk ? root.disk.usage : 0; choices:root.usageState.disks.map(d=>root.diskLabel(d)); selectedIndex:root.diskIndex; animationsEnabled:root.animationsEnabled; Layout.preferredWidth:root.compact ? -1 : 380; Layout.fillWidth:root.compact; Layout.fillHeight:true
+            UsageCard { kind:"storage"; title:root.diskLabel(root.disk); usage:root.disk ? root.disk.usage : 0; choices:root.usageState.disks.map(d=>root.diskLabel(d)); selectedIndex:root.diskIndex; animationsEnabled:root.animationsEnabled; Layout.preferredWidth:root.compact ? -1 : 380; Layout.fillWidth:root.compact; Layout.fillHeight:true
                 metrics:root.disk ? [{label:"used",value:root.disk.usedGib.toFixed(1)+" GiB"},{label:"total",value:root.disk.totalGib.toFixed(1)+" GiB"},{label:"mount",value:root.disk.mount==="/" ? "/" : root.disk.mount.split("/").pop()}] : []
                 onSelectionRequested:index=>root.diskIndex=index
             }
-            UsageCard { kind:"memory"; icon:"▤"; title:"RAM"; usage:Math.round(root.usageState.memory.usage); animationsEnabled:root.animationsEnabled; Layout.fillWidth:true; Layout.fillHeight:true
+            UsageCard { kind:"memory"; title:"RAM"; usage:Math.round(root.usageState.memory.usage); animationsEnabled:root.animationsEnabled; Layout.fillWidth:true; Layout.fillHeight:true
                 metrics:[{label:"used",value:root.usageState.memory.usedGib.toFixed(1)+" GiB"},{label:"total",value:root.usageState.memory.total}]
             }
         }
         GridLayout { objectName:"usageBottomRow"; Layout.fillWidth:true; columns:root.compact ? 1 : 2; rowSpacing:16; columnSpacing:16
-            UsageCard { kind:"cpu"; icon:"▦"; title:root.cleanCpu(root.usageState.cpu.name); usage:Math.round(root.usageState.cpu.usage); animationsEnabled:root.animationsEnabled; Layout.preferredWidth:root.compact ? -1 : 290; Layout.fillWidth:true; Layout.fillHeight:true
+            UsageCard { kind:"cpu"; title:root.cleanCpu(root.usageState.cpu.name); usage:Math.round(root.usageState.cpu.usage); animationsEnabled:root.animationsEnabled; Layout.preferredWidth:root.compact ? -1 : 290; Layout.fillWidth:true; Layout.fillHeight:true
                 metrics:[{label:"temp",value:root.usageState.cpu.temp},{label:"speed",value:root.usageState.cpu.speed},{label:"cores",value:root.usageState.cpu.cores}]
             }
-            UsageCard { kind:"gpu"; icon:"◇"; visible:root.gpu!==null; title:root.gpu ? root.cleanGpu(root.gpu.name) : ""; usage:root.gpu ? Math.round(root.gpu.usage) : 0; choices:root.usageState.gpus.map(g=>root.cleanGpu(g.name)); selectedIndex:root.gpuIndex; animationsEnabled:root.animationsEnabled; Layout.fillWidth:visible; Layout.fillHeight:true
+            UsageCard { kind:"gpu"; visible:root.gpu!==null; title:root.gpu ? root.cleanGpu(root.gpu.name) : ""; usage:root.gpu ? Math.round(root.gpu.usage) : 0; choices:root.usageState.gpus.map(g=>root.cleanGpu(g.name)); selectedIndex:root.gpuIndex; animationsEnabled:root.animationsEnabled; Layout.fillWidth:visible; Layout.fillHeight:true
                 metrics:root.gpu ? [{label:"temp",value:root.gpu.temp},{label:"vram",value:root.gpu.vram,visible:root.gpu.vram!=="None"}] : []
                 onSelectionRequested:index=>root.gpuIndex=index
             }

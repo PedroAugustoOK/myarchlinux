@@ -7,7 +7,6 @@ Rectangle {
     id:root
     property string kind:"usage"
     property string title:""
-    property string icon:"◇"
     property real usage:0
     property var metrics:[]
     property var choices:[]
@@ -23,7 +22,11 @@ Rectangle {
             Layout.fillWidth:true; Layout.fillHeight:true; spacing:12
             RowLayout { Layout.fillWidth:true; spacing:8
                 Rectangle { Layout.preferredWidth:24; Layout.preferredHeight:24; radius:8; color:"#3b304c"
-                    Text { anchors.centerIn:parent; text:root.icon; color:"#a77ef5"; font.pixelSize:14 }
+                    UsageDeviceIcon {
+                        objectName: root.kind + "DeviceIcon"
+                        anchors.centerIn: parent
+                        kind: root.kind
+                    }
                 }
                 Item { Layout.fillWidth:true; implicitHeight:root.choices.length>1 ? 32 : titleText.implicitHeight; clip:true
                     Text { id:titleText; objectName:root.kind+"Title"; anchors.verticalCenter:parent.verticalCenter; width:parent.width; visible:root.choices.length<=1; text:root.title; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:12; font.weight:Font.DemiBold; elide:Text.ElideRight }
@@ -32,7 +35,7 @@ Rectangle {
                         font.family:"Geist"; font.pixelSize:12
                         contentItem:Text { leftPadding:8; rightPadding:24; text:selector.displayText; color:"#d1d1d1"; font:selector.font; verticalAlignment:Text.AlignVCenter; elide:Text.ElideRight }
                         background:Rectangle { radius:8; color:"#211e27"; border.color:"#514b5b" }
-                        indicator:Text { x:selector.width-width-8; y:(selector.height-height)/2; text:"⌄"; color:"#a77ef5"; font.pixelSize:14; rotation:selector.popup.visible ? 180 : 0
+                        indicator:NavigationIcon { objectName:root.kind+"SelectorChevron"; width:13; height:13; x:selector.width-width-8; y:(selector.height-height)/2; symbol:"down"; color:selector.popup.visible ? "#a77ef5" : "#d1d1d1"; rotation:selector.popup.visible ? 180 : 0
                             Behavior on rotation { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutCubic } }
                         }
                         delegate:ItemDelegate { required property var modelData; required property int index; width:selector.width; height:32; highlighted:selector.highlightedIndex===index
