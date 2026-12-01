@@ -86,3 +86,20 @@ test verifies the avatar layers and their independent hover treatment,
 the name size, biography constraints and both availability states.
 The synthetic initials and marks, profile loading, quote decoration and
 whole-card raster remain distinct from upstream evidence.
+
+## V23-05 profile loading
+
+At the pinned revision, `GithubWidget.qml:48–80` rotates the gradient
+ring while fetching with motion enabled. At duration factor one,
+`Constants.qml:27–33` gives an 800 ms loop. The synthetic Dashboard
+exposes that state through `profileLoading`. Only the ring rotates.
+Stopping the state, reducing motion or hiding an unavailable profile
+resets the ring to zero. The fictional avatar and its backing remain
+stationary.
+
+Qt 6.12 offscreen/software reported five focused Dashboard passes,
+three compact passes and six disposable capture passes. The interaction
+test drives the actual Dashboard loader, samples rotation during loading,
+and checks stop, reset and restart under the three gates. The capture
+fixture covers the standard resting views. This adds neither an avatar
+image loader nor a GitHub service.

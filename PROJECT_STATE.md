@@ -26,7 +26,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private
   CPU-backed OpenGL and Vulkan, with the software stand-in retained.
 - V23-05 Dashboard cards: **partially resolved** after the contribution grid,
-  update status, quote motion and [profile geometry](docs/visual/island-dashboard-experiment.md#v23-05-profile-geometry) refinements.
+  update status, quote motion, profile geometry and
+  [synthetic profile loading](docs/visual/island-dashboard-experiment.md#v23-05-profile-loading) refinements.
 - V23-06 transient notifications: **partially resolved** after the synthetic
   height, urgency markers, [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence)
   and [paired replacement timing](docs/visual/island-transient-experiment.md#paired-replacement-trajectories).

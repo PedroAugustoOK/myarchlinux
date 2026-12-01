@@ -5,6 +5,7 @@ Rectangle {
     id: root
     objectName: "profileCard"
     property bool profileAvailable: true
+    property bool profileLoading: false
     property bool animationsEnabled: true
     implicitWidth: 280; implicitHeight: (profileAvailable ? profile.implicitHeight : missing.implicitHeight) + 32
     radius: 12; color: "#17141d"; border.color: "#37313f"; border.width: 1
@@ -18,12 +19,21 @@ Rectangle {
                 Layout.preferredWidth: 54
                 Layout.preferredHeight: 54
                 Rectangle {
+                    id: avatarRing
                     objectName: "syntheticAvatarRing"
                     anchors.fill: parent
                     radius: width / 2
                     gradient: Gradient { GradientStop { position: 0; color: "#a77ef5" } GradientStop { position: 1; color: "#f57eb6" } }
                     scale: avatarHover.hovered ? 1.06 : 1
                     Behavior on scale { enabled: root.animationsEnabled; NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+                    RotationAnimation on rotation {
+                        from: 0
+                        to: 360
+                        duration: 800
+                        loops: Animation.Infinite
+                        running: root.profileAvailable && root.profileLoading && root.animationsEnabled
+                        onRunningChanged: if (!running) avatarRing.rotation = 0
+                    }
                 }
                 Rectangle {
                     objectName: "syntheticAvatarBacking"

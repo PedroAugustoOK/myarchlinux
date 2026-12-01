@@ -15,6 +15,7 @@ Flickable {
     flickableDirection: Flickable.VerticalFlick
 
     property bool profileAvailable: true
+    property bool profileLoading: false
     property string updateState: "available"
     property int quoteIndex: 0
     property bool animationsEnabled: true
@@ -47,6 +48,7 @@ Flickable {
             Layout.minimumWidth: root.compact ? 0 : -1
             animationsEnabled: root.animationsEnabled
             profileAvailable: root.profileAvailable
+            profileLoading: root.profileLoading
             id: githubWidget
 
             Layout.fillWidth: true

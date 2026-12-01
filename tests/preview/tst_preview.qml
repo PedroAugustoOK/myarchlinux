@@ -309,6 +309,40 @@ TestCase {
         compare(scene.centerPill.activeItem.implicitWidth,714); compare(scene.centerPill.width,746)
         scene.closePanel(); tryVerify(function(){return scene.centerPill.activeItem===null})
     }
+    function test_dashboard_avatar_loading() {
+        const scene = createTemporaryObject(factory, this)
+        scene.width = 1280
+        scene.height = 720
+        scene.animationsEnabled = false
+        scene.openPanel()
+        tryVerify(() => scene.leftPill.activeItem !== null)
+        const dashboard = scene.leftPill.activeItem
+        const ring = findChild(dashboard, "syntheticAvatarRing")
+        const backing = findChild(dashboard, "syntheticAvatarBacking")
+        const avatar = findChild(dashboard, "syntheticAvatarContent")
+        compare(ring.rotation, 0)
+        dashboard.profileLoading = true
+        compare(ring.rotation, 0)
+        scene.animationsEnabled = true
+        tryVerify(() => ring.rotation > 1)
+        compare(backing.rotation, 0)
+        compare(avatar.rotation, 0)
+
+        dashboard.profileLoading = false
+        tryCompare(ring, "rotation", 0)
+        dashboard.profileLoading = true
+        tryVerify(() => ring.rotation > 1)
+        scene.animationsEnabled = false
+        tryCompare(ring, "rotation", 0)
+        dashboard.profileAvailable = false
+        scene.animationsEnabled = true
+        verify(!ring.visible)
+        wait(80)
+        compare(ring.rotation, 0)
+        dashboard.profileAvailable = true
+        tryVerify(() => ring.visible && ring.rotation > 1)
+    }
+
     function test_dashboard_quote_transition() {
         const scene = createTemporaryObject(factory, this)
         scene.width = 1280
