@@ -123,7 +123,8 @@ class OriginalAppStateTest(unittest.TestCase):
             (components/'AnimatedMinflair.qml').write_text('import QtQuick\nRectangle { property real iconSize: 20; property bool animationsEnabled: false; property bool enableIntroAnim: false; property bool enableIntervalAnim: false; width: iconSize; height: iconSize; color: "red" }\n')
             (components/'SvgIcon.qml').write_text(
                 'import QtQuick\nItem { property string icon; property color iconColor; property color color; '
-                'property bool flat; property real iconSize: 16; implicitWidth: iconSize; implicitHeight: iconSize }\n'
+                'property bool flat; property real iconSize: 16; property int status: Image.Null; '
+                'implicitWidth: iconSize; implicitHeight: iconSize }\n'
             )
             (components/'SvgIconButton.qml').write_text(
                 'import QtQuick\nItem { property bool isActive; property bool disabled; '
@@ -175,10 +176,11 @@ class OriginalAppStateTest(unittest.TestCase):
                         qmldir.write('IslandBar 1.0 IslandBar.qml\nMusicCavaBars 1.0 MusicCavaBars.qml\n'
                                      'MusicProgressBar 1.0 MusicProgressBar.qml\n'
                                      'NotificationCenter 1.0 NotificationCenter.qml\n'
+                                     'TrayMenuItemDelegate 1.0 TrayMenuItemDelegate.qml\n'
                                      'SystemUsageCard 1.0 SystemUsageCard.qml\n'
                                      'SystemUsageMetric 1.0 SystemUsageMetric.qml\n')
                     for component in ('MusicCavaBars.qml', 'NotificationCenter.qml',
-                                      'SystemUsageCard.qml', 'SystemUsageMetric.qml'):
+                                      'SystemUsageCard.qml', 'SystemUsageMetric.qml', 'TrayMenuItemDelegate.qml'):
                         shutil.copyfile(LAB/name/component, lab/component)
                     (lab/'IslandComponents.qml').write_text(
                         """import QtQuick
@@ -316,6 +318,9 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_motion', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_progress_osd_capsule_trajectories', run.stdout)
             self.assertIn('PASS   : qmltestrunner::NotificationMotionDifferential::test_replacement', run.stdout)
+            for case in ('enabled-wide', 'disabled-wide', 'enabled-compact', 'disabled-compact'):
+                self.assertIn(f'PASS   : qmltestrunner::TrayRowDifferential::test_label_and_activation({case})',
+                              run.stdout)
             self.assertIn('PASS   : qmltestrunner::NotificationHistoryDifferential::test_empty_fade', run.stdout)
             for width in (400, 260):
                 self.assertIn(f'PASS   : qmltestrunner::NotificationHistoryDifferential::test_text_roles({width})',

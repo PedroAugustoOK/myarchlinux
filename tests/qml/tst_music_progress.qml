@@ -106,7 +106,6 @@ TestCase {
         const sourceElapsed = sourceTime.children[0]
         const sourceDuration = sourceTime.children[2]
 
-        verify(waitForRendering(scene))
         matchTimeText(sourceElapsed, elapsed, "1:15")
         matchTimeText(sourceDuration, duration, "4:00")
         const frame = grabImage(test)

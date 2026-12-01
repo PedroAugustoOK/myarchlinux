@@ -55,3 +55,27 @@ inputs reported 17 Python, 47 differential Qt, 140 integrated Qt and 16 compact
 Qt passes, with zero failures and the known differential software-shadow skip.
 The Codex review of `eff1540` reran the focused fixture and confirmed all 10
 passes.
+
+## Paired tray row text roles
+
+The [paired row fixture](../../tests/qml/tst_tray_row.qml) loads the
+preserved [delegate](../../experiments/visual/original/TrayMenuItemDelegate.qml)
+with an inert icon and menu owner. Source and lab use the same long
+synthetic label, 32-unit row height and 12-unit margins at each side.
+The 220-unit row fits the label. The 112-unit row elides it in both
+fixtures. Qt reports matching font family, size and weight.
+
+On the shared dark background the enabled text uses the same
+foreground role, and its peak red channel agrees within two 8-bit
+values. The source uses the 40% foreground role for disabled text.
+The lab uses opaque `#aaa3b3`, which is more than 50 red-channel
+values brighter in the sampled disabled text. This existing palette
+difference remains for review. Qt clicks reach the inert close or
+activation signal once for enabled rows and never for disabled rows.
+The samples cover plain leaf rows; submenu, checked and icon
+treatments retain their independent evidence.
+
+The Qt 6.12.1 offscreen/software focused tray fixture reported six
+passes. The final complete isolated suite reported 19 Python,
+128 differential Qt, 148 integrated Qt and 16 compact Qt passes
+with zero failures and the known differential software-shadow skip.
