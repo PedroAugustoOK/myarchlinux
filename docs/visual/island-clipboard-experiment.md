@@ -31,3 +31,27 @@ Initial main `04e3fcdc8b76d792fb7d59786be4dc25984f2b04` was clean and synchroniz
 ## Final verification
 
 `python -m unittest discover -s tests -v` passed 9 Python tests; nested differential reported 47 passes, zero failures and one unchanged software-shadow skip; preview reported 54 passes, zero failures and zero skips. The pre-existing `WidgetLoader` `enabled` override warning remains. The isolated Clipboard capture suite had 9 passes and no failures or skips. Tests include a real offscreen window F3/F2 sequence, space input and Escape; text and image selection by click, filtered Delete by stable ID, image highlight height, mixed viewport, empty search, Clear All with an added entry, animations disabled and close during clearing. These are bounded synthetic tests, not proof of every gesture, screenshot pixel matching, live clipboard behavior or compositor focus.
+
+## Paired Clipboard text-row roles
+
+The [paired fixture](../../tests/qml/tst_clipboard_row.qml) uses the
+preserved [ClipboardItemDelegate](../../experiments/visual/original/ClipboardItemDelegate.qml)
+in text mode and the lab's [Clipboard](../../experiments/visual/preview/panels/Clipboard.qml)
+with a one-entry in-memory history. The prior lab row used 13 units;
+the source uses 12. The lab now uses 12-unit text in both selection
+states.
+
+At 640 and 260 units, the compared 44-unit rows share the resolved
+font family, regular foreground and selected bold accent, and the
+settled 1.02 selected scale. Both elide the long entry at 260 units.
+The painted lab label stays clear of its delete control. A Qt row
+click emits the same synthetic item identifier on both sides, with
+a text intent and unchanged history in the lab. The reference uses
+an inert delete button. Image preview, OS clipboard and deletion
+behavior remain separate contracts.
+
+The focused Qt 6.12.1 offscreen/software pair reported four passes.
+The complete isolated suite reported 19 Python, 140 differential
+Qt, 148 integrated Qt and 16 compact Qt passes, zero failures and
+the known software-shadow skip. The disposable capture reported
+nine passes and produced seven valid scene and three detail PNGs.

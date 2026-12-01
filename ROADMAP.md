@@ -29,7 +29,7 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 | [V32-03](docs/visual/island-tray-menu-experiment.md#v32-03-keyboard-navigation) | Tray keyboard navigation: **resolved in the synthetic preview** | P2 | Preserve the Qt key-event coverage. Compositor focus remains part of V32-04. |
 | [V32-04](docs/visual/island-visual-v1-audit.md) | Runtime host, layer-shell and multi-output: **pending separate authorization** | P2 | Define isolated runtime tests and output ownership without touching active session. |
 | [V32-05](docs/visual/island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds) | System Usage selectors and icons: **resolved for the synthetic contract** | P2 | Keep popup bounds and lifecycle controls. Source SVG parity and whole-widget raster remain separate evidence. |
-| [V32-06](docs/visual/island-visual-v1-audit.md) | Palette and typography: **partially resolved** | P3 | Paired transient and history notification, Dashboard (including the contribution header), System Usage, tray, Launcher search and results, OSD and Music progress roles sampled, including [settled hover and press geometry](docs/visual/island-control-music-experiment.md#paired-music-progress-interaction). Other comparable roles remain open. |
+| [V32-06](docs/visual/island-visual-v1-audit.md) | Palette and typography: **partially resolved** | P3 | Paired transient and history notification, Dashboard (including the contribution header), System Usage, tray, Launcher search and results, Clipboard rows, OSD and Music progress roles sampled, including [settled hover and press geometry](docs/visual/island-control-music-experiment.md#paired-music-progress-interaction). Other comparable roles remain open. |
 
 ## Proposed sequence
 

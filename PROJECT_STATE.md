@@ -61,6 +61,7 @@ collects the measured contracts and differences for owner review.
   [tray rows](docs/visual/island-tray-menu-experiment.md#paired-tray-row-text-roles),
   [Launcher search](docs/visual/island-launcher-experiment.md#paired-launcher-search-text-and-focus)
   and [result rows](docs/visual/island-launcher-experiment.md#paired-launcher-result-text-roles),
+  [Clipboard text rows](docs/visual/island-clipboard-experiment.md#paired-clipboard-text-row-roles),
   progress and discrete OSD, and
   [Music progress roles and compact interaction](docs/visual/island-control-music-experiment.md#paired-music-progress-interaction),
   including [pointer mapping and focused keyboard input](docs/visual/island-control-music-experiment.md#compact-music-seek-mapping-and-keyboard).
@@ -78,7 +79,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [Launcher result round](docs/visual/island-launcher-experiment.md#paired-launcher-result-text-roles)
+The [Clipboard text row round](docs/visual/island-clipboard-experiment.md#paired-clipboard-text-row-roles)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the deadlines. The known software-shadow skip, WidgetLoader

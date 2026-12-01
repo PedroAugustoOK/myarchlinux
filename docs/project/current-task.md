@@ -2,8 +2,8 @@
 
 - **Round** `island-clipboard-text-row-roles`
 - **Roadmap item** [V32-06](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex pairs the preserved ClipboardItemDelegate in text mode with the lab row after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans the paired Clipboard text deletion-motion comparison under V23-07. Sample opacity, height and displacement before the local removal and verify that the synthetic action targets the selected item only.
 - **Comparison base** `e82aa980ca8ee098d04577e2dd3edb2ba4367b07`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -29,3 +29,27 @@ delete control. Use a row click to verify the synthetic identifier.
 - Run the focused comparison, complete isolated suite and disposable
   Clipboard capture. Review and publish the evidence and exact next
   action, then verify the remote SHA.
+
+## Result and review
+
+The first pair measured 13 units in the lab and 12 in the reference.
+The lab now matches 12-unit text. Both selection roles and the settled
+selected scale agree. The 260-unit entry elides and the painted label
+clears the lab's delete control. A row click routes the matching local
+item identifier. [Clipboard evidence](../visual/island-clipboard-experiment.md#paired-clipboard-text-row-roles).
+
+Codex reviewed the diff from the recorded base. The source image
+branch remains disabled, the delete button is a test double, and
+the observed copy intent does not mutate history. Remote main held
+the plan at `ed6320fe4235fe0d0003ed210a2a07643fa64360` before implementation.
+
+## Verification
+
+The focused Qt 6.12.1 offscreen/software Clipboard fixture reported
+four passes with zero failures or skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+140 differential Qt, 148 integrated Qt and 16 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+The disposable `qmltestrunner -input capture-clipboard` run with
+preview imports reported nine passes and produced ten valid PNGs.
+`git diff --check` passed from the comparison base.
