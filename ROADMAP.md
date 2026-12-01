@@ -24,7 +24,7 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 | [V23-06](docs/visual/island-transient-experiment.md) | Transient notification appearance/motion: **open** | P2 | Comparable isolated data and motion samples; preserve V23-01 fix. |
 | [V23-07](docs/visual/island-visual-v1-audit.md) | Motion and shadows: **open; validation incomplete** | P2 | Compatible backend, sampled trajectories and interruption tests; software shadow skip remains. |
 | [V23-08](docs/visual/island-visual-quality-gate.md) | Detail capture framing: **resolved** | Low (historical) | Preserve framing and timer-bar controls. |
-| [V32-01](docs/visual/island-wallpaper-experiment.md) | Graphical mask/gradient validation: **open; graphical validation blocked** | P2 | Demonstrate safe compatible backend and positive/negative controls; retain software fallback. |
+| [V32-01](docs/visual/island-wallpaper-experiment.md) | Graphical mask/gradient validation: **open; Stage 46 environment blocked** | P2 | Isolated Qt Quick Test observed software despite OpenGL request; establish compatible backend and positive/negative controls; retain software fallback. |
 | [V32-02](docs/visual/island-capture-reproducibility.md) | Capture reproducibility: **partially resolved; investigation suspended** | P2 | Use A/B/C evidence policy; do not restart automatically. |
 | [V32-03](docs/visual/island-tray-menu-experiment.md) | Tray keyboard navigation: **open; product enhancement** | P2 | Decide desired key contract; test real Qt events independently of production focus. |
 | [V32-04](docs/visual/island-visual-v1-audit.md) | Runtime host, layer-shell and multi-output: **pending separate authorization** | P2 | Define isolated runtime tests and output ownership without touching active session. |
@@ -42,4 +42,4 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 7. V32-03 — tray keyboard contract.
 8. V32-06 — palette and typography.
 
-This order is provisional and evidence may change it. V32-04 requires a separate runtime-integration decision; V32-02 is suspended. Island Visual v1 has not passed its [quality gate](docs/visual/island-visual-quality-gate.md). Prompt 46 is the next proposed task, not started here.
+This order is provisional and evidence may change it. V32-04 requires a separate runtime-integration decision; V32-02 is suspended. Island Visual v1 has not passed its [quality gate](docs/visual/island-visual-quality-gate.md). Stage 46 ended environment blocked; the sequence remains provisional and no next task is automatically authorized.

@@ -7,7 +7,7 @@ The project aims at a cohesive, minimal, modular, keyboard-focused and maintaina
 Linux desktop environment that can progressively replace Omarchy in daily use.
 It is not a production shell or necessarily a complete Linux distribution.
 
-The last completed technical stage is **Prompt 45 — Consolidated Icon Fidelity Audit**.
+The last technical investigation is **Prompt 46 — Graphics Backend and Mask Validation**, environment blocked within the tested isolated paths.
 The last verified technical baseline is `b5a929440dbe66c868780dc1647634f25c205374`.
 Prompt 45.1 is documentation-only; use `git rev-parse HEAD` for the actual current HEAD.
 Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
@@ -17,6 +17,7 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 - V23-02 compact geometry: **resolved within the declared synthetic-window scope**.
 - V23-03 icon fidelity: **partially resolved; active refinement concluded**;
   remaining visual differences are proposed for acceptance, not user-approved.
+- V32-01 graphics masks: **open; environment blocked** in the Stage 46 isolated offscreen probes. Qt Quick Test observed software even when RHI OpenGL was requested; no effect controls or integrated comparison ran. See [wallpaper report](docs/visual/island-wallpaper-experiment.md#stage-46--isolated-backend-assessment-environment-blocked).
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
 - Island Visual v1 is **not approved as complete**. See the [roadmap](ROADMAP.md)
   for independent defects, priorities and proposed sequence.
@@ -31,6 +32,10 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   operational or destructive actions and unapproved architecture decisions.
 
 ## Validation baseline
+
+Stage 46 initial and final runs matched the complete 17 / 47 / 138 / 16 baseline,
+with the same one software-shadow skip and no failures. The isolated capability
+probe is separate and did not demonstrate OpenGL.
 
 The complete Stage 45 notebook audit reported **17 Python**, **47 differential Qt**,
 **138 integrated Qt** and **16 compact Qt** passes, zero failures and one known
@@ -51,14 +56,16 @@ The real workflow is desktop workstation → SSH → development notebook → Co
 → repository → GitHub → ChatGPT review. SSH may be headless; inspect each runner's
 actual isolation rather than assuming a compositor or graphical session is available.
 
-## Next proposed task — not started
+## Continuity
 
-**Prompt 46: Graphics Backend and Mask Validation**, primary defect **V32-01**.
-Bound the experiment to a safe, isolated graphics capability assessment and
-positive/negative mask controls; preserve software fallbacks. If no safe compatible
-backend exists, document the blocker and stop that experiment. Do not attach to
-or alter the active compositor without authorization. This is a proposal, not
-an automatic authorization to begin it.
+Stage 46 did not validate masks or close V32-01. A future bounded investigation
+may establish a reproducible isolated RHI context before executing effect
+controls; installing components or accessing the functional desktop requires
+separate authorization. Do not automatically start another stage. The current
+execution could not stage because `.git` is read-only or query GitHub because of
+DNS/network restrictions. Stage 46 changes remain local and unstaged; verify
+remote synchronization and stage only those changes before publishing. Preserve
+the unrelated pre-existing local work.
 
 ## Essential references
 

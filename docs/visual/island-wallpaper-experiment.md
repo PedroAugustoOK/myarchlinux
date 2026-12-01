@@ -30,3 +30,90 @@ The adaptation removes Quickshell process/service imports and operational effect
 Starting state: `main` at `84fd91f44e21453f559bb0b4e3b68792ea18c03a`, clean and synchronized with `origin/main`; the reference checkout matched the pinned revision. Baseline `python -m unittest discover -s tests -v` completed 12 Python tests, with 47 differential Qt passes, one pre-existing shadow-raster skip and 79 integrated Qt passes; the pre-existing WidgetLoader `enabled` property-cache warning was emitted.
 
 After implementation, the same command completed 12 Python tests, 47 differential Qt passes, the same single shadow-raster skip, and 88 integrated Qt passes with no failures; the same WidgetLoader warning remained. The seven capture scenarios plus setup/cleanup reported nine passes and zero failures/skips. Tests send actual key and mouse events, sample a visible fixture pixel against a corner, verify fixed asset IDs, and exercise animated-scroll interruption. These are bounded checks, not proof of every requested scenario or temporal equivalence. `git diff --check` passed. The offscreen effect limitation above remains open.
+
+## Stage 46 — isolated backend assessment (environment blocked)
+
+At project revision `34b4d164132d8ca4a77bb19edb40b44b18dfd8f1`, with the
+previously audited Minflair revision `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`,
+the initial official suite reported 17 Python, 47 differential Qt, 138 integrated
+Qt and 16 compact Qt passes, no failures, and the known single differential
+shadow skip. The nested aggregate is 218, not independent cases. The skip says
+the offscreen fixture did not show a shadow; fidelity is unvalidated. The known
+WidgetLoader property-cache warning and Wallpaper incubation/context-destruction
+messages occurred. No Python tests were skipped.
+
+The installed Qt Quick Test reports Qt 6.12.0. Qt 6's platform directory contains
+offscreen, minimal, EGLFS, Linux framebuffer, VNC, Wayland and XCB plugins. Mesa
+EGL and the swrast driver files are present, as are other DRI driver files; file
+presence does not establish a usable context, implementation or acceleration.
+No hardware renderer, GL version, supported RHI APIs or actual Mesa renderer was
+established. The previous stage 17 normal-window observation does not prove a
+safe headless backend here and was not reproduced against the functional session.
+
+A disposable, synthetic red-rectangle Qt Quick Test was run with a 12-second
+process limit. A private user/network namespace and bubblewrap mount, PID and IPC
+namespaces exposed `/usr` read-only, a private `/dev`, `/proc`, temporary home,
+XDG and runtime directories (runtime mode 0700), and the fixture only. `/run`
+and the original home were not mounted; session and system D-Bus addresses
+pointed to nonexistent private paths. DISPLAY and WAYLAND_DISPLAY were absent
+from the explicitly cleared environment. The separate network namespace also
+prevents reaching the original network-namespace abstract Unix sockets. This is
+operational isolation for this inert probe, not a general security guarantee.
+No GPU devices were passed through. Temporary resources were removed on exit.
+The first bubblewrap `--unshare-all` attempt failed creating its loopback netlink
+socket; nesting bubblewrap inside `unshare --user --map-root-user --net` worked.
+
+| QPA requested | Scene graph / RHI request | Observed | Control |
+|---|---|---|---|
+| offscreen | `QT_QUICK_BACKEND=software` | `GraphicsInfo.api=1` (Software) | Red center pixel passed |
+| offscreen | `QSG_RHI_BACKEND=opengl`, Mesa software requested | `GraphicsInfo.api=1` (Software) | Red center pixel passed |
+| offscreen | same, `EGL_PLATFORM=surfaceless` | `GraphicsInfo.api=1` (Software) | Red center pixel passed |
+
+The numeric enumeration was checked in the installed Qt 6.12
+`qsgrendererinterface.h`: 1 is Software, 3 OpenGL. `LIBGL_ALWAYS_SOFTWARE=1`
+was requested for all three; because the observed API was Software, no Mesa GL
+implementation was demonstrated. The regular rectangle checks an 80-pixel image width and red channel greater
+than 0.9 at (40, 40); it is only a basic capture control, not an image, texture,
+mask or gradient test. These observations do not
+establish why Qt Quick Test used software. A separate isolated `qmlscene` trial
+with `QT_QUICK_BACKEND=opengl` exited 134 without an explanatory diagnostic;
+its software trial exited 0 but did not produce the expected frame log. Neither
+is evidence of effect rendering or a diagnosed driver defect. An isolated missing
+fontconfig configuration warning was also emitted. No experiment attached to the
+functional X11 or Wayland display or either functional D-Bus.
+
+The mask-positive, mask-negative, empty-layer and gradient controls, integrated
+Wallpaper validation, three-aspect-ratio crop checks and original differential
+comparison were **not executed** because no compatible RHI path was demonstrated.
+There are no new screenshots, hashes, pixel ROIs or effect tolerances to classify;
+the existing historical images retain their prior evidence classifications. The
+red-rectangle observation is insufficient for the stage 38 A/B/C screenshot
+policy and is not evidence of deterministic pixels. No equivalence with Minflair
+is claimed. The existing software fallback and historical references were not
+modified. This bounded assessment is **ENVIRONMENT BLOCKED**, not proof that no
+other isolated setup could work. V32-01 remains open. A future investigation
+could first establish a reproducible isolated RHI context using already available
+resources, then apply the required positive/negative controls; any additional
+installation or desktop access requires separate authorization.
+
+Reproduce the three Qt Quick Test probes with
+`python experiments/visual/preview/audit46/probe.py`. The small stage-specific
+runner creates disposable fixtures and enforces the isolation described above.
+Exit 2 means the prerequisites, controls or candidate backend were unavailable;
+exit 0 only means OpenGL was observed and is not effect validation. The separate
+`qmlscene` trial was exploratory and is not reproduced by this runner.
+
+Publication was not possible in this execution: `.git` is mounted read-only,
+so staging failed when creating `index.lock`; GitHub DNS lookup also failed.
+The unrelated pre-existing working-tree changes were preserved. The Stage 46
+files remain local and unstaged; after restoring write and network access, review
+them, verify `origin/main`, then stage only the Stage 46 files and commit/push
+without force. Do not include the unrelated local files.
+
+Final official regression repeated the initial results: 17 Python, 47 differential
+Qt with the same one shadow skip, 138 integrated Qt and 16 compact Qt passes,
+zero failures and no Python skips. The known property-cache warning and Wallpaper
+incubation messages remained. The standalone capability probe is separate and
+not included in these totals. `git diff --check` passed; the fallback component,
+software capture runner and tracked reference images have no working-tree diff.
+All bounded probe subprocesses exited; no experiment was left running.
