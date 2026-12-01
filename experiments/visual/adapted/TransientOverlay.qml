@@ -30,6 +30,14 @@ Item {
     readonly property alias osdOpacity: osdContent.opacity
     readonly property alias hover: notifMouse.containsMouse
     objectName: "transientOverlay"
+
+    component NotificationSlot: NotificationBody {
+        id: slot
+        property real slide: 0
+        visible: opacity > 0.001
+        transform: Translate { y: slot.slide }
+    }
+
     function defaultDuration(title, isCritical) {
         if (isCritical) return 0
         if (title==="Volume" || title==="Brightness" || title==="Microphone") return 1800
@@ -38,9 +46,26 @@ Item {
     }
     function showNotification(app,title,body,isCritical,duration) {
         let data={app:app || "", title:title || "", body:body || "", critical:!!isCritical}
-        let had=notificationActive && !removing
+        const replacing = notificationActive && !removing
         removalTimer.stop(); unhoverTimer.stop(); elapsed.stop()
-        if (!had) { dataA=data; slotBActive=false } else if (slotBActive) { dataA=data; slotBActive=false } else { dataB=data; slotBActive=true }
+        const activeSlot = slotBActive ? bodyB : bodyA
+        const inactiveSlot = slotBActive ? bodyA : bodyB
+        // During a burst, keep the more visible message as the outgoing slot.
+        const reuseIncoming = replacement.running && activeSlot.opacity < inactiveSlot.opacity
+        replacement.stop()
+        slotBActive = replacing && (reuseIncoming ? slotBActive : !slotBActive)
+        if (slotBActive)
+            dataB = data
+        else
+            dataA = data
+        if (replacing && animationsEnabled) {
+            replacement.incoming = slotBActive ? bodyB : bodyA
+            replacement.outgoing = slotBActive ? bodyA : bodyB
+            setSlot(replacement.incoming, 0, 0.98, 4)
+            replacement.start()
+        } else {
+            settleContent()
+        }
         critical=!!isCritical; removing=false; notificationActive=true; remainingRatio=1; dragOffset=0
         effectiveHover=notifMouse.containsMouse
         notificationDuration=duration===undefined ? defaultDuration(title,critical) : Math.max(250,duration)
@@ -51,14 +76,50 @@ Item {
         elapsed.stop(); unhoverTimer.stop(); effectiveHover=false; removing=true; dragOffset=0
         if (animationsEnabled) removalTimer.restart(); else finishRemoval()
     }
-    function finishRemoval() { if (removing) { removing=false; notificationActive=false } }
+    function finishRemoval() {
+        if (!removing)
+            return
+        removing=false; notificationActive=false
+        settleContent()
+    }
+    function setSlot(slot, opacity, scale, slide) {
+        slot.opacity = opacity
+        slot.scale = scale
+        slot.slide = slide
+    }
+    function settleContent() {
+        replacement.stop()
+        setSlot(slotBActive ? bodyB : bodyA, 1, 1, 0)
+        setSlot(slotBActive ? bodyA : bodyB, 0, 0.98, -4)
+    }
     function showOsd(title,value,amount,isMuted,progress,icon,duration) {
         osdTitle=title; osdValue=value; level=Math.max(0,Math.min(1,amount)); muted=!!isMuted; showProgress=!!progress; osdIcon=icon || "•"
         osdActive=true; osdTimer.interval=duration===undefined ? (showProgress ? 1500 : 2000) : Math.max(1,duration); osdTimer.restart()
     }
-    function clear() { elapsed.stop(); osdTimer.stop(); removalTimer.stop(); unhoverTimer.stop(); notificationActive=false; removing=false; osdActive=false; remainingRatio=1; dragOffset=0 }
-    onAnimationsEnabledChanged: if (!animationsEnabled && removing) finishRemoval()
+    function clear() { elapsed.stop(); osdTimer.stop(); removalTimer.stop(); unhoverTimer.stop(); notificationActive=false; removing=false; osdActive=false; remainingRatio=1; dragOffset=0; settleContent() }
+    onAnimationsEnabledChanged: if (!animationsEnabled) {
+        if (removing)
+            finishRemoval()
+        else
+            settleContent()
+    }
     NumberAnimation { id: elapsed; target: root; property: "remainingRatio"; from: 1; to: 0; onFinished: if (root.notificationActive && !root.critical && !root.effectiveHover) root.dismissNotification() }
+    ParallelAnimation {
+        id: replacement
+        property Item incoming
+        property Item outgoing
+        NumberAnimation { target: replacement.outgoing; property: "opacity"; to: 0; duration: 150; easing.type: Easing.OutCubic }
+        NumberAnimation { target: replacement.outgoing; property: "scale"; to: 0.98; duration: 150; easing.type: Easing.OutCubic }
+        NumberAnimation { target: replacement.outgoing; property: "slide"; to: -4; duration: 150; easing.type: Easing.OutCubic }
+        SequentialAnimation {
+            PauseAnimation { objectName: "notificationIncomingDelay"; duration: 30 }
+            ParallelAnimation {
+                NumberAnimation { target: replacement.incoming; property: "opacity"; to: 1; duration: 350; easing.type: Easing.OutCubic }
+                NumberAnimation { target: replacement.incoming; property: "scale"; to: 1; duration: 350; easing.type: Easing.OutQuint }
+                NumberAnimation { target: replacement.incoming; property: "slide"; to: 0; duration: 350; easing.type: Easing.OutQuint }
+            }
+        }
+    }
     Timer { id: osdTimer; repeat: false; onTriggered: root.osdActive=false }
     Timer { id: removalTimer; interval: 150; repeat: false; onTriggered: root.finishRemoval() }
     Timer { id: unhoverTimer; interval: 350; repeat: false; onTriggered: { if (!notifMouse.containsMouse) { root.effectiveHover=false; if (elapsed.paused) elapsed.resume() } } }
@@ -68,16 +129,8 @@ Item {
         scale: root.center.openProgress>0 ? 0.95+0.05*Math.min(1,Math.max(0,(0.35-root.center.openProgress)/0.35)) : 0.95+0.05*root.center.notifProgress
         visible: opacity>0.001
         transform: Translate { x: root.dragOffset }
-        NotificationBody { id: bodyA; objectName: "notificationSlotA"; anchors.fill: parent; anchors.margins: 12; notifData: root.dataA; opacity: root.slotBActive ? 0 : 1; scale: root.slotBActive ? 0.98 : 1
-            transform: Translate { y: root.slotBActive ? -4 : 0; Behavior on y { enabled: root.animationsEnabled; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } } }
-            Behavior on opacity { enabled: root.animationsEnabled; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-            Behavior on scale { enabled: root.animationsEnabled; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-        }
-        NotificationBody { id: bodyB; objectName: "notificationSlotB"; anchors.fill: parent; anchors.margins: 12; notifData: root.dataB; opacity: root.slotBActive ? 1 : 0; scale: root.slotBActive ? 1 : 0.98
-            transform: Translate { y: root.slotBActive ? 0 : -4; Behavior on y { enabled: root.animationsEnabled; NumberAnimation { duration: 350; easing.type: Easing.OutQuint } } }
-            Behavior on opacity { enabled: root.animationsEnabled; NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
-            Behavior on scale { enabled: root.animationsEnabled; NumberAnimation { duration: 350; easing.type: Easing.OutQuint } }
-        }
+        NotificationSlot { id: bodyA; objectName: "notificationSlotA"; anchors.fill: parent; anchors.margins: 12; notifData: root.dataA }
+        NotificationSlot { id: bodyB; objectName: "notificationSlotB"; anchors.fill: parent; anchors.margins: 12; notifData: root.dataB; opacity: 0; scale: 0.98; slide: -4 }
         Rectangle { objectName: "notificationTimerTrack"; anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: 12; anchors.rightMargin: 12; height: 2; radius: 1; color: "#25202d"; visible: (root.slotBActive ? root.dataB.title : root.dataA.title)!=="Volume" && (root.slotBActive ? root.dataB.title : root.dataA.title)!=="Brightness" && (root.slotBActive ? root.dataB.title : root.dataA.title)!=="Microphone"
             Rectangle { objectName: "notificationTimerFill"; width: parent.width*root.remainingRatio; height: parent.height; radius: 1; color: "#a77ef5" }
         }

@@ -424,9 +424,9 @@ TestCase {
         let scene=createTemporaryObject(factory,this); scene.width=1280; scene.height=720; mouseMove(scene,5,700)
         let t=scene.transientState, center=scene.centerPill
         t.showNotification("Demo","First","First synthetic body",true); tryCompare(center,"notifProgress",1,1000)
-        t.showNotification("Demo","Second","Second synthetic body",true); wait(60)
+        t.showNotification("Demo","Second","Second synthetic body",true)
         let a=findChild(t,"notificationSlotA"), b=findChild(t,"notificationSlotB")
-        verify(a.opacity>0 && a.opacity<1 && b.opacity>0 && b.opacity<1, "replacement must crossfade")
+        tryVerify(() => a.opacity>0 && a.opacity<1 && b.opacity>0 && b.opacity<1, 250, "replacement must crossfade")
         tryCompare(b,"opacity",1,1000); compare(t.dataB.title,"Second")
         t.dismissNotification(); wait(40); t.showNotification("Demo","Third","Replacement during removal",true)
         wait(200); verify(t.notificationActive && !t.removing); compare((t.slotBActive?t.dataB:t.dataA).title,"Third")
@@ -434,6 +434,44 @@ TestCase {
         mouseDrag(mouse,mouse.width/2,mouse.height/2,140,0,Qt.LeftButton); wait(40); verify(!t.notificationActive,"horizontal threshold dismisses")
         t.showNotification("Demo","Vertical","Swipe upward",true); wait(30)
         mouseDrag(mouse,mouse.width/2,mouse.height/2,0,-25,Qt.LeftButton); wait(40); verify(!t.notificationActive,"vertical gesture dismisses")
+    }
+    function test_notification_replacement_roles_and_interruption() {
+        const scene = createTemporaryObject(factory, this)
+        const overlay = scene.transientState
+        const a = findChild(overlay, "notificationSlotA")
+        const b = findChild(overlay, "notificationSlotB")
+        compare(findChild(overlay, "notificationIncomingDelay").duration, 30)
+
+        overlay.showNotification("Demo", "First", "A", true)
+        overlay.showNotification("Demo", "Second", "B", true)
+        compare(b.opacity, 0)
+        compare(b.slide, 4)
+        overlay.showNotification("Demo", "Burst", "C", true)
+        compare(a.opacity, 1)
+        compare(b.opacity, 0)
+        compare(overlay.dataB.title, "Burst")
+        tryVerify(() => a.opacity > 0 && a.opacity < 1 && b.opacity > 0 && b.opacity < 1, 250)
+        tryCompare(b, "opacity", 1)
+        compare(a.opacity, 0)
+        compare(a.slide, -4)
+        compare(b.slide, 0)
+
+        overlay.showNotification("Demo", "Reverse", "D", true)
+        compare(a.opacity, 0)
+        compare(a.slide, 4)
+        tryVerify(() => b.opacity > 0 && b.opacity < 1 && a.opacity > 0 && a.opacity < 1, 250)
+        tryCompare(a, "opacity", 1)
+        compare(b.opacity, 0)
+        compare(b.slide, -4)
+
+        overlay.showNotification("Demo", "Skip animation", "E", true)
+        scene.animationsEnabled = false
+        compare(b.opacity, 1)
+        compare(b.slide, 0)
+        compare(a.opacity, 0)
+        compare(overlay.dataB.title, "Skip animation")
+        overlay.dismissNotification()
+        verify(!overlay.notificationActive)
     }
     function test_osd_values_and_panel_suppression() {
         let scene=createTemporaryObject(factory,this); scene.width=1280; scene.height=720; scene.animationsEnabled=false

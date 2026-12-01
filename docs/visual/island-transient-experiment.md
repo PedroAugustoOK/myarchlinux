@@ -25,3 +25,31 @@ The Music correction is restricted to the no-media presentation: zero visual pro
 `experiments/visual/preview/capture-transient.sh` uses a fresh temporary HOME/XDG, nonexistent D-Bus, Qt 6.12 offscreen/software, 1× scale, Geist and a synthetic 1280×720 scene. PNG dimensions and visible content are checked before publication. Captures include [short notification](../../experiments/visual/preview/references/notification-short.png), [long](../../experiments/visual/preview/references/notification-long.png), [critical](../../experiments/visual/preview/references/notification-critical.png), [replacement](../../experiments/visual/preview/references/notification-replacement.png), [hover](../../experiments/visual/preview/references/notification-hover.png), [Single](../../experiments/visual/preview/references/notification-single.png), [volume](../../experiments/visual/preview/references/osd-volume.png), [muted](../../experiments/visual/preview/references/osd-muted.png), [microphone](../../experiments/visual/preview/references/osd-microphone.png), [brightness](../../experiments/visual/preview/references/osd-brightness.png), [Caps Lock](../../experiments/visual/preview/references/osd-caps.png), [touchpad](../../experiments/visual/preview/references/osd-touchpad.png) and [Single OSD](../../experiments/visual/preview/references/osd-single.png). The [intermediate replacement](../../experiments/visual/preview/references/notification-transition.png) is a timed approximately 60 ms exploratory sample, not a deterministic temporal baseline. Prior images are preserved in `references/stage21/`.
 
 Final verification: nine Python tests passed. Nested original/differential Qt tests reported 47 passed, zero failed and one skipped for the existing software-shadow precondition; integrated preview tests reported 26 passed, zero failed and zero skipped. The existing synthetic WidgetLoader `enabled` override warning remains. The transient capture runner reported 16 passes including setup/cleanup; the existing preview capture runner reported 26 and the music/control capture runner 15 passes. [No player](../../experiments/visual/preview/references/music-none.png) and [configured player without media](../../experiments/visual/preview/references/music-empty.png) show the corrected zero progress and times. These results do not establish full original raster or temporal fidelity.
+
+## V23-06 replacement motion
+
+At the pinned Minflair revision, the preserved [BaseNotifLayer](../../experiments/visual/original/BaseNotifLayer.qml#L365)
+uses a fast outgoing animation, a pause of one fifth of that duration, and a
+slow incoming animation. The roles apply in both directions. The earlier
+laboratory assigned durations to slot A and slot B, which reversed the timing
+on every second replacement and omitted the incoming pause.
+
+The laboratory now uses role-based 150 ms outgoing and 350 ms incoming motion
+with a 30 ms incoming pause. The outgoing slot moves up and shrinks to 0.98
+scale. New content enters from 4 logical units below at 0.98 scale. For rapid
+replacements, the laboratory keeps the more visible slot on screen and reuses
+the incoming slot when appropriate. This interruption policy is a local
+choice. Disabling animations settles both slots immediately.
+
+The integrated fixture checks the configured pause, the initial and final
+states, and an overlapping sample in each direction. It also checks a
+replacement before the incoming slot becomes visible and disabling motion
+during an active replacement. The existing gesture, popup/OSD
+priority and overflow checks still govern those behaviors. Body presentation,
+compositor effects and matched frame-by-frame comparison remain outside this
+result. V23-06 is partially resolved.
+
+Qt 6.12 offscreen/software reported 4 focused passes and 16 capture passes
+in a disposable export. The full suite reported 17 Python, 47 differential
+Qt, 141 integrated Qt and 16 compact Qt passes with zero failures and the known
+differential software-shadow skip.

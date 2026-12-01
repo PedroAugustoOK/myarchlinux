@@ -23,6 +23,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 - V23-02 compact geometry: **resolved within the declared synthetic-window scope**.
 - V23-03 icon fidelity: **partially resolved; active refinement concluded**;
   remaining visual differences are proposed for acceptance, not user-approved.
+- V23-06 transient notifications: **partially resolved** after the synthetic
+  [replacement motion update](docs/visual/island-transient-experiment.md#v23-06-replacement-motion).
 - V32-01 graphics masks: **open; environment blocked** in the Stage 46 isolated offscreen probes. Qt Quick Test observed software even when RHI OpenGL was requested; no effect controls or integrated comparison ran. See [wallpaper report](docs/visual/island-wallpaper-experiment.md#stage-46--isolated-backend-assessment-environment-blocked).
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
 - V32-03 tray keyboard navigation: **resolved in the synthetic preview**.
@@ -40,6 +42,10 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   operational or destructive actions and unapproved architecture decisions.
 
 ## Validation baseline
+
+The V23-06 replacement-motion round reported 17 Python, 47 differential Qt,
+141 integrated Qt and 16 compact Qt passes with zero failures and the known
+differential software-shadow skip.
 
 The V32-03 delivery reported 17 Python, 47 differential Qt, 140 integrated Qt,
 and 16 compact Qt passes with zero failures and the known differential
