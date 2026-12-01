@@ -144,3 +144,18 @@ The existing Wallpaper incubation messages appeared during the
 bounds traversal. This is a synthetic Qt scale check. Physical
 output scaling, layer-shell focus and multiple monitors retain
 their separate authorization and evidence limits.
+
+## Offscreen compact geometry at fractional scales
+
+The same four [selectors](#offscreen-compact-geometry-at-scale-two)
+ran with `QT_SCALE_FACTOR=1.25` and `QT_SCALE_FACTOR=1.5` in
+separate isolated Qt 6.12.1 offscreen/software processes. The
+reported device pixel ratios were 1.25 and 1.5 respectively.
+Each run reported six passes including setup and cleanup, with
+zero failures or skips. Qt reported 11.9 and 11.8 seconds.
+
+Both ratios passed the logical bounds, Music keyboard reach,
+Dashboard nested wheel and System Usage popup checks. The recorded
+Wallpaper incubation messages appeared during the matrix at both
+ratios. These results cover the selected synthetic checks at those
+ratios. Physical compositor and multi-output scaling are separate.
