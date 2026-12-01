@@ -1,34 +1,22 @@
 # Active development round
 
-- **Round** `island-system-usage-icons`
-- **Roadmap item** [V32-05](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Comparison base** `27fb9ab`
+- **Round** `island-notification-transition`
+- **Roadmap item** [V23-06](../../ROADMAP.md#defect-register)
+- **Status** `Authorized`
+- **Comparison base** `85459e3`
+- **Previous delivery** `562e3ab`
 - **Work branch** `main`
-- **Next actor and action** Codex reopens V23-06 to correct the reproduced height jump during the incoming pause.
-- **Delivery** The commit that published this completed round.
+- **Next actor and action** Codex verifies and corrects replacement geometry during the incoming pause.
 - **Authorization** Continue bounded Island Visual v1 laboratory work within the approved scope.
 
 > Continue o desenvolvimento do MyArchLinux. Siga até consumir quase todo o limite de cinco horas.
 
-## Plan and acceptance
+## Corrective plan
 
-Match the measured device and selector icon boxes with independently drawn
-symbols. Reuse the laboratory chevron and preserve card layout and ComboBox
-behavior. Verify visible, distinct artwork and selector orientation on
-actual Qt keyboard input. Preserve compact popup and device fixture behavior.
-Run the full isolated suite and publish the result. Leave source asset parity
-and host integration outside this round.
-
-## Result and review
-
-Four independently drawn 14-unit device marks replace the font glyphs.
-Storage and GPU share the existing 13-unit navigation chevron with open
-and closed states. Codex reviewed the source dimensions, visual samples,
-selector behavior and compact popup regression. [Technical report](../visual/island-system-usage-experiment.md#v32-05-icon-refinement).
-
-Qt 6.12 offscreen/software reported eight focused System Usage passes and
-three compact popup passes. The private Wayland suite reported seven on
-OpenGL and seven on Vulkan. The combined full suite reported 17 Python,
-47 differential Qt, 141 integrated Qt and 16 compact Qt passes with zero
-failures and the known direct-offscreen software-shadow skip.
+A disposable Qt 6.12 software fixture reproduced a 52-to-82-unit target
+height jump when a short notification was replaced by a long one. The
+new slot is explicitly invisible while its opacity is zero, so the body
+undermeasures during the configured pause. Keep the slot measurable during
+the fade. Add a test that fails before the correction and proves that the
+incoming height is available while opacity is zero and stays steady through
+entry. Retain overflow, interruption and gesture coverage.
