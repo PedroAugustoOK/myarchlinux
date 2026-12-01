@@ -1,5 +1,7 @@
 # Island Control Center and Music experiment — stage 21
 
+For current artwork evidence, see [V23-04 synthetic cover art](#v23-04-synthetic-cover-art).
+
 The preview is an experimental Qt Quick window, not a shell and not a system controller. Minflair reference: `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`. Original `ControlCenterContent`, `QuickSettings`, `QuickSettingsTile`, `MiniMusicWidget` and `MusicCavaBars` are preserved byte-for-byte; upstream paths and SHA-256 hashes are in the [laboratory inventory](../../experiments/visual/README.md). No file-specific author notice was found in those inspected files; upstream GPLv3 and the existing decision apply. Original source is not executed with its operational services in this experiment. No external icons, artwork or fonts were copied.
 
 ## Source assessment and implementation
@@ -33,3 +35,27 @@ The experimental Music panel now uses project-drawn Canvas symbols for play/paus
 ## Stage 41 — completed project-drawn transport set
 
 Shuffle and loop are now 12×12 project-drawn Canvas paths with the existing foreground/accent state binding. All five controls use one icon object each; their click areas, hover, synthetic intents and two-state loop are unchanged. The local disabled appearance remains a known difference from upstream tint handling. See [Stage 41 evidence and capture safety](island-icon-fidelity.md#stage-41--shuffle-loop-and-capture-safety). No artwork, media service, visualizer or compact layout was changed.
+
+## V23-04 synthetic cover art
+
+In the current lab, an active synthetic track with artwork uses the fixed
+project-authored [portrait fixture](../../experiments/visual/preview/wallpapers/synthetic-2.png).
+The fixture comes from the existing mathematical wallpaper generator and is
+covered by the laboratory license. The source contract in
+[MiniMusicWidget](../../experiments/visual/original/MiniMusicWidget.qml#L45)
+uses an aspect-cropped image with a radius-16 antialiased mask and a separate
+missing-image presentation. The new lab cover uses those rendering inputs and
+the existing artwork size in the metadata row. Missing or loading cover and
+no-media states use the local note glyph. Qt Quick Software uses the existing
+gradient and star when synthetic artwork is available.
+
+The [private Wayland probe](island-wallpaper-experiment.md#private-wayland-validation)
+exercised six passes per backend, with zero failures or skips, on Qt 6.12
+CPU-backed OpenGL and Vulkan. It verifies source crop, interior image pixels,
+rounded corner, missing artwork and no media in the integrated Music panel.
+The offscreen software fixture checks the stand-in and existing transport
+interactions. V23-04 is resolved for this synthetic cover contract. External
+art sources, source SVG parity and display hardware remain outside the result.
+The full isolated suite reported 17 Python, 47 differential Qt, 141 integrated
+Qt and 16 compact Qt passes, with zero failures and the known direct-offscreen
+software-shadow skip.

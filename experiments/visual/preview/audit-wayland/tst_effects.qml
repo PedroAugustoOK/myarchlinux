@@ -87,6 +87,45 @@ TestCase {
         return frame.pixel(Math.round(origin.x + x), Math.round(origin.y + y))
     }
 
+    function test_music_cover_and_fallback() {
+        const scene = createTemporaryObject(sceneFactory, test, {singlePill: true, mediaMode: 1})
+        scene.requestNamedPanel("music")
+        tryVerify(() => scene.centerPill.activeItem !== null)
+        const panel = scene.centerPill.activeItem
+        tryCompare(panel.parent, "opacity", 1)
+        const artwork = findChild(panel, "musicArtwork")
+        const image = findChild(panel, "musicArtworkImage")
+        const effect = findChild(panel, "musicArtworkEffect")
+        const fallback = findChild(panel, "musicArtworkFallback")
+        tryCompare(image, "status", Image.Ready)
+        verify(effect.visible && !fallback.visible)
+        compare(artwork.width, artwork.height)
+        verify(Math.abs(image.paintedWidth - artwork.width) < 1)
+        verify(image.paintedHeight > artwork.height)
+        const origin = artwork.mapToItem(scene, 0, 0)
+        const midpoint = Math.round(artwork.width / 2)
+        let frame
+        tryVerify(() => {
+            frame = grabImage(scene)
+            return sample(frame, origin, midpoint, midpoint).g > 0.5
+        })
+        const corner = sample(frame, origin, 2, 2)
+        const backdrop = sample(frame, origin, -2, 2)
+        verify(Math.abs(corner.g - backdrop.g) < 0.03
+               && Math.abs(corner.r - backdrop.r) < 0.03
+               && Math.abs(corner.b - backdrop.b) < 0.03, "rounded cover corner")
+
+        scene.syntheticState.artwork = false
+        verify(fallback.visible && !fallback.standIn && !effect.visible)
+        compare(image.source.toString(), "")
+        tryVerify(() => sample(grabImage(scene), origin, midpoint / 2, midpoint / 2).g < 0.2)
+        scene.syntheticState.artwork = true
+        tryCompare(image, "status", Image.Ready)
+        scene.mediaMode = 0
+        verify(fallback.visible && !fallback.standIn && !effect.visible)
+        compare(image.source.toString(), "")
+    }
+
     function test_wallpaper_effect_and_reference() {
         const scene = createTemporaryObject(sceneFactory, test)
         scene.requestNamedPanel("wallpaper")

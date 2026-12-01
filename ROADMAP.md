@@ -19,7 +19,7 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 | [V23-01](docs/visual/island-visual-quality-gate.md) | Notification body overflow: **resolved** | High (historical) | Preserve positive and negative bounds tests. |
 | [V23-02](docs/visual/island-compact-geometry.md#stage-35--risk-based-compact-accessibility-validation) | Compact geometry: **resolved within synthetic experimental scope** | P1 historically | Keep compositor and physical multi-output limitations separate. |
 | [V23-03](docs/visual/island-icon-fidelity.md#stage-45--consolidated-icon-audit) | Icon fidelity: **partially resolved; active refinement concluded** | P2 | Acceptance of remaining deviations needs user review; resume only on a concrete priority defect or request. |
-| [V23-04](docs/visual/island-control-music-experiment.md) | Music artwork: **open** | P2 | Use the validated private RHI route for rights-cleared synthetic artwork. |
+| [V23-04](docs/visual/island-control-music-experiment.md#v23-04-synthetic-cover-art) | Music artwork: **resolved for the synthetic cover** | P2 | Keep the private RHI mask controls and the software stand-in. |
 | [V23-05](docs/visual/island-dashboard-experiment.md) | Dashboard card fidelity: **open** | P2 | Map high-visibility source contracts and compare bounded fixtures. |
 | [V23-06](docs/visual/island-transient-experiment.md#v23-06-replacement-motion) | Transient notification appearance/motion: **partially resolved** | P2 | Replacement roles and timing validated in the synthetic preview. Compare body appearance and matched reference motion; preserve V23-01 fix. |
 | [V23-07](docs/visual/island-visual-v1-audit.md) | Motion and shadows: **open; validation incomplete** | P2 | Compatible backend, sampled trajectories and interruption tests; software shadow skip remains. |
@@ -33,11 +33,10 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 
 ## Proposed sequence
 
-1. V23-04 — Music artwork using the private RHI route.
-2. V23-07 — shadows, effects and motion.
-3. V23-06 — transient notification fidelity.
-4. V23-05 — Dashboard.
-5. V32-05 — System Usage.
-6. V32-06 — palette and typography.
+1. V23-07 — shadows, effects and motion.
+2. V23-06 — transient notification fidelity.
+3. V23-05 — Dashboard.
+4. V32-05 — System Usage.
+5. V32-06 — palette and typography.
 
 Codex uses this provisional order, current evidence and the owner's authorized scope to select the next task. The GUI effect scope passed through a separate private Wayland route after the Stage 46 offscreen block. V32-02 is suspended. V32-04 requires a separate runtime-integration decision. Island Visual v1 has not passed its [quality gate](docs/visual/island-visual-quality-gate.md).

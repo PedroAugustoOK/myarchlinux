@@ -2,6 +2,7 @@
 // GPLv3 source and pinned revision are documented in experiments/visual/README.md.
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import QtQuick.Layouts
 import "../dashboard" as Lab
 Item {
@@ -20,14 +21,67 @@ Item {
         id: main; anchors.fill: parent; spacing: 14
         RowLayout {
             Layout.preferredWidth: root.playerWidth; Layout.fillWidth: false; spacing: 16
-            Rectangle {
-                objectName: "musicArtwork"; Layout.preferredWidth: root.artSize; Layout.preferredHeight: root.artSize
-                radius: 16; color: root.state.artwork ? "#54406a" : "#191420"; antialiasing: true
-                gradient: Gradient {
-                    GradientStop { position: 0; color: root.state.artwork ? "#765091" : "#191420" }
-                    GradientStop { position: 1; color: root.state.artwork ? "#30243e" : "#191420" }
+            Item {
+                id: artwork
+                readonly property bool hasCover: root.state.media && root.state.artwork
+                readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
+                objectName: "musicArtwork"
+                Layout.preferredWidth: root.artSize
+                Layout.preferredHeight: root.artSize
+
+                Image {
+                    id: cover
+                    objectName: "musicArtworkImage"
+                    anchors.fill: parent
+                    source: artwork.hasCover && !artwork.software ? Qt.resolvedUrl("../wallpapers/synthetic-2.png") : ""
+                    fillMode: Image.PreserveAspectCrop
+                    mipmap: true
+                    asynchronous: true
+                    visible: false
                 }
-                Text { anchors.centerIn: parent; text: root.state.artwork ? "✦" : "♫"; font.pixelSize: parent.width*0.4; color: "#a77ef5" }
+                Rectangle {
+                    id: maskShape
+                    anchors.fill: parent
+                    radius: 16
+                    color: "white"
+                    antialiasing: true
+                    visible: false
+                }
+                MultiEffect {
+                    id: coverEffect
+                    objectName: "musicArtworkEffect"
+                    anchors.fill: parent
+                    source: cover
+                    visible: artwork.hasCover && !artwork.software && cover.status === Image.Ready
+                    maskEnabled: true
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1
+                    maskSource: ShaderEffectSource {
+                        visible: false
+                        hideSource: true
+                        smooth: true
+                        sourceItem: maskShape
+                    }
+                }
+                Rectangle {
+                    id: artFallback
+                    readonly property bool standIn: artwork.hasCover && artwork.software
+                    objectName: "musicArtworkFallback"
+                    anchors.fill: parent
+                    visible: !coverEffect.visible
+                    radius: 16
+                    antialiasing: true
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: artFallback.standIn ? "#765091" : "#191420" }
+                        GradientStop { position: 1; color: artFallback.standIn ? "#30243e" : "#191420" }
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        text: artFallback.standIn ? "✦" : "♫"
+                        font.pixelSize: parent.width * 0.4
+                        color: "#a77ef5"
+                    }
+                }
             }
             ColumnLayout {
                 id: metadata; Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 4

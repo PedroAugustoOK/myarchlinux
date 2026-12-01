@@ -347,6 +347,11 @@ TestCase {
         scene.requestNamedPanel("music"); tryVerify(function(){return scene.rightPill.activeItem!==null})
         let music=scene.rightPill.activeItem; compare(music.implicitWidth,410); compare(scene.rightPill.width,442)
         verify(findChild(music,"musicArtwork")!==null && findChild(music,"musicBar-27")!==null)
+        const artworkFallback = findChild(music, "musicArtworkFallback")
+        if (findChild(music, "musicArtwork").software) {
+            verify(artworkFallback.visible && artworkFallback.standIn)
+            compare(findChild(music, "musicArtworkImage").source.toString(), "")
+        }
         compare(findChild(music,"musicBar-0").height,2)
         let play=findChild(music,"music-play"); verify(play!==null); mouseMove(play,play.width/2,play.height/2); wait(30); compare(play.parent.scale,1.05)
         mouseClick(play,play.width/2,play.height/2,Qt.LeftButton)
@@ -358,7 +363,8 @@ TestCase {
         let seek=findChild(music,"musicProgress"); mouseDrag(seek,seek.handle.x+seek.handle.width/2,seek.height/2,seek.width*0.45,0,Qt.LeftButton); verify(scene.syntheticState.position>120)
         scene.syntheticState.performance="power-saver"; compare(findChild(music,"musicBar-0").height,2)
         scene.syntheticState.longTitle="A deliberately very long fictional track title for elision validation"; verify(findChild(music,"musicTitle").text.length>40)
-        scene.syntheticState.artwork=false; verify(findChild(music,"musicArtwork")!==null)
+        scene.syntheticState.artwork=false
+        verify(artworkFallback.visible && !artworkFallback.standIn)
         scene.mediaMode=0; compare(findChild(music,"musicTitle").text,"No Music"); verify(!findChild(music,"musicProgress").enabled)
         scene.syntheticState.duration=0; verify(!findChild(music,"musicProgress").enabled)
         scene.singlePill=true; scene.requestNamedPanel("music"); tryVerify(function(){return scene.centerPill.activeItem!==null})
