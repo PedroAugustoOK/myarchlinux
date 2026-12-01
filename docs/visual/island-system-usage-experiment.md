@@ -76,6 +76,21 @@ checked separately.
 Qt 6.12 offscreen/software reported 94 differential passes with the
 known shadow skip, nine focused integrated passes, three compact
 passes and sixteen disposable capture passes, with zero failures.
+
+## Paired metric typography
+
+The [metric fixture](../../tests/qml/tst_usage_metric.qml) compares
+three synthetic rows with preserved `SystemUsageMetric`. Uppercase
+labels use 8-unit bold Geist and the resolved muted text role. Values
+use 9-unit medium Geist in the foreground role. The text gap is 4
+units. Under the same card background, visible label and value ink
+agreed within two red-channel levels.
+
+A long value at 232 units elides before the ring while its label stays
+visible. The laboratory keeps this compact behavior. Qt 6.12
+offscreen/software reported 108 differential passes and the known
+shadow skip, nine focused integrated passes, three compact passes and
+sixteen disposable capture passes, with zero failures.
 V32-05 is resolved for the documented laboratory selector and icon
 contracts. Source SVG parity and full original widget raster are separate
 visual evidence.

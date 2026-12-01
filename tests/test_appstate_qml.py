@@ -154,8 +154,9 @@ class OriginalAppStateTest(unittest.TestCase):
                 if name == 'original':
                     with (lab/'qmldir').open('a') as qmldir:
                         qmldir.write('IslandBar 1.0 IslandBar.qml\nMusicCavaBars 1.0 MusicCavaBars.qml\n'
-                                     'SystemUsageCard 1.0 SystemUsageCard.qml\n')
-                    for component in ('MusicCavaBars.qml', 'SystemUsageCard.qml'):
+                                     'SystemUsageCard 1.0 SystemUsageCard.qml\n'
+                                     'SystemUsageMetric 1.0 SystemUsageMetric.qml\n')
+                    for component in ('MusicCavaBars.qml', 'SystemUsageCard.qml', 'SystemUsageMetric.qml'):
                         shutil.copyfile(LAB/name/component, lab/component)
                     (lab/'IslandComponents.qml').write_text(
                         """import QtQuick
@@ -279,6 +280,7 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::DashboardCompositionDifferential::test_layout', run.stdout)
             self.assertIn('PASS   : qmltestrunner::MusicVisualizerDifferential::test_motion', run.stdout)
             self.assertIn('PASS   : qmltestrunner::UsageRingDifferential::test_motion', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::UsageMetricDifferential::test_metric_text', run.stdout)
             self.assertNotIn('TypeError:', run.stdout)
             self.assertNotIn('ReferenceError:', run.stdout)
             self.assertIn("VisualDifferential::test_island_shadow_raster", run.stdout)

@@ -12,6 +12,8 @@ Rectangle {
     property var choices:[]
     property int selectedIndex:0
     property bool animationsEnabled:true
+    readonly property color metricForeground: "#d1d1d1"
+    readonly property color metricMuted: Qt.rgba(metricForeground.r, metricForeground.g, metricForeground.b, 0.4)
     signal selectionRequested(int index)
     objectName:kind+"Card"
     color:"#27232e"; radius:16; border.width:1; border.color:"#514b5b"; clip:true
@@ -59,8 +61,26 @@ Rectangle {
             ColumnLayout { Layout.fillWidth:true; spacing:2
                 Repeater { model:root.metrics
                     RowLayout { required property var modelData; spacing:4; visible:modelData.visible!==false
-                        Text { text:modelData.label.toUpperCase(); color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:8; font.bold:true }
-                        Text { objectName:root.kind+"Metric-"+modelData.label; text:modelData.value; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:9; font.weight:Font.Medium; elide:Text.ElideRight; Layout.fillWidth:true }
+                        Text {
+                            objectName: root.kind + "MetricLabel-" + modelData.label
+                            text: modelData.label.toUpperCase()
+                            color: root.metricMuted
+                            font.family: "Geist"
+                            font.pixelSize: 8
+                            font.bold: true
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+                        Text {
+                            objectName: root.kind + "Metric-" + modelData.label
+                            text: modelData.value
+                            color: root.metricForeground
+                            font.family: "Geist"
+                            font.pixelSize: 9
+                            font.weight: Font.Medium
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
+                        }
                     }
                 }
             }
