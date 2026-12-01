@@ -26,7 +26,7 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 | [V23-08](docs/visual/island-visual-quality-gate.md) | Detail capture framing: **resolved** | Low (historical) | Preserve framing and timer-bar controls. |
 | [V32-01](docs/visual/island-wallpaper-experiment.md) | Graphical mask/gradient validation: **open; Stage 46 environment blocked** | P2 | Isolated Qt Quick Test observed software despite OpenGL request; establish compatible backend and positive/negative controls; retain software fallback. |
 | [V32-02](docs/visual/island-capture-reproducibility.md) | Capture reproducibility: **partially resolved; investigation suspended** | P2 | Use A/B/C evidence policy; do not restart automatically. |
-| [V32-03](docs/visual/island-tray-menu-experiment.md) | Tray keyboard navigation: **open; product enhancement** | P2 | Decide desired key contract; test real Qt events independently of production focus. |
+| [V32-03](docs/visual/island-tray-menu-experiment.md#v32-03-keyboard-navigation) | Tray keyboard navigation: **resolved in the synthetic preview, pending review** | P2 | Preserve the Qt key-event coverage. Compositor focus remains part of V32-04. |
 | [V32-04](docs/visual/island-visual-v1-audit.md) | Runtime host, layer-shell and multi-output: **pending separate authorization** | P2 | Define isolated runtime tests and output ownership without touching active session. |
 | [V32-05](docs/visual/island-system-usage-experiment.md) | System Usage selectors and icons: **open** | P2 | Compare selector bounds, inputs and rights-reviewed visual fixtures. |
 | [V32-06](docs/visual/island-visual-v1-audit.md) | Palette and typography: **open** | P3 | Measure comparable colors and font metrics before changing roles. |
@@ -39,7 +39,6 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 4. V23-06 — transient notification fidelity.
 5. V23-05 — Dashboard.
 6. V32-05 — System Usage.
-7. V32-03 — tray keyboard contract.
-8. V32-06 — palette and typography.
+7. V32-06 — palette and typography.
 
 This order is provisional and evidence may change it. V32-04 requires a separate runtime-integration decision; V32-02 is suspended. Island Visual v1 has not passed its [quality gate](docs/visual/island-visual-quality-gate.md). Stage 46 ended environment blocked; the sequence remains provisional and no next task is automatically authorized.

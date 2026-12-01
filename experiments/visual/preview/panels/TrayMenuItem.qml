@@ -6,6 +6,7 @@ Rectangle {
     id:root
     required property var entry
     property bool animationsEnabled:true
+    property bool keyboardSelected:false
     readonly property bool isHovered: area.containsMouse
     readonly property bool isPressed: area.pressed
     signal activated()
@@ -14,7 +15,9 @@ Rectangle {
     implicitWidth:entry.isSeparator ? 0 : labelMetrics.width+24+(entry.icon ? 28 : 0)+(entry.checked ? 20 : 0)+(entry.children && entry.children.length ? 20 : 0)
     implicitHeight:entry.isSeparator ? 1 : 32
     height:implicitHeight; radius:14
-    color:entry.isSeparator ? "#514b5b" : isPressed ? "#3b304c" : isHovered ? "#211e27" : "transparent"
+    color:entry.isSeparator ? "#514b5b" : isPressed ? "#3b304c" : keyboardSelected || isHovered ? "#211e27" : "transparent"
+    border.width:keyboardSelected ? 1 : 0
+    border.color:"#a77ef5"
     scale:isPressed ? 0.98 : isHovered ? 1.01 : 1
     Behavior on color { enabled:root.animationsEnabled; ColorAnimation { duration:150 } }
     Behavior on scale { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutQuad } }

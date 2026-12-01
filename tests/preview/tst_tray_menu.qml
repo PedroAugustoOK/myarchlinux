@@ -50,7 +50,82 @@ TestCase {
     }
     function test_single_f7_and_tray_click() {
         let s=createTemporaryObject(factory,test); s.trayVisible=true; wait(80); let icon=findChild(s,"syntheticTrayIcon-0"); verify(icon!==null); mouseClick(icon,6,6); tryVerify(()=>s.controller.currentPanel==="systemTray_0"); compare(s.controller.activeIslandTarget,"center")
+        tryVerify(() => s.centerPill.activeItem && s.centerPill.activeItem.activeFocus)
         s.requestNamedPanel("systemTray_0"); s.singlePill=true; let p=open(s,"systemTray_1"); compare(p.app.id,"demo-sync"); compare(s.controller.activeIslandTarget,"center")
         let comp=Qt.createComponent("../../experiments/visual/preview/main.qml"); compare(comp.status,Component.Ready); let w=comp.createObject(test); w.requestActivate(); wait(100); let scene=findChild(w,"previewScene"); scene.animationsEnabled=false; scene.forceActiveFocus(); keyClick(Qt.Key_F7); tryVerify(()=>scene.centerPill.activeItem && scene.centerPill.activeItem.objectName==="trayMenu"); w.destroy()
+    }
+    function test_keyboard_submenus_and_focus() {
+        const component = Qt.createComponent("../../experiments/visual/preview/main.qml")
+        compare(component.status, Component.Ready)
+        const window = createTemporaryObject(component, test)
+        const scene = findChild(window, "previewScene")
+        window.requestActivate()
+        tryVerify(() => window.active)
+        scene.forceActiveFocus()
+        tryVerify(() => scene.activeFocus)
+        keyClick(Qt.Key_F7)
+        tryCompare(scene.controller, "currentPanel", "systemTray_0")
+        tryVerify(() => scene.centerPill.activeItem && scene.centerPill.activeItem.visible)
+        tryVerify(() => scene.centerPill.activeItem && scene.centerPill.activeItem.activeFocus)
+        const menu = scene.centerPill.activeItem
+        verify(findChild(menu, "trayItem-open").keyboardSelected)
+        keyClick(Qt.Key_Up)
+        verify(findChild(menu, "trayItem-open").keyboardSelected)
+        keyClick(Qt.Key_Down)
+        verify(findChild(menu, "trayItem-mute").keyboardSelected)
+        keyClick(Qt.Key_Down)
+        verify(findChild(menu, "trayItem-output").keyboardSelected)
+        keyClick(Qt.Key_Right)
+        compare(menu.menuStack.length, 2)
+        verify(findChild(menu, "trayItem-headphones").keyboardSelected)
+        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Return)
+        compare(menu.menuStack.length, 3)
+        keyClick(Qt.Key_Left)
+        verify(findChild(menu, "trayItem-advanced").keyboardSelected)
+        keyClick(Qt.Key_Escape)
+        verify(findChild(menu, "trayItem-output").keyboardSelected)
+        keyClick(Qt.Key_Escape)
+        tryVerify(() => scene.centerPill.activeItem === null)
+        verify(window.visible)
+        verify(scene.activeFocus)
+        compare(scene.lastTrayIntent, null)
+    }
+    function test_keyboard_long_single_and_empty() {
+        const scene = createTemporaryObject(factory, test, {width: 320, singlePill: true})
+        const children = []
+        for (let i = 0; i < 22; ++i)
+            children.push({id: "item" + i, text: "Fictitious menu entry " + i})
+        scene.trayApplications = [{id: "long", title: "Long", children: children},
+                                  {id: "empty", title: "Empty", children: []}]
+        let menu = open(scene, "systemTray_0")
+        tryVerify(() => menu.activeFocus)
+        compare(menu.selectedIndex, 0)
+        for (let i = 1; i < children.length; ++i)
+            keyClick(Qt.Key_Down)
+        const last = findChild(menu, "trayItem-item21")
+        const scroll = findChild(menu, "trayScroll").contentItem
+        verify(last.keyboardSelected)
+        verify(scroll.contentY > 0)
+        verify(last.y + last.height <= scroll.contentY + scroll.height)
+        keyClick(Qt.Key_Right)
+        compare(scene.lastTrayIntent, null)
+        keyClick(Qt.Key_Enter)
+        compare(scene.lastTrayIntent.applicationId, "long")
+        compare(scene.lastTrayIntent.itemId, "item21")
+        tryVerify(() => scene.centerPill.activeItem === null)
+        verify(scene.activeFocus)
+
+        const intent = scene.lastTrayIntent
+        menu = open(scene, "systemTray_1")
+        tryVerify(() => menu.activeFocus)
+        compare(menu.selectedIndex, -1)
+        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Return)
+        verify(scene.controller.isOpen)
+        keyClick(Qt.Key_Escape)
+        tryVerify(() => scene.centerPill.activeItem === null)
+        verify(scene.activeFocus)
+        compare(scene.lastTrayIntent, intent)
     }
 }

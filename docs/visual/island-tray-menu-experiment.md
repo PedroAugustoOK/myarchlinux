@@ -29,3 +29,27 @@ Initial main was clean and synchronized at `4a44bc2a95cfbd6ca83f914c54d6e9dbcc06
 ## Final verification
 
 `python -m unittest discover -s tests -v` passed 12 Python tests, including the synthetic tray safety check. The nested differential suite reported 47 passes, zero failures and one unchanged software-shadow skip; the preview suite reported 79 passes, zero failures and zero skips. The pre-existing WidgetLoader `enabled` override warning remains. The isolated capture suite reported 10 passes with no failures or skips; distinct root/submenu/deep/empty/application PNGs are checked. An initial interaction test clicked newly changed menu rows before Qt layout polish; waiting for the resulting layout fixed the fixture. A later elision control initially used a string that fit (measured 309.7 in 316 logical units); a genuinely longer fixture confirmed `Text.truncated`. Neither failure was counted as a pass. The preview test runner timeout was increased from 30 to 45 seconds because the existing Qt suite now takes about 28 seconds; no test was removed or skipped. A skip is not a shadow pass.
+
+## V32-03 keyboard navigation
+
+The synthetic tray uses the preview's existing focus handoff. The menu takes
+focus on open, including when its content becomes visible during the opening
+animation. It highlights the first enabled row. Up and Down move between
+enabled rows without wrapping and scroll the selected row into view. Enter
+uses the same activation path as a mouse click. Right opens a selected
+submenu. Left and Escape return from a submenu and reselect its parent row.
+Escape at root closes the menu and returns focus to the preview. An empty menu
+can receive focus and close without emitting an action.
+
+The [integrated tray tests](../../tests/preview/tst_tray_menu.qml) drive Qt key
+events through the animated Three-Pill preview window and the compact 320-unit
+Single preview. They cover opening from F7 and the synthetic tray, skipping
+separators and disabled rows, nested return, keyboard scrolling, inert action
+emission, empty menus, focus restoration and the existing mouse path.
+V32-03 is resolved for the documented laboratory contract, pending review.
+Layer-shell and compositor focus remain part of V32-04.
+
+The focused Qt 6.12 offscreen/software run reported 10 passes. The full
+`python -m unittest discover -s tests -v` run with the external Minflair audit
+inputs reported 17 Python, 47 differential Qt, 140 integrated Qt and 16 compact
+Qt passes, with zero failures and the known differential software-shadow skip.

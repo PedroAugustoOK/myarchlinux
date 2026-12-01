@@ -206,7 +206,7 @@ Rectangle {
     }
     QtObject {
         id: host
-        function needsInputFocus(name) { return name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "wallpaper" }
+        function needsInputFocus(name) { return name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "wallpaper" || name.startsWith("systemTray_") }
         property string activeIslandTarget: "left"
         readonly property bool showMediaOnRight: scene.rightMode === "music" || (scene.rightMode === "auto" && scene.mediaAvailable)
         property string currentPanel: ""
@@ -273,6 +273,10 @@ Rectangle {
     Component { id: systemUsagePanel; Panels.SystemUsage { usageState:usageFixture; animationsEnabled:scene.animationsEnabled; availableWidth:Math.max(0, scene.width - 64) } }
     Component { id: trayMenuPanel; Panels.TrayMenu {
         app:scene.pinnedTrayApp; animationsEnabled:scene.animationsEnabled
+        onVisibleChanged: {
+            if (visible && host.isOpen && host.currentPanel.startsWith("systemTray_"))
+                forceActiveFocus()
+        }
         onActionRequested:(appId,itemId,path,checked)=>scene.recordTrayAction(appId,itemId,path,checked)
         onCloseRequested:scene.closePanel()
     } }

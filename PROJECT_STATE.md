@@ -23,6 +23,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   remaining visual differences are proposed for acceptance, not user-approved.
 - V32-01 graphics masks: **open; environment blocked** in the Stage 46 isolated offscreen probes. Qt Quick Test observed software even when RHI OpenGL was requested; no effect controls or integrated comparison ran. See [wallpaper report](docs/visual/island-wallpaper-experiment.md#stage-46--isolated-backend-assessment-environment-blocked).
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
+- V32-03 tray keyboard navigation: **resolved in the synthetic preview, pending
+  review**. [Qt keyboard and focus evidence](docs/visual/island-tray-menu-experiment.md#v32-03-keyboard-navigation).
 - Island Visual v1 is **not approved as complete**. See the [roadmap](ROADMAP.md)
   for independent defects, priorities and proposed sequence.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
@@ -36,6 +38,10 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   operational or destructive actions and unapproved architecture decisions.
 
 ## Validation baseline
+
+The V32-03 delivery reported 17 Python, 47 differential Qt, 140 integrated Qt,
+and 16 compact Qt passes with zero failures and the known differential
+software-shadow skip. See the [active round](docs/project/current-task.md).
 
 Stage 46 initial and final runs matched the complete 17 / 47 / 138 / 16 baseline,
 with the same one software-shadow skip and no failures. The isolated capability

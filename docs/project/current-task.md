@@ -2,11 +2,11 @@
 
 - **Round** `island-tray-keyboard`
 - **Roadmap item** [V32-03](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex implements and validates the authorized keyboard contract.
+- **Status** `Ready for review`
+- **Next actor and action** ChatGPT reviews the published delivery against the keyboard contract below. The owner then accepts it or authorizes corrections.
 - **Comparison base** `fe3631e604f5451a998957a3329d2fe503403f4d`
 - **Work branch** `main`
-- **Published checkpoint or delivery** Pending.
+- **Delivery** The commit on `main` that published the result below. See the [round history](https://github.com/PedroAugustoOK/myarchlinux/commits/main/docs/project/current-task.md).
 - **Authorization** The owner authorized the exact [published prompt](https://github.com/PedroAugustoOK/myarchlinux/blob/7de1cf855b018a813bb717760fdcc8bdb399d4fb/docs/project/current-task.md).
 
 > Autorizo a execução do prompt island-tray-keyboard publicado no commit 7de1cf855b018a813bb717760fdcc8bdb399d4fb, em docs/project/current-task.md. Siga o fluxo do repositório, publique a entrega e me informe o SHA para revisão.
@@ -34,4 +34,21 @@ Execute python -m unittest discover -s tests -v. Registre os resultados e eventu
 
 ## Result and review
 
-Execution, validation and review are pending.
+Implemented focus on open, a visible keyboard selection, scrolling to the
+selected enabled row, submenu entry and return, and Escape-to-preview focus
+restoration. Keyboard activation shares the mouse action path. V32-03 is
+resolved within the synthetic preview, pending review. See the
+[tray report](../visual/island-tray-menu-experiment.md#v32-03-keyboard-navigation).
+
+Validation in Qt 6.12 offscreen/software with the external Minflair audit
+inputs present:
+
+- Focused `qmltestrunner` run of `tests/preview/tst_tray_menu.qml` reported
+  10 passes, zero failures and zero skips.
+- `python -m unittest discover -s tests -v` reported 17 Python passes,
+  47 differential Qt passes, 140 integrated Qt passes, and 16 compact Qt
+  passes, with zero failures and the known differential software-shadow skip.
+- `git diff --check` passed. The original Minflair copies and historical
+  captures have no changes.
+
+Review and owner acceptance are pending.
