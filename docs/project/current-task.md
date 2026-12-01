@@ -2,8 +2,8 @@
 
 - **Round** `island-wallpaper-card-title-border-roles`
 - **Roadmap item** [V32-06](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex pairs the preserved Wallpaper card with the laboratory card after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired Wallpaper search-field round under V32-06. Compare the source ThemedSearchBar configured with the pinned gallery dimensions and text size against the lab selector at wide and compact allocations.
 - **Comparison base** `fbe0eab255924563588b65a0756b401c2e829b7d`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -28,3 +28,24 @@ idle, hover and selected states.
 - Run the focused and complete isolated checks. Review the scoped
   diff, update the evidence and handoff, publish and verify the
   remote SHA.
+
+## Result and review
+
+The paired cards agree on title typography, placement and sampled ink,
+and on border dimensions and selected accent. The lab retains its
+opaque idle and hover border roles for review.
+[Wallpaper evidence](../visual/island-wallpaper-experiment.md#paired-wallpaper-card-title-and-border-roles).
+
+Codex reviewed the diff from the recorded base. The source receives a
+blank image path and in-memory selection. The offscreen sample covers
+the title and border. The private mask probe has independent evidence.
+Remote main held the plan at
+`ed2b2c36ac9ce69e302b851ea5165efc8fb89b70` before implementation.
+
+## Verification
+
+Qt 6.12.1 offscreen/software reported three focused passes with zero
+failures or skips. The complete `python -m unittest discover -s tests -v`
+run reported 19 Python, 144 differential Qt, 148 integrated Qt and
+16 compact Qt passes, zero failures and the known differential
+software-shadow skip. `git diff --check` passed from the comparison base.

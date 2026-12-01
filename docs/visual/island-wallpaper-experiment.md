@@ -159,3 +159,26 @@ Wallpaper effects in this isolated CPU-RHI scope and do not establish
 whole-image reproducibility, physical GPU behavior, real compositor behavior
 or full-frame upstream equivalence. The production code and software fallback
 are unchanged.
+
+## Paired Wallpaper card title and border roles
+
+The [paired fixture](../../tests/qml/tst_wallpaper_card.qml) compares
+240 × 162 cards with the same fictional title, no artwork and an
+inert current index. It checks the pinned
+[WallpaperCardDelegate](../../experiments/visual/original/WallpaperCardDelegate.qml)
+against the [lab card](../../experiments/visual/preview/panels/WallpaperCard.qml)
+under Qt Quick Software.
+
+Both titles use 12-unit centered Geist, bottom and side margins of
+12, and matching painted widths. They use ordinary white when idle
+or hovered and bold accent when selected. Sampled peak red ink agrees
+within ten 8-bit levels. Both borders use radius 16, one unit when
+idle or hovered and two accent units when selected. The source idle
+border uses the theme role, and its hover uses 35% foreground. The
+lab retains its opaque idle and hover colors for review. The empty
+artwork input isolates title and border roles from the mask probe.
+
+Qt 6.12.1 offscreen/software reported three focused passes. The
+complete isolated suite reported 19 Python, 144 differential Qt,
+148 integrated Qt and 16 compact Qt passes with zero failures and
+the known software-shadow skip.
