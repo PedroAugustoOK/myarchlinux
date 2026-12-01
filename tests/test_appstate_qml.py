@@ -294,7 +294,7 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::NotificationMotionDifferential::test_replacement', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardQuoteDifferential::test_typography', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandHostDifferential::test_rapid_handoff', run.stdout)
-            for name in ('test_edge_fades', 'test_palette'):
+            for name in ('test_edge_fades', 'test_heading_and_username', 'test_palette'):
                 self.assertIn('PASS   : qmltestrunner::DashboardContributionsDifferential::' + name, run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardProfileDifferential::test_featured_repository', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardProfileDifferential::test_statistics', run.stdout)

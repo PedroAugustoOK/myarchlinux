@@ -261,3 +261,28 @@ Qt 6.12.1 offscreen/software reported four focused passes without
 skips. The complete isolated suite reported 19 Python, 114 differential
 Qt, 148 integrated Qt and 16 compact Qt passes with zero failures and
 the known software-shadow skip.
+
+## Paired contribution-card header
+
+The pinned [header](https://github.com/t4lentles5/minflair/blob/d2d47d005932455ba5dadf82d7b7fec48c0d0ad6/config/quickshell/Modules/Dashboard/GithubContributionsWidget.qml#L38-L66)
+uses a 14-unit bold foreground title and a 10-unit muted username.
+The [lab card](../../experiments/visual/preview/dashboard/ContributionsCard.qml)
+keeps its local mark in a separate 16-unit box and uses the 40%
+foreground role for the username. The synthetic username defaults
+to `example-dev`. An empty username hides the label.
+
+The [paired fixture](../../tests/qml/tst_dashboard_contributions.qml)
+matches the title and username strings, resolved family, weights, pixel
+sizes, colors and painted text dimensions at 420- and 220-unit card
+widths. Both visible labels fit without overlap. The brightest red
+channel in each label agrees within two 8-bit units in the sampled
+offscreen render. The fixture also covers the empty username, and
+the existing palette and fade tests still exercise the grid. This
+comparison covers the text roles and reserves the source icon's
+16-unit footprint for the lab's local mark.
+
+The complete isolated suite reported 19 Python, 115 differential Qt,
+148 integrated Qt and 16 compact Qt passes, zero failures and the
+known software-shadow skip. The focused contribution test reported
+five passes. A disposable Dashboard capture reported six passes
+and four valid images.

@@ -2,8 +2,8 @@
 
 - **Round** `island-dashboard-contribution-header`
 - **Roadmap items** [V23-05 and V32-06](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex compares the paired contribution-card headers after verifying this plan on remote main.
+- **Status** `Completed`
+- **Next actor and action** Codex plans the compact Music seek mapping and keyboard round. Extend the paired Music fixture beyond the midpoint to distinguish source-area seeking from native track seeking and verify the lab keyboard path.
 - **Comparison base** `f6103985a9a7f173cc0a06a9d7fccf14b739b2e3`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -29,3 +29,28 @@ mark and the existing contribution-grid and fade behavior.
   focused fixture and the complete validation suite.
 - Record conditions, differences, results and the exact next action.
   Review the diff from the comparison base and verify the remote SHA.
+
+## Result and review
+
+The lab separates the project-owned mark from the title and uses
+the shared muted proportion for the synthetic username. The paired
+fixture confirmed both roles, visible ink, compact fit and omission
+of an empty username. The existing grid and fade tests pass.
+[Evidence](../visual/island-dashboard-experiment.md#paired-contribution-card-header).
+
+Codex reviewed the diff from the recorded base and confirmed the
+default synthetic name remains the same and the mark retains the
+local glyph. The reference uses the inert icon stub for its reserved
+space. Remote main held the plan at
+`46e6b8befff098c14a8526fa5bdaf367257ce13e` before implementation.
+
+## Verification
+
+The Qt 6.12.1 offscreen/software contribution fixture reported five
+passes, zero failures and zero skips with the pinned reference and
+inert imports. The complete `python -m unittest discover -s tests -v`
+run reported 19 Python, 115 differential Qt, 148 integrated Qt and 16
+compact Qt passes, zero failures and the known differential raster
+shadow skip. The disposable `qmltestrunner -input capture-dashboard`
+run with preview imports reported six passes and produced four valid
+1280 × 720 PNGs. `git diff --check` passed from the comparison base.

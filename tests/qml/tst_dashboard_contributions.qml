@@ -13,12 +13,14 @@ TestCase {
     visible: true
     when: windowShown
     property int cardWidth: 420
+    property string username: "example-dev"
 
     Original.GithubContributionsWidget {
         id: reference
         x: 10
         y: 16
         width: test.cardWidth
+        username: test.username
         height: implicitHeight
     }
 
@@ -27,6 +29,7 @@ TestCase {
         x: 465
         y: 16
         width: test.cardWidth
+        username: test.username
         height: implicitHeight
     }
 
@@ -107,6 +110,7 @@ TestCase {
 
     function cleanup() {
         cardWidth = 420
+        username = "example-dev"
         Services.GithubService.contributionData = []
         preview.contributionLevels = null
     }
@@ -190,5 +194,55 @@ TestCase {
         }
         for (const fade of [sourceEarlier, sourceLater, earlier, later])
             verify(!fade.visible)
+    }
+
+    function verifyTextRole(source, lab) {
+        compare(lab.text, source.text)
+        compare(lab.fontInfo.family, source.fontInfo.family)
+        compare(lab.font.pixelSize, source.font.pixelSize)
+        compare(lab.font.weight, source.font.weight)
+        compare(lab.color, source.color)
+        fuzzyCompare(lab.paintedWidth, source.paintedWidth, 0.5)
+        fuzzyCompare(lab.paintedHeight, source.paintedHeight, 0.5)
+    }
+
+    function brightestRed(image, label) {
+        const point = label.mapToItem(test, 0, 0)
+        let maximum = 0
+        for (let y = 0; y < Math.ceil(label.paintedHeight); ++y)
+            for (let x = 0; x < Math.ceil(label.paintedWidth); ++x)
+                maximum = Math.max(maximum, image.red(Math.floor(point.x) + x, Math.floor(point.y) + y))
+        verify(maximum > 55, "visible ink for " + label.text)
+        return maximum
+    }
+
+    function test_heading_and_username() {
+        const sourceLayout = findHorizontalFlickable(reference).parent.parent
+        const [, sourceHeading, , sourceUser] = sourceLayout.children[0].children
+        const labHeading = findChild(preview, "contributionsHeading")
+        const labUser = findChild(preview, "contributionsUsername")
+
+        for (const width of [420, 220]) {
+            cardWidth = width
+            tryCompare(labHeading.parent, "width", width - 28)
+            verifyTextRole(sourceHeading, labHeading)
+            verifyTextRole(sourceUser, labUser)
+            for (const [heading, user, card] of [
+                [sourceHeading, sourceUser, reference], [labHeading, labUser, preview]
+            ]) {
+                verify(heading.x + heading.paintedWidth < user.x)
+                const right = user.mapToItem(card, user.paintedWidth, 0).x
+                verify(right <= width - 14 + 0.5)
+            }
+
+            const image = grabImage(test)
+            fuzzyCompare(brightestRed(image, labHeading), brightestRed(image, sourceHeading), 2)
+            fuzzyCompare(brightestRed(image, labUser), brightestRed(image, sourceUser), 2)
+        }
+
+        username = ""
+        verify(!sourceUser.visible && !labUser.visible)
+        verify(sourceHeading.visible && labHeading.visible)
+        compare(labHeading.text, "Contributions")
     }
 }

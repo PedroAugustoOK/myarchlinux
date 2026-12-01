@@ -6,6 +6,7 @@ Rectangle {
     id: root
     objectName: "contributionsCard"
     property var contributionLevels: null
+    property string username: "example-dev"
     property int cellCount: contributionLevels !== null && contributionLevels.length > 0
                             ? contributionLevels.length : 364
     readonly property real cellSize: 11
@@ -42,10 +43,38 @@ Rectangle {
     }
 
     ColumnLayout { anchors.fill: parent; anchors.margins: 14; spacing: 12
-        RowLayout { Layout.fillWidth: true
-            Text { text: "◉  Contributions"; font.family: "Geist"; font.pixelSize: 14; font.bold: true; color: "#d1d1d1" }
-            Item { Layout.fillWidth: true }
-            Text { text: "example-dev"; font.family: "Geist"; font.pixelSize: 10; color: "#908a99" }
+        RowLayout {
+            Layout.fillWidth: true
+            Item {
+                Layout.preferredWidth: 16
+                Layout.preferredHeight: 16
+                Text {
+                    anchors.centerIn: parent
+                    text: "◉"
+                    font.family: "Geist"
+                    font.pixelSize: 14
+                    font.bold: true
+                    color: root.foreground
+                }
+            }
+            Text {
+                objectName: "contributionsHeading"
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                text: "Contributions"
+                font.family: "Geist"
+                font.pixelSize: 14
+                font.bold: true
+                color: root.foreground
+            }
+            Text {
+                objectName: "contributionsUsername"
+                text: root.username
+                visible: text.length > 0
+                font.family: "Geist"
+                font.pixelSize: 10
+                color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.4)
+            }
         }
         Item {
             Layout.fillWidth: true
