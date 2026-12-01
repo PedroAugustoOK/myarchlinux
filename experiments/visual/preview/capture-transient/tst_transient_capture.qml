@@ -5,8 +5,8 @@ TestCase {
     id: test; name: "TransientCapture"; width:1280; height:720; visible:true; when:windowShown
     Component { id: factory; P.PreviewScene { width:1280; height:720; animationsEnabled:false } }
     Component { id: viewportFactory; Item { clip:true } }
-    function checkMutedLabel(scene, overlay, image) {
-        const label = findChild(overlay, "osdValue")
+    function checkMutedLabel(scene, overlay, image, objectName) {
+        const label = findChild(overlay, objectName)
         verify(label !== null && label.visible)
         const position = label.mapToItem(scene, 0, 0)
         const x = Math.round(position.x)
@@ -39,8 +39,8 @@ TestCase {
         let image=grabImage(scene); compare(image.width,1280); compare(image.height,720)
         let colored=0, x0=Math.max(0,Math.floor(scene.centerPill.x)), x1=Math.min(1280,Math.ceil(scene.centerPill.x+scene.centerPill.width))
         for(let y=12;y<Math.min(150,12+scene.centerPill.height);y+=2) for(let x=x0;x<x1;x+=2) { let p=image.pixel(x,y); if(p.b>p.g+0.07 || p.r>0.45) colored++ }
-        if (kind === "muted")
-            checkMutedLabel(scene, t, image)
+        if (kind === "muted" || kind === "touchpad")
+            checkMutedLabel(scene, t, image, kind === "muted" ? "osdValue" : "osdBadgeText")
         else
             verify(colored>8,"synthetic transient must visibly render")
         console.log("TRANSIENT_CAPTURE",name,"width",scene.centerPill.width,"height",scene.centerPill.height,"font",scene.clock.resolvedFontFamily)

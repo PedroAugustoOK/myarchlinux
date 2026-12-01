@@ -84,6 +84,7 @@ TestCase {
         }
         Services.HyprlandService.enableAnimations = false
         Services.OsdService.isOpen = false
+        Services.OsdService.showProgress = true
         Services.OsdService.isMuted = false
     }
 
@@ -286,5 +287,54 @@ TestCase {
         osd.p.b.animationsEnabled = false
         wait(17)
         compare(osd.previewFill.width, 0)
+    }
+
+    function test_discrete_osd_data() {
+        return [
+            { tag: "caps-lock", title: "Caps Lock", value: "Enabled", muted: false },
+            { tag: "touchpad", title: "Touchpad", value: "Disabled", muted: true },
+        ]
+    }
+
+    function test_discrete_osd(data) {
+        const p = makePair()
+        const service = Services.OsdService
+        service.showProgress = false
+        service.icon = "keyboard"
+        service.title = data.title
+        service.valueText = data.value
+        service.isMuted = data.muted
+        service.isOpen = true
+        p.b.transientState.showOsd(data.title, data.value, 0, data.muted, false, "⇧", 5000)
+        tryVerify(() => p.a.width === p.b.width && p.b.width > 100)
+        compare(p.a.height, 36)
+        compare(p.b.height, 36)
+        compare(p.b.x, p.a.x)
+
+        const sourceTitle = findVisibleText(p.a, data.title)
+        const sourceValue = findVisibleText(p.a, data.value)
+        const mark = sourceTitle.parent.children.find(child => child.icon === "keyboard")
+        const previewMark = findChild(p.b, "osdDiscreteMark")
+        const previewTitle = findChild(p.b, "osdTitle")
+        const previewValue = findChild(p.b, "osdBadgeText")
+        const badge = findChild(p.b, "osdBadge")
+        verify(sourceTitle && sourceValue && mark && previewMark && previewTitle && previewValue && badge)
+        compare(previewMark.width, mark.width)
+        compare(previewMark.color, mark.iconColor)
+        compare(badge.width, sourceValue.parent.width)
+        compare(badge.height, 18)
+        compare(badge.height, sourceValue.parent.height)
+        compare(badge.radius, sourceValue.parent.radius)
+        compare(badge.color, sourceValue.parent.color)
+        compare(badge.border.color, sourceValue.parent.border.color)
+        for (const [first, second] of [[sourceTitle, previewTitle], [sourceValue, previewValue]]) {
+            compare(first.fontInfo.family, second.fontInfo.family)
+            compare(first.font.pixelSize, second.font.pixelSize)
+            compare(first.font.weight, second.font.weight)
+            compare(first.color, second.color)
+            fuzzyCompare(first.paintedHeight, second.paintedHeight, 0.5)
+            fuzzyCompare(first.paintedWidth, second.paintedWidth, 0.5)
+        }
+        console.log("Discrete OSD capsule width", data.tag, p.b.width)
     }
 }

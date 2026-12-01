@@ -120,6 +120,16 @@ TestCase {
             t.showOsd("A deliberately long synthetic OSD title","An extended synthetic value",0.5,false,false,"♫",1000); wait(50)
             verify(inside(s.centerPill,s),"OSD bounds "+w); let title=findChild(t,"osdTitle"), val=findChild(t,"osdValue")
             let badge=findChild(t,"osdBadgeText"); verify(inside(title,s),"OSD title"); verify(inside(badge,s),"OSD badge")
+            if (w === 320) {
+                t.showOsd("A deliberately long synthetic title ".repeat(5),
+                          "An extended synthetic value ".repeat(5), 0, true, false, "◉", 1000)
+                tryVerify(() => title.truncated && badge.truncated)
+                verify(inside(s.centerPill, s))
+                const titleEdge = title.mapToItem(s.centerPill, title.width, 0).x
+                const badgeStart = findChild(t, "osdBadge").mapToItem(s.centerPill, 0, 0).x
+                verify(titleEdge <= badgeStart)
+                verify(inside(badge, s))
+            }
             t.clear(); t.showOsd("Volume","A long synthetic value",0.5,false,true,"♫",1000); wait(50)
             verify(inside(s.centerPill,s)); verify(inside(findChild(t,"osdValue"),s),"progress OSD value")
             t.clear(); s.destroy()

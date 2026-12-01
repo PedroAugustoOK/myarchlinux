@@ -213,3 +213,22 @@ requires rendered glyph ink above the local capsule background.
 Qt 6.12 offscreen/software reported 100 differential passes with
 the known shadow skip, six focused integrated passes, three compact
 passes and sixteen disposable capture passes, with zero failures.
+
+## Paired discrete OSD
+
+With the same short labels, the preserved center and lab measure
+160 units for the Caps Lock example and 158 for the muted Touchpad
+example, both 36 units high. They agree on the 14-unit mark
+allocation, 18-unit badge, border, and resolved title and value
+weights and colors. The laboratory retains locally drawn content
+and bounds long labels instead of enlarging the capsule.
+
+The compact regression includes long title and value inputs at 320
+units in both modes. It requires elision, disjoint title and badge
+bounds and an in-viewport capsule. The disposable muted Touchpad
+capture verifies actual badge ink against its local background.
+
+The isolated complete suite reported 17 Python, 102 differential Qt,
+148 integrated Qt and 16 compact Qt passes with zero failures and the
+known differential software-shadow skip. The disposable transient
+capture reported sixteen passes.

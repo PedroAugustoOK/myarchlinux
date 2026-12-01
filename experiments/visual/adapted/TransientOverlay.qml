@@ -226,10 +226,52 @@ Item {
         }
         RowLayout {
             id: discreteRow; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width); spacing: 12; visible: !root.showProgress
-            Text { text: root.osdIcon; font.pixelSize: 14; color: root.muted ? "#77717d" : "#a77ef5" }
-            Text { objectName: "osdTitle"; Layout.fillWidth: true; Layout.minimumWidth: 0; elide: Text.ElideRight; text: root.osdTitle; font.family: "Geist"; font.pixelSize: 9; font.weight: Font.Medium; color: root.muted ? "#77717d" : "#d1d1d1" }
-            Rectangle { height: 18; implicitWidth: Math.min(badge.implicitWidth+12, Math.max(0, Math.max(0, root.center.islandContainer.width - 32) * 0.4)); implicitHeight: height; radius: 9; color: "#17121d"; border.width: 1; border.color: root.muted ? "#44404a" : "#a77ef5"
-                Text { id: badge; objectName: "osdBadgeText"; anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; text: root.osdValue; color: root.muted ? "#77717d" : "#a77ef5"; font.family: "Geist"; font.pixelSize: 8; font.bold: true }
+            Text {
+                objectName: "osdDiscreteMark"
+                Layout.preferredWidth: 14
+                Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                text: root.osdIcon
+                font.pixelSize: 14
+                color: root.muted ? root.osdMuted : root.osdAccent
+            }
+            Text {
+                objectName: "osdTitle"
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.alignment: Qt.AlignVCenter
+                elide: Text.ElideRight
+                text: root.osdTitle
+                font.family: "Geist"
+                font.pixelSize: 9
+                font.weight: Font.Medium
+                color: root.muted ? root.osdMuted : root.osdForeground
+            }
+            Rectangle {
+                objectName: "osdBadge"
+                Layout.alignment: Qt.AlignVCenter
+                height: 18
+                implicitHeight: height
+                implicitWidth: Math.min(badge.implicitWidth + 12, Math.max(0, root.center.islandContainer.width - 32) * 0.4)
+                radius: 9
+                color: "#17141d"
+                border.width: 1
+                border.color: root.muted ? "#444444" : root.osdAccent
+                Text {
+                    id: badge
+                    objectName: "osdBadgeText"
+                    anchors.fill: parent
+                    anchors.leftMargin: 6
+                    anchors.rightMargin: 6
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                    text: root.osdValue
+                    color: root.muted ? root.osdMuted : root.osdAccent
+                    font.family: "Geist"
+                    font.pixelSize: 8
+                    font.bold: true
+                }
             }
         }
     }
