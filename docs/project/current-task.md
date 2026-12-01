@@ -1,39 +1,21 @@
 # Active development round
 
-- **Round** `qt-validation-timeout-diagnostics`
-- **Tracking** [Validation baseline](../../PROJECT_STATE.md#validation-baseline)
-- **Status** `Completed`
-- **Comparison base** `8c1e7b9`
+- **Round** `island-visual-specification-evidence`
+- **Tracking** [Visual specification](../visual/minflair-visual-specification.md)
+- **Status** `Authorized`
+- **Comparison base** `f585f59`
 - **Work branch** `main`
-- **Next actor and action** Codex incorporates the validated Island Visual v1 evidence and remaining acceptance choices into the reviewable visual specification.
-- **Delivery** The commit publishing this completed round.
+- **Next actor and action** Codex consolidates Island Visual v1 evidence in the reviewable specification.
 - **Authorization** Continue bounded work within the approved Island Visual v1 scope.
 
 > Continue até o limite de cinco horas chegar perto de estourar.
 
 ## Plan and acceptance
 
-Preserve completed and partial Qt runner output, with a clear bounded
-timeout failure. Use the observed 18-, 59- and 23-second suite times
-to give differential, integrated and compact runs headroom. Keep
-their environment and assertions. Verify partial logging through a
-disposable short timeout and run the complete suite. Update the
-validation handoff with the new bounds.
-
-## Result and review
-
-The isolated Qt suites share a runner that preserves their output
-and emits partial logs if they time out. Codex verified a forced
-timeout with both output streams and an ordinary nonzero exit.
-The measured suite durations informed the 30-, 75- and 45-second
-limits. Existing assertions remain in each suite.
-[Validation guide](CHATGPT.md#validation-environments).
-
-The complete run reported 19 Python, 108 differential Qt,
-148 integrated Qt and 16 compact Qt passes, zero failures and the
-known differential software-shadow skip.
-
-With both external Minflair inputs unavailable, the reduced run
-reported 16 Python passes, three Python skips, 148 integrated Qt and
-16 compact Qt passes with zero failures. The differential suite
-skipped at its source prerequisite.
+Update the visual specification with the current matched fixtures,
+synthetic behavior, measured differences, and remaining product and
+runtime gates. Preserve the initial source-only record and connect
+the current roadmap and project state. Check linked local paths and
+anchors and reconcile the claims with published validation results.
+Leave all implementation and acceptance decisions at their recorded
+scope.
