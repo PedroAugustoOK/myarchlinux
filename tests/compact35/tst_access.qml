@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtTest
 import "../../experiments/visual/preview" as P
 TestCase {
@@ -27,6 +28,7 @@ TestCase {
         verify(reachable(a,box)); verify(!reachable(b,box)); b.x=30; verify(reachable(b,box)); box.destroy()
     }
     function test_scene_bounds_matrix() {
+        console.info("Compact window device pixel ratio", test.Screen.devicePixelRatio)
         let sizes=[[320,720],[640,720],[1024,768],[1280,720],[1920,1080]]
         for(let single of [false,true]) for(let size of sizes) {
             let s=sceneAt(size[0],single); s.height=size[1]

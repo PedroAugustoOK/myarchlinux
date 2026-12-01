@@ -122,3 +122,25 @@ The known Wallpaper incubation messages were observed not only at artificial fix
 **Current disposition: V23-02 RESOLVED for the declared experimental, risk-based scope**, subject to the limits above. The old stage-32 to stage-34 OPEN/PARTIALLY RESOLVED descriptions are historical. This does not approve Island Visual v1: effects, assets, temporal fidelity, full Tray keyboard navigation, eventual compositor/focus integration and other quality-gate defects remain separate.
 
 Final full run: **13 Python passes**, including the new wrapper; **47 differential Qt passes and one existing shadow skip**, **113 existing integrated Qt passes**, and **16 stage-35 Qt passes**, with no failures. The separate capture fixture reported **5 passes**. The known property-cache warning and Wallpaper incubation QINFO remained. The earlier baseline had 12 Python passes and no stage-35 fixture; no existing test was removed or converted into a pass.
+
+## Offscreen compact geometry at scale two
+
+The [compact fixture](../../tests/compact35/tst_access.qml) reports
+the attached Qt window's device pixel ratio when measuring its
+logical bounds. Run the isolated command from
+[the compact runner](../../tests/test_compact35.py) with
+`QT_SCALE_FACTOR=2` and append these QtTest selectors:
+
+- `CompactAccessibility35::test_scene_bounds_matrix`
+- `CompactAccessibility35::test_music_keyboard_seek`
+- `CompactAccessibility35::test_dashboard_nested_wheel`
+- `CompactAccessibility35::test_usage_popups`
+
+The window reported device pixel ratio 2. The 320–1920 logical
+bounds matrix and the selected Music, Dashboard and System Usage
+interactions passed. Qt 6.12.1 offscreen/software reported six
+passes including setup and cleanup, with zero failures or skips.
+The existing Wallpaper incubation messages appeared during the
+bounds traversal. This is a synthetic Qt scale check. Physical
+output scaling, layer-shell focus and multiple monitors retain
+their separate authorization and evidence limits.

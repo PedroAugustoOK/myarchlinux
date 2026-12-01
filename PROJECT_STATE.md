@@ -24,6 +24,7 @@ collects the measured contracts and differences for owner review.
 
 - V23-02 compact geometry: **resolved within the declared synthetic-window scope**.
   [Music host keyboard reach](docs/visual/island-control-music-experiment.md#compact-music-host-keyboard-reach) covers three routes.
+  [Offscreen scale 2](docs/visual/island-compact-geometry.md#offscreen-compact-geometry-at-scale-two) covers selected bounds and input checks.
 - V23-03 icon fidelity: **partially resolved; active refinement concluded**;
   remaining visual differences are proposed for acceptance, not user-approved.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private
@@ -94,8 +95,8 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [transient upward drag round](docs/visual/island-transient-experiment.md#paired-transient-upward-drag)
-has the latest complete suite counts. The
+The scale review reran the complete standard suite with the same counts
+as the [transient upward drag round](docs/visual/island-transient-experiment.md#paired-transient-upward-drag). The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader
 property-cache warning and Wallpaper incubation/context messages remain.

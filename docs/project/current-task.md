@@ -2,8 +2,8 @@
 
 - **Round** `island-compact-offscreen-scale-two`
 - **Roadmap item** [V23-02](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex runs a compact Qt software subset at verified offscreen scale 2 after remote plan verification.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a bounded fractional Qt scale check under V23-02. Repeat the selected offscreen geometry and input checks at verified 1.25× and 1.5× ratios and record any rounding differences.
 - **Comparison base** `2475038685fcd34c9be77d0584503e79e52385fb`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -27,3 +27,25 @@ differences as synthetic evidence.
   boundary between logical geometry and physical integration.
 - Run complete standard validation, review, publish the outcome
   and exact next action, and verify the remote SHA.
+
+## Result and review
+
+The isolated Qt window reported pixel ratio 2. The logical bounds
+matrix and selected Music keyboard, Dashboard wheel and System Usage
+popup cases passed. [Scale evidence](../visual/island-compact-geometry.md#offscreen-compact-geometry-at-scale-two).
+
+Codex reviewed the diff from the recorded base. The fixture logs
+the observed ratio. The runner's default remains 1× and the 2×
+run uses isolated software rendering. Remote main held the plan at
+`ef3788d4c3e1bb56356d0f83d52c02551aa8a9ca` before implementation.
+
+## Verification
+
+Qt 6.12.1 offscreen/software at the observed 2× ratio reported six
+focused passes, zero failures and zero skips. The
+[scale evidence](../visual/island-compact-geometry.md#offscreen-compact-geometry-at-scale-two)
+lists the selectors and reproduction environment. The standard 1×
+`python -m unittest discover -s tests -v` run reported 19 Python,
+163 differential Qt, 148 integrated Qt and 18 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.
