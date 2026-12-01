@@ -2,8 +2,8 @@
 
 - **Round** `island-music-metadata-typewriter-motion`
 - **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex uses the paired inert Music metadata fixture to sample title replacement after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a compact Music host keyboard access round under V23-02. Use the integrated synthetic host to observe Tab reachability of the native seek slider and local arrow-key routing without changing focus policy.
 - **Comparison base** `342b5e918c0838a43b64732b67bbfc397c77e34f`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -28,3 +28,25 @@ during a separate unfinished title.
 - Run focused and complete isolated checks. Review, record the
   motion and remaining limits, and publish the exact next action
   with the verified remote SHA.
+
+## Result and review
+
+The existing title typewriters match visible prefix counts within
+one character through initial entry and an interrupted replacement.
+The lab immediately completes the displayed title when reduced
+motion is enabled during a separate transition.
+[Music title motion](../visual/island-control-music-experiment.md#paired-music-title-typewriter-motion).
+
+Codex reviewed the diff from the recorded base. The fixture uses one
+synthetic player and compares actual painted label strings. It restores
+the baseline after each case. Remote main held the plan at
+`2891a59989a319c6002634c3b838f9f348af0c0a` before implementation.
+
+## Verification
+
+Five focused Qt 6.12.1 offscreen/software runs reported four passes
+each, zero failures and zero skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+152 differential Qt, 148 integrated Qt and 16 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.

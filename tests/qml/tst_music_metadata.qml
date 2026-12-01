@@ -58,7 +58,12 @@ TestCase {
     }
 
     function cleanup() {
+        preview.animationsEnabled = false
+        preview.availableWidth = 410
         Services.MprisService.activePlayer = null
+        synthetic.media = true
+        player.trackTitle = "Synthetic Horizons"
+        player.trackArtist = "Fictional Artist"
     }
 
     function typewriters(item, labels = []) {
@@ -122,5 +127,53 @@ TestCase {
         verify(compactTitle.truncated)
         const left = compactTitle.mapToItem(preview, 0, 0).x
         verify(left >= 0 && left + compactTitle.width <= preview.width)
+    }
+
+    function verifyProgress(source, lab, target) {
+        let previousSource = 0
+        let previousLab = 0
+        let interior = 0
+        for (let sample = 0; sample < 6; ++sample) {
+            wait(32)
+            verify(target.startsWith(source.text) && target.startsWith(lab.text))
+            verify(source.text.length >= previousSource && lab.text.length >= previousLab)
+            fuzzyCompare(lab.text.length, source.text.length, 1)
+            if (source.text.length > previousSource && source.text.length < target.length)
+                ++interior
+            previousSource = source.text.length
+            previousLab = lab.text.length
+        }
+        verify(interior >= 2, "the source shows multiple changing interior prefixes")
+    }
+
+    function test_title_motion() {
+        const originalWriter = typewriters(reference)[0]
+        const labWriter = typewriters(preview)[0]
+        originalWriter.typeInterval = 30
+        compare(labWriter.typeInterval, originalWriter.typeInterval)
+        const source = visibleText(originalWriter)
+        const lab = visibleText(labWriter)
+        Services.MprisService.activePlayer = player
+        preview.animationsEnabled = true
+
+        const first = "Opening phrase for this synthetic track"
+        player.trackTitle = first
+        verifyProgress(source, lab, first)
+        verify(source.text.length < first.length && lab.text.length < first.length)
+
+        const replacement = "Replacement track title"
+        player.trackTitle = replacement
+        verify(replacement.startsWith(source.text) && replacement.startsWith(lab.text))
+        verifyProgress(source, lab, replacement)
+        tryCompare(source, "text", replacement, 1200)
+        tryCompare(lab, "text", replacement, 1200)
+
+        const reduced = "Show the complete title after reduced motion"
+        player.trackTitle = reduced
+        tryVerify(() => lab.text.length > 0 && lab.text.length < reduced.length, 300)
+        preview.animationsEnabled = false
+        compare(lab.text, reduced)
+        wait(70)
+        compare(lab.text, reduced)
     }
 }

@@ -45,6 +45,7 @@ collects the measured contracts and differences for owner review.
   logo motion, host handoff, OSD capsule, the
   [Music visualizer](docs/visual/island-control-music-experiment.md#paired-music-visualizer-motion),
   [Music track hover](docs/visual/island-control-music-experiment.md#paired-music-track-hover-motion),
+  [Music title replacement](docs/visual/island-control-music-experiment.md#paired-music-title-typewriter-motion),
   [notification history empty fade](docs/visual/island-notification-center-experiment.md#paired-notification-history-empty-fade),
   and [Clipboard text removal](docs/visual/island-clipboard-experiment.md#paired-clipboard-text-removal-motion).
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
@@ -83,7 +84,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [Music metadata round](docs/visual/island-control-music-experiment.md#paired-music-metadata-text-roles)
+The [Music title motion round](docs/visual/island-control-music-experiment.md#paired-music-title-typewriter-motion)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader

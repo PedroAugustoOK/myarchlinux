@@ -214,3 +214,28 @@ passes. The complete isolated suite reported 19 Python, 151
 differential Qt, 148 integrated Qt and 16 compact Qt passes,
 zero failures and the known software-shadow skip. Fifteen
 disposable panel capture checks passed and produced thirteen PNGs.
+
+## Paired Music title typewriter motion
+
+The [paired metadata fixture](../../tests/qml/tst_music_metadata.qml)
+uses the declared 30 ms intervals of the preserved
+[TypewriterText](../../experiments/visual/original/TypewriterText.qml)
+and the [lab adaptation](../../experiments/visual/preview/dashboard/TypewriterText.qml).
+It changes the two displayed titles through the same inert player.
+Six 32 ms samples per title verify monotonic visible prefixes with
+at least two changing interior samples and agreement within one
+displayed character.
+
+Replacing the first title while incomplete clears its prefix in both
+fixtures. The replacement progresses and settles to the same string.
+A separate unfinished title checks the lab's reduced-motion behavior.
+Disabling motion displays the complete label immediately, and the
+label stays complete after two declared intervals. These measurements
+cover the supplied ASCII titles and Music consumer. They preserve the
+existing Dashboard consumer and leave locale, grapheme and frame-time
+claims outside the sample.
+
+Five focused Qt 6.12.1 offscreen/software runs passed. The complete
+isolated suite reported 19 Python, 152 differential Qt, 148 integrated
+Qt and 16 compact Qt passes, zero failures and the known
+software-shadow skip.

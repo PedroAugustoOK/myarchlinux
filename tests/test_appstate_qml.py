@@ -375,7 +375,8 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::DashboardUpdatesDifferential::test_status_roles', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardCompositionDifferential::test_layout', run.stdout)
             self.assertIn('PASS   : qmltestrunner::MusicVisualizerDifferential::test_motion', run.stdout)
-            self.assertIn('PASS   : qmltestrunner::MusicMetadataDifferential::test_text_roles', run.stdout)
+            for name in ('test_text_roles', 'test_title_motion'):
+                self.assertIn('PASS   : qmltestrunner::MusicMetadataDifferential::' + name, run.stdout)
             for name in ('test_hover_press_and_compact_seek', 'test_hover_track_motion',
                          'test_playback_and_missing_media', 'test_pointer_mapping_and_keyboard'):
                 self.assertIn('PASS   : qmltestrunner::MusicProgressDifferential::' + name, run.stdout)
