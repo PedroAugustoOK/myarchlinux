@@ -70,3 +70,19 @@ The fixture observes the old index during fade-out, the resulting text
 after normal completion, and immediate completion after interruption.
 This covers selected states and timing inputs. Matched raster, profile
 details and quote decoration remain open.
+
+## V23-05 profile geometry
+
+The pinned `GithubWidget.qml:27–197` describes a 54-unit gradient ring,
+50-unit backing, 44-unit avatar content, and a 1.06 hover scale only on the
+ring. It uses a 14-unit name with elision and a two-line italic biography.
+The empty state at lines 369–419 carries a 64-unit circular backing.
+The lab now uses those sizes, with local symbols and the same fictional
+profile. Its featured-repository hover uses the source's 1.02 scale.
+
+Qt 6.12 offscreen/software reported four focused integrated passes,
+three compact passes and six disposable capture passes. The integrated
+test verifies the avatar layers and their independent hover treatment,
+the name size, biography constraints and both availability states.
+The synthetic initials and marks, profile loading, quote decoration and
+whole-card raster remain distinct from upstream evidence.

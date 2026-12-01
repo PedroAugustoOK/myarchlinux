@@ -20,7 +20,7 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 | [V23-02](docs/visual/island-compact-geometry.md#stage-35--risk-based-compact-accessibility-validation) | Compact geometry: **resolved within synthetic experimental scope** | P1 historically | Keep compositor and physical multi-output limitations separate. |
 | [V23-03](docs/visual/island-icon-fidelity.md#stage-45--consolidated-icon-audit) | Icon fidelity: **partially resolved; active refinement concluded** | P2 | Acceptance of remaining deviations needs user review; resume only on a concrete priority defect or request. |
 | [V23-04](docs/visual/island-control-music-experiment.md#v23-04-synthetic-cover-art) | Music artwork: **resolved for the synthetic cover** | P2 | Keep the private RHI mask controls and the software stand-in. |
-| [V23-05](docs/visual/island-dashboard-experiment.md#v23-05-quote-transition) | Dashboard card fidelity: **partially resolved** | P2 | Contribution scrolling, update statuses and quote motion covered. Profile details and matched raster remain open. |
+| [V23-05](docs/visual/island-dashboard-experiment.md#v23-05-profile-geometry) | Dashboard card fidelity: **partially resolved** | P2 | Profile geometry, contribution scrolling, update statuses and quote motion covered. Loading and matched raster remain open. |
 | [V23-06](docs/visual/island-transient-experiment.md#v23-06-synthetic-urgency-markers) | Transient notification appearance/motion: **partially resolved** | P2 | Replacement timing and the synthetic urgency geometry are validated. Matched body raster and reference trajectories remain open. |
 | [V23-07](docs/visual/codex-shadow-diagnostics.md#private-wayland-island-shadow-comparison) | Motion and shadows: **partially resolved** | P2 | Island shadow samples validated on both private RHI backends. Convex layers and broader motion remain open. |
 | [V23-08](docs/visual/island-visual-quality-gate.md) | Detail capture framing: **resolved** | Low (historical) | Preserve framing and timer-bar controls. |
@@ -33,9 +33,9 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 
 ## Proposed sequence
 
-1. V23-05 — remaining Dashboard cards.
+1. V32-05 — remaining System Usage selector styling.
 2. V23-06 — matched notification body and reference motion evidence.
-3. V32-05 — remaining System Usage selector styling.
+3. V23-05 — remaining Dashboard visual comparison.
 4. V23-07 — Convex layers and broader motion.
 5. V32-06 — palette and typography.
 
