@@ -17,3 +17,24 @@ For dashboard only, Island metrics use the loaded component's implicit width and
 `python -m unittest discover -s tests -v` covers geometry, content, state changes and both targets alongside prior suites. `experiments/visual/preview/capture-dashboard.sh` runs Qt Quick Test offscreen/software with a temporary HOME/XDG and nonexistent D-Bus, validates each new PNG's header and 1280×720 dimensions before copying, and checks the panel fits and visible rendered content. Qt 6.12, scale 1, requested Geist and the existing dark synthetic palette were used. [Three-Pill](../../experiments/visual/preview/references/dashboard-three.png), [Single](../../experiments/visual/preview/references/dashboard-single.png), [current and alternate quote](../../experiments/visual/preview/references/dashboard-current-quote.png), and [no profile](../../experiments/visual/preview/references/dashboard-no-profile.png) use fictional data. Older stage 18 references are in `references/stage18/`. The ordinary capture pipeline remains available; its small expanded view necessarily crops the now-larger dashboard.
 
 Final verification: nine Python tests passed; nested original/adapted Qt tests reported 44 passed, zero failed and one skipped for the known software-shadow precondition; integrated Qt tests reported 16 passed, zero failed and zero skipped. Dashboard capture reported six passed and the existing capture pipeline 26 passed. The existing synthetic WidgetLoader `enabled` override warning remains. These results cover the listed controlled cases, not complete source behavior or an original dashboard raster comparison.
+
+## V23-05 contribution grid edges
+
+At the pinned Minflair revision, `GithubContributionsWidget.qml:69–187`
+keeps the latest columns visible at open, moves the grid by wheel delta,
+and draws a 24-unit gradient on each edge with more than four hidden units.
+The earlier lab implementation had horizontal drag and latest alignment,
+but lacked the edge indicators and vertical-wheel mapping.
+
+The synthetic card now mirrors the measured edge widths and visibility
+thresholds, using the existing lab card tint. Wheel events clamp at the
+first and latest columns. Events are accepted only when the grid moves.
+The 364-cell model, card dimensions and fictional state are unchanged.
+
+Qt 6.12 offscreen/software reported three passes in the focused integrated
+fixture and three in the compact fixture. The integrated fixture scrolls
+with vertical and horizontal wheel events, and checks the edge states at
+both ends and mid-scroll. The compact fixture preserves actual horizontal
+drag and card access in both modes at 320, 640 and 1280 units. V23-05 stays
+partially resolved because the other child cards and matched raster remain
+open.

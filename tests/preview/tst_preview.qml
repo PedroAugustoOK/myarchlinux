@@ -238,7 +238,22 @@ TestCase {
         compare(profile.implicitWidth,280); compare(contrib.implicitWidth,420); compare(profile.radius,12); compare(contrib.cellCount,364)
         verify(profile.mapToItem(d,0,0).x < contrib.mapToItem(d,0,0).x)
         compare(contrib.cellSize,11); compare(contrib.cellSpacing,3)
-        verify(contrib.scroll.contentWidth > contrib.scroll.width); contrib.scroll.contentX=contrib.scroll.contentWidth-contrib.scroll.width; verify(contrib.scroll.contentX>0); contrib.scroll.contentX=0; compare(contrib.scroll.contentX,0)
+        const gridScroll = contrib.scroll
+        const earlier = findChild(contrib, "contributionsEarlierFade")
+        const later = findChild(contrib, "contributionsLaterFade")
+        verify(gridScroll.latestX > 120)
+        tryCompare(gridScroll, "contentX", gridScroll.latestX)
+        compare(earlier.width, 24)
+        verify(earlier.visible && !later.visible)
+        mouseWheel(gridScroll, gridScroll.width / 2, 40, 0, 120)
+        compare(gridScroll.contentX, gridScroll.latestX - 120)
+        verify(earlier.visible && later.visible)
+        mouseWheel(gridScroll, gridScroll.width / 2, 40, 0, 1200)
+        compare(gridScroll.contentX, 0)
+        verify(!earlier.visible && later.visible)
+        mouseWheel(gridScroll, gridScroll.width / 2, 40, -120, 0)
+        compare(gridScroll.contentX, 120)
+        verify(earlier.visible && later.visible)
         d.profileAvailable=false; verify(!profile.profileAvailable); d.profileAvailable=true
         for (let state of ["current","available","checking","updating"]) { d.updateState=state; compare(updates.updateState,state) }
         d.quoteIndex=1; compare(quote.quoteIndex,1)
