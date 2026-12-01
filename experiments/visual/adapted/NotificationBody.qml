@@ -7,6 +7,11 @@ Item {
     property var notifData: ({})
     property string fontFamily: "Geist"
     objectName: "notificationBody"
+    function polishContent() {
+        measure.ensurePolished()
+        contentRow.ensurePolished()
+        texts.ensurePolished()
+    }
     // The visible text determines the required height at its actual allocated width.
     implicitHeight: Math.max(24, measure.implicitHeight,
         (app.visible ? app.implicitHeight : 0) +
@@ -21,6 +26,7 @@ Item {
         Text { width: parent.width; text: root.notifData.body || ""; font.family: root.fontFamily; font.pixelSize: 10; visible: text!==""; maximumLineCount: 2; elide: Text.ElideRight; wrapMode: Text.Wrap }
     }
     RowLayout {
+        id: contentRow
         anchors.fill: parent; spacing: 12
         Rectangle {
             objectName: "notificationIcon"; Layout.alignment: Qt.AlignVCenter

@@ -34,7 +34,7 @@ Item {
     component NotificationSlot: NotificationBody {
         id: slot
         property real slide: 0
-        visible: opacity > 0.001
+        // Keep layout measurement active during the zero-opacity entrance pause.
         transform: Translate { y: slot.slide }
     }
 
@@ -62,6 +62,7 @@ Item {
             replacement.incoming = slotBActive ? bodyB : bodyA
             replacement.outgoing = slotBActive ? bodyA : bodyB
             setSlot(replacement.incoming, 0, 0.98, 4)
+            replacement.incoming.polishContent()
             replacement.start()
         } else {
             settleContent()

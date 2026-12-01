@@ -494,6 +494,22 @@ TestCase {
         overlay.dismissNotification()
         verify(!overlay.notificationActive)
     }
+    function test_notification_replacement_measures_before_fade() {
+        const scene = createTemporaryObject(factory, this)
+        const overlay = scene.transientState
+        overlay.showNotification("Demo", "Short", "", true)
+        tryCompare(scene.centerPill, "notifProgress", 1)
+        const shortHeight = overlay.notificationHeight
+
+        const message = "The incoming body wraps at the allocated width. ".repeat(25)
+        overlay.showNotification("Demo", "Long", message, true)
+        const incoming = findChild(overlay, "notificationSlotB")
+        compare(incoming.opacity, 0)
+        const targetHeight = overlay.notificationHeight
+        verify(targetHeight > shortHeight, "long content must be measured during the pause")
+        tryCompare(incoming, "opacity", 1)
+        compare(overlay.notificationHeight, targetHeight)
+    }
     function test_osd_values_and_panel_suppression() {
         let scene=createTemporaryObject(factory,this); scene.width=1280; scene.height=720; scene.animationsEnabled=false
         let t=scene.transientState, center=scene.centerPill

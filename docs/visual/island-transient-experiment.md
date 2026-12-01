@@ -53,3 +53,14 @@ Qt 6.12 offscreen/software reported 4 focused passes and 16 capture passes
 in a disposable export. The full suite reported 17 Python, 47 differential
 Qt, 141 integrated Qt and 16 compact Qt passes with zero failures and the known
 differential software-shadow skip.
+
+### Replacement height during the pause
+
+A follow-up isolated test reproduced a 52-to-82-unit target-height jump.
+Explicitly hiding the incoming slot suppressed its geometry measurement
+until fade-in. The slot now remains in the layout at zero opacity. Qt layout
+polish resolves its text widths and wrapped height before the transition
+starts. The regression assertion failed before the correction and now
+requires the long message's target height to be available during the pause
+and stable through the fade. The focused transition and notification geometry
+suites passed, and the disposable capture fixture still reported 16 passes.
