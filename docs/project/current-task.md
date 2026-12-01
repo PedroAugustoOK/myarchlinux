@@ -1,13 +1,13 @@
 # Active development round
 
-- **Round** `island-wallpaper-search-text-and-focus`
-- **Roadmap item** [V32-06](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Next actor and action** Codex plans a bounded isolated validation deadline review. Compare current suite timings with the documented limits and update the differential allowance if the added visual fixtures have reduced its margin.
-- **Comparison base** `c164bacbb22c14e8243d1337555e6d1f7601c8b6`
+- **Round** `island-isolated-qt-deadline-headroom`
+- **Roadmap item** [Visual specification and experimental validation](../../ROADMAP.md#development-phases)
+- **Status** `Authorized`
+- **Next actor and action** Codex reviews isolated test timings against the current deadlines after verifying this plan on remote main.
+- **Comparison base** `cca41b6a5750c7f5b2a9711f7c6e882e7746fa74`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
-- **Authorization** Continue bounded synthetic Wallpaper text and focus work inside Island Visual v1.
+- **Authorization** Maintain bounded isolated verification for Island Visual v1.
 
 > Continue o desenvolvimento do MyArchLinux seguindo o AGENTS.md e o fluxo em docs/project/CHATGPT.md. Atualize a referência de origin/main, confira se há mudanças locais e retome pelo docs/project/current-task.md publicado. O último checkpoint confirmado foi 97d60db66a10d582d236b94c5d9ec7645e5e7e94. Se main estiver mais avançada, siga o checkpoint mais recente.
 >
@@ -17,38 +17,14 @@
 
 ## Plan and acceptance
 
-Compare the gallery search field at the 1008- and 240-unit lab
-allocations. Configure the preserved source control with the pinned
-Wallpaper selector's 38-unit height and 14-unit text. Check font,
-foreground, placeholder, shape and focus with synthetic names.
+Review recent successful differential, integrated and compact Qt
+timings against the current limits. Increase the differential
+allowance only if the expanded fixture suite has materially
+reduced timing margin. Preserve exit, skip and partial-output
+behavior, and keep all checks bounded.
 
-- Match compatible text size and record retained placement or palette
-  differences. Exercise Qt typing and local filtering with no artwork
-  paths or wallpaper action.
-- Run the focused check, complete isolated suite and disposable
-  Wallpaper captures. Review, record the exact next action, and
-  verify the published remote SHA.
-
-## Result and review
-
-The paired test exposed the lab's 12-unit Wallpaper input. It now
-matches the reference's 14-unit size and foreground at both widths.
-The surface and placeholder differences remain documented. Actual
-Qt focus and typing produced the expected local filter state without
-an apply intent. [Wallpaper search evidence](../visual/island-wallpaper-experiment.md#paired-wallpaper-search-text-and-focus).
-
-Codex reviewed the diff from the recorded base. The two names carry
-non-resolving fixture IDs. The preserved source search control has
-inert collaborators. Remote main held the plan at
-`f4d761ca16ce9f1a44a238a1ec823b7675bab0c9` before implementation.
-
-## Verification
-
-The focused Qt 6.12.1 offscreen/software Wallpaper pair reported
-seven passes without skips. The complete
-`python -m unittest discover -s tests -v` run reported 19 Python,
-148 differential Qt, 148 integrated Qt and 16 compact Qt passes,
-zero failures and the known differential software-shadow skip.
-The disposable `qmltestrunner -input capture-wallpaper` run with
-preview imports reported nine passes and produced nine valid PNGs.
-`git diff --check` passed from the comparison base.
+- Record recent observed timings and chosen limits in the validation
+  guide. Keep application code and isolation settings outside scope.
+- Run the Qt runner diagnostic unit checks and the complete isolated
+  suite. Review, record the next visual comparison, publish and verify
+  the remote delivery.
