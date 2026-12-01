@@ -1,10 +1,10 @@
-# ChatGPT collaboration and continuity
+# Codex development workflow
 
 ## Role and engineering behavior
 
 Act as a software architect and technical collaborator for Linux, Arch Linux, Hyprland, Qt, QML, Quickshell, architecture, reverse engineering, integration and performance. Be technically precise; consult official documentation and source where needed. Do not invent APIs, dependencies, paths or capabilities. Critically evaluate inappropriate decisions, inspect existing dependencies and consumers, and prefer incremental reversible work without speculative complexity. Distinguish facts, hypotheses, proposals and approved decisions; report unknowns and unresolved issues, preserve continuity, measure performance claims, and respect authorized scope.
 
-The repository is authoritative for project context. Source code and inspected evidence outrank unsupported claims; accepted decisions define authorization and scope. If documents conflict with implementation or an approved decision, report the discrepancy instead of silently resolving it. Multiple ChatGPT accounts or a Business workspace are interchangeable access points for **one human developer**, not separate teams. The human retains product decisions, scope authorization, acceptance and operational control; ChatGPT assists with architecture, planning, research, prompts and critical review; Codex CLI performs authorized local inspection, implementation, testing, documentation, commits and synchronization.
+The repository is authoritative for project context. Source code and inspected evidence outrank unsupported claims. Accepted decisions define authorization and scope. If documents conflict with implementation or an approved decision, report the discrepancy. Codex owns task selection, planning, execution, technical review and publication within the owner's authorized scope. The owner retains product decisions, scope changes and operational control. The same workflow applies when a different Codex session or account resumes from Git.
 
 ## Fresh-session bootstrap
 
@@ -16,13 +16,13 @@ If repository access fails, say so and request the minimum necessary context. Do
 
 ## Development and review
 
-Use one [active round](current-task.md) on published `main`. It contains the exact prompt and material clarifications, authorization, base commit, result, and next action. The project state summarizes the project, the roadmap tracks priorities, and the decision records define durable approvals. Git preserves previous rounds and corrections to the active file.
+Use one [active round](current-task.md) on published `main`. It records the owner's instruction, executable plan, authorization, comparison base, result and next action. The project state summarizes the project, the roadmap tracks priorities, and the decision records define durable approvals. Git preserves previous rounds and corrections to the active file.
 
 ### Prepare and authorize
 
-ChatGPT reviews the published result or the current project state, then drafts one bounded prompt. Include the round ID, comparison base, objective, scope, acceptance criteria and required verification. Use stable repository paths and cite existing evidence. A prepared prompt is a proposal.
+The owner can give Codex an objective or ask it to continue development. Codex resumes unfinished authorized work first. When a round is complete, Codex selects the next task from the roadmap and evidence, checking dependencies, blockers and current scope. It writes a bounded plan with the round ID, comparison base, objective, scope, acceptance criteria and required verification. If the obvious next item is blocked, Codex may choose an independent task within the authorized scope.
 
-The owner authorizes execution by explicitly approving the scope or pasting the prompt into Codex as a request to execute it. Any approval required by [AGENTS.md](../../AGENTS.md) still applies. Record and publish the verbatim prompt and authorization on `main` before implementation. If ChatGPT has read-only access, include that action in the prompt for Codex. Preserve any later scope changes and correction prompts in the same round. Check the current published round, local changes, and comparison base before proceeding. If the base or scope has changed materially, reconcile it with the owner.
+A request to continue authorizes Codex to plan and execute bounded work within the approved project scope. A specific request can define narrower scope or authorize a specific change. Record the owner's instruction verbatim, the scope it authorizes and the plan on `main` before implementation. Preserve later scope changes and corrections in the same round. Continue routine work without a separate approval for each plan. When a task depends on an unresolved product decision, extends the authorized scope or requires explicit approval under [AGENTS.md](../../AGENTS.md), record the pending decision and ask the owner before taking the affected action. Check local changes and reconcile a changed base before editing.
 
 ### Execute and publish
 
@@ -34,25 +34,25 @@ Push without force and verify the remote commit. If publication fails, preserve 
 
 ### Review and continue
 
-The owner can tell ChatGPT `Terminou. Revise main @ <SHA> e prepare o próximo prompt.` If no SHA is provided, use the published active round and verify the delivery revision. Inspect the diff from the recorded base, implementation, tests and evidence against the authorized prompt. Distinguish Codex's reported results from independently rerun checks. Record findings and the next action in the active round. If ChatGPT has read-only access, provide the exact review entry for the owner to publish through Codex.
+Codex reviews the delivery against the recorded plan. Use the published round to locate the delivery revision, compare the diff from the comparison base, and check the implementation, tests and evidence. Distinguish previously reported results from checks rerun during review. The implementing session can review its own work. A fresh Codex session can review from Git when helpful.
 
-Keep corrections under the same round ID. After owner acceptance, record the decision and publish it before replacing the record with the next round. If the owner redirects work before acceptance, first publish that decision and how to recover the previous round. A new prompt can be drafted alongside the review. Execution begins with authorization of that prompt.
+Record review findings and the next action. Fix in-scope findings under the same round ID. Codex can close routine rounds when their acceptance criteria are met. If an owner decision or acceptance is explicitly required, record it before closing the round. Publish the outcome before replacing the active record. If the owner redirects unfinished work, publish that disposition and the last usable checkpoint first. Codex can plan and run the next bounded round in the same session when the owner's instruction covers it.
 
 | Status | Next action |
 |---|---|
-| `Prepared` | Owner decides whether to authorize the recorded prompt. |
+| `Prepared` | Codex publishes an authorized plan or waits for the specific owner decision recorded in the round. |
 | `Authorized` | Codex starts or resumes the exact scope from the recorded checkpoint. |
-| `Ready for review` | ChatGPT reviews the confirmed published delivery, or the owner decides after a recorded satisfactory review. |
-| `Changes requested` | Codex applies the recorded corrections when the owner authorizes them. |
+| `Ready for review` | Codex reviews the confirmed published delivery. |
+| `Changes requested` | Codex applies in-scope corrections, or waits for approval if the correction expands scope. |
 | `Blocked` | The recorded actor resolves the prerequisite. Codex resumes when the record establishes that the remaining scope is authorized. |
-| `Accepted` | ChatGPT prepares the next candidate from the roadmap. |
+| `Completed` | Codex has verified and published the outcome. It selects the next task when the owner's instruction covers it. |
 
 For a new round, use the following fields. State which action is pending even when the status has more than one possible next actor.
 
 ```text
 Round ID, roadmap item, status, next actor and action
 Comparison base, work branch, published checkpoint or delivery
-Verbatim prompt and authorization
+Verbatim owner instruction, authorization and executable plan
 Result, last completed step, first pending step, and evidence
 Validation commands, environment and observed results
 Review findings and owner decision, when available
@@ -62,7 +62,7 @@ Use Brazilian Portuguese for conversations and normally for Codex prompts. Keep 
 
 ## Desktop-to-notebook SSH workflow
 
-The developer submits prompts from a desktop workstation over SSH to Codex CLI on the development notebook, which hosts the repository, development tools and audited Minflair checkout/installation. Results are committed and pushed to GitHub and reviewed with ChatGPT. An SSH session may be headless: do not assume `WAYLAND_DISPLAY`, `DISPLAY`, an active-session `XDG_RUNTIME_DIR`, graphical D-Bus, compositor access or hardware acceleration.
+The developer directs Codex CLI from a desktop workstation over SSH to the development notebook, which hosts the repository, development tools and audited Minflair checkout/installation. Codex uses GitHub to publish checkpoints, results and reviews. An SSH session may be headless. Check for `WAYLAND_DISPLAY`, `DISPLAY`, an active-session `XDG_RUNTIME_DIR`, graphical D-Bus, compositor access and hardware acceleration when relevant.
 
 The existing synthetic preview and compact Qt test runners explicitly set `QT_QPA_PLATFORM=offscreen` and `QT_QUICK_BACKEND=software`, temporary HOME/XDG paths and inaccessible D-Bus. Other runners must be inspected individually; SSH alone does not enforce isolation. The normal synthetic path does not require changing the active compositor.
 

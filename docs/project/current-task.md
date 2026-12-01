@@ -3,10 +3,10 @@
 - **Round** `island-tray-keyboard`
 - **Roadmap item** [V32-03](../../ROADMAP.md#defect-register)
 - **Status** `Ready for review`
-- **Next actor and action** ChatGPT reviews the published delivery against the keyboard contract below. The owner then accepts it or authorizes corrections.
+- **Next actor and action** Codex reviews the published delivery against the keyboard contract below and records the outcome under this round ID.
 - **Comparison base** `fe3631e604f5451a998957a3329d2fe503403f4d`
 - **Work branch** `main`
-- **Delivery** The commit on `main` that published the result below. See the [round history](https://github.com/PedroAugustoOK/myarchlinux/commits/main/docs/project/current-task.md).
+- **Delivery** [`eff1540`](https://github.com/PedroAugustoOK/myarchlinux/commit/eff15404e865a9c0321adb235e585f07cfdcc432).
 - **Authorization** The owner authorized the exact [published prompt](https://github.com/PedroAugustoOK/myarchlinux/blob/7de1cf855b018a813bb717760fdcc8bdb399d4fb/docs/project/current-task.md).
 
 > Autorizo a execução do prompt island-tray-keyboard publicado no commit 7de1cf855b018a813bb717760fdcc8bdb399d4fb, em docs/project/current-task.md. Siga o fluxo do repositório, publique a entrega e me informe o SHA para revisão.
@@ -51,4 +51,5 @@ inputs present:
 - `git diff --check` passed. The original Minflair copies and historical
   captures have no changes.
 
-Review and owner acceptance are pending.
+Technical review is pending. The owner moved planning, execution and review to
+Codex in the [development workflow](CHATGPT.md#development-and-review).

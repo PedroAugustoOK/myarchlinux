@@ -2,6 +2,8 @@
 
 For the exact work to resume, read the [active round](docs/project/current-task.md)
 on the published default branch and follow the [workflow](docs/project/CHATGPT.md).
+Codex selects, plans, executes and reviews the work within the owner's authorized
+scope.
 
 ## Current phase
 
@@ -60,9 +62,9 @@ passes**, with no failures. The differential Qt suite did not run. The exact
 inputs and skip conditions are in the [validation guide](docs/project/CHATGPT.md#validation-environments).
 Run `python -m unittest discover -s tests -v`; report actual passes and skips.
 
-The real workflow is desktop workstation → SSH → development notebook → Codex CLI
-→ repository → GitHub → ChatGPT review. SSH may be headless; inspect each runner's
-actual isolation rather than assuming a compositor or graphical session is available.
+The developer directs Codex CLI on the development notebook over SSH from the
+desktop workstation. Codex publishes work and review in Git. SSH may be
+headless. Inspect each runner's isolation and graphical capabilities.
 
 ## Continuity
 

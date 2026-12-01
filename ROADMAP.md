@@ -41,4 +41,4 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 6. V32-05 — System Usage.
 7. V32-06 — palette and typography.
 
-This order is provisional and evidence may change it. V32-04 requires a separate runtime-integration decision; V32-02 is suspended. Island Visual v1 has not passed its [quality gate](docs/visual/island-visual-quality-gate.md). Stage 46 ended environment blocked; the sequence remains provisional and no next task is automatically authorized.
+Codex uses this provisional order, current evidence and the owner's authorized scope to select the next task. V32-01 remains blocked in the environment tested in Stage 46. V32-02 is suspended. V32-04 requires a separate runtime-integration decision. Island Visual v1 has not passed its [quality gate](docs/visual/island-visual-quality-gate.md).
