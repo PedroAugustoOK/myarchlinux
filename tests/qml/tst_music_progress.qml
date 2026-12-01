@@ -273,4 +273,65 @@ TestCase {
         keyClick(Qt.Key_Left)
         fuzzyCompare(lastSeek(panel), 120, 0.001)
     }
+
+    function traceTrack(track, target, x, y, start, end) {
+        compare(track.height, start)
+        const samples = [{ elapsed: 0, progress: 0 }]
+        const launch = Date.now()
+        const record = () => samples.push({
+            elapsed: Date.now() - launch,
+            progress: (track.height - start) / (end - start)
+        })
+        track.heightChanged.connect(record)
+        try {
+            mouseMove(target, x, y, 0)
+            tryCompare(track, "height", end, 300)
+        } finally {
+            track.heightChanged.disconnect(record)
+        }
+        verify(samples.length >= 4, "track motion exposes at least two interior frames")
+        for (let i = 1; i < samples.length; ++i)
+            verify(samples[i].progress > samples[i - 1].progress && samples[i].progress <= 1)
+        return samples
+    }
+
+    function crossingTime(samples, progress) {
+        for (let i = 1; i < samples.length; ++i) {
+            const next = samples[i]
+            if (next.progress < progress)
+                continue
+            const previous = samples[i - 1]
+            const fraction = (progress - previous.progress) / (next.progress - previous.progress)
+            return previous.elapsed + fraction * (next.elapsed - previous.elapsed)
+        }
+        fail("track did not reach " + progress)
+    }
+
+    function test_hover_track_motion() {
+        const scene = openMusic(320)
+        const slider = findChild(scene.centerPill.activeItem, "musicProgress")
+        const track = findChild(slider, "musicTrack")
+        const sourceArea = reference.children[0]
+        const sourceTrack = sourceArea.children[0]
+        mouseMove(test, 500, 30)
+        tryCompare(sourceTrack, "height", 3)
+        tryCompare(track, "height", 3)
+        scene.animationsEnabled = true
+
+        const sourceEnter = traceTrack(sourceTrack, sourceArea, sourceArea.width / 2, sourceArea.height / 2, 3, 5)
+        const sourceExit = traceTrack(sourceTrack, test, 500, 30, 5, 3)
+        const labEnter = traceTrack(track, slider, slider.width / 2, slider.height / 2, 3, 5)
+        const labExit = traceTrack(track, test, 500, 30, 5, 3)
+        for (const [first, second] of [[sourceEnter, labEnter], [sourceExit, labExit]]) {
+            for (const progress of [0.25, 0.5, 0.75, 1])
+                fuzzyCompare(crossingTime(second, progress), crossingTime(first, progress), 24,
+                             "elapsed time at track progress " + progress)
+        }
+
+        scene.animationsEnabled = false
+        mouseMove(slider, slider.width / 2, slider.height / 2, 0)
+        compare(track.height, 5)
+        mouseMove(test, 500, 30, 0)
+        compare(track.height, 3)
+    }
 }

@@ -42,8 +42,9 @@ collects the measured contracts and differences for owner review.
 - V23-07 motion and shadows: **partially resolved** with
   [matched Island and Convex shadows](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison)
   and paired side- and center-pill motion,
-  logo motion, host handoff, OSD capsule and the
-  [Music visualizer](docs/visual/island-control-music-experiment.md#paired-music-visualizer-motion).
+  logo motion, host handoff, OSD capsule, the
+  [Music visualizer](docs/visual/island-control-music-experiment.md#paired-music-visualizer-motion)
+  and [Music track hover](docs/visual/island-control-music-experiment.md#paired-music-track-hover-motion).
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
@@ -71,7 +72,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [notification history text round](docs/visual/island-notification-center-experiment.md#paired-notification-history-text-roles)
+The [Music track motion round](docs/visual/island-control-music-experiment.md#paired-music-track-hover-motion)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the deadlines. The known software-shadow skip, WidgetLoader

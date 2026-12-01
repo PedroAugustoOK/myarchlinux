@@ -167,3 +167,26 @@ The Qt 6.12.1 offscreen/software Music fixture reported five focused
 passes without skips. The complete isolated suite reported 19 Python,
 116 differential Qt, 148 integrated Qt and 16 compact Qt passes with
 zero failures and the known differential software-shadow skip.
+
+## Paired Music track hover motion
+
+The pinned [track height behavior](https://github.com/t4lentles5/minflair/blob/d2d47d005932455ba5dadf82d7b7fec48c0d0ad6/config/quickshell/Modules/Music/Components/MusicProgressBar.qml#L48-L87)
+uses OutQuad over the fast duration, 150 ms at factor one. The lab's
+previous 150 ms interpolation was linear. In one pre-change pointer
+entry trace, the first quarter of the 3-to-5-unit transition took
+about 40 ms in the lab and 13 ms in the reference.
+
+The lab now uses 150 ms OutQuad for its track, and the fill follows
+the track height. The [paired fixture](../../tests/qml/tst_music_progress.qml)
+records height-change signals after separate Qt mouse events and
+checks monotonic progression with at least two interior frames.
+It interpolates the times at 25%, 50%, 75% and completion and compares
+the two sides within 24 ms. Both entry and exit are sampled. With
+animations disabled before movement, the lab track steps directly
+between 3 and 5 units. The comparison covers track height and leaves
+the native handle, input mapping and source glow as separate contracts.
+
+Five focused Qt 6.12.1 offscreen/software repetitions passed.
+The complete isolated suite reported 19 Python, 121 differential
+Qt, 148 integrated Qt and 16 compact Qt passes with zero failures
+and the known software-shadow skip.

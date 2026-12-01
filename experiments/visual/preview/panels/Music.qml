@@ -115,7 +115,10 @@ Item {
                             radius: height / 2
                             color: root.progressAccent
                         }
-                        Behavior on height { enabled: root.animationsEnabled; NumberAnimation { duration: 150 } }
+                        Behavior on height {
+                            enabled: root.animationsEnabled
+                            NumberAnimation { duration: 150; easing.type: Easing.OutQuad }
+                        }
                     }
                     handle: Rectangle {
                         objectName: "musicThumb"
