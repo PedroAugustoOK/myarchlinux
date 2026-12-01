@@ -58,6 +58,17 @@ actual isolation rather than assuming a compositor or graphical session is avail
 
 ## Continuity
 
+The Quickshell MCP was already enabled and its version-list tool responded.
+REA 7.0.0 was installed separately in a user-local versioned directory and
+registered with Codex; a direct MCP handshake listed 274 tools. Restart Codex
+to discover it in a new session. Its doctor reports registration drift and
+missing optional analysis engines; the bundled investigation skill was not
+installed. npm lifecycle scripts were disabled, so optional native features
+have not been validated. Removal: `codex mcp remove rea`, then, after checking
+for consumers, remove the versioned `~/.local/share/myarchlinux/rea-7.0.0`
+directory. The registration uses the current versioned Node executable; moving
+or removing that runtime requires updating the registration.
+
 Stage 46 did not validate masks or close V32-01. A future bounded investigation
 may establish a reproducible isolated RHI context before executing effect
 controls; installing components or accessing the functional desktop requires
