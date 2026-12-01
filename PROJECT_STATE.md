@@ -96,11 +96,11 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The integer and fractional scale reviews reran the standard suite with the same counts
-as the [transient upward drag round](docs/visual/island-transient-experiment.md#paired-transient-upward-drag). The
+The [Wallpaper Loader round](docs/visual/island-wallpaper-experiment.md#bounded-wallpaper-loader-lifecycle-diagnostic)
+has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader
-property-cache warning and Wallpaper incubation/context messages remain.
+property-cache warning and [Wallpaper incubation messages](docs/visual/island-wallpaper-experiment.md#bounded-wallpaper-loader-lifecycle-diagnostic) remain.
 Nested Qt and Python counts describe their respective suites.
 
 The [notification artwork probe](docs/visual/island-transient-experiment.md#synthetic-artwork-replacement-demo)

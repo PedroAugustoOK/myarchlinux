@@ -25,4 +25,7 @@ class Compact35Test(unittest.TestCase):
             self.assertIn('PASS   : qmltestrunner::CompactAccessibility35::test_negative_clip_control', run.stdout)
             for name in ('test_dashboard_nested_wheel', 'test_music_keyboard_seek'):
                 self.assertIn('PASS   : qmltestrunner::CompactAccessibility35::' + name, run.stdout)
+            for tag in ('immediate', 'loader-ready', 'gallery-ready'):
+                self.assertIn(f'PASS   : qmltestrunner::CompactAccessibility35::test_wallpaper_loader_lifecycle({tag})',
+                              run.stdout)
             self.assertNotIn('TypeError:', run.stdout)

@@ -193,6 +193,49 @@ TestCase {
             tryVerify(()=>s.centerPill.activeItem!==null); s.width=1280; s.closePanel(); tryVerify(()=>s.centerPill.activeItem===null); s.destroy()
         }
     }
+    function wallpaperCardReady(panel) {
+        const card = panel && findChild(panel, "wallpaperCard-" + panel.selectedIndex)
+        const image = card && findChild(card, "wallpaperSoftwareImage")
+        return image && image.visible && image.status === Image.Ready
+    }
+
+    function test_wallpaper_loader_lifecycle_data() {
+        return [{ tag: "immediate" }, { tag: "loader-ready" }, { tag: "gallery-ready" }]
+    }
+
+    function test_wallpaper_loader_lifecycle(data) {
+        const scene = sceneAt(320, true)
+        scene.wallpaperState.appliedId = "wall-6"
+        scene.requestNamedPanel("wallpaper")
+        if (data.tag !== "immediate")
+            tryVerify(() => scene.centerPill.activeItem !== null)
+        if (data.tag === "gallery-ready")
+            tryVerify(() => wallpaperCardReady(scene.centerPill.activeItem))
+        console.info("Wallpaper close readiness",
+                     scene.centerPill.activeItem !== null,
+                     !!wallpaperCardReady(scene.centerPill.activeItem))
+        scene.closePanel()
+        tryVerify(() => scene.centerPill.activeItem === null && !scene.controller.isRemoving)
+        verify(!scene.controller.isOpen)
+        console.info("Wallpaper first close settled")
+
+        scene.requestNamedPanel("wallpaper")
+        tryVerify(() => scene.centerPill.activeItem !== null)
+        const panel = scene.centerPill.activeItem
+        tryVerify(() => panel.initialFocusItem.activeFocus)
+        tryVerify(() => wallpaperCardReady(panel))
+        compare(panel.query, "")
+        compare(panel.results[panel.selectedIndex].id, "wall-6")
+        console.info("Wallpaper reopened with ready selection")
+        panel.query = "No matching fixture"
+        compare(panel.results.length, 0)
+        panel.query = ""
+        compare(panel.results[panel.selectedIndex].id, "wall-6")
+        console.info("Wallpaper final close after query reset")
+        scene.closePanel()
+        tryVerify(() => scene.centerPill.activeItem === null && !scene.controller.isRemoving)
+        scene.destroy()
+    }
     function test_compact_transient_gesture_priority() {
         let s=sceneAt(320,false), t=s.transientState; mouseMove(s,5,700)
         t.showOsd("Volume","50%",0.5,false,true,"♫",5000); t.showNotification("Demo","Critical","Synthetic long message for narrow layout.",true); wait(80)

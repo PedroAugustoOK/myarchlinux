@@ -209,3 +209,27 @@ focused passes. The complete isolated suite reported 19 Python,
 148 differential Qt, 148 integrated Qt and 16 compact Qt passes,
 zero failures and the known software-shadow skip. Nine disposable
 capture checks passed and produced nine valid images.
+
+## Bounded Wallpaper Loader lifecycle diagnostic
+
+The [compact lifecycle fixture](../../tests/compact35/tst_access.qml)
+closes Wallpaper at 320 units in three phases. The immediate case
+already has a Loader item but lacks a ready selected card image.
+The Loader-ready and gallery-ready cases both observe a ready image
+in the focused runs. Each closes cleanly and reopens with focus,
+an empty query, the synthetic `wall-6` selection and a ready
+software image. Query changes and final teardown also pass.
+
+Three focused Qt 6.12.1 software runs reproduced the known
+`Cannot create delegate` and `Object or context destroyed during
+incubation` pair in the two ready cases. The messages appeared
+between the first close-settled marker and the reopened-ready
+marker. The immediate case had no such message in these focused
+runs. These phases identify a reproducible condition without
+establishing the emitting delegate or a functional failure.
+The runtime and warning handling retain their existing behavior.
+
+Each of the three focused runs reported five passes. The complete
+isolated suite reported 19 Python, 163 differential Qt, 148
+integrated Qt and 21 compact Qt passes, zero failures and the known
+software-shadow skip.
