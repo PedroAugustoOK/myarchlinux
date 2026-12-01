@@ -59,7 +59,7 @@ TestCase {
         fuzzyCompare(first.paintedHeight, second.paintedHeight, 0.5)
     }
 
-    function compareDescriptionInk(first, second, image) {
+    function compareTextInk(first, second, image) {
         const a = first.mapToItem(test, 0, 0)
         const b = second.mapToItem(test, 0, 0)
         let positive = 0
@@ -72,7 +72,7 @@ TestCase {
                     ++positive
             }
         }
-        verify(positive > 15, "description ink must render on both sides")
+        verify(positive > 15, "text ink must render on both sides")
     }
 
     function test_featured_repository_data() {
@@ -116,7 +116,7 @@ TestCase {
 
         for (const [value, name] of [["QML", "repositoryLanguage"], ["128", "repositoryStars"], ["24", "repositoryForks"]])
             compareText(findText(original, value), findText(findChild(local, name), value), original, local)
-        compareDescriptionInk(first, second, grabImage(test))
+        compareTextInk(first, second, grabImage(test))
 
         service.topRepoDesc = ""
         service.topRepoLang = ""
@@ -133,5 +133,62 @@ TestCase {
         service.topRepoName = "None"
         local.repository = { name: "None", description: "", language: "", stars: 0, forks: 0 }
         verify(!original.visible && !local.visible)
+    }
+
+    function test_statistics_data() {
+        return [{ tag: "regular", width: 280 }, { tag: "compact", width: 208 }]
+    }
+
+    function test_statistics(data) {
+        const service = Services.GithubService
+        reference.width = data.width
+        preview.width = data.width
+        service.topRepoName = "example-org/example-project"
+        const repository = findChild(preview, "featuredRepository")
+        repository.repository = { name: "example-project", description: "", language: "", stars: 0, forks: 0 }
+        const statistics = findChild(preview, "profileStatistics")
+        let fullHeight
+        let fullRepositoryY
+
+        for (const withCommits of [true, false]) {
+            service.hasToken = withCommits
+            preview.showCommitCount = withCommits
+            verify(waitForRendering(preview))
+            const values = [["Total Commits", "1284"], ["Total Stars", "342"], ["Repositories", "28"], ["Total Forks", "76"]]
+            const visibleValues = withCommits ? values : values.slice(1)
+            const rows = statistics.children.filter(child => child.objectName === "profileStatistic")
+            compare(rows.length, visibleValues.length)
+            compare(findText(reference, "Total Commits") !== null, withCommits)
+            compare(findText(statistics, "Total Commits") !== null, withCommits)
+            compare(statistics.height, visibleValues.length * 32 - 4)
+            const image = grabImage(test)
+            for (let i = 0; i < visibleValues.length; ++i) {
+                const [label, value] = visibleValues[i]
+                const firstLabel = findText(reference, label)
+                const firstRow = firstLabel.parent.parent
+                const secondLabel = findText(rows[i], label)
+                const firstValue = findText(firstRow, value)
+                const secondValue = findText(rows[i], value)
+                compare(rows[i].height, 28)
+                compare(firstRow.height, rows[i].height)
+                if (i > 0)
+                    compare(rows[i].y - rows[i - 1].y, 32)
+                compareText(firstLabel, secondLabel, firstRow, rows[i])
+                compareText(firstValue, secondValue, firstRow, rows[i])
+                compareTextInk(firstLabel, secondLabel, image)
+            }
+            const repoY = repository.mapToItem(preview, 0, 0).y
+            const statsEnd = statistics.mapToItem(preview, 0, statistics.height).y
+            compare(repoY - statsEnd, 12)
+            if (withCommits) {
+                fullHeight = statistics.height
+                fullRepositoryY = repoY
+            } else {
+                compare(fullHeight - statistics.height, 32)
+                compare(fullRepositoryY - repoY, 32)
+            }
+        }
+        service.hasToken = true
+        preview.showCommitCount = true
     }
 }

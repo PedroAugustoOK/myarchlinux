@@ -268,6 +268,7 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::IslandHostDifferential::test_rapid_handoff', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardContributionsDifferential::test_palette', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardProfileDifferential::test_featured_repository', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::DashboardProfileDifferential::test_statistics', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardUpdatesDifferential::test_status_roles', run.stdout)
             self.assertNotIn('TypeError:', run.stdout)
             self.assertNotIn('ReferenceError:', run.stdout)

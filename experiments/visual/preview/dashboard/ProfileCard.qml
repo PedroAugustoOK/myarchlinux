@@ -6,6 +6,7 @@ Rectangle {
     objectName: "profileCard"
     property bool profileAvailable: true
     property bool profileLoading: false
+    property bool showCommitCount: true
     property bool animationsEnabled: true
     implicitWidth: 280; implicitHeight: (profileAvailable ? profile.implicitHeight : missing.implicitHeight) + 32
     radius: 12; color: "#17141d"; border.color: "#37313f"; border.width: 1
@@ -53,13 +54,56 @@ Rectangle {
         }
         Text { objectName: "profileBiography"; Layout.fillWidth: true; text: "Building thoughtful tools, one small idea at a time."; color: "#d1d1d1"; font.family: "Geist"; font.pixelSize: 12; font.italic: true; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight }
         Rectangle { Layout.fillWidth: true; height: 1; color: "#37313f" }
-        Repeater { model: [ ["Total Commits", "1,284"], ["Total Stars", "342"], ["Repositories", "28"], ["Total Forks", "76"] ]
-            RowLayout { Layout.fillWidth: true
-                Text { Layout.fillWidth: true; text: modelData[0]; color: "#aaa3b2"; font.family: "Geist"; font.pixelSize: 12 }
-                Text { text: modelData[1]; color: "#d1d1d1"; font.family: "Geist"; font.pixelSize: 12; font.bold: true }
+        ColumnLayout {
+            id: statistics
+            objectName: "profileStatistics"
+            Layout.fillWidth: true
+            spacing: 4
+            readonly property var rows: [
+                ["Total Commits", "1284", "◈"],
+                ["Total Stars", "342", "☆"],
+                ["Repositories", "28", "◇"],
+                ["Total Forks", "76", "⑂"],
+            ]
+
+            Repeater {
+                model: root.showCommitCount ? statistics.rows : statistics.rows.slice(1)
+                RowLayout {
+                    required property var modelData
+                    objectName: "profileStatistic"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 28
+                    spacing: 12
+
+                    Item {
+                        implicitWidth: 14
+                        implicitHeight: 14
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData[2]
+                            color: "#a77ef5"
+                            font.family: "Geist"
+                            font.pixelSize: 14
+                        }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: modelData[0]
+                        color: "#d1d1d1"
+                        font.family: "Geist"
+                        font.pixelSize: 12
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        text: modelData[1]
+                        color: "#d1d1d1"
+                        font.family: "Geist"
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
+                }
             }
         }
-        Rectangle { Layout.fillWidth: true; height: 1; color: "#37313f" }
         ProfileRepository {
             Layout.fillWidth: true
             animationsEnabled: root.animationsEnabled

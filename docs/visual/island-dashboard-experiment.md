@@ -172,6 +172,26 @@ Qt 6.12 offscreen/software reported 77 differential passes with the
 known shadow skip, five focused integrated passes, three compact
 passes and six disposable capture passes, with zero failures.
 
+## V23-05 matched profile statistics
+
+The profile reuses the source's `InfoRow.qml` contract for four
+statistics. Rows occupy 28 logical units with 4 between rows. Each
+has a separate 14-unit local mark, a 12-unit label and a bold 12-unit
+value. The fictional commit count is a regular synthetic input.
+
+The paired profile fixture covers widths 280 and 208, with and
+without the commit count. It confirms row and relative text geometry,
+resolved Geist metrics, visible label ink and red-channel agreement
+within two 8-bit levels. Omitting the optional row reduces the list
+height by 32 units and moves the featured card by the same amount,
+preserving the 12-unit gap. The local decorative marks and statistics
+remain synthetic.
+
+The complete isolated suite reported 17 Python, 86 differential Qt,
+148 integrated Qt and 16 compact Qt passes with zero failures and the
+known differential software-shadow skip. The disposable Dashboard
+capture reported six passes.
+
 ## V23-05 matched update status roles
 
 The [paired updates fixture](../../tests/qml/tst_dashboard_updates.qml)
