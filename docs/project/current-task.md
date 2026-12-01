@@ -2,12 +2,14 @@
 
 - **Round** `island-tray-keyboard`
 - **Roadmap item** [V32-03](../../ROADMAP.md#defect-register)
-- **Status** `Prepared`
-- **Next actor and action** The owner authorizes the prompt below by pasting it into Codex as an execution request, or by explicitly authorizing that exact published prompt.
+- **Status** `Authorized`
+- **Next actor and action** Codex implements and validates the authorized keyboard contract.
 - **Comparison base** `fe3631e604f5451a998957a3329d2fe503403f4d`
 - **Work branch** `main`
 - **Published checkpoint or delivery** Pending.
-- **Authorization** Pending.
+- **Authorization** The owner authorized the exact [published prompt](https://github.com/PedroAugustoOK/myarchlinux/blob/7de1cf855b018a813bb717760fdcc8bdb399d4fb/docs/project/current-task.md).
+
+> Autorizo a execução do prompt island-tray-keyboard publicado no commit 7de1cf855b018a813bb717760fdcc8bdb399d4fb, em docs/project/current-task.md. Siga o fluxo do repositório, publique a entrega e me informe o SHA para revisão.
 
 ## Rationale
 
