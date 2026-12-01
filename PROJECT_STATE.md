@@ -39,8 +39,9 @@ collects the measured contracts and differences for owner review.
   and [composition surfaces](docs/visual/island-dashboard-experiment.md#paired-dashboard-composition-surfaces).
 - V23-06 transient notifications: **partially resolved** after the synthetic
   height, urgency markers, [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence),
-  paired replacement timing, [hover pause](docs/visual/island-transient-experiment.md#paired-transient-hover-timing)
-  and [horizontal drag](docs/visual/island-transient-experiment.md#paired-transient-horizontal-drag). The
+  paired replacement timing, [hover pause](docs/visual/island-transient-experiment.md#paired-transient-hover-timing),
+  [horizontal drag](docs/visual/island-transient-experiment.md#paired-transient-horizontal-drag) and
+  [upward drag](docs/visual/island-transient-experiment.md#paired-transient-upward-drag). The
   [extra application line](docs/visual/island-transient-experiment.md#application-label-layout-evidence)
   is a measured laboratory difference. The
   [synthetic artwork demo](docs/visual/island-transient-experiment.md#synthetic-artwork-replacement-demo)
@@ -93,7 +94,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [transient horizontal drag round](docs/visual/island-transient-experiment.md#paired-transient-horizontal-drag)
+The [transient upward drag round](docs/visual/island-transient-experiment.md#paired-transient-upward-drag)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader

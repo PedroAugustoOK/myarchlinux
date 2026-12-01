@@ -2,8 +2,8 @@
 
 - **Round** `island-transient-upward-drag`
 - **Roadmap item** [V23-06](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex measures an upward drag inside the inert paired notifications after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans an offscreen 2× compact fixture check under V23-02. Repeat the logical bounds and selected incident interaction checks with a verified Qt device pixel ratio, keeping compositor and physical display scope separate.
 - **Comparison base** `c1711c1eb67f5cf5b466fb0fe0a7665d2126ac17`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -25,3 +25,24 @@ Record held and released endpoints and preserve the local policy.
 - Use the inert fixture only. Run focused and complete isolated
   checks, review the scoped diff, report the next action, and
   publish with a verified remote SHA.
+
+## Result and review
+
+The 40-unit inside drag distinguishes the reference hover guard from
+the lab dismissal path. Both retain zero horizontal offset. The
+reference keeps the inert entry, while the lab finishes removal.
+[Upward drag evidence](../visual/island-transient-experiment.md#paired-transient-upward-drag).
+
+Codex reviewed the diff from the recorded base. The test observes
+actual held and released Qt states with synthetic input. Remote main
+held the plan at
+`6beed81fef3c93197b1aac61abec84aa4f257771` before implementation.
+
+## Verification
+
+The Qt 6.12.1 offscreen/software focused gesture reported three
+passes with zero failures or skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+163 differential Qt, 148 integrated Qt and 18 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.

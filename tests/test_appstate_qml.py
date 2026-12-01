@@ -350,7 +350,7 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::IslandClockDifferential::test_clock_variations', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_motion', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_progress_osd_capsule_trajectories', run.stdout)
-            for name in ('test_horizontal_drag', 'test_hover_timing', 'test_replacement'):
+            for name in ('test_horizontal_drag', 'test_hover_timing', 'test_replacement', 'test_upward_drag'):
                 self.assertIn('PASS   : qmltestrunner::NotificationMotionDifferential::' + name, run.stdout)
             self.assertIn('PASS   : qmltestrunner::ClipboardRowDifferential::test_removal_motion', run.stdout)
             self.assertIn('PASS   : qmltestrunner::WallpaperCardDifferential::test_title_and_border', run.stdout)

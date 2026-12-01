@@ -290,3 +290,23 @@ The Qt 6.12.1 offscreen/software focused drag test reported three
 passes. The complete isolated suite reported 19 Python, 162
 differential Qt, 148 integrated Qt and 18 compact Qt passes, zero
 failures and the known software-shadow skip.
+
+## Paired transient upward drag
+
+The [paired fixture](../../tests/qml/tst_notification_motion.qml)
+presses at y=58 and moves to y=18 through two Qt move events,
+remaining inside each 380-unit notification. The 40-unit upward
+gesture crosses the declared vertical threshold.
+
+The reference stays hover-locked. It shows no horizontal offset,
+initiates no removal and retains its inert entry after release.
+The lab begins removal while the button is held and finishes
+dismissal after release, also with zero horizontal offset. The
+reference DragHandler routes through the hover guard, and the lab
+MouseArea calls its local dismissal path. This difference is recorded
+for visual and interaction review.
+
+The focused Qt 6.12.1 offscreen/software gesture reported three
+passes. The complete isolated suite reported 19 Python, 163
+differential Qt, 148 integrated Qt and 18 compact Qt passes with
+zero failures and the known software-shadow skip.

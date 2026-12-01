@@ -271,4 +271,39 @@ TestCase {
         tryCompare(adapted, "notificationActive", false)
         compare(adapted.dragOffset, 0)
     }
+
+    function holdUpwardDrag(widget) {
+        mousePress(widget, 180, 58, Qt.LeftButton)
+        mouseMove(widget, 180, 39, 0, Qt.LeftButton)
+        mouseMove(widget, 180, 18, 20, Qt.LeftButton)
+    }
+
+    function test_upward_drag() {
+        mouseMove(test, 420, 100)
+        reference.enabled = true
+        const message = createTemporaryObject(data, test, { summary: "Synthetic upward drag" })
+        verify(message)
+        service.activeList.message = message
+        mouseMove(reference, 180, 58)
+        tryCompare(reference, "effectiveHover", true)
+        holdUpwardDrag(reference)
+        verify(reference.effectiveHover && message.isLocked)
+        verify(!reference.isRemovingNotif)
+        compare(reference.dragOffset, 0)
+        mouseRelease(reference, 180, 18, Qt.LeftButton)
+        verify(reference.hasActiveNotifications)
+        compare(service.activeList.removals, 0)
+
+        mouseMove(test, 420, 100)
+        center.enabled = true
+        adapted.showNotification("Example", "Synthetic upward drag", "Fixture", false)
+        mouseMove(center, 180, 58)
+        tryCompare(adapted, "effectiveHover", true)
+        holdUpwardDrag(center)
+        verify(adapted.removing)
+        compare(adapted.dragOffset, 0)
+        mouseRelease(center, 180, 18, Qt.LeftButton)
+        tryCompare(adapted, "notificationActive", false, 500)
+        verify(!adapted.removing)
+    }
 }
