@@ -1,36 +1,32 @@
 # Active development round
 
-- **Round** `island-music-progress-visual-roles`
+- **Round** `island-music-progress-interaction`
 - **Roadmap item** [V32-06](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Comparison base** `a32f053`
+- **Status** `Authorized`
+- **Next actor and action** Codex starts the paired Music progress interaction comparison from the published plan.
+- **Comparison base** `97d60db66a10d582d236b94c5d9ec7645e5e7e94`
 - **Work branch** `main`
-- **Next actor and action** Codex extends the inert Music progress fixture to compare hover, pressed thumb geometry and compact seeking using equal synthetic durations. Start with the current paired progress fixture and preserve the separate native-slider policy.
-- **Delivery** The commit publishing this completed round.
-- **Authorization** Continue bounded work within the approved Island Visual v1 scope.
+- **Delivery** The commit that publishes the completed round after plan publication.
+- **Authorization** The owner authorizes bounded Island Visual v1 work on synthetic Music progress interaction, followed by further authorized rounds within the time window. Preserve the separate native-slider policy. The local prepared record included `no-daemon`; use bounded foreground checks.
 
-> Continue até o limite de cinco horas chegar perto de estourar.
+> Continue o desenvolvimento do MyArchLinux seguindo o AGENTS.md e o fluxo em docs/project/CHATGPT.md. Atualize a referência de origin/main, confira se há mudanças locais e retome pelo docs/project/current-task.md publicado. O último checkpoint confirmado foi 97d60db66a10d582d236b94c5d9ec7645e5e7e94. Se main estiver mais avançada, siga o checkpoint mais recente.
+>
+> A próxima rodada registrada compara a barra de progresso do Music ao passar o mouse, pressionar o controle e buscar uma posição no layout compacto. Use dados sintéticos e mantenha o trabalho no escopo do laboratório Island Visual v1.
+>
+> Publique o plano de cada rodada antes de implementar. Depois, execute os testes, registre o resultado e a próxima ação em docs/project/current-task.md, publique em main e confirme o SHA remoto. Continue com as próximas tarefas autorizadas até chegar perto do limite da janela de cinco horas, reservando margem para concluir e publicar a rodada em andamento.
 
 ## Plan and acceptance
 
-Load the pinned MusicProgressBar under inert player state. Compare
-elapsed and duration text, the idle track and thumb colors, and
-normalized fill under ordinary and missing media. Match compatible
-typography and roles and handle invalid synthetic time inputs.
-Preserve preview seek behavior and compact layout. Run isolated
-differential, integrated, compact and disposable capture checks.
+Continue V32-06 within the synthetic Island Visual v1 laboratory. Inspect the pinned Music progress implementation and current preview slider; add paired checks for hover track/thumb geometry, pressed thumb geometry and compact seeking using equal synthetic durations. Keep interaction synthetic and local, and do not alter the separate policy on native slider interaction or claim playback integration.
 
-## Result and review
+Acceptance:
 
-The Music timer text and sampled track roles now agree with the
-isolated reference. Missing media and invalid inputs keep the
-laboratory progress bounded. Codex checked rendered label ink after
-the Loader settled and preserved synthetic seek routing.
-[Evidence and scope](../visual/island-control-music-experiment.md#paired-music-progress-roles).
+- The differential fixture compares source and preview hover and pressed geometry in a declared equal-duration setup.
+- A compact-width case verifies seek input remains reachable and emits the expected synthetic seek value without overflow or service access.
+- Focused differential, integrated and compact checks pass; report actual skips and failures.
+- Update the evidence report, concise project state and active round with commands, environment, results, review and exact next action.
+- Review the complete diff against the recorded base, commit in English, push without force and verify remote synchronization.
 
-The differential suite reported 112 passes and the known software
-shadow skip. Focused integrated, compact and disposable capture
-checks reported four, three and fifteen passes, with zero failures.
-The private CPU-backed OpenGL and Vulkan suites each reported
-seventeen passes and zero failures or skips. The previous complete
-notebook run remains in the [OSD report](../visual/island-transient-experiment.md#paired-osd-capsule-trajectories).
+## Checkpoint
+
+Plan published before implementation. First implementation step: inspect source slider interaction states and fixture geometry, then add focused assertions and evidence. No daemonized processes, live compositor, real media service or production integration are in scope.
