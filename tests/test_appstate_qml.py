@@ -87,22 +87,41 @@ class OriginalAppStateTest(unittest.TestCase):
             (io/'Process.qml').write_text('import QtQuick\nQtObject { property var command; property bool running: false; signal exited() }\n')
             (io/'SocketServer.qml').write_text('import QtQuick\nQtObject { property string path; property bool active: false; property Component handler }\n')
             (io/'Socket.qml').write_text('import QtQuick\nQtObject { property bool connected: false }\n')
-            components=module('qs/Core/Components', 'module qs.Core.Components\nDummy 1.0 Dummy.qml\nThemedShadow 1.0 ThemedShadow.qml\nAnimatedMinflair 1.0 AnimatedMinflair.qml\nThemedText 1.0 ThemedText.qml\n')
+            components=module('qs/Core/Components', 'module qs.Core.Components\nDummy 1.0 Dummy.qml\nThemedShadow 1.0 ThemedShadow.qml\nAnimatedMinflair 1.0 AnimatedMinflair.qml\nThemedText 1.0 ThemedText.qml\nSvgIcon 1.0 SvgIcon.qml\n')
             shutil.copyfile(LAB/'original/ThemedShadow.qml', components/'ThemedShadow.qml')
             (components/'ThemedText.qml').write_text('import QtQuick\nimport qs.Core\nimport qs.Core.Services\nText { property int customSize: 12; font.family: Constants.fontFamily; font.pixelSize: Math.round(customSize * SettingsService.fontScale); color: Theme.fg }\n')
             (components/'AnimatedMinflair.qml').write_text('import QtQuick\nRectangle { property real iconSize: 20; property bool animationsEnabled: false; property bool enableIntroAnim: false; property bool enableIntervalAnim: false; width: iconSize; height: iconSize; color: "red" }\n')
-            bars=module('qs/Modules/Bar/Components', 'module qs.Modules.Bar.Components\nWorkspaces 1.0 Workspaces.qml\nRecordingIndicator 1.0 RecordingIndicator.qml\nSyntheticMedia 1.0 SyntheticMedia.qml\nSyntheticBars 1.0 SyntheticBars.qml\nSyntheticTray 1.0 SyntheticTray.qml\nSystemTrayGroup 1.0 SystemTrayGroup.qml\n')
+            (components/'SvgIcon.qml').write_text(
+                'import QtQuick\nItem { property string icon; property color iconColor; '
+                'property bool flat; property real iconSize; implicitWidth: iconSize; implicitHeight: iconSize }\n'
+            )
+            bars=module('qs/Modules/Bar/Components', 'module qs.Modules.Bar.Components\nWorkspaces 1.0 Workspaces.qml\nRecordingIndicator 1.0 RecordingIndicator.qml\nSyntheticMedia 1.0 SyntheticMedia.qml\nSyntheticBars 1.0 SyntheticBars.qml\nSyntheticTray 1.0 SyntheticTray.qml\nSystemTrayGroup 1.0 SystemTrayGroup.qml\nMiniCavaBars 1.0 MiniCavaBars.qml\n')
             (bars/'Workspaces.qml').write_text('import QtQuick\nItem { property int activeWorkspace: 1; property var occupiedWorkspaces: []; property int workspaceCount: 5; property bool animationsEnabled: false; signal selected(int workspace); property bool compact; property color bgColor; property int containerPadding; property int dotSpacing; implicitWidth: 30; implicitHeight: 10 }\n')
             (bars/'RecordingIndicator.qml').write_text('import QtQuick\nItem { property int customHeight: 0; visible: false; implicitWidth: 0; implicitHeight: 0 }\n')
             for component in ('SyntheticMedia.qml', 'SyntheticBars.qml', 'SyntheticTray.qml'):
                 shutil.copyfile(LAB/'preview/imports/qs/Modules/Bar/Components'/component, bars/component)
             (bars/'SystemTrayGroup.qml').write_text('import QtQuick\nimport qs.Core.Services\nSyntheticTray { available: SettingsService.syntheticTrayAvailable }\n')
+            (bars/'MiniCavaBars.qml').write_text('import QtQuick\nItem {}\n')
             for name in ('original', 'adapted'):
                 lab = module('Visual' + name.title(), 'module Visual' + name.title() + '\nConvexShape 1.0 ConvexShape.qml\nCalendarWidget 1.0 CalendarWidget.qml\nIslandBackground 1.0 IslandBackground.qml\nIslandLeftPill 1.0 IslandLeftPill.qml\nIslandClock 1.0 IslandClock.qml\nClockText 1.0 ClockText.qml\nIslandRightPill 1.0 IslandRightPill.qml\nIslandMediaArt 1.0 IslandMediaArt.qml\nAnimatedMinflair 1.0 AnimatedMinflair.qml\n')
                 for component in ('ConvexShape.qml', 'CalendarWidget.qml', 'IslandBackground.qml', 'IslandLeftPill.qml', 'IslandClock.qml', 'IslandRightPill.qml', 'AnimatedMinflair.qml'):
                     shutil.copyfile(LAB/name/component, lab/component)
                 (lab/'IslandMediaArt.qml').write_text('import QtQuick\nimport qs.Core.Services\nimport qs.Modules.Bar.Components\nSyntheticMedia { showMedia: SettingsService.islandRightMode === \"music\"; playing: MprisService.isPlaying }\n')
+                center = 'IslandCenterPill' if name == 'original' else 'IslandCenterPartial'
+                with (lab/'qmldir').open('a') as qmldir:
+                    qmldir.write(f'{center} 1.0 {center}.qml\n')
+                shutil.copyfile(LAB/name/f'{center}.qml', lab/f'{center}.qml')
+                if name == 'original':
+                    (lab/'IslandNotifLayer.qml').write_text(
+                        'import QtQuick\nItem { property var notificationService; '
+                        'property bool isHostPanel; property real openProgress; '
+                        'property real notifProgress; property bool hasActiveNotifications: false; '
+                        'property bool isRemovingNotif: false; property real notifW: 380; '
+                        'property real notifH: 36 }\n'
+                    )
                 if name == 'adapted':
+                    for component in ('TransientOverlay.qml', 'NotificationBody.qml'):
+                        shutil.copyfile(LAB/name/component, lab/component)
                     shutil.copyfile(LAB/name/'ClockText.qml',lab/'ClockText.qml')
                     shutil.copyfile(LAB/name/'CalendarText.qml',lab/'CalendarText.qml')
             (components/'Dummy.qml').write_text('import QtQuick\nQtObject {}\n')
@@ -113,9 +132,9 @@ class OriginalAppStateTest(unittest.TestCase):
             tray=module('Quickshell/Services/SystemTray', 'module Quickshell.Services.SystemTray\nsingleton SystemTray 1.0 SystemTray.qml\n')
             (tray/'SystemTray.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property var items: null }\n')
             core=module('qs/Core', 'module qs.Core\nsingleton Constants 1.0 Constants.qml\nsingleton Theme 1.0 Theme.qml\n')
-            (core/'Constants.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property real durationFactor: 1; property int animUltraSlow: 400; property int size3Xl: 32; property string fontFamily: "Geist"; property int sizeXl: 20; property int sizeMd: 14; property int sizeSm: 12; property int size3Xs: 2; property int animFast: 150; property int size2Xs: 4; property int size2Xl: 24; property int islandBarHeight: 36; property int size4Xl: 40; property int sizeLg: 16; property int sizeXs: 8; property int animNormal: 250; property int animExpressive: 500 }\n')
-            (core/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property color fg: "#d1d1d1"; property color muted: Qt.rgba(fg.r,fg.g,fg.b,0.4); property color accent: "#a77ef5"; property color bgSecondary: Qt.rgba(fg.r*0.3+accent.r*0.7,fg.g*0.3+accent.g*0.7,fg.b*0.3+accent.b*0.7,0.06); property color bg: "black"; property color shadow: "black"; property bool isDark: true }\n')
-            svc=module('qs/Core/Services', 'module qs.Core.Services\nsingleton AppState 1.0 AppState.qml\nsingleton SettingsService 1.0 SettingsService.qml\nsingleton DisplayProfileService 1.0 DisplayProfileService.qml\nsingleton HyprlandService 1.0 HyprlandService.qml\nsingleton SystemInfoService 1.0 SystemInfoService.qml\nsingleton RecorderService 1.0 RecorderService.qml\nsingleton MprisService 1.0 MprisService.qml\n')
+            (core/'Constants.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property real durationFactor: 1; property int animUltraSlow: 400; property int size3Xl: 32; property string fontFamily: "Geist"; property int sizeXl: 20; property int sizeMd: 14; property int sizeSm: 12; property int size3Xs: 2; property int animFast: 150; property int size2Xs: 4; property int size2Xl: 24; property int islandBarHeight: 36; property int size4Xl: 40; property int sizeLg: 16; property int sizeXs: 8; property int animNormal: 250; property int animExpressive: 500; property int animSlow: 350 }\n')
+            (core/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property color fg: "#d1d1d1"; property color muted: Qt.rgba(fg.r,fg.g,fg.b,0.4); property color accent: "#a77ef5"; property color bgSecondary: Qt.rgba(fg.r*0.3+accent.r*0.7,fg.g*0.3+accent.g*0.7,fg.b*0.3+accent.b*0.7,0.06); property color bg: "black"; property color shadow: "black"; property color border: "#444444"; property bool isDark: true }\n')
+            svc=module('qs/Core/Services', 'module qs.Core.Services\nsingleton AppState 1.0 AppState.qml\nsingleton SettingsService 1.0 SettingsService.qml\nsingleton DisplayProfileService 1.0 DisplayProfileService.qml\nsingleton HyprlandService 1.0 HyprlandService.qml\nsingleton SystemInfoService 1.0 SystemInfoService.qml\nsingleton RecorderService 1.0 RecorderService.qml\nsingleton MprisService 1.0 MprisService.qml\nsingleton OsdService 1.0 OsdService.qml\n')
             shutil.copyfile(source, svc/'AppState.qml')
             (svc/'SettingsService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string islandRightMode: "control"; property bool islandShowTray: false; property bool syntheticTrayAvailable: false; property bool clock24h: true; property bool clockSeconds: false; property bool clockShowDate: false; property real fontScale: 1; property bool islandShowWorkspaces: false; property string barStyle: "convex"; readonly property bool barConvexMode: barStyle === "convex"; readonly property bool barIslandMode: barStyle === "island" }\n')
             (svc/'DisplayProfileService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool gameModeActive: false }\n')
@@ -123,6 +142,12 @@ class OriginalAppStateTest(unittest.TestCase):
             (svc/'SystemInfoService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property date currentTime: new Date(2026, 10, 16, 12, 34, 56); property string powerProfile: "balanced" }\n')
             (svc/'RecorderService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool running: false }\n')
             (svc/'MprisService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property var activePlayer: null; property bool isPlaying: false }\n')
+            (svc/'OsdService.qml').write_text(
+                'pragma Singleton\nimport QtQuick\nQtObject { property bool isOpen: false; '
+                'property bool showProgress: true; property bool isMuted: false; '
+                'property string icon; property string title; property string valueText; '
+                'property real level: 0 }\n'
+            )
             env={'HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),'XDG_CACHE_HOME':str(home/'cache'),
                  'XDG_RUNTIME_DIR':str(home),'QT_QPA_PLATFORM':'offscreen','QT_QUICK_BACKEND':'software',
                  'QML_IMPORT_PATH':str(modules),'PATH':'/usr/bin:/bin','DBUS_SESSION_BUS_ADDRESS':'unix:path=/nonexistent','LANG':'C'}
@@ -140,7 +165,9 @@ class OriginalAppStateTest(unittest.TestCase):
             self.assertIn('PASS   : qmltestrunner::LogoDifferential::test_static_vector', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandRightDifferential::test_states_and_geometry', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandClockDifferential::test_clock_variations', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_motion', run.stdout)
             self.assertNotIn('TypeError:', run.stdout)
+            self.assertNotIn('ReferenceError:', run.stdout)
             self.assertIn("VisualDifferential::test_island_shadow_raster", run.stdout)
             self.assertIn("PASS   : qmltestrunner::VisualDifferential::test_transparent_composition", run.stdout)
             self.assertIn("PASS   : qmltestrunner::VisualDifferential::test_island_shadow_contract", run.stdout)

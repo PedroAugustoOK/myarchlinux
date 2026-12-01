@@ -95,6 +95,6 @@ TestCase {
         p.h1.isRemoving=true; p.h2.isRemoving=true; p.a.openProgress=0; p.b.openProgress=0
         Motion.compareSamples(test, p, false)
         tryCompare(p.a, "openProgress", 0); tryCompare(p.b, "openProgress", 0)
-        compare(p.h1.completions,1); compare(p.h2.completions,1); dispose(p)
+        tryCompare(p.h1, "completions", 1); tryCompare(p.h2, "completions", 1); dispose(p)
     }
 }

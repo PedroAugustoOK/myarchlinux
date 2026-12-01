@@ -117,7 +117,7 @@ TestCase {
         p.a.openProgress=0; p.b.openProgress=0
         Motion.compareSamples(test, p, false)
         tryCompare(p.a, "openProgress", 0); tryCompare(p.b, "openProgress", 0)
-        compare(p.h1.completions,p.h2.completions); verify(p.h1.completions>0)
+        tryCompare(p.h1, "completions", 1); tryCompare(p.h2, "completions", 1)
         dispose(p)
     }
 

@@ -9,3 +9,23 @@ Preview host keeps left/center/right explicit, closes prior target before switch
 At 320 logical units, expanded center plus 58-wide playing media right pill can overlap because original-style clamping does not guarantee separation. Geometry is checked at 320/640/1280, but this is not multi-monitor validation. Source-style position and alpha masks are kept; no unapproved compact-layout correction. Shadows remain disabled and unvalidated. Captures are rendered Qt 6.12 offscreen/software at 1× with Geist resolved in the fixture; [preview instructions](../../experiments/visual/preview/README.md) identify synthetic assets and states. Stage-14 captures are retained. An initial capture-script validation incorrectly expected the new compact screenshot to have desktop width; that check failed before copying and was corrected to expect 320. No original checkout or graphical session changed. `quickshell_get_qt_type` provided read-only Qt 6.12 NumberAnimation documentation in this session.
 
 Final validation: `python -m unittest discover -s tests -v` passed 9 Python tests; nested differential Qt Quick Test reported 38 passed, 0 failed, 1 skipped (the pre-existing shadow check), and preview Qt Quick Test reported 9 passed, 0 failed, 0 skipped, including setup/cleanup. `experiments/visual/preview/capture.sh` reported 17 passed, 0 failed, 0 skipped. An existing WidgetLoader `enabled` override warning remains. The launcher was smoke-tested offscreen and terminated by its bounded timeout; this does not establish real Wayland rendering.
+
+## Paired center-pill motion
+
+The later [differential fixture](../../tests/qml/tst_island_center.qml) runs
+the preserved `IslandCenterPill` beside `IslandCenterPartial` with matched
+clock settings, a 760-unit container and a synthetic panel. Notification
+and OSD inputs are inactive. Single-pill mode and compact clamping are
+outside this fixture.
+
+The fixtures agree on idle width, loader ownership, and the width,
+height, radius, centering, vertical translation, panel opacity and scale
+at eight progress landmarks in each direction. Open and close sampling
+uses 20 ms intervals and a 0.06 normalized progress tolerance. It requires
+at least two distinct interior samples in each direction. Interrupted
+closing produces no completion callback, a subsequent uninterrupted
+close produces one, and clearing the target unloads the panel. The test
+waits for the completion signal independently of Qt's near-endpoint
+numeric comparison. These results cover the component geometry and
+motion under identical host inputs. Host state transitions, transient
+motion, raster output and compositor focus remain separate.

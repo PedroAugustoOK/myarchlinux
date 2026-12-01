@@ -32,7 +32,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence).
 - V23-07 motion and shadows: **partially resolved** with
   [matched Island and Convex shadows](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison)
-  and [paired side-pill motion](docs/visual/island-left-pill-experiment.md#paired-motion-samples).
+  and paired [side-pill](docs/visual/island-left-pill-experiment.md#paired-motion-samples)
+  and [center-pill motion](docs/visual/island-center-expansion.md#paired-center-pill-motion).
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
@@ -60,7 +61,7 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 The notification text probe reported twelve passes each on private
 CPU-backed OpenGL and Vulkan, with zero failures or skips.
 
-The paired motion round reported 17 Python, 48 differential Qt,
+The paired center-motion round reported 17 Python, 52 differential Qt,
 145 integrated Qt and 16 compact Qt passes, zero failures and the known
 software-shadow skip.
 
