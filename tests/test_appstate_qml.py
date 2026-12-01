@@ -92,7 +92,8 @@ class OriginalAppStateTest(unittest.TestCase):
             components=module('qs/Core/Components', 'module qs.Core.Components\nDummy 1.0 Dummy.qml\nThemedShadow 1.0 ThemedShadow.qml\nAnimatedMinflair 1.0 AnimatedMinflair.qml\nThemedText 1.0 ThemedText.qml\nSvgIcon 1.0 SvgIcon.qml\n')
             with (components/'qmldir').open('a') as qmldir:
                 qmldir.write('TypewriterText 1.0 TypewriterText.qml\nDivider 1.0 Divider.qml\nCard 1.0 Card.qml\n')
-                qmldir.write('InfoRow 1.0 InfoRow.qml\nThemedButton 1.0 ThemedButton.qml\n')
+                qmldir.write('InfoRow 1.0 InfoRow.qml\nThemedButton 1.0 ThemedButton.qml\n'
+                             'SvgIconButton 1.0 SvgIconButton.qml\n')
             shutil.copyfile(LAB/'original/TypewriterText.qml', components/'TypewriterText.qml')
             for name, destination in (
                 ('Core/Components/Divider.qml', components/'Divider.qml'),
@@ -124,6 +125,12 @@ class OriginalAppStateTest(unittest.TestCase):
                 'import QtQuick\nItem { property string icon; property color iconColor; property color color; '
                 'property bool flat; property real iconSize: 16; implicitWidth: iconSize; implicitHeight: iconSize }\n'
             )
+            (components/'SvgIconButton.qml').write_text(
+                'import QtQuick\nItem { property bool isActive; property bool disabled; '
+                'property string icon; property color iconColor; property real iconSize; '
+                'property string textIcon; property real textIconSize; property bool useCustomWidth; '
+                'signal clicked(); implicitWidth: textIcon === "Clear All" ? 64 : 58; implicitHeight: 26 }\n'
+            )
             bars=module('qs/Modules/Bar/Components', 'module qs.Modules.Bar.Components\nWorkspaces 1.0 Workspaces.qml\nRecordingIndicator 1.0 RecordingIndicator.qml\nSyntheticMedia 1.0 SyntheticMedia.qml\nSyntheticBars 1.0 SyntheticBars.qml\nSyntheticTray 1.0 SyntheticTray.qml\nSystemTrayGroup 1.0 SystemTrayGroup.qml\nMiniCavaBars 1.0 MiniCavaBars.qml\n')
             bar_module = module('qs/Modules/Bar', 'module qs.Modules.Bar\nDummy 1.0 Dummy.qml\n')
             (bar_module/'Dummy.qml').write_text('import QtQuick\nQtObject {}\n')
@@ -141,6 +148,16 @@ class OriginalAppStateTest(unittest.TestCase):
                 'import QtQuick\nItem { objectName: "fixtureNotificationBody"; property var notifData; '
                 'property bool isConvex; implicitHeight: 24 }\n'
             )
+            history = module(
+                'qs/Modules/NotificationCenter/Components',
+                'module qs.Modules.NotificationCenter.Components\n'
+                'NotificationGroupDelegate 1.0 NotificationGroupDelegate.qml\n',
+            )
+            (history/'NotificationGroupDelegate.qml').write_text(
+                'import QtQuick\nItem { property bool expanded; property var currentTime; '
+                'property var groupData; property var notificationService; height: 26; '
+                'signal clearGroupRequested(); signal toggleRequested() }\n'
+            )
             for name in ('original', 'adapted'):
                 lab = module('Visual' + name.title(), 'module Visual' + name.title() + '\nConvexShape 1.0 ConvexShape.qml\nCalendarWidget 1.0 CalendarWidget.qml\nIslandBackground 1.0 IslandBackground.qml\nIslandLeftPill 1.0 IslandLeftPill.qml\nIslandClock 1.0 IslandClock.qml\nClockText 1.0 ClockText.qml\nIslandRightPill 1.0 IslandRightPill.qml\nIslandMediaArt 1.0 IslandMediaArt.qml\nAnimatedMinflair 1.0 AnimatedMinflair.qml\n')
                 for component in ('ConvexShape.qml', 'CalendarWidget.qml', 'IslandBackground.qml', 'IslandLeftPill.qml', 'IslandClock.qml', 'IslandRightPill.qml', 'AnimatedMinflair.qml'):
@@ -157,9 +174,11 @@ class OriginalAppStateTest(unittest.TestCase):
                     with (lab/'qmldir').open('a') as qmldir:
                         qmldir.write('IslandBar 1.0 IslandBar.qml\nMusicCavaBars 1.0 MusicCavaBars.qml\n'
                                      'MusicProgressBar 1.0 MusicProgressBar.qml\n'
+                                     'NotificationCenter 1.0 NotificationCenter.qml\n'
                                      'SystemUsageCard 1.0 SystemUsageCard.qml\n'
                                      'SystemUsageMetric 1.0 SystemUsageMetric.qml\n')
-                    for component in ('MusicCavaBars.qml', 'SystemUsageCard.qml', 'SystemUsageMetric.qml'):
+                    for component in ('MusicCavaBars.qml', 'NotificationCenter.qml',
+                                      'SystemUsageCard.qml', 'SystemUsageMetric.qml'):
                         shutil.copyfile(LAB/name/component, lab/component)
                     (lab/'IslandComponents.qml').write_text(
                         """import QtQuick
@@ -197,8 +216,13 @@ QtObject {
             (tray/'SystemTray.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property var items: null }\n')
             mpris = module('Quickshell/Services/Mpris', 'module Quickshell.Services.Mpris\nDummy 1.0 Dummy.qml\n')
             (mpris/'Dummy.qml').write_text('import QtQuick\nQtObject {}\n')
+            notification_import = module(
+                'Quickshell/Services/Notifications',
+                'module Quickshell.Services.Notifications\nDummy 1.0 Dummy.qml\n',
+            )
+            shutil.copyfile(mpris/'Dummy.qml', notification_import/'Dummy.qml')
             core=module('qs/Core', 'module qs.Core\nsingleton Constants 1.0 Constants.qml\nsingleton Theme 1.0 Theme.qml\n')
-            (core/'Constants.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property real durationFactor: 1; property int animUltraSlow: 400; property int size3Xl: 32; property string fontFamily: "Geist"; property int sizeXl: 20; property int sizeMd: 14; property int sizeSm: 12; property int size3Xs: 2; property int animFast: 150; property int size2Xs: 4; property int size2Xl: 24; property int islandBarHeight: 36; property int size4Xl: 40; property int sizeLg: 16; property int sizeXs: 8; property int animNormal: 250; property int animExpressive: 500; property int animSlow: 350; property int animUltraFast: 100 }\n')
+            (core/'Constants.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property real durationFactor: 1; property int animUltraSlow: 400; property int size3Xl: 32; property string fontFamily: "Geist"; property int sizeXl: 20; property int sizeMd: 14; property int sizeSm: 12; property int size3Xs: 2; property int animFast: 150; property int size2Xs: 4; property int size2Xl: 24; property int islandBarHeight: 36; property int size4Xl: 40; property int size5Xl: 48; property int sizeLg: 16; property int sizeXs: 8; property int animNormal: 250; property int animExpressive: 500; property int animSlow: 350; property int animUltraFast: 100 }\n')
             (core/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property color fg: "#d1d1d1"; property color muted: Qt.rgba(fg.r,fg.g,fg.b,0.4); property color accent: "#a77ef5"; property color accentComplementary: "#f57eb6"; property color bgAccent: Qt.rgba(accent.r,accent.g,accent.b,0.1); property color bgSecondary: Qt.rgba(fg.r*0.3+accent.r*0.7,fg.g*0.3+accent.g*0.7,fg.b*0.3+accent.b*0.7,0.06); property color bgTertiary: "#17141d"; property color bg: "black"; property color shadow: "black"; property color border: "#444444"; property bool isDark: true }\n')
             svc=module('qs/Core/Services', 'module qs.Core.Services\nsingleton AppState 1.0 AppState.qml\nsingleton SettingsService 1.0 SettingsService.qml\nsingleton DisplayProfileService 1.0 DisplayProfileService.qml\nsingleton HyprlandService 1.0 HyprlandService.qml\nsingleton SystemInfoService 1.0 SystemInfoService.qml\nsingleton RecorderService 1.0 RecorderService.qml\nsingleton MprisService 1.0 MprisService.qml\nsingleton OsdService 1.0 OsdService.qml\n')
             shutil.copyfile(source, svc/'AppState.qml')
@@ -292,6 +316,9 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_motion', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_progress_osd_capsule_trajectories', run.stdout)
             self.assertIn('PASS   : qmltestrunner::NotificationMotionDifferential::test_replacement', run.stdout)
+            for width in (400, 260):
+                self.assertIn(f'PASS   : qmltestrunner::NotificationHistoryDifferential::test_text_roles({width})',
+                              run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardQuoteDifferential::test_typography', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandHostDifferential::test_rapid_handoff', run.stdout)
             for name in ('test_edge_fades', 'test_heading_and_username', 'test_palette'):

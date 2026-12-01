@@ -9,6 +9,8 @@ Item {
     property bool isClearingAll:false
     property var clearingIds: []
     readonly property var groups: buildGroups()
+    readonly property color textForeground: "#d1d1d1"
+    readonly property color mutedText: Qt.rgba(textForeground.r, textForeground.g, textForeground.b, 0.4)
     objectName:"notificationCenter"
     implicitWidth:400; implicitHeight:450
     width:implicitWidth; height:implicitHeight
@@ -36,8 +38,16 @@ Item {
         anchors.fill:parent; spacing:16
         RowLayout { Layout.fillWidth:true; spacing:8
             ColumnLayout { spacing:2
-                Text { text:"Notifications"; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:16; font.bold:true }
-                Text { objectName:"historyCount"; text:root.state.history.length ? root.state.history.length+(root.state.history.length===1 ? " active notification" : " active notifications") : "All caught up"; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:11 }
+                Text { text:"Notifications"; color:root.textForeground; font.family:"Geist"; font.pixelSize:16; font.bold:true }
+                Text {
+                    objectName: "historyCount"
+                    readonly property int count: root.state.history.length
+                    text: count === 0 ? "All caught up"
+                                      : count + (count === 1 ? " active notification" : " active notifications")
+                    color: root.mutedText
+                    font.family: "Geist"
+                    font.pixelSize: 10
+                }
             }
             Item { Layout.fillWidth:true }
             Rectangle {
@@ -68,8 +78,21 @@ Item {
             Column { objectName:"emptyHistory"; anchors.centerIn:parent; spacing:12; opacity:root.state.history.length===0 && !root.isClearingAll ? 1 : 0; visible:opacity>0.001
                 Behavior on opacity { enabled:root.animationsEnabled; NumberAnimation { duration:250; easing.type:Easing.OutCubic } }
                 NotificationIcon { objectName:"emptyBell"; anchors.horizontalCenter:parent.horizontalCenter; width:48; height:48; symbol:"bell"; tint:"#aaa3b3" }
-                Text { anchors.horizontalCenter:parent.horizontalCenter; text:"All caught up!"; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:15; font.bold:true }
-                Text { anchors.horizontalCenter:parent.horizontalCenter; text:"No new notifications at the moment."; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:11 }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "All caught up!"
+                    color: root.textForeground
+                    font.family: "Geist"
+                    font.pixelSize: 12
+                    font.bold: true
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "No new notifications at the moment."
+                    color: root.mutedText
+                    font.family: "Geist"
+                    font.pixelSize: 10
+                }
             }
             ListView { id:list; objectName:"historyList"; width:parent.width; height:parent.height; clip:true; spacing:8; model:root.groups; opacity:root.isClearingAll ? 0 : 1; x:root.isClearingAll ? 40 : 0; scale:root.isClearingAll ? 0.94 : 1
                 visible:opacity>0.001 && (root.state.history.length>0 || root.isClearingAll)

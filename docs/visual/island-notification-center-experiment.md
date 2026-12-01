@@ -25,3 +25,29 @@ The historical icon description above predates the independently drawn 48-unit e
 ## Stage 44 — navigation marks and accessible actions
 
 Group and individual close marks and the group chevron use the small project-drawn `NavigationIcon`; existing event handlers, removal timing and history semantics are unchanged. The clear button now exposes its enabled state at the accessible item and both header actions handle native accessible press; this was tested at QML signal/property level, not with an assistive client. See [Stage 44](island-icon-fidelity.md#stage-44--navigation-and-menu-marks).
+
+## Paired notification-history text roles
+
+The [paired fixture](../../tests/qml/tst_notification_history.qml)
+loads the preserved [NotificationCenter](../../experiments/visual/original/NotificationCenter.qml)
+at the pinned revision. It uses an in-memory history and inert button,
+icon and group-delegate substitutes. Both sides receive the same zero,
+one and two synthetic entries at 400- and 260-unit panel allocations.
+The original fixture's count caption first exposed an 11-versus-10
+unit mismatch in the laboratory.
+
+The lab heading remains bold at 16 units. The count and empty-state
+detail use 10-unit Geist and 40% foreground. The empty-state title
+uses 12-unit bold Geist. The fixture checks settled empty visibility,
+matching labels, family, weight and size, text bounds within the lab
+panel, and peak red-channel ink within two 8-bit values on the shared
+background. The existing project bell and action surfaces retain their
+own rendering. The inert collaborators limit the comparison to the
+heading, count and empty-state text and their local bounds. The
+clear transition and group delegate visuals have separate contracts.
+
+Qt 6.12.1 offscreen/software reported four focused passes. The
+complete isolated suite reported 19 Python, 120 differential Qt,
+148 integrated Qt and 16 compact Qt passes, zero failures and the
+known software-shadow skip. Seven disposable capture checks passed
+and produced five scene PNGs and three detail PNGs.

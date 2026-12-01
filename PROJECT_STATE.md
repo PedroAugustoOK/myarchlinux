@@ -53,7 +53,7 @@ collects the measured contracts and differences for owner review.
   with [device marks and popup bounds](docs/visual/island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds)
   validated in Qt.
 - V32-06 palette and typography: **partially resolved** for the sampled
-  notification text, Dashboard roles,
+  notification text, [notification history text](docs/visual/island-notification-center-experiment.md#paired-notification-history-text-roles), Dashboard roles,
   System Usage colors and text, progress and discrete OSD, and
   [Music progress roles and compact interaction](docs/visual/island-control-music-experiment.md#paired-music-progress-interaction),
   including [pointer mapping and focused keyboard input](docs/visual/island-control-music-experiment.md#compact-music-seek-mapping-and-keyboard).
@@ -71,7 +71,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [compact Music seek round](docs/visual/island-control-music-experiment.md#compact-music-seek-mapping-and-keyboard)
+The [notification history text round](docs/visual/island-notification-center-experiment.md#paired-notification-history-text-roles)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the deadlines. The known software-shadow skip, WidgetLoader
