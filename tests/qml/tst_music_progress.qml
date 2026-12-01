@@ -33,7 +33,6 @@ TestCase {
             width: 380
             height: implicitHeight
             isVisibleOnScreen: false
-            enabled: false
         }
     }
 
@@ -49,8 +48,13 @@ TestCase {
         }
     }
 
+    SignalSpy { id: musicIntent; signalName: "intent" }
+
     function cleanup() {
+        musicIntent.target = null
+        musicIntent.clear()
         Services.MprisService.activePlayer = null
+        player.position = 75.4
     }
 
     function matchTimeText(first, second, expected) {
@@ -75,8 +79,8 @@ TestCase {
         verify(ink > 6, "visible ink for " + label.text + " at " + origin + ": " + ink)
     }
 
-    function test_playback_and_missing_media() {
-        const scene = createTemporaryObject(sceneFactory, test)
+    function openMusic(width) {
+        const scene = createTemporaryObject(sceneFactory, test, { width: width })
         scene.syntheticState.artwork = false
         scene.syntheticState.position = player.position
         scene.syntheticState.duration = player.length
@@ -85,6 +89,12 @@ TestCase {
         tryVerify(() => scene.centerPill.activeItem !== null)
         const panel = scene.centerPill.activeItem
         tryCompare(panel.parent, "opacity", 1)
+        return scene
+    }
+
+    function test_playback_and_missing_media() {
+        const scene = openMusic(1280)
+        const panel = scene.centerPill.activeItem
         const progress = findChild(panel, "musicProgress")
         const track = findChild(panel, "musicTrack")
         const fill = findChild(panel, "musicTrackFill")
@@ -131,5 +141,73 @@ TestCase {
         compare(elapsed.text, "0:00")
         compare(progress.value, 0)
         verify(progress.enabled)
+    }
+
+    function verifyGeometry(track, fill, thumb, trackHeight, thumbWidth) {
+        tryCompare(track, "height", trackHeight)
+        tryCompare(fill, "height", trackHeight)
+        tryCompare(thumb, "width", thumbWidth)
+        compare(thumb.height, thumbWidth)
+        compare(thumb.radius, thumbWidth / 2)
+        compare(track.radius, trackHeight / 2)
+        fuzzyCompare(thumb.mapToItem(track, 0, thumb.height / 2).y, trackHeight / 2, 0.5)
+    }
+
+    function test_hover_press_and_compact_seek() {
+        const scene = openMusic(320)
+        const panel = scene.centerPill.activeItem
+        const slider = findChild(panel, "musicProgress")
+        const track = findChild(panel, "musicTrack")
+        const fill = findChild(panel, "musicTrackFill")
+        const thumb = findChild(panel, "musicThumb")
+        const sourceArea = reference.children[0]
+        const [sourceTrack, sourceFill, sourceThumb] = sourceArea.children
+        const origin = slider.mapToItem(scene, 0, 0)
+        verify(origin.x >= 0 && origin.x + slider.width <= scene.width
+               && origin.y >= 0 && origin.y + slider.height <= scene.height,
+               "compact slider bounds")
+        musicIntent.target = panel
+        verify(musicIntent.valid)
+        musicIntent.clear()
+
+        mouseMove(test, 500, 30)
+        verifyGeometry(sourceTrack, sourceFill, sourceThumb, 3, 6)
+        verifyGeometry(track, fill, thumb, 3, 6)
+
+        const sourceX = sourceArea.width / 2
+        const sourceY = sourceArea.height / 2
+        mouseMove(sourceArea, sourceX, sourceY)
+        tryCompare(sourceArea, "isInteractive", true)
+        verifyGeometry(sourceTrack, sourceFill, sourceThumb, 5, 10)
+        compare(player.position, 75.4)
+        mousePress(sourceArea, sourceX, sourceY, Qt.LeftButton)
+        verifyGeometry(sourceTrack, sourceFill, sourceThumb, 5, 12)
+        fuzzyCompare(player.position, 120, player.length / sourceArea.width)
+        mouseRelease(sourceArea, sourceX, sourceY, Qt.LeftButton)
+        verifyGeometry(sourceTrack, sourceFill, sourceThumb, 5, 10)
+
+        const sliderX = track.x + track.width / 2
+        const sliderY = slider.height / 2
+        mouseMove(slider, sliderX, sliderY)
+        tryCompare(slider, "hovered", true)
+        verifyGeometry(sourceTrack, sourceFill, sourceThumb, 3, 6)
+        verifyGeometry(track, fill, thumb, 5, 10)
+        compare(panel.state.position, 75.4)
+        compare(musicIntent.count, 0)
+        mousePress(slider, sliderX, sliderY, Qt.LeftButton)
+        verify(slider.pressed)
+        verifyGeometry(track, fill, thumb, 5, 12)
+        mouseRelease(slider, sliderX, sliderY, Qt.LeftButton)
+        verify(!slider.pressed)
+        verifyGeometry(track, fill, thumb, 5, 10)
+        verify(musicIntent.count > 0)
+        const [action, value] = musicIntent.signalArguments[musicIntent.count - 1]
+        compare(action, "seek")
+        compare(panel.state.position, value)
+        fuzzyCompare(value, 120, panel.state.duration / (track.width - 12))
+        fuzzyCompare(fill.width / track.width, sourceFill.width / sourceTrack.width, 0.01)
+
+        mouseMove(test, 500, 30)
+        verifyGeometry(track, fill, thumb, 3, 6)
     }
 }

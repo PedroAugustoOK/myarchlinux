@@ -97,6 +97,7 @@ Item {
                 Lab.TypewriterText { Layout.fillWidth: true; text: root.state.media ? root.state.artist : (root.state.playerConfigured ? "Open a music player to get started" : "Click below to configure"); color: "#f57eb6"; customSize: 12; elide: Text.ElideRight; animationsEnabled: root.animationsEnabled }
                 Slider {
                     id: progress; objectName: "musicProgress"; implicitHeight: 14; Layout.fillWidth: true; from: 0; to: 1
+                    hoverEnabled: true
                     enabled: root.state.media && Number.isFinite(root.state.duration) && root.state.duration > 0
                     value: enabled && Number.isFinite(root.state.position)
                            ? Math.max(0, Math.min(1, root.state.position / root.state.duration)) : 0

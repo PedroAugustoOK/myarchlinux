@@ -53,7 +53,7 @@ collects the measured contracts and differences for owner review.
 - V32-06 palette and typography: **partially resolved** for the sampled
   notification text, Dashboard roles,
   System Usage colors and text, progress and discrete OSD, and
-  [Music progress roles](docs/visual/island-control-music-experiment.md#paired-music-progress-roles).
+  [Music progress roles and compact interaction](docs/visual/island-control-music-experiment.md#paired-music-progress-interaction).
 - Island Visual v1 is **not approved as complete**. See the [roadmap](ROADMAP.md)
   for independent defects, priorities and proposed sequence.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
@@ -68,14 +68,12 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [OSD capsule round](docs/visual/island-transient-experiment.md#paired-osd-capsule-trajectories)
-has the latest suite counts. The
+The [Music progress interaction round](docs/visual/island-control-music-experiment.md#paired-music-progress-interaction)
+has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the deadlines. The known software-shadow skip, WidgetLoader
 property-cache warning and Wallpaper incubation/context messages remain.
 Nested Qt and Python counts describe their respective suites.
-The later [Music progress round](docs/visual/island-control-music-experiment.md#paired-music-progress-roles)
-has the latest differential and focused results.
 
 The [notification artwork probe](docs/visual/island-transient-experiment.md#synthetic-artwork-replacement-demo)
 reported seventeen passes each on private CPU-backed OpenGL and Vulkan, with

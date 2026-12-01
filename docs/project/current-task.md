@@ -2,8 +2,8 @@
 
 - **Round** `island-music-progress-interaction`
 - **Roadmap item** [V32-06](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex starts the paired Music progress interaction comparison from the published plan.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired Dashboard contribution-grid fade comparison under V23-05. Use the existing contribution palette fixture to compare both edge fades at the start, middle and end, including a grid that fits without scrolling.
 - **Comparison base** `97d60db66a10d582d236b94c5d9ec7645e5e7e94`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the completed round after plan publication.
@@ -27,6 +27,30 @@ Acceptance:
 - Update the evidence report, concise project state and active round with commands, environment, results, review and exact next action.
 - Review the complete diff against the recorded base, commit in English, push without force and verify remote synchronization.
 
-## Checkpoint
+## Result and review
 
-Plan published before implementation. First implementation step: inspect source slider interaction states and fixture geometry, then add focused assertions and evidence. No daemonized processes, live compositor, real media service or production integration are in scope.
+The pointer test reproduced a lab hover failure on Qt's software
+backend. Explicit Slider hover restores the source's settled 3/5-unit
+track and 6/10/12-unit thumb states. The 320-unit Single scene accepts
+a midpoint click and routes the observed synthetic seek intent to the
+local state. [Measured geometry and limitations](../visual/island-control-music-experiment.md#paired-music-progress-interaction).
+
+Codex reviewed the diff from the recorded base and checked bounds,
+hover without seeking, release and leave, and equal synthetic duration.
+The source test writes only to an inert player. The native lab Slider
+keeps its existing mapping, drag and keyboard policy.
+
+The plan was verified on remote main at
+`c67d4f46bd25b23529aa84701db00f510559949c` before implementation.
+
+## Verification
+
+Run `python -m unittest discover -s tests -v` with the pinned Minflair
+checkout. Qt 6.12.1 offscreen/software, isolated HOME/XDG and an
+inaccessible session bus reported 19 Python, 113 differential Qt,
+148 integrated Qt and 16 compact Qt passes with zero failures.
+The differential raster shadow test was the single known Qt skip.
+The focused Music fixture reported four passes. A disposable
+`qmltestrunner -input experiments/visual/preview/capture-panels` run
+with the preview imports and scale 1 reported fifteen passes, zero
+skips and thirteen valid 1280 × 720 PNGs.

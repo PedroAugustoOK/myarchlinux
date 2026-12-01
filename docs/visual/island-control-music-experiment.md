@@ -108,3 +108,37 @@ with zero failures or skips.
 The full isolated suite reported 17 Python, 47 differential Qt, 141 integrated
 Qt and 16 compact Qt passes, with zero failures and the known direct-offscreen
 software-shadow skip.
+
+## Paired Music progress interaction
+
+The [fixture](../../tests/qml/tst_music_progress.qml) sends Qt mouse
+events to the pinned reference and the Single-mode lab panel in a
+320-unit scene. Both start at 75.4 of 240 seconds. The reference
+[sets track and thumb state](https://github.com/t4lentles5/minflair/blob/d2d47d005932455ba5dadf82d7b7fec48c0d0ad6/config/quickshell/Modules/Music/Components/MusicProgressBar.qml#L22-L28)
+from its hoverable MouseArea and
+[seeks through the full area width](https://github.com/t4lentles5/minflair/blob/d2d47d005932455ba5dadf82d7b7fec48c0d0ad6/config/quickshell/Modules/Music/Components/MusicProgressBar.qml#L153-L175).
+The lab uses the native Qt Slider's handle travel and moved signal.
+
+The first isolated run left the lab's hovered property false on pointer
+entry. The [lab Slider](../../experiments/visual/preview/panels/Music.qml)
+now enables hover explicitly. Both fixtures settle at a centered
+3-unit track and 6-unit thumb while idle, 5 and 10 while hovered,
+and 5 and 12 while pressed. Release under the pointer restores
+5 and 10. Moving away restores 3 and 6. The test measures both
+track layers, radii and vertical alignment.
+
+The compact slider stays inside its scene, and hovering emits no seek.
+A midpoint press/release emits a local seek intent and updates the lab's
+synthetic state to 120 seconds within the tolerance for pointer rounding.
+The reference assigns the midpoint to its inert player on press. The
+fixture compares the settled fill fractions within 0.01. Slider
+mapping away from the midpoint, hover/press trajectories, source glow
+and real playback remain outside these measurements.
+
+Validation used Qt 6.12.1 offscreen/software, synthetic imports,
+Geist and isolated HOME/XDG with an inaccessible D-Bus address.
+The [round record](../project/current-task.md) at delivery reports
+the commands. The complete suite reported 19 Python, 113 differential
+Qt, 148 integrated Qt and 16 compact Qt passes, with zero failures
+and the known differential software-shadow skip. Focused Music and
+disposable panel capture reported four and fifteen passes respectively.

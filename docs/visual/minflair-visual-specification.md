@@ -18,8 +18,9 @@ an unresolved question. The diagrams are original schematic reconstructions.
 
 ## Current Island Visual v1 evidence
 
-This section reflects the laboratory at `f585f5948544df37f7c356c1a9298a95c826ea07`
-on 2026-12-01. Most checks use isolated Qt 6.12 software rendering
+This section builds on the laboratory baseline at
+`f585f5948544df37f7c356c1a9298a95c826ea07` on 2026-12-01.
+Individual reports identify later measurements. Most checks use isolated Qt 6.12 software rendering
 and synthetic service inputs. The private effect fixtures use CPU-backed
 OpenGL and Vulkan. The [roadmap](../../ROADMAP.md) tracks each defect,
 and the [project state](../../PROJECT_STATE.md) records the approved
@@ -32,6 +33,7 @@ scope.
 | Dashboard | Both wide fixtures measure 714 × 367. At 440 units the layouts share card order and spacing. Tested child roles cover profile, contribution cells, update states and quote typography. | [Composition](island-dashboard-experiment.md#paired-dashboard-composition), [quote](island-dashboard-experiment.md#v23-05-matched-quote-typography), [contribution cells](island-dashboard-experiment.md#v23-05-matched-contribution-colors) |
 | Notification and OSD | Paired title and body text, replacement trajectories and artwork masks have separate evidence. Progress and discrete OSD tests cover geometry, text and muted roles. | [Text](island-transient-experiment.md#matched-notification-text-evidence), [replacement](island-transient-experiment.md#paired-replacement-trajectories), [artwork](island-transient-experiment.md#synthetic-artwork-replacement-demo), [progress OSD](island-transient-experiment.md#paired-progress-osd), [discrete OSD](island-transient-experiment.md#paired-discrete-osd) |
 | Other motion and typography | Logo intro and counter-rotation, Music bars, and the prepared Usage ring fill and drain were sampled. Matching profile, update, metric and quote text applies to the tested Geist and synthetic palette inputs. | [Logo](island-fidelity-refinement.md#paired-logo-motion), [Music](island-control-music-experiment.md#paired-music-visualizer-motion), [Usage ring](island-system-usage-experiment.md#paired-system-usage-ring), [metric text](island-system-usage-experiment.md#paired-metric-typography) |
+| Music progress | With a synthetic 240-second duration, the reference and 320-unit laboratory panel agree on settled track height and thumb size at idle, hover and press. The compact midpoint seek emits a local intent. | [Progress interaction](island-control-music-experiment.md#paired-music-progress-interaction) |
 | Masks and shadows | Positive and negative raster controls support the sampled Wallpaper, Music art, notification art, Island shadow and standalone Convex layer effects. | [Wallpaper](island-wallpaper-experiment.md#private-wayland-validation), [Music art](island-control-music-experiment.md#v23-04-synthetic-cover-art), [Island shadow](codex-shadow-diagnostics.md#private-wayland-island-shadow-comparison), [Convex shadow](codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison) |
 
 ### Measured differences for owner review
@@ -52,7 +54,7 @@ performance and service integration require separate evidence and
 applicable authorization. Capture reproducibility retains its
 [existing evidence policy](island-capture-reproducibility.md).
 
-The complete run at this revision reports 19 Python, 108 differential Qt, 148
+The complete run at the baseline revision reported 19 Python, 108 differential Qt, 148
 integrated Qt and 16 compact Qt passes with zero failures and one
 known software-shadow skip. The private effect probe reports 17
 passes per backend. Reproduction and the reduced environment are

@@ -300,7 +300,8 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::DashboardUpdatesDifferential::test_status_roles', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardCompositionDifferential::test_layout', run.stdout)
             self.assertIn('PASS   : qmltestrunner::MusicVisualizerDifferential::test_motion', run.stdout)
-            self.assertIn('PASS   : qmltestrunner::MusicProgressDifferential::test_playback_and_missing_media', run.stdout)
+            for name in ('test_hover_press_and_compact_seek', 'test_playback_and_missing_media'):
+                self.assertIn('PASS   : qmltestrunner::MusicProgressDifferential::' + name, run.stdout)
             self.assertIn('PASS   : qmltestrunner::UsageRingDifferential::test_motion', run.stdout)
             self.assertIn('PASS   : qmltestrunner::UsageMetricDifferential::test_metric_text', run.stdout)
             self.assertNotIn('TypeError:', run.stdout)
