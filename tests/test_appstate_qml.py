@@ -152,8 +152,10 @@ class OriginalAppStateTest(unittest.TestCase):
                 shutil.copyfile(LAB/name/f'{overlay}.qml', lab/f'{overlay}.qml')
                 if name == 'original':
                     with (lab/'qmldir').open('a') as qmldir:
-                        qmldir.write('IslandBar 1.0 IslandBar.qml\nMusicCavaBars 1.0 MusicCavaBars.qml\n')
-                    shutil.copyfile(LAB/name/'MusicCavaBars.qml', lab/'MusicCavaBars.qml')
+                        qmldir.write('IslandBar 1.0 IslandBar.qml\nMusicCavaBars 1.0 MusicCavaBars.qml\n'
+                                     'SystemUsageCard 1.0 SystemUsageCard.qml\n')
+                    for component in ('MusicCavaBars.qml', 'SystemUsageCard.qml'):
+                        shutil.copyfile(LAB/name/component, lab/component)
                     (lab/'IslandComponents.qml').write_text(
                         """import QtQuick
 QtObject {
@@ -192,7 +194,7 @@ QtObject {
             (mpris/'Dummy.qml').write_text('import QtQuick\nQtObject {}\n')
             core=module('qs/Core', 'module qs.Core\nsingleton Constants 1.0 Constants.qml\nsingleton Theme 1.0 Theme.qml\n')
             (core/'Constants.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property real durationFactor: 1; property int animUltraSlow: 400; property int size3Xl: 32; property string fontFamily: "Geist"; property int sizeXl: 20; property int sizeMd: 14; property int sizeSm: 12; property int size3Xs: 2; property int animFast: 150; property int size2Xs: 4; property int size2Xl: 24; property int islandBarHeight: 36; property int size4Xl: 40; property int sizeLg: 16; property int sizeXs: 8; property int animNormal: 250; property int animExpressive: 500; property int animSlow: 350; property int animUltraFast: 100 }\n')
-            (core/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property color fg: "#d1d1d1"; property color muted: Qt.rgba(fg.r,fg.g,fg.b,0.4); property color accent: "#a77ef5"; property color accentComplementary: "#f57eb6"; property color bgSecondary: Qt.rgba(fg.r*0.3+accent.r*0.7,fg.g*0.3+accent.g*0.7,fg.b*0.3+accent.b*0.7,0.06); property color bgTertiary: "#17141d"; property color bg: "black"; property color shadow: "black"; property color border: "#444444"; property bool isDark: true }\n')
+            (core/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property color fg: "#d1d1d1"; property color muted: Qt.rgba(fg.r,fg.g,fg.b,0.4); property color accent: "#a77ef5"; property color accentComplementary: "#f57eb6"; property color bgAccent: Qt.rgba(accent.r,accent.g,accent.b,0.1); property color bgSecondary: Qt.rgba(fg.r*0.3+accent.r*0.7,fg.g*0.3+accent.g*0.7,fg.b*0.3+accent.b*0.7,0.06); property color bgTertiary: "#17141d"; property color bg: "black"; property color shadow: "black"; property color border: "#444444"; property bool isDark: true }\n')
             svc=module('qs/Core/Services', 'module qs.Core.Services\nsingleton AppState 1.0 AppState.qml\nsingleton SettingsService 1.0 SettingsService.qml\nsingleton DisplayProfileService 1.0 DisplayProfileService.qml\nsingleton HyprlandService 1.0 HyprlandService.qml\nsingleton SystemInfoService 1.0 SystemInfoService.qml\nsingleton RecorderService 1.0 RecorderService.qml\nsingleton MprisService 1.0 MprisService.qml\nsingleton OsdService 1.0 OsdService.qml\n')
             shutil.copyfile(source, svc/'AppState.qml')
             (svc/'SettingsService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string islandRightMode: "control"; property bool islandSinglePill: false; property bool islandShowTray: false; property bool syntheticTrayAvailable: false; property bool clock24h: true; property bool clockSeconds: false; property bool clockShowDate: false; property real fontScale: 1; property bool islandShowWorkspaces: false; property string barStyle: "convex"; readonly property bool barConvexMode: barStyle === "convex"; readonly property bool barIslandMode: barStyle === "island" }\n')
@@ -274,6 +276,7 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::DashboardProfileDifferential::test_statistics', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardUpdatesDifferential::test_status_roles', run.stdout)
             self.assertIn('PASS   : qmltestrunner::MusicVisualizerDifferential::test_motion', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::UsageRingDifferential::test_motion', run.stdout)
             self.assertNotIn('TypeError:', run.stdout)
             self.assertNotIn('ReferenceError:', run.stdout)
             self.assertIn("VisualDifferential::test_island_shadow_raster", run.stdout)

@@ -22,14 +22,14 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 | [V23-04](docs/visual/island-control-music-experiment.md#v23-04-synthetic-cover-art) | Music artwork: **resolved for the synthetic cover** | P2 | Keep the private RHI mask controls and the software stand-in. |
 | [V23-05](docs/visual/island-dashboard-experiment.md#v23-05-matched-profile-statistics) | Dashboard card fidelity: **partially resolved** | P2 | Paired quote, contribution cells, update status and profile sections covered. Full composition evidence remains open. |
 | [V23-06](docs/visual/island-transient-experiment.md#synthetic-artwork-replacement-demo) | Transient notification appearance/motion: **partially resolved** | P2 | Matched text and timing plus source and synthetic artwork masks validated. The extra app line, fixed artwork size and B-to-A direction are documented differences. |
-| [V23-07](docs/visual/island-center-expansion.md#paired-island-host-handoff) | Motion and shadows: **partially resolved** | P2 | Island/Convex shadows, pills, logo, Music visualizer and host routing sampled. Broader motion and physical runtime evidence remain separate. |
+| [V23-07](docs/visual/island-center-expansion.md#paired-island-host-handoff) | Motion and shadows: **partially resolved** | P2 | Shadows, pills, logo, Music visualizer, System Usage ring and host routing sampled. Broader motion and physical runtime evidence remain separate. |
 | [V23-08](docs/visual/island-visual-quality-gate.md) | Detail capture framing: **resolved** | Low (historical) | Preserve framing and timer-bar controls. |
 | [V32-01](docs/visual/island-wallpaper-experiment.md#private-wayland-validation) | Wallpaper mask/gradient validation: **resolved in private CPU-RHI scope** | P2 | Keep software fallback and retain OpenGL/Vulkan controls. Physical GPU and production integration are outside this result. |
 | [V32-02](docs/visual/island-capture-reproducibility.md) | Capture reproducibility: **partially resolved; investigation suspended** | P2 | Use A/B/C evidence policy; do not restart automatically. |
 | [V32-03](docs/visual/island-tray-menu-experiment.md#v32-03-keyboard-navigation) | Tray keyboard navigation: **resolved in the synthetic preview** | P2 | Preserve the Qt key-event coverage. Compositor focus remains part of V32-04. |
 | [V32-04](docs/visual/island-visual-v1-audit.md) | Runtime host, layer-shell and multi-output: **pending separate authorization** | P2 | Define isolated runtime tests and output ownership without touching active session. |
 | [V32-05](docs/visual/island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds) | System Usage selectors and icons: **resolved for the synthetic contract** | P2 | Keep popup bounds and lifecycle controls. Source SVG parity and whole-widget raster remain separate evidence. |
-| [V32-06](docs/visual/island-visual-v1-audit.md) | Palette and typography: **partially resolved** | P3 | Paired notification text and Dashboard quote, contribution, repository and update roles validated. Other comparable roles remain open. |
+| [V32-06](docs/visual/island-visual-v1-audit.md) | Palette and typography: **partially resolved** | P3 | Paired notification text, Dashboard text and surfaces, and System Usage ring colors validated. Other comparable roles remain open. |
 
 ## Proposed sequence
 

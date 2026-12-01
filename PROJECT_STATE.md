@@ -50,7 +50,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   with [device marks and popup bounds](docs/visual/island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds)
   validated in Qt.
 - V32-06 palette and typography: **partially resolved** for the sampled
-  notification text and Dashboard quote, contribution and repository roles.
+  notification text, Dashboard roles and
+  [System Usage ring](docs/visual/island-system-usage-experiment.md#paired-system-usage-ring).
 - Island Visual v1 is **not approved as complete**. See the [roadmap](ROADMAP.md)
   for independent defects, priorities and proposed sequence.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated

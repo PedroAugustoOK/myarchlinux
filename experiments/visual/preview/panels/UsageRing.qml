@@ -8,7 +8,9 @@ Item {
     property string kind:"usage"
     property color accent:"#a77ef5"
     property color complement:"#f57eb6"
-    property color inactive:"#211e27"
+    property color inactive:Qt.rgba((209 / 255) * 0.3 + accent.r * 0.7,
+                                    (209 / 255) * 0.3 + accent.g * 0.7,
+                                    (209 / 255) * 0.3 + accent.b * 0.7, 0.06)
     readonly property int size:90
     readonly property int segmentCount:24
     readonly property real clampedUsage:Math.max(0,Math.min(100,usage))
@@ -21,7 +23,13 @@ Item {
     readonly property real heat:Math.max(0,Math.min(1,(clampedUsage-60)/40))
     implicitWidth:size; implicitHeight:size; width:size; height:size
     objectName:kind+"Ring"
-    function mix(a,b,t) { let f=Math.max(0,Math.min(1,t)); return Qt.rgba(a.r+(b.r-a.r)*f,a.g+(b.g-a.g)*f,a.b+(b.b-a.b)*f,1) }
+    function mix(a, b, t) {
+        const fraction = Math.max(0, Math.min(1, t))
+        return Qt.rgba(a.r + (b.r - a.r) * fraction,
+                       a.g + (b.g - a.g) * fraction,
+                       a.b + (b.b - a.b) * fraction,
+                       a.a + (b.a - a.a) * fraction)
+    }
     Repeater {
         model:ring.segmentCount
         Rectangle {
@@ -42,7 +50,13 @@ Item {
             function syncLit() { litAnimation.stop(); if(!ring.animationsEnabled) lit=active ? 1 : 0; else litAnimation.restart() }
             onActiveChanged:syncLit()
             Component.onCompleted:syncLit()
-            Connections { target:ring; function onAnimationsEnabledChanged(){seg.syncLit()} }
+            Connections {
+                target: ring
+                function onAnimationsEnabledChanged() {
+                    if (!ring.animationsEnabled)
+                        seg.syncLit()
+                }
+            }
             SequentialAnimation { id:litAnimation; PauseAnimation { duration:seg.staggerDelay } NumberAnimation { target:seg; property:"lit"; to:seg.active ? 1 : 0; duration:150; easing.type:Easing.OutCubic } }
             Behavior on segmentColor { enabled:ring.animationsEnabled; ColorAnimation { duration:250; easing.type:Easing.OutCubic } }
         }

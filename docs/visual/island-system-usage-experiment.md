@@ -50,6 +50,32 @@ and the remaining model no longer needs a selector, the popup closes
 and the selected index remains valid. Qt 6.12 offscreen/software reported
 nine focused System Usage passes and three compact popup passes, with
 no failures. Native keyboard and mouse selection remain in use.
+
+## Paired System Usage ring
+
+The [ring fixture](../../tests/qml/tst_usage_ring.qml) pairs the
+preserved `SystemUsageCard` indicator and laboratory `UsageRing` on
+the same card background. At 0, 60, 75 and 100 percent, all 24 segments
+agree on position, rotation, size and declared color. Segment-center
+RGB values agreed within two 8-bit values per channel. The lab now
+uses the reference secondary alpha role and interpolates alpha
+toward the active color. The hot accent and clamped synthetic values
+remain explicit.
+
+Direct source updates intermittently left the reference's segment
+levels unchanged in the original offscreen measurement attempt. The
+cause was not established. The paired temporal fixture stages the
+new targets with motion disabled, then runs both existing sequential
+animation groups from matched starting levels. It compares first,
+middle and last segment traces within one adjacent 25 ms sample and
+0.04 normalized progress. It requires actual intermediate progress,
+ordered fill and drain, stable endpoints and correct interpolated
+alpha. The lab's ordinary update path and reduced-motion settling are
+checked separately.
+
+Qt 6.12 offscreen/software reported 94 differential passes with the
+known shadow skip, nine focused integrated passes, three compact
+passes and sixteen disposable capture passes, with zero failures.
 V32-05 is resolved for the documented laboratory selector and icon
 contracts. Source SVG parity and full original widget raster are separate
 visual evidence.
