@@ -1,13 +1,13 @@
 # Active development round
 
-- **Round** `island-dashboard-contribution-refresh-position`
+- **Round** `island-dashboard-composition-surfaces`
 - **Roadmap item** [V23-05](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Next actor and action** Codex plans a paired Dashboard composition surface comparison under V23-05. Use the existing four-card fixture to sample shared backgrounds and top borders at the wide allocation, and quantify the distinct quote treatment without editing palettes.
-- **Comparison base** `f201e6243fb58df1b007a42df1cbffe3411d09c0`
+- **Status** `Authorized`
+- **Next actor and action** Codex adds targeted wide Dashboard raster samples after the plan is verified remotely.
+- **Comparison base** `f1c350164d8268c410e351893adf4ce0dba25353`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
-- **Authorization** Continue bounded Dashboard visual-state and compact interaction comparisons with inert data.
+- **Authorization** Continue representative software raster comparisons with inert Dashboard data.
 
 > Continue o desenvolvimento do MyArchLinux seguindo o AGENTS.md e o fluxo em docs/project/CHATGPT.md. Atualize a referência de origin/main, confira se há mudanças locais e retome pelo docs/project/current-task.md publicado. O último checkpoint confirmado foi 97d60db66a10d582d236b94c5d9ec7645e5e7e94. Se main estiver mais avançada, siga o checkpoint mais recente.
 >
@@ -17,36 +17,14 @@
 
 ## Plan and acceptance
 
-Starting from an earlier browsed column, replace the synthetic
-contribution values with the same number of cells, grow the model,
-and resize the card. Measure current horizontal position and
-visible fade state after each step for both paired grids.
+Use the existing four-card pair at 714 units over the same synthetic
+background. Sample interior fill and straight top-border pixels of
+the comparable cards. Sample the quote region to distinguish the
+reference's open composition from the framed lab card.
 
-- Verify the model contents actually update at equal length.
-  Preserve meaningful observed browsing-policy differences for
-  review. Leave real GitHub services and profile data outside scope.
-- Run the focused paired and complete isolated checks. Review the
-  recorded base, write evidence and the exact next action, publish
-  the result and verify the remote SHA.
-
-## Result and review
-
-Both grids render the replacement levels. The reference returns to
-the end after a same-length refresh. The lab retains the sampled
-earlier offset. Model growth and viewport resizing return both to
-the end. [Refresh and fade evidence](../visual/island-dashboard-experiment.md#paired-contribution-refresh-position).
-
-Codex reviewed the diff from the recorded base. Position and both
-overlays are checked against an actual model update. The fixture
-uses new in-memory arrays and preserves the existing browsing policy.
-Remote main held the plan at
-`9405b13c10922dc631b11d57cfb32d7e265908c2` before implementation.
-
-## Verification
-
-The focused Qt 6.12.1 offscreen/software check reported three passes,
-zero failures and zero skips. The complete
-`python -m unittest discover -s tests -v` run reported 19 Python,
-154 differential Qt, 148 integrated Qt and 18 compact Qt passes,
-zero failures and the known differential software-shadow skip.
-`git diff --check` passed from the comparison base.
+- Cross-check rendered samples against their QML colors. Keep
+  comparisons local to sampled pixels and preserve the current
+  surface palette and separate capture reproducibility policy.
+- Run the focused comparison and complete isolated validation.
+  Review the diff, report the scope and exact next action, and
+  publish with a verified remote SHA.
