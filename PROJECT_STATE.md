@@ -28,7 +28,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 - V23-05 Dashboard cards: **partially resolved** after the contribution grid,
   update status, quote motion and [profile geometry](docs/visual/island-dashboard-experiment.md#v23-05-profile-geometry) refinements.
 - V23-06 transient notifications: **partially resolved** after the synthetic
-  replacement motion, height and [urgency marker](docs/visual/island-transient-experiment.md#v23-06-synthetic-urgency-markers) updates.
+  replacement motion, height, urgency markers and
+  [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence).
 - V23-07 motion and shadows: **partially resolved** with
   [matched Island and Convex shadows](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison)
   and [paired side-pill motion](docs/visual/island-left-pill-experiment.md#paired-motion-samples).
@@ -40,6 +41,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 - V32-05 System Usage: **resolved for the synthetic selector contract**,
   with [device marks and popup bounds](docs/visual/island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds)
   validated in Qt.
+- V32-06 palette and typography: **partially resolved** for the sampled
+  notification roles. The broader palette comparison remains open.
 - Island Visual v1 is **not approved as complete**. See the [roadmap](ROADMAP.md)
   for independent defects, priorities and proposed sequence.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
@@ -53,6 +56,9 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   operational or destructive actions and unapproved architecture decisions.
 
 ## Validation baseline
+
+The notification text probe reported twelve passes each on private
+CPU-backed OpenGL and Vulkan, with zero failures or skips.
 
 The paired motion round reported 17 Python, 48 differential Qt,
 145 integrated Qt and 16 compact Qt passes, zero failures and the known

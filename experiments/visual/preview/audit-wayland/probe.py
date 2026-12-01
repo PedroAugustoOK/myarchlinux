@@ -10,7 +10,7 @@ VISUAL_LAB = Path(__file__).resolve().parents[2]
 RUNNER = Path("/usr/lib/qt6/bin/qmltestrunner")
 VULKAN_DRIVER = Path("/usr/share/vulkan/icd.d/lvp_icd.json")
 
-# Only the visual inputs of the preserved wallpaper and shadow fixtures are supplied.
+# Only visual inputs of the preserved fixtures are supplied.
 STUBS = {
     "qs/Core/qmldir": "module qs.Core\nsingleton Theme 1.0 Theme.qml\nsingleton Constants 1.0 Constants.qml\n",
     "qs/Core/Theme.qml": """pragma Singleton
@@ -25,6 +25,7 @@ QtObject {
     readonly property color white: "white"
     readonly property color accent: "#a77ef5"
     readonly property color fg: "#d1d1d1"
+    readonly property color muted: Qt.rgba(fg.r, fg.g, fg.b, 0.4)
 }
 """,
     "qs/Core/Constants.qml": """pragma Singleton
@@ -76,6 +77,20 @@ Text {
     font.family: "Geist"
     font.pixelSize: customSize
 }
+""",
+    "qs/Modules/Notifications/Components/qmldir": """module qs.Modules.Notifications.Components
+NotificationIcon 1.0 NotificationIcon.qml
+NotificationProgressBar 1.0 NotificationProgressBar.qml
+""",
+    "qs/Modules/Notifications/Components/NotificationIcon.qml": """import QtQuick
+Item {
+    property var notifData
+    property color bgColor
+    readonly property bool isUrgencyIcon: true
+}
+""",
+    "qs/Modules/Notifications/Components/NotificationProgressBar.qml": """import QtQuick
+Item { property var notifData }
 """,
 }
 

@@ -42,6 +42,7 @@ TestCase {
     Component { id: maskFactory; MaskControl {} }
     Component { id: sceneFactory; Preview.PreviewScene { width: 1280; height: 720; animationsEnabled: false } }
     Component { id: shadowFrame; Rectangle { width: 400; height: 150; color: "white" } }
+    Component { id: adaptedNotification; Adapted.NotificationBody {} }
     Component {
         id: adaptedShadow
         Adapted.IslandBackground {
@@ -216,6 +217,77 @@ TestCase {
         scene.mediaMode = 0
         verify(fallback.visible && !fallback.standIn && !effect.visible)
         compare(image.source.toString(), "")
+    }
+
+    function findText(item, value) {
+        if (item.visible && item.text === value)
+            return item
+        for (const child of item.children) {
+            const match = findText(child, value)
+            if (match)
+                return match
+        }
+        return null
+    }
+
+    function countTextInk(frame, container, text) {
+        const origin = text.mapToItem(container, 0, 0)
+        let count = 0
+        for (let y = 0; y < Math.ceil(text.paintedHeight); ++y)
+            for (let x = 0; x < Math.ceil(text.width); ++x)
+                if (sample(frame, origin, x, y).r > 0.16)
+                    ++count
+        return count
+    }
+
+    function test_notification_text_reference_data() {
+        const longBody = "Words in a synthetic message wrap and elide at the allocated width. ".repeat(12).trim()
+        return [
+            {tag: "wide-short", width: 356, title: "Example notification", body: "Short message", lines: 1},
+            {tag: "wide-long", width: 356, title: "A long synthetic title ".repeat(8).trim(), body: longBody, lines: 2},
+            {tag: "compact-short", width: 256, title: "Example notification", body: "Short message", lines: 1},
+            {tag: "compact-long", width: 256, title: "A long synthetic title ".repeat(8).trim(), body: longBody, lines: 2}
+        ]
+    }
+
+    function test_notification_text_reference(data) {
+        const originalFactory = Qt.createComponent("../../original/NotificationDelegateContent.qml")
+        tryCompare(originalFactory, "status", Component.Ready)
+        const frame = createTemporaryObject(shadowFrame, test, {width: 1000, color: "#030107"})
+        const original = createTemporaryObject(originalFactory, frame, {
+            x: 20, y: 20, width: data.width + 24, height: 106,
+            notifData: {appName: "", summary: data.title, body: data.body}
+        })
+        const adapted = createTemporaryObject(adaptedNotification, frame, {
+            x: 532, y: 32, width: data.width, height: 82,
+            notifData: {app: "", title: data.title, body: data.body}
+        })
+        const originalTitle = findText(original, data.title)
+        const originalMessage = findText(original, data.body)
+        const adaptedTitle = findChild(adapted, "notificationTitle")
+        const adaptedMessage = findChild(adapted, "notificationMessage")
+        verify(originalTitle && originalMessage && adaptedTitle && adaptedMessage)
+        tryCompare(originalMessage, "lineCount", data.lines)
+        tryCompare(adaptedMessage, "lineCount", data.lines)
+        tryCompare(adaptedMessage, "width", originalMessage.width)
+
+        for (const [reference, actual] of [[originalTitle, adaptedTitle], [originalMessage, adaptedMessage]]) {
+            compare(actual.fontInfo.family, reference.fontInfo.family)
+            compare(actual.font.pixelSize, reference.font.pixelSize)
+            compare(actual.font.weight, reference.font.weight)
+            compare(actual.truncated, reference.truncated)
+            fuzzyCompare(actual.paintedWidth, reference.paintedWidth, 0.5)
+            fuzzyCompare(actual.paintedHeight, reference.paintedHeight, 0.5)
+            fuzzyCompare(actual.color.r, reference.color.r, 1 / 255)
+            fuzzyCompare(actual.color.a, reference.color.a, 1 / 255)
+            let raster
+            tryVerify(() => {
+                raster = grabImage(frame)
+                return countTextInk(raster, frame, reference) > 30 && countTextInk(raster, frame, actual) > 30
+            })
+        }
+        console.log("Notification font metrics", adaptedTitle.fontInfo.family,
+                    adaptedTitle.font.pixelSize, adaptedMessage.font.pixelSize)
     }
 
     function test_wallpaper_effect_and_reference() {

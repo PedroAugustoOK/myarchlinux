@@ -83,3 +83,21 @@ passes, including the two rendered signatures, stable 16-unit geometry,
 long text, alternate font, incoming replacement and overflow controls.
 The disposable capture run reported sixteen passes. V23-06 remains partial
 for matched body raster, application artwork and reference motion samples.
+
+## Matched notification text evidence
+
+The private Wayland probe loads the preserved `NotificationDelegateContent`
+and the adapted `NotificationBody` under the same light and muted colors.
+The fixture supplies fixed icon and progress geometry and leaves the app
+label and artwork empty. The two components are measured at widths 356
+and 256 with short text and with a one-line elided title and two-line
+elided body.
+
+The fixture checks the resolved Geist font (12 for the title and 10 for
+the body), weight, elision, line counts, and measured extent within
+0.5 units. It requires visible ink on both sides and compares red and
+alpha channel samples within one 8-bit value. Qt 6.12 reported twelve
+passes each on private CPU-backed OpenGL and Vulkan, with zero failures
+or skips. Run `python experiments/visual/preview/audit-wayland/probe.py`.
+Application labels, artwork, and original notification trajectories remain
+outside this comparison.

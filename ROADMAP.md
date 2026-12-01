@@ -21,7 +21,7 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 | [V23-03](docs/visual/island-icon-fidelity.md#stage-45--consolidated-icon-audit) | Icon fidelity: **partially resolved; active refinement concluded** | P2 | Acceptance of remaining deviations needs user review; resume only on a concrete priority defect or request. |
 | [V23-04](docs/visual/island-control-music-experiment.md#v23-04-synthetic-cover-art) | Music artwork: **resolved for the synthetic cover** | P2 | Keep the private RHI mask controls and the software stand-in. |
 | [V23-05](docs/visual/island-dashboard-experiment.md#v23-05-profile-geometry) | Dashboard card fidelity: **partially resolved** | P2 | Profile geometry, contribution scrolling, update statuses and quote motion covered. Loading and matched raster remain open. |
-| [V23-06](docs/visual/island-transient-experiment.md#v23-06-synthetic-urgency-markers) | Transient notification appearance/motion: **partially resolved** | P2 | Replacement timing and the synthetic urgency geometry are validated. Matched body raster and reference trajectories remain open. |
+| [V23-06](docs/visual/island-transient-experiment.md#matched-notification-text-evidence) | Transient notification appearance/motion: **partially resolved** | P2 | Replacement timing, synthetic urgency geometry and matched title/body raster are validated. App label, artwork and reference trajectories remain open. |
 | [V23-07](docs/visual/island-left-pill-experiment.md#paired-motion-samples) | Motion and shadows: **partially resolved** | P2 | Island and standalone Convex shadow samples plus paired side-pill motion validated. Matched center/host trajectories remain open. |
 | [V23-08](docs/visual/island-visual-quality-gate.md) | Detail capture framing: **resolved** | Low (historical) | Preserve framing and timer-bar controls. |
 | [V32-01](docs/visual/island-wallpaper-experiment.md#private-wayland-validation) | Wallpaper mask/gradient validation: **resolved in private CPU-RHI scope** | P2 | Keep software fallback and retain OpenGL/Vulkan controls. Physical GPU and production integration are outside this result. |
@@ -29,11 +29,11 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 | [V32-03](docs/visual/island-tray-menu-experiment.md#v32-03-keyboard-navigation) | Tray keyboard navigation: **resolved in the synthetic preview** | P2 | Preserve the Qt key-event coverage. Compositor focus remains part of V32-04. |
 | [V32-04](docs/visual/island-visual-v1-audit.md) | Runtime host, layer-shell and multi-output: **pending separate authorization** | P2 | Define isolated runtime tests and output ownership without touching active session. |
 | [V32-05](docs/visual/island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds) | System Usage selectors and icons: **resolved for the synthetic contract** | P2 | Keep popup bounds and lifecycle controls. Source SVG parity and whole-widget raster remain separate evidence. |
-| [V32-06](docs/visual/island-visual-v1-audit.md) | Palette and typography: **open** | P3 | Measure comparable colors and font metrics before changing roles. |
+| [V32-06](docs/visual/island-visual-v1-audit.md) | Palette and typography: **partially resolved** | P3 | Paired title/body notification roles match in the sampled fixture. Measure other comparable roles before changing them. |
 
 ## Proposed sequence
 
-1. V23-06 — matched notification body and reference motion evidence.
+1. V23-06 — remaining reference notification motion.
 2. V23-05 — remaining Dashboard visual comparison.
 3. V23-07 — remaining center and host evidence.
 4. V32-06 — palette and typography.
