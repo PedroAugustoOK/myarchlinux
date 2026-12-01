@@ -1,13 +1,13 @@
 # Active development round
 
-- **Round** `island-visual-review-evidence-refresh`
-- **Roadmap item** [Visual specification and experimental validation](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Next actor and action** Codex plans a paired Music player badge round under V32-06. Use the existing inert metadata fixture to compare the configured and unconfigured badge geometry, typography and palette.
-- **Comparison base** `3aeb0778985a686b313361ada1526b24167305e9`
+- **Round** `island-music-player-badge-roles`
+- **Roadmap item** [V32-06](../../ROADMAP.md#defect-register)
+- **Status** `Authorized`
+- **Next actor and action** Codex compares configured and unconfigured Music badge roles with the inert metadata fixture after verifying this plan remotely.
+- **Comparison base** `5877d919a47f4ec3e77a27581369bc025a16f669`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
-- **Authorization** Continue the reviewable visual specification in the existing lab scope.
+- **Authorization** Continue bounded synthetic Music label and badge comparisons.
 
 > Continue o desenvolvimento do MyArchLinux seguindo o AGENTS.md e o fluxo em docs/project/CHATGPT.md. Atualize a referência de origin/main, confira se há mudanças locais e retome pelo docs/project/current-task.md publicado. O último checkpoint confirmado foi 97d60db66a10d582d236b94c5d9ec7645e5e7e94. Se main estiver mais avançada, siga o checkpoint mais recente.
 >
@@ -17,35 +17,13 @@
 
 ## Plan and acceptance
 
-Refresh the current Visual v1 gate and review draft with the
-published offscreen ratios, queued input focus, notification
-interaction differences and Loader recovery. Put the measured
-remaining owner choices in context, retain the historical baselines,
-and keep physical integration and deferred asset rights separate.
+Measure the configured and unconfigured player badge labels and
+surfaces in the preserved Music widget and lab panel. Compare
+text, typography, geometry and the observed palette at equal
+410-unit widths. Keep the source interaction disabled.
 
-- Verify local report and heading links, run the complete standard
-  suite, and review the current diff. Publish with the exact next
-  bounded action and confirm the remote SHA.
-
-## Result and review
-
-The gate now references the current published synthetic scale,
-handoff, warning recovery and notification evidence. The visual
-draft identifies its current baseline and open owner choices.
-Historical baselines, the asset review and distinct physical runtime
-decision remain available. [Current gate](../visual/island-visual-quality-gate.md#current-island-visual-v1-gate).
-
-Codex reviewed the diff from the recorded base. The concise state
-links to the visual evidence table and avoids repeating component
-details. Remote main held the plan at
-`4ae4439284bf934f973be6dc0f2d39cfa242d7b4` before implementation.
-
-## Verification
-
-Local Markdown checks validated 105 file and heading links across the
-updated review sections. The complete standard
-`python -m unittest discover -s tests -v` run with Qt 6.12.1
-offscreen/software reported 19 Python, 163 differential Qt,
-148 integrated Qt and 22 compact Qt passes, zero failures and the
-known differential software-shadow skip. `git diff --check` passed
-from the comparison base.
+- Confirm the missing-player subtitle uses the intended hint in
+  the no-media case. Record role differences without enabling
+  settings, transport or service access.
+- Run focused and complete isolated checks, review and publish
+  the evidence and next action, and verify the remote SHA.
