@@ -88,6 +88,20 @@ class OriginalAppStateTest(unittest.TestCase):
             (io/'SocketServer.qml').write_text('import QtQuick\nQtObject { property string path; property bool active: false; property Component handler }\n')
             (io/'Socket.qml').write_text('import QtQuick\nQtObject { property bool connected: false }\n')
             components=module('qs/Core/Components', 'module qs.Core.Components\nDummy 1.0 Dummy.qml\nThemedShadow 1.0 ThemedShadow.qml\nAnimatedMinflair 1.0 AnimatedMinflair.qml\nThemedText 1.0 ThemedText.qml\nSvgIcon 1.0 SvgIcon.qml\n')
+            with (components/'qmldir').open('a') as qmldir:
+                qmldir.write('TypewriterText 1.0 TypewriterText.qml\nDivider 1.0 Divider.qml\n')
+            shutil.copyfile(LAB/'original/TypewriterText.qml', components/'TypewriterText.qml')
+            for name, destination in (
+                ('Core/Components/Divider.qml', components/'Divider.qml'),
+                ('Modules/Dashboard/QuoteWidget.qml', modules/'QuoteReference/QuoteWidget.qml'),
+            ):
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(subprocess.check_output([
+                    'git', '-C', str(ROOT), 'show', f'{REV}:config/quickshell/{name}',
+                ]))
+            (modules/'QuoteReference/qmldir').write_text(
+                'module QuoteReference\nQuoteWidget 1.0 QuoteWidget.qml\n'
+            )
             shutil.copyfile(LAB/'original/ThemedShadow.qml', components/'ThemedShadow.qml')
             (components/'ThemedText.qml').write_text('import QtQuick\nimport qs.Core\nimport qs.Core.Services\nText { property int customSize: 12; font.family: Constants.fontFamily; font.pixelSize: Math.round(customSize * SettingsService.fontScale); color: Theme.fg }\n')
             (components/'AnimatedMinflair.qml').write_text('import QtQuick\nRectangle { property real iconSize: 20; property bool animationsEnabled: false; property bool enableIntroAnim: false; property bool enableIntervalAnim: false; width: iconSize; height: iconSize; color: "red" }\n')
@@ -158,6 +172,13 @@ class OriginalAppStateTest(unittest.TestCase):
                 'property string icon; property string title; property string valueText; '
                 'property real level: 0 }\n'
             )
+            with (svc/'qmldir').open('a') as qmldir:
+                qmldir.write('singleton QuoteService 1.0 QuoteService.qml\n')
+            (svc/'QuoteService.qml').write_text(
+                'pragma Singleton\nimport QtQuick\nQtObject { '
+                'property var currentQuote: ({ text: "", author: "A fictional maker" }); '
+                'function generateRandomQuote() {} }\n'
+            )
             env={'HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),'XDG_CACHE_HOME':str(home/'cache'),
                  'XDG_RUNTIME_DIR':str(home),'QT_QPA_PLATFORM':'offscreen','QT_QUICK_BACKEND':'software',
                  'QML_IMPORT_PATH':str(modules),'PATH':'/usr/bin:/bin','DBUS_SESSION_BUS_ADDRESS':'unix:path=/nonexistent','LANG':'C'}
@@ -177,6 +198,7 @@ class OriginalAppStateTest(unittest.TestCase):
             self.assertIn('PASS   : qmltestrunner::IslandClockDifferential::test_clock_variations', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_motion', run.stdout)
             self.assertIn('PASS   : qmltestrunner::NotificationMotionDifferential::test_replacement', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::DashboardQuoteDifferential::test_typography', run.stdout)
             self.assertNotIn('TypeError:', run.stdout)
             self.assertNotIn('ReferenceError:', run.stdout)
             self.assertIn("VisualDifferential::test_island_shadow_raster", run.stdout)

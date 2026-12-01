@@ -26,8 +26,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private
   CPU-backed OpenGL and Vulkan, with the software stand-in retained.
 - V23-05 Dashboard cards: **partially resolved** after the contribution grid,
-  update status, quote motion, profile geometry and
-  [synthetic profile loading](docs/visual/island-dashboard-experiment.md#v23-05-profile-loading) refinements.
+  update status, profile geometry and loading, quote motion and
+  [paired quote typography](docs/visual/island-dashboard-experiment.md#v23-05-matched-quote-typography) refinements.
 - V23-06 transient notifications: **partially resolved** after the synthetic
   height, urgency markers, [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence)
   and [paired replacement timing](docs/visual/island-transient-experiment.md#paired-replacement-trajectories).
@@ -44,7 +44,7 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   with [device marks and popup bounds](docs/visual/island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds)
   validated in Qt.
 - V32-06 palette and typography: **partially resolved** for the sampled
-  notification roles. The broader palette comparison remains open.
+  notification and Dashboard quote roles. The broader palette comparison remains open.
 - Island Visual v1 is **not approved as complete**. See the [roadmap](ROADMAP.md)
   for independent defects, priorities and proposed sequence.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
@@ -59,46 +59,15 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 
 ## Validation baseline
 
-The notification text probe reported twelve passes each on private
-CPU-backed OpenGL and Vulkan, with zero failures or skips.
+The [paired Dashboard typography round](docs/visual/island-dashboard-experiment.md#v23-05-matched-quote-typography)
+has the latest full-suite results. The known software-shadow skip, WidgetLoader
+property-cache warning and Wallpaper incubation/context messages remain.
+Nested Qt and Python counts describe their respective suites.
 
-The paired notification-motion round reported 17 Python, 55 differential Qt,
-145 integrated Qt and 16 compact Qt passes, zero failures and the known
-software-shadow skip.
-
-The System Usage selector round reported 17 Python, 47 differential Qt,
-145 integrated Qt and 16 compact Qt passes, zero failures and the known
-software-shadow skip.
-
-The notification urgency round reported 17 Python, 47 differential Qt,
-143 integrated Qt and 16 compact Qt passes, zero failures and the known
-software-shadow skip. The focused geometry and disposable capture fixtures
-reported eight and sixteen passes respectively.
-
-At the notification height correction `fded6a0`, the isolated full suite
-reported 17 Python, 47 differential Qt, 142 integrated Qt and 16 compact Qt
-passes, with no failures and the known direct-offscreen software-shadow skip.
-The subsequent Dashboard status refinement passed its focused integrated,
-compact and capture checks.
-
-The V23-06 replacement-motion round reported 17 Python, 47 differential Qt,
-141 integrated Qt and 16 compact Qt passes with zero failures and the known
-differential software-shadow skip.
-
-The V32-03 delivery reported 17 Python, 47 differential Qt, 140 integrated Qt,
-and 16 compact Qt passes with zero failures and the known differential
-software-shadow skip. See the [tray report](docs/visual/island-tray-menu-experiment.md#v32-03-keyboard-navigation).
-
-Stage 46 initial and final runs matched the complete 17 / 47 / 138 / 16 baseline,
-with the same one software-shadow skip and no failures. The isolated capability
-probe is separate and did not demonstrate OpenGL.
-
-The complete Stage 45 notebook audit reported **17 Python**, **47 differential Qt**,
-**138 integrated Qt** and **16 compact Qt** passes, zero failures and one known
-software-shadow skip; the documentation-only Stage 45.1 rerun matched those counts.
-The sum **218** combines nested reported passes; it is not
-218 independent cases. The WidgetLoader property-cache warning, Wallpaper
-incubation/context-destruction QINFO and capture nondeterminism remain known.
+The [notification text probe](docs/visual/island-transient-experiment.md#matched-notification-text-evidence)
+reported twelve passes each on private CPU-backed OpenGL and Vulkan, with
+zero failures or skips. [Capture reproducibility](docs/visual/island-capture-reproducibility.md)
+has a separate evidence policy.
 
 At `1667cb8`, a reduced run without the external Minflair inputs reported
 **14 Python passes, 3 Python skips, 138 integrated Qt passes and 16 compact Qt

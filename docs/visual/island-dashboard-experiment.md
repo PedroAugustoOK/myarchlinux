@@ -103,3 +103,28 @@ test drives the actual Dashboard loader, samples rotation during loading,
 and checks stop, reset and restart under the three gates. The capture
 fixture covers the standard resting views. This adds neither an avatar
 image loader nor a GitHub service.
+
+## V23-05 matched quote typography
+
+The [offscreen test](../../tests/qml/tst_dashboard_quote.qml) reads
+`QuoteWidget.qml` and its visual `Divider.qml` dependency directly from
+the pinned Git object into temporary imports. It reuses the preserved
+typewriter and supplies an inert quote service. Both components receive
+the same fictional quote and author, the same Geist font and equal
+content widths of 350 and 176 logical units. The reference runs inside a
+matching card background to control the text substrate.
+
+The laboratory now has the opening mark at a negative eight-unit
+inset, a 13-unit italic quote with 1.2 line height and idle 0.85 opacity,
+and a muted 10-unit author preceded by a 12-by-1 divider. The paired
+fixture measures mark placement, line count, painted height, author and
+divider placement and visible quote-ink red-channel agreement within
+two 8-bit units in each case. The preview keeps its border, padding and
+own quote source. These samples establish typography in the declared
+fixture. Whole-card palette and effects remain open.
+
+The isolated complete suite reported 17 Python, 59 differential Qt,
+146 integrated Qt and 16 compact Qt passes with zero failures and the
+known differential software-shadow skip. The six disposable capture
+checks passed. The integrated interaction check also exercised idle
+and hovered quote opacity with motion enabled.

@@ -63,6 +63,13 @@ Stage 16 extracted the three additional references above on 2026-11-16; their fi
 
 Stage 19 preserved DashboardContent.qml and TypewriterText.qml on 2026-11-16; both were inspected for file-specific notices. Their derivatives are separate and the remaining dashboard widgets are partial synthetic implementations. See [dashboard experiment](../../docs/visual/island-dashboard-experiment.md).
 
+The later quote fixture loads `Modules/Dashboard/QuoteWidget.qml` and
+`Core/Components/Divider.qml` from the pinned Minflair Git object into
+temporary test imports. The files were inspected for individual notices
+and carry the upstream GPLv3 provenance described above. The laboratory
+quote implements the source-derived typography and layout with inert
+text and click behavior.
+
 Stage 20 preserved CalendarWidget.qml on 2026-11-17; its separate derivative and minimal text input are documented in the [calendar experiment](../../docs/visual/island-calendar-experiment.md). The original file had no file-specific author header; upstream GPLv3 provenance remains applicable.
 
 Stage 21 preserved five Control Center and Music reference files on 2026-11-17. The laboratory panel implementations are partial source-derived QML using synthetic data; see [control and music assessment](../../docs/visual/island-control-music-experiment.md) for adaptation limits and actions.

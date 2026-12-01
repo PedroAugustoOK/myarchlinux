@@ -356,6 +356,11 @@ TestCase {
         const typed = findChild(quote, "quoteText")
         scene.animationsEnabled = true
 
+        mouseMove(scene, scene.width - 2, scene.height - 2)
+        tryCompare(typed, "opacity", 0.85)
+        mouseMove(quote, quote.width / 2, quote.height / 2)
+        tryCompare(typed, "opacity", 1)
+
         mouseClick(quote, quote.width / 2, quote.height / 2)
         compare(quote.quoteIndex, 0)
         mouseClick(quote, quote.width / 2, quote.height / 2)
