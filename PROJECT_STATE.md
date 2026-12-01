@@ -51,7 +51,8 @@ collects the measured contracts and differences for owner review.
   [Music visualizer](docs/visual/island-control-music-experiment.md#paired-music-visualizer-motion),
   [Music track hover](docs/visual/island-control-music-experiment.md#paired-music-track-hover-motion),
   [Music title replacement](docs/visual/island-control-music-experiment.md#paired-music-title-typewriter-motion),
-  [notification history empty fade](docs/visual/island-notification-center-experiment.md#paired-notification-history-empty-fade),
+  [notification history fades](docs/visual/island-notification-center-experiment.md#paired-notification-history-empty-fade) and
+  [clear-all](docs/visual/island-notification-center-experiment.md#paired-notification-history-clear-all-motion),
   [Clipboard text removal](docs/visual/island-clipboard-experiment.md#paired-clipboard-text-removal-motion),
   and [Dashboard quote replacement](docs/visual/island-dashboard-experiment.md#paired-dashboard-quote-replacement-motion).
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
@@ -90,7 +91,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [Dashboard quote motion round](docs/visual/island-dashboard-experiment.md#paired-dashboard-quote-replacement-motion)
+The [notification history clear-all round](docs/visual/island-notification-center-experiment.md#paired-notification-history-clear-all-motion)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader

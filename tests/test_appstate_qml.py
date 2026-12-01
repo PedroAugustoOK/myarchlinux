@@ -363,7 +363,8 @@ QtObject {
             for case in ('enabled-wide', 'disabled-wide', 'enabled-compact', 'disabled-compact'):
                 self.assertIn(f'PASS   : qmltestrunner::TrayRowDifferential::test_label_and_activation({case})',
                               run.stdout)
-            self.assertIn('PASS   : qmltestrunner::NotificationHistoryDifferential::test_empty_fade', run.stdout)
+            for name in ('test_clear_all_motion', 'test_empty_fade'):
+                self.assertIn('PASS   : qmltestrunner::NotificationHistoryDifferential::' + name, run.stdout)
             for width in (400, 260):
                 self.assertIn(f'PASS   : qmltestrunner::NotificationHistoryDifferential::test_text_roles({width})',
                               run.stdout)

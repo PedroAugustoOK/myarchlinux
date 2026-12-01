@@ -74,3 +74,26 @@ Five focused Qt 6.12.1 offscreen/software runs passed. The complete
 isolated suite reported 19 Python, 122 differential Qt, 148 integrated
 Qt and 16 compact Qt passes with zero failures and the known
 software-shadow skip.
+
+## Paired notification-history clear-all motion
+
+The [paired history fixture](../../tests/qml/tst_notification_history.qml)
+starts both clear-all presentations at 260 units with two fictional
+entries. Five 16 ms samples compare content scale within 0.015.
+The reference fades with OutQuad and the lab with OutCubic. An
+interior sample shows the lab at least 0.05 more transparent. The
+reference x stays within 0.5 units of zero; the lab moves right
+by more than 12 units during the sample.
+
+The source header immediately shows `All caught up`. The lab
+shows its live count through the transition. A third entry arrives
+before completion. The source sends one clear-history call to the
+inert collaborator, which holds all three records at that moment.
+The lab removes the two captured IDs, keeps the arrival, and restores
+the visible list at full opacity with a one-item count. This documents
+the synthetic snapshot policy. The test exercises no notification daemon.
+
+Five focused Qt 6.12.1 offscreen/software history runs passed. The
+complete isolated suite reported 19 Python, 159 differential Qt,
+148 integrated Qt and 18 compact Qt passes with zero failures and
+the known software-shadow skip.

@@ -12,14 +12,23 @@ TestCase {
     when: windowShown
     property int panelWidth: 400
     property var entries: []
+    property var sourceEntries: entries
 
     QtObject {
         id: history
         property var historyList: QtObject {
-            readonly property int count: test.entries.length
-            function get(index) { return { notifData: test.entries[index] } }
+            readonly property int count: test.sourceEntries.length
+            function get(index) { return { notifData: test.sourceEntries[index] } }
         }
         property bool dndEnabled: false
+        property int clearCalls: 0
+        property int clearSize: 0
+
+        function clearHistory() {
+            clearSize = test.sourceEntries.length
+            ++clearCalls
+            test.sourceEntries = []
+        }
     }
 
     QtObject {
@@ -57,7 +66,12 @@ TestCase {
 
     function cleanup() {
         preview.animationsEnabled = false
+        reference.isClearingAll = false
         entries = []
+        labState.history = Qt.binding(() => entries)
+        sourceEntries = Qt.binding(() => entries)
+        history.clearCalls = 0
+        history.clearSize = 0
     }
 
     function labelWith(item, text) {
@@ -185,6 +199,70 @@ TestCase {
         verify(!lab.visible)
         entries = []
         compare(lab.opacity, 1)
+        verify(lab.visible)
+    }
+
+    function historyListIn(item) {
+        if (item.contentItem && item.model !== undefined)
+            return item
+        for (const child of item.children) {
+            const list = historyListIn(child)
+            if (list)
+                return list
+        }
+        return null
+    }
+
+    function test_clear_all_motion() {
+        panelWidth = 260
+        entries = [
+            { appName: "Example Mail", summary: "First", notificationId: 1, timestamp: 5000 },
+            { appName: "Example Calendar", summary: "Second", notificationId: 2, timestamp: 6000 }
+        ]
+        sourceEntries = entries.slice()
+        preview.animationsEnabled = true
+        const source = historyListIn(reference).parent
+        const lab = findChild(preview, "historyList")
+        verify(source.visible && lab.visible)
+        compare(source.opacity, 1)
+        compare(lab.opacity, 1)
+
+        reference.startClearAllAnimation()
+        preview.clearAll()
+        verify(reference.isClearingAll && preview.isClearingAll)
+        compare(findChild(preview, "historyCount").text, "2 active notifications")
+        verify(labelWith(reference, "All caught up").visible)
+        let interior = 0
+        let opacityGap = 0
+        let labSlide = 0
+        for (let sample = 0; sample < 5; ++sample) {
+            wait(16)
+            if (source.opacity > 0 && source.opacity < 1 && lab.opacity > 0 && lab.opacity < 1)
+                ++interior
+            fuzzyCompare(lab.scale, source.scale, 0.015)
+            fuzzyCompare(source.x, 0, 0.5)
+            verify(lab.x >= labSlide && lab.x <= 40)
+            labSlide = lab.x
+            opacityGap = Math.max(opacityGap, source.opacity - lab.opacity)
+        }
+        verify(interior >= 2)
+        verify(source.scale < 1 && lab.scale < 1)
+        verify(labSlide > 12 && opacityGap > 0.05)
+
+        const arrival = { appName: "Example Tasks", summary: "New entry", notificationId: 3, timestamp: 7000 }
+        entries = entries.concat([arrival])
+        sourceEntries = sourceEntries.concat([arrival])
+        compare(reference.historyCount, 3)
+        compare(findChild(preview, "historyCount").text, "3 active notifications")
+
+        tryCompare(history, "clearCalls", 1, 600)
+        compare(history.clearSize, 3)
+        compare(reference.historyCount, 0)
+        verify(!reference.isClearingAll)
+        tryCompare(preview, "isClearingAll", false, 600)
+        compare(labState.history.map(entry => entry.notificationId), [3])
+        compare(findChild(preview, "historyCount").text, "1 active notification")
+        tryCompare(lab, "opacity", 1, 600)
         verify(lab.visible)
     }
 }
