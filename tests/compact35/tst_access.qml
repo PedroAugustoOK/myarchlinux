@@ -193,6 +193,50 @@ TestCase {
             tryVerify(()=>s.centerPill.activeItem!==null); s.width=1280; s.closePanel(); tryVerify(()=>s.centerPill.activeItem===null); s.destroy()
         }
     }
+    function test_latest_input_focus() {
+        const scene = sceneAt(320, true)
+        scene.animationsEnabled = true
+        const wallpaper = open(scene, "wallpaper")
+        const center = scene.centerPill
+        tryCompare(center, "openProgress", 1, 1200)
+        tryVerify(() => wallpaper.initialFocusItem.activeFocus)
+        keyClick(Qt.Key_C)
+        compare(wallpaper.query, "c")
+
+        const loaded = []
+        center.activeItemChanged.connect(() => {
+            if (center.activeItem)
+                loaded.push(center.activeItem.objectName)
+        })
+        scene.requestNamedPanel("launcher")
+        verify(scene.controller.isRemoving)
+        compare(scene.pendingPanel, "launcher")
+        scene.requestNamedPanel("clipboard")
+        compare(scene.pendingPanel, "clipboard")
+        tryCompare(scene.controller, "currentPanel", "clipboard", 1800)
+        tryVerify(() => center.activeItem && center.activeItem.objectName === "clipboardPanel")
+        const clipboard = center.activeItem
+        tryVerify(() => clipboard.initialFocusItem.activeFocus)
+        verify(loaded.includes("clipboardPanel") && !loaded.includes("launcher"))
+        compare(scene.pendingPanel, "")
+        keyClick(Qt.Key_N)
+        keyClick(Qt.Key_O)
+        compare(clipboard.query, "no")
+        compare(scene.lastClipboardIntent, null)
+
+        scene.closePanel()
+        tryVerify(() => center.activeItem === null && !scene.controller.isRemoving, 1200)
+        verify(!scene.controller.isOpen && scene.activeFocus)
+        const reopened = open(scene, "wallpaper")
+        tryVerify(() => reopened.initialFocusItem.activeFocus)
+        compare(reopened.query, "")
+        keyClick(Qt.Key_R)
+        compare(reopened.query, "r")
+        compare(scene.lastWallpaperIntent, null)
+        scene.closePanel()
+        tryVerify(() => center.activeItem === null && !scene.controller.isRemoving, 1200)
+        scene.destroy()
+    }
     function wallpaperCardReady(panel) {
         const card = panel && findChild(panel, "wallpaperCard-" + panel.selectedIndex)
         const image = card && findChild(card, "wallpaperSoftwareImage")

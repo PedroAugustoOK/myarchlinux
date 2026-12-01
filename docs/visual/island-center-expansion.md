@@ -56,3 +56,25 @@ queue policy.
 The isolated complete suite reported 17 Python, 69 differential Qt,
 146 integrated Qt and 16 compact Qt passes, zero failures and the
 known differential software-shadow skip.
+
+## Compact latest-panel input focus
+
+The [compact fixture](../../tests/compact35/tst_access.qml) opens
+Wallpaper in an animated 320-unit Single scene, types a query, and
+then requests Launcher and Clipboard during the close. The host
+holds one pending target. The fixture observes Clipboard loading
+and no intermediate Launcher item.
+
+Clipboard takes focus and receives the Qt keys for `no` in its
+local query. After close the scene returns to idle focus. Reopened
+Wallpaper has an empty query and receives `r` in its own field.
+The test observes no copy or wallpaper intent. In one of three
+focused repeats the earlier Wallpaper incubation messages appeared
+while the assertions still passed. The result covers isolated Qt
+focus, queued routing and teardown in the tested host. Compositor
+focus remains separate.
+
+The Qt 6.12.1 offscreen/software compact check reported three
+passes in each of three runs. The complete isolated suite reported
+19 Python, 163 differential Qt, 148 integrated Qt and 22 compact Qt
+passes with zero failures and the known software-shadow skip.

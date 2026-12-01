@@ -2,8 +2,8 @@
 
 - **Round** `island-compact-latest-input-focus`
 - **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex exercises the compact three-panel queued handoff after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a concise visual-review evidence reconciliation. Update the current gate and owner-review choices against the published synthetic comparisons, including offscreen scale, queued focus and the distinct notification policies.
 - **Comparison base** `0b093e49b8a7618eb9df0f22972c278c40b3dfc0`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -27,3 +27,24 @@ reopens with its own clean query and focus.
   compact check and complete standard suite. Review the scoped
   diff, publish evidence and exact next action, and verify the
   remote SHA.
+
+## Result and review
+
+Clipboard supersedes Launcher during Wallpaper's close and owns the
+settled input. Actual Qt typing updates the Clipboard query. After
+idle, Wallpaper reopens with its own focus and clean query.
+[Compact handoff evidence](../visual/island-center-expansion.md#compact-latest-panel-input-focus).
+
+Codex reviewed the diff from the recorded base. The fixture observes
+real Loader item changes and uses Qt key events with inert state.
+Remote main held the plan at
+`cdc5fb2be22772a59cd676f7d2602223e6908ebc` before implementation.
+
+## Verification
+
+Three focused Qt 6.12.1 offscreen/software runs reported three
+passes each and zero failures or skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+163 differential Qt, 148 integrated Qt and 22 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.
