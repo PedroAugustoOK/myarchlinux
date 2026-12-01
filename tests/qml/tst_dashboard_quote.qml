@@ -39,6 +39,13 @@ TestCase {
         animationsEnabled: false
     }
 
+    function referenceLayout() {
+        const layout = reference.children.find(child =>
+            child.children.some(item => item.typeInterval === 20))
+        verify(layout !== undefined)
+        return layout
+    }
+
     function referenceText(parent, interval) {
         const item = parent.children.find(child => child.typeInterval === interval)
         verify(item !== undefined, "locate the original typewriter by interval")
@@ -88,9 +95,7 @@ TestCase {
         preview.quotes = [data.text]
         Services.QuoteService.currentQuote = { text: data.text, author: "A fictional maker" }
 
-        const sourceLayout = reference.children.find(child =>
-            child.children.some(item => item.typeInterval === 20))
-        verify(sourceLayout !== undefined)
+        const sourceLayout = referenceLayout()
         const firstQuote = referenceText(sourceLayout, 20)
         const authorRow = sourceLayout.children.find(child =>
             child.children.some(item => item.typeInterval === 40))
@@ -136,5 +141,79 @@ TestCase {
         compare(a.fontInfo.family, b.fontInfo.family)
         compare(a.paintedHeight, b.paintedHeight)
         compareInk(a, b)
+    }
+
+    function cleanup() {
+        Services.QuoteService.nextQuote = null
+        preview.animationsEnabled = false
+        preview.quoteIndex = 0
+        mouseMove(test, 410, 200)
+    }
+
+    function traceReplacement(widget, layout, writer, replacement) {
+        compare(layout.opacity, 1)
+        const launch = Date.now()
+        let elapsed = 0
+        let swap = -1
+        let previous = 1
+        let fall = 0
+        let rise = 0
+        mouseClick(widget, widget.width / 2, widget.height / 2)
+
+        for (let sample = 0; sample < 35; ++sample) {
+            wait(16)
+            elapsed = Date.now() - launch
+            const opacity = layout.opacity
+            if (writer.text === replacement) {
+                if (swap < 0) {
+                    swap = elapsed
+                    verify(opacity <= 0.25, "quote changes while the layout is mostly faded")
+                } else if (opacity > previous && opacity < 1) {
+                    ++rise
+                }
+                if (opacity === 1)
+                    break
+            } else if (opacity < previous && opacity > 0) {
+                ++fall
+            }
+            previous = opacity
+        }
+        verify(swap > 0 && fall >= 2 && rise >= 2, "both fade phases expose interior samples")
+        compare(writer.text, replacement)
+        compare(layout.opacity, 1)
+        return { swap: swap, elapsed: elapsed }
+    }
+
+    function test_replacement_motion() {
+        const base = "First synthetic quote."
+        const next = "Second synthetic quote."
+        const final = "Third synthetic quote."
+        const author = "A fictional maker"
+        Services.QuoteService.currentQuote = { text: base, author: author }
+        Services.QuoteService.nextQuote = { text: next, author: author }
+        preview.width = 382
+        preview.quotes = [base, next, final]
+        preview.quoteIndex = 0
+        preview.animationsEnabled = true
+        const sourceLayout = referenceLayout()
+        const sourceText = referenceText(sourceLayout, 20)
+        const labLayout = findChild(preview, "quoteContent")
+        const labText = findChild(preview, "quoteText")
+        const replacement = "“" + next + "”"
+        const source = traceReplacement(reference, sourceLayout, sourceText, replacement)
+        const lab = traceReplacement(preview, labLayout, labText, replacement)
+        fuzzyCompare(lab.swap, source.swap, 35)
+        fuzzyCompare(lab.elapsed, source.elapsed, 50)
+
+        mouseClick(preview, preview.width / 2, preview.height / 2)
+        tryVerify(() => labLayout.opacity > 0.15 && labLayout.opacity < 0.75, 150)
+        compare(preview.quoteIndex, 1)
+        preview.animationsEnabled = false
+        compare(preview.quoteIndex, 2)
+        compare(labText.text, "“" + final + "”")
+        compare(labLayout.opacity, 1)
+        wait(160)
+        compare(preview.quoteIndex, 2)
+        compare(labLayout.opacity, 1)
     }
 }

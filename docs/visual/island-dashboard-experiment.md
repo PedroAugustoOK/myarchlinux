@@ -375,3 +375,25 @@ focused passes. The complete isolated suite reported 19 Python,
 157 differential Qt, 148 integrated Qt and 18 compact Qt passes
 with zero failures and the known software-shadow skip. Six
 disposable capture checks passed and produced four valid images.
+
+## Paired Dashboard quote replacement motion
+
+The [paired quotation fixture](../../tests/qml/tst_dashboard_quote.qml)
+uses a deterministic in-memory next quote and actual Qt clicks. The
+pinned source fades out over 150 ms and fades back over 250 ms
+OutQuad. The lab uses the same configured durations and curves,
+with a sequential animation for the replacement.
+
+Sampling every 16 ms observes at least two interior changes in each
+phase. Both replace the text while content opacity is at most 0.25
+at the sampled replacement point. Replacement times agree within
+35 ms and final opacity-one times within 50 ms. In a separate lab
+fade-out, disabling motion displays the next quote once and restores
+full opacity. No late second advance occurs during the additional
+160 ms observation. The sample covers ordinary replacement and
+the lab reduced-motion interruption.
+
+Five Qt 6.12.1 offscreen/software focused runs passed. The
+complete isolated suite reported 19 Python, 158 differential Qt,
+148 integrated Qt and 18 compact Qt passes with zero failures and
+the known software-shadow skip.

@@ -294,7 +294,8 @@ QtObject {
             (svc/'QuoteService.qml').write_text(
                 'pragma Singleton\nimport QtQuick\nQtObject { '
                 'property var currentQuote: ({ text: "", author: "A fictional maker" }); '
-                'function generateRandomQuote() {} }\n'
+                'property var nextQuote: null; '
+                'function generateRandomQuote() { if (nextQuote !== null) currentQuote = nextQuote } }\n'
             )
             (svc/'GithubService.qml').write_text(
                 """pragma Singleton
@@ -366,7 +367,8 @@ QtObject {
             for width in (400, 260):
                 self.assertIn(f'PASS   : qmltestrunner::NotificationHistoryDifferential::test_text_roles({width})',
                               run.stdout)
-            self.assertIn('PASS   : qmltestrunner::DashboardQuoteDifferential::test_typography', run.stdout)
+            for name in ('test_replacement_motion', 'test_typography'):
+                self.assertIn('PASS   : qmltestrunner::DashboardQuoteDifferential::' + name, run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandHostDifferential::test_rapid_handoff', run.stdout)
             for name in ('test_edge_fades', 'test_heading_and_username', 'test_palette',
                          'test_refresh_position', 'test_wheel_offsets'):
