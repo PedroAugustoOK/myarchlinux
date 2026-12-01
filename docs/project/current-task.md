@@ -1,13 +1,13 @@
 # Active development round
 
-- **Round** `island-transient-horizontal-drag`
+- **Round** `island-transient-upward-drag`
 - **Roadmap item** [V23-06](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Next actor and action** Codex plans a paired transient upward-gesture round under V23-06. Use the existing inert drag fixture to compare an upward movement that crosses the threshold while the pointer remains inside the notification.
-- **Comparison base** `db9fa48da1c2b6bfd826370c86ad12f94b0abd3c`
+- **Status** `Authorized`
+- **Next actor and action** Codex measures an upward drag inside the inert paired notifications after verifying this plan remotely.
+- **Comparison base** `c1711c1eb67f5cf5b466fb0fe0a7665d2126ac17`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
-- **Authorization** Continue bounded synthetic notification pointer and motion comparison.
+- **Authorization** Continue bounded synthetic notification pointer comparisons.
 
 > Continue o desenvolvimento do MyArchLinux seguindo o AGENTS.md e o fluxo em docs/project/CHATGPT.md. Atualize a referência de origin/main, confira se há mudanças locais e retome pelo docs/project/current-task.md publicado. O último checkpoint confirmado foi 97d60db66a10d582d236b94c5d9ec7645e5e7e94. Se main estiver mais avançada, siga o checkpoint mais recente.
 >
@@ -17,35 +17,11 @@
 
 ## Plan and acceptance
 
-Use the paired 380-unit notification fixture with no real provider.
-Send actual Qt horizontal drags visibly below and above the declared
-quarter-width threshold. Observe held displacement, snap-back and
-settled notification state with an inert source-removal spy.
+Move the pointer upward past the declared threshold while it stays
+inside each 380-unit notification. Use actual Qt events and measure
+whether the provider's hover lock or the lab's dismissal path wins.
+Record held and released endpoints and preserve the local policy.
 
-- Preserve the local policy and report any input or lifecycle
-  difference. Keep vertical gestures and compositor input outside
-  this round.
-- Run the focused and complete isolated suites, review the scoped
-  diff, publish verification and the next action, and verify the
-  remote SHA.
-
-## Result and review
-
-Both fixtures move while the pointer is held. The below-threshold
-drag returns to zero with the notification active. The longer drag
-dismisses. The source removes one in-memory entry and the lab
-completes its local removal. [Horizontal drag evidence](../visual/island-transient-experiment.md#paired-transient-horizontal-drag).
-
-Codex reviewed the diff from the recorded base. The fixture checks
-held displacement before release and the distinct local completion
-signals. Remote main held the plan at
-`bf5c7a766e896b63b33b5eff7b60b04ec38edc15` before implementation.
-
-## Verification
-
-The focused Qt 6.12.1 offscreen/software drag test reported three
-passes without failures or skips. The complete
-`python -m unittest discover -s tests -v` run reported 19 Python,
-162 differential Qt, 148 integrated Qt and 18 compact Qt passes,
-zero failures and the known differential software-shadow skip.
-`git diff --check` passed from the comparison base.
+- Use the inert fixture only. Run focused and complete isolated
+  checks, review the scoped diff, report the next action, and
+  publish with a verified remote SHA.
