@@ -2,8 +2,8 @@
 
 - **Round** `island-launcher-search-text-and-focus`
 - **Roadmap item** [V32-06](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex compares the preserved ThemedSearchBar with the isolated synthetic Launcher after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans the paired Launcher result-row comparison under V32-06. Load the preserved LauncherItemDelegate with inert data and compare selected and ordinary title/subtitle roles and compact label allocation.
 - **Comparison base** `4d69755a87b0465a51dac48890bf294d2faa7724`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -29,3 +29,26 @@ actual Qt focus and typing with a harmless synthetic query.
 - Run the focused and complete isolated checks. Review the full diff,
   report evidence and scope, and name the exact next action.
 - Publish the result on main and verify the remote SHA.
+
+## Result and review
+
+The source and lab share typed text roles and bounded field geometry.
+The lab retains its stronger placeholder and surface contrast and
+its seven-unit placement difference. A Qt click and typed query
+reached the expected local state on both sides.
+[Search evidence](../visual/island-launcher-experiment.md#paired-launcher-search-text-and-focus).
+
+Codex reviewed the diff from the recorded base. The fixture loads
+only the preserved search component with inert collaborators.
+It observes the lab's query result and absence of an activation.
+Remote main held the plan at
+`327ec8b80922ba5c130856316722a5ef8041190b` before implementation.
+
+## Verification
+
+The Qt 6.12.1 offscreen/software focused fixture reported four
+passes, zero failures and zero skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+132 differential Qt, 148 integrated Qt and 16 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.

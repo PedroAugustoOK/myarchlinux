@@ -93,8 +93,9 @@ class OriginalAppStateTest(unittest.TestCase):
             with (components/'qmldir').open('a') as qmldir:
                 qmldir.write('TypewriterText 1.0 TypewriterText.qml\nDivider 1.0 Divider.qml\nCard 1.0 Card.qml\n')
                 qmldir.write('InfoRow 1.0 InfoRow.qml\nThemedButton 1.0 ThemedButton.qml\n'
-                             'SvgIconButton 1.0 SvgIconButton.qml\n')
-            shutil.copyfile(LAB/'original/TypewriterText.qml', components/'TypewriterText.qml')
+                             'SvgIconButton 1.0 SvgIconButton.qml\nThemedSearchBar 1.0 ThemedSearchBar.qml\n')
+            for component in ('ThemedSearchBar.qml', 'TypewriterText.qml'):
+                shutil.copyfile(LAB/'original'/component, components/component)
             for name, destination in (
                 ('Core/Components/Divider.qml', components/'Divider.qml'),
                 ('Core/Components/Card.qml', components/'Card.qml'),
@@ -128,7 +129,7 @@ class OriginalAppStateTest(unittest.TestCase):
             )
             (components/'SvgIconButton.qml').write_text(
                 'import QtQuick\nItem { property bool isActive; property bool disabled; '
-                'property string icon; property color iconColor; property real iconSize; '
+                'property string icon; property color iconColor; property real iconSize; property bool flat; '
                 'property string textIcon; property real textIconSize; property bool useCustomWidth; '
                 'signal clicked(); implicitWidth: textIcon === "Clear All" ? 64 : 58; implicitHeight: 26 }\n'
             )
@@ -318,6 +319,9 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_motion', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_progress_osd_capsule_trajectories', run.stdout)
             self.assertIn('PASS   : qmltestrunner::NotificationMotionDifferential::test_replacement', run.stdout)
+            for width in (640, 260):
+                self.assertIn(f'PASS   : qmltestrunner::LauncherSearchDifferential::test_text_and_focus({width})',
+                              run.stdout)
             for case in ('enabled-wide', 'disabled-wide', 'enabled-compact', 'disabled-compact'):
                 self.assertIn(f'PASS   : qmltestrunner::TrayRowDifferential::test_label_and_activation({case})',
                               run.stdout)
