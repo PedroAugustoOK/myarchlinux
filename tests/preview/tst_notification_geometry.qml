@@ -27,6 +27,9 @@ TestCase {
         verify(layer!==null && track!==null && body!==null && textFits(body),"rendered text must fit its body")
         let icon=findChild(body,"notificationIcon"), ip=icon.mapToItem(body,0,0)
         verify(ip.x>=-0.5 && ip.y>=-0.5 && ip.x+icon.width<=body.width+0.5 && ip.y+icon.height<=body.height+0.5,"icon must fit")
+        compare(icon.width, 16)
+        compare(icon.height, 16)
+        compare(ip.y, 2)
         let trackY=track.mapToItem(layer,0,0).y
         for(let name of ["notificationApp","notificationTitle","notificationMessage"]) {
             let text=findChild(body,name); if (!text.visible) continue
@@ -69,6 +72,36 @@ TestCase {
         verify(!textFits(body),"detector must reject intentionally clipped content")
         body.height=body.implicitHeight+4; wait(80)
         verify(textFits(body),"same content must fit after restoring its measured height")
+    }
+
+    function test_urgency_markers_render_distinct_shapes() {
+        const scene = createTemporaryObject(sceneFactory, test)
+        const overlay = scene.transientState
+        const shapes = []
+        for (const critical of [false, true]) {
+            overlay.showNotification("Example App", "Notice", "Fixed synthetic message.", critical)
+            const body = checkBounds(scene)
+            const icon = findChild(body, "notificationIcon")
+            compare(icon.critical, critical)
+            const position = icon.mapToItem(scene, 0, 0)
+            let shape
+            tryVerify(() => {
+                const frame = grabImage(scene)
+                shape = ""
+                let ink = 0
+                for (let y = 0; y < 16; ++y) {
+                    for (let x = 0; x < 16; ++x) {
+                        const pixel = frame.pixel(Math.round(position.x) + x, Math.round(position.y) + y)
+                        const accent = pixel.b > 0.6
+                        shape += accent ? "1" : "0"
+                        ink += Number(accent)
+                    }
+                }
+                return ink > 12
+            })
+            shapes.push(shape)
+        }
+        verify(shapes[0] !== shapes[1])
     }
     function test_notification_dashboard_priority_and_return() {
         let scene=createTemporaryObject(sceneFactory,test); scene.singlePill=true; mouseMove(scene,5,700)

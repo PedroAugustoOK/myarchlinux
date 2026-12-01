@@ -21,7 +21,7 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 | [V23-03](docs/visual/island-icon-fidelity.md#stage-45--consolidated-icon-audit) | Icon fidelity: **partially resolved; active refinement concluded** | P2 | Acceptance of remaining deviations needs user review; resume only on a concrete priority defect or request. |
 | [V23-04](docs/visual/island-control-music-experiment.md#v23-04-synthetic-cover-art) | Music artwork: **resolved for the synthetic cover** | P2 | Keep the private RHI mask controls and the software stand-in. |
 | [V23-05](docs/visual/island-dashboard-experiment.md#v23-05-update-status-states) | Dashboard card fidelity: **partially resolved** | P2 | Contribution wheel and fades plus update-status states validated. Profile and quote details and matched raster remain open. |
-| [V23-06](docs/visual/island-transient-experiment.md#v23-06-replacement-motion) | Transient notification appearance/motion: **partially resolved** | P2 | Replacement roles and timing validated in the synthetic preview. Compare body appearance and matched reference motion; preserve V23-01 fix. |
+| [V23-06](docs/visual/island-transient-experiment.md#v23-06-synthetic-urgency-markers) | Transient notification appearance/motion: **partially resolved** | P2 | Replacement timing and the synthetic urgency geometry are validated. Matched body raster and reference trajectories remain open. |
 | [V23-07](docs/visual/codex-shadow-diagnostics.md#private-wayland-island-shadow-comparison) | Motion and shadows: **partially resolved** | P2 | Island shadow samples validated on both private RHI backends. Convex layers and broader motion remain open. |
 | [V23-08](docs/visual/island-visual-quality-gate.md) | Detail capture framing: **resolved** | Low (historical) | Preserve framing and timer-bar controls. |
 | [V32-01](docs/visual/island-wallpaper-experiment.md#private-wayland-validation) | Wallpaper mask/gradient validation: **resolved in private CPU-RHI scope** | P2 | Keep software fallback and retain OpenGL/Vulkan controls. Physical GPU and production integration are outside this result. |
@@ -33,8 +33,8 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 
 ## Proposed sequence
 
-1. V23-06 — remaining transient notification appearance and matched motion.
-2. V23-05 — remaining Dashboard cards.
+1. V23-05 — remaining Dashboard cards.
+2. V23-06 — matched notification body and reference motion evidence.
 3. V32-05 — remaining System Usage selector styling.
 4. V23-07 — Convex layers and broader motion.
 5. V32-06 — palette and typography.

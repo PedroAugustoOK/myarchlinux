@@ -64,3 +64,22 @@ starts. The regression assertion failed before the correction and now
 requires the long message's target height to be available during the pause
 and stable through the fade. The focused transition and notification geometry
 suites passed, and the disposable capture fixture still reported 16 passes.
+
+## V23-06 synthetic urgency markers
+
+At the pinned Minflair revision, `NotificationIcon.qml:11–38` selects an
+urgency mark when no application icon or image is supplied.
+[`NotificationDelegateContent.qml`](../../experiments/visual/original/NotificationDelegateContent.qml#L88)
+allocates that mark 16 logical units and aligns it to the top with a
+2-unit inset. The earlier lab used a square tile derived from text
+height. The synthetic overlay now uses the fixed geometry with two
+project-drawn Canvas marks for normal and critical examples. The app label
+and actual-width text measurement remain, while the hidden estimate used
+only for the old tile was removed. Source sizes are matched for the
+no-application-image case. The glyph shapes are local substitutes.
+
+The focused geometry fixture at Qt 6.12 offscreen/software reported eight
+passes, including the two rendered signatures, stable 16-unit geometry,
+long text, alternate font, incoming replacement and overflow controls.
+The disposable capture run reported sixteen passes. V23-06 remains partial
+for matched body raster, application artwork and reference motion samples.
