@@ -289,6 +289,33 @@ TestCase {
         compare(scene.centerPill.activeItem.implicitWidth,714); compare(scene.centerPill.width,746)
         scene.closePanel(); tryVerify(function(){return scene.centerPill.activeItem===null})
     }
+    function test_dashboard_quote_transition() {
+        const scene = createTemporaryObject(factory, this)
+        scene.width = 1280
+        scene.height = 720
+        scene.singlePill = true
+        scene.animationsEnabled = false
+        scene.openPanel()
+        tryVerify(() => scene.centerPill.activeItem !== null)
+        const quote = findChild(scene.centerPill.activeItem, "quoteCard")
+        const content = findChild(quote, "quoteContent")
+        const typed = findChild(quote, "quoteText")
+        scene.animationsEnabled = true
+
+        mouseClick(quote, quote.width / 2, quote.height / 2)
+        compare(quote.quoteIndex, 0)
+        mouseClick(quote, quote.width / 2, quote.height / 2)
+        tryVerify(() => content.opacity < 1 && quote.quoteIndex === 0, 500)
+        tryCompare(quote, "quoteIndex", 1)
+        tryCompare(content, "opacity", 1)
+
+        mouseClick(quote, quote.width / 2, quote.height / 2)
+        compare(quote.quoteIndex, 1)
+        scene.animationsEnabled = false
+        compare(quote.quoteIndex, 0)
+        compare(content.opacity, 1)
+        compare(typed._charCount, typed.text.length)
+    }
     function test_calendar_navigation_and_lifecycle() {
         let scene=createTemporaryObject(factory,this); scene.width=1280; scene.height=720; scene.animationsEnabled=false
         scene.requestNamedPanel("calendar"); tryVerify(function(){return scene.centerPill.activeItem!==null})

@@ -53,3 +53,20 @@ The focused integrated and compact fixtures each reported three passes,
 and disposable captures reported six passes. The unit validates the
 presentation and motion for these synthetic states. Whole-card upstream
 raster and the remaining Dashboard children are still open.
+
+## V23-05 quote transition
+
+The pinned `QuoteWidget.qml:14–75` hides the displayed quote over 150 ms,
+replaces its data, and enters over 250 ms with OutQuad easing. The
+synthetic card now applies that sequence to its existing quote and
+attribution. Rapid clicks during the transition are ignored locally.
+Disabling motion settles the pending change once and restores full
+opacity and complete text. The compact click still transitions
+immediately when motion is off.
+
+Qt 6.12 offscreen/software reported four focused integrated passes,
+three compact passes and six disposable capture passes, with no failures.
+The fixture observes the old index during fade-out, the resulting text
+after normal completion, and immediate completion after interruption.
+This covers selected states and timing inputs. Matched raster, profile
+details and quote decoration remain open.
