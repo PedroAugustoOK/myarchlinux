@@ -1,13 +1,13 @@
 # Active development round
 
-- **Round** `island-compact-music-keyboard-reach`
-- **Roadmap item** [V23-02](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Next actor and action** Codex plans the compact Dashboard contribution-wheel comparison under V23-05. Exercise the paired grid offsets and verify the lab permits vertical scrolling of the containing Dashboard when the grid cannot advance.
-- **Comparison base** `b7b2ffc525f1cd3a16e7abb8dfcbc6e930b8429d`
+- **Round** `island-dashboard-contribution-wheel-routing`
+- **Roadmap item** [V23-05](../../ROADMAP.md#defect-register)
+- **Status** `Authorized`
+- **Next actor and action** Codex checks paired contribution offsets and integrated compact wheel routing after verifying this plan remotely.
+- **Comparison base** `a923fc3a2a7f3ad387f6448de9de1656a4c4cd16`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
-- **Authorization** Continue bounded synthetic keyboard checks. Preserve the native slider and host focus policies.
+- **Authorization** Continue bounded synthetic Dashboard input and visual-state comparisons.
 
 > Continue o desenvolvimento do MyArchLinux seguindo o AGENTS.md e o fluxo em docs/project/CHATGPT.md. Atualize a referência de origin/main, confira se há mudanças locais e retome pelo docs/project/current-task.md publicado. O último checkpoint confirmado foi 97d60db66a10d582d236b94c5d9ec7645e5e7e94. Se main estiver mais avançada, siga o checkpoint mais recente.
 >
@@ -17,34 +17,15 @@
 
 ## Plan and acceptance
 
-Open Music at 320 units through the center, right and Single lab
-routes. Starting at scene focus, use Qt Tab events to observe native
-Slider reachability without forcing its focus. If reached, check
-local arrow-key seeking and verify that disabled media cannot seek.
+Apply actual Qt wheel events to matched isolated contribution grids.
+Check vertical and horizontal wheel offsets and clamping at both
+ends. In a short 320-unit Dashboard scene, exercise the lab's nested
+wheel policy when the horizontal grid can move and at its boundary.
 
-- Record route and focus limits. Leave compositor focus, production
-  services, and any focus policy changes outside this round.
-- Run the focused compact check and full isolated suite. Review the
-  scoped diff, publish evidence with the exact next action, and
-  verify the remote SHA.
-
-## Result and review
-
-Tab reaches the visible native Slider from scene focus on all three
-320-unit Music routes. Right and Left seek through local state, while
-Right after media is disabled leaves the synthetic position unchanged.
-[Host keyboard evidence](../visual/island-control-music-experiment.md#compact-music-host-keyboard-reach).
-
-Codex reviewed the diff from the recorded base. The fixture checks
-bounds, absence of autofocus and real Qt key events without forcing
-Slider focus. Remote main held the plan at
-`cbb57287fbcb31a412897d8270efff69516e3439` before implementation.
-
-## Verification
-
-The focused Qt 6.12.1 offscreen/software compact fixture reported
-three passes and zero skips. The full
-`python -m unittest discover -s tests -v` run reported 19 Python,
-152 differential Qt, 148 integrated Qt and 17 compact Qt passes,
-zero failures and the known differential software-shadow skip.
-`git diff --check` passed from the comparison base.
+- Verify local horizontal motion holds the Dashboard position, and
+  determine whether a blocked wheel event reaches the containing
+  vertical view. Keep the existing colors, source policy and synthetic
+  data. Correct a demonstrated local routing defect only if needed.
+- Run focused differential and compact checks and the complete
+  isolated suite. Report measurements and limits, then review and
+  publish the result and verify the remote SHA.
