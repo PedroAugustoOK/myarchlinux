@@ -90,6 +90,12 @@ The update-status fixture reads the individually inspected
 same provenance. Package-count and state values are inert. The
 fixture disables interaction and uses synthetic status marks.
 
+The Music progress fixture reads the pinned
+`Modules/Music/Components/MusicProgressBar.qml` into temporary
+imports. The file was individually inspected and uses the same
+GPLv3 provenance. Reference input is a local fake player, with
+disabled interaction and no MPRIS connection.
+
 `NotificationIcon.qml` was inspected individually and preserved
 byte-for-byte on 2026-12-01. The file contains no individual license or
 author notice. The private fixture substitutes inert SVG geometry and

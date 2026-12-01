@@ -82,6 +82,29 @@ The isolated complete suite reported 17 Python, 90 differential Qt,
 148 integrated Qt and 16 compact Qt passes, zero failures and the
 known differential software-shadow skip. The disposable panel capture
 reported fifteen passes.
+
+## Paired Music progress roles
+
+The [progress fixture](../../tests/qml/tst_music_progress.qml) loads
+the pinned `MusicProgressBar.qml` into temporary imports and supplies
+an inert player and the reference time-format expression. The 75.4-
+second position and 240-second duration resolve to 1:15 and 4:00.
+Both sides use 8-unit Geist and the muted foreground role. The test
+requires visible ink from each label after the preview Loader fade.
+
+The idle track uses a 3-unit height and 15% foreground, with accent
+fill and thumb. The sampled fill agrees with the source fraction.
+Missing media uses zero times, hides the thumb and disables the
+preview slider. The preview also clamps negative positions and treats
+nonfinite times as zero. This sample leaves native slider
+interaction, hover, press and upstream playback smoothing to their
+separate contracts.
+
+Qt 6.12 reported 112 differential passes with the known software
+shadow skip, four focused integrated passes, three compact passes,
+and fifteen disposable capture passes, with zero failures. The
+private OpenGL and Vulkan suites each reported seventeen passes
+with zero failures or skips.
 The full isolated suite reported 17 Python, 47 differential Qt, 141 integrated
 Qt and 16 compact Qt passes, with zero failures and the known direct-offscreen
 software-shadow skip.

@@ -15,6 +15,9 @@ Item {
     property real availableWidth: 410
     readonly property real playerWidth: Math.min(410, availableWidth)
     readonly property real artSize: Math.min(metadata.implicitHeight, Math.max(60, playerWidth - 172))
+    readonly property color progressForeground: "#d1d1d1"
+    readonly property color progressMuted: Qt.rgba(progressForeground.r, progressForeground.g, progressForeground.b, 0.4)
+    readonly property color progressAccent: "#a77ef5"
     implicitWidth: playerWidth; implicitHeight: main.implicitHeight
     width: implicitWidth; height: implicitHeight
     ColumnLayout {
@@ -94,19 +97,37 @@ Item {
                 Lab.TypewriterText { Layout.fillWidth: true; text: root.state.media ? root.state.artist : (root.state.playerConfigured ? "Open a music player to get started" : "Click below to configure"); color: "#f57eb6"; customSize: 12; elide: Text.ElideRight; animationsEnabled: root.animationsEnabled }
                 Slider {
                     id: progress; objectName: "musicProgress"; implicitHeight: 14; Layout.fillWidth: true; from: 0; to: 1
-                    enabled: root.state.media && root.state.duration>0
-                    value: root.state.media && root.state.duration>0 ? Math.max(0,Math.min(1,root.state.position/root.state.duration)) : 0
+                    enabled: root.state.media && Number.isFinite(root.state.duration) && root.state.duration > 0
+                    value: enabled && Number.isFinite(root.state.position)
+                           ? Math.max(0, Math.min(1, root.state.position / root.state.duration)) : 0
                     onMoved: root.intent("seek",value*root.state.duration)
-                    background: Rectangle { x: progress.leftPadding; y: progress.topPadding+progress.availableHeight/2-height/2; width: progress.availableWidth; height: progress.hovered || progress.pressed ? 5 : 3; radius: height/2; color: "#403948"
-                        Rectangle { width: parent.width*progress.visualPosition; height: parent.height; radius: height/2; color: "#a77ef5" }
+                    background: Rectangle {
+                        objectName: "musicTrack"
+                        x: progress.leftPadding; y: progress.topPadding+progress.availableHeight/2-height/2
+                        width: progress.availableWidth; height: progress.hovered || progress.pressed ? 5 : 3
+                        radius: height / 2
+                        color: Qt.rgba(root.progressForeground.r, root.progressForeground.g, root.progressForeground.b, 0.15)
+                        Rectangle {
+                            objectName: "musicTrackFill"
+                            width: parent.width * progress.visualPosition
+                            height: parent.height
+                            radius: height / 2
+                            color: root.progressAccent
+                        }
                         Behavior on height { enabled: root.animationsEnabled; NumberAnimation { duration: 150 } }
                     }
-                    handle: Rectangle { x: progress.leftPadding+progress.visualPosition*(progress.availableWidth-width); y: progress.topPadding+progress.availableHeight/2-height/2; width: progress.pressed ? 12 : progress.hovered ? 10 : 6; height: width; radius: width/2; color: "#d1d1d1"; visible: progress.enabled }
+                    handle: Rectangle {
+                        objectName: "musicThumb"
+                        x: progress.leftPadding+progress.visualPosition*(progress.availableWidth-width)
+                        y: progress.topPadding+progress.availableHeight/2-height/2
+                        width: progress.pressed ? 12 : progress.hovered ? 10 : 6
+                        height: width; radius: width / 2; color: root.progressAccent; visible: progress.enabled
+                    }
                 }
                 RowLayout { Layout.fillWidth: true
-                    Text { objectName: "musicElapsed"; text: root.formatTime(root.state.media ? root.state.position : 0); color: "#aaa3b2"; font.family: "Geist"; font.pixelSize: 10 }
+                    Text { objectName: "musicElapsed"; text: root.formatTime(root.state.media ? root.state.position : 0); color: root.progressMuted; font.family: "Geist"; font.pixelSize: 8 }
                     Item { Layout.fillWidth: true }
-                    Text { objectName: "musicDuration"; text: root.formatTime(root.state.media ? root.state.duration : 0); color: "#aaa3b2"; font.family: "Geist"; font.pixelSize: 10 }
+                    Text { objectName: "musicDuration"; text: root.formatTime(root.state.media ? root.state.duration : 0); color: root.progressMuted; font.family: "Geist"; font.pixelSize: 8 }
                 }
                 RowLayout {
                     Layout.fillWidth: true; spacing: 0
@@ -183,5 +204,8 @@ Item {
             }
         }
     }
-    function formatTime(seconds) { let n=Math.max(0,Math.floor(seconds)); return Math.floor(n/60)+":"+("0"+(n%60)).slice(-2) }
+    function formatTime(seconds) {
+        const whole = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0
+        return Math.floor(whole / 60) + ":" + ("0" + (whole % 60)).slice(-2)
+    }
 }

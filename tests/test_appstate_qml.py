@@ -105,6 +105,7 @@ class OriginalAppStateTest(unittest.TestCase):
                 ('Modules/Dashboard/GithubContributionsWidget.qml',
                  modules/'DashboardReference/GithubContributionsWidget.qml'),
                 ('Modules/Bar/Styles/Island/IslandBar.qml', modules/'VisualOriginal/IslandBar.qml'),
+                ('Modules/Music/Components/MusicProgressBar.qml', modules/'VisualOriginal/MusicProgressBar.qml'),
             ):
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_bytes(subprocess.check_output([
@@ -155,6 +156,7 @@ class OriginalAppStateTest(unittest.TestCase):
                 if name == 'original':
                     with (lab/'qmldir').open('a') as qmldir:
                         qmldir.write('IslandBar 1.0 IslandBar.qml\nMusicCavaBars 1.0 MusicCavaBars.qml\n'
+                                     'MusicProgressBar 1.0 MusicProgressBar.qml\n'
                                      'SystemUsageCard 1.0 SystemUsageCard.qml\n'
                                      'SystemUsageMetric 1.0 SystemUsageMetric.qml\n')
                     for component in ('MusicCavaBars.qml', 'SystemUsageCard.qml', 'SystemUsageMetric.qml'):
@@ -205,7 +207,22 @@ QtObject {
             (svc/'HyprlandService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool enableAnimations: false; property bool hyprShadow: false; property int hyprShadowRange: 8; property real hyprShadowRenderPower: 0 }\n')
             (svc/'SystemInfoService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property date currentTime: new Date(2026, 10, 16, 12, 34, 56); property string powerProfile: "balanced" }\n')
             (svc/'RecorderService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool running: false }\n')
-            (svc/'MprisService.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property var activePlayer: null; property bool isPlaying: false }\n')
+            (svc/'MprisService.qml').write_text(
+                """pragma Singleton
+import QtQuick
+QtObject {
+    property var activePlayer: null
+    property bool isPlaying: false
+    function formatTime(seconds) {
+        if (isNaN(seconds) || seconds < 0)
+            return "0:00"
+        const minutes = Math.floor(seconds / 60)
+        const remainder = Math.floor(seconds % 60)
+        return minutes + ":" + (remainder < 10 ? "0" : "") + remainder
+    }
+}
+"""
+            )
             (svc/'OsdService.qml').write_text(
                 'pragma Singleton\nimport QtQuick\nQtObject { property bool isOpen: false; '
                 'property bool showProgress: true; property bool isMuted: false; '
@@ -283,6 +300,7 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::DashboardUpdatesDifferential::test_status_roles', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardCompositionDifferential::test_layout', run.stdout)
             self.assertIn('PASS   : qmltestrunner::MusicVisualizerDifferential::test_motion', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::MusicProgressDifferential::test_playback_and_missing_media', run.stdout)
             self.assertIn('PASS   : qmltestrunner::UsageRingDifferential::test_motion', run.stdout)
             self.assertIn('PASS   : qmltestrunner::UsageMetricDifferential::test_metric_text', run.stdout)
             self.assertNotIn('TypeError:', run.stdout)
