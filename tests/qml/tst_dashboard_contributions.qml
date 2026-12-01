@@ -224,6 +224,53 @@ TestCase {
         }
     }
 
+    function test_refresh_position() {
+        cardWidth = 220
+        setLevels(Array(364).fill(1))
+        const source = findHorizontalFlickable(reference)
+        const [, sourceEarlier, sourceLater] = source.parent.children
+        const lab = preview.scroll
+        const labEarlier = findChild(preview, "contributionsEarlierFade")
+        const labLater = findChild(preview, "contributionsLaterFade")
+        tryCompare(lab, "width", 192)
+        compare(source.width, lab.width)
+        const initialEnd = lab.latestX
+        verify(initialEnd > 28)
+        tryCompare(source, "contentX", initialEnd)
+        compare(lab.contentX, initialEnd)
+
+        source.contentX = 28
+        lab.contentX = 28
+        verify(sourceEarlier.visible && sourceLater.visible)
+        verify(labEarlier.visible && labLater.visible)
+
+        setLevels(Array(364).fill(4))
+        compare(cells(source)[0].level, 4)
+        compare(cells(lab)[0].level, 4)
+        compare(lab.latestX, initialEnd)
+        tryCompare(source, "contentX", initialEnd)
+        compare(lab.contentX, 28)
+        verify(sourceEarlier.visible && !sourceLater.visible)
+        verify(labEarlier.visible && labLater.visible)
+
+        setLevels(Array(378).fill(4))
+        tryCompare(lab, "latestX", initialEnd + 28)
+        tryCompare(source, "contentX", lab.latestX)
+        compare(lab.contentX, lab.latestX)
+        verify(sourceEarlier.visible && !sourceLater.visible)
+        verify(labEarlier.visible && !labLater.visible)
+
+        source.contentX = 28
+        lab.contentX = 28
+        cardWidth = 420
+        tryCompare(lab, "width", 392)
+        tryCompare(source, "width", lab.width)
+        tryCompare(source, "contentX", lab.latestX)
+        compare(lab.contentX, lab.latestX)
+        verify(sourceEarlier.visible && !sourceLater.visible)
+        verify(labEarlier.visible && !labLater.visible)
+    }
+
     function verifyTextRole(source, lab) {
         compare(lab.text, source.text)
         compare(lab.fontInfo.family, source.fontInfo.family)

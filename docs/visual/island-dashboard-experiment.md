@@ -309,3 +309,25 @@ The focused Qt 6.12.1 offscreen/software paired and compact checks
 each reported three passes. The complete isolated suite reported
 19 Python, 153 differential Qt, 148 integrated Qt and 18 compact Qt
 passes with zero failures and the known software-shadow skip.
+
+## Paired contribution refresh position
+
+The [paired fixture](../../tests/qml/tst_dashboard_contributions.qml)
+starts both 220-unit cards at the latest column, places each grid
+28 units from its left bound, and replaces 364 synthetic level-one
+cells with 364 level-four cells. Both models render the new levels
+and retain the same content width. The source scrolls to the latest
+column and hides its later fade. The lab keeps the browsed offset
+and both fades.
+
+Growing the input to 378 cells adds 28 units of horizontal travel.
+Both grids settle at the new latest column. Widening the browsed
+cards to 420 units also returns both to their latest offset. The
+lab's existing same-length refresh preserves the reader's location
+for these inputs. The later and earlier fades confirm the visible
+scroll state. Neither fixture contacts a profile or network service.
+
+The focused Qt 6.12.1 offscreen/software refresh check reported
+three passes. The complete isolated suite reported 19 Python,
+154 differential Qt, 148 integrated Qt and 18 compact Qt passes,
+zero failures and the known software-shadow skip.

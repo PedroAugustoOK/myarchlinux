@@ -2,8 +2,8 @@
 
 - **Round** `island-dashboard-contribution-refresh-position`
 - **Roadmap item** [V23-05](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex compares source and lab grid offsets after synthetic data replacement and resizing once the plan is verified remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired Dashboard composition surface comparison under V23-05. Use the existing four-card fixture to sample shared backgrounds and top borders at the wide allocation, and quantify the distinct quote treatment without editing palettes.
 - **Comparison base** `f201e6243fb58df1b007a42df1cbffe3411d09c0`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -28,3 +28,25 @@ visible fade state after each step for both paired grids.
 - Run the focused paired and complete isolated checks. Review the
   recorded base, write evidence and the exact next action, publish
   the result and verify the remote SHA.
+
+## Result and review
+
+Both grids render the replacement levels. The reference returns to
+the end after a same-length refresh. The lab retains the sampled
+earlier offset. Model growth and viewport resizing return both to
+the end. [Refresh and fade evidence](../visual/island-dashboard-experiment.md#paired-contribution-refresh-position).
+
+Codex reviewed the diff from the recorded base. Position and both
+overlays are checked against an actual model update. The fixture
+uses new in-memory arrays and preserves the existing browsing policy.
+Remote main held the plan at
+`9405b13c10922dc631b11d57cfb32d7e265908c2` before implementation.
+
+## Verification
+
+The focused Qt 6.12.1 offscreen/software check reported three passes,
+zero failures and zero skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+154 differential Qt, 148 integrated Qt and 18 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.
