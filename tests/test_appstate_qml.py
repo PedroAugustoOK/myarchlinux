@@ -102,6 +102,14 @@ class OriginalAppStateTest(unittest.TestCase):
                 shutil.copyfile(LAB/'preview/imports/qs/Modules/Bar/Components'/component, bars/component)
             (bars/'SystemTrayGroup.qml').write_text('import QtQuick\nimport qs.Core.Services\nSyntheticTray { available: SettingsService.syntheticTrayAvailable }\n')
             (bars/'MiniCavaBars.qml').write_text('import QtQuick\nItem {}\n')
+            notifications = module(
+                'qs/Modules/Notifications',
+                'module qs.Modules.Notifications\nNotificationDelegateContent 1.0 NotificationDelegateContent.qml\n',
+            )
+            (notifications/'NotificationDelegateContent.qml').write_text(
+                'import QtQuick\nItem { objectName: "fixtureNotificationBody"; property var notifData; '
+                'property bool isConvex; implicitHeight: 24 }\n'
+            )
             for name in ('original', 'adapted'):
                 lab = module('Visual' + name.title(), 'module Visual' + name.title() + '\nConvexShape 1.0 ConvexShape.qml\nCalendarWidget 1.0 CalendarWidget.qml\nIslandBackground 1.0 IslandBackground.qml\nIslandLeftPill 1.0 IslandLeftPill.qml\nIslandClock 1.0 IslandClock.qml\nClockText 1.0 ClockText.qml\nIslandRightPill 1.0 IslandRightPill.qml\nIslandMediaArt 1.0 IslandMediaArt.qml\nAnimatedMinflair 1.0 AnimatedMinflair.qml\n')
                 for component in ('ConvexShape.qml', 'CalendarWidget.qml', 'IslandBackground.qml', 'IslandLeftPill.qml', 'IslandClock.qml', 'IslandRightPill.qml', 'AnimatedMinflair.qml'):
@@ -110,7 +118,10 @@ class OriginalAppStateTest(unittest.TestCase):
                 center = 'IslandCenterPill' if name == 'original' else 'IslandCenterPartial'
                 with (lab/'qmldir').open('a') as qmldir:
                     qmldir.write(f'{center} 1.0 {center}.qml\n')
+                    overlay = 'BaseNotifLayer' if name == 'original' else 'TransientOverlay'
+                    qmldir.write(f'{overlay} 1.0 {overlay}.qml\n')
                 shutil.copyfile(LAB/name/f'{center}.qml', lab/f'{center}.qml')
+                shutil.copyfile(LAB/name/f'{overlay}.qml', lab/f'{overlay}.qml')
                 if name == 'original':
                     (lab/'IslandNotifLayer.qml').write_text(
                         'import QtQuick\nItem { property var notificationService; '
@@ -120,8 +131,7 @@ class OriginalAppStateTest(unittest.TestCase):
                         'property real notifH: 36 }\n'
                     )
                 if name == 'adapted':
-                    for component in ('TransientOverlay.qml', 'NotificationBody.qml'):
-                        shutil.copyfile(LAB/name/component, lab/component)
+                    shutil.copyfile(LAB/name/'NotificationBody.qml', lab/'NotificationBody.qml')
                     shutil.copyfile(LAB/name/'ClockText.qml',lab/'ClockText.qml')
                     shutil.copyfile(LAB/name/'CalendarText.qml',lab/'CalendarText.qml')
             (components/'Dummy.qml').write_text('import QtQuick\nQtObject {}\n')
@@ -166,6 +176,7 @@ class OriginalAppStateTest(unittest.TestCase):
             self.assertIn('PASS   : qmltestrunner::IslandRightDifferential::test_states_and_geometry', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandClockDifferential::test_clock_variations', run.stdout)
             self.assertIn('PASS   : qmltestrunner::IslandCenterDifferential::test_motion', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::NotificationMotionDifferential::test_replacement', run.stdout)
             self.assertNotIn('TypeError:', run.stdout)
             self.assertNotIn('ReferenceError:', run.stdout)
             self.assertIn("VisualDifferential::test_island_shadow_raster", run.stdout)

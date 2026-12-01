@@ -28,8 +28,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 - V23-05 Dashboard cards: **partially resolved** after the contribution grid,
   update status, quote motion and [profile geometry](docs/visual/island-dashboard-experiment.md#v23-05-profile-geometry) refinements.
 - V23-06 transient notifications: **partially resolved** after the synthetic
-  replacement motion, height, urgency markers and
-  [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence).
+  height, urgency markers, [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence)
+  and [paired replacement timing](docs/visual/island-transient-experiment.md#paired-replacement-trajectories).
 - V23-07 motion and shadows: **partially resolved** with
   [matched Island and Convex shadows](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison)
   and paired [side-pill](docs/visual/island-left-pill-experiment.md#paired-motion-samples)
@@ -61,7 +61,7 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 The notification text probe reported twelve passes each on private
 CPU-backed OpenGL and Vulkan, with zero failures or skips.
 
-The paired center-motion round reported 17 Python, 52 differential Qt,
+The paired notification-motion round reported 17 Python, 55 differential Qt,
 145 integrated Qt and 16 compact Qt passes, zero failures and the known
 software-shadow skip.
 

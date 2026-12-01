@@ -101,3 +101,26 @@ passes each on private CPU-backed OpenGL and Vulkan, with zero failures
 or skips. Run `python experiments/visual/preview/audit-wayland/probe.py`.
 Application labels, artwork, and original notification trajectories remain
 outside this comparison.
+
+## Paired replacement trajectories
+
+The [timing test](../../tests/qml/tst_notification_motion.qml) drives the
+preserved `BaseNotifLayer` and adapted `TransientOverlay` with the same
+three synthetic messages. The reference receives a single-item in-memory
+list and a geometry-only body placeholder. Hover, services and artwork
+are outside the test. The reference uses the source duration factor of
+one, giving 150 ms outgoing, a 30 ms incoming pause and 350 ms incoming.
+
+Twenty samples at 20 ms intervals cover each direction. Opacity agrees
+within 0.09, scale within 0.004 and outgoing vertical translation within
+0.45 units. The test requires at least two usable intermediate samples of
+each track and exact settled endpoints. For A to B, the incoming
+translation also agrees within 0.45 units. For B to A, the trajectories
+have the same magnitude within that tolerance and opposite signs. The
+reference reuses slot A at its prior exit position four units above, while
+the laboratory resets the incoming slot four units below in both
+directions. The laboratory retains its consistent entrance direction and
+its separately tested burst replacement policy.
+
+V23-06 remains partial for application artwork and the extra application
+line. The comparison measures slot properties under equal timing inputs.
