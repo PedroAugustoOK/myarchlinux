@@ -1,13 +1,13 @@
 # Active development round
 
-- **Round** `island-clipboard-text-removal-motion`
-- **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Next actor and action** Codex plans a paired Wallpaper card title and border comparison under V32-06. Use the preserved card with inert state and an empty artwork path to observe idle, hover and selected roles in the isolated software renderer.
-- **Comparison base** `0df06efb7c669f6440867c09d4b335549e0c9945`
+- **Round** `island-wallpaper-card-title-border-roles`
+- **Roadmap item** [V32-06](../../ROADMAP.md#defect-register)
+- **Status** `Authorized`
+- **Next actor and action** Codex pairs the preserved Wallpaper card with the laboratory card after verifying this plan remotely.
+- **Comparison base** `fbe0eab255924563588b65a0756b401c2e829b7d`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
-- **Authorization** Continue bounded synthetic Clipboard motion and lifecycle comparisons.
+- **Authorization** Continue bounded synthetic visual comparisons within Island Visual v1.
 
 > Continue o desenvolvimento do MyArchLinux seguindo o AGENTS.md e o fluxo em docs/project/CHATGPT.md. Atualize a referência de origin/main, confira se há mudanças locais e retome pelo docs/project/current-task.md publicado. O último checkpoint confirmado foi 97d60db66a10d582d236b94c5d9ec7645e5e7e94. Se main estiver mais avançada, siga o checkpoint mais recente.
 >
@@ -17,35 +17,14 @@
 
 ## Plan and acceptance
 
-Exercise the preserved text-only delegate and lab row at 260 units.
-Measure intermediate height, opacity, horizontal displacement and
-scale through a synthetic removal. Compare settled completion and
-check that the lab removes only the requested ID.
+Compare source and lab 240 × 162 cards without artwork. Inject
+inert selection state and a fictional name. Check title size,
+weight, bounds and ink and border geometry and color in settled
+idle, hover and selected states.
 
-- Use in-memory data and an inert delete signal on the source.
-  Preserve the existing model, timer and icon semantics. Record
-  any measured timing or placement differences.
-- Run focused and complete isolated checks, review the diff, and
-  publish the results and next action with a verified remote SHA.
-
-## Result and review
-
-The 260-unit fixture observed matching intermediate height, opacity
-and scale within tolerance. The source content stayed near x zero
-while the lab row slid right. The inert source emitted the requested
-full line. The lab removed only the target ID and preserved the next
-entry. [Clipboard motion evidence](../visual/island-clipboard-experiment.md#paired-clipboard-text-removal-motion).
-
-Codex reviewed the diff from the recorded base. The measurement covers
-the live row before completion and checks the actual synthetic history
-afterward. Remote main held the plan at
-`f7e659aed5b7ad7440aa8fb86e271f103ef45700` before implementation.
-
-## Verification
-
-Five focused Qt 6.12.1 offscreen/software Clipboard reruns reported
-five passes each, with zero failures or skips. The complete
-`python -m unittest discover -s tests -v` run reported 19 Python,
-141 differential Qt, 148 integrated Qt and 16 compact Qt passes,
-zero failures and the known differential software-shadow skip.
-`git diff --check` passed from the comparison base.
+- Record current palette differences for review. Leave artwork
+  masks, production wallpaper services and the private RHI contract
+  outside this software-rendered comparison.
+- Run the focused and complete isolated checks. Review the scoped
+  diff, update the evidence and handoff, publish and verify the
+  remote SHA.
