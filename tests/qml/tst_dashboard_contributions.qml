@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import qs.Core
 import DashboardReference as Original
 import qs.Core.Services as Services
 import "../../experiments/visual/preview/dashboard" as Dashboard
@@ -11,12 +12,13 @@ TestCase {
     height: 220
     visible: true
     when: windowShown
+    property int cardWidth: 420
 
     Original.GithubContributionsWidget {
         id: reference
         x: 10
         y: 16
-        width: implicitWidth
+        width: test.cardWidth
         height: implicitHeight
     }
 
@@ -24,7 +26,7 @@ TestCase {
         id: preview
         x: 465
         y: 16
-        width: implicitWidth
+        width: test.cardWidth
         height: implicitHeight
     }
 
@@ -101,5 +103,92 @@ TestCase {
         compare(emptyPreview.length, 364)
         compare(emptyPreview[363].color, emptyReference[363].color)
         compare(emptyPreview[363].color, emptyPreview[0].color)
+    }
+
+    function cleanup() {
+        cardWidth = 420
+        Services.GithubService.contributionData = []
+        preview.contributionLevels = null
+    }
+
+    function checkFades(flick, earlier, later) {
+        const end = flick.contentWidth - flick.width
+        verify(end > 56)
+        for (const fade of [earlier, later]) {
+            compare(fade.width, 24)
+            compare(fade.height, flick.height)
+        }
+        compare(earlier.mapToItem(flick, 0, 0).x, 0)
+        compare(later.x + later.width, flick.width)
+
+        for (const sample of [
+            { x: 0, earlier: false, later: true },
+            { x: 4, earlier: false, later: true },
+            { x: 5, earlier: true, later: true },
+            { x: end / 2, earlier: true, later: true },
+            { x: end - 5, earlier: true, later: true },
+            { x: end - 4, earlier: true, later: false },
+            { x: end, earlier: true, later: false }
+        ]) {
+            flick.contentX = sample.x
+            compare(earlier.visible, sample.earlier, "earlier fade at " + sample.x)
+            compare(later.visible, sample.later, "later fade at " + sample.x)
+        }
+    }
+
+    function edgePixel(image, flick, side) {
+        const point = flick.mapToItem(test, side === "left" ? 2 : flick.width - 3, 5)
+        return image.pixel(Math.floor(point.x), Math.floor(point.y))
+    }
+
+    function verifyEdgeRaster(sourceFlick, previewFlick, side) {
+        const end = sourceFlick.contentWidth - sourceFlick.width
+        const withoutFade = side === "left" ? 0 : end
+        const withFade = side === "left" ? 28 : end - 28
+        sourceFlick.contentX = previewFlick.contentX = withoutFade
+        const baseline = grabImage(test)
+        sourceFlick.contentX = previewFlick.contentX = withFade
+        const overlaid = grabImage(test)
+        const sourceBefore = edgePixel(baseline, sourceFlick, side)
+        const sourceAfter = edgePixel(overlaid, sourceFlick, side)
+        const labBefore = edgePixel(baseline, previewFlick, side)
+        const labAfter = edgePixel(overlaid, previewFlick, side)
+
+        compare(sourceBefore, Theme.accent)
+        compare(labBefore, sourceBefore)
+        verify(sourceAfter.r !== sourceBefore.r || sourceAfter.g !== sourceBefore.g
+               || sourceAfter.b !== sourceBefore.b, side + " source overlay changes the raster")
+        verify(labAfter.r < labBefore.r - 0.3, side + " lab overlay darkens the cell")
+    }
+
+    function test_edge_fades() {
+        const sourceFlick = findHorizontalFlickable(reference)
+        const [, sourceEarlier, sourceLater] = sourceFlick.parent.children
+        const earlier = findChild(preview, "contributionsEarlierFade")
+        const later = findChild(preview, "contributionsLaterFade")
+        setLevels(Array(364).fill(4))
+
+        for (const width of [420, 220]) {
+            cardWidth = width
+            tryCompare(sourceFlick, "width", width - 28)
+            tryCompare(preview.scroll, "width", sourceFlick.width)
+            compare(preview.scroll.contentWidth, sourceFlick.contentWidth)
+            checkFades(sourceFlick, sourceEarlier, sourceLater)
+            checkFades(preview.scroll, earlier, later)
+            verifyEdgeRaster(sourceFlick, preview.scroll, "left")
+            verifyEdgeRaster(sourceFlick, preview.scroll, "right")
+        }
+        compare(sourceEarlier.gradient.stops[0].color, Theme.bgSecondary)
+        compare(sourceLater.gradient.stops[1].color, Theme.bgSecondary)
+        compare(earlier.gradient.stops[0].color, preview.color)
+        compare(later.gradient.stops[0].color, preview.color)
+
+        setLevels(Array(14).fill(4))
+        for (const flick of [sourceFlick, preview.scroll]) {
+            verify(flick.contentWidth < flick.width)
+            tryCompare(flick, "contentX", 0)
+        }
+        for (const fade of [sourceEarlier, sourceLater, earlier, later])
+            verify(!fade.visible)
     }
 }

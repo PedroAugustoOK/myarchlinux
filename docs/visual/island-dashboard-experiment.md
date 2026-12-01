@@ -234,3 +234,30 @@ and packaged-data stand-ins remain independent from the reference.
 Qt 6.12 offscreen/software reported 84 differential passes and the
 known shadow skip, five focused integrated passes, three compact
 passes and six disposable capture passes, with zero failures.
+
+## Paired contribution-grid edge fades
+
+The [paired contribution fixture](../../tests/qml/tst_dashboard_contributions.qml)
+allocates equal 420- and 220-unit card widths and fills both grids with
+364 synthetic level-four cells. In both fixtures the 24-unit overlays
+cover the full grid height at the corresponding edge. The earlier fade
+appears after four units of horizontal scroll. The later fade disappears
+four units before the end. Tests cover both sides of each threshold,
+the start, middle and end, and a 14-cell grid that fits and leaves both
+fades hidden.
+
+The pinned [reference fades](https://github.com/t4lentles5/minflair/blob/d2d47d005932455ba5dadf82d7b7fec48c0d0ad6/config/quickshell/Modules/Dashboard/GithubContributionsWidget.qml#L144-L188)
+use the translucent secondary theme color at the outer ends. The
+[lab fades](../../experiments/visual/preview/dashboard/ContributionsCard.qml)
+use the opaque card surface. Comparing the same cell phase with and
+without each overlay confirmed that the source alters the sampled
+accent pixel and the preview reduces its red channel by more than
+0.30 on the normalized scale. The two fade palettes are a review item.
+The sample covers the offscreen software renderer at the declared
+widths with a uniform fixture. The lab also caps each fade at half the
+viewport width, outside the sampled widths.
+
+Qt 6.12.1 offscreen/software reported four focused passes without
+skips. The complete isolated suite reported 19 Python, 114 differential
+Qt, 148 integrated Qt and 16 compact Qt passes with zero failures and
+the known software-shadow skip.
