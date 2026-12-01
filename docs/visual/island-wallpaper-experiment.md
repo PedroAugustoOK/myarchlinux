@@ -1,5 +1,7 @@
 # Synthetic Island wallpaper gallery (stage 31)
 
+For current effect evidence, see [private Wayland validation](#private-wayland-validation).
+
 ## Source and scope
 
 The pinned Minflair revision `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6` was inspected statically. `WallpaperSelectorContent.qml` defines a 1008 × 216 gallery, a 38-unit search field, 240 × 162 cards, 16-unit gaps, horizontal ListView and 350 ms OutQuint scrolling. Its filtering is case-insensitive by name, its page navigation moves four positions, and it selects the currently applied wallpaper if present. Its compact initial-scroll calculation hardcodes four cards even though `visibleCards` is configurable. The lab uses `visibleCards` for both calculations; its default remains four. `WallpaperCardDelegate.qml` uses PreserveAspectCrop, an asynchronous Image, an antialiased MultiEffect mask, bottom gradient and selected border/title. ThemedSearchBar and Island focus/routing contracts were inspected. WallpaperManager was inspected only as source: its process, filesystem, cache and real application paths are not imported or run.
@@ -121,3 +123,39 @@ incubation messages remained. The standalone capability probe is separate and
 not included in these totals. `git diff --check` passed; the fallback component,
 software capture runner and tracked reference images have no working-tree diff.
 All bounded probe subprocesses exited; no experiment was left running.
+
+## Private Wayland validation
+
+The Stage 46 result applies to its direct offscreen QPA route. A separate
+server using the installed Qt Wayland Compositor module with a software,
+offscreen output provides a private socket for an ordinary Qt Wayland client.
+The small fixture uses an XDG shell surface, documented in the
+[Qt Minimal QML example](https://doc.qt.io/qt-6/qtwaylandcompositor-minimal-qml-example.html).
+The server and client share private user, network, mount, IPC and PID namespaces.
+They have temporary HOME and runtime state, invalid bus addresses, a read-only
+laboratory mount and no host display sockets or GPU device nodes. OpenGL is
+requested with Mesa software rendering. Vulkan is restricted to the installed
+Lavapipe ICD. No packages or system settings were changed.
+
+Run `python experiments/visual/preview/audit-wayland/probe.py`. The command
+uses Qt Quick Test, Qt Wayland Compositor, Mesa userspace drivers, unshare and
+bubblewrap. It verifies the reported backend as well as the rendered controls.
+In three fresh runs on Qt 6.12, OpenGL (API 3) and Vulkan (API 5) each reported
+five passes with zero failures or skips per run. The controls distinguish an
+unmasked red corner, a covered corner, a visible center and an empty layer.
+Separate positive and negative gradient samples distinguish the shaded lower
+region from the flat green field.
+
+The integrated gallery was compared with the preserved Minflair card delegate
+using fixed images, matched color and sizing inputs, and inert QML stubs.
+Landscape, portrait and square fixtures exercised the aspect-crop contract.
+The tests checked the integrated corner against its nearby backdrop and
+compared selected interior and lower-gradient pixels with a 0.07 normalized
+channel tolerance. One scene capture per item pair avoids comparing two
+separately sampled frames. The harness waits for Loader opacity and image
+readiness, and maps nested card coordinates into the captured scene. These
+are region checks at scale 1 with animations disabled. They establish the
+Wallpaper effects in this isolated CPU-RHI scope and do not establish
+whole-image reproducibility, physical GPU behavior, real compositor behavior
+or full-frame upstream equivalence. The production code and software fallback
+are unchanged.

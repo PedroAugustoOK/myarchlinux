@@ -1,0 +1,149 @@
+import QtQuick
+import QtQuick.Effects
+import QtTest
+import ".." as Preview
+
+TestCase {
+    id: test
+    name: "PrivateWaylandEffects"
+    when: windowShown
+    width: 1280
+    height: 720
+    visible: true
+
+    component MaskControl: Rectangle {
+        id: control
+        property bool masked: true
+        property bool hasContent: true
+        width: 80; height: 80; color: "black"
+        Item {
+            id: layerContent
+            anchors.fill: parent
+            layer.enabled: true
+            Rectangle { anchors.fill: parent; color: "red"; visible: control.hasContent }
+            layer.effect: MultiEffect {
+                maskEnabled: control.masked
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1
+                maskSource: ShaderEffectSource {
+                    visible: false
+                    hideSource: true
+                    sourceItem: Rectangle {
+                        width: layerContent.width
+                        height: layerContent.height
+                        radius: width / 2
+                        color: "white"
+                    }
+                }
+            }
+        }
+    }
+    Component { id: maskFactory; MaskControl {} }
+    Component { id: sceneFactory; Preview.PreviewScene { width: 1280; height: 720; animationsEnabled: false } }
+    Component {
+        id: gradientFactory
+        Rectangle {
+            id: tile
+            property bool shade: false
+            width: 80; height: 80; color: "lime"
+            Rectangle {
+                anchors.fill: parent
+                visible: tile.shade
+                gradient: Gradient {
+                    GradientStop { position: 0; color: "transparent" }
+                    GradientStop { position: 1; color: "#d9000000" }
+                }
+            }
+        }
+    }
+
+    function test_backend_and_mask_controls() {
+        const tile = createTemporaryObject(maskFactory, test, {masked: false})
+        const api = tile.GraphicsInfo.api
+        console.log("ObservedGraphicsAPI", api)
+        verify(api === GraphicsInfo.OpenGL || api === GraphicsInfo.Vulkan, "RHI API required")
+        compare(grabImage(tile).width, 80)
+        verify(grabImage(tile).red(4, 4) > 230, "unmasked corner must retain red")
+        tile.masked = true
+        tryVerify(() => grabImage(tile).red(4, 4) < 25)
+        verify(grabImage(tile).red(40, 40) > 230, "masked center must retain red")
+        tile.hasContent = false
+        tryVerify(() => grabImage(tile).red(40, 40) < 25)
+    }
+
+    function test_gradient_controls() {
+        const tile = createTemporaryObject(gradientFactory, test)
+        verify(grabImage(tile).green(40, 72) > 230)
+        tile.shade = true
+        let shaded
+        tryVerify(() => {
+            shaded = grabImage(tile)
+            return shaded.green(40, 72) < 77
+        })
+        verify(shaded.green(40, 4) > 230)
+    }
+
+    function sample(frame, origin, x, y) {
+        return frame.pixel(Math.round(origin.x + x), Math.round(origin.y + y))
+    }
+
+    function test_wallpaper_effect_and_reference() {
+        const scene = createTemporaryObject(sceneFactory, test)
+        scene.requestNamedPanel("wallpaper")
+        tryVerify(() => scene.centerPill.activeItem !== null)
+        const panel = scene.centerPill.activeItem
+        tryCompare(panel.parent, "opacity", 1)
+        const originalFactory = Qt.createComponent("../../original/WallpaperCardDelegate.qml")
+        tryCompare(originalFactory, "status", Component.Ready)
+
+        for (let index = 0; index < 3; ++index) {
+            const card = findChild(panel, "wallpaperCard-" + index)
+            verify(card !== null)
+            verify(!card.softwareRenderer)
+            const image = findChild(card, "wallpaperImage-" + index)
+            tryCompare(image, "status", Image.Ready)
+            tryCompare(image, "opacity", 1)
+            const original = createTemporaryObject(originalFactory, test, {
+                x: 280 + index * 256, y: 350, index: index, name: card.wallpaper.name,
+                filePath: card.bundledSource.toString(), rawPath: "fixture" + index,
+                selectorRoot: {cardItemWidth: card.width, cardItemHeight: card.height},
+                targetView: {currentIndex: 0}
+            })
+            verify(original !== null)
+            // Quick Test crops grabImage() using local item coordinates. Map
+            // nested cards into the scene and compare both from a single frame.
+            const origin = card.mapToItem(scene, 0, 0)
+            const referenceOrigin = original.mapToItem(scene, 0, 0)
+            let frame
+            tryVerify(() => {
+                frame = grabImage(scene)
+                return sample(frame, origin, 70, 45).g > 0.25
+                    && sample(frame, referenceOrigin, 70, 45).g > 0.25
+            })
+            compare(card.width, 240)
+            compare(card.height, 162)
+            const corner = sample(frame, origin, 2, 2)
+            const backdrop = sample(frame, origin, -2, 2)
+            verify(Math.abs(corner.r - backdrop.r) < 0.03
+                   && Math.abs(corner.g - backdrop.g) < 0.03
+                   && Math.abs(corner.b - backdrop.b) < 0.03,
+                   "corner " + corner + " must match nearby backdrop " + backdrop)
+            verify(sample(frame, origin, 70, 149).g < sample(frame, origin, 70, 90).g - 0.07,
+                   "bottom gradient must shade the wallpaper")
+
+            const size = image.sourceSize
+            verify(size.width > 0 && size.height > 0)
+            const sourceAspect = [480 / 270, 270 / 480, 1][index]
+            verify(Math.abs(image.paintedWidth / image.paintedHeight - sourceAspect) < 0.02)
+            verify(Math.abs(Math.min(image.paintedWidth / image.width,
+                                     image.paintedHeight / image.height) - 1) < 0.02)
+            for (const point of [[70, 45], [120, 70], [70, 149]]) {
+                const a = sample(frame, origin, point[0], point[1])
+                const b = sample(frame, referenceOrigin, point[0], point[1])
+                verify(Math.max(Math.abs(a.r - b.r), Math.abs(a.g - b.g),
+                                Math.abs(a.b - b.b), Math.abs(a.a - b.a)) < 0.07,
+                       "matched reference sample " + index + " at " + point + ": " + a + " / " + b)
+            }
+        }
+    }
+}

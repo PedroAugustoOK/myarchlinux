@@ -12,10 +12,10 @@ The project aims at a cohesive, minimal, modular, keyboard-focused and maintaina
 Linux desktop environment that can progressively replace Omarchy in daily use.
 It is not a production shell or necessarily a complete Linux distribution.
 
-The last technical investigation is **Prompt 46 — Graphics Backend and Mask
-Validation**, published in `41adfc4` with the environment block documented.
-Its regression results are recorded below. Use the published branch head for
-the current repository revision.
+The [private Wayland probe](docs/visual/island-wallpaper-experiment.md#private-wayland-validation)
+validated Wallpaper effects on CPU-backed OpenGL and Vulkan. Prompt 46,
+published in `41adfc4`, documents the earlier direct offscreen block.
+Use the published branch head for the current repository revision.
 Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 
 ## Status and boundaries
@@ -25,7 +25,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
   remaining visual differences are proposed for acceptance, not user-approved.
 - V23-06 transient notifications: **partially resolved** after the synthetic
   [replacement motion update](docs/visual/island-transient-experiment.md#v23-06-replacement-motion).
-- V32-01 graphics masks: **open; environment blocked** in the Stage 46 isolated offscreen probes. Qt Quick Test observed software even when RHI OpenGL was requested; no effect controls or integrated comparison ran. See [wallpaper report](docs/visual/island-wallpaper-experiment.md#stage-46--isolated-backend-assessment-environment-blocked).
+- V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
+  scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
 - V32-03 tray keyboard navigation: **resolved in the synthetic preview**.
   [Qt keyboard and focus evidence](docs/visual/island-tray-menu-experiment.md#v32-03-keyboard-navigation).
@@ -85,11 +86,10 @@ for consumers, remove the versioned `~/.local/share/myarchlinux/rea-7.0.0`
 directory. The registration uses the current versioned Node executable; moving
 or removing that runtime requires updating the registration.
 
-Stage 46 ended before executing the effect controls. A new investigation needs
-explicit scope and a different, testable path to an isolated RHI context.
-Installing components or accessing the functional desktop requires separate
-authorization. See [V32-01](ROADMAP.md#defect-register) for the open technical
-item. The previous loop handoff is preserved in Git at `d591c6e:STATE.md`.
+The private Wayland route can support bounded work on Music artwork and
+shadows. Installing components or accessing the functional desktop requires
+separate authorization. The previous loop handoff is preserved in Git
+at `d591c6e:STATE.md`.
 
 ## Essential references
 
