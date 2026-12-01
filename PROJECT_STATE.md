@@ -26,9 +26,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private
   CPU-backed OpenGL and Vulkan, with the software stand-in retained.
 - V23-05 Dashboard cards: **partially resolved** after paired quote
-  typography, contribution color, update status and paired profile
-  [statistics](docs/visual/island-dashboard-experiment.md#v23-05-matched-profile-statistics)
-  and repository layout.
+  typography, contribution color, update status, profile sections
+  and [wide and vertical composition](docs/visual/island-dashboard-experiment.md#paired-dashboard-composition).
 - V23-06 transient notifications: **partially resolved** after the synthetic
   height, urgency markers, [matched title/body rendering](docs/visual/island-transient-experiment.md#matched-notification-text-evidence)
   and paired replacement timing. The
@@ -66,7 +65,7 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 
 ## Validation baseline
 
-The [Music visualizer round](docs/visual/island-control-music-experiment.md#paired-music-visualizer-motion)
+The [Dashboard composition round](docs/visual/island-dashboard-experiment.md#paired-dashboard-composition)
 has the latest full-suite results. The known software-shadow skip, WidgetLoader
 property-cache warning and Wallpaper incubation/context messages remain.
 Nested Qt and Python counts describe their respective suites.

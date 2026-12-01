@@ -172,6 +172,31 @@ Qt 6.12 offscreen/software reported 77 differential passes with the
 known shadow skip, five focused integrated passes, three compact
 passes and six disposable capture passes, with zero failures.
 
+## Paired Dashboard composition
+
+The [composition fixture](../../tests/qml/tst_dashboard_composition.qml)
+runs the preserved `DashboardContent` with the four reviewed child
+sources and inert services. Both compositions use the same fictional
+profile, status counts and quote. The wide arrangement measures
+714 × 367 in both. It retains 280- and 420-unit columns, a 14-unit
+column gap and the same child ordering and vertical spacing.
+
+The source declares 440 for vertical `implicitWidth`. After switching
+from wide to vertical, its standalone Qt layout reported 420 with
+width bound to that implicit width. For the equivalent-condition
+comparison the fixture explicitly allocates 440 units to both. The
+vertical cards occupy the full width in the same order with 16-unit
+gaps. Source content is 691 units high, and the lab is 718. The
+controlled child heights are 351/154/96/42 in the source and
+351/151/94/74 in the lab. The lab's quote shell accounts for 32 units
+of the difference. A 260-unit lab viewport scrolls to show the final
+card in full. The source SidebarWindow, whole-panel raster and real
+services are outside these samples.
+
+The isolated complete suite reported 17 Python, 98 differential Qt,
+148 integrated Qt and 16 compact Qt passes with zero failures and
+the known differential software-shadow skip.
+
 ## V23-05 matched profile statistics
 
 The profile reuses the source's `InfoRow.qml` contract for four

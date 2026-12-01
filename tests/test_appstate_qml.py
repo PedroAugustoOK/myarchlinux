@@ -112,8 +112,9 @@ class OriginalAppStateTest(unittest.TestCase):
             (modules/'DashboardReference/qmldir').write_text(
                 'module DashboardReference\nQuoteWidget 1.0 QuoteWidget.qml\n'
                 'GithubContributionsWidget 1.0 GithubContributionsWidget.qml\nGithubWidget 1.0 GithubWidget.qml\n'
-                'UpdatesCard 1.0 UpdatesCard.qml\n'
+                'UpdatesCard 1.0 UpdatesCard.qml\nDashboardContent 1.0 DashboardContent.qml\n'
             )
+            shutil.copyfile(LAB/'original/DashboardContent.qml', modules/'DashboardReference/DashboardContent.qml')
             shutil.copyfile(LAB/'original/ThemedShadow.qml', components/'ThemedShadow.qml')
             (components/'ThemedText.qml').write_text('import QtQuick\nimport qs.Core\nimport qs.Core.Services\nText { property int customSize: 12; font.family: Constants.fontFamily; font.pixelSize: Math.round(customSize * SettingsService.fontScale); color: Theme.fg }\n')
             (components/'AnimatedMinflair.qml').write_text('import QtQuick\nRectangle { property real iconSize: 20; property bool animationsEnabled: false; property bool enableIntroAnim: false; property bool enableIntervalAnim: false; width: iconSize; height: iconSize; color: "red" }\n')
@@ -275,6 +276,7 @@ QtObject {
             self.assertIn('PASS   : qmltestrunner::DashboardProfileDifferential::test_featured_repository', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardProfileDifferential::test_statistics', run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardUpdatesDifferential::test_status_roles', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::DashboardCompositionDifferential::test_layout', run.stdout)
             self.assertIn('PASS   : qmltestrunner::MusicVisualizerDifferential::test_motion', run.stdout)
             self.assertIn('PASS   : qmltestrunner::UsageRingDifferential::test_motion', run.stdout)
             self.assertNotIn('TypeError:', run.stdout)
