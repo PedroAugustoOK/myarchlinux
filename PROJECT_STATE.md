@@ -67,8 +67,8 @@ Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 
 ## Validation baseline
 
-The [discrete OSD round](docs/visual/island-transient-experiment.md#paired-discrete-osd)
-has the latest full-suite results. The known software-shadow skip, WidgetLoader
+The [validation guide](docs/project/CHATGPT.md#validation-environments)
+has the latest suite counts and deadlines. The known software-shadow skip, WidgetLoader
 property-cache warning and Wallpaper incubation/context messages remain.
 Nested Qt and Python counts describe their respective suites.
 
@@ -77,11 +77,10 @@ reported seventeen passes each on private CPU-backed OpenGL and Vulkan, with
 zero failures or skips. [Capture reproducibility](docs/visual/island-capture-reproducibility.md)
 has a separate evidence policy.
 
-At `1667cb8`, a reduced run without the external Minflair inputs reported
-**14 Python passes, 3 Python skips, 138 integrated Qt passes and 16 compact Qt
-passes**, with no failures. The differential Qt suite did not run. The exact
-inputs and skip conditions are in the [validation guide](docs/project/CHATGPT.md#validation-environments).
-Run `python -m unittest discover -s tests -v`; report actual passes and skips.
+The reduced run without external Minflair inputs reported **16 Python passes,
+3 Python skips, 148 integrated Qt passes and 16 compact Qt passes**, with zero
+failures. The differential Qt suite requires the pinned checkout.
+Run `python -m unittest discover -s tests -v` and report actual passes and skips.
 
 The developer directs Codex CLI on the development notebook over SSH from the
 desktop workstation. Codex publishes work and review in Git. SSH may be

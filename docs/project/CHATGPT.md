@@ -70,10 +70,33 @@ Graphical tasks such as V32-01 and V32-04 require a separate capability and safe
 
 ## Validation environments
 
-Run `python -m unittest discover -s tests -v` and report actual output. The Stage 45 **complete notebook environment** reported 17 Python, 47 differential Qt, 138 integrated Qt and 16 compact Qt passes, zero failures and one known software-shadow skip. The aggregate 218 sums nested reported passes, not independent cases. The differential suite must actually execute to be reported as passing; a skip is not a pass.
+Run `python -m unittest discover -s tests -v` and report actual
+output. The complete notebook run for the timeout diagnostic round
+reported 19 Python, 108 differential Qt, 148 integrated Qt and 16
+compact Qt passes, zero failures and the known differential
+software-shadow skip. The counts describe their own suites.
+
+`tests/qt_runner.py` preserves merged stdout and stderr, including
+partial output if a suite exceeds its deadline. For this notebook,
+the differential, integrated and compact suites take approximately
+18, 59 and 23 seconds. Their limits are 30, 75 and 45 seconds
+respectively. A timeout fails the test and identifies the suite and
+configured limit. Use the partial log to diagnose the case in
+progress.
 
 `tests/test_appstate_qml.py` reads `MINFLAIR_AUDIT_SOURCE`, defaulting to `~/.minflair`; `OriginalAppStateTest.test_original_with_inert_imports` requires the three named source files, Qt runner, pinned source revision `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`, and clean audited QML paths. It does **not** require the audit binary. `tests/test_audit_contracts.py` uses the same source variable and `MINFLAIR_AUDIT_BINARY`, defaulting to `$MINFLAIR_AUDIT_SOURCE/target/release/minflair`: `Contracts.test_xdg_preference_paths` requires the binary file and source helper script; `Contracts.test_pull_dry_run_changes_isolated_checkout` requires the binary file. Their individual guards check file presence, not binary build provenance. Source pinning does not prove which source built the existing audited executable.
 
-At `1667cb8`, a reduced run without both Minflair inputs reported 14 Python passes and three skips (the three methods above), 138 integrated and 16 compact Qt passes, with no failures. The differential Qt suite did not run. Missing Qt, ImageMagick or other tools can change the result. The isolated pull/dry-run test uses a temporary local Git fixture.
+The differential suite also loads the pinned Dashboard and Island
+host reference objects listed in its fixture via read-only `git show`.
+They run in temporary imports with inert service data. Hash-checked
+reference files stored in MyArchLinux remain testable with the
+external checkout absent.
+
+The reduced timeout-diagnostic run pointed both Minflair paths at
+unavailable inputs. It reported 16 Python passes and three skips
+(the three methods above), 148 integrated and 16 compact Qt passes,
+with zero failures. The differential Qt suite did not run. Other
+missing tools can change the result. The isolated pull/dry-run test
+uses a temporary local Git fixture.
 
 Known observations include the WidgetLoader property-cache warning, Wallpaper incubation/context-destruction messages, software-shadow skip and [capture reproducibility limits](../visual/island-capture-reproducibility.md). Do not claim they are resolved. Preserve the A/B/C evidence policy: A has demonstrated exact repeated pixels under declared conditions; B is qualitatively comparable but not proven deterministic; C has insufficient provenance or conditions. Do not present synthetic tests as production integration.

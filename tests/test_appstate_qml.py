@@ -8,11 +8,12 @@ import subprocess
 import tempfile
 import unittest
 
+from qt_runner import RUNNER, run_qt_tests
+
 LAB = Path(__file__).resolve().parents[1] / 'experiments/visual'
 ROOT = Path(os.environ.get('MINFLAIR_AUDIT_SOURCE', Path.home() / '.minflair'))
 REV = 'd2d47d005932455ba5dadf82d7b7fec48c0d0ad6'
 TEST = Path(__file__).parent / 'qml'
-RUNNER = Path('/usr/lib/qt6/bin/qmltestrunner')
 
 class OriginalAppStateTest(unittest.TestCase):
     def test_reference_hashes(self):
@@ -256,8 +257,10 @@ QtObject {
             if os.environ.get('MYARCH_QT_BACKEND') == 'default':
                 del env['QT_QUICK_BACKEND']
                 env['QSG_INFO'] = '1'
-            run=subprocess.run([str(RUNNER),'-input',str(TEST),'-import',str(modules)],env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=20)
-            print("\nQt Quick Test output:\n" + run.stdout, flush=True)
+            run = run_qt_tests(
+                [str(RUNNER), '-input', str(TEST), '-import', str(modules)],
+                env=env, timeout=30, heading="Differential Qt Quick Test output",
+            )
             self.assertEqual(run.returncode,0,run.stdout)
             self.assertRegex(run.stdout, r"Totals: [0-9]+ passed, 0 failed, [0-9]+ skipped", run.stdout)
             skipped = re.findall(r"SKIP\s+: qmltestrunner::([^ (]+)", run.stdout)

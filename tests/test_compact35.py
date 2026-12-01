@@ -1,11 +1,11 @@
 """Risk-focused compact interaction checks in an isolated Qt window."""
 from pathlib import Path
-import subprocess
 import tempfile
 import unittest
 
+from qt_runner import RUNNER, run_qt_tests
+
 ROOT = Path(__file__).resolve().parents[1]
-RUNNER = Path('/usr/lib/qt6/bin/qmltestrunner')
 
 class Compact35Test(unittest.TestCase):
     def test_compact_interactions(self):
@@ -16,10 +16,11 @@ class Compact35Test(unittest.TestCase):
                    'XDG_RUNTIME_DIR': home, 'QT_QPA_PLATFORM': 'offscreen', 'QT_QUICK_BACKEND': 'software',
                    'QT_SCALE_FACTOR': '1', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/nonexistent',
                    'PATH': '/usr/bin:/bin', 'LANG': 'C'}
-            run = subprocess.run([str(RUNNER), '-input', str(ROOT/'tests/compact35'), '-import',
-                                  str(ROOT/'experiments/visual/preview/imports')], cwd=ROOT, env=env,
-                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30)
-            print('\nCompact 35 Qt output:\n'+run.stdout, flush=True)
+            run = run_qt_tests(
+                [str(RUNNER), '-input', str(ROOT/'tests/compact35'), '-import',
+                 str(ROOT/'experiments/visual/preview/imports')],
+                cwd=ROOT, env=env, timeout=45, heading="Compact Qt Quick Test output",
+            )
             self.assertEqual(run.returncode, 0, run.stdout)
             self.assertIn('PASS   : qmltestrunner::CompactAccessibility35::test_negative_clip_control', run.stdout)
             self.assertNotIn('TypeError:', run.stdout)
