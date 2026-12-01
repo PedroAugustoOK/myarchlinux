@@ -270,3 +270,23 @@ The Qt 6.12.1 offscreen/software transient fixture reported four
 focused passes. The complete isolated suite reported 19 Python,
 161 differential Qt, 148 integrated Qt and 18 compact Qt passes
 with zero failures and the known software-shadow skip.
+
+## Paired transient horizontal drag
+
+The [paired fixture](../../tests/qml/tst_notification_motion.qml)
+uses 380-unit notifications and actual Qt press, move and release
+events. A 60-unit gesture moves both notifications below their
+95-unit quarter-width threshold. Both return to zero displacement
+and keep the active notification when released. A 150-unit gesture
+moves both beyond the threshold. The source removes its inert
+entry once, and the lab finishes its dismissal and resets offset.
+
+The comparisons cover held displacement bands and settled states.
+The source uses a DragHandler and its in-memory removal collaborator.
+The lab uses its local MouseArea and removal timer. Vertical gestures
+and frame-by-frame snap-back equivalence lie outside the sample.
+
+The Qt 6.12.1 offscreen/software focused drag test reported three
+passes. The complete isolated suite reported 19 Python, 162
+differential Qt, 148 integrated Qt and 18 compact Qt passes, zero
+failures and the known software-shadow skip.

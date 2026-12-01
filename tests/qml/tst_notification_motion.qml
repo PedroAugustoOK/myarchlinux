@@ -16,8 +16,15 @@ TestCase {
         property QtObject activeList: QtObject {
             property var message: null
             readonly property int count: message === null ? 0 : 1
+            property int removals: 0
             function get(index) {
                 return index === 0 && message !== null ? { notifData: message } : null
+            }
+            function remove(index) {
+                if (index === 0 && message !== null) {
+                    message = null
+                    ++removals
+                }
             }
         }
     }
@@ -34,6 +41,8 @@ TestCase {
             function lock(scope) { isLocked = true; ++lockCalls }
             function unlock(scope) { isLocked = false; ++unlockCalls }
             readonly property int urgency: 1
+            readonly property bool closed: false
+            readonly property bool isTransient: false
         }
     }
 
@@ -162,6 +171,7 @@ TestCase {
         reference.enabled = false
         center.enabled = false
         service.activeList.message = null
+        service.activeList.removals = 0
         reference.notifDataA = null
         reference.notifDataB = null
         reference.activeSlot = "A"
@@ -209,5 +219,56 @@ TestCase {
         tryCompare(adapted, "effectiveHover", false, 300)
         tryVerify(() => adapted.remainingRatio < held, 250)
         verify(adapted.notificationActive)
+    }
+
+    function holdHorizontalDrag(widget, distance) {
+        mousePress(widget, 100, 30, Qt.LeftButton)
+        mouseMove(widget, 123, 30, 0, Qt.LeftButton)
+        mouseMove(widget, 100 + distance, 30, 20, Qt.LeftButton)
+    }
+
+    function releaseHorizontalDrag(widget, distance) {
+        mouseRelease(widget, 100 + distance, 30, Qt.LeftButton)
+    }
+
+    function test_horizontal_drag() {
+        mouseMove(test, 420, 100)
+        reference.enabled = true
+        const message = createTemporaryObject(data, test, { summary: "Synthetic drag" })
+        verify(message)
+        service.activeList.message = message
+        const threshold = reference.width / 4
+        compare(threshold, 95)
+        const shortDrag = 60
+        const longDrag = 150
+
+        holdHorizontalDrag(reference, shortDrag)
+        verify(reference.dragOffset > 10 && reference.dragOffset < threshold)
+        releaseHorizontalDrag(reference, shortDrag)
+        tryCompare(reference, "dragOffset", 0)
+        compare(service.activeList.message, message)
+        compare(service.activeList.removals, 0)
+
+        holdHorizontalDrag(reference, longDrag)
+        verify(reference.dragOffset > threshold)
+        releaseHorizontalDrag(reference, longDrag)
+        tryCompare(service.activeList, "count", 0)
+        compare(service.activeList.removals, 1)
+        compare(reference.dragOffset, 0)
+
+        mouseMove(test, 420, 100)
+        center.enabled = true
+        adapted.showNotification("Example", "Synthetic drag", "Fixture", false)
+        holdHorizontalDrag(center, shortDrag)
+        verify(adapted.dragOffset > 10 && adapted.dragOffset < threshold)
+        releaseHorizontalDrag(center, shortDrag)
+        tryCompare(adapted, "dragOffset", 0)
+        verify(adapted.notificationActive && !adapted.removing)
+
+        holdHorizontalDrag(center, longDrag)
+        verify(adapted.dragOffset > threshold)
+        releaseHorizontalDrag(center, longDrag)
+        tryCompare(adapted, "notificationActive", false)
+        compare(adapted.dragOffset, 0)
     }
 }

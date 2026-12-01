@@ -2,8 +2,8 @@
 
 - **Round** `island-transient-horizontal-drag`
 - **Roadmap item** [V23-06](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex exercises below- and above-threshold horizontal drags in the inert paired fixture after verifying this plan remotely.
+- **Status** `Completed`
+- **Next actor and action** Codex plans a paired transient upward-gesture round under V23-06. Use the existing inert drag fixture to compare an upward movement that crosses the threshold while the pointer remains inside the notification.
 - **Comparison base** `db9fa48da1c2b6bfd826370c86ad12f94b0abd3c`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -28,3 +28,24 @@ settled notification state with an inert source-removal spy.
 - Run the focused and complete isolated suites, review the scoped
   diff, publish verification and the next action, and verify the
   remote SHA.
+
+## Result and review
+
+Both fixtures move while the pointer is held. The below-threshold
+drag returns to zero with the notification active. The longer drag
+dismisses. The source removes one in-memory entry and the lab
+completes its local removal. [Horizontal drag evidence](../visual/island-transient-experiment.md#paired-transient-horizontal-drag).
+
+Codex reviewed the diff from the recorded base. The fixture checks
+held displacement before release and the distinct local completion
+signals. Remote main held the plan at
+`bf5c7a766e896b63b33b5eff7b60b04ec38edc15` before implementation.
+
+## Verification
+
+The focused Qt 6.12.1 offscreen/software drag test reported three
+passes without failures or skips. The complete
+`python -m unittest discover -s tests -v` run reported 19 Python,
+162 differential Qt, 148 integrated Qt and 18 compact Qt passes,
+zero failures and the known differential software-shadow skip.
+`git diff --check` passed from the comparison base.
