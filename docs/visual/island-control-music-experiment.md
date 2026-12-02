@@ -258,3 +258,24 @@ The focused software run reported three passes. The complete isolated
 suite reported 19 Python, 152 differential Qt, 148 integrated Qt
 and 17 compact Qt passes, zero failures and the known software-shadow
 skip.
+
+## Paired Music player badge roles
+
+The [paired metadata fixture](../../tests/qml/tst_music_metadata.qml)
+compares the configured and unconfigured Music badges at 410 units.
+Both use 10-unit bold text, a height of 24, a radius of 12 and
+24 units of horizontal space beyond the label's intrinsic width.
+The configured badge uses matching foreground text. The reference
+uses the translucent secondary surface, and the lab uses opaque
+`#292531`. The unconfigured badges share the accent surface and
+use the reference's black text and the lab's `#030107` respectively.
+
+Without media, both show `Click below to configure` when the
+player is unconfigured and `Open a music player to get started`
+when configured. The source interaction is disabled. The palette
+differences remain open for visual review.
+
+The focused Qt 6.12.1 offscreen/software run reported five passes.
+The complete isolated suite reported 19 Python, 164 differential Qt,
+148 integrated Qt and 22 compact Qt passes, zero failures and the
+known software-shadow skip.

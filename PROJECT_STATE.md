@@ -65,7 +65,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [compact input focus round](docs/visual/island-center-expansion.md#compact-latest-panel-input-focus)
+The [Music player badge round](docs/visual/island-control-music-experiment.md#paired-music-player-badge-roles)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader

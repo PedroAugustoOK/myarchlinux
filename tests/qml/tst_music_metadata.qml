@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import qs.Core
 import qs.Core.Services as Services
 import VisualOriginal as Original
 import "../../experiments/visual/preview/panels" as Preview
@@ -25,7 +26,7 @@ TestCase {
         id: synthetic
         property bool media: true
         readonly property bool artwork: false
-        readonly property bool playerConfigured: true
+        property bool playerConfigured: true
         readonly property bool playing: false
         readonly property bool powerSaver: false
         readonly property bool shuffle: false
@@ -61,7 +62,9 @@ TestCase {
         preview.animationsEnabled = false
         preview.availableWidth = 410
         Services.MprisService.activePlayer = null
+        Services.SettingsService.musicPlayer = "fixture-player"
         synthetic.media = true
+        synthetic.playerConfigured = true
         player.trackTitle = "Synthetic Horizons"
         player.trackArtist = "Fictional Artist"
     }
@@ -78,6 +81,36 @@ TestCase {
 
     function visibleText(writer) {
         return writer.children.find(child => child.visible && child.text !== undefined)
+    }
+
+    function textWithValue(item, value) {
+        if (item.text !== undefined && item.text === value)
+            return item
+        for (const child of item.children) {
+            const match = textWithValue(child, value)
+            if (match)
+                return match
+        }
+        return null
+    }
+
+    function compareBadge(sourceText, labText, expected) {
+        compare(sourceText.text, expected)
+        compare(labText.text, expected)
+        compare(labText.fontInfo.family, sourceText.fontInfo.family)
+        compare(labText.font.pixelSize, sourceText.font.pixelSize)
+        compare(labText.font.weight, sourceText.font.weight)
+        compare(labText.font.pixelSize, 10)
+        verify(labText.font.bold && sourceText.font.bold)
+        const sourceSurface = sourceText.parent
+        const labSurface = labText.parent
+        compare(labSurface.height, sourceSurface.height)
+        compare(labSurface.radius, sourceSurface.radius)
+        compare(labSurface.height, 24)
+        compare(labSurface.radius, 12)
+        tryVerify(() => Math.abs(sourceSurface.width - sourceText.implicitWidth - 24) <= 0.5)
+        tryVerify(() => Math.abs(labSurface.width - labText.implicitWidth - 24) <= 0.5)
+        fuzzyCompare(labSurface.width, sourceSurface.width, 0.5)
     }
 
     function matchText(source, lab, expected) {
@@ -127,6 +160,43 @@ TestCase {
         verify(compactTitle.truncated)
         const left = compactTitle.mapToItem(preview, 0, 0).x
         verify(left >= 0 && left + compactTitle.width <= preview.width)
+    }
+
+    function test_player_badge_roles() {
+        const configuredSource = textWithValue(reference, "Synthetic Player")
+        const configuredLab = textWithValue(preview, "Synthetic Player")
+        verify(configuredSource && configuredLab)
+        compare(reference.width, 410)
+        compare(preview.width, reference.width)
+        compareBadge(configuredSource, configuredLab, "Synthetic Player")
+        compare(configuredSource.color, Theme.fg)
+        compare(configuredLab.color, configuredSource.color)
+        compare(configuredSource.parent.color, Theme.bgSecondary)
+        compare(configuredLab.parent.color, "#292531")
+
+        Services.SettingsService.musicPlayer = "none"
+        synthetic.playerConfigured = false
+        const unconfiguredSource = textWithValue(reference, "Configure Player")
+        const unconfiguredLab = textWithValue(preview, "Configure Player")
+        verify(unconfiguredSource && unconfiguredLab)
+        compareBadge(unconfiguredSource, unconfiguredLab, "Configure Player")
+        compare(unconfiguredSource.color, Theme.bg)
+        compare(unconfiguredLab.color, "#030107")
+        compare(unconfiguredSource.parent.color, Theme.accent)
+        compare(unconfiguredLab.parent.color, unconfiguredSource.parent.color)
+
+        synthetic.media = false
+        const originalHint = typewriters(reference)[1]
+        const previewHint = typewriters(preview)[1]
+        tryCompare(visibleText(originalHint), "text", "Click below to configure")
+        compare(visibleText(previewHint).text, "Click below to configure")
+
+        Services.SettingsService.musicPlayer = "fixture-player"
+        synthetic.playerConfigured = true
+        compare(textWithValue(reference, "Synthetic Player").text, "Synthetic Player")
+        compare(textWithValue(preview, "Synthetic Player").text, "Synthetic Player")
+        tryCompare(visibleText(originalHint), "text", "Open a music player to get started")
+        compare(visibleText(previewHint).text, "Open a music player to get started")
     }
 
     function verifyProgress(source, lab, target) {
