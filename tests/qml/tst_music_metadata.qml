@@ -59,6 +59,7 @@ TestCase {
     }
 
     function cleanup() {
+        reference.enabled = false
         preview.animationsEnabled = false
         preview.availableWidth = 410
         Services.MprisService.activePlayer = null
@@ -67,6 +68,119 @@ TestCase {
         synthetic.playerConfigured = true
         player.trackTitle = "Synthetic Horizons"
         player.trackArtist = "Fictional Artist"
+    }
+
+    function descendant(item, predicate) {
+        if (predicate(item))
+            return item
+        for (const child of item.children) {
+            const match = descendant(child, predicate)
+            if (match)
+                return match
+        }
+        return null
+    }
+
+    function test_transport_appearance() {
+        Services.MprisService.activePlayer = player
+        reference.enabled = true
+        preview.animationsEnabled = true
+        compare(reference.width, 410)
+        compare(preview.width, reference.width)
+
+        const controls = descendant(reference, item => item.currentLoopState !== undefined)
+        verify(controls)
+        const sourcePlay = controls.children.find(item => item.layer.enabled)
+        verify(sourcePlay)
+        const sourcePlayPointer = sourcePlay.children.find(item => item.hoverEnabled)
+        const sourcePlayIcon = sourcePlay.children.find(item => item.icon === "player-play")
+        const labPlayPointer = findChild(preview, "music-play")
+        verify(sourcePlayPointer && sourcePlayIcon && labPlayPointer)
+        const labPlay = labPlayPointer.parent
+        const labPlayIcon = findChild(preview, "musicIcon-play")
+        verify(labPlayIcon)
+        const transparent = Qt.color("transparent")
+        const sideButtons = []
+
+        mouseMove(test, 1, 1)
+        compare(sourcePlay.width, 32)
+        compare(labPlay.width, sourcePlay.width)
+        compare(sourcePlay.radius, 24)
+        compare(labPlay.radius, 16)
+        compare(sourcePlay.color, Theme.accent)
+        compare(labPlay.color, sourcePlay.color)
+        compare(sourcePlayIcon.iconSize, 16)
+        compare(labPlayIcon.width, sourcePlayIcon.iconSize)
+        compare(sourcePlayIcon.iconColor, Theme.bg)
+        compare(labPlayIcon.color, "#030107")
+        tryCompare(sourcePlay, "scale", 1)
+        tryCompare(labPlay, "scale", 1)
+
+        for (const action of ["shuffle", "previous", "next", "loop"]) {
+            const source = controls.children.find(item => item.icon === "player-" + action)
+            verify(source, action)
+            const overlay = descendant(source, item => item.targetColor !== undefined)
+            const lab = findChild(preview, "music-" + action)
+            const icon = findChild(preview, "musicIcon-" + action)
+            verify(overlay && lab && icon)
+            sideButtons.push({ source, overlay, lab, icon })
+            compare(source.width, source.iconSize + 24)
+            compare(source.height, source.width)
+            compare(lab.width, 28)
+            compare(lab.height, lab.width)
+            compare(icon.width, source.iconSize)
+            compare(source.color, transparent)
+            compare(lab.parent.color, transparent)
+            compare(source.disabled, false)
+            compare(lab.enabled, true)
+            compare(icon.color, Theme.fg)
+            tryCompare(overlay, "opacity", 1)
+
+            mouseMove(source, source.width / 2, source.height / 2)
+            tryCompare(source, "hovered", true)
+            tryCompare(source, "color", Theme.bgSecondary)
+            tryCompare(overlay, "scale", 1.15)
+
+            mouseMove(lab, lab.width / 2, lab.height / 2)
+            tryCompare(lab, "containsMouse", true)
+            tryCompare(source, "color", transparent)
+            tryCompare(overlay, "scale", 1)
+            compare(lab.parent.color, transparent)
+            compare(lab.parent.scale, 1)
+            compare(icon.scale, 1)
+        }
+
+        mouseMove(sourcePlayPointer, sourcePlay.width / 2, sourcePlay.height / 2)
+        tryCompare(sourcePlayPointer, "containsMouse", true)
+        compare(sourcePlayPointer.hovered, undefined)
+        wait(200)
+        compare(sourcePlay.scale, 1)
+        mouseMove(labPlayPointer, labPlay.width / 2, labPlay.height / 2)
+        tryCompare(labPlay, "scale", 1.05)
+        tryCompare(sourcePlay, "scale", 1)
+
+        Services.MprisService.activePlayer = null
+        synthetic.media = false
+        for (const { source, overlay, lab, icon } of sideButtons) {
+            compare(source.disabled, true)
+            compare(lab.enabled, false)
+            mouseMove(source, source.width / 2, source.height / 2)
+            tryCompare(source, "hovered", true)
+            tryCompare(source, "color", transparent)
+            tryCompare(overlay, "scale", 1)
+            tryCompare(overlay, "opacity", Theme.muted.a)
+            compare(icon.color, Theme.fg)
+        }
+        compare(sourcePlayPointer.enabled, true)
+        compare(labPlayPointer.enabled, false)
+        compare(labPlay.color, sourcePlay.color)
+        mouseMove(sourcePlayPointer, sourcePlay.width / 2, sourcePlay.height / 2)
+        tryCompare(sourcePlayPointer, "containsMouse", true)
+        wait(200)
+        compare(sourcePlay.scale, 1)
+        mouseMove(labPlayPointer, labPlay.width / 2, labPlay.height / 2)
+        tryCompare(sourcePlay, "scale", 1)
+        tryCompare(labPlay, "scale", 1)
     }
 
     function typewriters(item, labels = []) {

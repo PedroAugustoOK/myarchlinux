@@ -279,3 +279,39 @@ The focused Qt 6.12.1 offscreen/software run reported five passes.
 The complete isolated suite reported 19 Python, 164 differential Qt,
 148 integrated Qt and 22 compact Qt passes, zero failures and the
 known software-shadow skip.
+
+## Paired Music transport appearance
+
+The [paired fixture](../../tests/qml/tst_music_metadata.qml) measures the five
+transport controls at a matched panel width of 410 logical units in Qt 6.12.1
+with the offscreen software renderer. It exercises idle, settled hover and
+missing-media states with pointer movement. The reference uses the preserved
+MiniMusicWidget and the `MusicPlayerControls.qml` and `SvgIconButton.qml` from
+Minflair revision `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`. The differential
+runner aliases the second component locally in its temporary copy to isolate it
+from other tests. The service singleton is inert, and the fixture moves the
+pointer without invoking a transport action.
+
+| State or property | Minflair reference | Island Visual v1 lab |
+|---|---|---|
+| Shuffle and loop surface | 36 × 36 | 28 × 28 |
+| Previous and next surface | 38 × 38 | 28 × 28 |
+| Side icon boxes | 12 × 12 for shuffle and loop, 14 × 14 for previous and next | Same sizes |
+| Side hover | Secondary background at 6% alpha and icon scale 1.15 | Transparent surface and icon scale 1.0 |
+| Side controls with no media | Disabled, transparent, icon opacity 0.40 | Disabled, transparent, opaque foreground icons |
+| Center play | Accent surface at 32 × 32, declared radius 24, 16-unit icon in theme background color | Same size and accent, declared radius 16, 16-unit icon in `#030107` |
+| Center hover with media | Surface stays at scale 1.0 | Surface scale 1.05 |
+| Center play with no media | Enabled, stays at scale 1.0. The pinned handler requests player launch. | Disabled and stays at scale 1.0. The accent fill remains. |
+
+The source center binding reads `playHover.hovered`. In the tested Qt runtime,
+that property is undefined on the MouseArea even when `containsMouse` is true.
+The icon checks cover allocated size, color role, scale and opacity properties.
+The fixture uses transparent stand-ins for the reference SVG inputs and retains
+its existing central icon stub. The source declares an accent shadow on play.
+This run supplies no paired raster evidence for glyph contours or that shadow.
+Existing [synthetic transport tests](../../tests/preview/tst_music_transport.qml)
+cover lab icon rasters and local actions at 320 and 1280 units.
+
+The focused fixture reported six passes. The complete isolated suite reported
+19 Python, 165 differential Qt, 148 integrated Qt and 22 compact Qt passes,
+zero failures and the known differential software-shadow skip.

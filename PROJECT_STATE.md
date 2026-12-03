@@ -52,7 +52,9 @@ collects the measured contracts and differences for owner review.
 - V32-06 palette and typography: **partially resolved** for the
   [sampled component roles](docs/visual/minflair-visual-specification.md#current-island-visual-v1-evidence).
 - The [Island Visual v1 gate](docs/visual/island-visual-quality-gate.md#current-island-visual-v1-gate)
-  remains open for visual review. The [roadmap](ROADMAP.md) tracks independent defects.
+  is awaiting the owner's review of the [measured visual differences](docs/visual/minflair-visual-specification.md#measured-differences-for-owner-review).
+  The [active round](docs/project/current-task.md) records the decision needed
+  to resume. The [roadmap](ROADMAP.md) tracks independent defects.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
   Qt Quick windows. No real services or production shell are authorized here.
 - Preserve the functional desktop, Hyprland, SSH, personal files and configuration.
@@ -65,7 +67,7 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [Music player badge round](docs/visual/island-control-music-experiment.md#paired-music-player-badge-roles)
+The [Music transport appearance round](docs/visual/island-control-music-experiment.md#paired-music-transport-appearance)
 has the latest complete suite counts. The
 [validation guide](docs/project/CHATGPT.md#validation-environments)
 records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader

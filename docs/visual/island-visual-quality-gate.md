@@ -4,7 +4,9 @@
 
 The gate remains open for owner review. This reading uses the published
 laboratory at `3aeb0778985a686b313361ada1526b24167305e9` on
-2026-12-01. The Stage 23 and Stage 32 sections retain the findings
+2026-12-01, with subsequent [Music badge](island-control-music-experiment.md#paired-music-player-badge-roles)
+and [transport](island-control-music-experiment.md#paired-music-transport-appearance)
+comparisons. The Stage 23 and Stage 32 sections retain the findings
 from their respective revisions. The [roadmap](../../ROADMAP.md#defect-register)
 carries the current defect statuses.
 
@@ -18,7 +20,10 @@ carries the current defect statuses.
 | Inert behavior and reproducible evidence | The laboratory runs isolated tests and captures with synthetic inputs. The A/B/C capture policy distinguishes repeatable pixels, qualitative comparisons and insufficient evidence. | V32-02 remains suspended. Use each fixture's evidence class and renderer. The user retains authorization for real service and runtime integration. [Capture policy](island-capture-reproducibility.md#evidence-policy-and-disposition), [approved scope](../decisions/0002-project-principles-and-scope.md) |
 
 The owner reviews the [measured visual differences](minflair-visual-specification.md#measured-differences-for-owner-review)
-before visual acceptance. V32-04 remains a separate decision for
+before visual acceptance and identifies which choices to keep and which
+to refine. The latest Music comparison calls for a decision on side-button
+hover and disabled styling and on the visual treatment of disabled Play.
+V32-04 remains a separate decision for
 layer-shell focus, output ownership, physical scale and compositor
 behavior. Bounded synthetic measurements can continue while these
 decisions are pending.

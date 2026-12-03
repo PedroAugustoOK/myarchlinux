@@ -83,8 +83,15 @@ class OriginalAppStateTest(unittest.TestCase):
             p = Path(tmp); modules = p/'imports'; home=p/'home'; home.mkdir()
             def module(rel, qmldir):
                 d=modules/rel; d.mkdir(parents=True, exist_ok=True); (d/'qmldir').write_text(qmldir); return d
-            q=module('Quickshell', 'module Quickshell\nDummy 1.0 Dummy.qml\n')
+            q=module('Quickshell', 'module Quickshell\nDummy 1.0 Dummy.qml\nsingleton Quickshell 1.0 Quickshell.qml\n')
             (q/'Dummy.qml').write_text('import QtQuick\nQtObject {}\n')
+            (q/'Quickshell.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { readonly property string shellDir: Qt.resolvedUrl(".") }\n')
+            assets = q/'assets'
+            assets.mkdir()
+            for icon in ('shuffle', 'previous', 'next', 'loop', 'loop-once'):
+                (assets/f'player-{icon}.svg').write_text(
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'
+                )
             io=module('Quickshell/Io', 'module Quickshell.Io\nProcess 1.0 Process.qml\nSocketServer 1.0 SocketServer.qml\nSocket 1.0 Socket.qml\n')
             (io/'Process.qml').write_text('import QtQuick\nQtObject { property var command; property bool running: false; signal exited() }\n')
             (io/'SocketServer.qml').write_text('import QtQuick\nQtObject { property string path; property bool active: false; property Component handler }\n')
@@ -163,13 +170,23 @@ class OriginalAppStateTest(unittest.TestCase):
             music = module(
                 'qs/Modules/Music/Components',
                 'module qs.Modules.Music.Components\nMusicProgressBar 1.0 MusicProgressBar.qml\n'
-                'MusicPlayerControls 1.0 MusicPlayerControls.qml\nMusicCavaBars 1.0 MusicCavaBars.qml\n',
+                'MusicPlayerControls 1.0 MusicPlayerControls.qml\nMusicCavaBars 1.0 MusicCavaBars.qml\n'
+                'SvgIconButton 1.0 SvgIconButton.qml\nThemedText 1.0 ThemedText.qml\n',
             )
             (music/'MusicProgressBar.qml').write_text('import QtQuick\nItem { implicitHeight: 28 }\n')
-            (music/'MusicPlayerControls.qml').write_text(
-                'import QtQuick\nItem { property int currentLoopState: 0; property bool isShuffleActive: false; '
-                'implicitHeight: 36 }\n'
-            )
+            shutil.copyfile(components/'ThemedText.qml', music/'ThemedText.qml')
+            # Keep the real button local to Music so other fixtures keep their stand-in.
+            for name in ('Modules/Music/Components/MusicPlayerControls.qml',
+                         'Core/Components/SvgIconButton.qml'):
+                component = Path(name).name
+                content = subprocess.check_output([
+                    'git', '-C', str(ROOT), 'show', f'{REV}:config/quickshell/{name}',
+                ], text=True)
+                if component == 'MusicPlayerControls.qml':
+                    content = content.replace('import qs.Core.Components\n',
+                                              'import qs.Core.Components\nimport "." as MusicFixture\n')
+                    content = content.replace('SvgIconButton {', 'MusicFixture.SvgIconButton {')
+                (music/component).write_text(content)
             (music/'MusicCavaBars.qml').write_text(
                 'import QtQuick\nItem { property var cavaData: []; implicitHeight: 18 }\n'
             )
@@ -270,6 +287,10 @@ QtObject {
     property var activePlayer: null
     property bool isPlaying: false
     readonly property string activePlayerName: "Synthetic Player"
+    function launchPlayer() {}
+    function killConfiguredPlayer() {}
+    function toggleShuffle() {}
+    function cycleLoop() {}
     function getDisplayName(name) { return name }
     function formatTime(seconds) {
         if (isNaN(seconds) || seconds < 0)
@@ -383,7 +404,8 @@ QtObject {
             for name in ('test_layout', 'test_surface_samples'):
                 self.assertIn('PASS   : qmltestrunner::DashboardCompositionDifferential::' + name, run.stdout)
             self.assertIn('PASS   : qmltestrunner::MusicVisualizerDifferential::test_motion', run.stdout)
-            for name in ('test_player_badge_roles', 'test_text_roles', 'test_title_motion'):
+            for name in ('test_player_badge_roles', 'test_text_roles', 'test_title_motion',
+                         'test_transport_appearance'):
                 self.assertIn('PASS   : qmltestrunner::MusicMetadataDifferential::' + name, run.stdout)
             for name in ('test_hover_press_and_compact_seek', 'test_hover_track_motion',
                          'test_playback_and_missing_media', 'test_pointer_mapping_and_keyboard'):
