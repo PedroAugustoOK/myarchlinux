@@ -74,6 +74,8 @@ collects the measured contracts and differences for owner review.
 - The [Wayland launcher](docs/audits/2026-12-04-straight-bar-wayland-host.md#launcher-surface-and-keyboard-focus)
   opens centered, takes keyboard focus and restores it to the previous window
   in private Hyprland. Application entries and activation are fixtures.
+- [Wi-Fi and Bluetooth](docs/audits/2026-12-04-straight-bar-wayland-host.md#wireless-panel-surfaces)
+  open as separate surfaces in the private host with synthetic data and actions.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
   Qt Quick windows. No real services or production shell are authorized here.
 - Preserve the functional desktop, Hyprland, SSH, personal files and configuration.

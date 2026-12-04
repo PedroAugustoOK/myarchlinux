@@ -16,6 +16,8 @@ Popup {
     property string subtitle
     property bool radioEnabled: true
     property int preferredHeight: 520
+    readonly property int preferredWidth: 384
+    readonly property int panelHeight: radioEnabled ? preferredHeight : 172
     readonly property color surface: "#1d1b25"
     readonly property color tile: "#292633"
     readonly property color raised: "#383045"
@@ -23,8 +25,8 @@ Popup {
     readonly property color muted: "#b2a8bf"
     readonly property color accent: "#cbb8f4"
 
-    width: Math.min(384, parent.width - 16)
-    height: Math.min(radioEnabled ? preferredHeight : 172, parent.height - y - 8)
+    width: Math.min(preferredWidth, parent.width - 16)
+    height: Math.min(panelHeight, parent.height - y - 8)
     padding: 14
     focus: true
     closePolicy: Popup.CloseOnEscape

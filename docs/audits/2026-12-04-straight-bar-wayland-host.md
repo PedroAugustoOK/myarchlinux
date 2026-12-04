@@ -133,3 +133,20 @@ the test output, and the next key extended its Qt input to `ab`. Wayland traces
 showed the original surface lose and recover keyboard focus. Escape and a
 second IPC toggle also closed the overlay on separate openings. No test
 process remained after teardown. All eight offscreen preview checks passed.
+
+## Wireless panel surfaces
+
+The Wi-Fi and Bluetooth icons now open separate, bounded right-aligned overlay
+surfaces in the private host. Each uses on-demand keyboard interaction and
+its existing Qt panel. Opening one closes the other, and opening the launcher
+closes either wireless panel. The active application kept focus when the
+Wi-Fi icon opened the panel. Radio state, network metrics and device actions
+remain fixtures.
+
+Three private runs measured a 384-unit panel width and top position 34 on the
+1280 × 720 output. Wi-Fi opened at height 510 and showed details for the
+fixture connection after a click. Bluetooth took its place at height 505 and
+collapsed to 172 when toggled off. The bar remained a single 26-unit
+reservation throughout. Direct switching, closing via the bar and closing
+when the launcher opened passed. No test process remained and all eight
+offscreen preview checks passed.
