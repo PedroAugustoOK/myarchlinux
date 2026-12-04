@@ -1,0 +1,64 @@
+# Straight bar in a private Hyprland session
+
+## Implementation and scope
+
+The [experimental shell](../../experiments/visual/straight-bar/shell.qml)
+uses the existing `TopBar` as the content of one Quickshell `PanelWindow`.
+The first screen supplies the output. The panel anchors to the top, left and
+right, uses the bar's 26-unit implicit height as its exclusive zone and
+explicitly requests no keyboard interactivity. Its namespace is
+`myarch-straight-bar`. The bar data is synthetic. The existing Qt preview
+launcher remains the entry point for the launcher and wireless panel designs.
+
+## Environment and controls
+
+The notebook packages were Hyprland 0.57.2-2 and Quickshell 0.3.2-1 with Qt
+6.12.1. The test used Hyprland nested in a private headless Labwc 0.20.3
+parent. Labwc, wlroots 0.20.2 and their required libraries came from signed
+Arch package archives extracted into a temporary directory. The earlier
+standalone Hyprland attempt could not initialize Aquamarine with just the
+render node. Sway 1.12 provided a headless parent but advertised xdg-shell 5,
+whereas the tested Aquamarine binds version 6. Labwc provided the required
+protocol. [Aquamarine protocol binding](https://github.com/hyprwm/aquamarine/blob/v0.16.0/src/backend/Wayland.cpp),
+[Labwc xdg-shell](https://github.com/labwc/labwc/blob/0.20.3/src/xdg.c).
+
+A user/network namespace and bubblewrap isolated the processes and filesystem.
+The clients used temporary HOME and XDG paths, private Wayland and Hyprland IPC
+sockets, and unavailable session/system D-Bus endpoints. The sandbox exposed
+only the GPU render node, with no DRM primary node, host Wayland socket or input
+nodes. Labwc used GLES2 on the render node, while the Qt clients used their
+software backend. The private Hyprland output was 1280 × 720 at scale 1 with
+zero window gaps. The experiment did not run an installer or change startup
+files. The temporary runner terminated and waited for its own processes.
+
+## Observations
+
+Three independent sessions passed the same assertions. Within each session,
+`hyprctl -j monitors`, `hyprctl -j layers` and `hyprctl -j activewindow` were
+read using the private instance signature.
+
+| Observation | Before host | Host running | After `SIGTERM` |
+| --- | --- | --- | --- |
+| `myarch-straight-bar` surfaces | 0 | 1 on `Top`, at (0, 0), 1280 × 26 | 0 |
+| Top reservation in logical units | 0 | 26 | 0 |
+| Test window top in logical units | 0 | 26 | 0 |
+
+A single `wtype` virtual keyboard sent `a`, waited while a virtual pointer
+clicked the clock at (640, 10), then sent `b`. The bar's Wayland trace recorded
+both left-button events and its clock switched to the 12-hour fixture. The
+test client retained the same active-window identity and its Wayland trace
+recorded key events on both sides of the click. Its Qt `TextInput` displayed
+`ab` and changed the window fill from `#343a52` to `#295341` only for that text.
+A `grim` capture from the private server provided the pixel control. The
+[final run capture](../../experiments/visual/straight-bar/preview-wayland-host.png)
+shows the fixture and Hyprland's direct-launch debugging warning. No test
+process remained after teardown.
+
+The focus and reservation observations are for this nested single-output
+session. Fullscreen, hotplug, fractional scale, restart policies, physical
+input and production startup remain pending. Quickshell warned that it was
+built against Qt 6.12.0 and ran with 6.12.1. The installed QML metadata also
+marks the `PanelWindow` interface uncreatable, so strict `qmllint` flags it.
+Quickshell itself loaded the host and emitted the expected Wayland requests.
+The existing offscreen preview suite passed eight checks, with no failures or
+skips, and strict lint passed for `TopBar.qml` and the Qt preview entry point.

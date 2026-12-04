@@ -1,0 +1,31 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+
+ShellRoot {
+    Variants {
+        model: Array.from(Quickshell.screens).slice(0, 1)
+
+        PanelWindow {
+            required property ShellScreen modelData
+            screen: modelData
+            anchors {
+                top: true
+                left: true
+                right: true
+            }
+            implicitHeight: bar.implicitHeight
+            exclusiveZone: bar.implicitHeight
+            exclusionMode: ExclusionMode.Normal
+            WlrLayershell.namespace: "myarch-straight-bar"
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+            TopBar {
+                id: bar
+                anchors.fill: parent
+            }
+        }
+    }
+}
