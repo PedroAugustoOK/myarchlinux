@@ -6,6 +6,7 @@ Window {
     id: preview
 
     readonly property int windowGap: 8
+    readonly property var panels: ({ wifi, bluetooth, volume, monitor })
 
     width: 1100
     height: 620
@@ -20,10 +21,10 @@ Window {
         objectName: "topBar"
         width: parent.width
         height: implicitHeight
-        activePanel: wifi.visible ? "wifi" : bluetooth.visible ? "bluetooth" : volume.visible ? "volume" : ""
+        activePanel: Object.keys(preview.panels).find(name => preview.panels[name].visible) ?? ""
         onPanelRequested: name => {
-            const target = name === "wifi" ? wifi : name === "bluetooth" ? bluetooth : volume
-            for (const panel of [wifi, bluetooth, volume]) {
+            const target = preview.panels[name]
+            for (const panel of Object.values(preview.panels)) {
                 if (panel !== target)
                     panel.close()
             }
@@ -36,7 +37,7 @@ Window {
 
     Shortcut {
         sequence: "T"
-        enabled: !launcher.visible && !wifi.visible && !bluetooth.visible && !volume.visible
+        enabled: !launcher.visible && bar.activePanel === ""
         onActivated: bar.twelveHourClock = !bar.twelveHourClock
     }
 
@@ -44,9 +45,8 @@ Window {
         sequence: "F2"
         enabled: !launcher.visible
         onActivated: {
-            wifi.close()
-            bluetooth.close()
-            volume.close()
+            for (const panel of Object.values(preview.panels))
+                panel.close()
             launcher.open()
         }
     }
@@ -82,6 +82,16 @@ Window {
 
     VolumePanel {
         id: volume
+
+        parent: preview.contentItem
+        x: parent.width - width - preview.windowGap
+        y: bar.height + preview.windowGap
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+    }
+
+    MonitorPanel {
+        id: monitor
 
         parent: preview.contentItem
         x: parent.width - width - preview.windowGap

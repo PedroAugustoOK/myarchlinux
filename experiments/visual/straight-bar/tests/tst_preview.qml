@@ -94,6 +94,98 @@ TestCase {
         return [ { tag: "wide", width: 1100, height: 620 }, { tag: "compact", width: 320, height: 220 } ]
     }
 
+    function test_monitors_data() {
+        return test_wireless_data()
+    }
+
+    function test_monitors(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        grabImage(preview.contentItem)
+
+        const statusItems = findChild(preview, "statusItems")
+        const monitorIcon = statusItems.children.find(item => item.objectName === "monitor")
+        const volIcon = statusItems.children.find(item => item.objectName === "volume")
+        const monitor = findChild(preview, "monitorPanel")
+        mouseClick(monitorIcon)
+        tryCompare(monitor, "opened", true)
+        tryVerify(() => monitor.x >= 8 && monitor.x + monitor.width <= data.width - 8)
+        verify(monitor.y > 26 && monitor.y + monitor.height <= data.height - 8)
+        compare(monitor.pending, false)
+        compare(monitor.display.port, "DP-1")
+
+        const screenOne = findChild(monitor.contentItem, "monitorDisplay0")
+        const screenTwo = findChild(monitor.contentItem, "monitorDisplay1")
+        const brightness = findChild(monitor.contentItem, "monitorBrightness")
+        const resolution = findChild(monitor.contentItem, "monitorResolutionPicker")
+        const refresh = findChild(monitor.contentItem, "monitorRefreshPicker")
+        const scale = findChild(monitor.contentItem, "monitorScalePicker")
+        const orientation = findChild(monitor.contentItem, "monitorOrientationPicker")
+        const apply = findChild(monitor.contentItem, "monitorApply")
+        const identify = findChild(monitor.contentItem, "monitorIdentify")
+
+        screenTwo.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(monitor.display.port, "HDMI-A-1")
+        compare(brightness.value, 65)
+        compare(refresh.currentText, "75 Hz")
+        brightness.children[0].forceActiveFocus()
+        keyClick(Qt.Key_Right)
+        compare(monitor.draft.brightness, 66)
+        resolution.forceActiveFocus()
+        keyClick(Qt.Key_Down)
+        compare(resolution.currentText, "1280 × 720")
+        compare(refresh.currentText, "60 Hz")
+        scale.forceActiveFocus()
+        keyClick(Qt.Key_Down)
+        compare(scale.currentText, "125%")
+        orientation.forceActiveFocus()
+        keyClick(Qt.Key_Down)
+        compare(orientation.currentText, "Retrato")
+        compare(monitor.pending, true)
+        compare(monitor.applied[1].brightness, 65)
+
+        screenOne.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(monitor.draft.brightness, 75)
+        compare(monitor.pending, false)
+        screenTwo.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(monitor.draft.brightness, 66)
+        compare(monitor.pending, true)
+
+        identify.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(monitor.identifying, true)
+        if (data.height === 220) {
+            const scroll = findChild(monitor.contentItem, "monitorScroll")
+            tryVerify(() => scroll.contentItem.contentY > 0)
+        }
+
+        apply.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(monitor.applied[1].brightness, 66)
+        compare(monitor.applied[1].orientation, 1)
+        compare(monitor.pending, false)
+        compare(monitor.applied[0].brightness, 75)
+
+        mouseClick(volIcon)
+        tryCompare(monitor, "visible", false)
+        const volume = findChild(preview, "volumePanel")
+        tryCompare(volume, "opened", true)
+        mouseClick(monitorIcon)
+        tryCompare(volume, "visible", false)
+        tryCompare(monitor, "opened", true)
+        compare(monitor.draft.brightness, 66)
+        compare(monitor.identifying, false)
+        keyClick(Qt.Key_Escape)
+        tryCompare(monitor, "visible", false)
+    }
+
     function test_volume_data() {
         return test_wireless_data()
     }

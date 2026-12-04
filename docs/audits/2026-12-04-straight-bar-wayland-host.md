@@ -166,3 +166,22 @@ while the host ran and returned to 0 after exit. The audio devices and
 levels were simulated inside the panel. All ten offscreen Qt checks passed,
 including keyboard device selection, independent adjustments, mute retaining
 the previous level, compact scrolling and Escape.
+
+## Monitors panel
+
+The [Monitors preview](../../experiments/visual/straight-bar/preview-monitors.png)
+uses the numbered display layout in the owner's sketch. Each output has an
+independent draft for brightness, resolution, refresh rate, scale and
+orientation. Available refresh rates follow the selected resolution. Identify
+marks the display tiles inside the preview. Apply commits the selected
+output's draft to the in-memory model for the current run.
+
+All twelve offscreen checks passed in three runs. They cover keyboard editing,
+switching between drafts, applying only to the selected output, focus-driven
+scrolling in a 320 × 220 preview, closing and reopening. Qt lint passed for the
+standalone entry point and the changed controls. Three isolated Hyprland runs
+measured a 384 × 448 surface at (888, 34) on the 1280 × 720 output. They verified
+selecting the second fictitious screen, setting its brightness to 42%,
+applying, switching to Volume, reopening Monitors and closing it from the
+launcher. The bar reservation measured 0, 26 and 0 across startup and exit.
+These actions used the two display fixtures in the panel process.

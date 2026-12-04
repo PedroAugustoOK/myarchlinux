@@ -2,8 +2,8 @@
 
 - **Round** `straight-bar-monitors-preview`
 - **Roadmap item** [Project-owned shell design](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`
-- **Next actor and action** Codex implements and verifies the separate Monitors panel.
+- **Status** `Completed`
+- **Next actor and action** Codex plans the independent agent and subscription panel.
 - **Comparison base** `cf507c54173698ecbecb5de364bd3ce85fcc0807`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -22,3 +22,12 @@
   only to its local model. Leave system displays outside the test scope.
 - Verify switching, fixture state, compact geometry, the isolated bar
   reservation and the graphical review capture.
+
+## Result and review
+
+- Both preview entry points now open the independent Monitors panel.
+- Verified keyboard editing, local per-display drafts and Apply, compact focus
+  scrolling, runtime switching and the 26-unit reservation.
+- Reviewed the [standalone capture](../../experiments/visual/straight-bar/preview-monitors.png)
+  and the [validation evidence](../audits/2026-12-04-straight-bar-wayland-host.md#monitors-panel).
+  All twelve Qt checks and three isolated Hyprland runs passed.

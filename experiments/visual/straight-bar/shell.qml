@@ -17,6 +17,7 @@ ShellRoot {
             id: barWindow
 
             required property ShellScreen modelData
+            readonly property var panels: ({ wifi, bluetooth, volume, monitor })
             screen: modelData
             anchors {
                 top: true
@@ -34,14 +35,14 @@ ShellRoot {
                 id: bar
                 anchors.fill: parent
                 clockDate: systemClock.date
-                activePanel: wifi.visible ? "wifi" : bluetooth.visible ? "bluetooth" : volume.visible ? "volume" : ""
+                activePanel: Object.keys(barWindow.panels).find(name => barWindow.panels[name].visible) ?? ""
                 activeWorkspace: Hyprland.focusedWorkspace?.id ?? 0
                 occupiedWorkspaces: Hyprland.workspaces.values
                     .filter(workspace => workspace.id > 0 && workspace.toplevels.values.length > 0)
                     .map(workspace => workspace.id)
                 onPanelRequested: name => {
-                    const target = name === "wifi" ? wifi : name === "bluetooth" ? bluetooth : volume
-                    for (const surface of [wifi, bluetooth, volume]) {
+                    const target = barWindow.panels[name]
+                    for (const surface of Object.values(barWindow.panels)) {
                         if (surface !== target)
                             surface.closePanel()
                     }
@@ -57,9 +58,8 @@ ShellRoot {
                 fontFamily: bar.textFamily
                 onVisibleChanged: {
                     if (visible) {
-                        wifi.closePanel()
-                        bluetooth.closePanel()
-                        volume.closePanel()
+                        for (const surface of Object.values(barWindow.panels))
+                            surface.closePanel()
                     }
                 }
             }
@@ -111,6 +111,24 @@ ShellRoot {
                     id: volumePanel
 
                     parent: volume.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
+                }
+            }
+
+            BarPanelSurface {
+                id: monitor
+
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight
+                preferredHeight: monitorPanel.preferredHeight
+                WlrLayershell.namespace: "myarch-monitor"
+                panel: MonitorPanel {
+                    id: monitorPanel
+
+                    parent: monitor.contentItem
                     width: parent.width
                     height: parent.height
                     fontFamily: bar.textFamily

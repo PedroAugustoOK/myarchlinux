@@ -79,6 +79,9 @@ collects the measured contracts and differences for owner review.
 - The [Volume panel](experiments/visual/straight-bar/preview-volume.png) adds
   synthetic device selection, mute and separate output, input and app levels.
   [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#volume-panel).
+- The [Monitors panel](experiments/visual/straight-bar/preview-monitors.png)
+  provides local drafts for two fictitious displays and applies each
+  independently. [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#monitors-panel).
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
   Qt Quick windows. No real services or production shell are authorized here.
 - Preserve the functional desktop, Hyprland, SSH, personal files and configuration.

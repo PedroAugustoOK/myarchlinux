@@ -64,7 +64,8 @@ Popup {
                 spacing: 8
 
                 SectionLabel { text: "Saída" }
-                DevicePicker {
+                PanelPicker {
+                    fontFamily: panel.fontFamily
                     objectName: "volumeOutputDevice"
                     Accessible.name: "Dispositivo de saída"
                     model: ["Fones Demo", "Alto-falantes Demo"]
@@ -80,7 +81,8 @@ Popup {
                         fontFamily: panel.fontFamily
                         onClicked: panel.muted = !panel.muted
                     }
-                    LevelControl {
+                    PanelLevel {
+                        fontFamily: panel.fontFamily
                         objectName: "volumeOutput"
                         Accessible.name: "Volume da saída"
                         opacity: panel.muted ? 0.52 : 1
@@ -89,12 +91,18 @@ Popup {
                 }
 
                 SectionLabel { text: "Entrada" }
-                DevicePicker {
+                PanelPicker {
+                    fontFamily: panel.fontFamily
                     objectName: "volumeInputDevice"
                     Accessible.name: "Dispositivo de entrada"
                     model: ["Microfone Demo", "Microfone USB Demo"]
                 }
-                LevelControl { objectName: "volumeInput"; Accessible.name: "Volume do microfone"; value: 80 }
+                PanelLevel {
+                    fontFamily: panel.fontFamily
+                    objectName: "volumeInput"
+                    Accessible.name: "Volume do microfone"
+                    value: 80
+                }
 
                 SectionLabel { text: "Aplicativos" }
                 Repeater {
@@ -117,7 +125,8 @@ Popup {
                             font.pixelSize: 12
                             elide: Text.ElideRight
                         }
-                        LevelControl {
+                        PanelLevel {
+                            fontFamily: panel.fontFamily
                             objectName: "volumeApp-" + app.modelData.name
                             Accessible.name: app.modelData.name
                             value: app.modelData.level
@@ -133,100 +142,5 @@ Popup {
         font.weight: Font.Medium
         font.pixelSize: 13
         color: panel.foreground
-    }
-
-    component DevicePicker: ComboBox {
-        id: picker
-
-        Layout.fillWidth: true
-        implicitHeight: 32
-        leftPadding: 9
-        rightPadding: 25
-        font.family: panel.fontFamily
-        font.pixelSize: 13
-        palette.button: "#292633"
-        palette.buttonText: panel.foreground
-        palette.base: "#292633"
-        palette.text: panel.foreground
-        palette.highlight: "#51485f"
-        palette.highlightedText: panel.foreground
-
-        background: Rectangle {
-            color: "#292633"
-            radius: 8
-            border.width: picker.activeFocus ? 1 : 0
-            border.color: panel.accent
-        }
-
-        contentItem: Text {
-            text: picker.displayText
-            color: panel.foreground
-            font: picker.font
-            verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
-        }
-
-        indicator: Text {
-            x: picker.width - width - 9
-            y: (picker.height - height) / 2
-            text: "▾"
-            color: panel.accent
-            font: picker.font
-        }
-    }
-
-    component LevelControl: RowLayout {
-        id: level
-
-        property alias value: slider.value
-
-        Layout.fillWidth: true
-        spacing: 6
-
-        Slider {
-            id: slider
-
-            Layout.fillWidth: true
-            Accessible.name: level.Accessible.name
-            to: 100
-            stepSize: 1
-            implicitHeight: 25
-
-            background: Rectangle {
-                x: slider.leftPadding
-                y: (slider.height - height) / 2
-                width: slider.availableWidth
-                height: 5
-                radius: height / 2
-                color: "#51485f"
-
-                Rectangle {
-                    width: parent.width * slider.visualPosition
-                    height: parent.height
-                    radius: height / 2
-                    color: panel.accent
-                }
-            }
-
-            handle: Rectangle {
-                x: slider.leftPadding + (slider.availableWidth - width) * slider.visualPosition
-                y: (slider.height - height) / 2
-                width: 12
-                height: 14
-                radius: 4
-                color: panel.accent
-                border.color: panel.foreground
-                border.width: slider.activeFocus ? 1 : 0
-            }
-        }
-
-        Text {
-            Layout.preferredWidth: 41
-            text: Math.round(slider.value) + "%"
-            horizontalAlignment: Text.AlignRight
-            color: panel.foreground
-            font.family: panel.fontFamily
-            font.pixelSize: 12
-        }
     }
 }
