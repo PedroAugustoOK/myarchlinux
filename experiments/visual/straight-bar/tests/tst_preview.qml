@@ -94,6 +94,68 @@ TestCase {
         return [ { tag: "wide", width: 1100, height: 620 }, { tag: "compact", width: 320, height: 220 } ]
     }
 
+    function test_volume_data() {
+        return test_wireless_data()
+    }
+
+    function test_volume(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+
+        const volume = findChild(preview, "volumePanel")
+        const statusItems = findChild(preview, "statusItems")
+        const volumeIcon = statusItems.children.find(item => item.objectName === "volume")
+        verify(volume && volumeIcon)
+        grabImage(preview.contentItem)
+        volumeIcon.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        tryCompare(volume, "opened", true)
+        verify(volume.x >= 8 && volume.x + volume.width <= data.width - 8)
+        verify(volume.y > 26 && volume.y + volume.height <= data.height - 8)
+
+        const picker = findChild(volume.contentItem, "volumeOutputDevice")
+        picker.forceActiveFocus()
+        keyClick(Qt.Key_Down)
+        tryCompare(picker, "currentIndex", 1)
+        compare(picker.currentText, "Alto-falantes Demo")
+        const output = findChild(volume.contentItem, "volumeOutput")
+        const input = findChild(volume.contentItem, "volumeInput")
+        const mute = findChild(volume.contentItem, "volumeMute")
+        output.children[0].forceActiveFocus()
+        keyClick(Qt.Key_Right)
+        compare(output.value, 69)
+        compare(input.value, 80)
+        mute.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(volume.muted, true)
+        compare(output.value, 69)
+        keyClick(Qt.Key_Space)
+        compare(volume.muted, false)
+
+        if (data.height > 220) {
+            const music = findChild(volume.contentItem, "volumeApp-Música Demo")
+            music.children[0].forceActiveFocus()
+            keyClick(Qt.Key_Right)
+            compare(music.value, 46)
+            compare(output.value, 69)
+            compare(input.value, 80)
+        }
+
+        const scroll = findChild(volume.contentItem, "volumeScroll")
+        if (data.height === 220) {
+            grabImage(preview.contentItem)
+            verify(scroll.contentItem.contentHeight > scroll.contentItem.height)
+            mouseWheel(scroll, scroll.width / 2, scroll.height / 2, 0, -120, Qt.NoButton, Qt.NoModifier)
+            tryVerify(() => scroll.contentItem.contentY > 0)
+        }
+        keyClick(Qt.Key_Escape)
+        tryCompare(volume, "visible", false)
+    }
+
     function test_wireless(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

@@ -20,11 +20,13 @@ Window {
         objectName: "topBar"
         width: parent.width
         height: implicitHeight
-        activePanel: wifi.visible ? "wifi" : bluetooth.visible ? "bluetooth" : ""
+        activePanel: wifi.visible ? "wifi" : bluetooth.visible ? "bluetooth" : volume.visible ? "volume" : ""
         onPanelRequested: name => {
-            const target = name === "wifi" ? wifi : bluetooth
-            const other = name === "wifi" ? bluetooth : wifi
-            other.close()
+            const target = name === "wifi" ? wifi : name === "bluetooth" ? bluetooth : volume
+            for (const panel of [wifi, bluetooth, volume]) {
+                if (panel !== target)
+                    panel.close()
+            }
             if (target.visible)
                 target.close()
             else
@@ -34,7 +36,7 @@ Window {
 
     Shortcut {
         sequence: "T"
-        enabled: !launcher.visible && !wifi.visible && !bluetooth.visible
+        enabled: !launcher.visible && !wifi.visible && !bluetooth.visible && !volume.visible
         onActivated: bar.twelveHourClock = !bar.twelveHourClock
     }
 
@@ -44,6 +46,7 @@ Window {
         onActivated: {
             wifi.close()
             bluetooth.close()
+            volume.close()
             launcher.open()
         }
     }
@@ -69,6 +72,16 @@ Window {
 
     BluetoothPanel {
         id: bluetooth
+
+        parent: preview.contentItem
+        x: parent.width - width - preview.windowGap
+        y: bar.height + preview.windowGap
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+    }
+
+    VolumePanel {
+        id: volume
 
         parent: preview.contentItem
         x: parent.width - width - preview.windowGap

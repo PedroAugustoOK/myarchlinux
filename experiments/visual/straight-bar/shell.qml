@@ -34,15 +34,17 @@ ShellRoot {
                 id: bar
                 anchors.fill: parent
                 clockDate: systemClock.date
-                activePanel: wifi.visible ? "wifi" : bluetooth.visible ? "bluetooth" : ""
+                activePanel: wifi.visible ? "wifi" : bluetooth.visible ? "bluetooth" : volume.visible ? "volume" : ""
                 activeWorkspace: Hyprland.focusedWorkspace?.id ?? 0
                 occupiedWorkspaces: Hyprland.workspaces.values
                     .filter(workspace => workspace.id > 0 && workspace.toplevels.values.length > 0)
                     .map(workspace => workspace.id)
                 onPanelRequested: name => {
-                    const target = name === "wifi" ? wifi : bluetooth
-                    const other = name === "wifi" ? bluetooth : wifi
-                    other.closePanel()
+                    const target = name === "wifi" ? wifi : name === "bluetooth" ? bluetooth : volume
+                    for (const surface of [wifi, bluetooth, volume]) {
+                        if (surface !== target)
+                            surface.closePanel()
+                    }
                     if (target.visible)
                         target.closePanel()
                     else
@@ -57,17 +59,21 @@ ShellRoot {
                     if (visible) {
                         wifi.closePanel()
                         bluetooth.closePanel()
+                        volume.closePanel()
                     }
                 }
             }
 
-            RadioSurface {
+            BarPanelSurface {
                 id: wifi
 
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight
+                preferredHeight: wifiPanel.panelHeight
                 WlrLayershell.namespace: "myarch-wifi"
                 panel: WifiPanel {
+                    id: wifiPanel
+
                     parent: wifi.contentItem
                     width: parent.width
                     height: parent.height
@@ -76,14 +82,35 @@ ShellRoot {
                 }
             }
 
-            RadioSurface {
+            BarPanelSurface {
                 id: bluetooth
 
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight
+                preferredHeight: bluetoothPanel.panelHeight
                 WlrLayershell.namespace: "myarch-bluetooth"
                 panel: BluetoothPanel {
+                    id: bluetoothPanel
+
                     parent: bluetooth.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
+                }
+            }
+
+            BarPanelSurface {
+                id: volume
+
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight
+                preferredHeight: volumePanel.preferredHeight
+                WlrLayershell.namespace: "myarch-volume"
+                panel: VolumePanel {
+                    id: volumePanel
+
+                    parent: volume.contentItem
                     width: parent.width
                     height: parent.height
                     fontFamily: bar.textFamily

@@ -1,13 +1,15 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
 
 PanelWindow {
     id: surface
 
-    required property RadioPanel panel
+    required property Popup panel
     required property int barHeight
+    required property int preferredHeight
 
     visible: false
     color: "transparent"
@@ -19,8 +21,8 @@ PanelWindow {
         top: surface.barHeight + 8
         right: 8
     }
-    implicitWidth: Math.min(panel.preferredWidth, screen.width - 16)
-    implicitHeight: Math.min(panel.panelHeight, screen.height - barHeight - 16)
+    implicitWidth: Math.min(384, screen.width - 16)
+    implicitHeight: Math.min(preferredHeight, screen.height - barHeight - 16)
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand

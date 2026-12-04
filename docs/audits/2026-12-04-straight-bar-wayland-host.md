@@ -150,3 +150,19 @@ collapsed to 172 when toggled off. The bar remained a single 26-unit
 reservation throughout. Direct switching, closing via the bar and closing
 when the launcher opened passed. No test process remained and all eight
 offscreen preview checks passed.
+
+## Volume panel
+
+The [Volume preview](../../experiments/visual/straight-bar/preview-volume.png)
+has output and input device selectors, a reversible mute toggle and independent
+sliders for playback, capture and the three fixture applications. Its layout
+uses the owner's rounded Volume sketch as a visual reference. The Qt preview
+and Wayland host both open it from the same bar icon.
+
+Three isolated Hyprland runs at 1280 × 720 measured a 384 × 400 panel at
+(888, 34). A pointer click toggled mute, Wi-Fi replaced the panel, and the
+Volume icon reopened and closed it. The output reservation went from 0 to 26
+while the host ran and returned to 0 after exit. The audio devices and
+levels were simulated inside the panel. All ten offscreen Qt checks passed,
+including keyboard device selection, independent adjustments, mute retaining
+the previous level, compact scrolling and Escape.

@@ -76,11 +76,14 @@ collects the measured contracts and differences for owner review.
   in private Hyprland. Application entries and activation are fixtures.
 - [Wi-Fi and Bluetooth](docs/audits/2026-12-04-straight-bar-wayland-host.md#wireless-panel-surfaces)
   open as separate surfaces in the private host with synthetic data and actions.
+- The [Volume panel](experiments/visual/straight-bar/preview-volume.png) adds
+  synthetic device selection, mute and separate output, input and app levels.
+  [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#volume-panel).
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
   Qt Quick windows. No real services or production shell are authorized here.
 - Preserve the functional desktop, Hyprland, SSH, personal files and configuration.
   The experimental Control Center is provisional and frozen; future specialized
-  panels are independent and remain unimplemented.
+  panels are independent.
 - Do not import assets with unresolved rights, overwrite historical captures,
   or change the active compositor/session without explicit authorization.
 - User approval remains required for production shell/system integration,
