@@ -10,6 +10,81 @@ TestCase {
         return [ { tag: "wide", width: 1100 }, { tag: "compact", width: 320 } ]
     }
 
+    function test_launcher_data() {
+        return test_preview_data()
+    }
+
+    function test_launcher(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: 220 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const bar = findChild(preview, "topBar")
+        const launcher = findChild(preview, "straightBarLauncher")
+        verify(launcher && !launcher.visible)
+        const requests = []
+        launcher.activationRequested.connect(name => requests.push(name))
+
+        keyClick(Qt.Key_F2)
+        tryCompare(launcher, "opened", true)
+        const search = findChild(launcher.contentItem, "straightLauncherInput")
+        const results = findChild(launcher.contentItem, "straightLauncherResults")
+        tryCompare(search, "activeFocus", true)
+        compare(search.text, "fire")
+        compare(results.count, 2)
+        compare(results.currentIndex, 0)
+        compare(launcher.width, Math.min(340, data.width - 16))
+        compare(launcher.height, 139)
+        fuzzyCompare(launcher.x + launcher.width / 2, data.width / 2, 1)
+        verify(launcher.x >= 8 && launcher.x + launcher.width <= data.width - 8)
+        verify(launcher.y > bar.height && launcher.y + launcher.height < preview.height)
+
+        keyClick(Qt.Key_Down)
+        compare(results.currentIndex, 1)
+        keyClick(Qt.Key_Up)
+        compare(results.currentIndex, 0)
+        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Return)
+        tryCompare(launcher, "visible", false)
+        compare(requests, ["Firejail"])
+
+        keyClick(Qt.Key_F2)
+        tryCompare(search, "activeFocus", true)
+        keyClick(Qt.Key_A, Qt.ControlModifier)
+        keyClick(Qt.Key_T)
+        compare(search.text, "t")
+        compare(bar.twelveHourClock, false)
+        tryCompare(results, "count", 0)
+        keyClick(Qt.Key_Return)
+        compare(launcher.visible, true)
+        compare(requests, ["Firejail"])
+
+        keyClick(Qt.Key_A, Qt.ControlModifier)
+        for (const key of [Qt.Key_J, Qt.Key_A, Qt.Key_I, Qt.Key_L])
+            keyClick(key)
+        compare(search.text, "jail")
+        tryCompare(results, "count", 1)
+        compare(results.currentIndex, 0)
+        keyClick(Qt.Key_Escape)
+        tryCompare(launcher, "visible", false)
+        compare(requests, ["Firejail"])
+
+        keyClick(Qt.Key_F2)
+        tryCompare(search, "activeFocus", true)
+        compare(search.text, "fire")
+        keyClick(Qt.Key_F2)
+        tryCompare(launcher, "visible", false)
+
+        keyClick(Qt.Key_F2)
+        tryVerify(() => launcher.opened && results.itemAtIndex(0) !== null)
+        const first = results.itemAtIndex(0)
+        mouseClick(first, first.width / 2, first.height / 2)
+        tryCompare(launcher, "visible", false)
+        compare(requests, ["Firejail", "Firefox"])
+    }
+
     function test_preview(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

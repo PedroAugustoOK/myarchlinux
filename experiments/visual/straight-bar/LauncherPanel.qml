@@ -1,0 +1,185 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Controls
+
+Popup {
+    id: launcher
+
+    required property string fontFamily
+    signal activationRequested(string name)
+
+    readonly property var applications: [
+        { name: "Firefox", color: "#eb9a72", size: 16, radius: 8 },
+        { name: "Firejail", color: "#77708a", size: 14, radius: 4 }
+    ]
+    readonly property var results: {
+        const query = search.text.trim().toLowerCase()
+        return applications.filter(app => app.name.toLowerCase().includes(query))
+    }
+
+    objectName: "straightBarLauncher"
+    width: Math.min(340, parent.width - 16)
+    height: 139
+    padding: 0
+    focus: true
+    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+    onAboutToShow: {
+        search.text = "fire"
+        resultsList.currentIndex = 0
+    }
+    onOpened: {
+        search.forceActiveFocus()
+        search.cursorPosition = search.length
+    }
+
+    function activate(index: int) {
+        if (index < 0 || index >= results.length)
+            return
+        activationRequested(results[index].name)
+        close()
+    }
+
+    background: Rectangle {
+        radius: 12
+        color: "#37323f"
+    }
+
+    contentItem: Item {
+        TextField {
+            id: search
+
+            objectName: "straightLauncherInput"
+            x: 22
+            y: 20
+            width: parent.width - 44
+            height: 34
+            leftPadding: 40
+            rightPadding: 10
+            topPadding: 0
+            bottomPadding: 0
+            verticalAlignment: TextInput.AlignVCenter
+            selectByMouse: true
+            placeholderText: "Search apps"
+            placeholderTextColor: "#c2bacf"
+            color: "#e6dfef"
+            selectionColor: "#5e536d"
+            selectedTextColor: "#eee6f4"
+            font.family: launcher.fontFamily
+            font.pixelSize: 13
+
+            background: Rectangle {
+                radius: 12
+                color: "#1a1923"
+                border.color: "#5e536d"
+            }
+
+            Rectangle {
+                x: 11
+                y: 9
+                width: 15
+                height: width
+                radius: width / 2
+                color: "transparent"
+                border.color: "#cbb6f0"
+                border.width: 2
+            }
+
+            Rectangle {
+                x: 23
+                y: 23
+                width: 7
+                height: 2
+                radius: 1
+                rotation: 45
+                color: "#cbb6f0"
+            }
+
+            onTextChanged: resultsList.currentIndex = launcher.results.length > 0 ? 0 : -1
+            onAccepted: launcher.activate(resultsList.currentIndex)
+            Keys.onUpPressed: resultsList.decrementCurrentIndex()
+            Keys.onDownPressed: resultsList.incrementCurrentIndex()
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_F2) {
+                    launcher.close()
+                    event.accepted = true
+                }
+            }
+        }
+
+        Rectangle {
+            x: 22
+            y: 60
+            width: parent.width - 44
+            height: 65
+            radius: 12
+            color: "#1c1b26"
+            border.color: "#51495e"
+
+            ListView {
+                id: resultsList
+
+                objectName: "straightLauncherResults"
+                anchors.fill: parent
+                anchors.margins: 6
+                spacing: 3
+                clip: true
+                interactive: false
+                model: launcher.results
+                onCountChanged: currentIndex = count > 0 ? 0 : -1
+
+                delegate: Rectangle {
+                    id: result
+
+                    required property var modelData
+                    required property int index
+                    readonly property bool selected: ListView.isCurrentItem
+                    width: ListView.view.width
+                    height: 26
+                    radius: 7
+                    color: selected ? "#40354e" : "transparent"
+
+                    Rectangle {
+                        x: 17 - width / 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: result.modelData.size
+                        height: width
+                        radius: result.modelData.radius
+                        color: result.modelData.color
+                    }
+
+                    Text {
+                        x: 34
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: result.modelData.name
+                        color: result.selected ? "#eee6f4" : "#c2bacf"
+                        font.family: launcher.fontFamily
+                        font.pixelSize: 11
+                    }
+
+                    Text {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: result.selected
+                        text: "↵"
+                        color: "#cdb9ee"
+                        font.family: launcher.fontFamily
+                        font.pixelSize: 10
+                    }
+
+                    TapHandler { onTapped: launcher.activate(result.index) }
+                }
+            }
+
+            Text {
+                anchors.centerIn: parent
+                visible: resultsList.count === 0
+                text: "No matching apps"
+                color: "#c2bacf"
+                font.family: launcher.fontFamily
+                font.pixelSize: 11
+            }
+        }
+    }
+}

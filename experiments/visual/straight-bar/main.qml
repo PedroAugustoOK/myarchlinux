@@ -24,7 +24,23 @@ Window {
 
     Shortcut {
         sequence: "T"
+        enabled: !launcher.visible
         onActivated: bar.twelveHourClock = !bar.twelveHourClock
+    }
+
+    Shortcut {
+        sequence: "F2"
+        enabled: !launcher.visible
+        onActivated: launcher.open()
+    }
+
+    LauncherPanel {
+        id: launcher
+
+        parent: preview.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: bar.height + 32
+        fontFamily: bar.textFamily
     }
 
     Grid {

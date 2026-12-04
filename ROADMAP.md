@@ -6,7 +6,7 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 1. **Minflair visual reverse engineering — ongoing:** source and behavior have been investigated, but effects and other questions remain.
 2. **Visual specification and experimental validation — current:** Island Visual v1 has experimental coverage of all eleven named panels. The [visual specification](docs/visual/minflair-visual-specification.md#current-island-visual-v1-evidence) summarizes the measured contracts and open review choices. The quality gate remains open.
-3. **Project-owned shell design — initial preview:** the [straight top bar](docs/project/current-task.md) can be reviewed in an isolated Qt Quick window. Production implementation requires explicit authorization and an approved architecture; Quickshell/QML remain under evaluation.
+3. **Project-owned shell design — initial preview:** the [straight top bar](experiments/visual/straight-bar/preview-26px.png) and [app launcher](experiments/visual/straight-bar/preview-launcher.png) can be reviewed in an isolated Qt Quick window. Production implementation requires explicit authorization and an approved architecture; Quickshell/QML remain under evaluation.
 4. **Arch Linux environment and integration — future:** service, application and system integration require separate authorization and decisions.
 5. **Performance, usability, reliability and maintenance — ongoing principles and future refinement:** claims require comparable measurements.
 
