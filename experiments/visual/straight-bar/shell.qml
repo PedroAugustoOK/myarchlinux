@@ -5,6 +5,11 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 
 ShellRoot {
+    SystemClock {
+        id: systemClock
+        precision: SystemClock.Minutes
+    }
+
     Variants {
         model: Array.from(Quickshell.screens).slice(0, 1)
 
@@ -26,6 +31,7 @@ ShellRoot {
             TopBar {
                 id: bar
                 anchors.fill: parent
+                clockDate: systemClock.date
                 activeWorkspace: Hyprland.focusedWorkspace?.id ?? 0
                 occupiedWorkspaces: Hyprland.workspaces.values
                     .filter(workspace => workspace.id > 0 && workspace.toplevels.values.length > 0)

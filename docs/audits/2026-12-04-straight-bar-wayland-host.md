@@ -95,3 +95,19 @@ reported eight passes with no failures or skips. The desktop session and its
 configuration were outside the test bounds. The Qt version and `PanelWindow`
 metadata warnings described above remain. Multi-output, named workspace
 presentation and workspace activation from the bar are future scope.
+
+## Local clock
+
+The [Wayland host](../../experiments/visual/straight-bar/shell.qml) supplies
+the `SystemClock.date` binding to the existing bar at minute precision. The
+standalone Qt preview still uses its fixed date. The runtime uses local time,
+and the existing display uses a Portuguese date before either 24-hour time
+or 12-hour time with AM/PM. The clock click changes only the display format
+for the running bar. [Quickshell SystemClock](https://quickshell.org/docs/v0.3.2/types/Quickshell/SystemClock/).
+
+In one private Hyprland session with `TZ=America/Porto_Velho`, `grim` captures
+matched the separately sampled system time. The bar showed `19:31` and then
+`07:31 PM` after a click. The same surface advanced to `07:32 PM` without a
+reload. The Portuguese date was `sex. 4 dez`. The 26-unit reservation and
+keyboard focus checks also passed. Eight offscreen preview checks passed,
+including the date rollover and `12:00 PM`, `12:00 AM` and `00:00` controls.

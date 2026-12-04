@@ -216,8 +216,13 @@ TestCase {
         verify(workspaces.width >= workspaces.count * workspaces.cellWidth, "sample workspaces are clipped in 12-hour mode")
         bar.clockDate = new Date(2026, 11, 3, 9, 5)
         compare(time.text, "09:05 AM")
+        bar.clockDate = new Date(2026, 11, 3, 12, 0)
+        compare(time.text, "12:00 PM")
+        bar.clockDate = new Date(2026, 11, 4, 0, 0)
+        compare(time.text, "12:00 AM")
+        compare(date.text, "sex. 4 dez")
         keyClick(Qt.Key_T)
-        compare(time.text, "09:05")
+        compare(time.text, "00:00")
         bar.clockDate = new Date(2026, 11, 3, 23, 27)
 
         bar.occupiedWorkspaces = [7, 7, 5, 11]
