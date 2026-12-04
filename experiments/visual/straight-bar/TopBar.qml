@@ -141,20 +141,28 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
 
         Item {
+            id: trayButton
+
             objectName: "systemTray"
             width: bar.statusWidth
             height: bar.height
-            Accessible.role: Accessible.StaticText
-            Accessible.name: "System tray"
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Bandeja do sistema")
+            Accessible.onPressAction: bar.panelRequested("systemTray")
+            Keys.onReturnPressed: bar.panelRequested("systemTray")
+            Keys.onEnterPressed: bar.panelRequested("systemTray")
+            Keys.onSpacePressed: bar.panelRequested("systemTray")
 
             HoverHandler { id: trayHover }
+            TapHandler { onTapped: bar.panelRequested("systemTray") }
 
             Text {
                 objectName: "trayGlyph"
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: trayHover.hovered ? -3 : 0
                 text: "<"
-                color: bar.foreground
+                color: trayButton.activeFocus || bar.activePanel === "systemTray" ? bar.activeColor : bar.foreground
                 font.family: bar.textFamily
                 font.pixelSize: 15
                 Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: 120 } }

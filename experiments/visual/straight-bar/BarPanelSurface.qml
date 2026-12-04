@@ -9,6 +9,7 @@ PanelWindow {
 
     required property Popup panel
     required property int barHeight
+    property int preferredWidth: 384
     required property int preferredHeight
 
     visible: false
@@ -21,7 +22,7 @@ PanelWindow {
         top: surface.barHeight + 8
         right: 8
     }
-    implicitWidth: Math.min(384, screen.width - 16)
+    implicitWidth: Math.min(preferredWidth, screen.width - 16)
     implicitHeight: Math.min(preferredHeight, screen.height - barHeight - 16)
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay

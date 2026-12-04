@@ -17,7 +17,7 @@ ShellRoot {
             id: barWindow
 
             required property ShellScreen modelData
-            readonly property var panels: ({ wifi, bluetooth, volume, monitor, ai: agent })
+            readonly property var panels: ({ wifi, bluetooth, volume, monitor, ai: agent, systemTray: tray })
             screen: modelData
             anchors {
                 top: true
@@ -151,6 +151,24 @@ ShellRoot {
                     height: parent.height
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
+                }
+            }
+
+            BarPanelSurface {
+                id: tray
+
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight
+                preferredWidth: trayPanel.preferredWidth
+                preferredHeight: trayPanel.preferredHeight
+                WlrLayershell.namespace: "myarch-tray"
+                panel: TrayPanel {
+                    id: trayPanel
+
+                    parent: tray.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
                 }
             }
         }

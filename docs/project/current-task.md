@@ -2,8 +2,8 @@
 
 - **Round** `straight-bar-system-tray-preview`
 - **Roadmap item** [Project-owned shell design](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`
-- **Next actor and action** Codex implements and verifies the system tray disclosure.
+- **Status** `Completed`
+- **Next actor and action** Codex publishes the proposed isolated desktop-entry launcher round for owner approval.
 - **Comparison base** `02eb38d81e5e5ce0e902ce8dfe3353d1d0c07c02`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -23,3 +23,12 @@
 - Verify the glyph motion, compact bounds, Escape, mutual exclusion, and
   private Wayland behavior. The isolated preview has no StatusNotifier
   integration or tray actions.
+
+## Result and review
+
+- The tray glyph remains `<` and moves left on hover. Activation opens the
+  standalone tray preview in both entry points.
+- All sixteen Qt checks passed. Three isolated Hyprland runs verified the
+  bounds, empty state, panel switching and reservation.
+- Reviewed the [tray capture](../../experiments/visual/straight-bar/preview-tray.png)
+  and [runtime audit](../audits/2026-12-04-straight-bar-wayland-host.md#system-tray-disclosure).

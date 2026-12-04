@@ -6,7 +6,7 @@ Window {
     id: preview
 
     readonly property int windowGap: 8
-    readonly property var panels: ({ wifi, bluetooth, volume, monitor, ai: agent })
+    readonly property var panels: ({ wifi, bluetooth, volume, monitor, ai: agent, systemTray: tray })
 
     width: 1100
     height: 620
@@ -109,6 +109,15 @@ Window {
         y: bar.height + preview.windowGap
         fontFamily: bar.textFamily
         iconFamily: bar.iconFamily
+    }
+
+    TrayPanel {
+        id: tray
+
+        parent: preview.contentItem
+        x: parent.width - width - preview.windowGap
+        y: bar.height + preview.windowGap
+        fontFamily: bar.textFamily
     }
 
     Grid {

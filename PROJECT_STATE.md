@@ -85,6 +85,9 @@ collects the measured contracts and differences for owner review.
 - The [IA panel](experiments/visual/straight-bar/preview-agent.png) shows
   the agent and subscription states without a provider connection.
   [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#ia-panel).
+- The [system tray](experiments/visual/straight-bar/preview-tray.png) uses
+  the single `<` glyph as an interactive disclosure and shows an empty
+  preview. [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#system-tray-disclosure).
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
   Qt Quick windows. No real services or production shell are authorized here.
 - Preserve the functional desktop, Hyprland, SSH, personal files and configuration.

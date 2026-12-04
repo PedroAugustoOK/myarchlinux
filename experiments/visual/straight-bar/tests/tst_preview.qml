@@ -234,6 +234,53 @@ TestCase {
         tryCompare(monitor, "visible", false)
     }
 
+    function test_tray_data() {
+        return test_wireless_data()
+    }
+
+    function test_tray(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        tryCompare(findChild(preview, "topBar"), "width", data.width)
+
+        const trayIcon = findChild(preview, "systemTray")
+        const glyph = findChild(trayIcon, "trayGlyph")
+        const tray = findChild(preview, "trayPanel")
+        mouseMove(preview.contentItem, 8, 50)
+        tryCompare(glyph.anchors, "horizontalCenterOffset", 0)
+        compare(glyph.text, "<")
+        mouseMove(trayIcon)
+        tryCompare(glyph.anchors, "horizontalCenterOffset", -3)
+        compare(tray.visible, false)
+
+        mouseClick(trayIcon)
+        tryCompare(tray, "opened", true)
+        tryVerify(() => tray.x >= 8 && tray.x + tray.width <= data.width - 8)
+        verify(tray.y > 26 && tray.y + tray.height <= data.height - 8)
+        compare(findChild(tray.contentItem, "trayEmpty").text, "Nenhum item nesta prévia")
+        keyClick(Qt.Key_Escape)
+        tryCompare(tray, "visible", false)
+        trayIcon.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(tray, "opened", true)
+
+        const statusItems = findChild(preview, "statusItems")
+        const aiIcon = statusItems.children.find(item => item.objectName === "ai")
+        mouseClick(aiIcon)
+        tryCompare(tray, "visible", false)
+        const ai = findChild(preview, "agentPanel")
+        tryCompare(ai, "opened", true)
+        mouseClick(trayIcon)
+        tryCompare(ai, "visible", false)
+        tryCompare(tray, "opened", true)
+        mouseClick(trayIcon)
+        tryCompare(tray, "visible", false)
+    }
+
     function test_volume_data() {
         return test_wireless_data()
     }

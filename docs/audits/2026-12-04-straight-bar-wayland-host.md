@@ -200,3 +200,18 @@ launcher. Three isolated Hyprland runs measured a 384 × 182 surface at
 the panel opened. A click inside made Escape dismiss it, Wi-Fi switched
 directly to it, and the launcher IPC dismissed it. The 26-unit bar reservation
 returned to zero after host exit.
+
+## System tray disclosure
+
+The [tray preview](../../experiments/visual/straight-bar/preview-tray.png)
+keeps the single `<` glyph and its three-unit leftward hover motion. It opens
+an independent panel by pointer, keyboard or accessible press. The panel
+shows the empty state of the preview session and does not register a
+StatusNotifier watcher.
+
+All sixteen offscreen Qt checks passed, including hover, keyboard and pointer
+activation, compact bounds, Escape and switching between panels. Three private
+Hyprland runs on a 1280 × 720 output measured a 264 × 91 surface at (1008, 34).
+They verified the empty state, Escape after clicking inside the panel, direct
+switching with IA, and closing from the bar. The 26-unit bar reservation was
+released after host exit.
