@@ -2,14 +2,16 @@
 
 - **Round** `straight-bar-first-wayland-host`
 - **Roadmap item** [V32-04 runtime host validation](../../ROADMAP.md#defect-register)
-- **Status** `Prepared`
-- **Next actor and action** The owner decides whether to authorize the isolated Wayland prototype. With approval, Codex publishes the authorization before implementation.
+- **Status** `Authorized`
+- **Next actor and action** Codex implements and evaluates the isolated Wayland prototype.
 - **Comparison base** `4eb54a9bb4ba017a0eebe413e404584356eb4b3e`
 - **Work branch** `main`
-- **Delivery** Pending runtime authorization.
-- **Authorization** The owner supplied the desktop study. Runtime implementation and execution require an explicit decision under the [project scope](../decisions/0002-project-principles-and-scope.md#current-scope-and-explicit-non-goals).
+- **Delivery** The commit that publishes the evaluation.
+- **Authorization** Implement and run the prepared single-output prototype in a disposable Wayland session.
 
 > Deixei o documentos gerado pelo codex em MyArch -> Estudos
+
+> Sim.
 
 ## Plan and acceptance
 
