@@ -1,50 +1,35 @@
 # Active development round
 
-- **Round** `straight-top-bar-first-preview`
+- **Round** `straight-top-bar-typography-and-controls`
 - **Roadmap item** [Project-owned shell design](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Next actor and action** The owner reviews the straight bar over the square-window grid. Codex resumes with the requested layout or styling changes once the owner has reviewed the preview.
-- **Comparison base** `8f8f24695ce0a8399914b9d518de470db90e9bfc`
+- **Status** `Authorized`
+- **Next actor and action** Codex implements and validates the updated visual preview.
+- **Comparison base** `bdd0b7b14ea323491bd0c62f51737fb145dd28f1`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
-- **Authorization** Start the straight top-bar design in a new directory and preserve existing work. The earlier [Island Visual v1 handoff](https://github.com/PedroAugustoOK/myarchlinux/blob/8f8f24695ce0a8399914b9d518de470db90e9bfc/docs/project/current-task.md) still carries its pending owner review.
+- **Authorization** Apply the owner's typography, workspace, clock and status design to the straight-bar lab. The [Island review](../visual/minflair-visual-specification.md#measured-differences-for-owner-review) remains pending. Host, services and system-wide font configuration remain separate work.
 
-> Vamos começar com faixa reta primeiro.
+> Vamos fazer assim
+> Fontes: BM Plex Sans para o shell e uso geral.
+> Para o terminal vamos usar JetBrains Mono Nerd Font.
+> Não pensei em uma fonte para os ícones mas acho que será JetBrains Mono Nerd Font.
 >
-> Não delete nenhum de nosso trabalhos, vamos apenas criar um pasta nova e começar esse novo design lá.
+> Eu gostaria que na direita tivesse a logo do Arch linux, futuramente será um botão para abrir um menu
+> Os Workpaces podem ser apenas os números com um destaque na cor da workspace ativa no momento. Devem mostrar somente as 5 primeiras, com um cor opaca quando vazia e uma cor um pouco mais chamativa quando com um software. As outras workspaces devem aparecer somente quando tiverem ativas ou com softwares nelas.
+>
+> O relógio ficará no centro e deve seguir a seguinte ordem, data na direita (qui. 3 dez) e hora na esquerda (23:27). Deve ter um opção para relógio de 12 horas com AM e PM.
+>
+> Os itens da direita estão atualmente nesta ordem:
+> System tray, Wifi, Bluetooth, Volume, Monitor, IA.
+>
+> Quero na seguinte ordem:
+> System tray, IA,  Wifi, Bluetooth, Volume, Monitor.
+>
+> Além disso o botão do system tray deve ser apenas um "<". Que vai para esquerda ao passar o mouse por cima.
+> Os ícones devem ser aqueles usados pelo Material Shell ou os mesmos ícones usados pelo illogical-impulse.
 
 ## Plan and acceptance
 
-- Add a standalone Qt Quick lab under `experiments/visual/straight-bar`. Draw a continuous square-corner top strip and a synthetic square-window grid for comparison. Use numbered workspaces, a centered date and time, and the agreed right-side controls in order.
-- Keep the first prototype visual. Use fixtures and a normal resizable preview window. Use no system sessions or services for preview behavior and import no reference assets.
-- Verify the launcher and layout on Qt offscreen/software at wide and compact widths. Record the design choices, owner review action and confirmed remote delivery.
-
-## Result and review
-
-Run `experiments/visual/straight-bar/run.sh` from the repository root in a
-graphical session. It opens a normal resizable Qt Quick window. The
-[preview capture](../../experiments/visual/straight-bar/preview.png) shows the
-32-unit solid strip, four numbered workspaces with a rectangular active state,
-the centered fixture clock and date, and the ordered tray, Internet, Bluetooth,
-Volume, Displays and AI marks. The bar's artwork uses simple project-drawn
-paths. Its fixed synthetic date fits the 320-unit layout using a short format.
-The four mock windows have right angles and an eight-unit gap, also used below
-the bar. There is no side or bottom frame. The indicators are visual fixtures,
-and the bar does not register with Hyprland or use real services.
-
-Codex reviewed the diff from the comparison base and inspected both renders.
-The earlier visual experiments and local conversation sketch were preserved.
-Remote main held the plan at `e35165c46221e2f2671f4203342265be83304060`
-before implementation.
-
-## Verification
-
-Qt 6.12.1 offscreen/software at scale 1 rendered the actual preview at widths
-1100 and 320. A disposable Qt Quick Test fixture reported four passes including
-setup and teardown, with zero failures or skips. It checked bar bounds and
-corner pixels, clock centering, separation of the three regions, six status
-slots, square-window grid spacing and the absence of a side or bottom fill.
-The launcher stayed up until the planned two-second offscreen timeout, and
-`qmllint --max-warnings 0`, `sh -n` and `git diff --check` passed. The
-capture comes from the 1100 × 300 fixture render. Physical compositor behavior
-remains outside this verification.
+- Use IBM Plex Sans for the bar and JetBrains Mono Nerd Font for the simulated terminal. Inspect the selected icon family and asset licenses. Keep the Arch mark at the far right as the fixed slot for a future menu.
+- Add separate empty, occupied and active workspace colors and test the visibility rule for IDs beyond 5. Keep the fixture clock centered and format Portuguese day and date after the time. Provide a reversible 12/24-hour option.
+- Apply the requested status order and an independently animated leftward tray glyph on hover. Validate assets, input and layout at compact and wide widths. Keep earlier captures and publish a new review capture and handoff.
