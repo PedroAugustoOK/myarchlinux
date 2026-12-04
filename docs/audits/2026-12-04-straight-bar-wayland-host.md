@@ -62,3 +62,36 @@ marks the `PanelWindow` interface uncreatable, so strict `qmllint` flags it.
 Quickshell itself loaded the host and emitted the expected Wayland requests.
 The existing offscreen preview suite passed eight checks, with no failures or
 skips, and strict lint passed for `TopBar.qml` and the Qt preview entry point.
+
+## Read-only workspace state
+
+The [host binding](../../experiments/visual/straight-bar/shell.qml) reads the
+focused workspace for the single output and collects positive workspace IDs
+with at least one toplevel. The bar retains its first five cells, numeric
+ordering and active, occupied and empty colors. The Quickshell bindings read
+its existing models. Workspace changes and window moves in the test were
+issued by the fixture against the private Hyprland instance. The graphical
+Qt preview still uses fixture data for its workspaces.
+[Quickshell Hyprland model](https://quickshell.org/docs/v0.3.2/types/Quickshell.Hyprland/Hyprland/),
+[workspace toplevels](https://quickshell.org/docs/v0.3.2/types/Quickshell.Hyprland/HyprlandWorkspace/).
+
+Three new sessions cross-checked `hyprctl -j activeworkspace` and
+`hyprctl -j workspaces` against the glyph colors in private `grim` captures.
+The first five cells remained visible throughout. In each run:
+
+| Private session operation | Observed bar |
+| --- | --- |
+| Start with one window in workspace 1 | 1 active, 2–5 empty. |
+| Switch to empty workspace 7 | 7 active and visible, 1 occupied. |
+| Open a window on 7 and return to 1 | 1 active, 7 occupied and visible. |
+| Return to 7 and move its only window to 9 without following | 7 stays active and 9 appears occupied. |
+| Return to 1 | 7 disappears and 9 remains occupied. |
+| Close the only window in 9 | 9 disappears. |
+
+The [runtime capture](../../experiments/visual/straight-bar/preview-live-workspaces.png)
+shows workspace 7 active and workspace 9 occupied. The baseline 26-unit
+reservation and input check passed in each new session. The preview suite
+reported eight passes with no failures or skips. The desktop session and its
+configuration were outside the test bounds. The Qt version and `PanelWindow`
+metadata warnings described above remain. Multi-output, named workspace
+presentation and workspace activation from the bar are future scope.

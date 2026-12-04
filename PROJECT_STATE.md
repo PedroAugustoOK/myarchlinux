@@ -67,8 +67,9 @@ collects the measured contracts and differences for owner review.
   The panels use fictitious data and local actions.
 - The [straight bar host](docs/audits/2026-12-04-straight-bar-wayland-host.md)
   passed single-output reservation and keyboard focus checks in private Hyprland.
-  Workspace state is synthetic. The [active round](docs/project/current-task.md)
-  records the proposed next experiment.
+  Its [workspace numbers](docs/audits/2026-12-04-straight-bar-wayland-host.md#read-only-workspace-state)
+  now follow the isolated compositor's active and occupied workspaces. The
+  [active round](docs/project/current-task.md) records the proposed clock work.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
   Qt Quick windows. No real services or production shell are authorized here.
 - Preserve the functional desktop, Hyprland, SSH, personal files and configuration.

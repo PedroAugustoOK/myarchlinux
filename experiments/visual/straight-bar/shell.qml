@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 
 ShellRoot {
@@ -25,6 +26,10 @@ ShellRoot {
             TopBar {
                 id: bar
                 anchors.fill: parent
+                activeWorkspace: Hyprland.focusedWorkspace?.id ?? 0
+                occupiedWorkspaces: Hyprland.workspaces.values
+                    .filter(workspace => workspace.id > 0 && workspace.toplevels.values.length > 0)
+                    .map(workspace => workspace.id)
             }
         }
     }
