@@ -71,6 +71,9 @@ collects the measured contracts and differences for owner review.
   now follow the isolated compositor's active and occupied workspaces. The
   [clock](docs/audits/2026-12-04-straight-bar-wayland-host.md#local-clock) reads
   local date and time, with both display formats verified in isolation.
+- The [Wayland launcher](docs/audits/2026-12-04-straight-bar-wayland-host.md#launcher-surface-and-keyboard-focus)
+  opens centered, takes keyboard focus and restores it to the previous window
+  in private Hyprland. Application entries and activation are fixtures.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
   Qt Quick windows. No real services or production shell are authorized here.
 - Preserve the functional desktop, Hyprland, SSH, personal files and configuration.

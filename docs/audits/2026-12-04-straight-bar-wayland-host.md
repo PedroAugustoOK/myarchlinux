@@ -111,3 +111,25 @@ matched the separately sampled system time. The bar showed `19:31` and then
 reload. The Portuguese date was `sex. 4 dez`. The 26-unit reservation and
 keyboard focus checks also passed. Eight offscreen preview checks passed,
 including the date rollover and `12:00 PM`, `12:00 AM` and `00:00` controls.
+
+## Launcher surface and keyboard focus
+
+The [Wayland launcher surface](../../experiments/visual/straight-bar/LauncherSurface.qml)
+reuses the existing centered Qt popup on a transparent `Overlay` layer. It
+requests exclusive keyboard input while mapped, with no exclusive screen zone.
+The test drove `quickshell ipc --pid <private-host-pid> call launcher toggle`
+against that instance. Opening the native surface before its Qt popup avoids a
+visibility dependency on a popup whose parent is still hidden. The result
+actions remain synthetic. [Quickshell IpcHandler](https://quickshell.org/docs/v0.3.2/types/Quickshell.Io/IpcHandler/).
+
+Three private sessions at 1280 × 720 verified a 340 × 139 panel at physical
+center and a top reservation of 26 before and during launcher use. A click
+outside the search left the popup and its focus intact. A single virtual
+keyboard typed `a` in the original client, then searched for `jail` and
+selected Firejail with Enter. The text and result were visible in the
+[capture](../../experiments/visual/straight-bar/preview-wayland-launcher.png).
+The overlay disappeared, the original client was the only application on
+the test output, and the next key extended its Qt input to `ab`. Wayland traces
+showed the original surface lose and recover keyboard focus. Escape and a
+second IPC toggle also closed the overlay on separate openings. No test
+process remained after teardown. All eight offscreen preview checks passed.

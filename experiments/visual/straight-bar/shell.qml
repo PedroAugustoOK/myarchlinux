@@ -14,6 +14,8 @@ ShellRoot {
         model: Array.from(Quickshell.screens).slice(0, 1)
 
         PanelWindow {
+            id: barWindow
+
             required property ShellScreen modelData
             screen: modelData
             anchors {
@@ -36,6 +38,11 @@ ShellRoot {
                 occupiedWorkspaces: Hyprland.workspaces.values
                     .filter(workspace => workspace.id > 0 && workspace.toplevels.values.length > 0)
                     .map(workspace => workspace.id)
+            }
+
+            LauncherSurface {
+                screen: barWindow.screen
+                fontFamily: bar.textFamily
             }
         }
     }
