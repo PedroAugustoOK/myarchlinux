@@ -11,6 +11,8 @@
 
 > Siga com o desensolvimento, só pare quando precisar de mim ou quando o limite de cinco horas estiver esgotando, FIQUE DE OLHO.
 
+> OBS: Quando terminar publique e atualize tudo no github
+
 ## Plan and acceptance
 
 - Bind the private runtime bar to the local system date and time at minute precision. Keep the synthetic Qt preview deterministic and retain the date-first layout and 12/24-hour switch.
