@@ -1,15 +1,15 @@
 # Active development round
 
-- **Round** `straight-bar-agent-panel-preview`
+- **Round** `straight-bar-system-tray-preview`
 - **Roadmap item** [Project-owned shell design](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Next actor and action** Codex plans the system tray button and its empty preview.
-- **Comparison base** `22f46cc0fc232772ff5d559deb9835cf2ce1d56a`
+- **Status** `Authorized`
+- **Next actor and action** Codex implements and verifies the system tray disclosure.
+- **Comparison base** `02eb38d81e5e5ce0e902ce8dfe3353d1d0c07c02`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
-- **Authorization** Continue the separate synthetic panels. The owner described IA as follows.
+- **Authorization** Continue the isolated bar design within the owner's instructions.
 
-> Direita: System tray, Internet, BLuetooth, Volume, Monitores, IA (Painel sobre o agente e assinatura)
+> Além disso o botão do system tray deve ser apenas um "<". Que vai para esquerda ao passar o mouse por cima.
 
 > Siga com o desensolvimento, só pare quando precisar de mim ou quando o limite de cinco horas estiver esgotando, FIQUE DE OLHO.
 >
@@ -17,18 +17,9 @@
 
 ## Plan and acceptance
 
-- Make the existing IA icon open an independent information panel in both
-  preview entry points. Show meaningful inactive states for the agent and
-  subscription using the existing typography, icon and panel geometry.
-- Keep the preview local without account data, quota estimates or provider
-  calls. Verify keyboard opening and dismissal, compact bounds, switching,
-  private Wayland behavior and a review capture.
-
-## Result and review
-
-- Both preview entry points now open the separate IA panel. It shows the
-  disconnected agent and unlinked subscription states.
-- All fourteen Qt checks passed. Three isolated Hyprland runs verified the
-  overlay's bounds, Escape, panel switching and launcher dismissal.
-- Reviewed the [standalone capture](../../experiments/visual/straight-bar/preview-agent.png)
-  and the [runtime audit](../audits/2026-12-04-straight-bar-wayland-host.md#ia-panel).
+- Preserve the tray's sole `<` glyph and leftward hover movement.
+- Make the glyph a keyboard- and pointer-operable disclosure for a separate
+  tray preview. Use an empty state for the preview session.
+- Verify the glyph motion, compact bounds, Escape, mutual exclusion, and
+  private Wayland behavior. The isolated preview has no StatusNotifier
+  integration or tray actions.
