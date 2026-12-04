@@ -17,7 +17,7 @@ ShellRoot {
             id: barWindow
 
             required property ShellScreen modelData
-            readonly property var panels: ({ wifi, bluetooth, volume, monitor })
+            readonly property var panels: ({ wifi, bluetooth, volume, monitor, ai: agent })
             screen: modelData
             anchors {
                 top: true
@@ -129,6 +129,24 @@ ShellRoot {
                     id: monitorPanel
 
                     parent: monitor.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
+                }
+            }
+
+            BarPanelSurface {
+                id: agent
+
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight
+                preferredHeight: agentPanel.preferredHeight
+                WlrLayershell.namespace: "myarch-agent"
+                panel: AgentPanel {
+                    id: agentPanel
+
+                    parent: agent.contentItem
                     width: parent.width
                     height: parent.height
                     fontFamily: bar.textFamily

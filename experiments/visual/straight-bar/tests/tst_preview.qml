@@ -94,6 +94,54 @@ TestCase {
         return [ { tag: "wide", width: 1100, height: 620 }, { tag: "compact", width: 320, height: 220 } ]
     }
 
+    function test_agent_data() {
+        return test_wireless_data()
+    }
+
+    function test_agent(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        tryCompare(findChild(preview, "topBar"), "width", data.width)
+        grabImage(preview.contentItem)
+
+        const statusItems = findChild(preview, "statusItems")
+        const aiIcon = statusItems.children.find(item => item.objectName === "ai")
+        const wifiIcon = statusItems.children.find(item => item.objectName === "wifi")
+        const agent = findChild(preview, "agentPanel")
+        const wifi = findChild(preview, "wifiPanel")
+
+        mouseClick(aiIcon)
+        tryCompare(agent, "opened", true)
+        tryVerify(() => agent.x >= 8 && agent.x + agent.width <= data.width - 8)
+        verify(agent.y > 26 && agent.y + agent.height <= data.height - 8)
+
+        const agentStatus = findChild(agent.contentItem, "agentStatus")
+        const subscription = findChild(agent.contentItem, "subscriptionStatus")
+        compare(agentStatus.status, "Sem agente conectado")
+        compare(subscription.status, "Sem conta vinculada")
+        tryVerify(() => subscription.y + subscription.height <= agent.contentItem.height)
+        keyClick(Qt.Key_Escape)
+        tryCompare(agent, "visible", false)
+
+        aiIcon.forceActiveFocus()
+        tryCompare(aiIcon, "activeFocus", true)
+        keyClick(Qt.Key_Return)
+        tryCompare(agent, "opened", true)
+
+        mouseClick(wifiIcon)
+        tryCompare(wifi, "opened", true)
+        mouseClick(aiIcon)
+        tryCompare(wifi, "visible", false)
+        tryCompare(agent, "opened", true)
+        keyClick(Qt.Key_F2)
+        tryCompare(agent, "visible", false)
+        tryCompare(findChild(preview, "straightBarLauncher"), "opened", true)
+    }
+
     function test_monitors_data() {
         return test_wireless_data()
     }

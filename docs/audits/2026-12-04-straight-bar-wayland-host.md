@@ -185,3 +185,18 @@ selecting the second fictitious screen, setting its brightness to 42%,
 applying, switching to Volume, reopening Monitors and closing it from the
 launcher. The bar reservation measured 0, 26 and 0 across startup and exit.
 These actions used the two display fixtures in the panel process.
+
+## IA panel
+
+The [IA preview](../../experiments/visual/straight-bar/preview-agent.png) uses
+two read-only cards for the agent and subscription. The initial copy reflects
+the preview's disconnected state. It has no provider, session, account or
+quota source. The bar's IA icon opens an independent overlay.
+
+Fourteen offscreen checks passed, including compact bounds, keyboard opening,
+Escape, panel switching and F2 replacing the IA panel with the centered
+launcher. Three isolated Hyprland runs measured a 384 × 182 surface at
+(888, 34) on the 1280 × 720 output. The previous app remained active when
+the panel opened. A click inside made Escape dismiss it, Wi-Fi switched
+directly to it, and the launcher IPC dismissed it. The 26-unit bar reservation
+returned to zero after host exit.

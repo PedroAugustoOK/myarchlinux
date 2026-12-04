@@ -174,7 +174,7 @@ Rectangle {
                 id: statusItem
 
                 required property var modelData
-                readonly property bool opensPanel: ["wifi", "bluetooth", "volume", "monitor"].includes(modelData.name)
+                readonly property bool opensPanel: ["ai", "wifi", "bluetooth", "volume", "monitor"].includes(modelData.name)
                 objectName: modelData.name
                 width: bar.statusWidth
                 height: bar.height

@@ -2,8 +2,8 @@
 
 - **Round** `straight-bar-agent-panel-preview`
 - **Roadmap item** [Project-owned shell design](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`
-- **Next actor and action** Codex implements and verifies the independent IA panel.
+- **Status** `Completed`
+- **Next actor and action** Codex plans the system tray button and its empty preview.
 - **Comparison base** `22f46cc0fc232772ff5d559deb9835cf2ce1d56a`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -23,3 +23,12 @@
 - Keep the preview local without account data, quota estimates or provider
   calls. Verify keyboard opening and dismissal, compact bounds, switching,
   private Wayland behavior and a review capture.
+
+## Result and review
+
+- Both preview entry points now open the separate IA panel. It shows the
+  disconnected agent and unlinked subscription states.
+- All fourteen Qt checks passed. Three isolated Hyprland runs verified the
+  overlay's bounds, Escape, panel switching and launcher dismissal.
+- Reviewed the [standalone capture](../../experiments/visual/straight-bar/preview-agent.png)
+  and the [runtime audit](../audits/2026-12-04-straight-bar-wayland-host.md#ia-panel).
