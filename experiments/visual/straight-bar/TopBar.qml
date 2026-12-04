@@ -29,7 +29,7 @@ Rectangle {
     readonly property string terminalFamily: "JetBrainsMono Nerd Font Mono"
     readonly property bool nerdFontAvailable: Qt.fontFamilies().includes(terminalFamily)
 
-    implicitHeight: 36
+    implicitHeight: 26
     color: "#15161a"
 
     FontLoader {
@@ -42,13 +42,31 @@ Rectangle {
         source: "fonts/MaterialSymbolsRounded-Bar.ttf"
     }
 
+    Text {
+        id: archLogo
+
+        objectName: "archLogo"
+        anchors.left: parent.left
+        anchors.leftMargin: bar.horizontalInset
+        width: bar.compact ? 16 : 24
+        height: bar.height
+        text: bar.nerdFontAvailable ? "\uf303" : "Arch"
+        color: "#a4d5f2"
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        font.family: bar.nerdFontAvailable ? bar.terminalFamily : bar.textFamily
+        font.pixelSize: bar.nerdFontAvailable ? (bar.compact ? 14 : 17) : (bar.compact ? 8 : 12)
+        Accessible.role: Accessible.StaticText
+        Accessible.name: "Arch Linux menu preview"
+    }
+
     ListView {
         id: workspaces
 
         objectName: "workspaces"
-        readonly property int cellWidth: bar.compact ? 16 : 24
-        anchors.left: parent.left
-        anchors.leftMargin: bar.horizontalInset
+        readonly property int cellWidth: bar.compact ? 13 : 24
+        anchors.left: archLogo.right
+        anchors.leftMargin: bar.compact ? 3 : 6
         height: bar.height
         width: Math.min(count * cellWidth, Math.max(0, clock.x - x - 4))
         orientation: ListView.Horizontal
@@ -89,16 +107,6 @@ Rectangle {
         TapHandler { onTapped: bar.twelveHourClock = !bar.twelveHourClock }
 
         Text {
-            objectName: "clockTime"
-            text: bar.clockDate.toLocaleTimeString(Qt.locale("en_US"), bar.twelveHourClock ? "hh:mm AP" : "HH:mm")
-            color: bar.foreground
-            font.family: bar.textFamily
-            font.features: ({ tnum: 1 })
-            font.pixelSize: bar.compact ? 11 : 14
-            font.weight: Font.Medium
-        }
-
-        Text {
             objectName: "clockDate"
             anchors.verticalCenter: parent.verticalCenter
             text: {
@@ -110,6 +118,16 @@ Rectangle {
             color: "#afadb7"
             font.family: bar.textFamily
             font.pixelSize: bar.compact ? 11 : 12
+        }
+
+        Text {
+            objectName: "clockTime"
+            text: bar.clockDate.toLocaleTimeString(Qt.locale("en_US"), bar.twelveHourClock ? "hh:mm AP" : "HH:mm")
+            color: bar.foreground
+            font.family: bar.textFamily
+            font.features: ({ tnum: 1 })
+            font.pixelSize: bar.compact ? 11 : 14
+            font.weight: Font.Medium
         }
     }
 
@@ -163,20 +181,6 @@ Rectangle {
                 Accessible.role: Accessible.StaticText
                 Accessible.name: modelData.label
             }
-        }
-
-        Text {
-            objectName: "archLogo"
-            width: bar.compact ? 16 : 28
-            height: bar.height
-            text: bar.nerdFontAvailable ? "\uf303" : "Arch"
-            color: "#a4d5f2"
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            font.family: bar.nerdFontAvailable ? bar.terminalFamily : bar.textFamily
-            font.pixelSize: bar.nerdFontAvailable ? (bar.compact ? 14 : 17) : (bar.compact ? 8 : 12)
-            Accessible.role: Accessible.StaticText
-            Accessible.name: "Arch Linux menu preview"
         }
     }
 }
