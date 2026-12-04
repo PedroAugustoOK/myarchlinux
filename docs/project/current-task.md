@@ -28,8 +28,10 @@
 > Além disso o botão do system tray deve ser apenas um "<". Que vai para esquerda ao passar o mouse por cima.
 > Os ícones devem ser aqueles usados pelo Material Shell ou os mesmos ícones usados pelo illogical-impulse.
 
+> Me confundi para a fonte de ícones deve ser a Material Symbols Rounded.
+
 ## Plan and acceptance
 
-- Use IBM Plex Sans for the bar and JetBrains Mono Nerd Font for the simulated terminal. Inspect the selected icon family and asset licenses. Keep the Arch mark at the far right as the fixed slot for a future menu.
+- Use IBM Plex Sans for the bar, JetBrains Mono Nerd Font for the simulated terminal and Material Symbols Rounded for the system glyphs. Inspect and record asset licenses. Keep the Arch mark at the far right as the fixed slot for a future menu.
 - Add separate empty, occupied and active workspace colors and test the visibility rule for IDs beyond 5. Keep the fixture clock centered and format Portuguese day and date after the time. Provide a reversible 12/24-hour option.
 - Apply the requested status order and an independently animated leftward tray glyph on hover. Validate assets, input and layout at compact and wide widths. Keep earlier captures and publish a new review capture and handoff.
