@@ -8,7 +8,7 @@ scope.
 ## Current phase
 
 MyArchLinux has two isolated Qt Quick experiments. **Island Visual v1** contains
-the Minflair study and is awaiting visual review. The new [straight top bar](experiments/visual/straight-bar/preview.png)
+the Minflair study and is awaiting visual review. The [straight top bar](experiments/visual/straight-bar/preview-typography.png)
 explores the project's own visual direction in a resizable window.
 The project aims at a cohesive, minimal, modular, keyboard-focused and maintainable
 Linux desktop environment that can progressively replace Omarchy in daily use.
@@ -57,8 +57,10 @@ collects the measured contracts and differences for owner review.
   is awaiting the owner's review of the [measured visual differences](docs/visual/minflair-visual-specification.md#measured-differences-for-owner-review).
   The [roadmap](ROADMAP.md) tracks independent defects.
 - The [straight top bar preview](docs/project/current-task.md) is ready for
-  review. Run `experiments/visual/straight-bar/run.sh` from the repository root
-  in a graphical session.
+  review with IBM Plex Sans, Material Symbols Rounded and the updated workspace,
+  clock and status layout. Run `experiments/visual/straight-bar/run.sh` from the
+  repository root in a graphical session. Click the clock or press `T` to
+  switch the time format.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
   Qt Quick windows. No real services or production shell are authorized here.
 - Preserve the functional desktop, Hyprland, SSH, personal files and configuration.

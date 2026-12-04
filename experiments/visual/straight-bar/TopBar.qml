@@ -1,63 +1,115 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Shapes
 
 Rectangle {
     id: bar
 
     property int activeWorkspace: 2
+    property list<int> occupiedWorkspaces: [2, 4, 7]
+    property date clockDate: new Date(2026, 11, 3, 23, 27)
+    property bool twelveHourClock: false
+    readonly property list<int> visibleWorkspaces: {
+        const numbers = new Set([1, 2, 3, 4, 5])
+        for (const workspace of occupiedWorkspaces) {
+            if (workspace > 5)
+                numbers.add(workspace)
+        }
+        if (activeWorkspace > 5)
+            numbers.add(activeWorkspace)
+        return Array.from(numbers).sort((a, b) => a - b)
+    }
     readonly property bool compact: width < 560
-    readonly property int horizontalInset: compact ? 8 : 12
+    readonly property int horizontalInset: compact ? 6 : 12
+    readonly property int statusWidth: compact ? 14 : 27
     readonly property color foreground: "#e4e3e8"
+    readonly property color activeColor: "#b39aff"
+    readonly property color occupiedColor: "#c2bfce"
+    readonly property color emptyColor: "#858292"
+    readonly property string textFamily: plexRegular.name
+    readonly property string terminalFamily: "JetBrainsMono Nerd Font Mono"
+    readonly property bool nerdFontAvailable: Qt.fontFamilies().includes(terminalFamily)
 
-    implicitHeight: 32
+    implicitHeight: 36
     color: "#15161a"
 
-    Row {
+    FontLoader {
+        id: plexRegular
+        source: "fonts/IBMPlexSans-Regular.ttf"
+    }
+    FontLoader { source: "fonts/IBMPlexSans-Medium.ttf" }
+    FontLoader {
+        id: materialSymbols
+        source: "fonts/MaterialSymbolsRounded-Bar.ttf"
+    }
+
+    ListView {
+        id: workspaces
+
         objectName: "workspaces"
+        readonly property int cellWidth: bar.compact ? 16 : 24
         anchors.left: parent.left
         anchors.leftMargin: bar.horizontalInset
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 2
+        height: bar.height
+        width: Math.min(count * cellWidth, Math.max(0, clock.x - x - 4))
+        orientation: ListView.Horizontal
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
+        model: bar.visibleWorkspaces
+        currentIndex: bar.visibleWorkspaces.indexOf(bar.activeWorkspace)
+        onCurrentIndexChanged: {
+            if (currentIndex >= 0)
+                positionViewAtIndex(currentIndex, ListView.Contain)
+        }
 
-        Repeater {
-            model: 4
-
-            Rectangle {
-                id: workspace
-
-                required property int index
-                readonly property bool selected: index + 1 === bar.activeWorkspace
-                width: bar.compact ? 17 : 25
-                height: 22
-                color: selected ? "#352d44" : "transparent"
-
-                Text {
-                    anchors.centerIn: parent
-                    text: workspace.index + 1
-                    color: workspace.selected ? "#e2d0ff" : bar.foreground
-                    font.pixelSize: 12
-                }
-            }
+        delegate: Text {
+            required property int modelData
+            width: workspaces.cellWidth
+            height: bar.height
+            text: modelData
+            color: modelData === bar.activeWorkspace ? bar.activeColor
+                : bar.occupiedWorkspaces.includes(modelData) ? bar.occupiedColor : bar.emptyColor
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            font.family: bar.textFamily
+            font.pixelSize: bar.compact ? 11 : 13
+            font.weight: modelData === bar.activeWorkspace ? Font.Medium : Font.Normal
         }
     }
 
     Row {
+        id: clock
+
         objectName: "dateTime"
         anchors.centerIn: parent
-        spacing: bar.compact ? 6 : 9
+        spacing: bar.compact ? 4 : 9
+        Accessible.role: Accessible.Button
+        Accessible.name: bar.twelveHourClock ? "Use 24-hour clock" : "Use 12-hour clock"
+        Accessible.onPressAction: bar.twelveHourClock = !bar.twelveHourClock
+
+        TapHandler { onTapped: bar.twelveHourClock = !bar.twelveHourClock }
 
         Text {
-            text: "14:27"
+            objectName: "clockTime"
+            text: bar.clockDate.toLocaleTimeString(Qt.locale("en_US"), bar.twelveHourClock ? "hh:mm AP" : "HH:mm")
             color: bar.foreground
-            font.pixelSize: 12
+            font.family: bar.textFamily
+            font.features: ({ tnum: 1 })
+            font.pixelSize: bar.compact ? 11 : 14
             font.weight: Font.Medium
         }
 
         Text {
-            text: bar.compact ? "03/12" : "Thu, 3 Dec"
+            objectName: "clockDate"
+            anchors.verticalCenter: parent.verticalCenter
+            text: {
+                const locale = Qt.locale("pt_BR")
+                const weekday = bar.clockDate.toLocaleDateString(locale, "ddd").replace(/\.$/, "")
+                const dayAndMonth = bar.clockDate.toLocaleDateString(locale, "d MMM").replace(/\.$/, "")
+                return `${weekday}. ${dayAndMonth}`
+            }
             color: "#afadb7"
-            font.pixelSize: 12
+            font.family: bar.textFamily
+            font.pixelSize: bar.compact ? 11 : 12
         }
     }
 
@@ -67,54 +119,64 @@ Rectangle {
         anchors.rightMargin: bar.horizontalInset
         anchors.verticalCenter: parent.verticalCenter
 
-        Repeater {
-            model: [
-                { label: "System tray", path: "M4 9 L8 5 L12 9" },
-                { label: "Internet", path: "M2 6 Q8 1 14 6 M4 8 Q8 5 12 8 M6 10 Q8 8 10 10 M8 12 L8 13" },
-                { label: "Bluetooth", path: "M4 5 L12 11 L8 14 L8 2 L12 5 L4 11" },
-                { label: "Volume", path: "M2 6 H5 L8 3 V13 L5 10 H2 Z M10 6 Q13 8 10 10 M12 4 Q16 8 12 12" },
-                { label: "Displays", path: "M2 3 H14 V11 H2 Z M8 11 V14 M5 14 H11" }
-            ]
+        Item {
+            objectName: "systemTray"
+            width: bar.statusWidth
+            height: bar.height
+            Accessible.role: Accessible.StaticText
+            Accessible.name: "System tray"
 
-            Item {
-                id: status
+            HoverHandler { id: trayHover }
 
-                required property var modelData
-                width: bar.compact ? 18 : 27
-                height: bar.height
-                Accessible.role: Accessible.StaticText
-                Accessible.name: modelData.label
-
-                Shape {
-                    anchors.centerIn: parent
-                    width: 16
-                    height: 16
-
-                    ShapePath {
-                        fillColor: "transparent"
-                        strokeColor: bar.foreground
-                        strokeWidth: 1.25
-                        capStyle: ShapePath.RoundCap
-                        joinStyle: ShapePath.RoundJoin
-                        PathSvg { path: status.modelData.path }
-                    }
-                }
+            Text {
+                objectName: "trayGlyph"
+                anchors.centerIn: parent
+                anchors.horizontalCenterOffset: trayHover.hovered ? -3 : 0
+                text: "<"
+                color: bar.foreground
+                font.family: bar.textFamily
+                font.pixelSize: 15
+                Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: 120 } }
             }
         }
 
-        Item {
-            width: bar.compact ? 19 : 27
-            height: bar.height
-            Accessible.role: Accessible.StaticText
-            Accessible.name: "AI agent and subscription"
+        Repeater {
+            model: [
+                { name: "ai", label: "AI agent and subscription", glyph: "\ue65f" },
+                { name: "wifi", label: "Wi-Fi", glyph: "\ue63e" },
+                { name: "bluetooth", label: "Bluetooth", glyph: "\ue1a7" },
+                { name: "volume", label: "Volume", glyph: "\ue050" },
+                { name: "monitor", label: "Monitor", glyph: "\uef5b" }
+            ]
 
             Text {
-                anchors.centerIn: parent
-                text: "AI"
+                required property var modelData
+                objectName: modelData.name
+                width: bar.statusWidth
+                height: bar.height
+                text: modelData.glyph
                 color: bar.foreground
-                font.pixelSize: 11
-                font.weight: Font.Medium
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                font.family: materialSymbols.name
+                font.pixelSize: bar.compact ? 14 : 17
+                Accessible.role: Accessible.StaticText
+                Accessible.name: modelData.label
             }
+        }
+
+        Text {
+            objectName: "archLogo"
+            width: bar.compact ? 16 : 28
+            height: bar.height
+            text: bar.nerdFontAvailable ? "\uf303" : "Arch"
+            color: "#a4d5f2"
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            font.family: bar.nerdFontAvailable ? bar.terminalFamily : bar.textFamily
+            font.pixelSize: bar.nerdFontAvailable ? (bar.compact ? 14 : 17) : (bar.compact ? 8 : 12)
+            Accessible.role: Accessible.StaticText
+            Accessible.name: "Arch Linux menu preview"
         }
     }
 }

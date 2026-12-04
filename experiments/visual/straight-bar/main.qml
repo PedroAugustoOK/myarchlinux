@@ -22,6 +22,11 @@ Window {
         height: implicitHeight
     }
 
+    Shortcut {
+        sequence: "T"
+        onActivated: bar.twelveHourClock = !bar.twelveHourClock
+    }
+
     Grid {
         id: windowGrid
         objectName: "windowGrid"
@@ -46,7 +51,7 @@ Window {
                     y: 12
                     text: "demo ~ $"
                     color: "#afb1bc"
-                    font.family: "monospace"
+                    font.family: bar.nerdFontAvailable ? bar.terminalFamily : "monospace"
                     font.pixelSize: 12
                 }
             }
