@@ -35,3 +35,6 @@ and the independent tray, IA, Wi-Fi, Bluetooth, Volume and Monitors panels.
 All sixteen straight-bar Qt checks passed. The private Hyprland checks used a
 single 1280 × 720 output. The [README](../../README.md#run-the-straight-bar-preview)
 has the standalone preview command.
+
+The repository regression suite also completed with 19 Python passes and
+no failures. [Nested Qt results and the known Island skip](../audits/2026-12-04-straight-bar-wayland-host.md#repository-regression-checks).

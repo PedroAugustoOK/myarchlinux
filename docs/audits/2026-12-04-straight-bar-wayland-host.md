@@ -215,3 +215,12 @@ Hyprland runs on a 1280 × 720 output measured a 264 × 91 surface at (1008, 34)
 They verified the empty state, Escape after clicking inside the panel, direct
 switching with IA, and closing from the bar. The 26-unit bar reservation was
 released after host exit.
+
+## Repository regression checks
+
+The repository regression command `python -m unittest discover -s tests -v`
+completed with 19 Python passes. Its nested Qt suites reported 165
+differential, 148 integrated and 22 compact passes. The differential run
+skipped the known Island shadow raster case because the offscreen fixture
+showed no shadow. The existing WidgetLoader property-cache warning was
+present. The straight-bar suite ran separately with 16 passes and no skips.
