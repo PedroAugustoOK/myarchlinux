@@ -20,18 +20,32 @@ Window {
         objectName: "topBar"
         width: parent.width
         height: implicitHeight
+        activePanel: wifi.visible ? "wifi" : bluetooth.visible ? "bluetooth" : ""
+        onPanelRequested: name => {
+            const target = name === "wifi" ? wifi : bluetooth
+            const other = name === "wifi" ? bluetooth : wifi
+            other.close()
+            if (target.visible)
+                target.close()
+            else
+                target.open()
+        }
     }
 
     Shortcut {
         sequence: "T"
-        enabled: !launcher.visible
+        enabled: !launcher.visible && !wifi.visible && !bluetooth.visible
         onActivated: bar.twelveHourClock = !bar.twelveHourClock
     }
 
     Shortcut {
         sequence: "F2"
         enabled: !launcher.visible
-        onActivated: launcher.open()
+        onActivated: {
+            wifi.close()
+            bluetooth.close()
+            launcher.open()
+        }
     }
 
     LauncherPanel {
@@ -39,8 +53,28 @@ Window {
 
         parent: preview.contentItem
         x: Math.round((parent.width - width) / 2)
-        y: bar.height + 32
+        y: Math.round((parent.height - height) / 2)
         fontFamily: bar.textFamily
+    }
+
+    WifiPanel {
+        id: wifi
+
+        parent: preview.contentItem
+        x: parent.width - width - preview.windowGap
+        y: bar.height + preview.windowGap
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+    }
+
+    BluetoothPanel {
+        id: bluetooth
+
+        parent: preview.contentItem
+        x: parent.width - width - preview.windowGap
+        y: bar.height + preview.windowGap
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
     }
 
     Grid {

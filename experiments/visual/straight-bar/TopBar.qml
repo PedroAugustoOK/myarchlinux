@@ -8,6 +8,8 @@ Rectangle {
     property list<int> occupiedWorkspaces: [2, 4, 7]
     property date clockDate: new Date(2026, 11, 3, 23, 27)
     property bool twelveHourClock: false
+    property string activePanel
+    signal panelRequested(string name)
     readonly property list<int> visibleWorkspaces: {
         const numbers = new Set([1, 2, 3, 4, 5])
         for (const workspace of occupiedWorkspaces) {
@@ -26,6 +28,7 @@ Rectangle {
     readonly property color occupiedColor: "#c2bfce"
     readonly property color emptyColor: "#858292"
     readonly property string textFamily: plexRegular.name
+    readonly property string iconFamily: materialSymbols.name
     readonly property string terminalFamily: "JetBrainsMono Nerd Font Mono"
     readonly property bool nerdFontAvailable: Qt.fontFamilies().includes(terminalFamily)
 
@@ -168,18 +171,33 @@ Rectangle {
             ]
 
             Text {
+                id: statusItem
+
                 required property var modelData
+                readonly property bool opensPanel: modelData.name === "wifi" || modelData.name === "bluetooth"
                 objectName: modelData.name
                 width: bar.statusWidth
                 height: bar.height
                 text: modelData.glyph
-                color: bar.foreground
+                color: activeFocus || bar.activePanel === modelData.name ? bar.activeColor : bar.foreground
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.family: materialSymbols.name
                 font.pixelSize: bar.compact ? 14 : 17
-                Accessible.role: Accessible.StaticText
+                activeFocusOnTab: opensPanel
+                Accessible.role: opensPanel ? Accessible.Button : Accessible.StaticText
                 Accessible.name: modelData.label
+                Accessible.onPressAction: {
+                    if (opensPanel)
+                        bar.panelRequested(modelData.name)
+                }
+                Keys.onReturnPressed: bar.panelRequested(modelData.name)
+                Keys.onEnterPressed: bar.panelRequested(modelData.name)
+                Keys.onSpacePressed: bar.panelRequested(modelData.name)
+                TapHandler {
+                    enabled: statusItem.opensPanel
+                    onTapped: bar.panelRequested(statusItem.modelData.name)
+                }
             }
         }
     }

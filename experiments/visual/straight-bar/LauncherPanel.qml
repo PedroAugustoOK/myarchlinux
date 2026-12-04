@@ -22,7 +22,9 @@ Popup {
     height: 139
     padding: 0
     focus: true
-    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    modal: true
+    dim: false
+    closePolicy: Popup.CloseOnEscape
 
     onAboutToShow: {
         search.text = "fire"

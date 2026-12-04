@@ -18,6 +18,8 @@ If repository access fails, say so and request the minimum necessary context. Do
 
 Use one [active round](current-task.md) on published `main`. It records the owner's instruction, executable plan, authorization, comparison base, result and next action. The project state summarizes the project, the roadmap tracks priorities, and the decision records define durable approvals. Git preserves previous rounds and corrections to the active file.
 
+Batch related commands and fixes within the same bounded round. Update the active round at plan publication, delivery, or a checkpoint needed to resume before stopping. Update `PROJECT_STATE.md` at meaningful milestones and `ROADMAP.md` when priorities, phase scope, or defect status change.
+
 ### Prepare and authorize
 
 The owner can give Codex an objective or ask it to continue development. Codex resumes unfinished authorized work first. When a round is complete, Codex selects the next task from the roadmap and evidence, checking dependencies, blockers and current scope. It writes a bounded plan with the round ID, comparison base, objective, scope, acceptance criteria and required verification. If the obvious next item is blocked, Codex may choose an independent task within the authorized scope.

@@ -38,8 +38,13 @@ TestCase {
         compare(launcher.width, Math.min(340, data.width - 16))
         compare(launcher.height, 139)
         fuzzyCompare(launcher.x + launcher.width / 2, data.width / 2, 1)
+        fuzzyCompare(launcher.y + launcher.height / 2, preview.height / 2, 1)
         verify(launcher.x >= 8 && launcher.x + launcher.width <= data.width - 8)
-        verify(launcher.y > bar.height && launcher.y + launcher.height < preview.height)
+        mouseMove(preview.contentItem, 4, 4)
+        mouseClick(preview.contentItem, 4, 4)
+        compare(launcher.visible, true)
+        compare(search.activeFocus, true)
+        compare(results.currentIndex, 0)
 
         keyClick(Qt.Key_Down)
         compare(results.currentIndex, 1)
@@ -83,6 +88,78 @@ TestCase {
         mouseClick(first, first.width / 2, first.height / 2)
         tryCompare(launcher, "visible", false)
         compare(requests, ["Firejail", "Firefox"])
+    }
+
+    function test_wireless_data() {
+        return [ { tag: "wide", width: 1100, height: 620 }, { tag: "compact", width: 320, height: 220 } ]
+    }
+
+    function test_wireless(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+
+        const wifi = findChild(preview, "wifiPanel")
+        const bluetooth = findChild(preview, "bluetoothPanel")
+        const statuses = findChild(preview, "statusItems")
+        const wifiIcon = statuses.children.find(item => item.objectName === "wifi")
+        const bluetoothIcon = statuses.children.find(item => item.objectName === "bluetooth")
+        verify(wifi && bluetooth && wifiIcon && bluetoothIcon)
+        grabImage(preview.contentItem)
+        mouseClick(wifiIcon, wifiIcon.width / 2, wifiIcon.height / 2)
+        tryCompare(wifi, "opened", true)
+        compare(bluetooth.visible, false)
+        verify(wifi.x >= 8 && wifi.y > 26)
+        verify(wifi.x + wifi.width <= data.width - 8 && wifi.y + wifi.height <= data.height - 8)
+
+        const connection = findChild(wifi.contentItem, "wifiConnection")
+        verify(connection)
+        tryCompare(connection, "height", 49)
+        grabImage(preview.contentItem)
+        mouseClick(connection, connection.width / 2, connection.height / 2)
+        tryCompare(wifi, "selectedNetwork", wifi.connectedNetwork)
+        tryVerify(() => findChild(wifi.contentItem, "wifiDetails").visible)
+
+        const wifiToggle = findChild(wifi.contentItem, "wifiPanelToggle")
+        mouseClick(wifiToggle, wifiToggle.width / 2, wifiToggle.height / 2)
+        tryCompare(wifi, "radioEnabled", false)
+        tryVerify(() => findChild(wifi.contentItem, "wifiPanelDisabled") !== null)
+        compare(wifi.selectedNetwork, "")
+        keyClick(Qt.Key_Escape)
+        tryCompare(wifi, "visible", false)
+
+        bluetoothIcon.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        tryCompare(bluetooth, "opened", true)
+        compare(wifi.visible, false)
+        compare(bluetooth.deviceGroups.map(group => group.devices.length), [2, 3, 2])
+        verify(bluetooth.x >= 8 && bluetooth.y > 26)
+        verify(bluetooth.x + bluetooth.width <= data.width - 8 && bluetooth.y + bluetooth.height <= data.height - 8)
+        if (data.height === 220) {
+            const scroll = findChild(bluetooth.contentItem, "bluetoothPanelScroll")
+            const viewport = scroll.contentItem
+            grabImage(preview.contentItem)
+            verify(viewport.contentHeight > viewport.height)
+            mouseWheel(scroll, scroll.width / 2, scroll.height / 2, 0, -120, Qt.NoButton, Qt.NoModifier)
+            tryVerify(() => viewport.contentY > 0)
+        }
+        const bluetoothToggle = findChild(bluetooth.contentItem, "bluetoothPanelToggle")
+        mouseClick(bluetoothToggle, bluetoothToggle.width / 2, bluetoothToggle.height / 2)
+        tryCompare(bluetooth, "radioEnabled", false)
+        tryVerify(() => findChild(bluetooth.contentItem, "bluetoothPanelDisabled") !== null)
+        keyClick(Qt.Key_Escape)
+        tryCompare(bluetooth, "visible", false)
+
+        mouseClick(wifiIcon, wifiIcon.width / 2, wifiIcon.height / 2)
+        tryCompare(wifi, "opened", true)
+        mouseClick(bluetoothIcon, bluetoothIcon.width / 2, bluetoothIcon.height / 2)
+        tryCompare(bluetooth, "opened", true)
+        compare(wifi.visible, false)
+        mouseClick(bluetoothIcon, bluetoothIcon.width / 2, bluetoothIcon.height / 2)
+        tryCompare(bluetooth, "visible", false)
     }
 
     function test_preview(data) {

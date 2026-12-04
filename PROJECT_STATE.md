@@ -61,8 +61,10 @@ collects the measured contracts and differences for owner review.
   date before the time. Run `experiments/visual/straight-bar/run.sh` from the
   repository root in a graphical session. Click the clock or press `T` to
   switch the time format.
-- Press `F2` in that preview to open the [app launcher](experiments/visual/straight-bar/preview-launcher.png)
-  based on the owner's SVG. The two entries and their actions are fixtures.
+- Press `F2` to open the centered [app launcher](experiments/visual/straight-bar/preview-launcher-centered.png).
+  The bar's Wi-Fi and Bluetooth icons open separate [Wi-Fi](experiments/visual/straight-bar/preview-wifi.png)
+  and [Bluetooth](experiments/visual/straight-bar/preview-bluetooth.png) previews.
+  The panels use fictitious data and local actions.
 - Fixtures use synthetic data, fictitious identities and inert actions in isolated
   Qt Quick windows. No real services or production shell are authorized here.
 - Preserve the functional desktop, Hyprland, SSH, personal files and configuration.
