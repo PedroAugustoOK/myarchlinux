@@ -2,11 +2,11 @@
 
 - **Round** `island-system-usage-short-selector-viewport`
 - **Roadmap item** [System Usage selector contract](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex reviews the published selector geometry and static fixture verification.
+- **Status** `Completed`
+- **Next actor and action** Codex inventories settled panel bounds at 320 × 360 and 640 × 360 in the isolated preview. Use the result to pick the next bounded short-viewport defect.
 - **Comparison base** `7726ea6e6b6b12e69a70de7a3ed9c6bf3ee9693d`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `2f40e8614a8bd2cec178d74580cf9fb94ff0fa1f`
 - **Authorization** Continue the isolated, keyboard-focused laboratory work on the existing synthetic selectors. Publish evidence and a handoff before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -53,3 +53,10 @@ Qt 6.12.1 offscreen/software reported 171 differential passes and
 the existing software-shadow skip, 153 integrated passes,
 32 compact passes and 23 straight-bar passes. `git diff --check
 7726ea6` passed.
+
+## Review
+
+The delivery matched remote `main`. Review confirmed both the
+short selector case and the standard selector and popup-resize
+cases. The static fixture check still requires the synthetic
+binding and the existing restricted-import checks passed.
