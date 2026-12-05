@@ -1,13 +1,13 @@
 # Active development round
 
-- **Round** `island-widgetloader-warning-provenance`
-- **Roadmap item** [V23-07 loader and transition evidence](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Next actor and action** Codex publishes a bounded plan for keyboard month navigation in the synthetic Calendar.
-- **Comparison base** `7b337bd8ee823b12adf40884ae69b881128bb75d`
+- **Round** `island-calendar-keyboard-month-navigation`
+- **Roadmap item** [V23-02 compact access and Calendar controls](../../ROADMAP.md#defect-register)
+- **Status** `Authorized`
+- **Next actor and action** Codex makes synthetic Calendar month navigation accessible from the keyboard.
+- **Comparison base** `a1859f517294b1a57c828268845e35d1899a3113`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry records the diagnostic and review.
-- **Authorization** Read-only source audit and isolated differential controls within Island Visual v1.
+- **Delivery** Pending implementation.
+- **Authorization** Continued keyboard-focused refinement inside the Island Visual v1 laboratory.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
 > Você tem permissão total para fazer tudo.
@@ -16,28 +16,18 @@
 
 ## Plan
 
-1. Identify the pinned source declaration, relevant consumers and its
-   fixture import path. Reproduce the warning using only the existing
-   WidgetLoader tests with inert services.
-2. Test a namespace-safe rename in the disposable Qt fixture to distinguish
-   the source shadowing from the stubs or other test scenarios. Compare
-   the warning and fixture results. The rename is a diagnostic control.
-3. Update the test baseline and loader evidence with the warning's
-   provenance and limits. Preserve the external source, the observed
-   loader behavior and the separate lab host.
+1. Allow Tab to focus the adapted Calendar in either preview host route.
+   Use Left and Right for the same month transitions as the pointer
+   buttons, and Home to reset to the supplied current month. Indicate
+   keyboard focus within the existing header bounds.
+2. Exercise direct Qt key events in compact views for both routes, including
+   December–January rollover and reset to the synthetic clock month.
+   Keep the panel from taking focus automatically on open.
+3. Run the existing paired Calendar snapshot and pointer tests plus the
+   standard repository command. Preserve the unfocused reference comparison
+   and the independent visual acceptance gate.
 
 ## Last completed round
 
-The synthetic Dashboard Updates keyboard action was published in `476a962`
-and reviewed in `7b337bd`.
-
-## Result and review
-
-The [WidgetLoader audit](../visual/island-center-expansion.md#widgetloader-warning-provenance)
-identifies the source declaration and the differential imports. The
-pinned full differential run reproduced the warning and the temporary
-rename removed it from its matched run. Both reported 165 passes and one
-known software-shadow skip. The focused five-pass runs did not reproduce
-the warning. A separate Qt control confirmed the inherited enabled-state
-distinction. The source and runtime fixture remained unchanged. The
-recorded outcome is a provenance finding, with no runtime patch.
+The pinned WidgetLoader warning provenance was published and reviewed
+in `a1859f5`.
