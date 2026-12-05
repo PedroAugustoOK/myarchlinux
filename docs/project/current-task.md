@@ -2,11 +2,11 @@
 
 - **Round** `straight-bar-bluez-read-pilot`
 - **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Ready for review`
-- **Next actor and action** Codex verifies publication, reviews the Bluetooth diff against the comparison base, and records the repository-suite result.
+- **Status** `Completed`
+- **Next actor and action** Codex publishes a bounded private Hyprland plan for two-output reservation, launcher placement, and fullscreen.
 - **Comparison base** `65fe0ae7988cdaf776d25269a2461565f8a7ef19`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry implements the read-only BlueZ pilot.
+- **Delivery** `3f22c43d3753ab24811cedd55d22b2375fdafacf` on `origin/main`.
 - **Authorization** The owner authorized continued integration and asked for a published handoff near the five-hour usage limit.
 
 > você tem autorização total para fazer tudo. Siga e verifique o limite de cinco horas, se chegar perto do fim autualize o repositório e tudo que for preciso para eu continuar em outra sessão.
@@ -52,3 +52,21 @@ The owner renewed the authorization at resumption.
 - The [Bluetooth pilot](../audits/2026-12-04-straight-bar-wayland-host.md#read-only-bluez-bluetooth-pilot)
   passed notebook aggregate comparison, private D-Bus transitions, the
   private Wayland unavailable path and 22 standalone Qt checks.
+
+## Review
+
+Compared the confirmed remote delivery against `65fe0ae`. The BlueZ module
+is behind an explicit opt-in loader. The adapter exposes computed values,
+and the panel's real-data path has a disabled radio and device buttons, with
+the discovery action hidden. No settings or service methods are written by
+the adapter. The private signal-driven test exercised device membership,
+power and removal. The notebook's aggregate BlueZ observations matched
+before and after. A repeat on the delivery revision passed 22 straight-bar
+Qt checks. `git diff --check` passed. See the audit for lint and hardware
+coverage limits.
+
+The repository run of `python -m unittest discover -s tests -v` passed 23
+Python tests on the notebook. Its nested Qt suites reported 165 differential
+passes and one software-shadow skip, 148 integrated preview passes and 22
+compact passes, with zero failures. The standalone straight-bar run is
+separate from those counts.
