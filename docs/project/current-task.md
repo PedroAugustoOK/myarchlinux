@@ -3,7 +3,7 @@
 - **Round** `island-dashboard-wide-review-capture`
 - **Roadmap item** [V23-05 Dashboard cards](../../ROADMAP.md#defect-register)
 - **Status** `Authorized`
-- **Next actor and action** Codex captures the existing wide Dashboard differential fixture for visual review.
+- **Next actor and action** Codex settles the source quote text in the paired fixture, then repeats the measurements and capture.
 - **Comparison base** `43daa9271963da3607af66af13d60f6065a1f507`
 - **Work branch** `main`
 - **Delivery** Pending capture and review.
@@ -28,6 +28,16 @@
    visual specification. Keep the panels' styling, reference implementation
    and historical captures unchanged. Use the image to support owner review
    of the measured choices.
+
+## Capture checkpoint
+
+The first focused processes produced repeatable raw crops, but visual
+inspection showed that the source quote's typewriter had not painted its
+full text. The input strings matched, while the renderer was at different
+animation states. Use the existing paired quote fixture's typewriter
+settling method in the composition fixture, assert that both rendered
+quote and author strings match, and repeat the wide raster counts before
+publishing the plate. Retain the earlier comparison as an unsettled control.
 
 ## Last completed round
 
