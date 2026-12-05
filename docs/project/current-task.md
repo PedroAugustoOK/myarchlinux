@@ -2,11 +2,11 @@
 
 - **Round** `straight-bar-host-run-guide`
 - **Roadmap item** [V32-04 runtime host](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex confirms the published run guide and reviews the command, adapter and visual reference links.
+- **Status** `Completed`
+- **Next actor and action** Codex runs a private control for the Volume panel when PipeWire is requested and its Quickshell adapter cannot load.
 - **Comparison base** `058fe683cbea789a38c5e2a08a8105aa5d33241d`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry adds the run guide and command validation.
+- **Delivery** `37de7c32a4e6363e5d101cbda7f9deed6709080f`
 - **Authorization** Continue the experimental straight-bar work and document its existing launch, control and recovery commands.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -38,3 +38,12 @@ The [command probe](../audits/2026-12-04-straight-bar-wayland-host.md#run-guide-
 passed in two isolated sessions, including reservation cleanup and an
 explicit NetworkManager relaunch. All 18 local README links and the six
 settings were checked against their destinations and QML declarations.
+
+## Review
+
+The published delivery matched remote `main`. The guide describes the
+26-unit reservation, the workspace action and distinct fixture and opt-in
+behaviors. The links resolve to the stated evidence, including the paired
+Dashboard capture. `git diff --check` passed against the comparison base.
+The preceding full regression is recorded in `058fe68`. This documentation
+round used focused command probes.
