@@ -2,11 +2,11 @@
 
 - **Round** `straight-bar-launcher-ipc-lifetime`
 - **Roadmap item** [V32-04 runtime host, layer-shell and multi-output](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex moves the launcher IPC command to configuration lifetime and verifies output turnover.
+- **Status** `Ready for review`
+- **Next actor and action** Codex confirms remote delivery and reviews both configuration entry points and their evidence.
 - **Comparison base** `21cfcc591e2300077a2c1723379c0149da329564`
 - **Work branch** `main`
-- **Delivery** Pending implementation.
+- **Delivery** The commit publishing this entry implements the launcher command lifetime fix.
 - **Authorization** Owner-authorized continuation inside the experimental host and private validation setup.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -34,3 +34,11 @@
 The two-output private validation and the identified IPC lifetime issue
 were recorded and reviewed in `21cfcc5`. The source comparison point for
 the probe was `50808d3`.
+
+## Result
+
+The command is registered once in each configuration and forwards to the
+appropriate surface. The [audit](../audits/2026-12-04-straight-bar-wayland-host.md#launcher-command-across-output-replacement)
+records three passing private output turnover runs and a launcher-only
+desktop-entry activation from disposable XDG paths. The logs showed no
+duplicate target warning. The four desktop-entry Python checks passed.

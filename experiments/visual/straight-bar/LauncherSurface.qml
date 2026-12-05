@@ -81,20 +81,16 @@ PanelWindow {
         onExited: (code, status) => launcher.finishActivation(code === 0 && status === 0)
     }
 
-    IpcHandler {
-        target: "launcher"
-
-        function toggle(): void {
-            if (surface.visible) {
-                launcher.close()
-                surface.visible = false
-            } else {
-                surface.visible = true
-                Qt.callLater(() => {
-                    if (surface.visible)
-                        launcher.open()
-                })
-            }
+    function toggle(): void {
+        if (surface.visible) {
+            launcher.close()
+            surface.visible = false
+        } else {
+            surface.visible = true
+            Qt.callLater(() => {
+                if (surface.visible)
+                    launcher.open()
+            })
         }
     }
 }

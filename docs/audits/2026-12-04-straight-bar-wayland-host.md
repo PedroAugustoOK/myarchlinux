@@ -495,3 +495,23 @@ the experimental host's launcher command during output turnover. The next
 round addresses the handler lifetime and repeats the private controls.
 This evidence covers virtual outputs and the straight-bar host. Physical
 output behavior, the Island host and production output policy remain open.
+
+## Launcher command across output replacement
+
+The [straight-bar configuration](../../experiments/visual/straight-bar/shell.qml)
+registers `launcher toggle` once and forwards it to the delegate for the
+current bar output, when present. The [launcher-only configuration](../../experiments/visual/straight-bar/launcher.qml)
+registers the same command on its own instance. The shared
+[surface](../../experiments/visual/straight-bar/LauncherSurface.qml) handles
+opening, closing and focus for both entry points.
+
+Three repeats of the two-output probe passed original-output removal with
+the launcher open, command reuse on the successor output, keyboard focus
+restoration and reservation cleanup. No duplicate handler or QML runtime
+error appeared in the host logs. The launcher-only configuration reported
+one `launcher` target through `quickshell ipc --pid <private-pid> show`,
+opened a graphical fixture from a disposable XDG catalog, and toggled open
+and closed with zero reservation. All four desktop-entry Python checks
+passed. The package's Qt patch-level warning remained. Qt's linter still
+reports `PanelWindow` as uncreatable when checking the source outside the
+Quickshell runtime.

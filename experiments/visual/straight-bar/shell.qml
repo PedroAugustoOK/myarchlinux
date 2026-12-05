@@ -3,16 +3,32 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Wayland
 
 ShellRoot {
+    id: shell
+
+    readonly property ShellScreen barScreen: Quickshell.screens[0] ?? null
+
     SystemClock {
         id: systemClock
         precision: SystemClock.Minutes
     }
 
+    IpcHandler {
+        target: "launcher"
+
+        function toggle(): void {
+            const bar = Array.from(outputs.instances).find(window => window.modelData === shell.barScreen)
+            bar?.toggleLauncher()
+        }
+    }
+
     Variants {
-        model: Array.from(Quickshell.screens).slice(0, 1)
+        id: outputs
+
+        model: shell.barScreen ? [shell.barScreen] : []
 
         PanelWindow {
             id: barWindow
@@ -31,6 +47,10 @@ ShellRoot {
             WlrLayershell.namespace: "myarch-straight-bar"
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+            function toggleLauncher(): void {
+                launcherSurface.toggle()
+            }
 
             TopBar {
                 id: bar
@@ -63,6 +83,8 @@ ShellRoot {
             }
 
             LauncherSurface {
+                id: launcherSurface
+
                 screen: barWindow.screen
                 fontFamily: bar.textFamily
                 onVisibleChanged: {
