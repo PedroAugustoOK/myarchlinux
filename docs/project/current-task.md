@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-pending-removal-lifetime`
 - **Roadmap item** [Motion and interaction](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex reviews the published removal lifetime and focus regression evidence.
+- **Status** `Completed`
+- **Next actor and action** Codex checks the Clipboard panel in short compact windows. Verify that arrow navigation and resizing keep the selected synthetic row visible and that Enter delivers the matching local intent.
 - **Comparison base** `fb462669939788916b0427c7edc700c29b163674`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `3724593a003a4bb7d7ace6c5219ee7569b6c6ed1`
 - **Authorization** Continue the synthetic history laboratory work. Keep removal operations scoped to fictional entries and publish a recoverable checkpoint before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -47,3 +47,11 @@ all 24 Python tests in 134.743 seconds. Qt 6.12.1 offscreen/software
 reported 171 differential passes and the existing software-shadow
 skip, 153 integrated passes, 29 compact passes and 23 straight-bar
 passes. `git diff --check fb46266` passed.
+
+## Review
+
+The delivery matched remote `main`. Review confirmed both earlier
+failing cases, immediate settlement, teardown and the compact Delete
+focus regression in the complete run. The dismissal timer now
+survives a rebuilt delegate, and the resulting state is filtered
+against the live synthetic history by ID.
