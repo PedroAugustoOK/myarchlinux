@@ -1,13 +1,12 @@
 # Active development round
 
-- **Round** `differential-qt-deadline-margin`
-- **Roadmap item** [Validation and maintenance](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Next actor and action** Codex checks the explicitly selected StatusNotifier tray when its QML adapter import fails in a private host.
-- **Comparison base** `8fbc91c7d933b3d75648fe62665312f1f128f92b`
+- **Round** `straight-bar-statusnotifier-unavailable-state`
+- **Roadmap item** [Straight-bar service pilots](../../ROADMAP.md#development-phases)
+- **Status** `Authorized`
+- **Next actor and action** Codex tests the default tray and an unresolved explicit StatusNotifier import in the private Wayland host.
+- **Comparison base** `99f1fb51bff65aedd0b51ff561edce86da7ef565`
 - **Work branch** `main`
-- **Delivery** `c6ed7b909acdc9c08753f98f12dd2a3e524b2102`
-- **Authorization** Continue bounded maintenance of the experimental validation workflow as the visual suite grows.
+- **Authorization** Continue the existing opt-in tray experiment and validate its adapter failure state with private services.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
 > Você tem permissão total para fazer tudo.
@@ -16,32 +15,15 @@
 
 ## Plan
 
-1. Compare recent complete runs of the 166-pass differential suite and
-   identify the measured margin to its 40-second process deadline.
-2. Adjust only that suite's deadline to restore at least 13 seconds
-   against the slowest recorded test time. Keep the assertions and
-   existing timeout diagnostic.
-3. Run the repository regression under the new deadline and record the
-   actual timings and counts alongside the earlier measurements.
+1. Check the StatusNotifier panel in default preview mode, with the
+   loaded service and an empty list, and with a deliberately unresolved
+   adapter import in a disposable checkout.
+2. If the explicit adapter error shows the preview message, identify the
+   missing adapter in the panel and preserve the native empty-list case.
+3. Confirm the message states in Qt and the private host. Rerun the live
+   menu test on the fixture's private D-Bus and the repository suite.
 
 ## Last completed round
 
-The explicit PipeWire load failure was corrected in `7a628fb` and its
-private service and standard repository regressions were reviewed in `8fbc91c`.
-
-## Result
-
-Recent [differential runtimes](CHATGPT.md#validation-environments) ranged from
-38.297 to 39.824 seconds. The 55-second deadline leaves 15.176 seconds
-against the slowest recorded Qt time. The new run passed the differential
-suite in 39.731 seconds with 166 passes and the expected software-shadow skip.
-
-## Review
-
-The published delivery SHA matched remote `main`. The only test code
-change raises the deferred process deadline for the differential suite.
-Its comparison assertions and the shared timeout diagnostics remain in use.
-The full `python -m unittest discover -s tests -v` run passed all 24 Python
-tests in 138.428 seconds. Integrated, compact and straight-bar Qt suites
-reported 149, 26 and 23 passes, respectively. `git diff --check` passed
-against the comparison base.
+The differential Qt process deadline was adjusted in `c6ed7b9` and the
+complete regression reviewed in `99f1fb5`.
