@@ -548,7 +548,7 @@ If Labwc is in an extracted package tree, use `--labwc-root "$labwc_root"`.
 The root must contain `usr/bin/labwc` and its extracted libraries in
 `usr/lib`. The default render node is `/dev/dri/renderD128`. Use
 `--render-node` to select another accessible DRM render node. The probe
-creates private userspace, network and process namespaces, exposes the
+creates private user, network and process namespaces, exposes the
 selected render node and starts separate compositor sockets. The probe
 uses the current checkout read-only and automatically closes its processes.
 
