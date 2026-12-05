@@ -1,45 +1,23 @@
 # Active development round
 
-- **Round** `straight-bar-wireless-design`
+- **Round** `straight-bar-wireless-refinement`
 - **Roadmap item** [Project-owned Quickshell design](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Comparison base** `0b20a6fed7100f55703db172be47c47ae9ee8684`
+- **Status** `Authorized`
+- **Comparison base** `4598070bf939b41ea805de96c7fe11faefc531ca`
 - **Work branch** `main`
-- **Delivery** The reviewed design and verification commit.
-- **Next actor and action** The owner reviews the square-corner Wi-Fi and Bluetooth designs in the screenshots or Qt preview. Codex can apply visual feedback before continuing with the other panels.
-- **Authorization** The owner requested both designs and readable QML within the current design-only phase.
+- **Delivery** The reviewed QML refinement and updated captures.
+- **Next actor and action** Codex refines and verifies the existing Wi-Fi and Bluetooth previews.
+- **Authorization** The owner approved the proposed refinements to both panels. Volume and Monitors remain follow-up designs.
 
-> Comece a trabalhar. Vamos fazer o design completo desses dois componentes.
-> Deixe o código o mais legivel possível, quero poder ler e editar depois.
-> Use o mcp do quickshell para melhor compreensão do que está fazendo.
-> Você tem permissão total para fazer tudo.
+> implemente as melhorias
 
 ## Plan
 
-- Compare the supplied list, detail and disabled references. Build a shared
-  visual frame and independent Wi-Fi and Bluetooth content using fixture data.
-- Design the overview, details, radio-off and empty states. Exercise the
-  preview controls and keyboard navigation in normal and compact windows.
-- Preserve the read-only adapter contract and validate via Qt tests. Consult
-  the Quickshell MCP for the panel and Qt APIs, and publish review captures.
-
-## Result and review
-
-- Implemented independent square-corner designs with overview, details,
-  radio-off and empty states. Wi-Fi includes an in-memory manual entry form and
-  DNS selection. Bluetooth groups devices by connection and pairing status.
-- Published six [review captures and an editing guide](../visual/straight-bar/wireless/README.md).
-  The shared frame keeps the header visible as the focused control scrolls into
-  view. The existing opt-in adapters remain read-only.
-- The straight-bar suite passed all five Python tests, including the Qt suite
-  with 24 passes. It exercised keyboard navigation at 320 × 220 and the
-  NetworkManager and BlueZ fixture paths. `qmllint` passed on all five changed
-  panel QML files.
-- The full suite passed all 24 Python tests. The nested Qt suites reported
-  383 passes and the existing offscreen skip for the Island shadow raster.
-- Consulted the Quickshell MCP for layer-window layout and Qt scrolling
-  behavior. The captures and keyboard tests
-  ran in the Qt preview. An offscreen Quickshell probe could not load a
-  `PanelWindow` backend, so it did not validate the Wayland host.
-  [PanelWindow](https://quickshell.org/docs/v0.3.2/types/Quickshell/PanelWindow/) ·
-  [Flickable](https://doc.qt.io/qt-6.12/qml-qtquick-flickable.html)
+- Simplify the connected Wi-Fi card. Move detailed metrics and DNS selection
+  into the connection details, keeping the available network list prominent.
+- Give connected Bluetooth devices and their battery status more emphasis.
+  Add a retry action directly on the failed device row.
+- Strengthen keyboard focus visibility and restore focus to the originating
+  row when going back. Keep Forget visually secondary.
+- Preserve the read-only adapters. Exercise compact and wide Qt flows, refresh
+  the visual captures and run the repository checks before publication.
