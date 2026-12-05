@@ -35,6 +35,9 @@ collects the measured contracts and differences for owner review.
   toggle the focused body, and closing the group restores header focus.
   The [resize check](docs/visual/island-notification-center-experiment.md#focus-during-history-viewport-resize)
   keeps the focused child visible through a shorter viewport and text reflow.
+  [Delete](docs/visual/island-notification-center-experiment.md#keyboard-dismissal-of-a-grouped-notification)
+  dismisses the focused synthetic child and keeps focus on the group header
+  or Mute when no group header remains.
 - V23-03 icon fidelity: **partially resolved; active refinement concluded**;
   remaining visual differences are proposed for acceptance, not user-approved.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private
@@ -168,8 +171,8 @@ collects the measured contracts and differences for owner review.
 
 The [repository test command](docs/project/CHATGPT.md#validation-environments)
 now discovers the [straight-bar Qt suite](docs/audits/2026-12-04-straight-bar-wayland-host.md#straight-bar-qt-suite-discovery).
-The complete notification focus-on-resize run reported 24 Python passes, with 171 differential
-Qt passes and one skip, 149 integrated Qt passes, 28 compact Qt passes,
+The complete notification keyboard-dismissal run reported 24 Python passes, with 171 differential
+Qt passes and one skip, 149 integrated Qt passes, 29 compact Qt passes,
 and 23 straight-bar Qt passes. The known software-shadow skip, the [pinned
 WidgetLoader warning](docs/visual/island-center-expansion.md#widgetloader-warning-provenance)
 and [Wallpaper incubation messages](docs/visual/island-wallpaper-experiment.md#bounded-wallpaper-loader-lifecycle-diagnostic) remain.

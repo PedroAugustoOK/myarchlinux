@@ -23,11 +23,16 @@ Rectangle {
     clip: true
     activeFocusOnTab: keyboardAvailable && !removing
     Keys.onPressed: event => {
-        if (activeFocusOnTab && [Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)) {
-            event.accepted = true
-            if (!event.isAutoRepeat)
-                root.expanded = !root.expanded
-        }
+        const dismiss = event.key === Qt.Key_Delete
+        if (!activeFocusOnTab || (!dismiss && ![Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)))
+            return
+        event.accepted = true
+        if (event.isAutoRepeat)
+            return
+        if (dismiss)
+            root.remove()
+        else
+            root.expanded = !root.expanded
     }
     Behavior on height { enabled: root.animationsEnabled; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
     Behavior on opacity { enabled: root.animationsEnabled; NumberAnimation { duration: 180 } }

@@ -9,7 +9,7 @@ Item {
     signal toggleRequested(string key)
     signal headerFocused()
     signal childFocused(Item item)
-    signal removeItem(var notificationId)
+    signal removeItem(var notificationId, string focusGroup)
     signal removeGroup(string key)
     objectName: "historyGroup-" + groupData.key
     width: parent ? parent.width : 400
@@ -21,12 +21,16 @@ Item {
         toggleRequested(groupData.key)
     }
 
-    onExpandedChanged: {
-        if (!expanded && extraColumn.children.some(child => child.activeFocus))
-            groupHover.forceActiveFocus(Qt.TabFocusReason)
+    function focusHeader() {
+        groupHover.forceActiveFocus(Qt.TabFocusReason)
     }
 
-    NotificationItem { id:single; width:root.width; visible:!root.isGroup; notification:root.groupData.latest; animationsEnabled:root.animationsEnabled; onRemoveRequested: id => root.removeItem(id) }
+    onExpandedChanged: {
+        if (!expanded && extraColumn.children.some(child => child.activeFocus))
+            focusHeader()
+    }
+
+    NotificationItem { id:single; width:root.width; visible:!root.isGroup; notification:root.groupData.latest; animationsEnabled:root.animationsEnabled; onRemoveRequested: id => root.removeItem(id, "") }
     Rectangle {
         id:groupCard; width:root.width; visible:root.isGroup; height: cover.implicitHeight + 32 + extra.height; radius:20; color:"#27232e"; clip:true
         Rectangle {
@@ -109,7 +113,11 @@ Item {
                             if (activeFocus)
                                 root.childFocused(row)
                         }
-                        onRemoveRequested: id => root.removeItem(id)
+                        onRemovingChanged: {
+                            if (removing && activeFocus)
+                                root.focusHeader()
+                        }
+                        onRemoveRequested: id => root.removeItem(id, groupHover.activeFocus ? root.groupData.key : "")
                     }
                 }
             }

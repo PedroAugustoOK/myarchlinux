@@ -333,3 +333,20 @@ It checks full row bounds after reflow and actual Space activation.
 Once Mute has focus, resizing leaves the list at its starting position.
 Both host routes passed at scale factors 1, 1.25, 1.5 and 2 with Qt
 6.12.1 offscreen/software.
+
+### Keyboard dismissal of a grouped notification
+
+Delete on a focused child now uses the same synthetic removal action
+as its close mark. The [pre-change control](../../tests/compact35/tst_access.qml)
+showed that Delete left the child in its original state. During an
+animated removal, focus moves to the group header. When the history
+regroups, focus returns to the rebuilt header if the group still has
+multiple notifications. If the remaining notification becomes a
+standalone row, Mute receives focus. Moving focus to Mute before the
+timer completes leaves it there.
+
+The compact case verifies two animated removals and one immediate
+removal, a second Delete while the first removal is in progress,
+and the remaining synthetic IDs after each operation. It passed in
+both routes at scale factors 1, 1.25, 1.5 and 2 on Qt 6.12.1
+offscreen/software.

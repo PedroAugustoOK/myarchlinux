@@ -425,6 +425,55 @@ TestCase {
         }
     }
 
+    function test_notification_child_keyboard_dismissal() {
+        for (const single of [false, true]) {
+            const scene = sceneAt(320, single)
+            scene.height = 360
+            const state = scene.notificationHistory
+            const childIds = addEarlierMail(state)
+            let remainingIds = state.history.map(entry => entry.notificationId)
+            const panel = open(scene, "notificationsCenter")
+            const mute = findChild(panel, "muteButton")
+            const historyGroup = () => findChild(panel, "historyGroup-example mail")
+            const activeHeader = () => findChild(historyGroup(), "historyGroupToggle")
+            scene.animationsEnabled = true
+
+            for (const notificationId of childIds) {
+                const group = historyGroup()
+                const header = activeHeader()
+                header.forceActiveFocus(Qt.TabFocusReason)
+                if (!group.expanded) {
+                    keyClick(Qt.Key_Return)
+                    tryVerify(() => notificationItem(group, notificationId).activeFocusOnTab)
+                }
+                const row = notificationItem(group, notificationId)
+                keyClick(Qt.Key_Tab)
+                verify(row.activeFocus)
+                const animated = notificationId !== 6
+                scene.animationsEnabled = animated
+                keyClick(Qt.Key_Delete)
+                if (animated) {
+                    verify(row.removing, "Delete uses the notification removal animation")
+                    verify(header.activeFocus, "focus moves to the group header during removal")
+                    keyClick(Qt.Key_Delete)
+                }
+                if (notificationId === 5)
+                    mute.forceActiveFocus(Qt.TabFocusReason)
+                remainingIds = remainingIds.filter(id => id !== notificationId)
+                tryVerify(() => state.history.length === remainingIds.length)
+                compare(state.history.map(entry => entry.notificationId), remainingIds)
+                if (notificationId === 3) {
+                    tryVerify(() => activeHeader() && activeHeader().activeFocus)
+                    verify(reachable(activeHeader(), scene))
+                } else {
+                    tryVerify(() => mute.activeFocus)
+                }
+            }
+            verify(!historyGroup().isGroup, "the remaining notification becomes a standalone row")
+            scene.destroy()
+        }
+    }
+
     function test_launcher_clipboard_keyboard() {
         let s=sceneAt(320,false), l=open(s,"launcher"); tryVerify(()=>l.initialFocusItem.activeFocus)
         keyClick(Qt.Key_Right); compare(l.expandedIndex,0); compare(l.actionIndex,0)

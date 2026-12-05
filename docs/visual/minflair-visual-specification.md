@@ -67,7 +67,9 @@ scope.
 The laboratory Dashboard supports [compact keyboard access to the contribution grid, Updates button and quote](island-dashboard-experiment.md#compact-dashboard-keyboard-controls).
 The laboratory history supports [keyboard access to expanded-group children](island-notification-center-experiment.md#compact-keyboard-access-to-grouped-notifications)
 at 320 × 360 in both preview routes, including focus restoration when
-the group collapses.
+the group collapses. [Delete](island-notification-center-experiment.md#keyboard-dismissal-of-a-grouped-notification)
+uses the synthetic dismissal action and returns focus to the group
+header or Mute after regrouping.
 The paired [Dashboard busy animations](island-dashboard-experiment.md#paired-dashboard-busy-animations)
 agree at the sampled visible angles. If the profile returns while
 fetching, the laboratory ring restarts at zero while the reference

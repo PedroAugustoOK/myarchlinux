@@ -47,7 +47,26 @@ Item {
         const maxY = list.originY + Math.max(0, list.contentHeight - list.height)
         list.contentY = Math.max(list.originY, Math.min(maxY, list.contentY + offset))
     }
-    function removeItem(id) { root.state.history=root.state.history.filter(n => n.notificationId !== id) }
+    function restoreGroupHeader(key) {
+        if (!muteButton.activeFocus)
+            return
+        const index = groups.findIndex(group => group.key === key && group.items.length > 1)
+        if (index < 0)
+            return
+        list.forceLayout()
+        list.positionViewAtIndex(index, ListView.Contain)
+        list.forceLayout()
+        const group = list.itemAtIndex(index)
+        if (group)
+            group.focusHeader()
+    }
+    function removeItem(id, focusGroup = "") {
+        if (focusGroup)
+            muteButton.forceActiveFocus(Qt.TabFocusReason)
+        state.history = state.history.filter(entry => entry.notificationId !== id)
+        if (focusGroup)
+            Qt.callLater(root.restoreGroupHeader, focusGroup)
+    }
     function removeGroup(key) { root.state.history=root.state.history.filter(n => ((n.appName||"").trim() || "Other").toLowerCase() !== key) }
     function finishClear() { if (!isClearingAll) return; root.state.history=root.state.history.filter(n => clearingIds.indexOf(n.notificationId) < 0); clearingIds=[]; isClearingAll=false }
     function clearAll() {
@@ -165,7 +184,7 @@ Item {
                         root.revealFocusedHistoryChild()
                     }
                     onToggleRequested: key => root.toggleGroup(key)
-                    onRemoveItem: id => root.removeItem(id)
+                    onRemoveItem: (id, focusGroup) => root.removeItem(id, focusGroup)
                     onRemoveGroup: key => root.removeGroup(key)
                 }
             }
