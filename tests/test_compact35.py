@@ -25,7 +25,8 @@ class Compact35Test(unittest.TestCase):
             self.assertIn('PASS   : qmltestrunner::CompactAccessibility35::test_negative_clip_control', run.stdout)
             for name in ('test_calendar_keyboard_navigation', 'test_dashboard_nested_wheel', 'test_dashboard_keyboard_controls',
                          'test_latest_input_focus', 'test_music_keyboard_seek', 'test_notification_history_header_keyboard',
-                         'test_notification_group_keyboard_toggle', 'test_notification_group_child_keyboard'):
+                         'test_notification_group_keyboard_toggle', 'test_notification_group_child_keyboard',
+                         'test_notification_child_focus_on_resize'):
                 self.assertIn('PASS   : qmltestrunner::CompactAccessibility35::' + name, run.stdout)
             for tag in ('immediate', 'loader-ready', 'gallery-ready'):
                 self.assertIn(f'PASS   : qmltestrunner::CompactAccessibility35::test_wallpaper_loader_lifecycle({tag})',

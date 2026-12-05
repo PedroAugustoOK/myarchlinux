@@ -313,3 +313,23 @@ animated group collapse, and the pointer toggle after reopening.
 Notification IDs were preserved. The focused case passed at
 offscreen scale factors 1, 1.25, 1.5 and 2 on Qt 6.12.1 with software
 rendering.
+
+### Focus during history viewport resize
+
+A [separate compact case](../../tests/compact35/tst_access.qml) focuses
+the last child in a group at 640 × 720. Before the change, shrinking
+the window to 360 units high left that child focused but outside
+the visible list. Handling viewport size alone corrected height
+shrink but could still leave the bottom of the focused row clipped
+when narrower text wrapped after the list changed size.
+
+The [history list](../../experiments/visual/preview/panels/NotificationCenter.qml)
+reuses its focus reveal after list geometry changes and after the
+focused row changes height or position. The request runs after the
+current group of QML changes and checks the item's active focus.
+The compact case checks a resize to 360 units high, width reduction
+to 320 with a longer expanded body, and a return to 720 units high.
+It checks full row bounds after reflow and actual Space activation.
+Once Mute has focus, resizing leaves the list at its starting position.
+Both host routes passed at scale factors 1, 1.25, 1.5 and 2 with Qt
+6.12.1 offscreen/software.

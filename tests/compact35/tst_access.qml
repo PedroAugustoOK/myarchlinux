@@ -305,23 +305,28 @@ TestCase {
         return null
     }
 
+    function addEarlierMail(state) {
+        const olderIds = [5, 6]
+        state.history = state.history.concat(olderIds.map(id => ({
+            notificationId: id, appName: "Example Mail", summary: "Earlier note " + id,
+            body: "A synthetic message with enough text to exercise the body toggle in the compact fixture.",
+            timestamp: id
+        })))
+        return [3, ...olderIds]
+    }
+
     function test_notification_group_child_keyboard() {
         for (const single of [false, true]) {
             const scene = sceneAt(320, single)
             scene.height = 360
             const state = scene.notificationHistory
-            const olderIds = [5, 6]
-            state.history = state.history.concat(olderIds.map(id => ({
-                notificationId: id, appName: "Example Mail", summary: "Earlier note " + id,
-                body: "A synthetic message with enough text to exercise the body toggle in the compact fixture.",
-                timestamp: id
-            })))
+            const childIds = addEarlierMail(state)
             const ids = state.history.map(entry => entry.notificationId)
             const panel = open(scene, "notificationsCenter")
             const list = findChild(panel, "historyList")
             const group = findChild(panel, "historyGroup-example mail")
             const toggle = findChild(group, "historyGroupToggle")
-            const children = [3, ...olderIds].map(id => notificationItem(group, id))
+            const children = childIds.map(id => notificationItem(group, id))
             verify(children.every(child => child !== null))
             const pill = scene.targetPill(scene.controller.activeIslandTarget)
             verify(pill.mapToItem(scene, 0, pill.height).y <= scene.height + 0.5,
@@ -361,6 +366,61 @@ TestCase {
             mouseClick(first, first.width / 3, 8)
             verify(first.expanded, "a pointer click still toggles the child body")
             compare(state.history.map(entry => entry.notificationId), ids)
+            scene.destroy()
+        }
+    }
+
+    function test_notification_child_focus_on_resize() {
+        for (const single of [false, true]) {
+            const scene = sceneAt(640, single)
+            const childIds = addEarlierMail(scene.notificationHistory)
+            const panel = open(scene, "notificationsCenter")
+            const list = findChild(panel, "historyList")
+            const group = findChild(panel, "historyGroup-example mail")
+            const toggle = findChild(group, "historyGroupToggle")
+            toggle.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Return)
+            const children = childIds.map(id => notificationItem(group, id))
+            for (const child of children) {
+                keyClick(Qt.Key_Tab)
+                verify(child.activeFocus)
+            }
+            const focused = children[children.length - 1]
+            verify(reachable(focused, scene))
+            const initialHeight = list.height
+
+            scene.height = 360
+            tryVerify(() => list.height < initialHeight)
+            verify(focused.activeFocus)
+            tryVerify(() => reachable(focused, scene), 600, "the focused child stays in view after shrinking")
+
+            scene.animationsEnabled = true
+            keyClick(Qt.Key_Space)
+            verify(focused.expanded)
+            const beforeWrap = focused.height
+            scene.width = 320
+            tryVerify(() => list.width <= 256)
+            tryVerify(() => focused.height > beforeWrap)
+            tryVerify(() => {
+                const top = focused.mapToItem(list, 0, 0).y
+                return top >= -0.5 && top + focused.height <= list.height + 0.5
+            }, 600, "the focused child stays in view after reflow")
+            verify(focused.activeFocus)
+            keyClick(Qt.Key_Space)
+            verify(!focused.expanded)
+            scene.height = 720
+            tryCompare(list, "height", initialHeight)
+            verify(focused.activeFocus)
+            tryVerify(() => reachable(focused, scene))
+
+            const mute = findChild(panel, "muteButton")
+            mute.forceActiveFocus(Qt.TabFocusReason)
+            list.contentY = list.originY
+            scene.height = 360
+            tryVerify(() => list.height < initialHeight)
+            wait(300)
+            verify(mute.activeFocus)
+            fuzzyCompare(list.contentY, list.originY, 0.5, "an unfocused row does not scroll the viewport")
             scene.destroy()
         }
     }

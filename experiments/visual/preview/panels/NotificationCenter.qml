@@ -9,6 +9,7 @@ Item {
     property bool isClearingAll:false
     property var clearingIds: []
     property real availableHeight: 450
+    property Item focusedHistoryChild: null
     readonly property var groups: buildGroups()
     readonly property color textForeground: "#d1d1d1"
     readonly property color mutedText: Qt.rgba(textForeground.r, textForeground.g, textForeground.b, 0.4)
@@ -35,7 +36,10 @@ Item {
             action()
     }
     function toggleGroup(key) { let next=Object.assign({},expandedGroups); next[key]=!next[key]; expandedGroups=next }
-    function revealHistoryChild(child) {
+    function revealFocusedHistoryChild() {
+        const child = focusedHistoryChild
+        if (!child || !child.activeFocus || list.height <= 0)
+            return
         list.forceLayout()
         const top = child.mapToItem(list, 0, 0).y
         const visibleHeight = Math.min(child.height, list.height)
@@ -60,6 +64,13 @@ Item {
     }
     onAnimationsEnabledChanged: if (!animationsEnabled && isClearingAll) { clearTimer.stop(); finishClear() }
     Component.onDestruction: { if (isClearingAll) finishClear() }
+    // Text wrapping can change row geometry after the viewport resizes.
+    Connections {
+        target: root.focusedHistoryChild
+        enabled: target !== null && target.activeFocus
+        function onHeightChanged() { Qt.callLater(root.revealFocusedHistoryChild) }
+        function onYChanged() { Qt.callLater(root.revealFocusedHistoryChild) }
+    }
     Timer { id:clearTimer; interval:180; onTriggered:root.finishClear() }
     ColumnLayout {
         anchors.fill:parent; spacing:16
@@ -135,6 +146,8 @@ Item {
             }
             ListView { id:list; objectName:"historyList"; width:parent.width; height:parent.height; clip:true; spacing:8; model:root.groups; opacity:root.isClearingAll ? 0 : 1; x:root.isClearingAll ? 40 : 0; scale:root.isClearingAll ? 0.94 : 1
                 visible:opacity>0.001 && (root.state.history.length>0 || root.isClearingAll)
+                onWidthChanged: Qt.callLater(root.revealFocusedHistoryChild)
+                onHeightChanged: Qt.callLater(root.revealFocusedHistoryChild)
                 Behavior on opacity { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutCubic } }
                 Behavior on x { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutCubic } }
                 Behavior on scale { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutCubic } }
@@ -147,7 +160,10 @@ Item {
                     expanded: root.expandedGroups[modelData.key] === true
                     animationsEnabled: root.animationsEnabled
                     onHeaderFocused: list.positionViewAtIndex(index, ListView.Contain)
-                    onChildFocused: item => root.revealHistoryChild(item)
+                    onChildFocused: item => {
+                        root.focusedHistoryChild = item
+                        root.revealFocusedHistoryChild()
+                    }
                     onToggleRequested: key => root.toggleGroup(key)
                     onRemoveItem: id => root.removeItem(id)
                     onRemoveGroup: key => root.removeGroup(key)
