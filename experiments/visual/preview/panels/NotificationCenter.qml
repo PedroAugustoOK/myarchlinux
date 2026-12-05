@@ -130,7 +130,18 @@ Item {
                 Behavior on x { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutCubic } }
                 Behavior on scale { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutCubic } }
                 displaced: Transition { enabled:root.animationsEnabled; NumberAnimation { properties:"y"; duration:250; easing.type:Easing.OutCubic } }
-                delegate:NotificationGroup { required property var modelData; width:list.width; groupData:modelData; expanded:root.expandedGroups[modelData.key]===true; animationsEnabled:root.animationsEnabled; onToggleRequested:key=>root.toggleGroup(key); onRemoveItem:id=>root.removeItem(id); onRemoveGroup:key=>root.removeGroup(key) }
+                delegate: NotificationGroup {
+                    required property int index
+                    required property var modelData
+                    width: list.width
+                    groupData: modelData
+                    expanded: root.expandedGroups[modelData.key] === true
+                    animationsEnabled: root.animationsEnabled
+                    onHeaderFocused: list.positionViewAtIndex(index, ListView.Contain)
+                    onToggleRequested: key => root.toggleGroup(key)
+                    onRemoveItem: id => root.removeItem(id)
+                    onRemoveGroup: key => root.removeGroup(key)
+                }
             }
         }
     }

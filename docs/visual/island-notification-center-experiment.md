@@ -166,3 +166,19 @@ was running. The [pointer regression](../../tests/preview/tst_notification_cente
 reproduced the click and now verifies expansion before removal, blocked
 input during removal, and completion for the intended entry only. The
 laboratory's existing remove timer and motion remained in use.
+
+## Compact notification group keyboard toggle
+
+Tab reaches the header of an instantiated grouped notification. When the
+header is clipped, its ListView brings the group into view. A focus border
+identifies the header. Enter and Space use the same expand and collapse
+action as a pointer click, preserving the synthetic history IDs.
+[Qt ListView positioning](https://doc.qt.io/qt-6/qml-qtquick-listview.html#positionViewAtIndex-method).
+
+The [compact Qt test](../../tests/compact35/tst_access.qml) starts with the
+first group partially clipped in both 320-unit host routes. It verifies
+Tab, restored header bounds, Enter, Space, retained focus and the chevron
+endpoints with motion disabled. The earlier control failed the Tab check.
+The changed fixture passed at scale factors 1, 1.25, 1.5 and 2. The sampled
+scope covers expansion of a loaded group. Individual dismissal and
+full-list keyboard traversal retain separate scope.

@@ -255,6 +255,45 @@ TestCase {
             scene.destroy()
         }
     }
+    function test_notification_group_keyboard_toggle() {
+        for (const single of [false, true]) {
+            const scene = sceneAt(320, single)
+            const state = scene.notificationHistory
+            const extra = Array.from({ length: 8 }, (_, index) => ({
+                notificationId: 100 + index, appName: "Fixture " + index,
+                summary: "Synthetic event", body: "", timestamp: index
+            }))
+            state.history = state.history.concat(extra)
+            const ids = state.history.map(entry => entry.notificationId)
+            scene.forceActiveFocus()
+            const panel = open(scene, "notificationsCenter")
+            const list = findChild(panel, "historyList")
+            tryVerify(() => list.contentHeight > list.height + 32)
+            const group = findChild(panel, "historyGroup-example mail")
+            const toggle = findChild(group, "historyGroupToggle")
+            verify(toggle && toggle.visible)
+            list.contentY = list.originY + 32
+            verify(toggle.mapToItem(list, 0, 0).y < 0, "the group header starts partially clipped")
+
+            for (let tabs = 0; !toggle.activeFocus && tabs < 16; ++tabs)
+                keyClick(Qt.Key_Tab)
+            verify(toggle.activeFocus, "Tab reaches the group header")
+            tryVerify(() => toggle.mapToItem(list, 0, 0).y >= 0)
+            verify(toggle.mapToItem(list, 0, 0).y + toggle.height <= list.height)
+
+            const chevron = findChild(group, "groupChevron")
+            keyClick(Qt.Key_Return)
+            verify(group.expanded)
+            verify(toggle.activeFocus)
+            compare(chevron.rotation, 180)
+            keyClick(Qt.Key_Space)
+            verify(!group.expanded)
+            verify(toggle.activeFocus)
+            compare(chevron.rotation, 0)
+            compare(state.history.map(entry => entry.notificationId), ids)
+            scene.destroy()
+        }
+    }
     function test_launcher_clipboard_keyboard() {
         let s=sceneAt(320,false), l=open(s,"launcher"); tryVerify(()=>l.initialFocusItem.activeFocus)
         keyClick(Qt.Key_Right); compare(l.expandedIndex,0); compare(l.actionIndex,0)

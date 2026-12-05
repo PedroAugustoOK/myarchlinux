@@ -7,6 +7,7 @@ Item {
     property bool animationsEnabled: true
     property bool expanded: false
     signal toggleRequested(string key)
+    signal headerFocused()
     signal removeItem(var notificationId)
     signal removeGroup(string key)
     objectName: "historyGroup-" + groupData.key
@@ -14,11 +15,49 @@ Item {
     readonly property bool isGroup: groupData.items.length > 1
     implicitHeight: isGroup ? groupCard.height : single.height
     height: implicitHeight
+
+    function toggle() {
+        toggleRequested(groupData.key)
+    }
+
     NotificationItem { id:single; width:root.width; visible:!root.isGroup; notification:root.groupData.latest; animationsEnabled:root.animationsEnabled; onRemoveRequested: id => root.removeItem(id) }
     Rectangle {
         id:groupCard; width:root.width; visible:root.isGroup; height: cover.implicitHeight + 32 + extra.height; radius:20; color:"#27232e"; clip:true
-        Rectangle { anchors.fill:cover; anchors.margins:-16; radius:20; color: groupHover.containsMouse ? "#37313f" : "#27232e"; Behavior on color { enabled:root.animationsEnabled; ColorAnimation { duration:150 } } }
-        MouseArea { id:groupHover; x:0; y:0; width:parent.width; height:cover.implicitHeight+32; hoverEnabled:true; cursorShape:Qt.PointingHandCursor; onClicked:root.toggleRequested(root.groupData.key) }
+        Rectangle {
+            anchors.fill: cover
+            anchors.margins: -16
+            radius: 20
+            color: groupHover.containsMouse ? "#37313f" : "#27232e"
+            border.width: groupHover.activeFocus ? 1 : 0
+            border.color: "#a77ef5"
+            Behavior on color { enabled: root.animationsEnabled; ColorAnimation { duration: 150 } }
+        }
+        MouseArea {
+            id: groupHover
+
+            objectName: "historyGroupToggle"
+            width: parent.width
+            height: cover.implicitHeight + 32
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: root.expanded ? qsTr("Collapse notifications from %1").arg(root.groupData.name)
+                : qsTr("Expand notifications from %1").arg(root.groupData.name)
+            Accessible.onPressAction: root.toggle()
+            onActiveFocusChanged: {
+                if (activeFocus)
+                    root.headerFocused()
+            }
+            Keys.onPressed: event => {
+                if ([Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
+                    event.accepted = true
+                    if (!event.isAutoRepeat)
+                        root.toggle()
+                }
+            }
+            onClicked: root.toggle()
+        }
         ColumnLayout {
             id:cover; x:16; y:16; width:parent.width-32; spacing:4
             RowLayout { Layout.fillWidth:true; spacing:8

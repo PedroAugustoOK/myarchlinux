@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-group-keyboard-toggle`
 - **Roadmap item** [V23-07 notification history interaction](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex makes existing grouped notification expansion and collapse keyboard reachable in the visual lab.
+- **Status** `Ready for review`
+- **Next actor and action** Codex confirms publication and the standard regression, then reviews focus reveal and expansion behavior.
 - **Comparison base** `7b4d4678d83e21507e0af5ebe32daaef551e9088`
 - **Work branch** `main`
-- **Delivery** Pending implementation.
+- **Delivery** The commit publishing this entry implements group keyboard expansion in the synthetic history panel.
 - **Authorization** Continued keyboard interaction work with synthetic notifications and the existing isolated preview.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -31,3 +31,11 @@
 
 The item removal motion and input guard were published in `bca699c` and
 reviewed in `7b4d467`.
+
+## Result
+
+The [compact group test](../visual/island-notification-center-experiment.md#compact-notification-group-keyboard-toggle)
+passed with a partially clipped notification group in both preview routes
+at scales 1, 1.25, 1.5 and 2. It verifies reveal on focus, Enter and Space,
+rotation endpoints, retained focus and the same history IDs. The pre-change
+control failed Tab reach. The standard command runs for review.
