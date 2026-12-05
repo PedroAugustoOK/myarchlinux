@@ -23,6 +23,7 @@ RadioPanel {
     property var bluetoothStatus: null
     property string selectedName
     property string notice
+    signal deviceFocusRequested(string deviceName)
     property var demoDevices: [
         { name: "Fones Aurora", kind: "Fones de ouvido", state: "connected", glyph: "\uf01f", battery: 82 },
         { name: "Fones Mini", kind: "Fones de ouvido", state: "connected", glyph: "\uf003", battery: 64 },
@@ -60,9 +61,20 @@ RadioPanel {
     }
 
     function showOverview() {
+        const previousDevice = selectedName
         selectedName = ""
         resetScroll()
-        focusHeader()
+        restoreDeviceFocus(previousDevice)
+    }
+
+    function restoreDeviceFocus(name: string) {
+        // A device can move to a different group and get a new row.
+        Qt.callLater(() => {
+            if (!bluetooth.visible || bluetooth.showBack)
+                return
+            bluetooth.focusHeader()
+            bluetooth.deviceFocusRequested(name)
+        })
     }
 
     function showDevice(name: string) {
@@ -165,19 +177,53 @@ RadioPanel {
                     Repeater {
                         model: group.modelData.devices
 
-                        PanelButton {
+                        RowLayout {
+                            id: deviceRow
                             required property var modelData
+                            readonly property bool connected: modelData.state === "connected"
+                            readonly property bool hasBattery: connected && modelData.battery !== undefined
 
-                            objectName: "bluetoothDevice-" + modelData.name
                             Layout.fillWidth: true
-                            text: modelData.name
-                            detail: bluetooth.stateLabel(modelData)
-                            detailColor: bluetooth.stateColor(modelData.state)
-                            glyph: modelData.glyph
-                            iconTile: true
-                            enabled: !bluetooth.bluetoothStatus
-                            trailing: "›"
-                            onClicked: bluetooth.showDevice(modelData.name)
+                            spacing: 4
+
+                            PanelButton {
+                                id: detailsButton
+                                objectName: "bluetoothDevice-" + deviceRow.modelData.name
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                text: deviceRow.modelData.name
+                                detail: deviceRow.connected ? qsTr("Conectado") : bluetooth.stateLabel(deviceRow.modelData)
+                                detailColor: bluetooth.stateColor(deviceRow.modelData.state)
+                                glyph: deviceRow.modelData.glyph
+                                iconTile: deviceRow.connected
+                                fill: deviceRow.connected ? bluetooth.raised : bluetooth.tile
+                                enabled: !bluetooth.bluetoothStatus
+                                trailing: deviceRow.hasBattery ? deviceRow.modelData.battery + "%" : "›"
+                                trailingColor: deviceRow.hasBattery ? "#b5dfbd" : bluetooth.accent
+                                Accessible.description: bluetooth.stateLabel(deviceRow.modelData)
+                                onClicked: bluetooth.showDevice(deviceRow.modelData.name)
+
+                                Connections {
+                                    target: bluetooth
+                                    function onDeviceFocusRequested(deviceName) {
+                                        if (detailsButton.enabled && deviceName === deviceRow.modelData.name)
+                                            detailsButton.forceActiveFocus()
+                                    }
+                                }
+                            }
+
+                            PanelButton {
+                                objectName: "bluetoothRetry-" + deviceRow.modelData.name
+                                Layout.fillHeight: true
+                                visible: !bluetooth.bluetoothStatus && deviceRow.modelData.state === "failed"
+                                text: qsTr("Tentar novamente")
+                                Accessible.name: qsTr("Tentar novamente: %1").arg(deviceRow.modelData.name)
+                                onClicked: {
+                                    const name = deviceRow.modelData.name
+                                    bluetooth.applyDeviceAction(deviceRow.modelData)
+                                    bluetooth.restoreDeviceFocus(name)
+                                }
+                            }
                         }
                     }
                 }
@@ -229,7 +275,8 @@ RadioPanel {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 49
                 text: bluetooth.selectedDevice?.name ?? ""
-                detail: bluetooth.selectedDevice ? bluetooth.stateLabel(bluetooth.selectedDevice) : ""
+                detail: bluetooth.selectedDevice?.state === "connected" ? qsTr("Conectado")
+                    : bluetooth.selectedDevice ? bluetooth.stateLabel(bluetooth.selectedDevice) : ""
                 detailColor: bluetooth.stateColor(bluetooth.selectedDevice?.state ?? "")
                 glyph: bluetooth.selectedDevice?.glyph ?? bluetooth.glyph
                 iconTile: true
@@ -254,10 +301,10 @@ RadioPanel {
                     onClicked: bluetooth.applyDeviceAction(bluetooth.selectedDevice)
                 }
                 PanelButton {
-                    Layout.fillWidth: true
                     visible: bluetooth.selectedDevice?.state !== "available"
                     text: qsTr("Esquecer")
-                    fill: "#493642"
+                    fill: "transparent"
+                    textColor: "#efacbe"
                     onClicked: {
                         bluetooth.demoDevices = bluetooth.demoDevices.filter(device => device.name !== bluetooth.selectedName)
                         bluetooth.showOverview()
@@ -271,5 +318,6 @@ RadioPanel {
         fontFamily: bluetooth.fontFamily
         iconFamily: bluetooth.iconFamily
         cornerRadius: 0
+        focusBorderWidth: 2
     }
 }

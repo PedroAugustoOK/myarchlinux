@@ -28,8 +28,8 @@ RadioPanel {
         if (addingNetwork)
             return 192
         if (!selectedNetwork)
-            return 510
-        return featuredConnected ? 442 : 300
+            return 360
+        return featuredConnected ? 560 : 300
     }
 
     property var networkStatus: null
@@ -39,6 +39,7 @@ RadioPanel {
     property string demoConnection: "Rede Demo 5G"
     property string dnsProvider: "DHCP"
     property string notice
+    signal overviewFocusRequested(string networkName, bool fromAddForm)
     property var demoNetworks: [
         { name: "Rede Demo 5G", detail: "Salva", security: "WPA3-Personal" },
         { name: "Rede Demo 2,4G", detail: "Salva", security: "WPA2-Personal" },
@@ -53,10 +54,9 @@ RadioPanel {
     readonly property bool featuredConnected: featuredNetwork !== "" && featuredNetwork === connectedNetwork
     readonly property var selectedEntry: entries.find(entry => entry.name === featuredNetwork) ?? null
     readonly property var networks: entries.filter(entry => entry.name !== connectedNetwork)
-    readonly property var connectionMetrics: networkStatus
-        ? [[qsTr("Sinal"), currentEntry ? currentEntry.signal + "%" : qsTr("Indisponível")]]
-        : [[qsTr("Sinal"), "96%"], [qsTr("Frequência"), "5 GHz"], [qsTr("Link"), "866 Mb/s"],
-           [qsTr("Ping"), "18 ms"], [qsTr("Perda"), "0%"]]
+    readonly property string connectionSummary: networkStatus
+        ? qsTr("Conectado · %1% de sinal").arg(currentEntry?.signal ?? 0)
+        : qsTr("Conectado · 96% de sinal · 5 GHz")
 
     onBackRequested: showOverview()
     onAboutToShow: {
@@ -82,10 +82,18 @@ RadioPanel {
     }
 
     function showOverview() {
+        const previousNetwork = selectedNetwork
+        const fromAddForm = addingNetwork
         selectedNetwork = ""
         addingNetwork = false
         resetScroll()
-        focusHeader()
+        // Let the overview rows become visible before restoring focus.
+        Qt.callLater(() => {
+            if (!wifi.visible || wifi.showBack)
+                return
+            wifi.focusHeader()
+            wifi.overviewFocusRequested(previousNetwork, fromAddForm)
+        })
     }
 
     function showNetwork(name: string) {
@@ -121,7 +129,7 @@ RadioPanel {
 
         return [[qsTr("Endereço IP"), "192.0.2.42"], [qsTr("Gateway"), "192.0.2.1"],
                 [qsTr("Segurança"), selectedEntry?.security ?? "—"], [qsTr("Canal"), "36 · 5 GHz"],
-                [qsTr("Interface"), "wifi-demo"], [qsTr("DNS ativo"), dnsProvider]]
+                [qsTr("Interface"), "wifi-demo"]]
     }
 
     function rememberNetwork(name: string) {
@@ -142,11 +150,12 @@ RadioPanel {
             spacing: 1
 
             PanelButton {
+                id: connectedRow
                 objectName: "wifiConnection"
                 Layout.fillWidth: true
                 Layout.preferredHeight: 49
                 text: wifi.featuredNetwork
-                detail: wifi.featuredConnected ? qsTr("Conectado") : qsTr("Rede disponível")
+                detail: wifi.featuredConnected ? wifi.connectionSummary : qsTr("Rede disponível")
                 detailColor: wifi.featuredConnected ? "#b5dfbd" : wifi.muted
                 glyph: wifi.glyph
                 trailing: wifi.selectedNetwork ? "" : "›"
@@ -154,52 +163,12 @@ RadioPanel {
                 fill: wifi.raised
                 enabled: wifi.selectedNetwork === ""
                 onClicked: wifi.showNetwork(wifi.featuredNetwork)
-            }
 
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: 49
-                visible: wifi.featuredConnected
-                color: wifi.raised
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 7
-                    anchors.rightMargin: 7
-                    spacing: 1
-
-                    Repeater {
-                        model: wifi.connectionMetrics
-
-                        ColumnLayout {
-                            id: metric
-
-                            required property var modelData
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            Layout.minimumWidth: 0
-                            spacing: 3
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: metric.modelData[0]
-                                color: wifi.muted
-                                horizontalAlignment: Text.AlignHCenter
-                                font.family: wifi.fontFamily
-                                font.pixelSize: 10
-                                elide: Text.ElideRight
-                            }
-                            Text {
-                                Layout.fillWidth: true
-                                text: metric.modelData[1]
-                                color: wifi.foreground
-                                horizontalAlignment: Text.AlignHCenter
-                                font.family: wifi.fontFamily
-                                font.pixelSize: 12
-                                font.weight: Font.Medium
-                                elide: Text.ElideRight
-                            }
-                        }
+                Connections {
+                    target: wifi
+                    function onOverviewFocusRequested(networkName, fromAddForm) {
+                        if (!fromAddForm && connectedRow.visible && networkName === wifi.connectedNetwork)
+                            connectedRow.forceActiveFocus()
                     }
                 }
             }
@@ -210,9 +179,111 @@ RadioPanel {
             visible: !wifi.showBack
             spacing: 8
 
-            Rectangle {
+            RowLayout {
+                Layout.fillWidth: true
+
+                SectionLabel {
+                    Layout.fillWidth: true
+                    text: wifi.networkStatus ? qsTr("Redes em cache") : qsTr("Redes disponíveis")
+                }
+
+                PanelButton {
+                    visible: !wifi.networkStatus
+                    text: qsTr("Atualizar")
+                    glyph: "\ue627"
+                    onClicked: wifi.notice = qsTr("Busca concluída na prévia.")
+                }
+            }
+
+            Repeater {
+                model: wifi.networks
+
+                PanelButton {
+                    id: networkRow
+                    required property var modelData
+                    objectName: "wifiNetwork-" + modelData.name
+                    Layout.fillWidth: true
+                    text: modelData.name
+                    detail: wifi.networkDescription(modelData)
+                    glyph: wifi.glyph
+                    trailing: "›"
+                    onClicked: wifi.showNetwork(modelData.name)
+
+                    Connections {
+                        target: wifi
+                        function onOverviewFocusRequested(networkName, fromAddForm) {
+                            if (!fromAddForm && networkName === networkRow.modelData.name)
+                                networkRow.forceActiveFocus()
+                        }
+                    }
+                }
+            }
+
+            SecondaryLabel {
+                visible: wifi.networks.length === 0
+                text: wifi.networkStatus ? qsTr("Nenhuma rede adicional em cache.") : qsTr("Nenhuma rede disponível.")
+            }
+
+            PanelButton {
+                id: addNetworkButton
+                objectName: "wifiAddNetwork"
                 Layout.fillWidth: true
                 visible: !wifi.networkStatus
+                text: qsTr("Adicionar rede")
+                trailing: "+"
+                fill: wifi.raised
+                onClicked: {
+                    networkName.clear()
+                    wifi.addingNetwork = true
+                    wifi.resetScroll()
+                    networkName.forceActiveFocus()
+                }
+
+                Connections {
+                    target: wifi
+                    function onOverviewFocusRequested(networkName, fromAddForm) {
+                        if (fromAddForm && addNetworkButton.visible)
+                            addNetworkButton.forceActiveFocus()
+                    }
+                }
+            }
+
+            SecondaryLabel {
+                Layout.fillWidth: true
+                visible: wifi.notice !== ""
+                text: wifi.notice
+                wrapMode: Text.WordWrap
+            }
+        }
+
+        ColumnLayout {
+            objectName: "wifiDetails"
+            Layout.fillWidth: true
+            visible: wifi.selectedNetwork !== ""
+            spacing: 7
+
+            SectionLabel { text: qsTr("Informações da rede") }
+
+            RadioDetails {
+                fontFamily: wifi.fontFamily
+                entries: wifi.selectedNetwork ? wifi.networkFacts() : []
+            }
+
+            RadioDetails {
+                objectName: "wifiLinkMetrics"
+                visible: !wifi.networkStatus && wifi.featuredConnected
+                fontFamily: wifi.fontFamily
+                entries: [
+                    [qsTr("Velocidade do link"), "866 Mb/s"],
+                    [qsTr("Ping"), "18 ms"],
+                    [qsTr("Perda de pacotes"), "0%"]
+                ]
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                objectName: "wifiDnsOptions"
+                visible: !wifi.networkStatus && wifi.featuredConnected
                 implicitHeight: dns.implicitHeight + 16
                 color: wifi.tile
 
@@ -256,77 +327,6 @@ RadioPanel {
 
             RowLayout {
                 Layout.fillWidth: true
-
-                SectionLabel {
-                    Layout.fillWidth: true
-                    text: wifi.networkStatus ? qsTr("Redes em cache") : qsTr("Redes disponíveis")
-                }
-
-                PanelButton {
-                    visible: !wifi.networkStatus
-                    text: qsTr("Atualizar")
-                    glyph: "\ue627"
-                    onClicked: wifi.notice = qsTr("Busca concluída na prévia.")
-                }
-            }
-
-            Repeater {
-                model: wifi.networks
-
-                PanelButton {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    text: modelData.name
-                    detail: wifi.networkDescription(modelData)
-                    glyph: wifi.glyph
-                    trailing: "›"
-                    onClicked: wifi.showNetwork(modelData.name)
-                }
-            }
-
-            SecondaryLabel {
-                visible: wifi.networks.length === 0
-                text: wifi.networkStatus ? qsTr("Nenhuma rede adicional em cache.") : qsTr("Nenhuma rede disponível.")
-            }
-
-            PanelButton {
-                objectName: "wifiAddNetwork"
-                Layout.fillWidth: true
-                visible: !wifi.networkStatus
-                text: qsTr("Adicionar rede")
-                trailing: "+"
-                fill: wifi.raised
-                onClicked: {
-                    networkName.clear()
-                    wifi.addingNetwork = true
-                    wifi.resetScroll()
-                    networkName.forceActiveFocus()
-                }
-            }
-
-            SecondaryLabel {
-                Layout.fillWidth: true
-                visible: wifi.notice !== ""
-                text: wifi.notice
-                wrapMode: Text.WordWrap
-            }
-        }
-
-        ColumnLayout {
-            objectName: "wifiDetails"
-            Layout.fillWidth: true
-            visible: wifi.selectedNetwork !== ""
-            spacing: 7
-
-            SectionLabel { text: qsTr("Informações da rede") }
-
-            RadioDetails {
-                fontFamily: wifi.fontFamily
-                entries: wifi.selectedNetwork ? wifi.networkFacts() : []
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
                 visible: !wifi.networkStatus
 
                 PanelButton {
@@ -336,9 +336,9 @@ RadioPanel {
                     onClicked: wifi.demoConnection = wifi.featuredConnected ? "" : wifi.selectedNetwork
                 }
                 PanelButton {
-                    Layout.fillWidth: true
                     text: qsTr("Esquecer")
-                    fill: "#493642"
+                    fill: "transparent"
+                    textColor: "#efacbe"
                     onClicked: {
                         if (wifi.featuredConnected)
                             wifi.demoConnection = ""
@@ -372,6 +372,7 @@ RadioPanel {
                 background: Rectangle {
                     color: wifi.tile
                     border.color: networkName.activeFocus ? wifi.accent : "#51485f"
+                    border.width: networkName.activeFocus ? 2 : 1
                 }
             }
 
@@ -390,6 +391,7 @@ RadioPanel {
         fontFamily: wifi.fontFamily
         iconFamily: wifi.iconFamily
         cornerRadius: 0
+        focusBorderWidth: 2
     }
 
     component SectionLabel: Text {

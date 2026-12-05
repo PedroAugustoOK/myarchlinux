@@ -98,6 +98,7 @@ Popup {
                 Accessible.name: qsTr("Voltar")
                 fontFamily: panel.fontFamily
                 cornerRadius: 0
+                focusBorderWidth: 2
                 onClicked: panel.backRequested()
             }
 
@@ -154,8 +155,8 @@ Popup {
                     implicitHeight: 22
                     y: (radioSwitch.height - height) / 2
                     color: radioSwitch.checked ? panel.accent : "#51485e"
-                    border.color: panel.accent
-                    border.width: radioSwitch.activeFocus ? 1 : 0
+                    border.color: radioSwitch.checked ? panel.foreground : panel.accent
+                    border.width: radioSwitch.activeFocus ? 2 : 0
 
                     Rectangle {
                         x: radioSwitch.checked ? parent.width - width - 4 : 4

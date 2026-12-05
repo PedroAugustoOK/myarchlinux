@@ -661,6 +661,31 @@ TestCase {
         const add = findChild(wifi.contentItem, "wifiAddNetwork")
         const toggle = findChild(wifi.contentItem, "wifiPanelToggle")
         const viewport = findChild(wifi.contentItem, "wifiPanelScroll").contentItem
+        const connection = findChild(wifi.contentItem, "wifiConnection")
+        const dns = findChild(wifi.contentItem, "wifiDnsOptions")
+        const linkMetrics = findChild(wifi.contentItem, "wifiLinkMetrics")
+        verify(connection.detail.includes("96%") && connection.detail.includes("5 GHz"))
+        verify(!dns.visible && !linkMetrics.visible)
+        connection.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(dns, "visible", true)
+        tryCompare(linkMetrics, "visible", true)
+        const wifiBack = findChild(wifi.contentItem, "wifiPanelBack")
+        tryCompare(wifiBack, "activeFocus", true)
+        keyClick(Qt.Key_Space)
+        tryCompare(connection, "activeFocus", true)
+        verify(!dns.visible && !linkMetrics.visible)
+
+        const network = findChild(wifi.contentItem, "wifiNetwork-Visitantes Demo")
+        network.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(wifiBack, "activeFocus", true)
+        verify(!dns.visible && !linkMetrics.visible)
+        keyClick(Qt.Key_Space)
+        tryCompare(network, "activeFocus", true)
+        const networkPosition = network.mapToItem(viewport, 0, 0).y
+        verify(networkPosition >= 0 && networkPosition + network.height <= viewport.height + 1)
+
         toggle.forceActiveFocus()
         for (let step = 0; step < 20 && !add.activeFocus; step++)
             keyClick(Qt.Key_Tab)
@@ -677,6 +702,7 @@ TestCase {
         keyClick(Qt.Key_Return)
         tryCompare(wifi, "addingNetwork", false)
         verify(wifi.networks.some(entry => entry.name === "Rede de teste"))
+        tryCompare(add, "activeFocus", true)
         keyClick(Qt.Key_Escape)
         tryCompare(wifi, "visible", false)
 
@@ -702,6 +728,21 @@ TestCase {
         keyClick(Qt.Key_Space)
         tryCompare(bluetooth, "selectedName", "")
         compare(bluetooth.deviceGroups.map(group => group.devices.length), [3, 3, 1])
+        tryVerify(() => findChild(bluetooth.contentItem, "bluetoothDevice-Telefone Demo").activeFocus)
+
+        const retry = findChild(bluetooth.contentItem, "bluetoothRetry-Teclado Demo")
+        verify(retry.visible)
+        findChild(bluetooth.contentItem, "bluetoothDevice-Teclado Demo").forceActiveFocus()
+        keyClick(Qt.Key_Tab)
+        tryCompare(retry, "activeFocus", true)
+        const bluetoothViewport = findChild(bluetooth.contentItem, "bluetoothPanelScroll").contentItem
+        const retryPosition = retry.mapToItem(bluetoothViewport, 0, 0).y
+        verify(retryPosition >= 0 && retryPosition + retry.height <= bluetoothViewport.height + 1)
+        keyClick(Qt.Key_Space)
+        tryCompare(bluetooth, "connectedCount", 4)
+        tryVerify(() => findChild(bluetooth.contentItem, "bluetoothDevice-Teclado Demo").activeFocus)
+        compare(findChild(bluetooth.contentItem, "bluetoothRetry-Teclado Demo").visible, false)
+        compare(findChild(bluetooth.contentItem, "bluetoothDevice-Fones Aurora").trailing, "82%")
     }
 
     Component {

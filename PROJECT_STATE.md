@@ -10,10 +10,11 @@ maps the design, tests and evidence.
   centered launcher and independent panels are the current Quickshell design
   track. Use the [MyArch visual references](docs/visual/straight-bar/README.md)
   and the [Qt preview](README.md#run-the-straight-bar-preview).
-- **Wireless design review.** The independent Wi-Fi and Bluetooth previews
-  include overview, details, radio-off and empty states. Review the square-corner
-  proposal in the [wireless captures](docs/visual/straight-bar/wireless/README.md)
-  or try the keyboard flows in the Qt preview.
+- **Wireless design review.** The refined Wi-Fi and Bluetooth designs have a
+  shorter Wi-Fi overview, inline Bluetooth retry and restored keyboard focus
+  when returning from details. Review the [wireless captures](docs/visual/straight-bar/wireless/README.md)
+  or try the keyboard flows in the Qt preview. Volume is the proposed next
+  independent panel.
 - **Island learning material.** The Minflair reference remains pinned to
   `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`. The [Island preview](experiments/visual/preview/README.md),
   [visual findings](docs/visual/island-visual-v1-audit.md) and the

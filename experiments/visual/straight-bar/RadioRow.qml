@@ -12,9 +12,12 @@ Button {
     property string detail
     property string trailing
     property int cornerRadius: 8
+    property int focusBorderWidth: 1
     property bool iconTile: false
     property bool selected: false
     property color detailColor: "#b2a8bf"
+    property color textColor: "#e9e1f1"
+    property color trailingColor: "#cbb8f4"
     property color fill: "#292633"
 
     implicitHeight: detail ? 39 : 32
@@ -27,7 +30,7 @@ Button {
         radius: row.cornerRadius
         color: row.down || row.hovered ? "#423650" : row.selected ? "#514262" : row.fill
         border.color: "#cbb8f4"
-        border.width: row.activeFocus ? 1 : 0
+        border.width: row.activeFocus ? row.focusBorderWidth : 0
     }
 
     contentItem: RowLayout {
@@ -58,7 +61,7 @@ Button {
             Text {
                 Layout.fillWidth: true
                 text: row.text
-                color: "#e9e1f1"
+                color: row.textColor
                 font.family: row.fontFamily
                 font.pixelSize: 13
                 elide: Text.ElideRight
@@ -77,7 +80,7 @@ Button {
         Text {
             visible: row.trailing !== ""
             text: row.trailing
-            color: "#cbb8f4"
+            color: row.trailingColor
             font.family: row.fontFamily
             font.pixelSize: 17
         }
