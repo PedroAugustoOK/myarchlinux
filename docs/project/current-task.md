@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-history-keyboard-header`
 - **Roadmap item** [V23-07 notification history behavior](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex verifies publication and the full regression run, then reviews focus during synthetic clear-all.
+- **Status** `Completed`
+- **Next actor and action** Codex publishes a paired motion plan for the notification group chevron.
 - **Comparison base** `f8f571ca1e6e5a57dd5f4677d583f0fbbe1d9e3e`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry adds keyboard access to the history header.
+- **Delivery** `a450b3c08fc4b369374a3d5d58f6472aa2a8ba41` on `origin/main`.
 - **Authorization** Continued keyboard access work in the inert Island Visual v1 laboratory.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -40,3 +40,14 @@ passed in both preview routes at scales 1, 1.25, 1.5 and 2. It verifies
 Mute, Clear All, focus return, and the arrival that survives an animated
 keyboard clear. The pre-change control failed to reach Mute. The standard
 regression command runs for review.
+
+## Review
+
+Compared the confirmed delivery with `f8f571c`. Both keys and pointer
+clicks use the existing synthetic actions, and focus returns to Mute
+before the pending clear disables the button. The delayed clear keeps
+its captured ID set, so the newly arrived fixture entry is preserved.
+The standard command passed 24 Python tests with 165 differential Qt
+passes and the known software-shadow skip, 148 integrated Qt passes,
+25 compact Qt passes and 23 straight-bar Qt passes. `git diff --check`
+passed.
