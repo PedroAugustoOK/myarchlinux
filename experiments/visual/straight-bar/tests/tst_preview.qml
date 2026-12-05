@@ -385,10 +385,15 @@ TestCase {
         const menuCalls = []
         const tray = findChild(preview, "trayPanel")
         tray.menuRequested.connect((item, anchor) => menuCalls.push([item.id, anchor.objectName]))
-        tray.items = []
+        tray.backendLoadFailed = true
         tray.open()
         tryCompare(tray, "opened", true)
-        compare(findChild(tray.contentItem, "trayEmpty").text, "Nenhum aplicativo na bandeja")
+        const empty = findChild(tray.contentItem, "trayEmpty")
+        compare(empty.text, "Bandeja do sistema indisponível")
+        verify(empty.visible)
+        tray.backendLoadFailed = false
+        tray.items = []
+        compare(empty.text, "Nenhum aplicativo na bandeja")
         tray.items = [
             { id: "menu", title: "Menu-only app", icon: "", onlyMenu: true, activate: () => calls.push("menu") },
             { id: "probe", title: "Tray probe", icon: "", hasMenu: true, onlyMenu: false, activate: () => calls.push("probe") }

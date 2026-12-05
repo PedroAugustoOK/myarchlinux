@@ -9,6 +9,7 @@ Popup {
     required property string fontFamily
     readonly property int preferredWidth: 264
     property var items: null
+    property bool backendLoadFailed: false
     signal menuRequested(var item, Item anchorItem)
     readonly property int itemCount: items?.length ?? 0
     readonly property int preferredHeight: itemCount ? 65 + Math.min(itemCount, 5) * 42 : 91
@@ -40,7 +41,11 @@ Popup {
             objectName: "trayEmpty"
             Layout.fillWidth: true
             visible: panel.itemCount === 0
-            text: panel.items === null ? qsTr("Nenhum item nesta prévia") : qsTr("Nenhum aplicativo na bandeja")
+            text: {
+                if (panel.backendLoadFailed)
+                    return qsTr("Bandeja do sistema indisponível")
+                return panel.items === null ? qsTr("Nenhum item nesta prévia") : qsTr("Nenhum aplicativo na bandeja")
+            }
             color: "#b2a8bf"
             font.family: panel.fontFamily
             font.pixelSize: 13

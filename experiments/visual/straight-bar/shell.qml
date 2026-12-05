@@ -249,7 +249,8 @@ ShellRoot {
             Loader {
                 id: trayBackend
 
-                source: Quickshell.env("MYARCH_TRAY") === "status-notifier" ? "StatusNotifierTray.qml" : ""
+                active: Quickshell.env("MYARCH_TRAY") === "status-notifier"
+                source: "StatusNotifierTray.qml"
             }
 
             BarPanelSurface {
@@ -271,6 +272,7 @@ ShellRoot {
                     id: trayPanel
 
                     items: trayBackend.item?.items ?? null
+                    backendLoadFailed: trayBackend.active && trayBackend.status === Loader.Error
                     parent: tray.contentItem
                     width: parent.width
                     height: parent.height

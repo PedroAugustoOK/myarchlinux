@@ -2,10 +2,11 @@
 
 - **Round** `straight-bar-statusnotifier-unavailable-state`
 - **Roadmap item** [Straight-bar service pilots](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`
-- **Next actor and action** Codex tests the default tray and an unresolved explicit StatusNotifier import in the private Wayland host.
+- **Status** `Ready for review`
+- **Next actor and action** Codex confirms the published tray delivery and the standard regression before updating the session handoff.
 - **Comparison base** `99f1fb51bff65aedd0b51ff561edce86da7ef565`
 - **Work branch** `main`
+- **Delivery** The commit publishing this entry adds the StatusNotifier load error label and its evidence.
 - **Authorization** Continue the existing opt-in tray experiment and validate its adapter failure state with private services.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -27,3 +28,11 @@
 
 The differential Qt process deadline was adjusted in `c6ed7b9` and the
 complete regression reviewed in `99f1fb5`.
+
+## Result
+
+The [private tray controls](../audits/2026-12-04-straight-bar-wayland-host.md#statusnotifier-adapter-import-failure)
+reproduced the wrong preview text on explicit import failure and confirmed
+three distinct messages after the fix. The private native-menu regression and
+lint passed. The Qt fixture covers the new text and its transition to the
+empty native list. The full regression is in progress.

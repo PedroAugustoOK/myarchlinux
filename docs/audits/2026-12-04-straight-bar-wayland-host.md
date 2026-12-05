@@ -416,6 +416,26 @@ destructions. The bar reservation remained 26 and returned to zero at exit.
 The 20-test Qt suite passed, including simulated menu-only activation, right
 click, Shift+F10, ordinary activation and the empty state.
 
+### StatusNotifier adapter import failure
+
+Against `99f1fb5`, a private host on an empty session bus showed the default
+preview message when `MYARCH_TRAY=status-notifier` selected a disposable
+adapter copy with its import renamed to `Quickshell.Services.SystemTrayMissing`.
+With the real module, the empty list showed the native empty message.
+
+The host now forwards the explicit Loader error to the tray panel. Three
+private controls read the visible label after opening the layer by IPC.
+The default preview showed `Nenhum item nesta prévia`, the loaded adapter
+with no registered items showed `Nenhum aplicativo na bandeja`, and the
+failed import showed `Bandeja do sistema indisponível`. The only loader
+error was the deliberately unresolved import. The panel still released the
+bar reservation at shutdown in all three cases. This diagnostic concerns
+QML adapter loading. The installed Quickshell 0.3.2 SystemTray QML metadata
+exposes an item model and registration signals without a bus readiness property.
+
+The private native-menu regression also passed with its own generated
+items, including event dispatch, Escape, tray switching and owner removal.
+
 ## Read-only NetworkManager Wi-Fi pilot
 
 Starting the experimental host with `MYARCH_WIFI=networkmanager` enables the
