@@ -1,0 +1,61 @@
+# Straight-bar runtime pilots
+
+These commands reproduce previously evaluated Quickshell pilots. The
+[design preview](../../../README.md#run-the-straight-bar-preview) is the
+current visual-development entry point and opens a regular Qt window.
+The runtime host can reserve space and connect to the services specified below.
+[Design scope](../../decisions/0003-straight-bar-design-scope.md) ·
+[Runtime evidence](../../audits/2026-12-04-straight-bar-wayland-host.md)
+
+## Try the experimental bar in Hyprland
+
+Run from the repository root in a Hyprland session with Quickshell. The bar
+reserves 26 logical units at the top of the first output that Quickshell reports.
+It uses the local clock and Hyprland workspaces. Clicking a workspace switches
+to it. The launcher and status panels start with synthetic data by default.
+
+```sh
+bar="$PWD/experiments/visual/straight-bar/shell.qml"
+quickshell -n -d -p "$bar"
+```
+
+With the bar running, toggle the launcher or a status panel from the same
+terminal. Press Escape or repeat the command to close the overlay.
+
+```sh
+quickshell ipc -p "$bar" call launcher toggle
+quickshell ipc -p "$bar" call panel toggle wifi
+```
+
+The panel names are `wifi`, `bluetooth`, `volume`, `monitor`, `ai` and
+`systemTray`. To stop the bar and release its reservation, run
+`quickshell kill -p "$bar"`.
+
+Set an adapter variable on the launch command to try the corresponding
+service, for example `MYARCH_WIFI=networkmanager quickshell -n -d -p "$bar"`.
+Stop the instance before relaunching with different settings.
+
+| Variable | What the adapter does |
+|---|---|
+| `MYARCH_WIFI=networkmanager` | Reads Wi-Fi status and cached access points from [NetworkManager](../../audits/2026-12-04-straight-bar-wayland-host.md#read-only-networkmanager-wi-fi-pilot). |
+| `MYARCH_BLUETOOTH=bluez` | Reads adapter and device state from [BlueZ](../../audits/2026-12-04-straight-bar-wayland-host.md#read-only-bluez-bluetooth-pilot). |
+| `MYARCH_MONITORS=hyprland` | Reads output modes, scales and focus from [Hyprland](../../audits/2026-12-04-straight-bar-wayland-host.md#read-only-hyprland-monitors-pilot). |
+| `MYARCH_AUDIO=pipewire` | Reads and changes default devices, levels and output mute through [PipeWire](../../audits/2026-12-04-straight-bar-wayland-host.md#private-pipewire-volume-pilot), tested on a private server. |
+| `MYARCH_TRAY=status-notifier` | Lists session tray items and can invoke their [primary and menu actions](../../audits/2026-12-04-straight-bar-wayland-host.md#native-statusnotifier-menus), tested on a private D-Bus. |
+| `MYARCH_LAUNCHER_TEST_PROFILE=/absolute/path` | Launches apps from an [explicit disposable catalog](../../audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile). |
+
+## Try just the launcher in Hyprland
+
+From the repository root in a Hyprland session with Quickshell and Python
+PyGObject with GioUnix, use the launcher-only configuration:
+
+```sh
+launcher="$PWD/experiments/visual/straight-bar/launcher.qml"
+quickshell -n -d -p "$launcher"
+quickshell ipc -p "$launcher" call launcher toggle
+```
+
+Type to search graphical apps from your session's XDG catalog. Use the arrow
+keys and Enter to open an app, or Escape to close the launcher. To stop this
+instance, run `quickshell kill -p "$launcher"`.
+[Notebook validation and current catalog scope](../../audits/2026-12-04-straight-bar-wayland-host.md#launcher-only-pilot-on-the-notebook).

@@ -1,0 +1,15 @@
+# Repository guide
+
+| Area | Location and purpose |
+|---|---|
+| Current direction | [Project state](../PROJECT_STATE.md), [active round](project/current-task.md), [roadmap](../ROADMAP.md) and [design scope](decisions/0003-straight-bar-design-scope.md). |
+| Straight-bar design | [Owner-supplied visual references](visual/straight-bar/README.md) and the [Qt preview](../README.md#run-the-straight-bar-preview). Panel and bar QML are in [the straight-bar experiment](../experiments/visual/straight-bar). |
+| Runtime evidence | [Run commands for earlier pilots](visual/straight-bar/runtime-pilots.md), [Wayland results](audits/2026-12-04-straight-bar-wayland-host.md) and the [Omarchy host study](audits/2026-12-04-omarchy-top-bar-host.md). |
+| Quickshell learning | [Minflair source extraction](../experiments/visual/README.md), [Island preview](../experiments/visual/preview/README.md), [visual specification](visual/minflair-visual-specification.md) and [visual findings](visual/island-visual-v1-audit.md). |
+| Decisions and proposals | [Accepted decisions](decisions) and [architecture proposals](architecture). |
+| Records and provenance | [Audits and evidence](audits), [chronological archive](history/stages-01-45.md) and [visual asset inventory](visual/visual-assets-and-licenses.md). |
+| Checks and workflow | [Working instructions](../AGENTS.md), [validation commands](project/CHATGPT.md#validation-environments), [test sources](../tests) and [diagnostic tools](../tools). |
+| Repository organization | [Inventory, findings and review boundaries](audits/repository-organization.md). |
+
+The active design uses a fixture-backed window. The prior pilots and the
+Island research have their own reproduction conditions and evidence.

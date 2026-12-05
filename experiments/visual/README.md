@@ -1,4 +1,8 @@
-# Experimental visual extraction
+# Minflair and Island visual extraction
+
+The [project-owned straight bar](../../docs/visual/straight-bar/README.md)
+is the active design track. The extraction below and the
+[Island preview](preview/README.md) are Quickshell learning material.
 
 **Research fixture only, not production shell.** Pinned source: https://github.com/t4lentles5/minflair at `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`, extracted 2026-11-15. The source repository's README declares GPLv3; its complete `LICENSE` is included here. No file-specific notices or authors were present in the inspected files; a shallow checkout cannot identify all contributors. Preserve original notices should additional ones be discovered. Do not infer that other resources share this license.
 

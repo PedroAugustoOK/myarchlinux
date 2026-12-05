@@ -29,7 +29,8 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
   panel geometry while keeping the established square top bar.
 
 [Current Qt preview](../../../experiments/visual/straight-bar/preview-26px.png) ·
-[Run the design preview](../../../README.md#run-the-straight-bar-preview)
+[Run the design preview](../../../README.md#run-the-straight-bar-preview) ·
+[Earlier runtime pilots](runtime-pilots.md)
 
 ## Reference index
 

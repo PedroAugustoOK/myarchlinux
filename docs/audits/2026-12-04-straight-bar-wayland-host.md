@@ -682,7 +682,7 @@ The straight-bar suite took 1.66 seconds inside the complete run.
 ## Run guide command validation
 
 Two private nested Hyprland sessions used Quickshell 0.3.2 to exercise the
-[README commands](../../README.md#try-the-experimental-bar-in-hyprland).
+[runtime pilot commands](../visual/straight-bar/runtime-pilots.md#try-the-experimental-bar-in-hyprland).
 The detached host reserved 26 units on the first output. Selecting the
 instance by its absolute QML path found the launcher and panel IPC targets.
 The launcher and Wi-Fi opened and closed with Escape, and the existing Qt
