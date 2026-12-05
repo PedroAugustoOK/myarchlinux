@@ -1,13 +1,13 @@
 # Active development round
 
-- **Round** `straight-bar-private-output-recovery-probe`
-- **Roadmap item** [V32-04 runtime host, layer-shell and multi-output](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Next actor and action** Codex publishes a bounded plan for keyboard-driven status panel access in the experimental host.
-- **Comparison base** `6bc9d89c513f7e3e70939b967a3c15662acfe20e`
+- **Round** `straight-bar-status-panel-keyboard-entry`
+- **Roadmap item** [V32-04 runtime host and input focus](../../ROADMAP.md#defect-register)
+- **Status** `Authorized`
+- **Next actor and action** Codex adds a keyboard-bindable IPC entry point for the existing experimental status panels and validates focus in private Hyprland.
+- **Comparison base** `f01a5496afb57a5cc7f61a68f74b304cd4aabaa4`
 - **Work branch** `main`
-- **Delivery** `46dd94d39838cff48cd5b18db84cb51f265d3a32` on `origin/main`.
-- **Authorization** Continued maintenance of the isolated straight-bar experiment.
+- **Delivery** Pending implementation.
+- **Authorization** Continued integration of the keyboard-focused experimental host in a private compositor.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
 > Você tem permissão total para fazer tudo.
@@ -16,41 +16,19 @@
 
 ## Plan
 
-1. Turn the key launcher-recovery checks from the
-   [private output audit](../audits/2026-12-04-straight-bar-wayland-host.md#launcher-command-across-output-replacement)
-   into an opt-in repository probe. Use a headless Labwc parent and nested
-   Hyprland, with private runtime, configuration, IPC and disabled D-Bus
-   in a namespace. Accept an installed Labwc or a caller-supplied extracted
-   Labwc dependency tree.
-2. Check reservation and the launcher command before and after removing
-   the output hosting the bar while the launcher is open. Assert that
-   the new output hosts one bar and the command still works after turnover.
-   Detect the duplicate-handler warning and verify reservation cleanup.
-3. Run the probe against current source and as a negative control against
-   the commit immediately before the launcher fix. Keep this opt-in check
-   outside ordinary unit-test discovery. Leave the richer fullscreen, input
-   and physical display matrix to its separate audit.
+1. Add one configuration-lifetime IPC command to toggle the existing
+   Wi-Fi, Bluetooth, Volume, Monitors, IA and tray surfaces. Reuse the
+   single-active-surface behavior and give IPC-opened panels keyboard
+   focus until dismissal. Retain pointer focus behavior for clicks.
+2. Verify that invoking the command does not require a click, Escape
+   returns input to the previous Qt client, and panel and launcher
+   switching keeps only one overlay open. Check all accepted names, an
+   unknown name, and the unchanged bar reservation in private Hyprland.
+3. Record the command and confirmed behavior. This round leaves the
+   choice of desktop shortcuts and live compositor configuration outside
+   the experimental implementation.
 
 ## Last completed round
 
-Standard test discovery for the straight-bar Qt suite was published in
-`327c9cf` and reviewed in `6bc9d89`.
-
-## Result
-
-The [repository probe](../../tests/wayland/straight_bar_output_recovery.py)
-passed three times and detected the duplicate IPC registration in an archived
-copy of the pre-fix revision `21cfcc5`. The probe rejected a non-render device
-before compositor startup. The [audit](../audits/2026-12-04-straight-bar-wayland-host.md#repeat-the-output-recovery-check)
-records both controls and the environment. The standard unit-test loader
-still discovers 24 Python tests.
-
-## Review
-
-Compared the published commit with `6bc9d89`. The probe clears the inherited
-environment, mounts its own runtime and configuration storage, and uses
-only its private display and IPC sockets. The render device argument is
-validated before launch. The repeated control with deliberately invalid
-inherited Wayland and Hyprland values passed on the delivery revision.
-The pre-fix snapshot failed the stated assertion, and the standard test
-loader count remained 24. `git diff --check` passed.
+The launcher output recovery regression probe was published in `46dd94d`
+and reviewed in `f01a549`.
