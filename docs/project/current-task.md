@@ -2,11 +2,11 @@
 
 - **Round** `straight-bar-private-output-recovery-probe`
 - **Roadmap item** [V32-04 runtime host, layer-shell and multi-output](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex versions the private launcher output-recovery regression as an opt-in probe.
+- **Status** `Ready for review`
+- **Next actor and action** Codex confirms the published probe and reviews its isolation and positive and negative controls.
 - **Comparison base** `6bc9d89c513f7e3e70939b967a3c15662acfe20e`
 - **Work branch** `main`
-- **Delivery** Pending implementation.
+- **Delivery** The commit publishing this entry adds the opt-in output-recovery probe.
 - **Authorization** Continued maintenance of the isolated straight-bar experiment.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -35,3 +35,12 @@
 
 Standard test discovery for the straight-bar Qt suite was published in
 `327c9cf` and reviewed in `6bc9d89`.
+
+## Result
+
+The [repository probe](../../tests/wayland/straight_bar_output_recovery.py)
+passed three times and detected the duplicate IPC registration in an archived
+copy of the pre-fix revision `21cfcc5`. The probe rejected a non-render device
+before compositor startup. The [audit](../audits/2026-12-04-straight-bar-wayland-host.md#repeat-the-output-recovery-check)
+records both controls and the environment. The standard unit-test loader
+still discovers 24 Python tests.

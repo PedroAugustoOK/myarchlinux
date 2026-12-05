@@ -535,6 +535,32 @@ passed. The package's Qt patch-level warning remained. Qt's linter still
 reports `PanelWindow` as uncreatable when checking the source outside the
 Quickshell runtime.
 
+### Repeat the output-recovery check
+
+On Arch with Labwc 0.20.3, Hyprland 0.57, Quickshell 0.3.2, Python,
+`unshare` and `bwrap` available, run from the repository root:
+
+```sh
+python tests/wayland/straight_bar_output_recovery.py
+```
+
+If Labwc is in an extracted package tree, use `--labwc-root "$labwc_root"`.
+The root must contain `usr/bin/labwc` and its extracted libraries in
+`usr/lib`. The default render node is `/dev/dri/renderD128`. Use
+`--render-node` to select another accessible DRM render node. The probe
+creates private userspace, network and process namespaces, exposes the
+selected render node and starts separate compositor sockets. The probe
+uses the current checkout read-only and automatically closes its processes.
+
+The versioned probe checks the one-output reservation, opening the launcher,
+removing its output, reopening and closing on the successor output, one
+launcher IPC registration, and reservation removal at host shutdown. Three
+runs passed on the notebook using the previously extracted signed Arch
+packages. A separate disposable copy of `21cfcc5` failed on the specific
+duplicate-registration assertion. Passing `/dev/null` instead of a render
+node failed the prerequisite check. This executable check complements the
+earlier fullscreen and keyboard-focus evidence.
+
 ## Read-only Hyprland Monitors pilot
 
 `MYARCH_MONITORS=hyprland` enables the read-only Monitors panel in

@@ -76,7 +76,8 @@ collects the measured contracts and differences for owner review.
 - [Two virtual outputs and fullscreen](docs/audits/2026-12-04-straight-bar-wayland-host.md#two-virtual-outputs-and-fullscreen)
   confirmed a single reservation, panel placement, launcher focus restoration
   and recovery after output removal. The [launcher IPC command](docs/audits/2026-12-04-straight-bar-wayland-host.md#launcher-command-across-output-replacement)
-  now has configuration lifetime, with output replacement retested.
+  now has configuration lifetime. The [opt-in repository probe](docs/audits/2026-12-04-straight-bar-wayland-host.md#repeat-the-output-recovery-check)
+  verifies that command and the reservation after output replacement.
 - The [Wayland launcher](docs/audits/2026-12-04-straight-bar-wayland-host.md#launcher-surface-and-keyboard-focus)
   opens centered, takes keyboard focus and restores it to the previous window
   in private Hyprland. An opt-in [disposable profile](docs/audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile)
