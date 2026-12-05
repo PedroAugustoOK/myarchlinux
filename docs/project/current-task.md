@@ -11,6 +11,13 @@
 
 > você tem autorização total para fazer tudo. Siga e verifique o limite de cinco horas, se chegar perto do fim autualize o repositório e tudo que for preciso para eu continuar em outra sessão.
 
+The owner renewed the authorization at resumption.
+
+> Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
+> Você tem permissão total para fazer tudo.
+>
+> Pare somente quando o desenvolvimento somente quando o limite de cinco horas estiver perto de esgotar. Depois atualize o repositório.
+
 ## Resume
 
 1. Reconcile local changes with published `main`, then read
@@ -24,6 +31,12 @@
    unavailable-service state. Verify with a private session or an aggregate
    comparison against the notebook's BlueZ data before adding discovery,
    pairing or connection actions. Keep device identifiers out of the evidence.
+4. Accept the round when the default fixture still behaves as before, explicit
+   `MYARCH_BLUETOOTH=bluez` shows the default adapter's power and groups its
+   connected and known devices, and unavailable and empty states are distinct.
+   The pilot has no interactive radio, discovery or device controls. Verify
+   state changes with a Qt fixture and compare aggregate BlueZ observations
+   in isolation before delivering and reviewing the round.
 
 ## Latest published work
 
