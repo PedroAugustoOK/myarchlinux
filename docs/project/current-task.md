@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-item-removal-motion`
 - **Roadmap item** [V23-07 notification history motion](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex confirms publication and the standard regression run, then reviews the removal probe and guarded input.
+- **Status** `Completed`
+- **Next actor and action** Codex publishes a bounded plan for keyboard expansion of synthetic notification groups.
 - **Comparison base** `683eaf45847fb294b16977b64fa9e5ebe3a75e0d`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry records the motion evidence and guards input during removal.
+- **Delivery** `bca699cec519bdf153894ccd4a5591a89876abf8` on `origin/main`.
 - **Authorization** Continued synthetic history and motion work inside the isolated visual laboratory.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -39,3 +39,14 @@ measured five runs and a separate source-animation control. The
 affected pointer test reproduced expansion during removal and passed
 with the guard. The fixture completion removed the intended item only.
 The full standard regression run is in progress for review.
+
+## Review
+
+Compared the confirmed delivery with `683eaf4`. The property samples and
+the disposable preconfigured animation are documented separately. The
+source had no effective local x shift under these anchors in the sampled
+state. The lab guard preserves its ordinary expansion action and lets the
+existing callback remove the intended notification. The standard command
+passed 24 Python tests, 166 differential Qt tests with one known shadow
+skip, 149 integrated Qt tests, 25 compact Qt tests and 23 straight-bar
+Qt tests. `git diff --check` passed.
