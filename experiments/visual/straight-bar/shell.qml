@@ -42,7 +42,7 @@ ShellRoot {
             id: barWindow
 
             required property ShellScreen modelData
-            readonly property var panels: ({ wifi, bluetooth, volume, monitor, ai: agent, systemTray: tray })
+            readonly property var panels: ({ calendar, wifi, bluetooth, volume, monitor, ai: agent, systemTray: tray })
             screen: modelData
             anchors {
                 top: true
@@ -95,7 +95,7 @@ ShellRoot {
                     else
                         Hyprland.dispatch(`workspace ${workspace}`)
                 }
-                onPanelRequested: name => barWindow.togglePanel(name, false)
+                onPanelRequested: name => barWindow.togglePanel(name, name === "calendar")
             }
 
             LauncherSurface {
@@ -108,6 +108,29 @@ ShellRoot {
                         for (const surface of Object.values(barWindow.panels))
                             surface.closePanel()
                     }
+                }
+            }
+
+            BarPanelSurface {
+                id: calendar
+
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight
+                centered: true
+                preferredWidth: calendarPanel.preferredWidth
+                preferredHeight: calendarPanel.preferredHeight
+                WlrLayershell.namespace: "myarch-calendar"
+                panel: CalendarPanel {
+                    id: calendarPanel
+
+                    parent: calendar.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
+                    clockDate: systemClock.date
+                    clockTime: bar.formattedTime
+                    twelveHourClock: bar.twelveHourClock
+                    onClockFormatRequested: twelveHour => bar.twelveHourClock = twelveHour
                 }
             }
 

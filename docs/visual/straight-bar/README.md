@@ -59,6 +59,8 @@ possible surfaces for subsequent designs.
 
 ### Notifications, calendar and clock
 
+[Current Calendar and Clock design and screenshots](calendar/README.md)
+
 - [Calendário e Relógio.png](references/Notifica%C3%A7%C3%B5es%20e%20Calend%C3%A1rio%26Rel%C3%B3gio/Calend%C3%A1rio%20e%20Rel%C3%B3gio.png)
 - [Notificações.png](references/Notifica%C3%A7%C3%B5es%20e%20Calend%C3%A1rio%26Rel%C3%B3gio/Notifica%C3%A7%C3%B5es.png)
 

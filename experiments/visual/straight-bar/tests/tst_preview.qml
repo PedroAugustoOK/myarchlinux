@@ -150,6 +150,98 @@ TestCase {
         return [ { tag: "wide", width: 1100, height: 620 }, { tag: "compact", width: 320, height: 220 } ]
     }
 
+    function test_calendar_data() {
+        return test_wireless_data()
+    }
+
+    function test_calendar(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const bar = findChild(preview, "topBar")
+        tryCompare(bar, "width", data.width)
+        const clock = findChild(bar, "dateTime")
+        const calendar = findChild(preview, "calendarPanel")
+        const panelClock = findChild(calendar.contentItem, "calendarClock")
+        const month = findChild(calendar.contentItem, "calendarMonth")
+        const format12 = findChild(calendar.contentItem, "calendarFormat12")
+        const format24 = findChild(calendar.contentItem, "calendarFormat24")
+        const viewport = findChild(calendar.contentItem, "calendarScroll").contentItem
+
+        clock.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        tryCompare(calendar, "opened", true)
+        grabImage(preview.contentItem)
+        fuzzyCompare(calendar.x + calendar.width / 2, data.width / 2, 1)
+        verify(calendar.y > bar.height && calendar.y + calendar.height <= data.height - 8)
+        compare(calendar.selectedDate.getDate(), 3)
+        compare(month.text, "Dezembro 2026")
+        compare(panelClock.text, "23:27")
+        const focusedDay = () => findChild(calendar.contentItem, "calendarDay" + calendar.selectedIndex)
+        tryVerify(() => focusedDay().activeFocus)
+        keyClick(Qt.Key_Tab, Qt.ShiftModifier)
+        tryCompare(findChild(calendar.contentItem, "calendarToday"), "activeFocus", true)
+        keyClick(Qt.Key_Tab)
+        tryVerify(() => focusedDay().activeFocus)
+
+        keyClick(Qt.Key_Down)
+        compare(calendar.selectedDate.getDate(), 10)
+        keyClick(Qt.Key_Right)
+        compare(calendar.selectedDate.getDate(), 11)
+        tryVerify(() => focusedDay().activeFocus)
+        if (data.height === 220) {
+            const position = focusedDay().mapToItem(viewport, 0, 0).y
+            verify(viewport.contentY > 0 && position >= -1 && position + focusedDay().height <= viewport.height + 1)
+        }
+        keyClick(Qt.Key_PageUp)
+        compare(month.text, "Novembro 2026")
+        for (let step = 0; step < 4; step++)
+            keyClick(Qt.Key_Right)
+        compare(calendar.selectedDate.getDate(), 15)
+        compare(findChild(calendar.contentItem, "calendarEvent").text, "Proclamação da República")
+        keyClick(Qt.Key_Home)
+        compare(calendar.selectedDate.getDate(), 3)
+        compare(month.text, "Dezembro 2026")
+        compare(calendar.selectedEvent, "")
+
+        format12.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(panelClock.text, "11:27 PM")
+        compare(findChild(bar, "clockTime").text, panelClock.text)
+        compare(format12.Accessible.checked, true)
+        format24.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(panelClock.text, "23:27")
+        keyClick(Qt.Key_T)
+        compare(panelClock.text, "11:27 PM")
+        keyClick(Qt.Key_T)
+        compare(panelClock.text, "23:27")
+        keyClick(Qt.Key_Escape)
+        tryCompare(calendar, "visible", false)
+        tryCompare(clock, "activeFocus", true)
+
+        bar.clockDate = new Date(2028, 0, 31, 9, 5)
+        mouseClick(clock)
+        tryCompare(calendar, "opened", true)
+        compare(calendar.selectedDate.getDate(), 31)
+        keyClick(Qt.Key_PageDown)
+        compare(month.text, "Fevereiro 2028")
+        compare(calendar.selectedDate.getDate(), 29)
+        keyClick(Qt.Key_Right)
+        compare(month.text, "Março 2028")
+        compare(calendar.selectedDate.getDate(), 1)
+        keyClick(Qt.Key_Left)
+        compare(calendar.selectedDate.getDate(), 29)
+        tryVerify(() => focusedDay().activeFocus)
+
+        mouseClick(findChild(bar, "wifi"))
+        tryCompare(calendar, "visible", false)
+        tryCompare(findChild(preview, "wifiPanel"), "opened", true)
+    }
+
     function test_agent_data() {
         return test_wireless_data()
     }
@@ -815,8 +907,10 @@ TestCase {
         keyClick(Qt.Key_Tab)
         tryCompare(retry, "activeFocus", true)
         const bluetoothViewport = findChild(bluetooth.contentItem, "bluetoothPanelScroll").contentItem
-        const retryPosition = retry.mapToItem(bluetoothViewport, 0, 0).y
-        verify(retryPosition >= 0 && retryPosition + retry.height <= bluetoothViewport.height + 1)
+        tryVerify(() => {
+            const position = retry.mapToItem(bluetoothViewport, 0, 0).y
+            return position >= -1 && position + retry.height <= bluetoothViewport.height + 1
+        })
         keyClick(Qt.Key_Space)
         tryCompare(bluetooth, "connectedCount", 4)
         tryVerify(() => findChild(bluetooth.contentItem, "bluetoothDevice-Teclado Demo").activeFocus)
@@ -996,6 +1090,11 @@ TestCase {
         mouseMove(clock, clock.width / 2, clock.height / 2)
         tryCompare(trayGlyph.anchors, "horizontalCenterOffset", 0)
         mouseClick(clock, clock.width / 2, clock.height / 2)
+        const calendar = findChild(preview, "calendarPanel")
+        tryCompare(calendar, "opened", true)
+        keyClick(Qt.Key_Escape)
+        tryCompare(calendar, "visible", false)
+        keyClick(Qt.Key_T)
         compare(time.text, "11:27 PM")
         tryVerify(() => time.x === date.width + clock.spacing)
         tryCompare(clock, "width", time.width + date.width + clock.spacing)

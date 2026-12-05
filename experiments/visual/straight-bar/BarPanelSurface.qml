@@ -11,13 +11,14 @@ PanelWindow {
     required property int barHeight
     property int preferredWidth: 384
     required property int preferredHeight
+    property bool centered: false
     property bool keyboardRequested: false
 
     visible: false
     color: "transparent"
     anchors {
         top: true
-        right: true
+        right: !surface.centered
     }
     margins {
         top: surface.barHeight + 8

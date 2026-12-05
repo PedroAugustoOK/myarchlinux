@@ -41,6 +41,8 @@ ScrollView {
         target: viewport.popupWindow
         function onActiveFocusItemChanged() {
             scroll.revealFocusedItem()
+            // Recheck after newly focused delegates have had time to lay out.
+            Qt.callLater(scroll.revealFocusedItem)
         }
     }
 

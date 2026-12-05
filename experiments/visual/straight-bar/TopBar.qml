@@ -8,6 +8,8 @@ Rectangle {
     property list<int> occupiedWorkspaces: [2, 4, 7]
     property date clockDate: new Date(2026, 11, 3, 23, 27)
     property bool twelveHourClock: false
+    readonly property string formattedTime: clockDate.toLocaleTimeString(Qt.locale("en_US"),
+        twelveHourClock ? "hh:mm AP" : "HH:mm")
     property string activePanel
     signal panelRequested(string name)
     signal workspaceRequested(int workspace)
@@ -119,19 +121,39 @@ Rectangle {
         }
     }
 
+    Rectangle {
+        anchors.fill: clock
+        anchors.topMargin: 2
+        anchors.bottomMargin: 2
+        color: "transparent"
+        border.color: bar.activeColor
+        visible: clock.activeFocus
+    }
+
     Row {
         id: clock
 
         objectName: "dateTime"
         anchors.centerIn: parent
+        height: bar.height
         spacing: bar.compact ? 4 : 9
+        activeFocusOnTab: true
         Accessible.role: Accessible.Button
-        Accessible.name: bar.twelveHourClock ? "Use 24-hour clock" : "Use 12-hour clock"
-        Accessible.onPressAction: bar.twelveHourClock = !bar.twelveHourClock
+        Accessible.name: qsTr("Calendário, %1, %2").arg(dateText.text).arg(bar.formattedTime)
+        Accessible.onPressAction: requestCalendar()
 
-        TapHandler { onTapped: bar.twelveHourClock = !bar.twelveHourClock }
+        function requestCalendar() {
+            forceActiveFocus()
+            bar.panelRequested("calendar")
+        }
+
+        TapHandler { onTapped: clock.requestCalendar() }
+        Keys.onReturnPressed: requestCalendar()
+        Keys.onEnterPressed: requestCalendar()
+        Keys.onSpacePressed: requestCalendar()
 
         Text {
+            id: dateText
             objectName: "clockDate"
             anchors.verticalCenter: parent.verticalCenter
             text: {
@@ -147,8 +169,9 @@ Rectangle {
 
         Text {
             objectName: "clockTime"
-            text: bar.clockDate.toLocaleTimeString(Qt.locale("en_US"), bar.twelveHourClock ? "hh:mm AP" : "HH:mm")
-            color: bar.foreground
+            anchors.verticalCenter: parent.verticalCenter
+            text: bar.formattedTime
+            color: bar.activePanel === "calendar" ? bar.activeColor : bar.foreground
             font.family: bar.textFamily
             font.features: ({ tnum: 1 })
             font.pixelSize: bar.compact ? 11 : 14

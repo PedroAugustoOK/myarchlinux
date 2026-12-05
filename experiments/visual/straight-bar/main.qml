@@ -6,7 +6,7 @@ Window {
     id: preview
 
     readonly property int windowGap: 8
-    readonly property var panels: ({ wifi, bluetooth, volume, monitor, ai: agent, systemTray: tray })
+    readonly property var panels: ({ calendar, wifi, bluetooth, volume, monitor, ai: agent, systemTray: tray })
 
     width: 1100
     height: 620
@@ -24,6 +24,8 @@ Window {
         activePanel: Object.keys(preview.panels).find(name => preview.panels[name].visible) ?? ""
         onWorkspaceRequested: workspace => bar.activeWorkspace = workspace
         onPanelRequested: name => {
+            if (name === "calendar" && launcher.visible)
+                launcher.close()
             const target = preview.panels[name]
             for (const panel of Object.values(preview.panels)) {
                 if (panel !== target)
@@ -38,7 +40,8 @@ Window {
 
     Shortcut {
         sequence: "T"
-        enabled: !launcher.visible && bar.activePanel === ""
+        context: Qt.ApplicationShortcut
+        enabled: !launcher.visible && (bar.activePanel === "" || bar.activePanel === "calendar")
         onActivated: bar.twelveHourClock = !bar.twelveHourClock
     }
 
@@ -60,6 +63,20 @@ Window {
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
         fontFamily: bar.textFamily
+    }
+
+    CalendarPanel {
+        id: calendar
+
+        parent: preview.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: bar.height + preview.windowGap
+        fontFamily: bar.textFamily
+        clockDate: bar.clockDate
+        clockTime: bar.formattedTime
+        twelveHourClock: bar.twelveHourClock
+        showSampleEvents: true
+        onClockFormatRequested: twelveHour => bar.twelveHourClock = twelveHour
     }
 
     WifiPanel {
