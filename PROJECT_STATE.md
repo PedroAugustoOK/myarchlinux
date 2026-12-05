@@ -61,7 +61,9 @@ collects the measured contracts and differences for owner review.
   synthetic child heights. The [timing follow-up](docs/visual/island-notification-center-experiment.md#reveal-timing-and-fixture-layout)
   traced a larger opening gap to the fixture's unsettled column target.
   The stabilized comparison repeats the endpoints and sub-unit sampled
-  exposure gaps.
+  exposure gaps. [Paired reversals](docs/visual/island-notification-center-experiment.md#reversing-a-partially-exposed-child)
+  preserve the current height at the second toggle and settle towards the
+  new endpoint in both directions.
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
@@ -157,7 +159,7 @@ collects the measured contracts and differences for owner review.
 
 The [repository test command](docs/project/CHATGPT.md#validation-environments)
 now discovers the [straight-bar Qt suite](docs/audits/2026-12-04-straight-bar-wayland-host.md#straight-bar-qt-suite-discovery).
-The complete notification-clipping run reported 24 Python passes, with 167 differential
+The complete notification-reversal run reported 24 Python passes, with 169 differential
 Qt passes and one skip, 149 integrated Qt passes, 26 compact Qt passes,
 and 23 straight-bar Qt passes. The known software-shadow skip, the [pinned
 WidgetLoader warning](docs/visual/island-center-expansion.md#widgetloader-warning-provenance)

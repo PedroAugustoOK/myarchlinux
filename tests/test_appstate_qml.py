@@ -412,6 +412,9 @@ QtObject {
             for name in ('test_clear_all_motion', 'test_empty_fade',
                          'test_group_chevron_motion', 'test_group_child_clipping'):
                 self.assertIn('PASS   : qmltestrunner::NotificationHistoryDifferential::' + name, run.stdout)
+            for case in ('collapse-during-expansion', 'expand-during-collapse'):
+                self.assertIn(f'PASS   : qmltestrunner::NotificationHistoryDifferential::test_group_child_reversal({case})',
+                              run.stdout)
             for width in (400, 260):
                 self.assertIn(f'PASS   : qmltestrunner::NotificationHistoryDifferential::test_text_roles({width})',
                               run.stdout)

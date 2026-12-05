@@ -88,6 +88,7 @@ TestCase {
 
     function cleanup() {
         preview.animationsEnabled = false
+        preview.expandedGroups = ({})
         reference.isClearingAll = false
         entries = []
         labState.history = Qt.binding(() => entries)
@@ -300,7 +301,8 @@ TestCase {
         return Math.max(0, Math.min(child.height, clip.height - top))
     }
 
-    function compareChildReveal(sourceChild, sourceClip, labChild, labClip, expanding, trigger) {
+    function compareChildReveal(pair, expanding, reversing = false) {
+        const { sourceChild, sourceClip, labChild, labClip, trigger } = pair
         const childHeight = labChild.height
         const sourceTarget = expanding ? childHeight + 1 : 0
         const labTarget = expanding ? childHeight : 0
@@ -318,6 +320,12 @@ TestCase {
         labClip.heightChanged.connect(recordLab)
         started = Date.now()
         const labTrigger = trigger(expanding) - started
+        if (reversing) {
+            compare(sourceClip.height, previousSource, "source clip keeps its height at reversal")
+            compare(labClip.height, previousLab, "lab clip keeps its height at reversal")
+            console.info("History child reveal reversal", expanding ? "expand" : "collapse",
+                         "source height", previousSource, "lab height", previousLab)
+        }
         for (let sample = 0; sample < 24; ++sample) {
             wait(16)
             const sourceHeight = sourceClip.height
@@ -351,7 +359,7 @@ TestCase {
                      JSON.stringify({ labTrigger, sourceChanges, labChanges }))
     }
 
-    function test_group_child_clipping() {
+    function createPairedChildReveal() {
         panelWidth = 260
         entries = [
             { appName: "Example Mail", summary: "First", body: "Synthetic message",
@@ -400,8 +408,38 @@ TestCase {
             preview.toggleGroup(labGroup.groupData.key)
             return labTrigger
         }
-        compareChildReveal(sourceChild, sourceClip, labChild, labClip, true, trigger)
-        compareChildReveal(sourceChild, sourceClip, labChild, labClip, false, trigger)
+        return { sourceChild, sourceClip, labChild, labClip, trigger }
+    }
+
+    function test_group_child_clipping() {
+        const pair = createPairedChildReveal()
+        compareChildReveal(pair, true)
+        compareChildReveal(pair, false)
+    }
+
+    function test_group_child_reversal_data() {
+        return [
+            { tag: "collapse-during-expansion", reopen: false },
+            { tag: "expand-during-collapse", reopen: true }
+        ]
+    }
+
+    function test_group_child_reversal(data) {
+        const pair = createPairedChildReveal()
+        const height = pair.labChild.height
+        if (data.reopen) {
+            pair.trigger(true)
+            tryCompare(pair.sourceClip, "height", height + 1)
+            tryCompare(pair.labClip, "height", height)
+        }
+        pair.trigger(!data.reopen)
+        const partlyRevealed = (child, clip) => {
+            const exposed = exposedChildHeight(child, clip)
+            return exposed > height * 0.2 && exposed < height * 0.9
+        }
+        tryVerify(() => partlyRevealed(pair.sourceChild, pair.sourceClip)
+                        && partlyRevealed(pair.labChild, pair.labClip), 300)
+        compareChildReveal(pair, data.reopen, true)
     }
 
     function test_clear_all_motion() {

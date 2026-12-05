@@ -217,6 +217,27 @@ precision. They do not timestamp rendered frames, and interpolating
 between events on an easing curve adds error near the steep beginning
 of the transition.
 
+### Reversing a partially exposed child
+
+The [reversal cases](../../tests/qml/tst_notification_history.qml)
+reuse the settled 260-unit fixture with one 98-unit child. They reverse
+the current movement while both wrappers expose between 20% and 90% of
+that child. Each wrapper preserves its own instantaneous height through
+the second toggle. Its subsequent sampled heights move monotonically
+towards the new endpoint.
+
+Across five focused notification-history runs, reversing an opening
+began at source wrapper heights 59.53–65.74 logical units and produced
+7–8 simultaneous partial samples on the way to zero exposure.
+Reversing a closing began at heights 30.85–65.25 and produced 14
+simultaneous partial samples before the full 98-unit row was exposed.
+The largest sampled difference in child exposure was 0.99 logical
+unit while reversing to closed and 0.57 while reversing to open,
+rounded up. The complete differential run confirmed continuity and
+recorded respective exposure gaps of 0.99 and 0.43. These cases
+describe the programmatic toggles and geometric clipping of one
+synthetic child.
+
 ## Individual notification removal
 
 The pinned [item delegate](../../experiments/visual/original/NotificationItemDelegate.qml)

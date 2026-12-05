@@ -2,10 +2,11 @@
 
 - **Round** `island-notification-group-reveal-reversal`
 - **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex samples paired notification group reveals when toggled before their previous movement settles.
+- **Status** `Ready for review`
+- **Next actor and action** Codex reviews the paired reversal evidence and records the next motion comparison.
 - **Comparison base** `5fbc74792c0345f3e78ffc0169ba1226c704fd2a`
 - **Work branch** `main`
+- **Delivery** The commit publishing this entry.
 - **Authorization** Continue the documented V23-07 visual laboratory work and publish a recoverable handoff as the session usage limit approaches.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -29,3 +30,20 @@ The [timing follow-up](../visual/island-notification-center-experiment.md#reveal
 in `8d6b5d9` stabilized the source column before measuring. The review
 at `5fbc747` confirmed sampled exposure gaps under one logical unit
 across complete transitions in both directions.
+
+## Result
+
+The [reversal evidence](../visual/island-notification-center-experiment.md#reversing-a-partially-exposed-child)
+covers both directions at an intermediate child exposure. The test
+verifies continuity at the second toggle, intermediate heights toward
+the new target, and settled exposure. The largest observed gaps in five
+focused runs were 0.99 logical unit when reversing to closed and 0.57
+when reversing to open.
+
+## Verification
+
+`python -m unittest discover -s tests -v` passed all 24 Python tests
+in 130.870 seconds. Qt 6.12.1 offscreen/software reported 169
+differential passes with the existing software-shadow skip, 149
+integrated passes, 26 compact passes and 23 straight-bar passes.
+`git diff --check 5fbc747` passed.
