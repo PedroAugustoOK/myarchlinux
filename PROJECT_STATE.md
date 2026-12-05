@@ -86,6 +86,9 @@ collects the measured contracts and differences for owner review.
 - The [Volume panel](experiments/visual/straight-bar/preview-volume.png) adds
   synthetic device selection, mute and separate output, input and app levels.
   [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#volume-panel).
+  The [opt-in PipeWire pilot](docs/audits/2026-12-04-straight-bar-wayland-host.md#private-pipewire-volume-pilot)
+  verifies live device selection, mute and output/input levels on a private
+  server using virtual nodes.
 - The [Monitors panel](experiments/visual/straight-bar/preview-monitors.png)
   provides local drafts for two fictitious displays and applies each
   independently. [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#monitors-panel).

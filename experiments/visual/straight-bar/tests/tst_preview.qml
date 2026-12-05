@@ -399,6 +399,79 @@ TestCase {
         tryCompare(volume, "visible", false)
     }
 
+    Component {
+        id: audioFixture
+
+        QtObject {
+            property bool outputAvailable: true
+            property bool inputAvailable: true
+            property real outputVolume: 50
+            property real inputVolume: 65
+            property bool muted: false
+            property var outputNames: ["Saída A", "Saída B"]
+            property var inputNames: ["Entrada A"]
+            property int outputIndex: 0
+            property int inputIndex: 0
+            property int outputWrites: 0
+
+            function setOutputVolume(level) {
+                outputWrites++
+                outputVolume = level
+            }
+
+            function selectOutput(index) {
+                outputIndex = index
+            }
+        }
+    }
+
+    function test_volume_audio_binding() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 620 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        tryCompare(findChild(preview, "topBar"), "width", 1100)
+
+        const audio = createTemporaryObject(audioFixture, test)
+        const volume = findChild(preview, "volumePanel")
+        volume.audio = audio
+        volume.open()
+        tryCompare(volume, "opened", true)
+        const output = findChild(volume.contentItem, "volumeOutput")
+        const input = findChild(volume.contentItem, "volumeInput")
+        const outputPicker = findChild(volume.contentItem, "volumeOutputDevice")
+        const inputPicker = findChild(volume.contentItem, "volumeInputDevice")
+        compare(output.value, 50)
+        compare(input.value, 65)
+        compare(outputPicker.currentText, "Saída A")
+        compare(findChild(volume.contentItem, "volumeApp-Música Demo"), null)
+
+        audio.outputVolume = 125
+        tryCompare(output, "value", 100)
+        compare(output.displayedValue, 125)
+        audio.outputVolume = 72
+        tryCompare(output, "value", 72)
+        compare(audio.outputWrites, 0)
+        output.children[0].forceActiveFocus()
+        keyClick(Qt.Key_Right)
+        tryCompare(audio, "outputVolume", 73)
+        compare(audio.outputWrites, 1)
+
+        outputPicker.forceActiveFocus()
+        keyClick(Qt.Key_Down)
+        compare(audio.outputIndex, 1)
+        compare(outputPicker.currentText, "Saída B")
+
+        audio.inputAvailable = false
+        audio.inputNames = []
+        audio.inputIndex = -1
+        compare(input.enabled, false)
+        compare(inputPicker.enabled, false)
+        compare(inputPicker.displayText, "Sem entrada disponível")
+    }
+
     function test_wireless(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

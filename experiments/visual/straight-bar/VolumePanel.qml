@@ -8,10 +8,12 @@ Popup {
 
     required property string fontFamily
     required property string iconFamily
-    readonly property int preferredHeight: 400
+    property var audio: null
+    readonly property int preferredHeight: audio ? 262 : 400
     readonly property color foreground: "#e9e1f1"
     readonly property color accent: "#cbb8f4"
-    property bool muted: false
+    property bool fixtureMuted: false
+    readonly property bool muted: audio ? audio.muted : fixtureMuted
 
     objectName: "volumePanel"
     width: Math.min(384, parent.width - 16)
@@ -68,7 +70,11 @@ Popup {
                     fontFamily: panel.fontFamily
                     objectName: "volumeOutputDevice"
                     Accessible.name: "Dispositivo de saída"
-                    model: ["Fones Demo", "Alto-falantes Demo"]
+                    model: panel.audio ? panel.audio.outputNames : ["Fones Demo", "Alto-falantes Demo"]
+                    currentIndex: panel.audio ? panel.audio.outputIndex : 0
+                    enabled: count > 0
+                    displayText: enabled ? currentText || qsTr("Selecione uma saída") : qsTr("Sem saída disponível")
+                    onActivated: index => panel.audio?.selectOutput(index)
                 }
 
                 RowLayout {
@@ -79,14 +85,24 @@ Popup {
                         Layout.preferredWidth: 94
                         text: panel.muted ? "Reativar som" : "Silenciar"
                         fontFamily: panel.fontFamily
-                        onClicked: panel.muted = !panel.muted
+                        enabled: !panel.audio || panel.audio.outputAvailable
+                        opacity: enabled ? 1 : 0.5
+                        onClicked: {
+                            if (panel.audio)
+                                panel.audio.setMuted(!panel.muted)
+                            else
+                                panel.fixtureMuted = !panel.muted
+                        }
                     }
                     PanelLevel {
                         fontFamily: panel.fontFamily
                         objectName: "volumeOutput"
                         Accessible.name: "Volume da saída"
-                        opacity: panel.muted ? 0.52 : 1
-                        value: 68
+                        opacity: !enabled || panel.muted ? 0.52 : 1
+                        enabled: !panel.audio || panel.audio.outputAvailable
+                        value: panel.audio ? panel.audio.outputVolume : 68
+                        displayedValue: panel.audio ? panel.audio.outputVolume : value
+                        onMoved: panel.audio?.setOutputVolume(value)
                     }
                 }
 
@@ -95,18 +111,29 @@ Popup {
                     fontFamily: panel.fontFamily
                     objectName: "volumeInputDevice"
                     Accessible.name: "Dispositivo de entrada"
-                    model: ["Microfone Demo", "Microfone USB Demo"]
+                    model: panel.audio ? panel.audio.inputNames : ["Microfone Demo", "Microfone USB Demo"]
+                    currentIndex: panel.audio ? panel.audio.inputIndex : 0
+                    enabled: count > 0
+                    displayText: enabled ? currentText || qsTr("Selecione uma entrada") : qsTr("Sem entrada disponível")
+                    onActivated: index => panel.audio?.selectInput(index)
                 }
                 PanelLevel {
                     fontFamily: panel.fontFamily
                     objectName: "volumeInput"
                     Accessible.name: "Volume do microfone"
-                    value: 80
+                    enabled: !panel.audio || panel.audio.inputAvailable
+                    opacity: enabled ? 1 : 0.52
+                    value: panel.audio ? panel.audio.inputVolume : 80
+                    displayedValue: panel.audio ? panel.audio.inputVolume : value
+                    onMoved: panel.audio?.setInputVolume(value)
                 }
 
-                SectionLabel { text: "Aplicativos" }
+                SectionLabel {
+                    visible: !panel.audio
+                    text: "Aplicativos"
+                }
                 Repeater {
-                    model: [
+                    model: panel.audio ? [] : [
                         { name: "Navegador Demo", level: 80 },
                         { name: "Música Demo", level: 45 },
                         { name: "Conversa Demo", level: 100 }

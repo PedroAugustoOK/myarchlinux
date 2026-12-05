@@ -108,6 +108,12 @@ ShellRoot {
                 }
             }
 
+            Loader {
+                id: audioBackend
+
+                source: Quickshell.env("MYARCH_AUDIO") === "pipewire" ? "PipeWireAudio.qml" : ""
+            }
+
             BarPanelSurface {
                 id: volume
 
@@ -118,6 +124,7 @@ ShellRoot {
                 panel: VolumePanel {
                     id: volumePanel
 
+                    audio: audioBackend.item
                     parent: volume.contentItem
                     width: parent.width
                     height: parent.height

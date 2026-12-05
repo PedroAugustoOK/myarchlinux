@@ -319,3 +319,32 @@ The compatibility branch for older Hyprland configuration was not exercised.
 
 The 18-test standalone Qt suite passed, including mouse activation,
 Space, accessible press and the compact visibility contract.
+
+## Private PipeWire Volume pilot
+
+Starting the experimental Wayland host with `MYARCH_AUDIO=pipewire` enables
+the [PipeWire adapter](../../experiments/visual/straight-bar/PipeWireAudio.qml).
+The adapter binds the default input and output nodes and lists the non-stream
+audio nodes by direction. The panel displays observed default devices and
+requests new preferences through PipeWire. The level controls write to the
+current nodes, and the output mute is independent from its level. The sliders
+accept levels through 100% and can display external levels above that value.
+The opt-in mode exposes output and input controls. Per-app levels remain in
+the standalone fixture. [Quickshell PipeWire defaults](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Pipewire/Pipewire/).
+[Tracked audio node levels](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Pipewire/PwNodeAudio/).
+
+Three private Hyprland/PipeWire runs used two virtual outputs and two virtual
+inputs on PipeWire 1.6.12. The user audio server, physical devices and bus
+endpoints were outside the isolated environment. Commands sent through
+`wpctl` changed the visible output and input to 72% and 53%.
+The mute button retained 72% on the selected output. The independent sliders
+then wrote 37% for output and 85% for input. Changing both selectors switched
+the server's default nodes. Removing both sources disabled the input controls
+and displayed the missing-input state. There were no QML type errors in the
+verified runs. The overlay was 384 × 262 at (888, 34) and the bar reservation
+remained 26. [Private volume capture](../../experiments/visual/straight-bar/preview-wayland-pipewire-volume.png).
+
+Qt lint passed for the changed Volume controls and adapter. All 19 offscreen
+Qt checks passed. The added case verifies that external changes update the
+panel without replayed writes, a keyboard change issues one write, and loss
+of the input device disables its picker and slider.

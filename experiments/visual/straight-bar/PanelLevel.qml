@@ -11,6 +11,7 @@ RowLayout {
     readonly property color accent: "#cbb8f4"
 
     property alias value: slider.value
+    property real displayedValue: slider.value
     readonly property alias sliderFocused: slider.activeFocus
     signal moved()
 
@@ -57,7 +58,7 @@ RowLayout {
 
     Text {
         Layout.preferredWidth: 41
-        text: Math.round(slider.value) + "%"
+        text: Math.round(level.displayedValue) + "%"
         horizontalAlignment: Text.AlignRight
         color: level.foreground
         font.family: level.fontFamily

@@ -2,8 +2,8 @@
 
 - **Round** `straight-bar-volume-pipewire-pilot`
 - **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`
-- **Next actor and action** Codex connects the Volume output and input controls to private PipeWire.
+- **Status** `Completed`
+- **Next actor and action** Codex plans StatusNotifier items and activation in the independent system tray panel.
 - **Comparison base** `3eb769da351da7aaa9c62dfa358af8bc03d5e653`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -22,3 +22,13 @@
   input or sound device. Compare panel actions and externally written levels
   against the server, verify behavior when a device is absent, and publish the
   scope of the pilot.
+
+
+## Result and review
+
+- The opted-in Wayland host reads and updates the default source and sink
+  through the native PipeWire adapter. The standalone preview remains usable.
+- Three private runs verified device selection, external changes, separate
+  slider writes, mute and missing-source behavior. The physical session's
+  audio service was outside the test.
+- All 19 Qt checks passed. [Capture and runtime evidence](../audits/2026-12-04-straight-bar-wayland-host.md#private-pipewire-volume-pilot).
