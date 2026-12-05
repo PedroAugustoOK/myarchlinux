@@ -31,7 +31,20 @@ Item {
             Text { Layout.fillWidth:true; text:root.groupData.latest.body || ""; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:12; maximumLineCount:2; elide:Text.ElideRight; wrapMode:Text.Wrap }
             Row { spacing:4
                 Text { text: root.expanded ? "Show less" : (root.groupData.items.length-1)+" more notification"+(root.groupData.items.length===2 ? "" : "s"); color:"#a77ef5"; font.family:"Geist"; font.pixelSize:11 }
-                NavigationIcon { objectName:"groupChevron"; anchors.verticalCenter:parent.verticalCenter; symbol:root.expanded ? "up" : "down"; color:"#a77ef5"; width:10; height:10 }
+                NavigationIcon {
+                    objectName: "groupChevron"
+                    anchors.verticalCenter: parent.verticalCenter
+                    symbol: "down"
+                    color: "#a77ef5"
+                    width: 10
+                    height: 10
+                    rotation: root.expanded ? 180 : 0
+
+                    Behavior on rotation {
+                        enabled: root.animationsEnabled
+                        NumberAnimation { duration: 250; easing.type: Easing.OutQuint }
+                    }
+                }
             }
         }
         Item {

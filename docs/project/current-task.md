@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-group-chevron-motion`
 - **Roadmap item** [V23-07 notification history motion](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex compares the paired notification group chevron rotation and applies the verified motion to the local mark.
+- **Status** `Ready for review`
+- **Next actor and action** Codex confirms publication and the standard regression result, then reviews the motion comparison and its limits.
 - **Comparison base** `7f7260bd093e90ff77e1ccc08077e774bf03df69`
 - **Work branch** `main`
-- **Delivery** Pending implementation and comparison.
+- **Delivery** The commit publishing this entry adds the laboratory chevron rotation and paired motion test.
 - **Authorization** Continued visual motion work in the pinned-source, synthetic-notification laboratory.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -30,3 +30,11 @@
 
 The notification history keyboard header was published in `a450b3c`
 and reviewed in `7f7260b`.
+
+## Result
+
+The [group chevron test](../visual/island-notification-center-experiment.md#paired-group-chevron-rotation)
+matched both rotation endpoints and all observed intermediate angles in
+five focused runs. The pre-change control failed on an intermediate angle.
+The reduced-motion check passed. The standard regression command runs for
+delivery review.

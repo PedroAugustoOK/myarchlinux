@@ -167,6 +167,28 @@ class OriginalAppStateTest(unittest.TestCase):
                 'property var groupData; property var notificationService; height: 26; '
                 'signal clearGroupRequested(); signal toggleRequested() }\n'
             )
+            group_components = module(
+                'qs/Modules/Notifications/Components',
+                'module qs.Modules.Notifications.Components\n'
+                'NotificationIcon 1.0 NotificationIcon.qml\nNotificationItemDelegate 1.0 NotificationItemDelegate.qml\n',
+            )
+            (group_components/'NotificationIcon.qml').write_text(
+                'import QtQuick\nItem { property color bgColor; property var notifData }\n'
+            )
+            (group_components/'NotificationItemDelegate.qml').write_text(
+                'import QtQuick\nItem { property bool flat; property var currentTime; property int itemIndex; '
+                'property var notifData; property var notificationService; height: 38 }\n'
+            )
+            group_utils = module('qs/Core/Utils', 'module qs.Core.Utils\n'
+                                 'singleton NotificationUtils 1.0 NotificationUtils.qml\n'
+                                 'singleton TimeUtils 1.0 TimeUtils.qml\n')
+            (group_utils/'NotificationUtils.qml').write_text(
+                'pragma Singleton\nimport QtQuick\nQtObject { function parse(data) { '
+                'return { title: data?.summary ?? "", message: data?.body ?? "" } } }\n'
+            )
+            (group_utils/'TimeUtils.qml').write_text(
+                'pragma Singleton\nimport QtQuick\nQtObject { function timeAgo(timestamp, now) { return "Just now" } }\n'
+            )
             music = module(
                 'qs/Modules/Music/Components',
                 'module qs.Modules.Music.Components\nMusicProgressBar 1.0 MusicProgressBar.qml\n'
@@ -210,12 +232,13 @@ class OriginalAppStateTest(unittest.TestCase):
                                      'LauncherItemDelegate 1.0 LauncherItemDelegate.qml\n'
                                      'ClipboardItemDelegate 1.0 ClipboardItemDelegate.qml\n'
                                      'NotificationCenter 1.0 NotificationCenter.qml\n'
+                                     'NotificationGroupDelegate 1.0 NotificationGroupDelegate.qml\n'
                                      'TrayMenuItemDelegate 1.0 TrayMenuItemDelegate.qml\n'
                                      'WallpaperCardDelegate 1.0 WallpaperCardDelegate.qml\n'
                                      'SystemUsageCard 1.0 SystemUsageCard.qml\n'
                                      'SystemUsageMetric 1.0 SystemUsageMetric.qml\n')
                     for component in ('ClipboardItemDelegate.qml', 'LauncherItemDelegate.qml',
-                                      'MiniMusicWidget.qml', 'MusicCavaBars.qml', 'NotificationCenter.qml',
+                                      'MiniMusicWidget.qml', 'MusicCavaBars.qml', 'NotificationCenter.qml', 'NotificationGroupDelegate.qml',
                                       'SystemUsageCard.qml', 'SystemUsageMetric.qml',
                                       'TrayMenuItemDelegate.qml', 'WallpaperCardDelegate.qml'):
                         shutil.copyfile(LAB/name/component, lab/component)
@@ -386,7 +409,7 @@ QtObject {
             for case in ('enabled-wide', 'disabled-wide', 'enabled-compact', 'disabled-compact'):
                 self.assertIn(f'PASS   : qmltestrunner::TrayRowDifferential::test_label_and_activation({case})',
                               run.stdout)
-            for name in ('test_clear_all_motion', 'test_empty_fade'):
+            for name in ('test_clear_all_motion', 'test_empty_fade', 'test_group_chevron_motion'):
                 self.assertIn('PASS   : qmltestrunner::NotificationHistoryDifferential::' + name, run.stdout)
             for width in (400, 260):
                 self.assertIn(f'PASS   : qmltestrunner::NotificationHistoryDifferential::test_text_roles({width})',

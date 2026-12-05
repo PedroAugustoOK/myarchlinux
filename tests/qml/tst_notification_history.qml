@@ -38,6 +38,16 @@ TestCase {
         property double now: 10000
     }
 
+    Component {
+        id: sourceGroupFixture
+
+        Original.NotificationGroupDelegate {
+            width: test.panelWidth
+            notificationService: history
+            currentTime: labState.now
+        }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: "#030107"
@@ -74,15 +84,19 @@ TestCase {
         history.clearSize = 0
     }
 
-    function labelWith(item, text) {
-        if (item.text === text)
+    function findMatching(item, predicate) {
+        if (predicate(item))
             return item
         for (const child of item.children) {
-            const found = labelWith(child, text)
+            const found = findMatching(child, predicate)
             if (found)
                 return found
         }
         return null
+    }
+
+    function labelWith(item, text) {
+        return findMatching(item, child => child.text === text)
     }
 
     function brightestRed(image, label) {
@@ -211,6 +225,62 @@ TestCase {
                 return list
         }
         return null
+    }
+
+    function compareChevronMotion(source, lab, target) {
+        const increasing = target > source.rotation
+        let previous = source.rotation
+        let maxGap = 0
+        let interior = 0
+        for (let sample = 0; sample < 24; ++sample) {
+            wait(16)
+            const angle = source.rotation
+            verify(increasing ? angle >= previous : angle <= previous)
+            maxGap = Math.max(maxGap, Math.abs(angle - lab.rotation))
+            fuzzyCompare(lab.rotation, angle, 12, "paired chevron angle")
+            if (angle !== previous && angle > 0 && angle < 180)
+                ++interior
+            previous = angle
+            if (angle === target && lab.rotation === target)
+                break
+        }
+        verify(interior >= 2, "the source chevron visits intermediate angles")
+        compare(source.rotation, target)
+        compare(lab.rotation, target)
+        console.info("History chevron target", target, "interior", interior, "largest angle gap", maxGap)
+    }
+
+    function test_group_chevron_motion() {
+        entries = [
+            { appName: "Example Mail", summary: "First", notificationId: 1, timestamp: 5000 },
+            { appName: "Example Mail", summary: "Second", notificationId: 2, timestamp: 6000 }
+        ]
+        const key = "example mail"
+        compare(reference.groupedModel.length, 1)
+        const group = createTemporaryObject(sourceGroupFixture, test, { groupData: reference.groupedModel[0] })
+        verify(group)
+        compare(group.notificationCount, 2)
+        const labList = findChild(preview, "historyList")
+        tryVerify(() => labList.itemAtIndex(0) !== null)
+        const source = findMatching(group, item => item.icon === "chevron-down")
+        const lab = findChild(labList.itemAtIndex(0), "groupChevron")
+        verify(source && lab)
+        compare(source.rotation, 0)
+        compare(lab.rotation, 0)
+        preview.animationsEnabled = true
+
+        group.expanded = true
+        preview.toggleGroup(key)
+        compareChevronMotion(source, lab, 180)
+        group.expanded = false
+        preview.toggleGroup(key)
+        compareChevronMotion(source, lab, 0)
+
+        preview.animationsEnabled = false
+        preview.toggleGroup(key)
+        compare(lab.rotation, 180)
+        preview.toggleGroup(key)
+        compare(lab.rotation, 0)
     }
 
     function test_clear_all_motion() {

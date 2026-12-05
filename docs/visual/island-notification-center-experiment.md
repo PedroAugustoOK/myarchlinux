@@ -97,6 +97,7 @@ Five focused Qt 6.12.1 offscreen/software history runs passed. The
 complete isolated suite reported 19 Python, 159 differential Qt,
 148 integrated Qt and 18 compact Qt passes with zero failures and
 the known software-shadow skip.
+
 ## Compact history header keyboard controls
 
 The laboratory header exposes Mute and Clear All in the Tab sequence.
@@ -112,3 +113,23 @@ an animated keyboard clear, a synthetic arrival survives while the
 previous entries are removed. The existing clear snapshot and its 180 ms
 interval remain in effect. The focused cases passed at scales 1, 1.25,
 1.5 and 2. The pre-change control failed the Tab assertion for Mute.
+
+## Paired group chevron rotation
+
+The pinned [group delegate](../../experiments/visual/original/NotificationGroupDelegate.qml#L204)
+rotates its down chevron from 0° to 180° when expanded and back to 0° when
+collapsed. The template uses `Constants.animNormal` with OutQuint easing.
+At Minflair `d2d47d0`, that duration is 250 ms at its default motion factor.
+The laboratory rotates its own navigation mark and applies these endpoints
+immediately when laboratory animations are disabled.
+
+The [paired test](../../tests/qml/tst_notification_history.qml) instantiates
+the unmodified source group with inert icon, child-item and utility
+collaborators. Both groups receive two notifications from the same fictional
+application. In the pre-change control, the source reached an intermediate
+angle while the lab's rotation property stayed at 0°. In five focused
+offscreen/software runs after the change, each direction yielded 13–14
+changing intermediate source samples and matching laboratory angles at
+the sampled points. The endpoints were verified in both directions and
+with laboratory animations disabled. This scope is rotation of the local
+mark. Source glyph raster and group layout have separate evidence.
