@@ -393,3 +393,28 @@ destructions. The bar reservation remained 26 and returned to zero at exit.
 
 The 20-test Qt suite passed, including simulated menu-only activation, right
 click, Shift+F10, ordinary activation and the empty state.
+
+## Read-only NetworkManager Wi-Fi pilot
+
+Starting the experimental host with `MYARCH_WIFI=networkmanager` enables the
+[NetworkManager adapter](../../experiments/visual/straight-bar/NetworkManagerWifi.qml).
+It prefers a connected Wi-Fi adapter, falling back to the first available
+one, and reports the software and hardware radio state, current connection,
+and cached entries with signal and security type. The existing panel displays
+observed fields and uses a non-editable radio indicator. The adapter neither
+starts a scan nor calls network, DNS or connection mutation methods.
+[Quickshell NetworkManager backend](https://quickshell.org/docs/v0.3.2/types/Quickshell.Networking/).
+
+A private offscreen Quickshell process opened the panel against the notebook's
+NetworkManager. It agreed with `nmcli` on an enabled radio, one cached entry
+and one active connection, with a signal within the expected range. The
+`nmcli --rescan no` before/after observations matched. The probe recorded
+counts and booleans without network names or addresses. With an unreachable
+system bus, the same probe showed the unavailable state and no cache.
+A private Wayland run confirmed the 384 × 172 unavailable panel, direct
+switching to Bluetooth and the unchanged 26-unit bar reservation.
+
+Qt lint passed for the adapter and Wi-Fi controls. All 21 offscreen Qt checks
+passed, including the read-only radio, connected and cached fixture rows,
+and removing a selected entry while the panel is open. Network changes and
+Bluetooth integration have separate test scopes.

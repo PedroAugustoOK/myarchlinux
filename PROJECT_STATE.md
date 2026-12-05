@@ -82,7 +82,10 @@ collects the measured contracts and differences for owner review.
   without adding a bar reservation. The Omarchy workstation has separate
   validation pending.
 - [Wi-Fi and Bluetooth](docs/audits/2026-12-04-straight-bar-wayland-host.md#wireless-panel-surfaces)
-  open as separate surfaces in the private host with synthetic data and actions.
+  open as separate surfaces in the private host. The
+  [read-only Wi-Fi pilot](docs/audits/2026-12-04-straight-bar-wayland-host.md#read-only-networkmanager-wi-fi-pilot)
+  reads NetworkManager radio state, the active connection and cached access
+  points. Bluetooth and the default visual preview use synthetic fixtures.
 - The [Volume panel](experiments/visual/straight-bar/preview-volume.png) adds
   synthetic device selection, mute and separate output, input and app levels.
   [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#volume-panel).

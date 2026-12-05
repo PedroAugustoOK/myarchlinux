@@ -73,6 +73,12 @@ ShellRoot {
                 }
             }
 
+            Loader {
+                id: wifiBackend
+
+                source: Quickshell.env("MYARCH_WIFI") === "networkmanager" ? "NetworkManagerWifi.qml" : ""
+            }
+
             BarPanelSurface {
                 id: wifi
 
@@ -83,6 +89,7 @@ ShellRoot {
                 panel: WifiPanel {
                     id: wifiPanel
 
+                    networkStatus: wifiBackend.item
                     parent: wifi.contentItem
                     width: parent.width
                     height: parent.height

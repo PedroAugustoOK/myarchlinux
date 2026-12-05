@@ -597,6 +597,49 @@ TestCase {
         tryCompare(bluetooth, "visible", false)
     }
 
+    Component {
+        id: wifiStatusFixture
+
+        QtObject {
+            property bool available: true
+            property bool enabled: true
+            property bool hardwareEnabled: true
+            property string interfaceName: "test-wifi"
+            property var entries: [
+                { name: "Connected test", connected: true, known: true, signal: 78, security: "Wpa2Psk" },
+                { name: "Cached test", connected: false, known: false, signal: 45, security: "Aberta" }
+            ]
+        }
+    }
+
+    function test_wifi_networkmanager_state() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 220 })
+        verify(preview)
+        const backend = createTemporaryObject(wifiStatusFixture, test)
+        const wifi = findChild(preview, "wifiPanel")
+        wifi.networkStatus = backend
+        wifi.open()
+        tryCompare(wifi, "opened", true)
+        const toggle = findChild(wifi.contentItem, "wifiPanelToggle")
+        compare(toggle.checked, true)
+        compare(toggle.enabled, false)
+        compare(wifi.connectedNetwork, "Connected test")
+        compare(wifi.networks.map(entry => entry.name), ["Cached test"])
+        wifi.selectedNetwork = "Cached test"
+        compare(wifi.selectedEntry.security, "Aberta")
+        backend.entries = backend.entries.slice(0, 1)
+        tryCompare(wifi, "selectedNetwork", "")
+
+        backend.enabled = false
+        backend.available = false
+        tryCompare(wifi, "radioEnabled", false)
+        compare(wifi.disabledTitle, "Wi-Fi indisponível")
+        compare(wifi.disabledMessage, "Nenhum adaptador disponível.")
+        compare(toggle.enabled, false)
+    }
+
     function test_workspace_activation() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

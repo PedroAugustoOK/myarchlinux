@@ -15,6 +15,8 @@ Popup {
     required property Component body
     property string subtitle
     property bool radioEnabled: true
+    property bool radioWritable: true
+    property string disabledTitle: title + " desativado"
     property int preferredHeight: 520
     readonly property int preferredWidth: 384
     readonly property int panelHeight: radioEnabled ? preferredHeight : 172
@@ -84,6 +86,8 @@ Popup {
 
                 objectName: panel.objectName + "Toggle"
                 checked: panel.radioEnabled
+                enabled: panel.radioWritable
+                opacity: enabled ? 1 : 0.6
                 Accessible.name: panel.title
                 onToggled: panel.radioEnabled = checked
 
@@ -147,7 +151,7 @@ Popup {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: panel.title + " desativado"
+                    text: panel.disabledTitle
                     color: panel.foreground
                     font.family: panel.fontFamily
                     font.pixelSize: 13
