@@ -48,6 +48,18 @@ TestCase {
         }
     }
 
+    Component {
+        id: sourceNotificationFixture
+
+        QtObject {
+            required property string appName
+            required property string summary
+            required property string body
+            required property int notificationId
+            required property double timestamp
+        }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: "#030107"
@@ -281,6 +293,94 @@ TestCase {
         compare(lab.rotation, 180)
         preview.toggleGroup(key)
         compare(lab.rotation, 0)
+    }
+
+    function exposedChildHeight(child, clip) {
+        const top = child.mapToItem(clip, 0, 0).y
+        return Math.max(0, Math.min(child.height, clip.height - top))
+    }
+
+    function compareChildReveal(sourceChild, sourceClip, labChild, labClip, expanding) {
+        const childHeight = labChild.height
+        const sourceTarget = expanding ? childHeight + 1 : 0
+        const labTarget = expanding ? childHeight : 0
+        let previousSource = sourceClip.height
+        let previousLab = labClip.height
+        let partialSamples = 0
+        let maxClipGap = 0
+        let maxExposureGap = 0
+        for (let sample = 0; sample < 24; ++sample) {
+            wait(16)
+            const sourceHeight = sourceClip.height
+            const labHeight = labClip.height
+            const sourceExposed = exposedChildHeight(sourceChild, sourceClip)
+            const labExposed = exposedChildHeight(labChild, labClip)
+            verify(sourceChild.visible && labChild.visible, "clipping controls the reveal")
+            verify(expanding ? sourceHeight >= previousSource : sourceHeight <= previousSource)
+            verify(expanding ? labHeight >= previousLab : labHeight <= previousLab)
+            if (sourceHeight !== previousSource && sourceExposed > 0 && sourceExposed < childHeight
+                    && labExposed > 0 && labExposed < childHeight)
+                ++partialSamples
+            maxClipGap = Math.max(maxClipGap, Math.abs(sourceHeight - labHeight))
+            maxExposureGap = Math.max(maxExposureGap, Math.abs(sourceExposed - labExposed))
+            previousSource = sourceHeight
+            previousLab = labHeight
+            if (sourceHeight === sourceTarget && labHeight === labTarget)
+                break
+        }
+        verify(partialSamples >= 2, "both children are partially exposed at multiple samples")
+        compare(sourceClip.height, sourceTarget)
+        compare(labClip.height, labTarget)
+        compare(exposedChildHeight(sourceChild, sourceClip), expanding ? childHeight : 0)
+        compare(exposedChildHeight(labChild, labClip), expanding ? childHeight : 0)
+        console.info("History child reveal", expanding ? "expand" : "collapse",
+                     "partial samples", partialSamples, "largest clip gap", maxClipGap,
+                     "largest exposure gap", maxExposureGap)
+    }
+
+    function test_group_child_clipping() {
+        panelWidth = 260
+        entries = [
+            { appName: "Example Mail", summary: "First", body: "Synthetic message",
+              notificationId: 1, timestamp: 5000 },
+            { appName: "Example Mail", summary: "Second", body: "Synthetic reminder",
+              notificationId: 2, timestamp: 6000 }
+        ]
+        // The source omits its latest row by object identity.
+        sourceEntries = entries.map(entry => createTemporaryObject(sourceNotificationFixture, test, entry))
+        const group = createTemporaryObject(sourceGroupFixture, test, { groupData: reference.groupedModel[0] })
+        verify(group)
+        compare(group.restItems.map(item => item.notificationId), [1])
+        const labList = findChild(preview, "historyList")
+        tryVerify(() => labList.itemAtIndex(0) !== null)
+        const labGroup = labList.itemAtIndex(0)
+        const sourceChild = findMatching(group, item => item.flat === true && item.notifData?.notificationId === 1)
+        const labChild = findMatching(labGroup, item => item.notification?.notificationId === 1)
+        verify(sourceChild && labChild)
+        tryVerify(() => labChild.height > 0)
+        // Match the inert source row to the laid-out synthetic laboratory row.
+        sourceChild.height = labChild.height
+        const sourceClip = sourceChild.parent.parent.parent
+        const labClip = labChild.parent.parent
+        verify(sourceClip.clip && labClip.clip)
+        compare(sourceClip.width, panelWidth)
+        compare(labClip.width, panelWidth)
+        compare(sourceChild.height, labChild.height)
+        compare(sourceChild.mapToItem(sourceClip, 0, 0).y, 1)
+        compare(labChild.mapToItem(labClip, 0, 0).y, 0)
+        compare(sourceClip.height, 0)
+        compare(labClip.height, 0)
+        compare(exposedChildHeight(sourceChild, sourceClip), 0)
+        compare(exposedChildHeight(labChild, labClip), 0)
+        console.info("History child reveal width", panelWidth, "matched child height", labChild.height)
+
+        preview.animationsEnabled = true
+        group.expanded = true
+        preview.toggleGroup(labGroup.groupData.key)
+        compareChildReveal(sourceChild, sourceClip, labChild, labClip, true)
+        group.expanded = false
+        preview.toggleGroup(labGroup.groupData.key)
+        compareChildReveal(sourceChild, sourceClip, labChild, labClip, false)
     }
 
     function test_clear_all_motion() {

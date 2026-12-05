@@ -2,10 +2,11 @@
 
 - **Round** `island-notification-group-clipping`
 - **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex samples the pinned and laboratory group child regions during expansion and collapse.
+- **Status** `Ready for review`
+- **Next actor and action** Codex verifies the published delivery against the plan and records the follow-up for the opening timing discrepancy.
 - **Comparison base** `ad3e1a54a4656a570a197de56be0e464d8b17be5`
 - **Work branch** `main`
+- **Delivery** The commit publishing this entry.
 - **Authorization** Resume the published V23-07 handoff within the isolated visual laboratory.
 
 > Veja o estado atual do repositório e retome o trabalho de onde paramos.
@@ -26,3 +27,25 @@
 The StatusNotifier failure state and session handoff are recorded at
 `ad3e1a5`. The [paired chevron evidence](../visual/island-notification-center-experiment.md#paired-group-chevron-rotation)
 is the starting point for this round.
+
+## Result
+
+The [paired clipping evidence](../visual/island-notification-center-experiment.md#paired-notification-group-child-clipping)
+records five focused offscreen/software runs at 260 logical units.
+The 98-unit synthetic child stayed effectively visible in QML as each
+wrapper changed its exposed height. The source clip was one unit taller
+when expanded because it includes a divider. The five focused runs had
+opening and closing exposure gaps below one unit. The complete
+differential suite observed an opening gap up to 12.99 units and a
+closing gap below one unit. The result covers geometric clipping of
+one child. The opening discrepancy needs timing evidence before a
+presentation change can be evaluated.
+
+## Verification
+
+`python -m unittest discover -s tests -v` passed all 24 Python tests
+in 138.714 seconds. On Qt 6.12.1 with offscreen software rendering,
+the nested suites reported 167 differential passes with the existing
+software-shadow skip, 149 integrated passes, 26 compact passes and
+23 straight-bar passes. The differential suite completed in 40.379
+seconds of Qt time. `git diff --check ad3e1a5` passed.

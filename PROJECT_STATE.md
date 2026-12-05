@@ -56,6 +56,11 @@ collects the measured contracts and differences for owner review.
   has paired motion evidence and a laboratory repeat-click guard.
   [Compact group keyboard access](docs/visual/island-notification-center-experiment.md#compact-notification-group-keyboard-toggle)
   covers a partially clipped header and expansion in both routes.
+  [Paired child clipping](docs/visual/island-notification-center-experiment.md#paired-notification-group-child-clipping)
+  covers geometric reveal during group expansion and collapse at equal
+  synthetic child heights. The expanded and collapsed endpoints repeated.
+  The larger opening gap seen in the full differential suite needs
+  first-movement timing evidence.
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
@@ -151,7 +156,7 @@ collects the measured contracts and differences for owner review.
 
 The [repository test command](docs/project/CHATGPT.md#validation-environments)
 now discovers the [straight-bar Qt suite](docs/audits/2026-12-04-straight-bar-wayland-host.md#straight-bar-qt-suite-discovery).
-The complete notebook run reported 24 Python passes, with 166 differential
+The complete notification-clipping run reported 24 Python passes, with 167 differential
 Qt passes and one skip, 149 integrated Qt passes, 26 compact Qt passes,
 and 23 straight-bar Qt passes. The known software-shadow skip, the [pinned
 WidgetLoader warning](docs/visual/island-center-expansion.md#widgetloader-warning-provenance)

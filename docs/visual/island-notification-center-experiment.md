@@ -134,6 +134,49 @@ the sampled points. The endpoints were verified in both directions and
 with laboratory animations disabled. This scope is rotation of the local
 mark. Source glyph raster and group layout have separate evidence.
 
+## Paired notification group child clipping
+
+The [Minflair group at `d2d47d0`](../../experiments/visual/original/NotificationGroupDelegate.qml#L232)
+animates the height of a clipped wrapper from zero to the rest column's
+implicit height. Each child is preceded by a one-unit divider. The
+[laboratory group](../../experiments/visual/preview/panels/NotificationGroup.qml#L89)
+also animates a clipped wrapper. Its first child starts at the wrapper
+origin. Both use OutQuint easing with a 250 ms duration in this fixture.
+
+The [paired Qt case](../../tests/qml/tst_notification_history.qml)
+uses a 260-unit group width and two fictional notifications from one
+application. The source uses QObject-backed entries so the delegate's
+identity comparison excludes the latest entry from the clipped region.
+The first probe with plain JavaScript objects produced two source children.
+The corrected fixture asserts the child ID before measurement and sets
+the inert source child's height to the measured laboratory height. The
+height exposed by the wrapper is computed from the child's bounds in
+wrapper coordinates. The test checks intermediate exposure in both
+directions, settled wrapper heights and effective QML visibility.
+
+Five focused runs with Qt 6.12.1 offscreen and software rendering agreed
+on a 98-unit child, a 99-unit expanded source clip and a 98-unit expanded
+laboratory clip. The extra unit is the source divider. Both clips
+settled at zero on collapse, with both children still effectively
+`visible` in QML. At the sampled points, the five runs showed 14
+simultaneous partial exposures while opening and 8–9 while closing. The
+largest differences in exposed child height were 0.71 logical unit
+while opening and 0.99 while closing, rounded up to two decimal places.
+The largest sampled wrapper-height gap was one unit.
+
+The complete differential suite reproduced the endpoints and yielded
+14 opening and 8 closing partial samples. Its largest opening gap was
+11.99 units for the wrapper height and 12.99 units for the exposed
+child height, rounded up. The closing gaps were below one unit.
+The sampler reads both sides after the same wait and does not track
+the first rendered frame of each animation. Their start phase is a
+possible contributor to the larger opening gap. The measurements do
+not establish its cause.
+
+These measurements cover bounds and clipping geometry for one child.
+Rendered pixels, input during movement and reversal before settling
+remain outside this case.
+
 ## Individual notification removal
 
 The pinned [item delegate](../../experiments/visual/original/NotificationItemDelegate.qml)
