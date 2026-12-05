@@ -2,11 +2,11 @@
 
 - **Round** `straight-bar-statusnotifier-unavailable-state`
 - **Roadmap item** [Straight-bar service pilots](../../ROADMAP.md#development-phases)
-- **Status** `Ready for review`
-- **Next actor and action** Codex confirms the published tray delivery and the standard regression before updating the session handoff.
+- **Status** `Completed`
+- **Next actor and action** Codex resumes V23-07 with the paired notification group fixture. At the same synthetic width and with matching synthetic child heights, sample the clipped child region during expansion and collapse, including intermediate height and visibility. Record the result before proposing changes.
 - **Comparison base** `99f1fb51bff65aedd0b51ff561edce86da7ef565`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry adds the StatusNotifier load error label and its evidence.
+- **Delivery** `d17d60da8f26e000fbd49f5b19a28939223e8e7e`
 - **Authorization** Continue the existing opt-in tray experiment and validate its adapter failure state with private services.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -35,4 +35,23 @@ The [private tray controls](../audits/2026-12-04-straight-bar-wayland-host.md#st
 reproduced the wrong preview text on explicit import failure and confirmed
 three distinct messages after the fix. The private native-menu regression and
 lint passed. The Qt fixture covers the new text and its transition to the
-empty native list. The full regression is in progress.
+empty native list.
+
+## Review and session checkpoint
+
+The delivery SHA matched remote `main`. The default, native empty and
+adapter error states were observed separately in the private host. The
+native-menu check verified that dispatch and dismissal still work with
+registered synthetic items. The load-error label applies to the explicit
+adapter import and the tests ran outside the active desktop session.
+
+`python -m unittest discover -s tests -v` passed all 24 Python tests in
+138.166 seconds. Qt reported 166 differential passes with the existing
+software-shadow skip, 149 integrated, 26 compact and 23 straight-bar
+passes. `git diff --check` passed against the comparison base.
+
+The five-hour Codex usage window reported 88% at the end of development.
+Resume from the [paired chevron fixture](../../tests/qml/tst_notification_history.qml)
+and the [group-motion evidence](../visual/island-notification-center-experiment.md#paired-group-chevron-rotation).
+The height and clipping study is pending. The [visual quality gate](../visual/island-visual-quality-gate.md#current-island-visual-v1-gate)
+still awaits owner review.

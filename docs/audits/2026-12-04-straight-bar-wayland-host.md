@@ -427,9 +427,9 @@ The host now forwards the explicit Loader error to the tray panel. Three
 private controls read the visible label after opening the layer by IPC.
 The default preview showed `Nenhum item nesta prévia`, the loaded adapter
 with no registered items showed `Nenhum aplicativo na bandeja`, and the
-failed import showed `Bandeja do sistema indisponível`. The only loader
-error was the deliberately unresolved import. The panel still released the
-bar reservation at shutdown in all three cases. This diagnostic concerns
+failed import showed `Bandeja do sistema indisponível` alongside the loader's
+import diagnostic. Stopping each host released the bar reservation in all
+three cases. This diagnostic concerns
 QML adapter loading. The installed Quickshell 0.3.2 SystemTray QML metadata
 exposes an item model and registration signals without a bus readiness property.
 
