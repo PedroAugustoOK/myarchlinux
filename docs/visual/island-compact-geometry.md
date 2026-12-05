@@ -159,3 +159,40 @@ Dashboard nested wheel and System Usage popup checks. The recorded
 Wallpaper incubation messages appeared during the matrix at both
 ratios. These results cover the selected synthetic checks at those
 ratios. Physical compositor and multi-output scaling are separate.
+## Short viewport inventory
+
+At MyArchLinux `68a998f`, a disposable Qt Quick probe surveyed the
+settled shell and loaded content of the 12 named preview panels. It
+used scenes of 320 × 360 and 640 × 360, plus a 320 × 720 control,
+with both host modes and animations disabled. Music had a synthetic
+player available and the tray used its default populated group.
+The probe waited for each named panel's Loader, allowed 80 ms of
+event processing, mapped both items to the scene and closed the
+panel before moving to the next. This follows the host loop in
+[`test_scene_bounds_matrix`](../../tests/compact35/tst_access.qml).
+
+Qt 6.12.1 offscreen/software returned 72 observations per run.
+Two runs at scale 1 and another at scale 1.5 reported equal logical
+bounds for all observations. At height 360 the following vertical
+measurements applied to both widths and routes.
+
+| Panel | Shell height | Content height | Shell below scene |
+| --- | ---: | ---: | ---: |
+| Dashboard, Control Center, System Usage | 332 | 300 | 0 |
+| Launcher, Clipboard, Notification History | 332 | 300 | 0 |
+| Calendar | 355 | 323 | 7 |
+| Wallpaper | 248 | 216 | 0 |
+| Music | 194 | 162 | 0 |
+| Power Menu, Screenshot | 48 | 48 | 0 |
+| Tray sample | 283 | 251 | 0 |
+
+There was no horizontal overflow or overflow in the 720-high control.
+For Calendar, the shell started at y = 12 and ended at y = 367. The
+calendar content occupied y = 28 through y = 351. The overflow
+is in the surrounding surface. The [Calendar widget](../../experiments/visual/adapted/CalendarWidget.qml#L63)
+reports its layout's natural height, and the [preview host](../../experiments/visual/preview/PreviewScene.qml#L309)
+adds the panel padding.
+
+These are settled default geometry observations. Popups, expanded
+rows, text input and longer models have individual interaction
+evidence. Calendar's short shell is the next bounded case.

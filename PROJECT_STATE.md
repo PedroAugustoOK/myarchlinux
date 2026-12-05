@@ -46,6 +46,9 @@ collects the measured contracts and differences for owner review.
   [Short Launcher actions](docs/visual/island-launcher-experiment.md#keyboard-actions-in-a-short-viewport)
   stay reachable at 320 × 220, including the selected action in a row
   taller than the visible list.
+  The [short bounds inventory](docs/visual/island-compact-geometry.md#short-viewport-inventory)
+  found a 7-unit Calendar shell overflow at height 360. The other
+  eleven default panels fit at the measured sizes.
 - V23-03 icon fidelity: **partially resolved; active refinement concluded**;
   remaining visual differences are proposed for acceptance, not user-approved.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private

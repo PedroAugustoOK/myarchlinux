@@ -2,10 +2,11 @@
 
 - **Round** `island-short-viewport-inventory`
 - **Roadmap item** [Compact geometry](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex measures settled preview panel bounds in short synthetic scenes.
+- **Status** `Ready for review`
+- **Next actor and action** Codex reviews the published bounds inventory and records the Calendar follow-up.
 - **Comparison base** `68a998f824648bfb26b848ba4d7dee42ddaa404f`
 - **Work branch** `main`
+- **Delivery** The commit publishing this entry.
 - **Authorization** Continue the isolated visual inventory and publish the reviewed evidence and next bounded task before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -27,3 +28,17 @@
 The [short System Usage selector case](../visual/island-system-usage-experiment.md#keyboard-selectors-in-short-windows)
 was delivered in `2f40e86` and reviewed in `68a998f`. The focused
 selector and popup fit the tested scene in both preview routes.
+
+## Result and verification
+
+The [bounds inventory](../visual/island-compact-geometry.md#short-viewport-inventory)
+measured 72 observations in each of three isolated Qt 6.12.1
+offscreen/software runs. Two scale-1 runs and one at 1.5 had equal
+logical bounds. In both height-360 scenes and both routes, Calendar's
+shell ended at y = 367 and its content at y = 351. The other 11
+default panels fit. The 720-high control fit in both routes.
+
+Each probe reported three Qt passes including setup and cleanup.
+The round changed the evidence and roadmap. The last complete
+repository suite remains the System Usage run at `2f40e86`.
+`git diff --check 68a998f` passed.
