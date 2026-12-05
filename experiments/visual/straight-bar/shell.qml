@@ -40,6 +40,14 @@ ShellRoot {
                 occupiedWorkspaces: Hyprland.workspaces.values
                     .filter(workspace => workspace.id > 0 && workspace.toplevels.values.length > 0)
                     .map(workspace => workspace.id)
+                onWorkspaceRequested: workspace => {
+                    if (workspace === activeWorkspace)
+                        return
+                    if (Hyprland.usingLua)
+                        Hyprland.dispatch(`hl.dsp.focus({ workspace = "${workspace}" })`)
+                    else
+                        Hyprland.dispatch(`workspace ${workspace}`)
+                }
                 onPanelRequested: name => {
                     const target = barWindow.panels[name]
                     for (const surface of Object.values(barWindow.panels)) {

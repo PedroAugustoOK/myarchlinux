@@ -2,8 +2,8 @@
 
 - **Round** `straight-bar-workspace-activation`
 - **Roadmap item** [Project-owned shell design](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`
-- **Next actor and action** Codex connects the numbered workspace cells to activation in Qt and Hyprland.
+- **Status** `Completed`
+- **Next actor and action** Codex plans the PipeWire Volume integration in a private session.
 - **Comparison base** `c88cc39a3769ba6588aebbb5406526cca3c5ba0d`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -20,3 +20,12 @@
 - Verify click, keyboard and accessibility behavior where applicable,
   the five fixed workspace cells, occupied extra workspaces and the existing
   launcher and bar reservation in the private compositor.
+
+
+## Result and review
+
+- Workspace cells activate the local Qt fixture and request workspace focus in
+  Hyprland. The runtime remains the source of active and occupied state.
+- Three private Hyprland runs passed the click, extra-workspace and
+  reservation checks. The standalone Qt suite passed 18 checks.
+  [Workspace activation evidence](../audits/2026-12-04-straight-bar-wayland-host.md#workspace-activation).

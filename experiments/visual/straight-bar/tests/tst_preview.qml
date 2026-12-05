@@ -467,6 +467,40 @@ TestCase {
         tryCompare(bluetooth, "visible", false)
     }
 
+    function test_workspace_activation() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 220 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const bar = findChild(preview, "topBar")
+        const workspaces = findChild(preview, "workspaces")
+        tryCompare(bar, "width", 320)
+        tryVerify(() => workspaces.itemAtIndex(5) !== null)
+
+        const empty = workspaces.itemAtIndex(2)
+        compare(empty.Accessible.role, Accessible.Button)
+        compare(empty.Accessible.name, "Workspace 3")
+        compare(empty.Accessible.checked, false)
+        mouseClick(empty)
+        tryCompare(bar, "activeWorkspace", 3)
+        compare(empty.Accessible.checked, true)
+        compare(empty.color, bar.activeColor)
+        compare(bar.occupiedWorkspaces, [2, 4, 7])
+
+        const occupied = workspaces.itemAtIndex(5)
+        occupied.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(bar, "activeWorkspace", 7)
+        compare(workspaces.itemAtIndex(2).color, bar.emptyColor)
+        compare(occupied.Accessible.checked, true)
+
+        workspaces.itemAtIndex(0).Accessible.pressAction()
+        tryCompare(bar, "activeWorkspace", 1)
+        compare(bar.visibleWorkspaces, [1, 2, 3, 4, 5, 7])
+    }
+
     function test_preview(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

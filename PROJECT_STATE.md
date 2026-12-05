@@ -68,7 +68,9 @@ collects the measured contracts and differences for owner review.
 - The [straight bar host](docs/audits/2026-12-04-straight-bar-wayland-host.md)
   passed single-output reservation and keyboard focus checks in private Hyprland.
   Its [workspace numbers](docs/audits/2026-12-04-straight-bar-wayland-host.md#read-only-workspace-state)
-  now follow the isolated compositor's active and occupied workspaces. The
+  follow the isolated compositor's active and occupied workspaces. They
+  [activate workspaces on click](docs/audits/2026-12-04-straight-bar-wayland-host.md#workspace-activation)
+  and support keyboard activation in the Qt preview. The
   [clock](docs/audits/2026-12-04-straight-bar-wayland-host.md#local-clock) reads
   local date and time, with both display formats verified in isolation.
 - The [Wayland launcher](docs/audits/2026-12-04-straight-bar-wayland-host.md#launcher-surface-and-keyboard-focus)

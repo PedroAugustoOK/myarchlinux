@@ -22,6 +22,7 @@ Window {
         width: parent.width
         height: implicitHeight
         activePanel: Object.keys(preview.panels).find(name => preview.panels[name].visible) ?? ""
+        onWorkspaceRequested: workspace => bar.activeWorkspace = workspace
         onPanelRequested: name => {
             const target = preview.panels[name]
             for (const panel of Object.values(preview.panels)) {

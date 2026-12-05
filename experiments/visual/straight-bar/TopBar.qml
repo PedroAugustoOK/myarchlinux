@@ -10,6 +10,7 @@ Rectangle {
     property bool twelveHourClock: false
     property string activePanel
     signal panelRequested(string name)
+    signal workspaceRequested(int workspace)
     readonly property list<int> visibleWorkspaces: {
         const numbers = new Set([1, 2, 3, 4, 5])
         for (const workspace of occupiedWorkspaces) {
@@ -83,6 +84,8 @@ Rectangle {
         }
 
         delegate: Text {
+            id: cell
+
             required property int modelData
             width: workspaces.cellWidth
             height: bar.height
@@ -94,6 +97,25 @@ Rectangle {
             font.family: bar.textFamily
             font.pixelSize: bar.compact ? 11 : 13
             font.weight: modelData === bar.activeWorkspace ? Font.Medium : Font.Normal
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Workspace %1").arg(modelData)
+            Accessible.checkable: true
+            Accessible.checked: modelData === bar.activeWorkspace
+            Accessible.onPressAction: bar.workspaceRequested(modelData)
+            Keys.onReturnPressed: bar.workspaceRequested(modelData)
+            Keys.onEnterPressed: bar.workspaceRequested(modelData)
+            Keys.onSpacePressed: bar.workspaceRequested(modelData)
+
+            TapHandler { onTapped: bar.workspaceRequested(cell.modelData) }
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 2
+                visible: cell.activeFocus
+                color: "transparent"
+                border.color: bar.activeColor
+            }
         }
     }
 

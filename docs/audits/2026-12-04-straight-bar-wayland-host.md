@@ -298,3 +298,24 @@ The 17 straight-bar Qt checks and four targeted catalog tests passed. The
 catalog tests cover the disposable and inherited XDG search paths. The
 disposable-profile Hyprland launcher also passed after the helper gained the
 explicit source options.
+
+## Workspace activation
+
+The numbered cells emit a workspace request by click. The Qt preview also
+supports keyboard focus, Return, Space and the accessible press action. It
+updates its fixture locally. The Wayland bar sends the Hyprland dispatcher
+request and derives the selected style from the compositor's response.
+Requesting the active workspace is a no-op. [Quickshell Hyprland dispatch](https://quickshell.org/docs/v0.3.2/types/Quickshell.Hyprland/Hyprland/#func-dispatch).
+
+In three private Hyprland 0.57.2 runs, clicking empty workspace 3 activated
+it while the original app remained in workspace 1. Workspace 7 appeared
+while occupied and switched when clicked. After its only window closed,
+it remained visible while active and disappeared after clicking 2.
+The control returned to 1. Each step matched the reported workspace ID,
+window counts and captured number colors. The bar reservation measured
+0, 26 and 0 across startup and exit. The separate launcher focus check
+continued to pass. The tested compositor loaded Lua configuration.
+The compatibility branch for older Hyprland configuration was not exercised.
+
+The 18-test standalone Qt suite passed, including mouse activation,
+Space, accessible press and the compact visibility contract.
