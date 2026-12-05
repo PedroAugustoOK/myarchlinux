@@ -2,11 +2,11 @@
 
 - **Round** `straight-bar-wifi-loader-failure`
 - **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Ready for review`
-- **Next actor and action** Codex verifies the remote delivery and reviews the fixture, backend failure, and real-service observations.
+- **Status** `Completed`
+- **Next actor and action** Codex publishes a plan to run the existing straight-bar Qt checks from the standard repository test command.
 - **Comparison base** `f0ece1963f556bfa8e69340d66398427376fcfe8`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry fixes the failed adapter load state.
+- **Delivery** `17dadbb1c139ca92f078b7fe03239d20e1f8daa6` on `origin/main`.
 - **Authorization** Continued experimental integration, using private environments for failure injection.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -38,3 +38,13 @@ The [loader error audit](../audits/2026-12-04-straight-bar-wayland-host.md#adapt
 records the faulty fixture fallback and the corrected missing-import,
 unreachable-bus and opt-out cases. The notebook aggregate read-only check,
 the targeted Qt lint, and all 23 straight-bar Qt checks passed.
+
+## Review
+
+Compared the delivery with `f0ece19`. The opt-in loader returns an
+unavailable, empty status object if its item is missing. The Qt object
+provides the change-signal contract required by the panel's Connections.
+The default path leaves the loader inactive and the panel uses fixtures.
+The captured missing-import and unreachable-bus messages were distinct.
+No changes were made to the actual NetworkManager adapter or its API calls.
+`git diff --check` passed.
