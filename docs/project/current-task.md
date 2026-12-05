@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-group-keyboard-toggle`
 - **Roadmap item** [V23-07 notification history interaction](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex confirms publication and the standard regression, then reviews focus reveal and expansion behavior.
+- **Status** `Completed`
+- **Next actor and action** Codex documents and verifies the public entry commands for the experimental straight-bar host in an isolated Hyprland session.
 - **Comparison base** `7b4d4678d83e21507e0af5ebe32daaef551e9088`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry implements group keyboard expansion in the synthetic history panel.
+- **Delivery** `52e9f0543f6ae4535d4b370141737e7e8b6a4523`
 - **Authorization** Continued keyboard interaction work with synthetic notifications and the existing isolated preview.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -38,4 +38,18 @@ The [compact group test](../visual/island-notification-center-experiment.md#comp
 passed with a partially clipped notification group in both preview routes
 at scales 1, 1.25, 1.5 and 2. It verifies reveal on focus, Enter and Space,
 rotation endpoints, retained focus and the same history IDs. The pre-change
-control failed Tab reach. The standard command runs for review.
+control failed Tab reach.
+
+## Review
+
+The grouped header uses the same toggle for pointer, keyboard and the
+accessible press action. Auto-repeat is consumed without toggling again.
+Focus scrolls the existing ListView delegate into view, with the focus
+outline limited to the header. Individual items retain their existing
+behavior. The tests cover instantiated headers in the synthetic panel.
+
+`python -m unittest discover -s tests -v` passed all 24 Python checks, with
+166 differential Qt passes and the known software-shadow skip, 149 integrated
+Qt passes, 26 compact Qt passes and 23 straight-bar Qt passes. The delivery
+SHA matched public `main`, and `git diff --check` passed against the
+comparison base.
