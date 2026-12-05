@@ -7,14 +7,24 @@ RadioPanel {
 
     objectName: "bluetoothPanel"
     title: "Bluetooth"
-    subtitle: radioEnabled ? "2 dispositivos conectados" : "Conexões sem fio"
+    subtitle: !radioEnabled ? qsTr("Conexões sem fio") : bluetoothStatus
+        ? qsTr("Dispositivos conectados: %1").arg(connectedCount) : qsTr("2 dispositivos conectados")
     glyph: "\ue1a7"
     disabledGlyph: "\ue1a9"
-    disabledMessage: "Ative para conectar dispositivos."
-    preferredHeight: 505
+    disabledTitle: bluetoothStatus && !bluetoothStatus.available ? qsTr("Bluetooth indisponível") : qsTr("Bluetooth desativado")
+    disabledMessage: !bluetoothStatus ? qsTr("Ative para conectar dispositivos.")
+        : bluetoothStatus.available ? qsTr("O rádio está desligado.") : qsTr("Nenhum adaptador disponível.")
+    radioEnabled: bluetoothStatus ? bluetoothStatus.enabled : true
+    radioWritable: bluetoothStatus === null
+    preferredHeight: bluetoothStatus ? 360 : 505
 
+    property var bluetoothStatus: null
     property string notice
-    readonly property var deviceGroups: [
+    readonly property int connectedCount: bluetoothStatus
+        ? bluetoothStatus.entries.filter(entry => entry.connected).length : deviceGroups[0].devices.length
+    readonly property var deviceGroups: bluetoothStatus ? [
+        liveGroup(qsTr("Conectados"), true), liveGroup(qsTr("Conhecidos"), false)
+    ].filter(group => group.devices.length > 0) : [
         {
             title: "Conectados",
             devices: [
@@ -38,6 +48,19 @@ RadioPanel {
             ]
         }
     ]
+
+    function liveGroup(title, connected) {
+        return {
+            title,
+            devices: bluetoothStatus.entries.filter(entry => entry.connected === connected).map(entry => ({
+                name: entry.name,
+                state: connected ? qsTr("Conectado") : qsTr("Desconectado"),
+                glyph: bluetooth.glyph,
+                mark: connected ? "✓" : "",
+                tint: connected ? "#b5dfbd" : bluetooth.muted
+            }))
+        }
+    }
 
     onAboutToShow: notice = ""
 
@@ -79,6 +102,7 @@ RadioPanel {
                     RadioRow {
                         required property var modelData
                         Layout.fillWidth: true
+                        enabled: !bluetooth.bluetoothStatus
                         text: modelData.name
                         detail: modelData.state
                         detailColor: modelData.tint
@@ -92,9 +116,21 @@ RadioPanel {
             }
         }
 
+        Text {
+            objectName: "bluetoothEmpty"
+            Layout.fillWidth: true
+            visible: bluetooth.bluetoothStatus !== null && bluetooth.deviceGroups.length === 0
+            text: qsTr("Nenhum dispositivo conhecido ou conectado.")
+            color: bluetooth.muted
+            font.family: bluetooth.fontFamily
+            font.pixelSize: 13
+            wrapMode: Text.Wrap
+        }
+
         RadioRow {
             objectName: "bluetoothScan"
             Layout.fillWidth: true
+            visible: !bluetooth.bluetoothStatus
             text: "Buscar dispositivos"
             glyph: "\ue627"
             fontFamily: bluetooth.fontFamily

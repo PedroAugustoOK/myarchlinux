@@ -98,6 +98,13 @@ ShellRoot {
                 }
             }
 
+            Loader {
+                id: bluetoothBackend
+
+                active: Quickshell.env("MYARCH_BLUETOOTH") === "bluez"
+                source: "BluezBluetooth.qml"
+            }
+
             BarPanelSurface {
                 id: bluetooth
 
@@ -108,6 +115,8 @@ ShellRoot {
                 panel: BluetoothPanel {
                     id: bluetoothPanel
 
+                    bluetoothStatus: bluetoothBackend.active
+                        ? bluetoothBackend.item ?? ({ available: false, enabled: false, entries: [] }) : null
                     parent: bluetooth.contentItem
                     width: parent.width
                     height: parent.height

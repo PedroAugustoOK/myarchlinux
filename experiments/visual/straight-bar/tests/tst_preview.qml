@@ -640,6 +640,53 @@ TestCase {
         compare(toggle.enabled, false)
     }
 
+    Component {
+        id: bluetoothStatusFixture
+
+        QtObject {
+            property bool available: true
+            property bool enabled: true
+            property var entries: [
+                { name: "Connected test", connected: true },
+                { name: "Known test", connected: false }
+            ]
+        }
+    }
+
+    function test_bluetooth_bluez_state() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 220 })
+        verify(preview)
+        const backend = createTemporaryObject(bluetoothStatusFixture, test)
+        const bluetooth = findChild(preview, "bluetoothPanel")
+        bluetooth.bluetoothStatus = backend
+        bluetooth.open()
+        tryCompare(bluetooth, "opened", true)
+        const toggle = findChild(bluetooth.contentItem, "bluetoothPanelToggle")
+        compare(toggle.checked, true)
+        compare(toggle.enabled, false)
+        compare(findChild(bluetooth.contentItem, "bluetoothScan").visible, false)
+        compare(bluetooth.deviceGroups.map(group => group.title), ["Conectados", "Conhecidos"])
+        compare(bluetooth.deviceGroups.map(group => group.devices[0].name), ["Connected test", "Known test"])
+        compare(bluetooth.connectedCount, 1)
+        mouseClick(toggle, toggle.width / 2, toggle.height / 2)
+        compare(bluetooth.radioEnabled, true)
+
+        backend.entries = [{ name: "Connected test", connected: false }]
+        tryCompare(bluetooth, "connectedCount", 0)
+        compare(bluetooth.deviceGroups.map(group => group.title), ["Conhecidos"])
+        backend.entries = []
+        tryCompare(findChild(bluetooth.contentItem, "bluetoothEmpty"), "visible", true)
+
+        backend.enabled = false
+        tryCompare(toggle, "checked", false)
+        compare(bluetooth.disabledTitle, "Bluetooth desativado")
+        backend.available = false
+        tryCompare(bluetooth, "disabledTitle", "Bluetooth indisponível")
+        compare(toggle.enabled, false)
+    }
+
     function test_workspace_activation() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

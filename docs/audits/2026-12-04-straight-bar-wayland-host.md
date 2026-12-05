@@ -418,3 +418,42 @@ Qt lint passed for the adapter and Wi-Fi controls. All 21 offscreen Qt checks
 passed, including the read-only radio, connected and cached fixture rows,
 and removing a selected entry while the panel is open. Network changes and
 Bluetooth integration have separate test scopes.
+
+## Read-only BlueZ Bluetooth pilot
+
+`MYARCH_BLUETOOTH=bluez` enables the [Bluetooth adapter](../../experiments/visual/straight-bar/BluezBluetooth.qml)
+in the experimental host. The [panel](../../experiments/visual/straight-bar/BluetoothPanel.qml)
+shows the default adapter's power, connected devices and disconnected paired
+or bonded devices. The radio and device rows are read-only and the discovery
+row is hidden. An empty powered adapter, a powered-off adapter and an
+unavailable adapter have distinct panel states. Unset `MYARCH_BLUETOOTH` and
+restart the experimental host to return to fixture data. The regular Qt
+preview always uses the fixtures.
+[Quickshell Bluetooth 0.3.2 API](https://quickshell.org/docs/v0.3.2/types/Quickshell.Bluetooth/).
+
+An offscreen Quickshell probe with private HOME, XDG and session-bus paths
+observed the notebook's BlueZ 5.88 service through its system bus. It agreed
+with an aggregate interpretation of `busctl --system --json=short call
+org.bluez / org.freedesktop.DBus.ObjectManager GetManagedObjects`: one powered
+adapter, no connected or known devices, and no discovery in progress. The
+probe logged counts and booleans. With an unreachable system bus, it reported
+unavailable while the panel opened with its read-only indicator.
+
+A private D-Bus ObjectManager fixture substituted for BlueZ. It supplied a
+connected paired device, a disconnected bonded device and an unpaired device.
+The first two appeared in separate groups. The unpaired device appeared only
+after receiving a connected signal. A former connected device moved to the
+known group, an external power change unchecked the radio indicator, and
+removing the adapter and devices cleared the model. The fixture received one
+`GetManagedObjects` call. Physical device transitions remain untested.
+
+The private Wayland host showed the 384 × 172 unavailable Bluetooth surface,
+switched from the fixture Wi-Fi panel, and dismissed it on a second click.
+The top reservation was 0 before startup, 26 while running, and 0 after exit.
+The 22-check offscreen straight-bar Qt suite passed, including a disabled
+radio interaction and live-style group, empty, disabled and unavailable
+states. `qmllint` passed for `BluetoothPanel.qml`. Qt's linter could not
+resolve the type of `Bluetooth.defaultAdapter` from Quickshell's metadata.
+The offscreen and Wayland runtime probes successfully loaded that binding.
+Quickshell reported its installed Qt build/runtime patch-level mismatch in
+the probes.

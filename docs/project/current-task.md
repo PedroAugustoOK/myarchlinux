@@ -2,11 +2,11 @@
 
 - **Round** `straight-bar-bluez-read-pilot`
 - **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`
-- **Next actor and action** Codex resumes with the read-only BlueZ adapter for the Bluetooth panel.
+- **Status** `Ready for review`
+- **Next actor and action** Codex verifies publication, reviews the Bluetooth diff against the comparison base, and records the repository-suite result.
 - **Comparison base** `65fe0ae7988cdaf776d25269a2461565f8a7ef19`
 - **Work branch** `main`
-- **Delivery** Pending implementation.
+- **Delivery** The commit publishing this entry implements the read-only BlueZ pilot.
 - **Authorization** The owner authorized continued integration and asked for a published handoff near the five-hour usage limit.
 
 > você tem autorização total para fazer tudo. Siga e verifique o limite de cinco horas, se chegar perto do fim autualize o repositório e tudo que for preciso para eu continuar em outra sessão.
@@ -49,6 +49,6 @@ The owner renewed the authorization at resumption.
   and [read-only Wi-Fi](../audits/2026-12-04-straight-bar-wayland-host.md#read-only-networkmanager-wi-fi-pilot).
 - The latest standalone straight-bar Qt suite passed 21 checks. The four
   targeted desktop-entry tests passed during the launcher round.
-- BlueZ implementation has not begun. The next round can start from this
-  published checkout and its versioned tests. The earlier temporary
-  compositor fixtures are not required to resume the code.
+- The [Bluetooth pilot](../audits/2026-12-04-straight-bar-wayland-host.md#read-only-bluez-bluetooth-pilot)
+  passed notebook aggregate comparison, private D-Bus transitions, the
+  private Wayland unavailable path and 22 standalone Qt checks.
