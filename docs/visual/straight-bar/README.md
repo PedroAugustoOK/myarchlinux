@@ -40,6 +40,8 @@ possible surfaces for subsequent designs.
 
 ### Wi-Fi and Bluetooth
 
+[Current panel designs and screenshots](wireless/README.md)
+
 - [Bluetooth.svg](references/Wifi%20e%20Bluetooth/Bluetooth.svg)
 - [Wifi e Bluetooth se desativados.png](references/Wifi%20e%20Bluetooth/Wifi%20e%20Bluetooth%20se%20desativados.png)
 - [Wifi.png](references/Wifi%20e%20Bluetooth/Wifi.png)

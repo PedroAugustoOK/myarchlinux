@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 
 Popup {
     id: panel
@@ -9,6 +10,7 @@ Popup {
     required property string fontFamily
     required property string iconFamily
     required property string title
+    required property string radioName
     required property string glyph
     required property string disabledGlyph
     required property string disabledMessage
@@ -16,6 +18,8 @@ Popup {
     property string subtitle
     property bool radioEnabled: true
     property bool radioWritable: true
+    property bool showBack: false
+    signal backRequested()
     property string disabledTitle: title + " desativado"
     property int preferredHeight: 520
     readonly property int preferredWidth: 384
@@ -34,13 +38,46 @@ Popup {
     closePolicy: Popup.CloseOnEscape
 
     function resetScroll() {
-        const viewport = scroll.contentItem as Flickable
-        if (viewport)
-            viewport.contentY = 0
+        viewport.contentY = 0
+    }
+
+    function focusHeader() {
+        if (backButton.visible)
+            backButton.forceActiveFocus()
+        else if (radioSwitch.enabled)
+            radioSwitch.forceActiveFocus()
+        else
+            panel.contentItem.forceActiveFocus()
+    }
+
+    function revealFocusedItem() {
+        const focused = viewport.popupWindow?.activeFocusItem
+        if (!panel.opened || !focused || !bodyLoader.item)
+            return
+
+        // The header and other popups are outside the scrolling body.
+        let ancestor = focused
+        while (ancestor && ancestor !== bodyLoader.item)
+            ancestor = ancestor.parent
+        if (!ancestor)
+            return
+
+        const top = focused.mapToItem(viewport.contentItem, 0, 0).y
+        const bottom = top + focused.height
+        if (top < viewport.contentY)
+            viewport.contentY = Math.max(0, top)
+        else if (bottom > viewport.contentY + viewport.height)
+            viewport.contentY = Math.max(0, Math.min(viewport.contentHeight - viewport.height, bottom - viewport.height))
+    }
+
+    Connections {
+        target: viewport.popupWindow
+        function onActiveFocusItemChanged() {
+            panel.revealFocusedItem()
+        }
     }
 
     background: Rectangle {
-        radius: 16
         color: panel.surface
         border.color: "#51485f"
     }
@@ -51,11 +88,32 @@ Popup {
         RowLayout {
             spacing: 10
 
-            Text {
-                text: panel.glyph
-                color: panel.accent
-                font.family: panel.iconFamily
-                font.pixelSize: 25
+            RadioRow {
+                id: backButton
+
+                objectName: panel.objectName + "Back"
+                Layout.preferredWidth: 32
+                visible: panel.showBack
+                text: "←"
+                Accessible.name: qsTr("Voltar")
+                fontFamily: panel.fontFamily
+                cornerRadius: 0
+                onClicked: panel.backRequested()
+            }
+
+            Rectangle {
+                visible: !panel.showBack
+                implicitWidth: 34
+                implicitHeight: 34
+                color: panel.raised
+
+                Text {
+                    anchors.centerIn: parent
+                    text: panel.glyph
+                    color: panel.accent
+                    font.family: panel.iconFamily
+                    font.pixelSize: 22
+                }
             }
 
             ColumnLayout {
@@ -88,14 +146,13 @@ Popup {
                 checked: panel.radioEnabled
                 enabled: panel.radioWritable
                 opacity: enabled ? 1 : 0.6
-                Accessible.name: panel.title
+                Accessible.name: panel.radioName
                 onToggled: panel.radioEnabled = checked
 
                 indicator: Rectangle {
                     implicitWidth: 40
                     implicitHeight: 22
                     y: (radioSwitch.height - height) / 2
-                    radius: height / 2
                     color: radioSwitch.checked ? panel.accent : "#51485e"
                     border.color: panel.accent
                     border.width: radioSwitch.activeFocus ? 1 : 0
@@ -105,7 +162,6 @@ Popup {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 14
                         height: width
-                        radius: width / 2
                         color: radioSwitch.checked ? "#332842" : "#b2a8bf"
                     }
                 }
@@ -119,14 +175,22 @@ Popup {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            contentWidth: availableWidth
-            contentHeight: bodyLoader.height
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
-            Loader {
-                id: bodyLoader
-                width: scroll.availableWidth
-                sourceComponent: panel.radioEnabled ? panel.body : disabledBody
+            contentItem: Flickable {
+                id: viewport
+                readonly property var popupWindow: Window.window
+
+                contentWidth: width
+                contentHeight: bodyLoader.height
+                boundsBehavior: Flickable.StopAtBounds
+
+                Loader {
+                    id: bodyLoader
+
+                    width: viewport.width
+                    sourceComponent: panel.radioEnabled ? panel.body : disabledBody
+                }
             }
         }
     }
@@ -140,6 +204,7 @@ Popup {
 
             Column {
                 anchors.centerIn: parent
+                width: parent.width
                 spacing: 6
 
                 Text {
@@ -157,7 +222,9 @@ Popup {
                     font.pixelSize: 13
                 }
                 Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
                     text: panel.disabledMessage
                     color: panel.muted
                     font.family: panel.fontFamily

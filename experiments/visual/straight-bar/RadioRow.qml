@@ -11,6 +11,9 @@ Button {
     property string glyph
     property string detail
     property string trailing
+    property int cornerRadius: 8
+    property bool iconTile: false
+    property bool selected: false
     property color detailColor: "#b2a8bf"
     property color fill: "#292633"
 
@@ -21,8 +24,8 @@ Button {
     rightPadding: 9
 
     background: Rectangle {
-        radius: 8
-        color: row.down || row.hovered ? "#423650" : row.fill
+        radius: row.cornerRadius
+        color: row.down || row.hovered ? "#423650" : row.selected ? "#514262" : row.fill
         border.color: "#cbb8f4"
         border.width: row.activeFocus ? 1 : 0
     }
@@ -30,12 +33,22 @@ Button {
     contentItem: RowLayout {
         spacing: 8
 
-        Text {
+        Rectangle {
             visible: row.glyph !== ""
-            text: row.glyph
-            color: "#cbb8f4"
-            font.family: row.iconFamily
-            font.pixelSize: 17
+            Layout.preferredWidth: row.iconTile ? 26 : leadingIcon.implicitWidth
+            Layout.preferredHeight: row.iconTile ? 26 : leadingIcon.implicitHeight
+            radius: row.cornerRadius
+            color: row.iconTile ? "#514262" : "transparent"
+
+            Text {
+                id: leadingIcon
+
+                anchors.centerIn: parent
+                text: row.glyph
+                color: "#cbb8f4"
+                font.family: row.iconFamily
+                font.pixelSize: 17
+            }
         }
 
         ColumnLayout {

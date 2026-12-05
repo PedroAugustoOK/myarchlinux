@@ -646,6 +646,64 @@ TestCase {
         tryCompare(bluetooth, "visible", false)
     }
 
+    function test_wireless_design_flows() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 220 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+
+        const wifi = findChild(preview, "wifiPanel")
+        wifi.open()
+        tryCompare(wifi, "opened", true)
+        grabImage(preview.contentItem)
+        const add = findChild(wifi.contentItem, "wifiAddNetwork")
+        const toggle = findChild(wifi.contentItem, "wifiPanelToggle")
+        const viewport = findChild(wifi.contentItem, "wifiPanelScroll").contentItem
+        toggle.forceActiveFocus()
+        for (let step = 0; step < 20 && !add.activeFocus; step++)
+            keyClick(Qt.Key_Tab)
+        compare(add.activeFocus, true)
+        tryVerify(() => viewport.contentY > 0)
+        const addPosition = add.mapToItem(viewport, 0, 0).y
+        verify(addPosition >= 0 && addPosition + add.height <= viewport.height + 1)
+
+        keyClick(Qt.Key_Space)
+        tryCompare(wifi, "addingNetwork", true)
+        const name = findChild(wifi.contentItem, "wifiNetworkName")
+        tryCompare(name, "activeFocus", true)
+        name.text = "  Rede de teste  "
+        keyClick(Qt.Key_Return)
+        tryCompare(wifi, "addingNetwork", false)
+        verify(wifi.networks.some(entry => entry.name === "Rede de teste"))
+        keyClick(Qt.Key_Escape)
+        tryCompare(wifi, "visible", false)
+
+        const bluetooth = findChild(preview, "bluetoothPanel")
+        bluetooth.open()
+        tryCompare(bluetooth, "opened", true)
+        const device = findChild(bluetooth.contentItem, "bluetoothDevice-Telefone Demo")
+        verify(device)
+        device.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(bluetooth, "selectedName", "Telefone Demo")
+        const back = findChild(bluetooth.contentItem, "bluetoothPanelBack")
+        tryCompare(back, "activeFocus", true)
+        const action = findChild(bluetooth.contentItem, "bluetoothDeviceAction")
+        compare(action.text, "Parear")
+        action.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(action, "text", "Conectar")
+        keyClick(Qt.Key_Space)
+        tryCompare(bluetooth, "connectedCount", 3)
+        compare(action.text, "Desconectar")
+        back.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(bluetooth, "selectedName", "")
+        compare(bluetooth.deviceGroups.map(group => group.devices.length), [3, 3, 1])
+    }
+
     Component {
         id: wifiStatusFixture
 
