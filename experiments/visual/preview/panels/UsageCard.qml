@@ -12,9 +12,11 @@ Rectangle {
     property var choices:[]
     property int selectedIndex:0
     property bool animationsEnabled:true
+    property Flickable selectorViewport: null
     readonly property color metricForeground: "#d1d1d1"
     readonly property color metricMuted: Qt.rgba(metricForeground.r, metricForeground.g, metricForeground.b, 0.4)
     signal selectionRequested(int index)
+    signal selectorFocused(Item selector)
     objectName:kind+"Card"
     color:"#27232e"; radius:16; border.width:1; border.color:"#514b5b"; clip:true
     implicitWidth:Math.max(220,mainRow.implicitWidth+24); implicitHeight:mainRow.implicitHeight+24
@@ -34,6 +36,7 @@ Rectangle {
                     Text { id:titleText; objectName:root.kind+"Title"; anchors.verticalCenter:parent.verticalCenter; width:parent.width; visible:root.choices.length<=1; text:root.title; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:12; font.weight:Font.DemiBold; elide:Text.ElideRight }
                     ComboBox { id:selector; objectName:root.kind+"Selector"; anchors.fill:parent; visible:root.choices.length>1; model:root.choices; currentIndex:root.selectedIndex
                         onActivated:index=>root.selectionRequested(index)
+                        onActiveFocusChanged: if (activeFocus) root.selectorFocused(selector)
                         onVisibleChanged: if (!visible && popup && popup.visible) popup.close()
                         leftPadding: 10
                         rightPadding: 30
@@ -51,7 +54,20 @@ Rectangle {
                             contentItem:Text { text:parent.modelData; color:parent.highlighted ? "#a77ef5" : "#d1d1d1"; font.family:"Geist"; font.pixelSize:12; verticalAlignment:Text.AlignVCenter; elide:Text.ElideRight }
                             background:Rectangle { radius:8; color:parent.highlighted ? "#393044" : "transparent" }
                         }
-                        popup:Popup { y:selector.height+2; width:selector.width; padding:8; implicitHeight:Math.min(contentItem.implicitHeight+2*padding,200)
+                        popup:Popup {
+                            readonly property real preferredHeight: Math.min(contentItem.implicitHeight + 2 * padding, 200)
+                            readonly property real controlTop: root.selectorViewport
+                                ? selector.mapToItem(root.selectorViewport.contentItem, 0, 0).y - root.selectorViewport.contentY
+                                : 0
+                            readonly property real spaceAbove: Math.max(0, controlTop - 2)
+                            readonly property real spaceBelow: root.selectorViewport
+                                ? Math.max(0, root.selectorViewport.height - controlTop - selector.height - 2)
+                                : 200
+                            readonly property bool opensAbove: preferredHeight > spaceBelow && spaceAbove > spaceBelow
+                            y: opensAbove ? -height - 2 : selector.height + 2
+                            width: selector.width
+                            padding: 8
+                            implicitHeight: Math.min(preferredHeight, opensAbove ? spaceAbove : spaceBelow)
                             background:Rectangle { radius:12; color:"#211e27"; border.width:1; border.color:"#514b5b" }
                             contentItem:ListView { clip:true; implicitHeight:contentHeight; model:selector.popup.visible ? selector.delegateModel : null; currentIndex:selector.highlightedIndex }
                         }

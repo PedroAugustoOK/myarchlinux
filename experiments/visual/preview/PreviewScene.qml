@@ -283,7 +283,15 @@ Rectangle {
         onWallpaperRequested: wallpaperId => { scene.lastWallpaperIntent={id:wallpaperId}; wallpaperFixture.appliedId=wallpaperId }
         onCloseRequested:scene.closePanel()
     } }
-    Component { id: systemUsagePanel; Panels.SystemUsage { usageState:usageFixture; animationsEnabled:scene.animationsEnabled; availableWidth:Math.max(0, scene.width - 64) } }
+    Component {
+        id: systemUsagePanel
+        Panels.SystemUsage {
+            usageState: usageFixture
+            animationsEnabled: scene.animationsEnabled
+            availableWidth: Math.max(0, scene.width - 64)
+            availableHeight: Math.max(0, scene.height - 60)
+        }
+    }
     Component { id: trayMenuPanel; Panels.TrayMenu {
         app:scene.pinnedTrayApp; animationsEnabled:scene.animationsEnabled
         onVisibleChanged: {

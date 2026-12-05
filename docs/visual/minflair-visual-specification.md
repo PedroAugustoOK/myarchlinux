@@ -73,6 +73,9 @@ header or Mute after regrouping.
 The [short Launcher viewport](island-launcher-experiment.md#keyboard-actions-in-a-short-viewport)
 keeps the keyboard-selected action visible at 320 × 220 through
 resize and expansion of the result row.
+The [short System Usage viewport](island-system-usage-experiment.md#keyboard-selectors-in-short-windows)
+reveals the focused storage or GPU selector and fits its popup in
+the measured 320 × 360 scene.
 The paired [Dashboard busy animations](island-dashboard-experiment.md#paired-dashboard-busy-animations)
 agree at the sampled visible angles. If the profile returns while
 fetching, the laboratory ring restarts at zero while the reference

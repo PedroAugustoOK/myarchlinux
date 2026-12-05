@@ -581,6 +581,49 @@ TestCase {
         }
     }
 
+    function test_usage_selectors_in_short_viewport() {
+        for (const single of [false, true]) {
+            const scene = sceneAt(320, single)
+            scene.height = 360
+            scene.forceActiveFocus()
+            const usage = open(scene, "systemUsage")
+            const pill = scene.targetPill(scene.controller.activeIslandTarget)
+            const storage = findChild(usage, "storageSelector")
+            const gpu = findChild(usage, "gpuSelector")
+            verify(storage && gpu)
+            verify(pill.mapToItem(scene, 0, pill.height).y <= scene.height + 0.5,
+                   "the System Usage panel fits the short window")
+            verify(!reachable(gpu, scene), "the lower selector starts outside the scroll viewport")
+            for (let tabs = 0; !storage.activeFocus && tabs < 12; ++tabs)
+                keyClick(Qt.Key_Tab)
+            verify(storage.activeFocus && reachable(storage, scene))
+            keyClick(Qt.Key_Tab)
+            verify(gpu.activeFocus)
+            tryVerify(() => reachable(gpu, scene), 600, "keyboard focus reveals the lower selector")
+
+            keyClick(Qt.Key_Space)
+            tryVerify(() => gpu.popup.visible)
+            tryVerify(() => {
+                const content = gpu.popup.contentItem
+                const y = content.mapToItem(scene, 0, 0).y - gpu.popup.padding
+                return content.height >= 64 && y >= -0.5 && y + gpu.popup.height <= scene.height + 0.5
+            }, 600, "the GPU popup remains within the short scene")
+            keyClick(Qt.Key_Down)
+            keyClick(Qt.Key_Return)
+            tryCompare(usage, "gpuIndex", 1)
+            tryVerify(() => gpu.activeFocus && !gpu.popup.visible)
+            compare(usage.gpu.name, "Workshop GPU")
+
+            scene.height = 300
+            tryVerify(() => pill.mapToItem(scene, 0, pill.height).y <= scene.height + 0.5)
+            tryVerify(() => gpu.activeFocus && reachable(gpu, scene))
+            keyClick(Qt.Key_Backtab)
+            tryVerify(() => storage.activeFocus && reachable(storage, scene))
+            compare(usage.diskIndex, 0)
+            scene.destroy()
+        }
+    }
+
     function test_popup_resize() {
         let s=sceneAt(320,false), p=open(s,"systemUsage"), combo=findChild(p,"gpuSelector")
         mouseClick(combo,combo.width/2,combo.height/2); tryVerify(()=>combo.popup.visible)

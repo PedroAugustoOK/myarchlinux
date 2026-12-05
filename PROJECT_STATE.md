@@ -91,7 +91,8 @@ collects the measured contracts and differences for owner review.
   [Qt keyboard and focus evidence](docs/visual/island-tray-menu-experiment.md#v32-03-keyboard-navigation).
 - V32-05 System Usage: **resolved for the synthetic selector contract**,
   with [device marks and popup bounds](docs/visual/island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds)
-  validated in Qt.
+  validated in Qt. [Short-window selectors](docs/visual/island-system-usage-experiment.md#keyboard-selectors-in-short-windows)
+  reveal the focused card and keep the popup within the compact viewport.
 - V32-06 palette and typography: **partially resolved** for the
   [sampled component roles](docs/visual/minflair-visual-specification.md#current-island-visual-v1-evidence).
 - The [Island Visual v1 gate](docs/visual/island-visual-quality-gate.md#current-island-visual-v1-gate)
@@ -179,8 +180,8 @@ collects the measured contracts and differences for owner review.
 
 The [repository test command](docs/project/CHATGPT.md#validation-environments)
 now discovers the [straight-bar Qt suite](docs/audits/2026-12-04-straight-bar-wayland-host.md#straight-bar-qt-suite-discovery).
-The complete short-Launcher run reported 24 Python passes, with 171 differential
-Qt passes and one skip, 153 integrated Qt passes, 31 compact Qt passes,
+The complete short System Usage run reported 24 Python passes, with 171 differential
+Qt passes and one skip, 153 integrated Qt passes, 32 compact Qt passes,
 and 23 straight-bar Qt passes. The known software-shadow skip, the [pinned
 WidgetLoader warning](docs/visual/island-center-expansion.md#widgetloader-warning-provenance)
 and [Wallpaper incubation messages](docs/visual/island-wallpaper-experiment.md#bounded-wallpaper-loader-lifecycle-diagnostic) remain.

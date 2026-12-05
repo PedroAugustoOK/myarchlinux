@@ -108,3 +108,24 @@ Before changes main was clean and synchronized at `14c8187a2a9fa27f304aca922e3a3
 ## Final verification
 
 `python -m unittest discover -s tests -v` passed 11 Python tests; the nested differential suite had 47 passes, zero failures and one unchanged software-shadow skip; the preview suite had 71 passes, zero failures and zero skips. The known WidgetLoader `enabled` override warning remains. The isolated capture suite had 16 passes with no failures or skips. An earlier run failed the new static safety check because a literal `Process` search matched `Processor` in the source-derived CPU-name cleanup; the check was narrowed to QML `Process {` declarations and the final run passed. The Record Full test compares the two icons in their rendered scenes at equal selected colors, with positive visible pixels; an initial direct Canvas-only capture was inconclusive and was replaced. A skip is not a shadow pass.
+
+## Keyboard selectors in short windows
+
+The [compact test](../../tests/compact35/tst_access.qml) opens System
+Usage at 320 × 360 logical units in both host routes. The original
+stacked cards extended outside the scene. Adding a scroll viewport
+made the lower selector reachable, but its popup still opened
+below the short scene.
+
+The [System Usage panel](../../experiments/visual/preview/panels/SystemUsage.qml)
+now uses the available host height and scrolls the focused selector
+into view. In a scrolling viewport, the [selector popup](../../experiments/visual/preview/panels/UsageCard.qml)
+chooses the side with room for its rows and caps its height to
+the available space on that side.
+
+The compact case tabs from storage to the lower GPU selector, opens
+the popup with Space, and selects Workshop GPU with Down and Enter.
+It checks that the popup fits the scene and displays both rows, the
+GPU selector remains reachable after a resize to 300 units high, and
+reverse Tab reveals storage. The case passes in both routes at
+scales 1, 1.25, 1.5 and 2 on Qt 6.12.1 offscreen/software.

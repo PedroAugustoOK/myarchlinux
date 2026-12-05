@@ -27,7 +27,8 @@ class Compact35Test(unittest.TestCase):
                          'test_latest_input_focus', 'test_music_keyboard_seek', 'test_notification_history_header_keyboard',
                          'test_notification_group_keyboard_toggle', 'test_notification_group_child_keyboard',
                          'test_notification_child_focus_on_resize', 'test_notification_child_keyboard_dismissal',
-                         'test_clipboard_keyboard_in_short_viewport', 'test_launcher_action_in_short_viewport'):
+                         'test_clipboard_keyboard_in_short_viewport', 'test_launcher_action_in_short_viewport',
+                         'test_usage_selectors_in_short_viewport'):
                 self.assertIn('PASS   : qmltestrunner::CompactAccessibility35::' + name, run.stdout)
             for tag in ('immediate', 'loader-ready', 'gallery-ready'):
                 self.assertIn(f'PASS   : qmltestrunner::CompactAccessibility35::test_wallpaper_loader_lifecycle({tag})',
