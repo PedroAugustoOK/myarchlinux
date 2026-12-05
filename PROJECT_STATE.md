@@ -73,6 +73,10 @@ collects the measured contracts and differences for owner review.
   and support keyboard activation in the Qt preview. The
   [clock](docs/audits/2026-12-04-straight-bar-wayland-host.md#local-clock) reads
   local date and time, with both display formats verified in isolation.
+- [Two virtual outputs and fullscreen](docs/audits/2026-12-04-straight-bar-wayland-host.md#two-virtual-outputs-and-fullscreen)
+  confirmed a single reservation, panel placement, launcher focus restoration
+  and recovery after output removal. The transition logged a duplicate
+  launcher IPC handler warning.
 - The [Wayland launcher](docs/audits/2026-12-04-straight-bar-wayland-host.md#launcher-surface-and-keyboard-focus)
   opens centered, takes keyboard focus and restores it to the previous window
   in private Hyprland. An opt-in [disposable profile](docs/audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile)

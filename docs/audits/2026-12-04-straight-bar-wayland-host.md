@@ -457,3 +457,41 @@ resolve the type of `Bluetooth.defaultAdapter` from Quickshell's metadata.
 The offscreen and Wayland runtime probes successfully loaded that binding.
 Quickshell reported its installed Qt build/runtime patch-level mismatch in
 the probes.
+
+## Two virtual outputs and fullscreen
+
+The private nested Labwc/Hyprland setup ran the experimental host at source
+revision `50808d3`. The original nested output was 1280 × 720 at scale 1.
+`hyprctl output create headless MYARCH-PROBE-2` added a 1920 × 1080 output
+at scale 2 (960 × 540 logical). The test used the nested compositor's private
+IPC socket. `hyprctl -j monitors`, `layers` and `activewindow` recorded
+reservations, surface geometry and the client monitor and fullscreen state.
+[Hyprland virtual output commands](https://wiki.hypr.land/0.57.0/configuring/core/advanced-configuration/using-hyprctl/#output).
+
+- With two outputs, the original output had one 1280 × 26 bar and a top
+  reservation of 26. The second output reserved zero. Opening and closing
+  the 384 × 505 fixture Bluetooth panel left both reservations intact, and
+  the panel appeared on the bar output.
+- A private Qt client went fullscreen on the bar output. A `grim` sample
+  at x=320, y=9 changed from the bar color to the client's solid color
+  even though the bar layer remained registered. The launcher still opened
+  as a 1280 × 720 overlay above the fullscreen client. A continuous `wtype`
+  sequence exercised typing and Escape. The client title, bound to its
+  text field, confirmed that the key after Escape reached the fullscreen
+  client. Exiting fullscreen restored the bar at the same sampled point.
+- Moving the client to the second output left the launcher on the bar
+  output. Escape returned keyboard input to the client on the second
+  output. Removing that output moved the client back to the original
+  output. Recreating it and removing the original output with the launcher
+  open dismissed the launcher and placed a 960 × 26 bar on the remaining
+  output. The launcher could then open as a 960 × 540 overlay and close
+  through the existing IPC command. Stopping the host cleared its reservation.
+
+The transition between bar outputs emitted a duplicate `launcher` IPC
+handler warning. Both the old and new output delegates instantiate the
+handler in `LauncherSurface.qml`. Commands succeeded after the replacement
+settled. Delivery during the overlap was unverified. The affected scope is
+the experimental host's launcher command during output turnover. The next
+round addresses the handler lifetime and repeats the private controls.
+This evidence covers virtual outputs and the straight-bar host. Physical
+output behavior, the Island host and production output policy remain open.
