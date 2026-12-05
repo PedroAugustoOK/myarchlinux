@@ -28,6 +28,8 @@ collects the measured contracts and differences for owner review.
   [Music host keyboard reach](docs/visual/island-control-music-experiment.md#compact-music-host-keyboard-reach) covers three routes.
   [Offscreen scale 2](docs/visual/island-compact-geometry.md#offscreen-compact-geometry-at-scale-two) and
   [fractional scales](docs/visual/island-compact-geometry.md#offscreen-compact-geometry-at-fractional-scales) cover selected bounds and input checks.
+  [Calendar keyboard navigation](docs/visual/island-calendar-experiment.md#compact-calendar-keyboard-navigation)
+  covers compact month transitions in both host routes.
 - V23-03 icon fidelity: **partially resolved; active refinement concluded**;
   remaining visual differences are proposed for acceptance, not user-approved.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private

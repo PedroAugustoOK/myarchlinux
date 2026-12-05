@@ -35,3 +35,20 @@ The focused Qt 6.12.1 offscreen/software Calendar check reported
 four passes. The complete isolated suite reported 19 Python,
 160 differential Qt, 148 integrated Qt and 18 compact Qt passes
 with zero failures and the known software-shadow skip.
+
+## Compact Calendar keyboard navigation
+
+In both laboratory host layouts, Tab reaches the Calendar and shows an
+accent outline around its existing header. Left and Right reuse the
+pointer controls' month transition, and Home returns to the month supplied
+by the synthetic clock. Opening or reopening Calendar preserves the
+current focus. Reopening restores the current month.
+
+The [compact Qt checks](../../tests/compact35/tst_access.qml) use a 320-unit
+window and the fixed November 2026 date. They verify the focus indicator,
+December-to-January rollover and return, and Home reset in the English
+and Brazilian Portuguese fixtures. Focused examples passed at scale
+factors 1, 1.25, 1.5 and 2. The pre-change test failed to reach Calendar
+with Tab. The existing [paired snapshot and pointer tests](../../tests/qml/tst_calendar.qml)
+reported four passes, including exact agreement for the unfocused
+November composition under the declared fixture conditions.

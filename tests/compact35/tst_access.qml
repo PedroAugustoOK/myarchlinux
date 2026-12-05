@@ -159,6 +159,48 @@ TestCase {
             s.closePanel(); tryVerify(()=>s.centerPill.activeItem===null); s.destroy()
         }
     }
+    function test_calendar_keyboard_navigation() {
+        for (const single of [false, true]) {
+            const scene = sceneAt(320, single)
+            scene.calendarLocaleName = single ? "pt_BR" : "en_US"
+            scene.forceActiveFocus()
+            const calendar = open(scene, "calendar")
+            verify(!calendar.activeFocus, "opening Calendar preserves the current focus")
+            compare(calendar.viewMonth, 10)
+            compare(calendar.viewYear, 2026)
+
+            for (let tabs = 0; !calendar.activeFocus && tabs < 12; ++tabs)
+                keyClick(Qt.Key_Tab)
+            verify(calendar.activeFocus, "Tab reaches the calendar")
+            const focusRing = findChild(calendar, "calendarKeyboardFocus")
+            verify(reachable(focusRing, scene), "the focus indicator fits the compact header")
+            const focusOrigin = focusRing.mapToItem(scene, 0, 0)
+            verify(focusOrigin.x >= 0 && focusOrigin.x + focusRing.width <= scene.width)
+            verify(focusOrigin.y >= 0 && focusOrigin.y + focusRing.height <= scene.height)
+
+            keyClick(Qt.Key_Right)
+            compare(calendar.viewMonth, 11)
+            compare(calendar.viewYear, 2026)
+            keyClick(Qt.Key_Right)
+            compare(calendar.viewMonth, 0)
+            compare(calendar.viewYear, 2027)
+            keyClick(Qt.Key_Left)
+            compare(calendar.viewMonth, 11)
+            compare(calendar.viewYear, 2026)
+            keyClick(Qt.Key_Home)
+            verify(calendar.isCurrentMonth)
+            compare(findChild(calendar, "calendarTitle").text.toLowerCase(),
+                    single ? "novembro 2026" : "november 2026")
+
+            keyClick(Qt.Key_Right)
+            scene.closePanel()
+            tryVerify(() => scene.centerPill.activeItem === null)
+            const reopened = open(scene, "calendar")
+            verify(reopened.isCurrentMonth)
+            verify(!reopened.activeFocus)
+            scene.destroy()
+        }
+    }
     function test_launcher_clipboard_keyboard() {
         let s=sceneAt(320,false), l=open(s,"launcher"); tryVerify(()=>l.initialFocusItem.activeFocus)
         keyClick(Qt.Key_Right); compare(l.expandedIndex,0); compare(l.actionIndex,0)

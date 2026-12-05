@@ -23,7 +23,7 @@ class Compact35Test(unittest.TestCase):
             )
             self.assertEqual(run.returncode, 0, run.stdout)
             self.assertIn('PASS   : qmltestrunner::CompactAccessibility35::test_negative_clip_control', run.stdout)
-            for name in ('test_dashboard_nested_wheel', 'test_dashboard_keyboard_controls',
+            for name in ('test_calendar_keyboard_navigation', 'test_dashboard_nested_wheel', 'test_dashboard_keyboard_controls',
                          'test_latest_input_focus', 'test_music_keyboard_seek'):
                 self.assertIn('PASS   : qmltestrunner::CompactAccessibility35::' + name, run.stdout)
             for tag in ('immediate', 'loader-ready', 'gallery-ready'):

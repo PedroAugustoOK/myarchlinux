@@ -6,6 +6,19 @@ import QtQuick.Layouts
 Item {
     id: root
 
+    activeFocusOnTab: isVisibleOnScreen
+    Accessible.role: Accessible.Pane
+    Accessible.name: qsTr("Calendar")
+    Accessible.description: qsTr("Use Left and Right to change month and Home to return to the current month.")
+    Keys.onLeftPressed: shiftMonth(-1)
+    Keys.onRightPressed: shiftMonth(1)
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Home) {
+            goToToday()
+            event.accepted = true
+        }
+    }
+
     property var widget: null
     property real calendarWidth: 320
     readonly property bool isVisibleOnScreen: widget !== null && widget.isOpen !== undefined ? widget.isOpen : true
@@ -58,6 +71,19 @@ Item {
         }
     }
 
+    Rectangle {
+        objectName: "calendarKeyboardFocus"
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: header.height
+        radius: 12
+        color: "transparent"
+        border.color: root.accent
+        visible: root.activeFocus
+        z: 1
+    }
+
     ColumnLayout {
         id: mainColumn
 
@@ -65,6 +91,8 @@ Item {
         spacing: 14
 
         RowLayout {
+            id: header
+
             Layout.fillWidth: true
             spacing: 12
 

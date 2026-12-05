@@ -2,11 +2,11 @@
 
 - **Round** `island-calendar-keyboard-month-navigation`
 - **Roadmap item** [V23-02 compact access and Calendar controls](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex makes synthetic Calendar month navigation accessible from the keyboard.
+- **Status** `Ready for review`
+- **Next actor and action** Codex confirms publication and the standard regression run, then reviews Calendar focus and raster behavior.
 - **Comparison base** `a1859f517294b1a57c828268845e35d1899a3113`
 - **Work branch** `main`
-- **Delivery** Pending implementation.
+- **Delivery** The commit publishing this entry implements Calendar keyboard navigation.
 - **Authorization** Continued keyboard-focused refinement inside the Island Visual v1 laboratory.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -31,3 +31,11 @@
 
 The pinned WidgetLoader warning provenance was published and reviewed
 in `a1859f5`.
+
+## Result
+
+The [compact Calendar test](../visual/island-calendar-experiment.md#compact-calendar-keyboard-navigation)
+passed on both preview routes at scales 1, 1.25, 1.5 and 2. It follows
+Tab, Left, Right and Home with English and Brazilian Portuguese data. The
+negative control failed Tab reach, and the original/adapted snapshot and
+pointer suite passed. The full standard command runs for delivery review.
