@@ -2,11 +2,11 @@
 
 - **Round** `island-dashboard-compact-keyboard-reach`
 - **Roadmap item** [V23-05 Dashboard interaction and review](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex verifies publication and the full regression run, then reviews the two compact routes.
+- **Status** `Completed`
+- **Next actor and action** Codex publishes a plan for keyboard activation of the remaining synthetic Dashboard update action.
 - **Comparison base** `9f435c14969ecf3c742e6b430d84e1ef2d72dcca`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry adds the compact Dashboard keyboard controls.
+- **Delivery** `7e42bb9927ceef581ca5cac035a95408e9a5af98` on `origin/main`.
 - **Authorization** Continued keyboard-focused laboratory refinement with inert existing actions.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -39,3 +39,13 @@ passed on both host routes at scales 1, 1.25, 1.5 and 2. The pre-change
 negative control failed at Tab reach. The wide idle image's two decoded
 panel crops matched the published evidence. The standard regression run
 is part of the delivery review.
+
+## Review
+
+Compared the confirmed delivery with `9f435c1`. The two actions use one
+Tab sequence, both focus paths reveal the target within the viewport, and
+the quote click and key paths use the same action. The settled wide review
+crops matched the previous evidence. The full standard run passed 24 Python
+tests, with 23 compact Qt, 148 integrated Qt, 165 differential Qt and 23
+straight-bar Qt passes. The one differential software-shadow skip remained.
+`git diff --check` passed.

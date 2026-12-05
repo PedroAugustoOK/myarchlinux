@@ -488,3 +488,6 @@ focused grid, the fully visible quote, both activation keys and reverse Tab.
 The pre-change control failed to reach the grid. The changed fixture passed
 at scale factors 1, 1.25, 1.5 and 2. An unfocused wide recapture matched
 both decoded RGBA crops from the published review image byte-for-byte.
+The complete standard run reported 24 Python passes and 23 compact Qt
+passes. It also reported 165 differential Qt passes with one known
+software-shadow skip, 148 integrated Qt passes and 23 straight-bar Qt passes.
