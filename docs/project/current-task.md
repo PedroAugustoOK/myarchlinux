@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-child-keyboard-dismissal`
 - **Roadmap item** [Compact geometry and input](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex reviews the published dismissal and focus checks.
+- **Status** `Completed`
+- **Next actor and action** Codex exercises pending synthetic removals while the history model changes. Test two distinct dismissals before their animations settle and an arrival during one dismissal. Preserve the requested IDs across delegate lifetimes if the tests reproduce a loss.
 - **Comparison base** `4db01079ce1e864c1105df852a8c4873a3b199f5`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `ffcb9d938ae9c3fb10c54dbcd88f8d2cf4f67230`
 - **Authorization** Continue the keyboard-focused work with synthetic data and the existing removal path. Publish results and a resumable handoff before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -49,3 +49,11 @@ differential passes with the existing software-shadow skip, 149
 integrated passes, 29 compact passes and 23 straight-bar passes. The
 integrated pointer removal check passed. `git diff --check 4db0107`
 passed.
+
+## Review
+
+The delivery matched remote `main`. Review checked the pointer
+removal and compact keyboard passes and compared the revised code
+with the recorded base. The new keyboard route shares the existing
+removal animation, and its focus recovery covers active header and
+Mute targets through the tested regrouping.
