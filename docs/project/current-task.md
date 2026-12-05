@@ -2,11 +2,11 @@
 
 - **Round** `island-short-viewport-inventory`
 - **Roadmap item** [Compact geometry](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex reviews the published bounds inventory and records the Calendar follow-up.
+- **Status** `Completed`
+- **Next actor and action** Codex corrects the observed Calendar shell overflow at height 360 and verifies that the complete month grid and keyboard controls remain in view.
 - **Comparison base** `68a998f824648bfb26b848ba4d7dee42ddaa404f`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `faeb31465360ee13e0d15ee61b2310a9c83fc96a`
 - **Authorization** Continue the isolated visual inventory and publish the reviewed evidence and next bounded task before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -42,3 +42,11 @@ Each probe reported three Qt passes including setup and cleanup.
 The round changed the evidence and roadmap. The last complete
 repository suite remains the System Usage run at `2f40e86`.
 `git diff --check 68a998f` passed.
+
+## Review
+
+The delivery matched remote `main`. Review checked the three
+probe logs, including the loaded panel count, the scale-1.5 case
+and matching logical bounds. The Calendar content fit within the
+scene at height 360. The surrounding shell exceeded it by seven
+units, which defines the next focused correction.
