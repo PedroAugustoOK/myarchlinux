@@ -1,13 +1,12 @@
 # Active development round
 
-- **Round** `island-dashboard-busy-motion`
-- **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Next actor and action** Codex starts a bounded keyboard round for visible child notifications in expanded groups. Check Tab reach, body activation and return to the group header if the child becomes clipped, in both compact host routes.
-- **Comparison base** `6cf963b434319332d821fa760eda9f2765b3a5f7`
+- **Round** `island-notification-child-keyboard-access`
+- **Roadmap item** [Compact geometry and input](../../ROADMAP.md#defect-register)
+- **Status** `Authorized`
+- **Next actor and action** Codex checks keyboard access to exposed notification children in the compact visual preview.
+- **Comparison base** `8bed7e3bde7faa72171ebcef22cf35137ab39d63`
 - **Work branch** `main`
-- **Delivery** `50df8f0ad211dae500bbddc6eaeb5b375e2cc608`
-- **Authorization** Continue the Dashboard and motion evidence within the isolated visual laboratory, and publish progress before the session usage limit.
+- **Authorization** Continue bounded work on the keyboard-focused synthetic visual laboratory. Publish progress and a recovery point before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
 > Fique de olho, no final atualize o repositório para eu poder continuar quando seu trabalho acabar.
@@ -15,43 +14,18 @@
 
 ## Plan
 
-1. Inspect the pinned Updates and profile rotation and reset bindings.
-   Compare angle samples with the laboratory under matched inert
-   checking, updating and fetching states.
-2. Check the Updates transition between busy states, both reduced-motion
-   resets and the profile ring when the profile is unavailable. Record
-   differences without altering presentation until evidence calls for it.
-3. Repeat the focused comparisons, run the repository suite, and publish
-   the reviewed evidence and next bounded action.
+1. Use actual Qt key events in the compact host to test whether Tab
+   reaches a visible child notification and skips a collapsed group.
+2. If needed, give exposed children a focus treatment and the same
+   Enter and Space body toggle used for the group. Reveal the focused
+   child's control area in the host viewport and restore focus to the
+   group header when the child is hidden by collapse.
+3. Check both compact host routes, selected offscreen scale factors,
+   existing pointer behavior and the repository suite. Record the
+   approved synthetic scope and the reviewed result.
 
 ## Last completed round
 
-The [notification reversal evidence](../visual/island-notification-center-experiment.md#reversing-a-partially-exposed-child)
-was delivered in `3d57346` and reviewed in `6cf963b`. Both wrappers kept
-their height at the second toggle and settled at the requested endpoint.
-
-## Result
-
-The [paired busy-motion tests](../visual/island-dashboard-experiment.md#paired-dashboard-busy-animations)
-matched the visible Updates and profile angles at the sampled points.
-The Updates mark continued through the change from checking to
-updating. Both components reset when motion was disabled. When an
-unavailable profile returned while its fetch remained active, the
-reference ring carried its hidden rotation forward and the laboratory
-ring restarted at zero.
-
-## Verification
-
-Five focused pairs passed. `python -m unittest discover -s tests -v`
-passed all 24 Python tests in 132.170 seconds. The offscreen/software
-Qt 6.12.1 suites reported 171 differential passes with the existing
-software-shadow skip, 149 integrated passes, 26 compact passes and
-23 straight-bar passes. `git diff --check 6cf963b` passed.
-
-## Review
-
-The delivery matched remote `main`. The comparison against the
-recorded base and the suite log confirmed both named cases. The
-profile difference is visible when an ongoing fetch outlasts a
-temporary unavailable state. The published specification records
-the measured return angle behavior for owner review.
+The [Dashboard busy-motion comparison](../visual/island-dashboard-experiment.md#paired-dashboard-busy-animations)
+was delivered in `50df8f0` and reviewed in `8bed7e3`. The specification
+records the profile ring difference at reappearance during a fetch.
