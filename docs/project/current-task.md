@@ -2,11 +2,11 @@
 
 - **Round** `island-calendar-short-shell`
 - **Roadmap item** [Compact geometry](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex verifies the published padding correction and the inventory rerun.
+- **Status** `Completed`
+- **Next actor and action** Codex exercises a long synthetic tray menu and submenu in a height-360 scene. Confirm the selected row stays reachable during keyboard navigation and when returning from the submenu.
 - **Comparison base** `3463b2402cd1709dfba6da1278f6e3dd1c2dd009`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `d858fc4fda4488fa0bec921fa8d61b348c387190`
 - **Authorization** Continue the compact synthetic visual laboratory work and publish a reviewed checkpoint before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -54,3 +54,11 @@ tests in 136.451 seconds. Qt 6.12.1 offscreen/software reported
 171 differential passes and the existing software-shadow skip,
 153 integrated passes, 33 compact passes and 23 straight-bar
 passes. `git diff --check 3463b24` passed.
+
+## Review
+
+The delivery matched remote `main`. Review confirmed the compact
+Calendar and existing pill interpolation passes in the final
+regression. The inventory confirmed both content sizes and the
+corrected shell bounds. The focused short-window result applies to
+heights that accommodate the complete calendar content.
