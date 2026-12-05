@@ -2,11 +2,11 @@
 
 - **Round** `island-clipboard-short-keyboard-viewport`
 - **Roadmap item** [Compact geometry and input](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex reviews the published short-viewport and keyboard result.
+- **Status** `Completed`
+- **Next actor and action** Codex checks the synthetic Launcher under short window heights. Verify that the expanded keyboard-selected action is inside the list when resizing and that Enter delivers the matching inert intent.
 - **Comparison base** `e703b2bcfc16fbfefbedeae0b25c969acbdb5673`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `75e05a401b746726bb2763692c44b3e406b27f2d`
 - **Authorization** Continue bounded work in the isolated keyboard-focused visual laboratory and publish a resumable checkpoint before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -52,3 +52,11 @@ skip, 153 integrated passes, 30 compact passes and 23 straight-bar
 passes. The standard Clipboard capture fixture passed nine Qt steps
 and produced ten dimension-checked PNGs in a disposable directory.
 `git diff --check e703b2b` passed.
+
+## Review
+
+The delivery matched remote `main`. Review confirmed the compact
+viewport and existing keyboard-copy cases passed in the final run.
+The initial regression's invalid-context error did not recur after
+the Enter handler returned before revealing the list. The standard
+capture sizes were verified separately.
