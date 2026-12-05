@@ -2,11 +2,11 @@
 
 - **Round** `island-widgetloader-warning-provenance`
 - **Roadmap item** [V23-07 loader and transition evidence](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex isolates the WidgetLoader property-cache warning and records its source and test scope.
+- **Status** `Completed`
+- **Next actor and action** Codex publishes a bounded plan for keyboard month navigation in the synthetic Calendar.
 - **Comparison base** `7b337bd8ee823b12adf40884ae69b881128bb75d`
 - **Work branch** `main`
-- **Delivery** Pending evidence.
+- **Delivery** The commit publishing this entry records the diagnostic and review.
 - **Authorization** Read-only source audit and isolated differential controls within Island Visual v1.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -30,3 +30,14 @@
 
 The synthetic Dashboard Updates keyboard action was published in `476a962`
 and reviewed in `7b337bd`.
+
+## Result and review
+
+The [WidgetLoader audit](../visual/island-center-expansion.md#widgetloader-warning-provenance)
+identifies the source declaration and the differential imports. The
+pinned full differential run reproduced the warning and the temporary
+rename removed it from its matched run. Both reported 165 passes and one
+known software-shadow skip. The focused five-pass runs did not reproduce
+the warning. A separate Qt control confirmed the inherited enabled-state
+distinction. The source and runtime fixture remained unchanged. The
+recorded outcome is a provenance finding, with no runtime patch.

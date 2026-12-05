@@ -78,3 +78,32 @@ The Qt 6.12.1 offscreen/software compact check reported three
 passes in each of three runs. The complete isolated suite reported
 19 Python, 163 differential Qt, 148 integrated Qt and 22 compact Qt
 passes with zero failures and the known software-shadow skip.
+## WidgetLoader warning provenance
+
+The Qt 6.12.1 message `qt.qml.propertyCache.append: Member enabled ...
+overrides a member of the base object` names the pinned Minflair
+`config/quickshell/Core/Windows/WidgetLoader.qml`. At `d2d47d0`, line 7
+inherits `Item`, line 12 declares a second `enabled` property, line 19
+uses it in `shouldLoadWindow`, and line 106 uses it to gate the
+`AppState` connections. `ShellModules.qml` instantiates the loader in
+15 places. The project [differential runner](../../tests/test_appstate_qml.py#L252)
+copies the pinned file into temporary imports with inert process and
+service types. The [loader tests](../../tests/qml/tst_widgetloader.qml)
+instantiate that copy. A search of the experimental QML found no
+`WidgetLoader` imports or instances.
+[Qt Item.enabled](https://doc.qt.io/qt-6/qml-qtquick-item.html#enabled-prop).
+
+The warning reproduced in the full differential process with the pinned
+copy. A second full process renamed the property to `loaderEnabled` and
+updated its two guards in the temporary copy. That process passed with no
+matching warning. Each process reported 165 Qt passes and one known
+software-shadow skip. Isolating the WidgetLoader test file produced five
+passes with either copy and did not emit the warning in those two focused
+runs. The full-process contrast is the warning evidence.
+
+A separate Qt Item control observed that setting a custom shadow
+property false left a child enabled. Setting ordinary `Item.enabled`
+false disabled the child. The renamed control is therefore evidence
+about property shadowing and the tested loader paths. Changing the
+source declaration would require checking downstream use and inherited
+input semantics. The original files stayed clean at the pinned revision.
