@@ -177,6 +177,46 @@ These measurements cover bounds and clipping geometry for one child.
 Rendered pixels, input during movement and reversal before settling
 remain outside this case.
 
+### Reveal timing and fixture layout
+
+The follow-up records the source and laboratory `heightChanged` events
+and both toggle times on the fixture's shared millisecond clock.
+The previous differential outlier reproduced at 13.96 logical units of
+opening exposure gap. In that trace both first height changes had the
+same timestamp, but the source wrapper first reported 10.38 units and
+the laboratory reported 26.08. Aligning at first movement therefore
+preserved the 16.70-unit difference in first exposed height, after
+accounting for the source divider.
+
+Before adding a layout wait, the fixture's source row already measured
+98 units before the toggle but its enclosing column still reported
+39, the stub row's initial 38 plus its divider. The laboratory column
+already reported 98. Opening at that point allowed the source target
+to change as the positioner recalculated. A focused run including the
+other notification-history tests reached a 34.81-unit opening exposure
+gap with that setup. The [test now waits for both columns](../../tests/qml/tst_notification_history.qml#L376)
+to report their expected heights of 99 and 98 before toggling.
+
+The repeated cases compare samples on the shared trigger clock and
+review the time and exposed height of each wrapper's first movement.
+After the layout wait, five isolated clipping runs and five full
+notification-history runs reached the same endpoints. Their largest
+opening exposure gap was 0.84 logical units and their largest closing
+gap was 0.99, rounded up. The opening's first changes were delivered
+in the same recorded millisecond for both wrappers in all ten runs.
+The complete differential run with the layout wait measured an opening
+exposure gap of 0.68 and a closing gap of 0.99, rounded up, with a
+shared first height-change timestamp in each direction.
+Normalizing each wrapper's height by its own endpoint and inverting the
+declared 250 ms OutQuint easing gave equal progress times for the paired
+interior height-change events to 0.001 ms in those runs. That precision
+describes the calculation from the recorded heights.
+
+The values describe QML property change delivery with millisecond
+precision. They do not timestamp rendered frames, and interpolating
+between events on an easing curve adds error near the steep beginning
+of the transition.
+
 ## Individual notification removal
 
 The pinned [item delegate](../../experiments/visual/original/NotificationItemDelegate.qml)

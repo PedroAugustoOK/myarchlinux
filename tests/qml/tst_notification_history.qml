@@ -300,7 +300,7 @@ TestCase {
         return Math.max(0, Math.min(child.height, clip.height - top))
     }
 
-    function compareChildReveal(sourceChild, sourceClip, labChild, labClip, expanding) {
+    function compareChildReveal(sourceChild, sourceClip, labChild, labClip, expanding, trigger) {
         const childHeight = labChild.height
         const sourceTarget = expanding ? childHeight + 1 : 0
         const labTarget = expanding ? childHeight : 0
@@ -309,6 +309,15 @@ TestCase {
         let partialSamples = 0
         let maxClipGap = 0
         let maxExposureGap = 0
+        const sourceChanges = []
+        const labChanges = []
+        let started
+        const recordSource = () => sourceChanges.push([Date.now() - started, sourceClip.height])
+        const recordLab = () => labChanges.push([Date.now() - started, labClip.height])
+        sourceClip.heightChanged.connect(recordSource)
+        labClip.heightChanged.connect(recordLab)
+        started = Date.now()
+        const labTrigger = trigger(expanding) - started
         for (let sample = 0; sample < 24; ++sample) {
             wait(16)
             const sourceHeight = sourceClip.height
@@ -328,6 +337,8 @@ TestCase {
             if (sourceHeight === sourceTarget && labHeight === labTarget)
                 break
         }
+        sourceClip.heightChanged.disconnect(recordSource)
+        labClip.heightChanged.disconnect(recordLab)
         verify(partialSamples >= 2, "both children are partially exposed at multiple samples")
         compare(sourceClip.height, sourceTarget)
         compare(labClip.height, labTarget)
@@ -336,6 +347,8 @@ TestCase {
         console.info("History child reveal", expanding ? "expand" : "collapse",
                      "partial samples", partialSamples, "largest clip gap", maxClipGap,
                      "largest exposure gap", maxExposureGap)
+        console.info("History child reveal trace", expanding ? "expand" : "collapse",
+                     JSON.stringify({ labTrigger, sourceChanges, labChanges }))
     }
 
     function test_group_child_clipping() {
@@ -360,8 +373,13 @@ TestCase {
         tryVerify(() => labChild.height > 0)
         // Match the inert source row to the laid-out synthetic laboratory row.
         sourceChild.height = labChild.height
-        const sourceClip = sourceChild.parent.parent.parent
-        const labClip = labChild.parent.parent
+        const sourceColumn = sourceChild.parent.parent
+        const labColumn = labChild.parent
+        const sourceClip = sourceColumn.parent
+        const labClip = labColumn.parent
+        // Let the positioners update the animation targets after matching heights.
+        tryCompare(sourceColumn, "implicitHeight", labChild.height + 1)
+        tryCompare(labColumn, "implicitHeight", labChild.height)
         verify(sourceClip.clip && labClip.clip)
         compare(sourceClip.width, panelWidth)
         compare(labClip.width, panelWidth)
@@ -372,15 +390,18 @@ TestCase {
         compare(labClip.height, 0)
         compare(exposedChildHeight(sourceChild, sourceClip), 0)
         compare(exposedChildHeight(labChild, labClip), 0)
-        console.info("History child reveal width", panelWidth, "matched child height", labChild.height)
+        console.info("History child reveal width", panelWidth, "matched child height", labChild.height,
+                     "column heights before trigger", sourceColumn.implicitHeight, labColumn.implicitHeight)
 
         preview.animationsEnabled = true
-        group.expanded = true
-        preview.toggleGroup(labGroup.groupData.key)
-        compareChildReveal(sourceChild, sourceClip, labChild, labClip, true)
-        group.expanded = false
-        preview.toggleGroup(labGroup.groupData.key)
-        compareChildReveal(sourceChild, sourceClip, labChild, labClip, false)
+        const trigger = expanding => {
+            group.expanded = expanding
+            const labTrigger = Date.now()
+            preview.toggleGroup(labGroup.groupData.key)
+            return labTrigger
+        }
+        compareChildReveal(sourceChild, sourceClip, labChild, labClip, true, trigger)
+        compareChildReveal(sourceChild, sourceClip, labChild, labClip, false, trigger)
     }
 
     function test_clear_all_motion() {

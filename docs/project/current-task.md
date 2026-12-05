@@ -2,10 +2,11 @@
 
 - **Round** `island-notification-group-reveal-timing`
 - **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex instruments the paired child reveal and compares the two timelines.
+- **Status** `Ready for review`
+- **Next actor and action** Codex verifies the delivery and records the paired reversal check.
 - **Comparison base** `735b2ef54e6b715ea28bd660280f1df42aa4af34`
 - **Work branch** `main`
+- **Delivery** The commit publishing this entry.
 - **Authorization** Continue bounded, isolated visual development and publish the result and handoff before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -28,3 +29,24 @@ The [paired child clipping evidence](../visual/island-notification-center-experi
 was delivered in `604a0dd` and reviewed in `735b2ef`. The settled
 endpoints repeated. The full differential run observed a larger opening
 gap than the focused runs.
+
+## Result
+
+The [timing comparison](../visual/island-notification-center-experiment.md#reveal-timing-and-fixture-layout)
+reproduced a large opening discrepancy even when the first height
+changes were delivered in the same recorded millisecond. The old
+fixture opened with a stale 39-unit source column despite its child
+already measuring 98 units. Waiting for the source column to report
+99 and the laboratory column to report 98 brought the sampled
+exposure gaps below one unit in five isolated clipping runs, five
+complete notification-history runs and the complete differential
+suite. The changes are limited to fixture setup, tracing and evidence.
+
+## Verification
+
+`python -m unittest discover -s tests -v` passed all 24 Python tests
+in 130.073 seconds. Qt 6.12.1 offscreen/software reported 167
+differential passes with the existing software-shadow skip, 149
+integrated passes, 26 compact passes and 23 straight-bar passes.
+The differential suite completed in 38.973 seconds of Qt time.
+`git diff --check 735b2ef` passed.

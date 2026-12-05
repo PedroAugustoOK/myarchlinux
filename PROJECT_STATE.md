@@ -58,9 +58,10 @@ collects the measured contracts and differences for owner review.
   covers a partially clipped header and expansion in both routes.
   [Paired child clipping](docs/visual/island-notification-center-experiment.md#paired-notification-group-child-clipping)
   covers geometric reveal during group expansion and collapse at equal
-  synthetic child heights. The expanded and collapsed endpoints repeated.
-  The larger opening gap seen in the full differential suite needs
-  first-movement timing evidence.
+  synthetic child heights. The [timing follow-up](docs/visual/island-notification-center-experiment.md#reveal-timing-and-fixture-layout)
+  traced a larger opening gap to the fixture's unsettled column target.
+  The stabilized comparison repeats the endpoints and sub-unit sampled
+  exposure gaps.
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
