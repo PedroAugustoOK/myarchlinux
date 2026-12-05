@@ -2,12 +2,12 @@
 
 - **Round** `straight-bar-launcher-desktop-entries`
 - **Roadmap item** [Project-owned shell design](../../ROADMAP.md#development-phases)
-- **Status** `Prepared`
-- **Next actor and action** The owner decides whether to authorize desktop-entry discovery and launch in a disposable session.
+- **Status** `Authorized`
+- **Next actor and action** Codex implements and verifies desktop-entry discovery and launch in the disposable session.
 - **Comparison base** `5b901ae95c9716b7f9978b1072c721e5dc7e0a19`
 - **Work branch** `main`
-- **Delivery** Pending authorization.
-- **Authorization** The visual launcher and its focus behavior are approved and verified in isolation. Discovering and launching real applications is outside the current authorization. [Approved scope](../decisions/0002-project-principles-and-scope.md).
+- **Delivery** The commit that publishes the result.
+- **Authorization** The owner approved reading desktop entries and opening a graphical test app in a disposable Wayland session. The test excludes the Omarchy installation.
 
 > O AppLauncher deve estar centralizado no meio tela, keyboard focused e com pouca interferência do mouse.
 
@@ -15,7 +15,9 @@
 >
 > OBS: Quando terminar publique e atualize tudo no github
 
-## Proposed next round
+> Pode.
+
+## Approved plan
 
 - In a disposable Wayland session and XDG profile, list eligible applications
   from approved test desktop-entry paths. Include a harmless graphical test app
@@ -23,7 +25,7 @@
 - Verify that search, arrow navigation, Enter and Escape preserve the current
   launcher interaction. Verify that Enter starts the selected test app once
   and that a failed launch leaves the launcher usable.
-- Keep the default visual preview on fixtures. The proposed permission covers
+- Keep the default visual preview on fixtures. The permission covers
   the isolated test profile and session; deployment and the owner's desktop
   integration remain separate.
 
