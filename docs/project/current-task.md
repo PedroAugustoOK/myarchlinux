@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-child-keyboard-access`
 - **Roadmap item** [Compact geometry and input](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex reviews the published keyboard and viewport changes and records the resize follow-up.
+- **Status** `Completed`
+- **Next actor and action** Codex checks whether shrinking an open compact history viewport keeps the already-focused group child reachable. Use both preview routes and keep the group open across height and width changes.
 - **Comparison base** `8bed7e3bde7faa72171ebcef22cf35137ab39d63`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `37b708dc2f4643c613a187fcacd3cb9a147d5e89`
 - **Authorization** Continue bounded work on the keyboard-focused synthetic visual laboratory. Publish progress and a recovery point before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -52,3 +52,11 @@ passes and the existing software-shadow skip, 149 integrated passes,
 capture fixture passed seven Qt cases and produced eight dimension-
 checked PNGs in a disposable directory. `git diff --check 8bed7e3`
 passed.
+
+## Review
+
+The delivery matched remote `main`. Review compared the changes with
+the recorded base and verified both the existing header keyboard case
+and the new child case. The fixed-height history capture sizes
+repeated at the standard window height. The work covers the synthetic
+preview and actual Qt event delivery at the stated compact sizes.
