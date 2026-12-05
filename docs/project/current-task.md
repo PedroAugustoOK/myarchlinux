@@ -2,11 +2,11 @@
 
 - **Round** `straight-bar-repository-test-entry-point`
 - **Roadmap item** [Reliability and maintenance](../../ROADMAP.md#development-phases)
-- **Status** `Ready for review`
-- **Next actor and action** Codex confirms publication and reviews the runner's isolation, discovery and known skip.
+- **Status** `Completed`
+- **Next actor and action** Codex publishes a plan to make the private launcher hot-unplug regression reproducible from the repository.
 - **Comparison base** `9e4224d2dd603e3a15ad17ff27a618e4e003e2ef`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry adds standard discovery for the existing Qt suite.
+- **Delivery** `327c9cf58644349190f385654836eef880b1cc15` on `origin/main`.
 - **Authorization** Continued maintenance of the existing experimental validation.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -39,3 +39,12 @@ for the newly discovered straight-bar Qt suite. The associated
 [evidence](../audits/2026-12-04-straight-bar-wayland-host.md#straight-bar-qt-suite-discovery)
 records the nested counts, environment override control and missing-runner
 skip.
+
+## Review
+
+Compared the confirmed delivery with `9e4224d`. The new test reuses the
+shared subprocess deadline and output behavior. It supplies a fresh
+environment before entering Qt, uses the repository's fixture tests, and
+reports a missing runner separately from a test failure. The standard
+discovery transcript includes `StraightBarPreviewTest` and the nested
+Qt totals. `git diff --check` passed.
