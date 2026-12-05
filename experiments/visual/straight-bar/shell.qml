@@ -182,6 +182,14 @@ ShellRoot {
                 panel: MonitorPanel {
                     id: monitorPanel
 
+                    monitorStatus: Quickshell.env("MYARCH_MONITORS") === "hyprland"
+                        ? Hyprland.monitors.values.filter(output => output.width > 0 && output.height > 0).map(output => ({
+                            name: output.name,
+                            width: output.width,
+                            height: output.height,
+                            scale: output.scale,
+                            focused: output === Hyprland.focusedMonitor
+                        })) : null
                     parent: monitor.contentItem
                     width: parent.width
                     height: parent.height

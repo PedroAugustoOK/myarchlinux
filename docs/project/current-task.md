@@ -2,11 +2,11 @@
 
 - **Round** `straight-bar-hyprland-monitor-observation`
 - **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`
-- **Next actor and action** Codex implements an opt-in read-only Monitors panel backed by the existing Quickshell Hyprland monitor model.
+- **Status** `Ready for review`
+- **Next actor and action** Codex confirms publication and reviews the Monitor panel data, keyboard behavior and regression results.
 - **Comparison base** `777af4c534e99aefd3aced0b82f0629f73a5bd25`
 - **Work branch** `main`
-- **Delivery** Pending implementation.
+- **Delivery** The commit publishing this entry implements the read-only Monitors pilot.
 - **Authorization** Continued experimental panel integration with private, reversible verification.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -32,3 +32,10 @@
 
 The launcher IPC lifetime fix was published in `d2b2e33` and reviewed
 in `777af4c`.
+
+## Result
+
+The opt-in [Hyprland Monitors pilot](../audits/2026-12-04-straight-bar-wayland-host.md#read-only-hyprland-monitors-pilot)
+matched the private compositor during output add, focus transfer and output
+removal. The default preview keeps the synthetic monitor editor. The 23-check
+offscreen straight-bar suite passed, including compact keyboard scrolling.

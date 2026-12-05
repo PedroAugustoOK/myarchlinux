@@ -101,6 +101,8 @@ collects the measured contracts and differences for owner review.
 - The [Monitors panel](experiments/visual/straight-bar/preview-monitors.png)
   provides local drafts for two fictitious displays and applies each
   independently. [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#monitors-panel).
+  The [opt-in Hyprland pilot](docs/audits/2026-12-04-straight-bar-wayland-host.md#read-only-hyprland-monitors-pilot)
+  reads active outputs, pixel dimensions, scale and focus.
 - The [IA panel](experiments/visual/straight-bar/preview-agent.png) shows
   the agent and subscription states without a provider connection.
   [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#ia-panel).

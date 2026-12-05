@@ -8,7 +8,8 @@ Popup {
 
     required property string fontFamily
     required property string iconFamily
-    readonly property int preferredHeight: 448
+    property var monitorStatus: null
+    readonly property int preferredHeight: monitorStatus === null ? 448 : 320
     readonly property color foreground: "#e9e1f1"
     readonly property color secondary: "#b2a8bf"
     readonly property color accent: "#cbb8f4"
@@ -84,10 +85,77 @@ Popup {
                     color: panel.foreground
                 }
                 Label {
-                    text: qsTr("2 monitores simulados")
+                    text: panel.monitorStatus === null ? qsTr("2 monitores simulados")
+                        : qsTr("Saídas ativas: %1").arg(panel.monitorStatus.length)
                     font.family: panel.fontFamily
                     font.pixelSize: 11
                     color: panel.secondary
+                }
+            }
+        }
+
+        Label {
+            objectName: "monitorUnavailable"
+            Layout.fillWidth: true
+            visible: panel.monitorStatus !== null && panel.monitorStatus.length === 0
+            text: qsTr("Nenhuma saída disponível.")
+            color: panel.secondary
+            font.family: panel.fontFamily
+            font.pixelSize: 13
+        }
+
+        ListView {
+            id: observedOutputs
+
+            objectName: "monitorObservedOutputs"
+            readonly property int rowHeight: 42
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: panel.monitorStatus !== null && count > 0
+            model: panel.monitorStatus ?? []
+            spacing: 4
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            activeFocusOnTab: true
+            keyNavigationEnabled: false
+            ScrollBar.vertical: ScrollBar {}
+            Keys.onUpPressed: contentY = Math.max(0, contentY - rowHeight - spacing)
+            Keys.onDownPressed: contentY = Math.max(0, Math.min(contentHeight - height, contentY + rowHeight + spacing))
+
+            delegate: Rectangle {
+                id: output
+
+                required property var modelData
+                width: observedOutputs.width - 8
+                height: observedOutputs.rowHeight
+                radius: 8
+                color: "#292633"
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 0
+
+                    Label {
+                        objectName: "monitorObservedName"
+                        Layout.fillWidth: true
+                        text: output.modelData.focused ? qsTr("%1 · Em foco").arg(output.modelData.name) : output.modelData.name
+                        color: panel.foreground
+                        font.family: panel.fontFamily
+                        font.pixelSize: 13
+                        elide: Text.ElideRight
+                    }
+                    Label {
+                        objectName: "monitorObservedMode"
+                        Layout.fillWidth: true
+                        text: qsTr("%1 × %2 px · %3%").arg(output.modelData.width).arg(output.modelData.height)
+                            .arg(Math.round(output.modelData.scale * 100))
+                        color: panel.secondary
+                        font.family: panel.fontFamily
+                        font.pixelSize: 11
+                        elide: Text.ElideRight
+                    }
                 }
             }
         }
@@ -96,6 +164,7 @@ Popup {
             id: scroll
 
             objectName: "monitorScroll"
+            visible: panel.monitorStatus === null
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true

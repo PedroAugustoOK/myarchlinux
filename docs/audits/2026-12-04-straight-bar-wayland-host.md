@@ -515,3 +515,33 @@ and closed with zero reservation. All four desktop-entry Python checks
 passed. The package's Qt patch-level warning remained. Qt's linter still
 reports `PanelWindow` as uncreatable when checking the source outside the
 Quickshell runtime.
+
+## Read-only Hyprland Monitors pilot
+
+`MYARCH_MONITORS=hyprland` enables the read-only Monitors panel in
+[`shell.qml`](../../experiments/visual/straight-bar/shell.qml). It displays
+active output names, current pixel dimensions, scale as a percentage, and
+keyboard focus. It waits for a positive mode width and height before listing
+an output. The [panel](../../experiments/visual/straight-bar/MonitorPanel.qml)
+can be scrolled with the arrow keys when focused and has an empty state.
+The sample configuration uses the simulated editor unless explicitly opted
+in. The pilot sends no monitor configuration or brightness commands.
+
+In the private two-output compositor, the open panel matched `hyprctl -j
+monitors` before a virtual add, after the add, after transferring focus to
+the new output, and after its removal. `grim` captures at each step showed
+1280 × 720 at 100% and, while present, 1920 × 1080 at 200%. The focus marker
+followed the reference output and returned to the original output. The
+bar retained its 26-unit reservation. No hardware settings were changed.
+
+An earlier implementation used each monitor's `focused` property and
+omitted the marker for the original output. The Quickshell 0.3.2 source
+installs the per-output focus binding in `updateInitial`, whereas the
+initial JSON refresh can construct outputs via `updateFromObject` alone.
+Comparing the monitor object with `Hyprland.focusedMonitor` matched all four
+runtime observations. [Monitor binding](https://github.com/quickshell-mirror/quickshell/blob/4f508be500dea6e5732cc3d50382a0048b17e7b1/src/wayland/hyprland/ipc/monitor.cpp#L20-L30),
+[initial refresh](https://github.com/quickshell-mirror/quickshell/blob/4f508be500dea6e5732cc3d50382a0048b17e7b1/src/wayland/hyprland/ipc/connection.cpp#L820-L855).
+
+`qmllint` passed for `MonitorPanel.qml`. The 23-check offscreen straight-bar
+suite passed, including the default editor, the compact read-only list,
+keyboard scrolling, focus marker, scale text and empty state.

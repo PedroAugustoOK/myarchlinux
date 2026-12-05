@@ -202,6 +202,41 @@ TestCase {
         return test_wireless_data()
     }
 
+    function test_monitors_hyprland_status() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 220 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const monitor = findChild(preview, "monitorPanel")
+        monitor.monitorStatus = Array.from({ length: 8 }, (_, index) => ({
+            name: "TEST-" + index, width: 1920, height: 1080, scale: 1.25, focused: index === 0
+        }))
+        monitor.open()
+        tryCompare(monitor, "opened", true)
+        const outputs = findChild(monitor.contentItem, "monitorObservedOutputs")
+        tryCompare(outputs, "count", 8)
+        compare(findChild(monitor.contentItem, "monitorScroll").visible, false)
+        compare(findChild(monitor.contentItem, "monitorApply").visible, false)
+        tryVerify(() => outputs.itemAtIndex(0) !== null)
+        compare(findChild(outputs.itemAtIndex(0), "monitorObservedName").text, "TEST-0 · Em foco")
+        compare(findChild(outputs.itemAtIndex(0), "monitorObservedMode").text, "1920 × 1080 px · 125%")
+
+        outputs.forceActiveFocus()
+        keyClick(Qt.Key_Down)
+        tryVerify(() => outputs.contentY > 0)
+        keyClick(Qt.Key_Up)
+        tryCompare(outputs, "contentY", 0)
+        monitor.monitorStatus = monitor.monitorStatus.slice(1, 2)
+        tryCompare(outputs, "count", 1)
+        tryVerify(() => outputs.itemAtIndex(0) !== null)
+        compare(findChild(outputs.itemAtIndex(0), "monitorObservedName").text, "TEST-1")
+        monitor.monitorStatus = []
+        tryCompare(outputs, "count", 0)
+        tryCompare(findChild(monitor.contentItem, "monitorUnavailable"), "visible", true)
+    }
+
     function test_monitors(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
