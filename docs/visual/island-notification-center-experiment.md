@@ -286,3 +286,30 @@ endpoints with motion disabled. The earlier control failed the Tab check.
 The changed fixture passed at scale factors 1, 1.25, 1.5 and 2. The sampled
 scope covers expansion of a loaded group. Individual dismissal and
 full-list keyboard traversal retain separate scope.
+
+## Compact keyboard access to grouped notifications
+
+The [compact case](../../tests/compact35/tst_access.qml) uses actual Qt
+key events in both preview routes at 320 × 360 logical units. The
+pre-change control failed when Tab tried to reach the first child of
+an expanded group. During development, the same low window also
+exposed the history panel's fixed height. Its list viewport exceeded
+the visible space, so a focused child could be inside the list but
+outside the scene.
+
+The [history host](../../experiments/visual/preview/PreviewScene.qml)
+caps the notification panel to its available height. In the
+[history group](../../experiments/visual/preview/panels/NotificationGroup.qml),
+a child participates in the Tab sequence once its header area is
+exposed by the clip. Keyboard focus shows an accent border and
+the list scrolls to reveal the focused row. Enter and Space toggle
+the child's own body. Collapsing the group returns focus to its
+header if a child had focus.
+
+The fixture checks three children in order, including one initially
+below the viewport. It verifies skipping the collapsed children,
+keyboard expansion and collapse of the body, focus restoration during an
+animated group collapse, and the pointer toggle after reopening.
+Notification IDs were preserved. The focused case passed at
+offscreen scale factors 1, 1.25, 1.5 and 2 on Qt 6.12.1 with software
+rendering.

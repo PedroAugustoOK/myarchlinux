@@ -294,6 +294,77 @@ TestCase {
             scene.destroy()
         }
     }
+    function notificationItem(root, notificationId) {
+        if (root.notification?.notificationId === notificationId)
+            return root
+        for (const child of root.children) {
+            const match = notificationItem(child, notificationId)
+            if (match)
+                return match
+        }
+        return null
+    }
+
+    function test_notification_group_child_keyboard() {
+        for (const single of [false, true]) {
+            const scene = sceneAt(320, single)
+            scene.height = 360
+            const state = scene.notificationHistory
+            const olderIds = [5, 6]
+            state.history = state.history.concat(olderIds.map(id => ({
+                notificationId: id, appName: "Example Mail", summary: "Earlier note " + id,
+                body: "A synthetic message with enough text to exercise the body toggle in the compact fixture.",
+                timestamp: id
+            })))
+            const ids = state.history.map(entry => entry.notificationId)
+            const panel = open(scene, "notificationsCenter")
+            const list = findChild(panel, "historyList")
+            const group = findChild(panel, "historyGroup-example mail")
+            const toggle = findChild(group, "historyGroupToggle")
+            const children = [3, ...olderIds].map(id => notificationItem(group, id))
+            verify(children.every(child => child !== null))
+            const pill = scene.targetPill(scene.controller.activeIslandTarget)
+            verify(pill.mapToItem(scene, 0, pill.height).y <= scene.height + 0.5,
+                   "the compact history panel fits vertically")
+
+            toggle.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Tab)
+            verify(children.every(child => !child.activeFocus), "Tab skips clipped children")
+            toggle.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Return)
+            verify(group.expanded)
+            const last = children[children.length - 1]
+            verify(!reachable(last, scene), "the last child starts below the viewport")
+            for (const child of children) {
+                keyClick(Qt.Key_Tab)
+                verify(child.activeFocus, "Tab reaches the next expanded-group child")
+                tryVerify(() => reachable(child, scene), 500, "focusing the child reveals its row")
+                compare(child.border.width, 1)
+            }
+            verify(list.contentY > list.originY, "focusing an offscreen child scrolls the list")
+            keyClick(Qt.Key_Return)
+            verify(last.expanded && last.activeFocus)
+            keyClick(Qt.Key_Space)
+            verify(!last.expanded && last.activeFocus)
+
+            scene.animationsEnabled = true
+            panel.toggleGroup("example mail")
+            verify(!group.expanded)
+            verify(toggle.activeFocus, "collapsing the group restores focus to its header")
+            tryVerify(() => reachable(toggle, scene), 500, "the header remains in view")
+            keyClick(Qt.Key_Tab)
+            verify(children.every(child => !child.activeFocus), "reclipped rows stay out of the Tab sequence")
+            toggle.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Return)
+            const first = children[0]
+            tryVerify(() => reachable(first, scene), 500, "the first child becomes reachable again")
+            mouseClick(first, first.width / 3, 8)
+            verify(first.expanded, "a pointer click still toggles the child body")
+            compare(state.history.map(entry => entry.notificationId), ids)
+            scene.destroy()
+        }
+    }
+
     function test_launcher_clipboard_keyboard() {
         let s=sceneAt(320,false), l=open(s,"launcher"); tryVerify(()=>l.initialFocusItem.activeFocus)
         keyClick(Qt.Key_Right); compare(l.expandedIndex,0); compare(l.actionIndex,0)

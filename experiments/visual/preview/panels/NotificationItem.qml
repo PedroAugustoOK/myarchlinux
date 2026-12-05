@@ -7,6 +7,8 @@ Rectangle {
     property bool animationsEnabled: true
     property bool expanded: false
     property bool removing: false
+    property bool keyboardAvailable: false
+    readonly property real keyboardControlHeight: content.y + itemHeader.height
     signal removeRequested(var notificationId)
     objectName: "historyItem"
     width: parent ? parent.width : 368
@@ -14,9 +16,19 @@ Rectangle {
     height: removing ? 0 : implicitHeight
     radius: 20
     color: hover.containsMouse ? "#37313f" : "#27232e"
+    border.width: activeFocus && activeFocusOnTab ? 1 : 0
+    border.color: "#a77ef5"
     opacity: removing ? 0 : 1
     scale: removing ? 0.94 : 1
     clip: true
+    activeFocusOnTab: keyboardAvailable && !removing
+    Keys.onPressed: event => {
+        if (activeFocusOnTab && [Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)) {
+            event.accepted = true
+            if (!event.isAutoRepeat)
+                root.expanded = !root.expanded
+        }
+    }
     Behavior on height { enabled: root.animationsEnabled; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
     Behavior on opacity { enabled: root.animationsEnabled; NumberAnimation { duration: 180 } }
     Behavior on scale { enabled: root.animationsEnabled; NumberAnimation { duration: 180 } }
@@ -28,6 +40,7 @@ Rectangle {
     ColumnLayout {
         id: content; anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 16; spacing: 4
         RowLayout {
+            id: itemHeader
             Layout.fillWidth: true; spacing: 8
             Rectangle { Layout.preferredWidth: 24; Layout.preferredHeight: 24; radius: 12; color: "#a77ef5"; Text { anchors.centerIn: parent; text: root.notification.urgency === "critical" ? "!" : "•"; color:"#030107"; font.bold:true; font.pixelSize:16 } }
             Text { Layout.fillWidth:true; text: root.notification.appName || "Other"; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:10; font.bold:true; elide:Text.ElideRight }

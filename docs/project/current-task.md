@@ -2,10 +2,11 @@
 
 - **Round** `island-notification-child-keyboard-access`
 - **Roadmap item** [Compact geometry and input](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex checks keyboard access to exposed notification children in the compact visual preview.
+- **Status** `Ready for review`
+- **Next actor and action** Codex reviews the published keyboard and viewport changes and records the resize follow-up.
 - **Comparison base** `8bed7e3bde7faa72171ebcef22cf35137ab39d63`
 - **Work branch** `main`
+- **Delivery** The commit publishing this entry.
 - **Authorization** Continue bounded work on the keyboard-focused synthetic visual laboratory. Publish progress and a recovery point before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -29,3 +30,25 @@
 The [Dashboard busy-motion comparison](../visual/island-dashboard-experiment.md#paired-dashboard-busy-animations)
 was delivered in `50df8f0` and reviewed in `8bed7e3`. The specification
 records the profile ring difference at reappearance during a fetch.
+
+## Result
+
+The [compact child keyboard case](../visual/island-notification-center-experiment.md#compact-keyboard-access-to-grouped-notifications)
+reproduced missing Tab access in the baseline. The preview now offers
+Tab and an accent focus border for exposed group children, shows the
+focused row in the list, toggles the row body with Enter or Space,
+and restores focus to its header when the group collapses. The host's
+notification history panel now respects its available height in low
+windows. The test covers both host routes at 320 × 360, the pointer
+toggle after reopening and preservation of the synthetic IDs.
+
+## Verification
+
+The focused case passed at scales 1, 1.25, 1.5 and 2 on Qt 6.12.1
+offscreen/software. `python -m unittest discover -s tests -v` passed
+all 24 Python tests in 132.264 seconds. Qt reported 171 differential
+passes and the existing software-shadow skip, 149 integrated passes,
+27 compact passes and 23 straight-bar passes. The standalone history
+capture fixture passed seven Qt cases and produced eight dimension-
+checked PNGs in a disposable directory. `git diff --check 8bed7e3`
+passed.

@@ -8,6 +8,7 @@ Item {
     property bool expanded: false
     signal toggleRequested(string key)
     signal headerFocused()
+    signal childFocused(Item item)
     signal removeItem(var notificationId)
     signal removeGroup(string key)
     objectName: "historyGroup-" + groupData.key
@@ -18,6 +19,11 @@ Item {
 
     function toggle() {
         toggleRequested(groupData.key)
+    }
+
+    onExpandedChanged: {
+        if (!expanded && extraColumn.children.some(child => child.activeFocus))
+            groupHover.forceActiveFocus(Qt.TabFocusReason)
     }
 
     NotificationItem { id:single; width:root.width; visible:!root.isGroup; notification:root.groupData.latest; animationsEnabled:root.animationsEnabled; onRemoveRequested: id => root.removeItem(id) }
@@ -92,7 +98,19 @@ Item {
             Column {
                 id:extraColumn; width:parent.width; spacing:4
                 Repeater { model:root.groupData.items.filter(function(n){ return n.notificationId !== root.groupData.latest.notificationId })
-                    NotificationItem { required property var modelData; width:extraColumn.width; notification:modelData; animationsEnabled:root.animationsEnabled; onRemoveRequested: id => root.removeItem(id) }
+                    NotificationItem {
+                        id: row
+                        required property var modelData
+                        width: extraColumn.width
+                        notification: modelData
+                        animationsEnabled: root.animationsEnabled
+                        keyboardAvailable: root.expanded && y + keyboardControlHeight <= extra.height + 0.5
+                        onActiveFocusChanged: {
+                            if (activeFocus)
+                                root.childFocused(row)
+                        }
+                        onRemoveRequested: id => root.removeItem(id)
+                    }
                 }
             }
         }

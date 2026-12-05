@@ -8,11 +8,12 @@ Item {
     property var expandedGroups: ({})
     property bool isClearingAll:false
     property var clearingIds: []
+    property real availableHeight: 450
     readonly property var groups: buildGroups()
     readonly property color textForeground: "#d1d1d1"
     readonly property color mutedText: Qt.rgba(textForeground.r, textForeground.g, textForeground.b, 0.4)
     objectName:"notificationCenter"
-    implicitWidth:400; implicitHeight:450
+    implicitWidth:400; implicitHeight:Math.min(450, availableHeight)
     width:implicitWidth; height:implicitHeight
     function timeAgo(timestamp) { let seconds=Math.max(0, Math.floor((root.state.now - timestamp)/1000)); if(seconds<60) return "Just now"; let minutes=Math.floor(seconds/60); if(minutes<60) return minutes + (minutes===1 ? " minute ago" : " minutes ago"); let hours=Math.floor(minutes/60); return hours + (hours===1 ? " hour ago" : " hours ago") }
     function buildGroups() {
@@ -34,6 +35,14 @@ Item {
             action()
     }
     function toggleGroup(key) { let next=Object.assign({},expandedGroups); next[key]=!next[key]; expandedGroups=next }
+    function revealHistoryChild(child) {
+        list.forceLayout()
+        const top = child.mapToItem(list, 0, 0).y
+        const visibleHeight = Math.min(child.height, list.height)
+        const offset = top < 0 ? top : Math.max(0, top + visibleHeight - list.height)
+        const maxY = list.originY + Math.max(0, list.contentHeight - list.height)
+        list.contentY = Math.max(list.originY, Math.min(maxY, list.contentY + offset))
+    }
     function removeItem(id) { root.state.history=root.state.history.filter(n => n.notificationId !== id) }
     function removeGroup(key) { root.state.history=root.state.history.filter(n => ((n.appName||"").trim() || "Other").toLowerCase() !== key) }
     function finishClear() { if (!isClearingAll) return; root.state.history=root.state.history.filter(n => clearingIds.indexOf(n.notificationId) < 0); clearingIds=[]; isClearingAll=false }
@@ -138,6 +147,7 @@ Item {
                     expanded: root.expandedGroups[modelData.key] === true
                     animationsEnabled: root.animationsEnabled
                     onHeaderFocused: list.positionViewAtIndex(index, ListView.Contain)
+                    onChildFocused: item => root.revealHistoryChild(item)
                     onToggleRequested: key => root.toggleGroup(key)
                     onRemoveItem: id => root.removeItem(id)
                     onRemoveGroup: key => root.removeGroup(key)

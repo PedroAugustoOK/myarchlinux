@@ -30,6 +30,9 @@ collects the measured contracts and differences for owner review.
   [fractional scales](docs/visual/island-compact-geometry.md#offscreen-compact-geometry-at-fractional-scales) cover selected bounds and input checks.
   [Calendar keyboard navigation](docs/visual/island-calendar-experiment.md#compact-calendar-keyboard-navigation)
   covers compact month transitions in both host routes.
+  [Grouped notification children](docs/visual/island-notification-center-experiment.md#compact-keyboard-access-to-grouped-notifications)
+  are reachable by Tab at 320 × 360 in both routes. Enter and Space
+  toggle the focused body, and closing the group restores header focus.
 - V23-03 icon fidelity: **partially resolved; active refinement concluded**;
   remaining visual differences are proposed for acceptance, not user-approved.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private
@@ -163,8 +166,8 @@ collects the measured contracts and differences for owner review.
 
 The [repository test command](docs/project/CHATGPT.md#validation-environments)
 now discovers the [straight-bar Qt suite](docs/audits/2026-12-04-straight-bar-wayland-host.md#straight-bar-qt-suite-discovery).
-The complete Dashboard busy-motion run reported 24 Python passes, with 171 differential
-Qt passes and one skip, 149 integrated Qt passes, 26 compact Qt passes,
+The complete grouped-notification keyboard run reported 24 Python passes, with 171 differential
+Qt passes and one skip, 149 integrated Qt passes, 27 compact Qt passes,
 and 23 straight-bar Qt passes. The known software-shadow skip, the [pinned
 WidgetLoader warning](docs/visual/island-center-expansion.md#widgetloader-warning-provenance)
 and [Wallpaper incubation messages](docs/visual/island-wallpaper-experiment.md#bounded-wallpaper-loader-lifecycle-diagnostic) remain.

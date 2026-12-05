@@ -65,6 +65,9 @@ scope.
 | Keep project-drawn marks and software artwork stand-ins | Individual source SVG provenance and the remaining raster differences require review. The stand-ins have their own software evidence and the effect path has private RHI evidence. [Icon disposition](island-icon-fidelity.md#stage-45--consolidated-icon-audit), [Wallpaper fallback](island-wallpaper-experiment.md#rendering-and-limits) |
 
 The laboratory Dashboard supports [compact keyboard access to the contribution grid, Updates button and quote](island-dashboard-experiment.md#compact-dashboard-keyboard-controls).
+The laboratory history supports [keyboard access to expanded-group children](island-notification-center-experiment.md#compact-keyboard-access-to-grouped-notifications)
+at 320 × 360 in both preview routes, including focus restoration when
+the group collapses.
 The paired [Dashboard busy animations](island-dashboard-experiment.md#paired-dashboard-busy-animations)
 agree at the sampled visible angles. If the profile returns while
 fetching, the laboratory ring restarts at zero while the reference

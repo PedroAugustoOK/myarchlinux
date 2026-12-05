@@ -248,7 +248,14 @@ Rectangle {
         id: calendarPanel
         Visual.CalendarWidget { today: scene.clock.currentTime; calendarLocale: Qt.locale(scene.calendarLocaleName); calendarWidth: Math.min(320, Math.max(0, scene.width - 64)) }
     }
-    Component { id: notificationCenterPanel; Panels.NotificationCenter { state: notificationHistory; animationsEnabled:scene.animationsEnabled } }
+    Component {
+        id: notificationCenterPanel
+        Panels.NotificationCenter {
+            state: notificationHistory
+            animationsEnabled: scene.animationsEnabled
+            availableHeight: Math.max(0, scene.height - 60)
+        }
+    }
     Component { id: launcherPanel; Panels.Launcher {
         animationsEnabled:scene.animationsEnabled
         onActivationRequested: intent => scene.lastLauncherIntent=intent
