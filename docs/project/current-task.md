@@ -38,3 +38,9 @@ matched both rotation endpoints and all observed intermediate angles in
 five focused runs. The pre-change control failed on an intermediate angle.
 The reduced-motion check passed. The standard regression command runs for
 delivery review.
+
+The first full run found an integrated icon assertion that expected the
+mark's symbol to switch to `up`. The mark now retains its drawing and
+rotates. The pointer regression asserts 0°, 180° and 0° through expand and
+collapse, and its focused rerun passed. The complete suite is being repeated
+after this correction.
