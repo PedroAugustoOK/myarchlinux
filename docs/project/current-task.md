@@ -1,13 +1,13 @@
 # Active development round
 
-- **Round** `island-notification-item-removal-motion`
-- **Roadmap item** [V23-07 notification history motion](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Next actor and action** Codex publishes a bounded plan for keyboard expansion of synthetic notification groups.
-- **Comparison base** `683eaf45847fb294b16977b64fa9e5ebe3a75e0d`
+- **Round** `island-notification-group-keyboard-toggle`
+- **Roadmap item** [V23-07 notification history interaction](../../ROADMAP.md#defect-register)
+- **Status** `Authorized`
+- **Next actor and action** Codex makes existing grouped notification expansion and collapse keyboard reachable in the visual lab.
+- **Comparison base** `7b4d4678d83e21507e0af5ebe32daaef551e9088`
 - **Work branch** `main`
-- **Delivery** `bca699cec519bdf153894ccd4a5591a89876abf8` on `origin/main`.
-- **Authorization** Continued synthetic history and motion work inside the isolated visual laboratory.
+- **Delivery** Pending implementation.
+- **Authorization** Continued keyboard interaction work with synthetic notifications and the existing isolated preview.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
 > Você tem permissão total para fazer tudo.
@@ -16,37 +16,18 @@
 
 ## Plan
 
-1. Load the pinned original notification item with inert dependencies and
-   compare it to the local item under one common fixture. Measure local
-   translation, height, opacity, scale and the synthetic completion call.
-2. Check whether a second click can still expand the laboratory item
-   during removal. If reproduced, disable its input for the removal
-   interval and verify the original click-before-removal and completion
-   behavior.
-3. Record measured source and lab behavior separately. Preserve the
-   laboratory's distinct expansion action before removal. Run focused
-   and repository regression checks.
+1. Make each instantiated grouped notification's header Tab-reachable.
+   Enter and Space use the existing group toggle without changing history.
+   Show focus and reveal a clipped focused header within its ListView.
+2. Test the compact single- and separate-pill routes with a partially
+   clipped group. Verify expansion and collapse, focus, visible bounds
+   and the original history contents. Retain pointer behavior and
+   the paired chevron evidence.
+3. Record the scope of keyboard expansion and the standard regression
+   results. Leave keyboard removal, full-list navigation and live
+   notification integration separate.
 
 ## Last completed round
 
-The paired chevron motion was published in `3d96113`, its pointer check
-was updated in `e8abadb`, and both were reviewed in `683eaf4`.
-
-## Result
-
-The [paired removal probe](../visual/island-notification-center-experiment.md#individual-notification-removal)
-measured five runs and a separate source-animation control. The
-affected pointer test reproduced expansion during removal and passed
-with the guard. The fixture completion removed the intended item only.
-The full standard regression run is in progress for review.
-
-## Review
-
-Compared the confirmed delivery with `683eaf4`. The property samples and
-the disposable preconfigured animation are documented separately. The
-source had no effective local x shift under these anchors in the sampled
-state. The lab guard preserves its ordinary expansion action and lets the
-existing callback remove the intended notification. The standard command
-passed 24 Python tests, 166 differential Qt tests with one known shadow
-skip, 149 integrated Qt tests, 25 compact Qt tests and 23 straight-bar
-Qt tests. `git diff --check` passed.
+The item removal motion and input guard were published in `bca699c` and
+reviewed in `7b4d467`.
