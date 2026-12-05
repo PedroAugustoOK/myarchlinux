@@ -1,36 +1,24 @@
 # Active development round
 
-- **Round** `repository-organization-review`
+- **Round** `straight-bar-wireless-design`
 - **Roadmap item** [Project-owned Quickshell design](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Next actor and action** Codex resumes the straight-bar Wi-Fi and Bluetooth visual comparison using the archived MyArch sketches.
-- **Comparison base** `e1d2bcd42dc60a9391b3835f758511128b898eca`
+- **Status** `Authorized`
+- **Comparison base** `0b20a6fed7100f55703db172be47c47ae9ee8684`
 - **Work branch** `main`
-- **Delivery** The commit publishing the audit and verified fixes.
-- **Authorization** The owner requested a repository-wide organization review. The straight-bar design scope remains active.
+- **Delivery** The reviewed design and verification commit.
+- **Next actor and action** Codex designs and verifies standalone Wi-Fi and Bluetooth panels using the MyArch references.
+- **Authorization** The owner requested both designs and readable QML within the current design-only phase.
 
-> Veja o que precisa ser organizado no repositório. Faça uma geral de 100% dele.
+> Comece a trabalhar. Vamos fazer o design completo desses dois componentes.
+> Deixe o código o mais legivel possível, quero poder ler e editar depois.
+> Use o mcp do quickshell para melhor compreensão do que está fazendo.
+> Você tem permissão total para fazer tudo.
 
 ## Plan
 
-- Inventory the complete tracked tree, verify repository status and review
-  the documentation map, local references, test entry points, visual assets
-  and provenance. Distinguish local drafts and historical evidence.
-- Fix verified navigation, current-scope and handoff inconsistencies without
-  moving or removing existing experiments or altering runtime behavior.
-- Run the repository regression suite, record coverage and open findings,
-  and verify publication on `main`.
-
-
-## Result and verification
-
-- Reviewed the complete 771-path baseline and added a [repository guide](../README.md).
-- Shortened the active handoff and moved the prior Hyprland commands into the
-  [runtime pilot guide](../visual/straight-bar/runtime-pilots.md). The original
-  design entry point, historical paths, reference assets and runtime files
-  were preserved.
-- The full regression coverage passed in batches. All 24 Python cases and
-  all 23 straight-bar Qt checks passed. The Island differential suite kept its
-  known offscreen shadow skip.
-- The [organization audit](../audits/repository-organization.md) records the
-  tracked inventory, local link checks and remaining maintenance boundaries.
+- Compare the supplied list, detail and disabled references. Build a shared
+  visual frame and independent Wi-Fi and Bluetooth content using fixture data.
+- Design the overview, details, radio-off and empty states. Exercise the
+  preview controls and keyboard navigation in normal and compact windows.
+- Preserve the read-only adapter contract and validate via Qt tests. Consult
+  the Quickshell MCP for the panel and Qt APIs, and publish review captures.
