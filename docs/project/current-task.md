@@ -2,11 +2,11 @@
 
 - **Round** `island-dashboard-wide-composition-raster`
 - **Roadmap item** [V23-05 Dashboard cards](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex measures spatially distributed raster differences in the paired wide Dashboard fixture.
+- **Status** `Ready for review`
+- **Next actor and action** Codex verifies publication and reviews the raster inputs, observed sample variation and limits.
 - **Comparison base** `a6c46ff4167cd386e5cdbd322f3a349177f64b6b`
 - **Work branch** `main`
-- **Delivery** Pending measurement.
+- **Delivery** The commit publishing this entry adds wide Dashboard raster evidence.
 - **Authorization** Continued Island Visual v1 evidence and review work within the existing pinned-source laboratory.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -32,3 +32,13 @@
 
 The experimental status panel keyboard entry was published in `3ed3b3d`
 and reviewed in `a6c46ff`.
+
+## Result
+
+The [wide Dashboard evidence](../visual/island-dashboard-experiment.md#wide-dashboard-raster-samples)
+records 3,624 changed positions among 16,468 whole-view samples and a
+per-card breakdown. Matching contribution data reduced the fixture
+difference, and the quote surface remains the broadest local difference.
+Four focused processes and two full differential processes passed. The
+complete standard command passed 24 Python tests and reported one known
+software-shadow skip in the differential Qt suite.

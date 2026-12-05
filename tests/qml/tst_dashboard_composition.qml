@@ -136,6 +136,40 @@ TestCase {
         return image.pixel(Math.floor(point.x), Math.floor(point.y))
     }
 
+    function rasterPair(image, source, lab) {
+        const stride = 4
+        const width = Math.floor(Math.min(source.width, lab.width))
+        const height = Math.floor(Math.min(source.height, lab.height))
+        const sourceOrigin = source.mapToItem(test, 0, 0)
+        const labOrigin = lab.mapToItem(test, 0, 0)
+        for (const origin of [sourceOrigin, labOrigin]) {
+            verify(Number.isInteger(origin.x) && Number.isInteger(origin.y))
+            verify(origin.x >= 0 && origin.x + width <= image.width)
+            verify(origin.y >= 0 && origin.y + height <= image.height)
+        }
+        verify(width > 0 && height > 0)
+
+        let samples = 0
+        let changed = 0
+        let deltaAtLeast32 = 0
+        let totalDelta = 0
+        let peakDelta = 0
+        for (let y = 0; y < height; y += stride) {
+            for (let x = 0; x < width; x += stride) {
+                const a = image.pixel(sourceOrigin.x + x, sourceOrigin.y + y)
+                const b = image.pixel(labOrigin.x + x, labOrigin.y + y)
+                const delta = Math.round(255 * Math.max(Math.abs(a.r - b.r),
+                    Math.abs(a.g - b.g), Math.abs(a.b - b.b)))
+                samples += 1
+                changed += Number(delta > 0)
+                deltaAtLeast32 += Number(delta >= 32)
+                totalDelta += delta
+                peakDelta = Math.max(delta, peakDelta)
+            }
+        }
+        return { width, height, stride, samples, changed, deltaAtLeast32, totalDelta, peakDelta }
+    }
+
     function test_surface_samples() {
         setupIdentities()
         reference.isVertical = false
@@ -146,10 +180,16 @@ TestCase {
         const sources = [left.children[0], ...right.children]
         const local = ["profileCard", "contributionsCard", "updatesCard", "quoteCard"]
             .map(name => findChild(preview, name))
+        const levels = Array.from({ length: 364 }, (_, index) => (index + Math.floor(index / 7)) % 5)
+        sources[1].contributionData = levels.map(level => ({ level }))
+        local[1].contributionLevels = levels
         tryCompare(sources[0], "width", 280)
         tryCompare(local[0], "width", 280)
         tryCompare(sources[1], "width", 420)
         tryCompare(local[1], "width", 420)
+        tryCompare(local[1].scroll, "contentWidth", sources[1].gridContentWidth)
+        sources[1].scrollToLatest()
+        local[1].scroll.contentX = local[1].scroll.latestX
 
         const image = grabImage(test)
         for (let i = 0; i < 3; ++i) {
@@ -174,5 +214,12 @@ TestCase {
         compare(pixelAt(image, sourceQuote, x, 4), "#030107")
         compare(pixelAt(image, quote, x, 4), quote.color)
         compare(pixelAt(image, quote, x, 0), quote.border.color)
+
+        compare(reference.height, 367)
+        compare(preview.height, 367)
+        const regions = { composition: rasterPair(image, reference, preview) }
+        for (const [index, name] of ["profile", "contributions", "updates", "quote"].entries())
+            regions[name] = rasterPair(image, sources[index], local[index])
+        console.log("DASHBOARD_RASTER=" + JSON.stringify(regions))
     }
 }

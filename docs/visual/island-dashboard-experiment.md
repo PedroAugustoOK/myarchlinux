@@ -397,3 +397,50 @@ Five Qt 6.12.1 offscreen/software focused runs passed. The
 complete isolated suite reported 19 Python, 158 differential Qt,
 148 integrated Qt and 18 compact Qt passes with zero failures and
 the known software-shadow skip.
+
+## Wide Dashboard raster samples
+
+The [paired fixture](../../tests/qml/tst_dashboard_composition.qml)
+captures both wide Dashboard compositions in one 1500 × 820 Qt window.
+The two 714 × 367 views share the same `#030107` backdrop, profile text,
+featured repository, active update counts, quote and author. The two
+contribution cards receive the same 364 generated cell levels and start at
+their latest edge. The reference comes from the pinned Minflair revision
+`d2d47d0` through the inert differential imports. Qt 6.12.1 used its offscreen
+software backend at scale 1.
+
+The fixture samples every fourth row and column, starting at each top-left
+origin. The whole view uses its full bounds. The local card comparisons align
+the two card origins and use the shared width and height. For each sample,
+Δ is the largest absolute difference of its three RGB channels in 8-bit
+levels. The ≥32 column reports sample magnitude for inspection.
+
+| Region | Shared bounds | Samples | Changed | Δ ≥ 32 | Peak Δ |
+|---|---:|---:|---:|---:|---:|
+| Composition | 714 × 367 | 16,468 | 3,624 (22.0%) | 576–577 | 209 |
+| Profile | 280 × 367 | 6,440 | 295 (4.6%) | 104 | 209 |
+| Contributions | 420 × 151 | 3,990 | 284 (7.1%) | 38 | 189 |
+| Updates | 420 × 94 | 2,520 | 346 (13.7%) | 158 | 203 |
+| Quote | 420 × 89 | 2,415 | 2,410 (99.8%) | 237–238 | 179 |
+
+The four focused processes reported the same aggregates as each other. The
+two full differential processes agreed with each other and differed from the
+focused processes by one Δ ≥ 32 sample in the quote and composition. The
+counts describe the sampled positions. The test does not compare the complete
+decoded images between processes or establish a golden image under the
+[capture evidence policy](island-capture-reproducibility.md#evidence-policy-and-disposition).
+
+The near-continuous quote difference is consistent with the [stationary
+surface samples](#paired-dashboard-composition-surfaces): the lab draws a
+card over the backdrop exposed by the source quote. Global alignment preserves
+the card height and position differences. Local card alignment reduces the
+effect of their different stack offsets. An earlier control used an empty
+source grid and a populated lab grid, producing 906 changed contribution
+samples. With matched data, the corresponding count was 284. A review decision
+about the quote surface and remaining card treatments is still pending.
+
+The complete repository run reported 24 Python passes, 165 paired Qt passes
+and one software-shadow skip, 148 integrated Qt passes, 22 compact Qt
+passes and 23 straight-bar Qt passes. A separate differential run completed
+with the same differential counts. The focused processes each reported
+three passes including setup and cleanup.

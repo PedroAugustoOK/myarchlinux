@@ -34,7 +34,8 @@ collects the measured contracts and differences for owner review.
   CPU-backed OpenGL and Vulkan, with the software stand-in retained.
 - V23-05 Dashboard cards: **partially resolved** with paired
   [composition and surfaces](docs/visual/island-dashboard-experiment.md#paired-dashboard-composition-surfaces),
-  text and compact contribution input evidence.
+  text, compact contribution input evidence and
+  [wide raster samples](docs/visual/island-dashboard-experiment.md#wide-dashboard-raster-samples).
 - V23-06 transient notifications: **partially resolved** with paired
   [text and replacement](docs/visual/island-transient-experiment.md#matched-notification-text-evidence),
   artwork and gesture evidence. The extra app line and upward gesture
