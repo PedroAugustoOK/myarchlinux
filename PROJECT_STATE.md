@@ -117,7 +117,8 @@ collects the measured contracts and differences for owner review.
   [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#volume-panel).
   The [opt-in PipeWire pilot](docs/audits/2026-12-04-straight-bar-wayland-host.md#private-pipewire-volume-pilot)
   verifies live device selection, mute and output/input levels on a private
-  server using virtual nodes.
+  server using virtual nodes. An [explicit adapter load failure](docs/audits/2026-12-04-straight-bar-wayland-host.md#pipewire-adapter-import-failure)
+  now reports PipeWire as unavailable and disables the device controls.
 - The [Monitors panel](experiments/visual/straight-bar/preview-monitors.png)
   provides local drafts for two fictitious displays and applies each
   independently. [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#monitors-panel).

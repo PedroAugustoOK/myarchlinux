@@ -9,11 +9,13 @@ Popup {
     required property string fontFamily
     required property string iconFamily
     property var audio: null
-    readonly property int preferredHeight: audio ? 262 : 400
+    property bool fixtureEnabled: true
+    readonly property bool useFixture: fixtureEnabled && !audio
+    readonly property int preferredHeight: useFixture ? 400 : 262
     readonly property color foreground: "#e9e1f1"
     readonly property color accent: "#cbb8f4"
     property bool fixtureMuted: false
-    readonly property bool muted: audio ? audio.muted : fixtureMuted
+    readonly property bool muted: audio?.muted ?? (useFixture && fixtureMuted)
 
     objectName: "volumePanel"
     width: Math.min(384, parent.width - 16)
@@ -65,13 +67,19 @@ Popup {
                 width: scroll.availableWidth
                 spacing: 8
 
+                SectionLabel {
+                    objectName: "volumeUnavailable"
+                    visible: !panel.useFixture && !panel.audio
+                    text: qsTr("PipeWire indisponível")
+                }
+
                 SectionLabel { text: "Saída" }
                 PanelPicker {
                     fontFamily: panel.fontFamily
                     objectName: "volumeOutputDevice"
                     Accessible.name: "Dispositivo de saída"
-                    model: panel.audio ? panel.audio.outputNames : ["Fones Demo", "Alto-falantes Demo"]
-                    currentIndex: panel.audio ? panel.audio.outputIndex : 0
+                    model: panel.useFixture ? ["Fones Demo", "Alto-falantes Demo"] : panel.audio?.outputNames ?? []
+                    currentIndex: panel.useFixture ? 0 : panel.audio?.outputIndex ?? -1
                     enabled: count > 0
                     displayText: enabled ? currentText || qsTr("Selecione uma saída") : qsTr("Sem saída disponível")
                     onActivated: index => panel.audio?.selectOutput(index)
@@ -85,12 +93,12 @@ Popup {
                         Layout.preferredWidth: 94
                         text: panel.muted ? "Reativar som" : "Silenciar"
                         fontFamily: panel.fontFamily
-                        enabled: !panel.audio || panel.audio.outputAvailable
+                        enabled: panel.useFixture || panel.audio?.outputAvailable === true
                         opacity: enabled ? 1 : 0.5
                         onClicked: {
                             if (panel.audio)
                                 panel.audio.setMuted(!panel.muted)
-                            else
+                            else if (panel.useFixture)
                                 panel.fixtureMuted = !panel.muted
                         }
                     }
@@ -99,8 +107,8 @@ Popup {
                         objectName: "volumeOutput"
                         Accessible.name: "Volume da saída"
                         opacity: !enabled || panel.muted ? 0.52 : 1
-                        enabled: !panel.audio || panel.audio.outputAvailable
-                        value: panel.audio ? panel.audio.outputVolume : 68
+                        enabled: panel.useFixture || panel.audio?.outputAvailable === true
+                        value: panel.useFixture ? 68 : panel.audio?.outputVolume ?? 0
                         displayedValue: panel.audio ? panel.audio.outputVolume : value
                         onMoved: panel.audio?.setOutputVolume(value)
                     }
@@ -111,8 +119,8 @@ Popup {
                     fontFamily: panel.fontFamily
                     objectName: "volumeInputDevice"
                     Accessible.name: "Dispositivo de entrada"
-                    model: panel.audio ? panel.audio.inputNames : ["Microfone Demo", "Microfone USB Demo"]
-                    currentIndex: panel.audio ? panel.audio.inputIndex : 0
+                    model: panel.useFixture ? ["Microfone Demo", "Microfone USB Demo"] : panel.audio?.inputNames ?? []
+                    currentIndex: panel.useFixture ? 0 : panel.audio?.inputIndex ?? -1
                     enabled: count > 0
                     displayText: enabled ? currentText || qsTr("Selecione uma entrada") : qsTr("Sem entrada disponível")
                     onActivated: index => panel.audio?.selectInput(index)
@@ -121,23 +129,23 @@ Popup {
                     fontFamily: panel.fontFamily
                     objectName: "volumeInput"
                     Accessible.name: "Volume do microfone"
-                    enabled: !panel.audio || panel.audio.inputAvailable
+                    enabled: panel.useFixture || panel.audio?.inputAvailable === true
                     opacity: enabled ? 1 : 0.52
-                    value: panel.audio ? panel.audio.inputVolume : 80
+                    value: panel.useFixture ? 80 : panel.audio?.inputVolume ?? 0
                     displayedValue: panel.audio ? panel.audio.inputVolume : value
                     onMoved: panel.audio?.setInputVolume(value)
                 }
 
                 SectionLabel {
-                    visible: !panel.audio
+                    visible: panel.useFixture
                     text: "Aplicativos"
                 }
                 Repeater {
-                    model: panel.audio ? [] : [
+                    model: panel.useFixture ? [
                         { name: "Navegador Demo", level: 80 },
                         { name: "Música Demo", level: 45 },
                         { name: "Conversa Demo", level: 100 }
-                    ]
+                    ] : []
 
                     RowLayout {
                         id: app

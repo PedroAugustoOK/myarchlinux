@@ -349,6 +349,28 @@ Qt checks passed. The added case verifies that external changes update the
 panel without replayed writes, a keyboard change issues one write, and loss
 of the input device disables its picker and slider.
 
+### PipeWire adapter import failure
+
+Against `f6d44d4`, a private Wayland host requested `MYARCH_AUDIO=pipewire`
+with the service import renamed to `Quickshell.Services.PipewireMissing`
+in a disposable copy. The Volume panel showed the enabled demo headphones,
+microphone and application rows. The same host with the real module and
+no private PipeWire server showed both device lists empty and disabled.
+
+The host now passes its explicit adapter selection to the Volume panel.
+With the import unavailable, the panel displays `PipeWire indisponível`,
+disables the device pickers, mute and level controls, and omits the demo
+application rows. The installed module with no server retains its empty
+device states. With the opt-in unset, the interactive demo still opens.
+The same three cases were inspected using temporary QML instrumentation
+inside the private Wayland host. All released the 26-unit reservation.
+
+The isolated Qt case covered unavailable controls followed by a usable
+audio model. The original private PipeWire server probe also passed with
+two virtual outputs and two virtual inputs, checking external level updates,
+mute, independent volume writes, default-device selection and source removal.
+No user audio server or hardware device was involved in these checks.
+
 ## Private StatusNotifier tray pilot
 
 Starting the experimental Wayland host with `MYARCH_TRAY=status-notifier`

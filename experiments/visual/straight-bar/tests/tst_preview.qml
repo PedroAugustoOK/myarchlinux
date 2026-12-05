@@ -526,15 +526,24 @@ TestCase {
         tryCompare(preview, "active", true)
         tryCompare(findChild(preview, "topBar"), "width", 1100)
 
-        const audio = createTemporaryObject(audioFixture, test)
         const volume = findChild(preview, "volumePanel")
-        volume.audio = audio
+        volume.fixtureEnabled = false
         volume.open()
         tryCompare(volume, "opened", true)
         const output = findChild(volume.contentItem, "volumeOutput")
         const input = findChild(volume.contentItem, "volumeInput")
         const outputPicker = findChild(volume.contentItem, "volumeOutputDevice")
         const inputPicker = findChild(volume.contentItem, "volumeInputDevice")
+        const notice = findChild(volume.contentItem, "volumeUnavailable")
+        verify(notice.visible)
+        verify(!output.enabled && !input.enabled)
+        verify(!outputPicker.enabled && !inputPicker.enabled)
+        verify(!findChild(volume.contentItem, "volumeMute").enabled)
+        compare(findChild(volume.contentItem, "volumeApp-Música Demo"), null)
+
+        const audio = createTemporaryObject(audioFixture, test)
+        volume.audio = audio
+        verify(!notice.visible)
         compare(output.value, 50)
         compare(input.value, 65)
         compare(outputPicker.currentText, "Saída A")
