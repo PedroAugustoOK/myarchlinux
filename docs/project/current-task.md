@@ -1,13 +1,13 @@
 # Active development round
 
-- **Round** `island-notification-history-keyboard-header`
-- **Roadmap item** [V23-07 notification history behavior](../../ROADMAP.md#defect-register)
-- **Status** `Completed`
-- **Next actor and action** Codex publishes a paired motion plan for the notification group chevron.
-- **Comparison base** `f8f571ca1e6e5a57dd5f4677d583f0fbbe1d9e3e`
+- **Round** `island-notification-group-chevron-motion`
+- **Roadmap item** [V23-07 notification history motion](../../ROADMAP.md#defect-register)
+- **Status** `Authorized`
+- **Next actor and action** Codex compares the paired notification group chevron rotation and applies the verified motion to the local mark.
+- **Comparison base** `7f7260bd093e90ff77e1ccc08077e774bf03df69`
 - **Work branch** `main`
-- **Delivery** `a450b3c08fc4b369374a3d5d58f6472aa2a8ba41` on `origin/main`.
-- **Authorization** Continued keyboard access work in the inert Island Visual v1 laboratory.
+- **Delivery** Pending implementation and comparison.
+- **Authorization** Continued visual motion work in the pinned-source, synthetic-notification laboratory.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
 > Você tem permissão total para fazer tudo.
@@ -16,38 +16,17 @@
 
 ## Plan
 
-1. Make the existing Mute and Clear All header actions reachable with
-   Tab and operable with Space or Enter. Retain their pointer behavior,
-   unfocused appearance, and the existing synthetic clear-all snapshot
-   and animation. Give focus back to Mute when a keyboard clear disables
-   Clear All.
-2. Check both compact host routes using real Qt key events. Confirm focus
-   order, empty-history behavior and the disabled clear action. Exercise
-   the existing pointer, history appearance and arrival-during-clear
-   tests.
-3. Document the measured scope. Keep real notification services and the
-   individual history group controls outside this round.
+1. Use the existing Minflair group delegate and an identical inert pair of
+   notifications to measure the chevron's expand and collapse rotation.
+2. Rotate the lab's own chevron using the observed endpoint and easing
+   contract. Retain its immediate endpoint when laboratory animations are
+   disabled. Keep the SVG source and other group behavior unchanged.
+3. Test actual intermediate angles, both endpoints, and the reduced-motion
+   setting. Rerun the paired and standard suites and update the visual
+   evidence. Icon raster fidelity and remaining visual choices retain their
+   own scope.
 
 ## Last completed round
 
-Compact Calendar keyboard navigation was published in `f9b4de6` and
-reviewed in `f8f571c`.
-
-## Result
-
-The [history header keyboard check](../visual/island-notification-center-experiment.md#compact-history-header-keyboard-controls)
-passed in both preview routes at scales 1, 1.25, 1.5 and 2. It verifies
-Mute, Clear All, focus return, and the arrival that survives an animated
-keyboard clear. The pre-change control failed to reach Mute. The standard
-regression command runs for review.
-
-## Review
-
-Compared the confirmed delivery with `f8f571c`. Both keys and pointer
-clicks use the existing synthetic actions, and focus returns to Mute
-before the pending clear disables the button. The delayed clear keeps
-its captured ID set, so the newly arrived fixture entry is preserved.
-The standard command passed 24 Python tests with 165 differential Qt
-passes and the known software-shadow skip, 148 integrated Qt passes,
-25 compact Qt passes and 23 straight-bar Qt passes. `git diff --check`
-passed.
+The notification history keyboard header was published in `a450b3c`
+and reviewed in `7f7260b`.
