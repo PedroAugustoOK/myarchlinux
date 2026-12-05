@@ -2,11 +2,11 @@
 
 - **Round** `island-tray-short-menu-viewport`
 - **Roadmap item** [Synthetic tray keyboard navigation](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex reviews the published tray geometry, navigation and capture checks.
+- **Status** `Completed`
+- **Next actor and action** Codex checks the synthetic Wallpaper gallery at 320 × 220. Verify selected card and title bounds after resizing, keyboard scrolling and delivery of the corresponding synthetic wallpaper ID.
 - **Comparison base** `a044a35b8640a03f4197fbfaf6cf6dad5bafede5`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `5f35314aeb7fe24e3ae6a070c0102ab7a73e9fc9`
 - **Authorization** Continue the keyboard-focused preview laboratory with inert tray actions. Publish evidence and a resumable checkpoint before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -49,3 +49,10 @@ tests in 137.044 seconds. Qt 6.12.1 offscreen/software reported
 171 differential passes and the existing software-shadow skip,
 153 integrated passes, 34 compact passes and 23 straight-bar
 passes. `git diff --check a044a35` passed.
+
+## Review
+
+The delivery matched remote `main`. Review confirmed both the
+standard long menu test and the new short-window return path. The
+captured standard menu states retained their expected dimensions,
+and the new compact test drove the inert nested action by keyboard.
