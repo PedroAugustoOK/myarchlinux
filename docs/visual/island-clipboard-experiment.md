@@ -81,3 +81,28 @@ Five focused Qt 6.12.1 offscreen/software runs passed. The complete
 isolated suite reported 19 Python, 141 differential Qt, 148
 integrated Qt and 16 compact Qt passes with zero failures and the
 known software-shadow skip.
+
+## Keyboard navigation in a short viewport
+
+The [compact fixture](../../tests/compact35/tst_access.qml) opens
+an 11-entry synthetic Clipboard at 320 logical units wide and
+selects a row with Down. Reducing the height to 360 exposed two
+issues in sequence. The original panel extended beyond the scene.
+After capping only the height, the selected row could still fall
+below the new list viewport.
+
+The [Clipboard panel](../../experiments/visual/preview/panels/Clipboard.qml)
+uses the height supplied by the preview host, keeps the search
+field above the list and reveals the selected row when the
+keyboard-focused viewport resizes. In both routes the fixture
+keeps the search field focused through the resize, moves Up and
+Down, and receives the selected text item's local intent on Enter.
+It then opens the short panel again, types a search and receives
+the matching item's intent. The synthetic history IDs are preserved.
+
+The focused case passed at scale factors 1, 1.25, 1.5 and 2 in
+Qt 6.12.1 offscreen/software.
+
+The first complete regression detected a QML context error after
+Enter closed the panel. The handler now returns after activation
+or an empty Enter, before invoking the list's reveal routine.

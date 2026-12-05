@@ -485,6 +485,57 @@ TestCase {
         keyClick(Qt.Key_Delete); compare(s.clipboardHistory.history.length,8); verify(c.initialFocusItem.activeFocus)
         keyClick(Qt.Key_Escape); tryVerify(()=>s.centerPill.activeItem===null); s.destroy()
     }
+    function test_clipboard_keyboard_in_short_viewport() {
+        for (const single of [false, true]) {
+            const scene = sceneAt(320, single)
+            const entries = Array.from({ length: 11 }, (_, index) => ({
+                itemId: "short-" + index, text: "Synthetic text " + index, isImage: false
+            }))
+            scene.clipboardHistory.history = entries
+            const clipboard = open(scene, "clipboard")
+            const list = findChild(clipboard, "clipboardList")
+            const pill = scene.targetPill(scene.controller.activeIslandTarget)
+            const currentRow = () => list.itemAtIndex(clipboard.selectedIndex)
+            verify(clipboard.initialFocusItem.activeFocus)
+            const beforeResize = 7
+            for (let index = 0; index < beforeResize; ++index)
+                keyClick(Qt.Key_Down)
+            compare(clipboard.selectedIndex, beforeResize)
+            tryVerify(() => reachable(currentRow(), scene))
+
+            const initialHeight = list.height
+            scene.height = 360
+            tryVerify(() => pill.mapToItem(scene, 0, pill.height).y <= scene.height + 0.5,
+                      600, "the Clipboard panel fits the short window")
+            verify(list.height < initialHeight)
+            verify(clipboard.initialFocusItem.activeFocus)
+            compare(clipboard.selectedIndex, beforeResize)
+            tryVerify(() => reachable(currentRow(), scene), 600, "resizing keeps the selected row visible")
+            keyClick(Qt.Key_Up)
+            compare(clipboard.selectedIndex, beforeResize - 1)
+            tryVerify(() => reachable(currentRow(), scene))
+            for (let index = beforeResize - 1; index < entries.length - 1; ++index)
+                keyClick(Qt.Key_Down)
+            compare(clipboard.selectedIndex, entries.length - 1)
+            tryVerify(() => reachable(currentRow(), scene))
+            keyClick(Qt.Key_Return)
+            compare(scene.lastClipboardIntent.itemId, entries[entries.length - 1].itemId)
+            compare(scene.lastClipboardIntent.type, "text")
+            verify(!scene.controller.isOpen)
+            compare(scene.clipboardHistory.history.map(entry => entry.itemId),
+                    entries.map(entry => entry.itemId))
+
+            const reopened = open(scene, "clipboard")
+            verify(reopened.initialFocusItem.activeFocus)
+            keyClick(Qt.Key_8)
+            tryCompare(reopened, "query", "8")
+            compare(reopened.filtered.length, 1)
+            keyClick(Qt.Key_Return)
+            compare(scene.lastClipboardIntent.itemId, entries[8].itemId)
+            scene.destroy()
+        }
+    }
+
     function test_popup_resize() {
         let s=sceneAt(320,false), p=open(s,"systemUsage"), combo=findChild(p,"gpuSelector")
         mouseClick(combo,combo.width/2,combo.height/2); tryVerify(()=>combo.popup.visible)

@@ -263,6 +263,7 @@ Rectangle {
     } }
     Component { id: clipboardPanel; Panels.Clipboard {
         historyState:clipboardHistory; animationsEnabled:scene.animationsEnabled
+        availableHeight: Math.max(0, scene.height - 60)
         onCopyRequested: intent => scene.lastClipboardIntent=intent
         onCloseRequested: scene.closePanel()
     } }

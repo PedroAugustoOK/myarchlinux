@@ -7,6 +7,7 @@ Item {
     id:root
     required property var historyState
     property bool animationsEnabled:true
+    property real availableHeight: Infinity
     property alias initialFocusItem: search
     property alias query: search.text
     property int selectedIndex: filtered.length ? 0 : -1
@@ -22,7 +23,7 @@ Item {
     })
     readonly property int visibleItems: search.text.trim() === "" || filtered.length===0 ? 7 : Math.min(filtered.length,7)
     readonly property int listHeight: visibleItems*44+Math.max(0,visibleItems-1)*8
-    implicitWidth:640; implicitHeight:40+12+listHeight; width:implicitWidth; height:implicitHeight
+    implicitWidth:640; implicitHeight:Math.min(searchRow.height + layout.spacing + listHeight, availableHeight); width:implicitWidth; height:implicitHeight
     onFilteredChanged: { selectedIndex=filtered.length ? 0 : -1; if(list) list.positionViewAtBeginning() }
     function finishDelete() { if(deletingId === "") return; let id=deletingId; deletingId=""; historyState.history=historyState.history.filter(n=>String(n.itemId)!==id) }
     function requestDelete(id) { if(deletingId!=="" || isClearingAll) return; deletingId=String(id); if(animationsEnabled) deleteTimer.restart(); else finishDelete() }
@@ -33,19 +34,28 @@ Item {
     Timer { id:deleteTimer; interval:180; onTriggered:root.finishDelete() }
     Timer { id:clearTimer; interval:180; onTriggered:root.finishClear() }
     function selectItem(index) { if(index<0 || index>=filtered.length) return; let entry=filtered[index]; lastIntent={itemId:entry.itemId,type:entry.isImage ? "image" : "text"}; copyRequested(lastIntent); closeRequested() }
+    function revealSelection() {
+        if (selectedIndex >= 0)
+            list.positionViewAtIndex(selectedIndex, ListView.Contain)
+    }
     function navigate(key) {
         if(key===Qt.Key_Escape || key===Qt.Key_F3) { closeRequested(); return true }
         if(key===Qt.Key_Down) { if(filtered.length) selectedIndex=Math.min(filtered.length-1,selectedIndex+1) }
         else if(key===Qt.Key_Up) { if(selectedIndex>0) selectedIndex--; else selectedIndex=-1 }
-        else if(key===Qt.Key_Return || key===Qt.Key_Enter) { if(filtered.length) selectItem(selectedIndex>=0 ? selectedIndex : 0) }
+        else if (key === Qt.Key_Return || key === Qt.Key_Enter) {
+            if (filtered.length)
+                selectItem(selectedIndex >= 0 ? selectedIndex : 0)
+            return true
+        }
         else if(key===Qt.Key_Delete) { if(selectedIndex<0 || selectedIndex>=filtered.length) return false; requestDelete(filtered[selectedIndex].itemId) }
         else return false
-        if(selectedIndex>=0) list.positionViewAtIndex(selectedIndex,ListView.Contain)
+        revealSelection()
         return true
     }
     Column {
+        id: layout
         anchors.fill:parent; spacing:12
-        RowLayout { objectName:"clipboardSearchRow"; width:parent.width; height:40; spacing:8
+        RowLayout { id:searchRow; objectName:"clipboardSearchRow"; width:parent.width; height:40; spacing:8
             Rectangle { Layout.fillWidth:true; Layout.preferredHeight:40; radius:14; color:"#211e27"
                 RowLayout { anchors.fill:parent; anchors.leftMargin:16; anchors.rightMargin:16; spacing:12
                     SearchIcon { color:"#aaa3b3" }
@@ -63,11 +73,15 @@ Item {
                 MouseArea { anchors.fill:parent; enabled:!root.isClearingAll; onClicked:root.requestClear() }
             }
         }
-        Item { width:parent.width; height:root.listHeight; clip:true
+        Item { width:parent.width; height:Math.max(0, layout.height - searchRow.height - layout.spacing); clip:true
             Text { objectName:"clipboardEmpty"; anchors.centerIn:parent; text:search.text === "" ? "Clipboard is empty" : "No results found"; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:13; visible:opacity>0.001; opacity:root.filtered.length===0 && !root.isClearingAll && root.deletingId==="" ? 1 : 0
                 Behavior on opacity { enabled:root.animationsEnabled; NumberAnimation { duration:150; easing.type:Easing.OutCubic } }
             }
             ListView { id:list; objectName:"clipboardList"; width:parent.width; height:parent.height; clip:true; spacing:8; model:root.filtered; currentIndex:root.selectedIndex; boundsBehavior:Flickable.StopAtBounds
+                onHeightChanged: {
+                    if (search.activeFocus)
+                        Qt.callLater(root.revealSelection)
+                }
                 x:root.isClearingAll ? 40 : 0; opacity:root.isClearingAll ? 0 : 1; scale:root.isClearingAll ? 0.94 : 1
                 Behavior on x { enabled:root.animationsEnabled; NumberAnimation { duration:180; easing.type:Easing.OutCubic } }
                 Behavior on opacity { enabled:root.animationsEnabled; NumberAnimation { duration:180; easing.type:Easing.OutQuad } }
