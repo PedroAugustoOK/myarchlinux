@@ -2,11 +2,11 @@
 
 - **Round** `island-launcher-short-action-viewport`
 - **Roadmap item** [Compact geometry and input](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex reviews the short-viewport Launcher evidence.
+- **Status** `Completed`
+- **Next actor and action** Codex checks the synthetic System Usage panel in a 320 × 360 scene. Verify Tab reach and popup selection for the lower GPU card when the stacked cards exceed the available height.
 - **Comparison base** `c47f9b21e29fb93b668bc87951055a658f704770`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `9ab9ae75905f7d843740f7d19fa95f24671e3b9d`
 - **Authorization** Continue the isolated visual and keyboard work. Keep the Launcher intents synthetic and publish a resumable checkpoint before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -49,3 +49,11 @@ integrated passes, 31 compact passes and 23 straight-bar passes.
 The normal Launcher capture run passed ten Qt steps and produced
 eleven dimension-checked PNGs in a disposable directory.
 `git diff --check c47f9b2` passed.
+
+## Review
+
+The delivery matched remote `main`. Review checked the short action
+case and the existing Launcher keyboard case in the complete run.
+The compact second action is visible after resize and re-expansion,
+and Enter delivers its inert intent. The standard captures retained
+their expected dimensions.
