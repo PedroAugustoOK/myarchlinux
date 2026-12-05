@@ -52,7 +52,8 @@ collects the measured contracts and differences for owner review.
   [History header keyboard checks](docs/visual/island-notification-center-experiment.md#compact-history-header-keyboard-controls)
   cover focus and synthetic clear-all arrival handling. [Group chevron
   rotation](docs/visual/island-notification-center-experiment.md#paired-group-chevron-rotation)
-  has paired expand and collapse samples.
+  has paired expand and collapse samples. [Individual removal](docs/visual/island-notification-center-experiment.md#individual-notification-removal)
+  has paired motion evidence and a laboratory repeat-click guard.
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.

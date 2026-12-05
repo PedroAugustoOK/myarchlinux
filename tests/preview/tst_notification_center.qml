@@ -33,6 +33,29 @@ TestCase {
         s.notificationHistory.history=entries; wait(100); let list=findChild(c,"historyList"); verify(list.contentHeight>list.height); list.contentY=list.contentHeight-list.height; verify(list.contentY>0)
         s.showSyntheticNotification(); verify(s.controller.isOpen); compare(s.controller.currentPanel,"notificationsCenter")
     }
+    function test_item_input_during_removal() {
+        const scene = createTemporaryObject(factory, test)
+        const panel = open(scene)
+        tryVerify(() => findChild(panel, "historyGroup-workshop chat") !== null)
+        const group = findChild(panel, "historyGroup-workshop chat")
+        const item = findChild(group, "historyItem")
+        const close = findChild(item, "removeItemButton")
+        const originalCount = scene.notificationHistory.history.length
+        verify(item && close)
+        tryCompare(close, "visible", true)
+
+        mouseClick(item, item.width / 3, 8)
+        verify(item.expanded, "ordinary click expands the item")
+        mouseClick(item, item.width / 3, 8)
+        verify(!item.expanded)
+        scene.animationsEnabled = true
+        mouseClick(close, close.width / 2, close.height / 2)
+        verify(item.removing)
+        mouseClick(item, item.width / 3, 8)
+        verify(!item.expanded, "the removing item ignores a second body click")
+        tryVerify(() => scene.notificationHistory.history.length === originalCount - 1)
+        verify(!scene.notificationHistory.history.some(entry => entry.notificationId === 2))
+    }
     function test_single_and_render() {
         let s=createTemporaryObject(factory,test); s.singlePill=true; let c=open(s); compare(s.controller.activeIslandTarget,"center"); wait(100)
         let img=grabImage(s); let count=0

@@ -24,7 +24,7 @@ Rectangle {
     function remove() { if (removing) return; removing=true; if (animationsEnabled) removeTimer.restart(); else removeRequested(notification.notificationId) }
     onAnimationsEnabledChanged: if (!animationsEnabled && removing && removeTimer.running) { removeTimer.stop(); removeRequested(notification.notificationId) }
     Timer { id: removeTimer; interval: 180; onTriggered: root.removeRequested(root.notification.notificationId) }
-    MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; onClicked: root.expanded=!root.expanded; cursorShape: Qt.PointingHandCursor }
+    MouseArea { id: hover; anchors.fill: parent; enabled: !root.removing; hoverEnabled: true; onClicked: root.expanded=!root.expanded; cursorShape: Qt.PointingHandCursor }
     ColumnLayout {
         id: content; anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 16; spacing: 4
         RowLayout {
@@ -32,7 +32,7 @@ Rectangle {
             Rectangle { Layout.preferredWidth: 24; Layout.preferredHeight: 24; radius: 12; color: "#a77ef5"; Text { anchors.centerIn: parent; text: root.notification.urgency === "critical" ? "!" : "•"; color:"#030107"; font.bold:true; font.pixelSize:16 } }
             Text { Layout.fillWidth:true; text: root.notification.appName || "Other"; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:10; font.bold:true; elide:Text.ElideRight }
             Text { text: root.notification.relative || "Just now"; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:10 }
-            NavigationIcon { objectName:"removeItemButton"; symbol:"close"; color:"#d1d1d1"; implicitWidth:10.28125; implicitHeight:25; MouseArea { anchors.fill:parent; anchors.margins:-5; onClicked:root.remove() } }
+            NavigationIcon { objectName:"removeItemButton"; symbol:"close"; color:"#d1d1d1"; implicitWidth:10.28125; implicitHeight:25; MouseArea { anchors.fill:parent; anchors.margins:-5; enabled:!root.removing; onClicked:root.remove() } }
         }
         Text { objectName:"historyItemTitle"; Layout.fillWidth:true; text:root.notification.summary || ""; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:13; font.bold:true; maximumLineCount:1; elide:Text.ElideRight }
         Text { objectName:"historyItemBody"; Layout.fillWidth:true; visible:text!==""; text:root.notification.body || ""; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:12; wrapMode:Text.Wrap; maximumLineCount:root.expanded ? 12 : 2; elide:Text.ElideRight }

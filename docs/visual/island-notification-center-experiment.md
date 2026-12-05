@@ -133,3 +133,36 @@ changing intermediate source samples and matching laboratory angles at
 the sampled points. The endpoints were verified in both directions and
 with laboratory animations disabled. This scope is rotation of the local
 mark. Source glyph raster and group layout have separate evidence.
+
+## Individual notification removal
+
+The pinned [item delegate](../../experiments/visual/original/NotificationItemDelegate.qml)
+and the [laboratory item](../../experiments/visual/preview/panels/NotificationItem.qml)
+received one synthetic 260-unit entry in an offscreen Qt 6.12.1 fixture.
+The source used its existing delete request and the lab used its remove
+request in the same frame. The fixture recorded property values and
+synthetic notification ID callbacks every approximately 16 ms. Source
+icons, text helpers and callbacks were inert. Five independent runs
+completed with one callback per item.
+
+- The source declares a local x target of 36 for the anchored content.
+  Its local x remained 0 in all samples. Both scaled to 0.94, with the
+  source scaling its content and the lab scaling its outer item.
+- At sampled times 83–85 ms after the request, the source retained
+  14–15% of its initial height and 21–22% opacity. The lab retained
+  17–18% of its height and 55–56% opacity. The first observed completion
+  samples were 268–274 ms for the source and 185–201 ms for the lab.
+- The source declares a 180 ms InOutCubic height branch during deletion.
+  A disposable diagnostic copy set that branch's duration and easing
+  before starting deletion. The original fixture's callback first
+  appeared at 273 ms in that control run and the preconfigured copy's
+  callback at 186 ms. This confirms that the property values before the
+  deletion affect the observed transition. The source file remains
+  preserved at `d2d47d0`.
+
+The laboratory body expands an item and the close mark dismisses it. A
+second body click could previously expand an item while its removal timer
+was running. The [pointer regression](../../tests/preview/tst_notification_center.qml)
+reproduced the click and now verifies expansion before removal, blocked
+input during removal, and completion for the intended entry only. The
+laboratory's existing remove timer and motion remained in use.

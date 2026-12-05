@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-item-removal-motion`
 - **Roadmap item** [V23-07 notification history motion](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex samples source and laboratory notification item removal and checks repeat input during the laboratory animation.
+- **Status** `Ready for review`
+- **Next actor and action** Codex confirms publication and the standard regression run, then reviews the removal probe and guarded input.
 - **Comparison base** `683eaf45847fb294b16977b64fa9e5ebe3a75e0d`
 - **Work branch** `main`
-- **Delivery** Pending measurement and input verification.
+- **Delivery** The commit publishing this entry records the motion evidence and guards input during removal.
 - **Authorization** Continued synthetic history and motion work inside the isolated visual laboratory.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -31,3 +31,11 @@
 
 The paired chevron motion was published in `3d96113`, its pointer check
 was updated in `e8abadb`, and both were reviewed in `683eaf4`.
+
+## Result
+
+The [paired removal probe](../visual/island-notification-center-experiment.md#individual-notification-removal)
+measured five runs and a separate source-animation control. The
+affected pointer test reproduced expansion during removal and passed
+with the guard. The fixture completion removed the intended item only.
+The full standard regression run is in progress for review.
