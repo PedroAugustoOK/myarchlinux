@@ -26,11 +26,29 @@ Item {
         return result
     }
     function toggleMute() { root.state.dnd=!root.state.dnd }
+    function activateHeaderKey(event, action) {
+        if (![Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key))
+            return
+        event.accepted = true
+        if (!event.isAutoRepeat)
+            action()
+    }
     function toggleGroup(key) { let next=Object.assign({},expandedGroups); next[key]=!next[key]; expandedGroups=next }
     function removeItem(id) { root.state.history=root.state.history.filter(n => n.notificationId !== id) }
     function removeGroup(key) { root.state.history=root.state.history.filter(n => ((n.appName||"").trim() || "Other").toLowerCase() !== key) }
     function finishClear() { if (!isClearingAll) return; root.state.history=root.state.history.filter(n => clearingIds.indexOf(n.notificationId) < 0); clearingIds=[]; isClearingAll=false }
-    function clearAll() { if (isClearingAll || !root.state.history.length) return; clearingIds=root.state.history.map(n=>n.notificationId); isClearingAll=true; if (animationsEnabled) clearTimer.restart(); else finishClear() }
+    function clearAll() {
+        if (isClearingAll || !state.history.length)
+            return
+        clearingIds = state.history.map(item => item.notificationId)
+        if (clearButton.activeFocus)
+            muteButton.forceActiveFocus(Qt.TabFocusReason)
+        isClearingAll = true
+        if (animationsEnabled)
+            clearTimer.restart()
+        else
+            finishClear()
+    }
     onAnimationsEnabledChanged: if (!animationsEnabled && isClearingAll) { clearTimer.stop(); finishClear() }
     Component.onDestruction: { if (isClearingAll) finishClear() }
     Timer { id:clearTimer; interval:180; onTriggered:root.finishClear() }
@@ -51,8 +69,14 @@ Item {
             }
             Item { Layout.fillWidth:true }
             Rectangle {
+                id: muteButton
+
                 objectName:"muteButton"; Layout.preferredWidth:58; Layout.preferredHeight:26; radius:8
                 color:root.state.dnd ? "#a77ef5" : "#292530"
+                activeFocusOnTab: true
+                border.width: activeFocus ? 1 : 0
+                border.color: root.state.dnd ? "#030107" : "#a77ef5"
+                Keys.onPressed: event => root.activateHeaderKey(event, root.toggleMute)
                 Accessible.role: Accessible.Button; Accessible.name: root.state.dnd ? "Unmute" : "Mute"
                 Accessible.onPressAction: root.toggleMute()
                 Row { objectName:"muteContent"; anchors.centerIn:parent; spacing:2
@@ -62,9 +86,15 @@ Item {
                 MouseArea { anchors.fill:parent; onClicked:root.toggleMute() }
             }
             Rectangle {
+                id: clearButton
+
                 objectName:"clearButton"; Layout.preferredWidth:64; Layout.preferredHeight:26; radius:8; color:"#292530"
                 enabled:root.state.history.length>0 && !root.isClearingAll
                 opacity:enabled ? 1 : 0.4
+                activeFocusOnTab: enabled
+                border.width: activeFocus ? 1 : 0
+                border.color: "#a77ef5"
+                Keys.onPressed: event => root.activateHeaderKey(event, root.clearAll)
                 Accessible.role: Accessible.Button; Accessible.name: "Clear All"
                 Accessible.onPressAction: if (enabled) root.clearAll()
                 Row { objectName:"clearContent"; anchors.centerIn:parent; spacing:2

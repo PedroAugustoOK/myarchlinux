@@ -49,6 +49,8 @@ collects the measured contracts and differences for owner review.
   [CPU-RHI shadow controls](docs/visual/codex-shadow-diagnostics.md#private-wayland-convex-layer-comparison),
   paired component transitions and
   [compact Loader and input evidence](docs/visual/island-center-expansion.md#compact-latest-panel-input-focus).
+  [History header keyboard checks](docs/visual/island-notification-center-experiment.md#compact-history-header-keyboard-controls)
+  cover focus and synthetic clear-all arrival handling.
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.

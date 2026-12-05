@@ -97,3 +97,18 @@ Five focused Qt 6.12.1 offscreen/software history runs passed. The
 complete isolated suite reported 19 Python, 159 differential Qt,
 148 integrated Qt and 18 compact Qt passes with zero failures and
 the known software-shadow skip.
+## Compact history header keyboard controls
+
+The laboratory header exposes Mute and Clear All in the Tab sequence.
+Space and Enter invoke the existing active action, and reverse Tab
+returns to the previous action. A border identifies keyboard focus.
+When a focused Clear All action starts clearing, focus returns to Mute.
+The empty history disables Clear All and removes it from the Tab sequence.
+
+The [compact Qt test](../../tests/compact35/tst_access.qml) exercises both
+host routes at a 320 × 720 logical window size. It verifies mute changes,
+focus order, in-bounds actions and focus restoration after clear. During
+an animated keyboard clear, a synthetic arrival survives while the
+previous entries are removed. The existing clear snapshot and its 180 ms
+interval remain in effect. The focused cases passed at scales 1, 1.25,
+1.5 and 2. The pre-change control failed the Tab assertion for Mute.

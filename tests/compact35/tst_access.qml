@@ -201,6 +201,60 @@ TestCase {
             scene.destroy()
         }
     }
+    function test_notification_history_header_keyboard() {
+        for (const single of [false, true]) {
+            const scene = sceneAt(320, single)
+            scene.forceActiveFocus()
+            const panel = open(scene, "notificationsCenter")
+            const mute = findChild(panel, "muteButton")
+            const clear = findChild(panel, "clearButton")
+            const state = scene.notificationHistory
+            verify(state.history.length > 0)
+            verify(!mute.activeFocus, "opening the history preserves keyboard focus")
+
+            for (let tabs = 0; !mute.activeFocus && tabs < 12; ++tabs)
+                keyClick(Qt.Key_Tab)
+            verify(mute.activeFocus, "Tab reaches Mute")
+            verify(reachable(mute, scene))
+            const initialMute = state.dnd
+            keyClick(Qt.Key_Space)
+            compare(state.dnd, !initialMute)
+            keyClick(Qt.Key_Return)
+            compare(state.dnd, initialMute)
+
+            keyClick(Qt.Key_Tab)
+            verify(clear.activeFocus, "Tab reaches Clear All")
+            verify(reachable(clear, scene))
+            keyClick(Qt.Key_Backtab)
+            verify(mute.activeFocus, "reverse Tab returns to Mute")
+            keyClick(Qt.Key_Tab)
+            verify(clear.activeFocus)
+
+            if (single) {
+                scene.animationsEnabled = true
+                keyClick(Qt.Key_Return)
+                verify(panel.isClearingAll && !clear.enabled)
+                verify(mute.activeFocus, "focus returns during the clear animation")
+                const arrival = { notificationId: 99, appName: "New fixture", summary: "Arrived during clear",
+                                  body: "", timestamp: 99 }
+                state.history = state.history.concat([arrival])
+                tryCompare(panel, "isClearingAll", false)
+                compare(state.history.length, 1)
+                compare(state.history[0].notificationId, arrival.notificationId)
+                scene.animationsEnabled = false
+                keyClick(Qt.Key_Tab)
+                verify(clear.activeFocus)
+            }
+
+            keyClick(Qt.Key_Return)
+            compare(state.history.length, 0)
+            verify(!clear.enabled)
+            verify(mute.activeFocus, "focus returns to Mute after clearing history")
+            keyClick(Qt.Key_Tab)
+            verify(!clear.activeFocus, "Tab skips the disabled clear action")
+            scene.destroy()
+        }
+    }
     function test_launcher_clipboard_keyboard() {
         let s=sceneAt(320,false), l=open(s,"launcher"); tryVerify(()=>l.initialFocusItem.activeFocus)
         keyClick(Qt.Key_Right); compare(l.expandedIndex,0); compare(l.actionIndex,0)

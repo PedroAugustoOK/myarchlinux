@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-history-keyboard-header`
 - **Roadmap item** [V23-07 notification history behavior](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex adds keyboard access to the existing synthetic notification history header controls.
+- **Status** `Ready for review`
+- **Next actor and action** Codex verifies publication and the full regression run, then reviews focus during synthetic clear-all.
 - **Comparison base** `f8f571ca1e6e5a57dd5f4677d583f0fbbe1d9e3e`
 - **Work branch** `main`
-- **Delivery** Pending implementation.
+- **Delivery** The commit publishing this entry adds keyboard access to the history header.
 - **Authorization** Continued keyboard access work in the inert Island Visual v1 laboratory.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -32,3 +32,11 @@
 
 Compact Calendar keyboard navigation was published in `f9b4de6` and
 reviewed in `f8f571c`.
+
+## Result
+
+The [history header keyboard check](../visual/island-notification-center-experiment.md#compact-history-header-keyboard-controls)
+passed in both preview routes at scales 1, 1.25, 1.5 and 2. It verifies
+Mute, Clear All, focus return, and the arrival that survives an animated
+keyboard clear. The pre-change control failed to reach Mute. The standard
+regression command runs for review.
