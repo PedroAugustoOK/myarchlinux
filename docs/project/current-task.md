@@ -2,11 +2,11 @@
 
 - **Round** `island-dashboard-wide-composition-raster`
 - **Roadmap item** [V23-05 Dashboard cards](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex verifies publication and reviews the raster inputs, observed sample variation and limits.
+- **Status** `Completed`
+- **Next actor and action** Codex publishes a bounded plan for a paired visual review capture using the measured wide Dashboard fixture.
 - **Comparison base** `a6c46ff4167cd386e5cdbd322f3a349177f64b6b`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry adds wide Dashboard raster evidence.
+- **Delivery** `f61544ff700bdd7bc86b2771c553a42ca4f4e384` on `origin/main`.
 - **Authorization** Continued Island Visual v1 evidence and review work within the existing pinned-source laboratory.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -42,3 +42,12 @@ difference, and the quote surface remains the broadest local difference.
 Four focused processes and two full differential processes passed. The
 complete standard command passed 24 Python tests and reported one known
 software-shadow skip in the differential Qt suite.
+
+## Review
+
+Compared the confirmed delivery with `a6c46ff`. The changes affect only
+the paired test and evidence. The fixture supplies common data before the
+single scene grab, checks the composition and crop bounds, and reports the
+grid step, count and RGB deltas without setting a fidelity threshold.
+The specification links to the regional counts and retains the visual
+review decision. `git diff --check` passed.
