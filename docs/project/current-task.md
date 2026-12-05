@@ -2,11 +2,11 @@
 
 - **Round** `island-dashboard-update-action-keyboard`
 - **Roadmap item** [V23-05 Dashboard interaction and review](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex verifies the remote delivery and full regression run, then reviews update activation and focus order.
+- **Status** `Completed`
+- **Next actor and action** Codex publishes a bounded provenance check for the known WidgetLoader property-cache warning.
 - **Comparison base** `150b4fa0a5f137be54b3ca60a20d5f28556c2e46`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry adds keyboard access to the synthetic Updates button.
+- **Delivery** `476a962b2349564ceac0c493dc027093ea7177c4` on `origin/main`.
 - **Authorization** Continued keyboard access work within the inert Island Visual v1 laboratory.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -39,3 +39,14 @@ synthetic update state in both host routes at scales 1, 1.25, 1.5 and 2.
 The pre-change control skipped the button. Both unfocused wide crops
 matched the review image after the change. The full regression run is
 part of the delivery review.
+
+## Review
+
+Compared the confirmed delivery with `150b4fa`. The Qt button retains
+the existing dimensions, colors, caption, synthetic state transition and
+pointer activation. The compact test exercises both host routes and the
+forward and reverse focus order. The paired wide raster metrics agreed
+with the settled evidence. The standard suite passed 24 Python tests,
+165 differential Qt tests, 148 integrated Qt tests, 23 compact Qt tests
+and 23 straight-bar Qt tests, with one known differential software-shadow
+skip. `git diff --check` passed.
