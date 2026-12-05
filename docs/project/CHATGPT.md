@@ -103,11 +103,20 @@ notebook. The Python deadline also covers process startup.
 
 The expanded differential fixture had less than four seconds of
 margin under the previous 30 s deadline at the slowest observed time.
-The 40 s limit restores over 13 seconds of margin against that
+The 40 s limit restored over 13 seconds of margin against that
 sample. Successful cases finish normally when the process exits.
 At `3aeb077` the expanded suites reported 32.1 s differential,
 59.1 s integrated and 24.8 s compact. These observations describe
 test execution in this environment.
+
+The expanded 166-pass differential suite later reported 38.297 s in the
+item-removal review (`7b4d467`), 38.560 s in the group-keyboard review
+(`058fe68`) and 39.824 s in the PipeWire fallback review (`8fbc91c`). The
+last run overlapped short private service probes. Its Qt time was 0.176 s
+below the 40 s process deadline, before accounting for startup and exit
+overhead. The differential deadline is now 55 s, leaving 15.176 s against
+that observed Qt time. The 75 s integrated and 45 s compact deadlines
+remain in effect.
 
 `tests/test_appstate_qml.py` reads `MINFLAIR_AUDIT_SOURCE`, defaulting to `~/.minflair`; `OriginalAppStateTest.test_original_with_inert_imports` requires the three named source files, Qt runner, pinned source revision `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`, and clean audited QML paths. It does **not** require the audit binary. `tests/test_audit_contracts.py` uses the same source variable and `MINFLAIR_AUDIT_BINARY`, defaulting to `$MINFLAIR_AUDIT_SOURCE/target/release/minflair`: `Contracts.test_xdg_preference_paths` requires the binary file and source helper script; `Contracts.test_pull_dry_run_changes_isolated_checkout` requires the binary file. Their individual guards check file presence, not binary build provenance. Source pinning does not prove which source built the existing audited executable.
 

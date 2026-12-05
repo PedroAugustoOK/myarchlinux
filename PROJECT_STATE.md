@@ -155,6 +155,9 @@ and 23 straight-bar Qt passes. The known software-shadow skip, the [pinned
 WidgetLoader warning](docs/visual/island-center-expansion.md#widgetloader-warning-provenance)
 and [Wallpaper incubation messages](docs/visual/island-wallpaper-experiment.md#bounded-wallpaper-loader-lifecycle-diagnostic) remain.
 Nested Qt and Python counts describe their respective suites.
+The [differential process deadline](docs/project/CHATGPT.md#validation-environments)
+is 55 seconds after a measured 39.824-second run approached the previous
+40-second limit.
 
 The [notification artwork probe](docs/visual/island-transient-experiment.md#synthetic-artwork-replacement-demo)
 reported seventeen passes each on private CPU-backed OpenGL and Vulkan, with

@@ -2,10 +2,11 @@
 
 - **Round** `differential-qt-deadline-margin`
 - **Roadmap item** [Validation and maintenance](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`
-- **Next actor and action** Codex compares recent differential runtime measurements, adjusts the isolated suite deadline and reruns the standard test command.
+- **Status** `Ready for review`
+- **Next actor and action** Codex verifies the published deadline adjustment and the remaining output from the standard regression.
 - **Comparison base** `8fbc91c7d933b3d75648fe62665312f1f128f92b`
 - **Work branch** `main`
+- **Delivery** The commit publishing this entry raises the differential deadline and records the timing evidence.
 - **Authorization** Continue bounded maintenance of the experimental validation workflow as the visual suite grows.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -27,3 +28,11 @@
 
 The explicit PipeWire load failure was corrected in `7a628fb` and its
 private service and standard repository regressions were reviewed in `8fbc91c`.
+
+## Result
+
+Recent [differential runtimes](CHATGPT.md#validation-environments) ranged from
+38.297 to 39.824 seconds. The 55-second deadline leaves 15.176 seconds
+against the slowest recorded Qt time. The new run passed the differential
+suite in 39.731 seconds with 166 passes and the expected software-shadow
+skip. The remaining phases of the full regression are in progress.
