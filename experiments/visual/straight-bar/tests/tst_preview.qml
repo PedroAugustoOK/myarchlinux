@@ -673,6 +673,8 @@ TestCase {
         compare(wifi.disabledTitle, "Wi-Fi indisponível")
         compare(wifi.disabledMessage, "Nenhum adaptador disponível.")
         compare(toggle.enabled, false)
+        wifi.backendLoadFailed = true
+        compare(wifi.disabledMessage, "Integração com NetworkManager indisponível.")
     }
 
     Component {

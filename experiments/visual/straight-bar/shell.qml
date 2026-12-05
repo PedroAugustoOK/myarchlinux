@@ -98,7 +98,18 @@ ShellRoot {
             Loader {
                 id: wifiBackend
 
-                source: Quickshell.env("MYARCH_WIFI") === "networkmanager" ? "NetworkManagerWifi.qml" : ""
+                active: Quickshell.env("MYARCH_WIFI") === "networkmanager"
+                source: "NetworkManagerWifi.qml"
+            }
+
+            QtObject {
+                id: unavailableWifi
+
+                readonly property bool available: false
+                readonly property bool enabled: false
+                readonly property bool hardwareEnabled: false
+                readonly property string interfaceName: ""
+                readonly property var entries: []
             }
 
             BarPanelSurface {
@@ -111,7 +122,8 @@ ShellRoot {
                 panel: WifiPanel {
                     id: wifiPanel
 
-                    networkStatus: wifiBackend.item
+                    networkStatus: wifiBackend.active ? wifiBackend.item ?? unavailableWifi : null
+                    backendLoadFailed: wifiBackend.active && wifiBackend.status === Loader.Error
                     parent: wifi.contentItem
                     width: parent.width
                     height: parent.height

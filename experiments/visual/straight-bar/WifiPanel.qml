@@ -12,6 +12,7 @@ RadioPanel {
     disabledGlyph: "\ue648"
     disabledTitle: networkStatus && !networkStatus.available ? qsTr("Wi-Fi indisponível") : title + " desativado"
     disabledMessage: !networkStatus ? qsTr("Ative para buscar redes disponíveis.")
+        : backendLoadFailed ? qsTr("Integração com NetworkManager indisponível.")
         : !networkStatus.available ? qsTr("Nenhum adaptador disponível.")
         : !networkStatus.hardwareEnabled ? qsTr("Bloqueio de hardware ativo.")
         : qsTr("O rádio está desligado.")
@@ -20,6 +21,7 @@ RadioPanel {
     preferredHeight: networkStatus ? 360 : 510
 
     property var networkStatus: null
+    property bool backendLoadFailed: false
     readonly property var currentEntry: networkStatus?.entries.find(entry => entry.connected) ?? null
     readonly property var selectedEntry: networkStatus?.entries.find(entry => entry.name === featuredNetwork) ?? null
     property string connectedNetwork: networkStatus ? currentEntry?.name ?? "" : "Rede Demo 5G"

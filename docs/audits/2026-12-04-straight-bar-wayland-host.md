@@ -419,6 +419,25 @@ passed, including the read-only radio, connected and cached fixture rows,
 and removing a selected entry while the panel is open. Network changes and
 Bluetooth integration have separate test scopes.
 
+### Adapter import failure
+
+In a disposable copy, replacing the adapter's `Quickshell.Networking`
+import with an unavailable fixture module reproduced a misleading state:
+with `MYARCH_WIFI=networkmanager`, the failed loader previously opened the
+384 × 510 synthetic panel and displayed fictitious networks. The loader now
+passes a read-only unavailable state whenever the explicit opt-in has no
+adapter object. An import error displays an integration error. A loaded
+adapter with no available device displays the unavailable-device message.
+
+Private Wayland checks confirmed the 384 × 172 panel for both the missing
+module and unreachable-system-bus cases, with no fixture rows. In the
+default path, the same invalid fixture module stayed unloaded and the
+384 × 510 preview still showed fixture data. All three retained the bar's
+26-unit reservation. The offscreen notebook probe agreed with `nmcli
+--rescan no` on one cached and active network and an enabled radio. Its
+before/after aggregate comparison matched. Qt lint passed for the adapter
+and Wi-Fi panel, and all 23 straight-bar Qt checks passed.
+
 ## Read-only BlueZ Bluetooth pilot
 
 `MYARCH_BLUETOOTH=bluez` enables the [Bluetooth adapter](../../experiments/visual/straight-bar/BluezBluetooth.qml)

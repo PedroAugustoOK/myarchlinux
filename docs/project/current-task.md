@@ -2,11 +2,11 @@
 
 - **Round** `straight-bar-wifi-loader-failure`
 - **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`
-- **Next actor and action** Codex verifies the Wi-Fi panel behavior under a failed NetworkManager adapter load and fixes the unavailable state if reproduced.
+- **Status** `Ready for review`
+- **Next actor and action** Codex verifies the remote delivery and reviews the fixture, backend failure, and real-service observations.
 - **Comparison base** `f0ece1963f556bfa8e69340d66398427376fcfe8`
 - **Work branch** `main`
-- **Delivery** Pending reproduction and implementation.
+- **Delivery** The commit publishing this entry fixes the failed adapter load state.
 - **Authorization** Continued experimental integration, using private environments for failure injection.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -31,3 +31,10 @@
 
 The read-only Monitors pilot was published in `b85c687` and reviewed
 in `f0ece19`.
+
+## Result
+
+The [loader error audit](../audits/2026-12-04-straight-bar-wayland-host.md#adapter-import-failure)
+records the faulty fixture fallback and the corrected missing-import,
+unreachable-bus and opt-out cases. The notebook aggregate read-only check,
+the targeted Qt lint, and all 23 straight-bar Qt checks passed.

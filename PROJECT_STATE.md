@@ -89,7 +89,8 @@ collects the measured contracts and differences for owner review.
   open as separate surfaces in the private host. The
   [read-only Wi-Fi pilot](docs/audits/2026-12-04-straight-bar-wayland-host.md#read-only-networkmanager-wi-fi-pilot)
   reads NetworkManager radio state, the active connection and cached access
-  points. The [read-only Bluetooth pilot](docs/audits/2026-12-04-straight-bar-wayland-host.md#read-only-bluez-bluetooth-pilot)
+  points. A [loader failure](docs/audits/2026-12-04-straight-bar-wayland-host.md#adapter-import-failure)
+  reports the unavailable integration. The [read-only Bluetooth pilot](docs/audits/2026-12-04-straight-bar-wayland-host.md#read-only-bluez-bluetooth-pilot)
   reads the default BlueZ adapter and groups connected and known devices.
   Both pilots are opt-in. The visual preview uses synthetic fixtures.
 - The [Volume panel](experiments/visual/straight-bar/preview-volume.png) adds
