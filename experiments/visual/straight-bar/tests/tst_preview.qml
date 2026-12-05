@@ -458,14 +458,24 @@ TestCase {
         verify(volume.y > 26 && volume.y + volume.height <= data.height - 8)
 
         const picker = findChild(volume.contentItem, "volumeOutputDevice")
+        const output = findChild(volume.contentItem, "volumeOutput")
+        tryCompare(output, "sliderFocused", true)
+        grabImage(preview.contentItem)
         picker.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(picker.popup, "opened", true)
         keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Return)
+        tryCompare(picker.popup, "opened", false)
         tryCompare(picker, "currentIndex", 1)
         compare(picker.currentText, "Alto-falantes Demo")
-        const output = findChild(volume.contentItem, "volumeOutput")
         const input = findChild(volume.contentItem, "volumeInput")
         const mute = findChild(volume.contentItem, "volumeMute")
-        output.children[0].forceActiveFocus()
+        compare(volume.fixtureOutputIndex, 1)
+        keyClick(Qt.Key_Tab)
+        tryCompare(mute, "activeFocus", true)
+        keyClick(Qt.Key_Tab)
+        tryCompare(output, "sliderFocused", true)
         keyClick(Qt.Key_Right)
         compare(output.value, 69)
         compare(input.value, 80)
@@ -476,16 +486,46 @@ TestCase {
         keyClick(Qt.Key_Space)
         compare(volume.muted, false)
 
+        const micMute = findChild(volume.contentItem, "volumeInputMute")
+        const scroll = findChild(volume.contentItem, "volumeScroll")
+        for (let step = 0; step < 8 && !micMute.activeFocus; step++)
+            keyClick(Qt.Key_Tab)
+        compare(micMute.activeFocus, true)
+        if (data.height === 220) {
+            const viewport = scroll.contentItem
+            verify(viewport.contentY > 0)
+            tryVerify(() => {
+                const position = micMute.mapToItem(viewport, 0, 0).y
+                return position >= -1 && position + micMute.height <= viewport.height + 1
+            })
+        }
+        keyClick(Qt.Key_Space)
+        compare(volume.fixtureMicMuted, true)
+        compare(volume.muted, false)
+        keyClick(Qt.Key_Tab)
+        tryCompare(input, "sliderFocused", true)
+        keyClick(Qt.Key_Left)
+        compare(input.value, 79)
+        compare(output.value, 69)
+
+        const apps = findChild(volume.contentItem, "volumeApps")
+        const music = findChild(volume.contentItem, "volumeApp-Música Demo")
+        verify(!music.visible)
         if (data.height > 220) {
-            const music = findChild(volume.contentItem, "volumeApp-Música Demo")
-            music.children[0].forceActiveFocus()
+            keyClick(Qt.Key_Tab)
+            tryCompare(apps, "activeFocus", true)
+            keyClick(Qt.Key_Space)
+            tryCompare(music, "visible", true)
+            music.focusSlider()
             keyClick(Qt.Key_Right)
             compare(music.value, 46)
             compare(output.value, 69)
-            compare(input.value, 80)
+            compare(input.value, 79)
+            apps.forceActiveFocus()
+            keyClick(Qt.Key_Space)
+            tryCompare(music, "visible", false)
         }
 
-        const scroll = findChild(volume.contentItem, "volumeScroll")
         if (data.height === 220) {
             grabImage(preview.contentItem)
             verify(scroll.contentItem.contentHeight > scroll.contentItem.height)
@@ -552,6 +592,7 @@ TestCase {
         compare(output.value, 50)
         compare(input.value, 65)
         compare(outputPicker.currentText, "Saída A")
+        compare(findChild(volume.contentItem, "volumeInputMute").visible, false)
         compare(findChild(volume.contentItem, "volumeApp-Música Demo"), null)
 
         audio.outputVolume = 125

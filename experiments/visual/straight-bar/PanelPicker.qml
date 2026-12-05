@@ -7,6 +7,7 @@ ComboBox {
     id: picker
 
     required property string fontFamily
+    property bool square: false
     readonly property color foreground: "#e9e1f1"
     readonly property color accent: "#cbb8f4"
 
@@ -25,8 +26,8 @@ ComboBox {
 
     background: Rectangle {
         color: "#292633"
-        radius: 8
-        border.width: picker.activeFocus ? 1 : 0
+        radius: picker.square ? 0 : 8
+        border.width: picker.activeFocus ? (picker.square ? 2 : 1) : 0
         border.color: picker.accent
     }
 

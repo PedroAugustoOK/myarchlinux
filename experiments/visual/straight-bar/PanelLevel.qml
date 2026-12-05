@@ -12,11 +12,17 @@ RowLayout {
 
     property alias value: slider.value
     property real displayedValue: slider.value
+    property bool square: false
+    property bool muted: false
     readonly property alias sliderFocused: slider.activeFocus
     signal moved()
 
     Layout.fillWidth: true
     spacing: 6
+
+    function focusSlider() {
+        slider.forceActiveFocus()
+    }
 
     Slider {
         id: slider
@@ -32,15 +38,15 @@ RowLayout {
             x: slider.leftPadding
             y: (slider.height - height) / 2
             width: slider.availableWidth
-            height: 5
-            radius: height / 2
+            height: level.square ? 6 : 5
+            radius: level.square ? 0 : height / 2
             color: "#51485f"
 
             Rectangle {
                 width: parent.width * slider.visualPosition
                 height: parent.height
                 radius: height / 2
-                color: level.accent
+                color: level.muted ? "#8a7d9d" : level.accent
             }
         }
 
@@ -49,16 +55,25 @@ RowLayout {
             y: (slider.height - height) / 2
             width: 12
             height: 14
-            radius: 4
-            color: level.accent
-            border.color: level.foreground
-            border.width: slider.activeFocus ? 1 : 0
+            radius: level.square ? 0 : 4
+            color: level.muted ? "#8a7d9d" : level.accent
+            border.color: level.square ? "#1d1b25" : level.foreground
+            border.width: slider.activeFocus ? (level.square ? 2 : 1) : 0
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: -3
+                visible: level.square && slider.activeFocus
+                color: "transparent"
+                border.color: level.accent
+                border.width: 2
+            }
         }
     }
 
     Text {
         Layout.preferredWidth: 41
-        text: Math.round(level.displayedValue) + "%"
+        text: level.square && !level.enabled ? "—" : Math.round(level.displayedValue) + "%"
         horizontalAlignment: Text.AlignRight
         color: level.foreground
         font.family: level.fontFamily
