@@ -52,3 +52,7 @@ no failures. [Nested Qt results and the known Island skip](../audits/2026-12-04-
   Escape and the bar's reservation. The app remained open when the host exited.
 - All 17 straight-bar Qt checks and the three targeted Python checks passed.
   Reviewed the captures and [runtime evidence](../audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile).
+
+The final regression rerun passed 21 Python checks outside the integrated
+Qt wrapper and 148 checks in the direct integrated Qt run. The differential
+and compact Qt suites also passed, with the known differential shadow skip.

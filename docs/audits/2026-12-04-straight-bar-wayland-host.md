@@ -269,3 +269,9 @@ Wayland run with the profile setting absent verified the original fixture-only
 launcher and keyboard focus restoration. The profile setting enables the
 desktop-entry adapter; the private compositor, process and filesystem
 isolation come from the test environment described above.
+
+The repository regression rerun completed in separate batches. The Python
+batch excluding the integrated Qt wrapper passed 21 checks, with 165
+differential and 22 compact Qt passes. The differential suite retained its
+known offscreen Island shadow skip. Running the integrated Qt command
+directly with its temporary profile and software backend passed 148 checks.
