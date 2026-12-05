@@ -9,6 +9,7 @@ Popup {
     required property string fontFamily
     readonly property int preferredWidth: 264
     property var items: null
+    signal menuRequested(var item, Item anchorItem)
     readonly property int itemCount: items?.length ?? 0
     readonly property int preferredHeight: itemCount ? 65 + Math.min(itemCount, 5) * 42 : 91
 
@@ -67,15 +68,32 @@ Popup {
                     required property var modelData
                     readonly property string title: modelData.title || modelData.id
                     objectName: "trayEntry-" + modelData.id
-                    enabled: !modelData.onlyMenu
+                    readonly property bool hasMenu: modelData.hasMenu ?? false
+                    enabled: !modelData.onlyMenu || hasMenu
                     text: title
                     Accessible.name: title
-                    Accessible.description: modelData.onlyMenu ? qsTr("O aplicativo oferece apenas um menu") : ""
+                    Accessible.description: hasMenu ? qsTr("Menu do aplicativo") : ""
                     width: list.width
                     height: 36
                     onClicked: {
-                        modelData.activate()
-                        panel.close()
+                        if (modelData.onlyMenu)
+                            panel.menuRequested(modelData, row)
+                        else {
+                            modelData.activate()
+                            panel.close()
+                        }
+                    }
+                    Keys.onPressed: event => {
+                        if (row.hasMenu && (event.key === Qt.Key_Menu
+                                || (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier)))) {
+                            panel.menuRequested(row.modelData, row)
+                            event.accepted = true
+                        }
+                    }
+                    TapHandler {
+                        enabled: row.hasMenu
+                        acceptedButtons: Qt.RightButton
+                        onTapped: panel.menuRequested(row.modelData, row)
                     }
 
                     background: Rectangle {

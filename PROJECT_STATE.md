@@ -100,6 +100,8 @@ collects the measured contracts and differences for owner review.
   preview. [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#system-tray-disclosure).
   Its [opt-in StatusNotifier pilot](docs/audits/2026-12-04-straight-bar-wayland-host.md#private-statusnotifier-tray-pilot)
   lists registered entries and forwards primary activation in a private bus.
+  [Native tray menus](docs/audits/2026-12-04-straight-bar-wayland-host.md#native-statusnotifier-menus)
+  open from the corresponding entry and close with the tray.
 - The visual preview uses synthetic data, fictitious identities and inert actions.
   The isolated desktop-entry probe is approved for a disposable compositor and
   data profile. The owner granted authority for integration rounds. Continue with a bounded

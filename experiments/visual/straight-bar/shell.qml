@@ -1,3 +1,4 @@
+//@ pragma UseQApplication
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
@@ -183,6 +184,13 @@ ShellRoot {
                 preferredWidth: trayPanel.preferredWidth
                 preferredHeight: trayPanel.preferredHeight
                 WlrLayershell.namespace: "myarch-tray"
+
+                QsMenuAnchor {
+                    id: trayMenu
+
+                    anchor.edges: Edges.Bottom | Edges.Left
+                }
+
                 panel: TrayPanel {
                     id: trayPanel
 
@@ -191,6 +199,16 @@ ShellRoot {
                     width: parent.width
                     height: parent.height
                     fontFamily: bar.textFamily
+                    onMenuRequested: (item, anchorItem) => {
+                        if (!item.menu)
+                            return
+                        if (trayMenu.visible)
+                            trayMenu.close()
+                        trayMenu.anchor.item = anchorItem
+                        trayMenu.menu = item.menu
+                        trayMenu.open()
+                    }
+                    onClosed: trayMenu.close()
                 }
             }
         }

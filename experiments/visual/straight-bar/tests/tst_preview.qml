@@ -347,14 +347,16 @@ TestCase {
         tryCompare(findChild(preview, "topBar"), "width", 320)
 
         const calls = []
+        const menuCalls = []
         const tray = findChild(preview, "trayPanel")
+        tray.menuRequested.connect((item, anchor) => menuCalls.push([item.id, anchor.objectName]))
         tray.items = []
         tray.open()
         tryCompare(tray, "opened", true)
         compare(findChild(tray.contentItem, "trayEmpty").text, "Nenhum aplicativo na bandeja")
         tray.items = [
             { id: "menu", title: "Menu-only app", icon: "", onlyMenu: true, activate: () => calls.push("menu") },
-            { id: "probe", title: "Tray probe", icon: "", onlyMenu: false, activate: () => calls.push("probe") }
+            { id: "probe", title: "Tray probe", icon: "", hasMenu: true, onlyMenu: false, activate: () => calls.push("probe") }
         ]
         const list = findChild(tray.contentItem, "trayItems")
         tryCompare(list, "count", 2)
@@ -365,13 +367,28 @@ TestCase {
         compare(row.Accessible.name, "Tray probe")
         mouseClick(menu)
         compare(calls, [])
+        mouseClick(row, row.width / 2, row.height / 2, Qt.RightButton)
+        compare(menuCalls, [["probe", "trayEntry-probe"]])
         row.forceActiveFocus()
+        keyClick(Qt.Key_F10, Qt.ShiftModifier)
+        compare(menuCalls.length, 2)
+        compare(calls, [])
         keyClick(Qt.Key_Space)
         compare(calls, ["probe"])
         tryCompare(tray, "visible", false)
 
         tray.open()
         tryCompare(tray, "opened", true)
+        tray.items = [
+            { id: "menu", title: "Menu-only app", icon: "", hasMenu: true, onlyMenu: true, activate: () => calls.push("menu") }
+        ]
+        tryCompare(list, "count", 1)
+        tryVerify(() => list.itemAtIndex(0) !== null)
+        mouseClick(list.itemAtIndex(0))
+        compare(menuCalls[2], ["menu", "trayEntry-menu"])
+        compare(calls, ["probe"])
+        compare(tray.opened, true)
+
         tray.items = []
         tryCompare(list, "count", 0)
         compare(findChild(tray.contentItem, "trayEmpty").visible, true)

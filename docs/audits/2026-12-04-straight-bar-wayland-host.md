@@ -371,3 +371,25 @@ session D-Bus remained outside the test.
 The standalone Qt suite passed all 20 checks, including recovery to the empty
 state, the native model contract, keyboard activation and the original
 three-unit glyph hover motion.
+
+## Native StatusNotifier menus
+
+Menu-only rows now open their app's native menu when available. Regular rows
+retain primary activation and open the same menu on right click or the
+keyboard context action. The shell anchors it below the activated row.
+Quickshell runs the bar host in QApplication mode for platform menus. The
+menu follows the Qt widget theme, which was light in the isolated profile.
+[Quickshell menu anchor](https://quickshell.org/docs/v0.3.2/types/Quickshell/QsMenuAnchor/).
+
+Three private Wayland and session-bus runs opened a menu-only row and clicked
+its action. The service received exactly one `clicked` event for the selected
+menu action, with no stray primary activation. Right clicking a regular row
+opened its menu, and Escape dismissed it while the tray stayed open. Toggling
+the launcher dismissed the open tray menu. Disconnecting the registered apps
+while a menu was open removed the menu and returned the tray to its empty
+state. The Wayland trace contained four popup creations and corresponding
+destructions. The bar reservation remained 26 and returned to zero at exit.
+[Native menu capture](../../experiments/visual/straight-bar/preview-wayland-status-menu.png).
+
+The 20-test Qt suite passed, including simulated menu-only activation, right
+click, Shift+F10, ordinary activation and the empty state.
