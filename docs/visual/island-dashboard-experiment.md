@@ -473,21 +473,23 @@ Decoded RGBA SHA-256 values:
 
 ## Compact Dashboard keyboard controls
 
-In the laboratory, Tab reaches the contribution grid and the quote in
-order. The focused card uses the existing accent border role, and the
-vertical viewport reveals it. Left and Right move the grid by a 14-unit
-column pitch, stopping at each horizontal boundary. Enter or Space invokes
-the quote's existing advance action, and reverse Tab returns to the grid.
-The change applies to the synthetic Dashboard. Its inputs and quote remain
-local fixtures.
+In the laboratory, Tab reaches the contribution grid, the Updates button
+and the quote in order. Focus uses the existing accent border role, and
+the vertical viewport reveals the focused card. Left and Right move the
+grid by a 14-unit column pitch, stopping at each horizontal boundary.
+Enter or Space invokes the existing update and quote actions. Reverse Tab
+follows the same order backwards. Updates toggles the synthetic available
+and current states, with the same transition on key or mouse activation.
 
 The [compact test](../../tests/compact35/tst_access.qml) sends actual Qt key
 events to both the single-pill and separate-pill routes at 320 × 420. It
 checks horizontal boundaries, stable vertical position while operating the
-focused grid, the fully visible quote, both activation keys and reverse Tab.
-The pre-change control failed to reach the grid. The changed fixture passed
-at scale factors 1, 1.25, 1.5 and 2. An unfocused wide recapture matched
-both decoded RGBA crops from the published review image byte-for-byte.
+focused grid, the Updates button and quote bounds, both activation keys,
+pointer activation of Updates, and reverse Tab. The pre-change grid and
+update controls each failed their corresponding Tab assertion. The changed
+fixture passed at scale factors 1, 1.25, 1.5 and 2. An unfocused wide
+recapture matched both decoded RGBA crops from the published review image
+byte-for-byte.
 The complete standard run reported 24 Python passes and 23 compact Qt
 passes. It also reported 165 differential Qt passes with one known
 software-shadow skip, 148 integrated Qt passes and 23 straight-bar Qt passes.

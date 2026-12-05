@@ -1,6 +1,7 @@
 // Modified from Minflair UpdatesCard.qml at d2d47d005932455ba5dadf82d7b7fec48c0d0ad6.
 // Source and GPLv3 license: ../../README.md and ../../LICENSE. Synthetic states only.
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 Rectangle {
     id: root
@@ -8,6 +9,7 @@ Rectangle {
     property var widget
     property string updateState: "available"
     property bool animationsEnabled: true
+    readonly property alias actionButton: updateButton
     readonly property bool busy: updateState === "checking" || updateState === "updating"
     readonly property int repositoryCount: 5
     readonly property int aurCount: 2
@@ -53,9 +55,39 @@ Rectangle {
                 Text { objectName: "updatesStatusTitle"; Layout.fillWidth: true; elide: Text.ElideRight; text: root.updateState === "current" ? "System up to date" : root.updateState === "checking" ? "Checking updates..." : root.updateState === "updating" ? "Updating system..." : root.pendingCount + " packages pending"; color: root.foreground; font.family: "Geist"; font.pixelSize: 12; font.bold: true }
                 Text { objectName: "updatesStatusDetail"; Layout.fillWidth: true; elide: Text.ElideRight; text: root.busy ? "Please wait" : root.updateState === "available" ? "Pacman: " + root.repositoryCount + " | AUR: " + root.aurCount : "All packages are currently up to date"; color: root.muted; font.family: "Geist"; font.pixelSize: 9 }
             }
-            Rectangle { objectName: "syntheticUpdateButton"; implicitWidth: 64; implicitHeight: 28; radius: 8; color: "#40334e"
-                Text { anchors.centerIn: parent; text: root.updateState === "available" ? "Update" : "Check"; color: "#d1d1d1"; font.family: "Geist"; font.pixelSize: 11 }
-                MouseArea { anchors.fill: parent; onClicked: root.updateState = root.updateState === "current" ? "available" : "current" }
+            Button {
+                id: updateButton
+
+                objectName: "syntheticUpdateButton"
+                implicitWidth: 64
+                implicitHeight: 28
+                padding: 0
+                focusPolicy: Qt.TabFocus
+                text: root.updateState === "available" ? "Update" : "Check"
+                onClicked: root.updateState = root.updateState === "current" ? "available" : "current"
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        event.accepted = true
+                        if (!event.isAutoRepeat)
+                            clicked()
+                    }
+                }
+
+                background: Rectangle {
+                    radius: 8
+                    color: "#40334e"
+                    border.color: root.accent
+                    border.width: updateButton.visualFocus ? 1 : 0
+                }
+                contentItem: Item {
+                    Text {
+                        anchors.centerIn: parent
+                        text: updateButton.text
+                        color: "#d1d1d1"
+                        font.family: "Geist"
+                        font.pixelSize: 11
+                    }
+                }
             }
         }
     }

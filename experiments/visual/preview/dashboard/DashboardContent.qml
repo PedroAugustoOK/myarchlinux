@@ -105,6 +105,14 @@ Flickable {
             widget: root.widget
             Layout.fillWidth: true
             Layout.fillHeight: false
+
+            Connections {
+                target: updatesCard.actionButton
+                function onActiveFocusChanged() {
+                    if (updatesCard.actionButton.activeFocus)
+                        root.revealCard(updatesCard)
+                }
+            }
         }
 
         QuoteCard {

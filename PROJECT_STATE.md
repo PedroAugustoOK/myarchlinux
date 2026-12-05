@@ -38,7 +38,7 @@ collects the measured contracts and differences for owner review.
   [wide raster samples](docs/visual/island-dashboard-experiment.md#wide-dashboard-raster-samples).
   A [paired review capture](docs/visual/island-dashboard-experiment.md#wide-dashboard-review-capture)
   shows both settled fixtures. [Compact keyboard checks](docs/visual/island-dashboard-experiment.md#compact-dashboard-keyboard-controls)
-  cover the contribution grid and quote in both host routes.
+  cover the contribution grid, Updates button and quote in both host routes.
 - V23-06 transient notifications: **partially resolved** with paired
   [text and replacement](docs/visual/island-transient-experiment.md#matched-notification-text-evidence),
   artwork and gesture evidence. The extra app line and upward gesture
@@ -138,9 +138,8 @@ collects the measured contracts and differences for owner review.
 The [repository test command](docs/project/CHATGPT.md#validation-environments)
 now discovers the [straight-bar Qt suite](docs/audits/2026-12-04-straight-bar-wayland-host.md#straight-bar-qt-suite-discovery).
 The complete notebook run reported 24 Python passes, with 165 differential
-Qt passes and one skip, 148 integrated Qt passes, 22 compact Qt passes,
-and 23 straight-bar Qt passes. The later compact Dashboard round added
-one compact Qt pass. The known software-shadow skip, WidgetLoader
+Qt passes and one skip, 148 integrated Qt passes, 23 compact Qt passes,
+and 23 straight-bar Qt passes. The known software-shadow skip, WidgetLoader
 property-cache warning and [Wallpaper incubation messages](docs/visual/island-wallpaper-experiment.md#bounded-wallpaper-loader-lifecycle-diagnostic) remain.
 Nested Qt and Python counts describe their respective suites.
 
