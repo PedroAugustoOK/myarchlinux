@@ -6,6 +6,7 @@ import QtQuick.Layouts
 Item {
     id:root
     property bool animationsEnabled:true
+    property real availableHeight: Infinity
     property alias initialFocusItem: search
     property alias query: search.text
     property int selectedIndex: results.length ? 0 : -1
@@ -35,7 +36,7 @@ Item {
     readonly property int visibleItems: !searching || results.length===0 ? 7 : Math.min(results.length,7)
     readonly property int extraHeight: expandedIndex>=0 && results[expandedIndex] && results[expandedIndex].actions ? results[expandedIndex].actions.length*34+Math.max(0,results[expandedIndex].actions.length-1)*4+8 : 0
     readonly property int listHeight: visibleItems*44+Math.max(0,visibleItems-1)*8+Math.min(extraHeight,200)
-    objectName:"launcher"; implicitWidth:640; implicitHeight:40+12+listHeight
+    objectName:"launcher"; implicitWidth:640; implicitHeight:Math.min(searchRow.height + layout.spacing + listHeight, availableHeight)
     width:implicitWidth; height:implicitHeight
     function buildResults(raw) {
         let text=raw.trim(), lower=text.toLowerCase(), out=[]
@@ -53,6 +54,29 @@ Item {
     }
     function resetSelection() { selectedIndex=results.length ? 0 : -1; expandedIndex=-1; actionIndex=-1; if(list) list.positionViewAtBeginning() }
     onResultsChanged: resetSelection()
+    function revealSelection() {
+        if (selectedIndex < 0 || list.height <= 0)
+            return
+        if (actionIndex < 0) {
+            list.positionViewAtIndex(selectedIndex, ListView.Contain)
+            return
+        }
+        list.forceLayout()
+        let row = list.itemAtIndex(selectedIndex)
+        if (!row) {
+            list.positionViewAtIndex(selectedIndex, ListView.Contain)
+            list.forceLayout()
+            row = list.itemAtIndex(selectedIndex)
+        }
+        const action = row?.actionAt(actionIndex)
+        if (!action || action.mapToItem(row, 0, action.height).y > row.height + 0.5)
+            return
+        const top = action.mapToItem(list, 0, 0).y
+        const visibleHeight = Math.min(action.height, list.height)
+        const offset = top < 0 ? top : Math.max(0, top + visibleHeight - list.height)
+        const maxY = list.originY + Math.max(0, list.contentHeight - list.height)
+        list.contentY = Math.max(list.originY, Math.min(maxY, list.contentY + offset))
+    }
     function navigate(key) {
         if(key===Qt.Key_Escape || key===Qt.Key_F2) { closeRequested(); return true }
         if(key===Qt.Key_Down) {
@@ -68,13 +92,16 @@ Item {
             if(expandedIndex>=0) { expandedIndex=-1; actionIndex=-1 } else return false
         } else if(key===Qt.Key_Return || key===Qt.Key_Enter) {
             if(selectedIndex>=0 && results[selectedIndex]) { let r=results[selectedIndex]; lastIntent={type:r.type,name:r.name,action:expandedIndex===selectedIndex && actionIndex>=0 ? r.actions[actionIndex] : ""}; activationRequested(lastIntent); closeRequested() }
+            return true
         } else return false
-        if(selectedIndex>=0) list.positionViewAtIndex(selectedIndex,ListView.Contain)
+        revealSelection()
         return true
     }
     Column {
+        id: layout
         anchors.fill:parent; spacing:12
         Rectangle {
+            id: searchRow
             objectName:"launcherSearch"; width:parent.width; height:40; radius:14; color:"#211e27"
             RowLayout { anchors.fill:parent; anchors.leftMargin:16; anchors.rightMargin:16; spacing:12
                 SearchIcon { color:"#aaa3b3" }
@@ -90,15 +117,24 @@ Item {
             }
         }
         Item {
-            width:parent.width; height:root.listHeight; clip:true
+            width:parent.width; height:Math.max(0, layout.height - searchRow.height - layout.spacing); clip:true
             Text { objectName:"launcherEmpty"; anchors.centerIn:parent; text:root.emptyMessage; color:"#aaa3b3"; font.family:"Geist"; font.pixelSize:13; visible:root.results.length===0 && root.searching }
             ListView {
                 id:list; objectName:"launcherList"; anchors.fill:parent; model:root.results; spacing:8; clip:true; currentIndex:root.selectedIndex; boundsBehavior:Flickable.StopAtBounds
+                onHeightChanged: {
+                    if (search.activeFocus)
+                        Qt.callLater(root.revealSelection)
+                }
                 highlight:Rectangle { radius:16; color:"#211e27" }
                 highlightMoveDuration:root.animationsEnabled ? 150 : 0
                 delegate:Item {
                     id:row; required property var modelData; required property int index
                     objectName:"launcherResult-"+index; width:list.width; height:44+(root.expandedIndex===index ? (modelData.actions.length*34+Math.max(0,modelData.actions.length-1)*4+8) : 0); clip:true
+                    function actionAt(actionIndex) { return actionRepeater.itemAt(actionIndex) }
+                    onHeightChanged: {
+                        if (root.expandedIndex === index && root.actionIndex >= 0 && search.activeFocus)
+                            Qt.callLater(root.revealSelection)
+                    }
                     Behavior on height { enabled:root.animationsEnabled; NumberAnimation { duration:250; easing.type:Easing.OutQuint } }
                     Rectangle { width:parent.width; height:44; radius:16; color:"#211e27"; visible:hover.containsMouse && root.selectedIndex!==row.index }
                     MouseArea { id:hover; width:parent.width; height:44; hoverEnabled:true; acceptedButtons:Qt.LeftButton|Qt.RightButton; cursorShape:Qt.PointingHandCursor
@@ -129,8 +165,12 @@ Item {
                         }
                     }
                     Column { x:52; y:52; width:parent.width-68; spacing:4
-                        Repeater { model:root.expandedIndex===row.index ? row.modelData.actions : []
-                            Rectangle { required property string modelData; required property int index; width:parent.width; height:34; radius:10; color:root.actionIndex===index && root.selectedIndex===row.index ? "#312a3b" : "transparent"
+                        onPositioningComplete: {
+                            if (root.expandedIndex === row.index && root.actionIndex >= 0 && search.activeFocus)
+                                Qt.callLater(root.revealSelection)
+                        }
+                        Repeater { id: actionRepeater; model:root.expandedIndex===row.index ? row.modelData.actions : []
+                            Rectangle { required property string modelData; required property int index; objectName:"launcherAction-" + index; width:parent.width; height:34; radius:10; color:root.actionIndex===index && root.selectedIndex===row.index ? "#312a3b" : "transparent"
                                 Text { anchors.left:parent.left; anchors.leftMargin:12; anchors.verticalCenter:parent.verticalCenter; text:parent.modelData; color:"#d1d1d1"; font.family:"Geist"; font.pixelSize:12 }
                                 MouseArea { anchors.fill:parent; onClicked:{root.actionIndex=parent.index; root.navigate(Qt.Key_Return)} }
                             }

@@ -258,6 +258,7 @@ Rectangle {
     }
     Component { id: launcherPanel; Panels.Launcher {
         animationsEnabled:scene.animationsEnabled
+        availableHeight: Math.max(0, scene.height - 60)
         onActivationRequested: intent => scene.lastLauncherIntent=intent
         onCloseRequested: scene.closePanel()
     } }

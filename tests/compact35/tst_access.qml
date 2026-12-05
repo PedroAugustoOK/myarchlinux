@@ -536,6 +536,51 @@ TestCase {
         }
     }
 
+    function test_launcher_action_in_short_viewport() {
+        for (const single of [false, true]) {
+            const scene = sceneAt(320, single)
+            const launcher = open(scene, "launcher")
+            const list = findChild(launcher, "launcherList")
+            const pill = scene.targetPill(scene.controller.activeIslandTarget)
+            const actionFits = () => {
+                const row = list.itemAtIndex(launcher.selectedIndex)
+                const action = row && findChild(row, "launcherAction-" + launcher.actionIndex)
+                if (!reachable(action, scene))
+                    return false
+                const top = action.mapToItem(list, 0, 0).y
+                const rowY = action.mapToItem(row, 0, 0).y
+                return top >= -0.5 && top + action.height <= list.height + 0.5
+                    && rowY + action.height <= row.height + 0.5
+            }
+            verify(launcher.initialFocusItem.activeFocus)
+            keyClick(Qt.Key_Right)
+            keyClick(Qt.Key_Down)
+            compare(launcher.actionIndex, 1)
+            tryVerify(actionFits)
+
+            scene.animationsEnabled = true
+            scene.height = 220
+            tryVerify(() => pill.mapToItem(scene, 0, pill.height).y <= scene.height + 0.5,
+                      800, "the Launcher fits the short window")
+            compare(launcher.actionIndex, 1)
+            tryVerify(actionFits, 600, "the selected action is fully visible after resizing")
+            verify(launcher.initialFocusItem.activeFocus)
+            keyClick(Qt.Key_Up)
+            compare(launcher.actionIndex, 0)
+            tryVerify(actionFits)
+            keyClick(Qt.Key_Left)
+            keyClick(Qt.Key_Right)
+            keyClick(Qt.Key_Down)
+            compare(launcher.actionIndex, 1)
+            tryVerify(actionFits, 600, "the selected action is fully visible after animated expansion")
+            keyClick(Qt.Key_Return)
+            compare(scene.lastLauncherIntent.name, "Workshop Browser")
+            compare(scene.lastLauncherIntent.action, "Private window")
+            tryVerify(() => !scene.controller.isOpen)
+            scene.destroy()
+        }
+    }
+
     function test_popup_resize() {
         let s=sceneAt(320,false), p=open(s,"systemUsage"), combo=findChild(p,"gpuSelector")
         mouseClick(combo,combo.width/2,combo.height/2); tryVerify(()=>combo.popup.visible)

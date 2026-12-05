@@ -43,6 +43,9 @@ collects the measured contracts and differences for owner review.
   [Short Clipboard viewport](docs/visual/island-clipboard-experiment.md#keyboard-navigation-in-a-short-viewport)
   keeps the selected row visible through resizing and reaches its local
   intent by keyboard in both compact routes.
+  [Short Launcher actions](docs/visual/island-launcher-experiment.md#keyboard-actions-in-a-short-viewport)
+  stay reachable at 320 × 220, including the selected action in a row
+  taller than the visible list.
 - V23-03 icon fidelity: **partially resolved; active refinement concluded**;
   remaining visual differences are proposed for acceptance, not user-approved.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private
@@ -176,8 +179,8 @@ collects the measured contracts and differences for owner review.
 
 The [repository test command](docs/project/CHATGPT.md#validation-environments)
 now discovers the [straight-bar Qt suite](docs/audits/2026-12-04-straight-bar-wayland-host.md#straight-bar-qt-suite-discovery).
-The complete short-Clipboard run reported 24 Python passes, with 171 differential
-Qt passes and one skip, 153 integrated Qt passes, 30 compact Qt passes,
+The complete short-Launcher run reported 24 Python passes, with 171 differential
+Qt passes and one skip, 153 integrated Qt passes, 31 compact Qt passes,
 and 23 straight-bar Qt passes. The known software-shadow skip, the [pinned
 WidgetLoader warning](docs/visual/island-center-expansion.md#widgetloader-warning-provenance)
 and [Wallpaper incubation messages](docs/visual/island-wallpaper-experiment.md#bounded-wallpaper-loader-lifecycle-diagnostic) remain.

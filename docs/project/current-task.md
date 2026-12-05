@@ -2,10 +2,11 @@
 
 - **Round** `island-launcher-short-action-viewport`
 - **Roadmap item** [Compact geometry and input](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex checks the visible Launcher action through a short viewport resize in both host routes.
+- **Status** `Ready for review`
+- **Next actor and action** Codex reviews the short-viewport Launcher evidence.
 - **Comparison base** `c47f9b21e29fb93b668bc87951055a658f704770`
 - **Work branch** `main`
+- **Delivery** The commit publishing this entry.
 - **Authorization** Continue the isolated visual and keyboard work. Keep the Launcher intents synthetic and publish a resumable checkpoint before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -28,3 +29,23 @@
 The [short Clipboard viewport](../visual/island-clipboard-experiment.md#keyboard-navigation-in-a-short-viewport)
 was delivered in `75e05a4` and reviewed in `c47f9b2`. Resize keeps the
 keyboard-selected row visible, and Enter returns after closing the panel.
+
+## Result
+
+The [short Launcher case](../visual/island-launcher-experiment.md#keyboard-actions-in-a-short-viewport)
+reproduced panel overflow and a clipped selected action after a
+height-only cap. The panel now fits the short host, and the list
+reveals the selected action after column layout and row expansion.
+The test drives the second Workshop Browser action with actual Qt
+keys before and after resizing, and verifies the inert intent.
+
+## Verification
+
+The focused action case passed in both routes at scales 1, 1.25, 1.5
+and 2. `python -m unittest discover -s tests -v` passed all 24 Python
+tests in 135.514 seconds. Qt 6.12.1 offscreen/software reported 171
+differential passes and the existing software-shadow skip, 153
+integrated passes, 31 compact passes and 23 straight-bar passes.
+The normal Launcher capture run passed ten Qt steps and produced
+eleven dimension-checked PNGs in a disposable directory.
+`git diff --check c47f9b2` passed.

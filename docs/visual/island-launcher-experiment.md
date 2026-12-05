@@ -73,3 +73,25 @@ passes. The complete isolated suite reported 19 Python, 136 differential
 Qt, 148 integrated Qt and 16 compact Qt passes, zero failures and the
 known software-shadow skip. Ten disposable Launcher capture checks
 passed and produced eight scene PNGs and three detail PNGs.
+
+## Keyboard actions in a short viewport
+
+The [compact case](../../tests/compact35/tst_access.qml) opens the
+synthetic Launcher at 320 logical units wide in both host routes.
+Right expands Workshop Browser's actions and Down selects Private
+window. In the baseline, reducing the window height to 220 left the
+panel outside the scene. A height cap alone still left part of the
+selected action below the list's visible area. The list was 108
+logical units high and the action ended at 124 before scrolling.
+
+The [Launcher](../../experiments/visual/preview/panels/Launcher.qml)
+now keeps the search region above the height-limited list. When the
+expanded result is taller than the list, the scroll position follows
+the selected action. The reveal uses the action's actual position
+after column layout and expands alongside the row animation.
+The compact case checks the complete action rectangle after resizing
+and after re-expansion. Enter reports the Workshop Browser and Private
+window intent and closes the panel.
+
+The focused case passed at scale factors 1, 1.25, 1.5 and 2 with
+Qt 6.12.1 offscreen/software in both host routes.
