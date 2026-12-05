@@ -28,10 +28,12 @@ pilot provides device selection, output and input level, and output mute.
 ## Where to edit
 
 - [VolumePanel.qml](../../../../experiments/visual/straight-bar/VolumePanel.qml)
-  contains the sample audio state, layout, device picker and section styling.
+  contains the sample audio state, layout and section styling.
 - [PanelLevel.qml](../../../../experiments/visual/straight-bar/PanelLevel.qml)
-  defines the slider and its focus outline. [PanelScroll.qml](../../../../experiments/visual/straight-bar/PanelScroll.qml)
-  keeps focused controls visible in the Volume and wireless panels.
+  defines the slider and its focus outline. The
+  [shared picker](../../../../experiments/visual/straight-bar/PanelPicker.qml)
+  styles the device selector. [PanelScroll.qml](../../../../experiments/visual/straight-bar/PanelScroll.qml)
+  keeps focused controls visible.
 
 ## Icons
 

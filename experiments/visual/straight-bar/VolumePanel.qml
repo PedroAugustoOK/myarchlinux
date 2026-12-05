@@ -272,60 +272,6 @@ Popup {
         focusBorderWidth: 2
     }
 
-    component DevicePicker: PanelPicker {
-        id: picker
-
-        fontFamily: panel.fontFamily
-        square: true
-
-        delegate: ItemDelegate {
-            id: option
-
-            required property int index
-            required property string modelData
-
-            width: picker.popup.availableWidth
-            implicitHeight: 30
-            text: modelData
-            font: picker.font
-            highlighted: picker.highlightedIndex === index
-
-            contentItem: Text {
-                text: option.text
-                font: option.font
-                color: panel.foreground
-                elide: Text.ElideRight
-                verticalAlignment: Text.AlignVCenter
-            }
-
-            background: Rectangle {
-                color: option.highlighted || option.hovered ? "#514262" : panel.tile
-            }
-        }
-
-        popup: Popup {
-            y: picker.height + 2
-            width: picker.width
-            implicitHeight: Math.min(list.contentHeight + 2, 152)
-            margins: 4
-            padding: 1
-
-            contentItem: ListView {
-                id: list
-
-                clip: true
-                model: picker.delegateModel
-                currentIndex: picker.highlightedIndex
-                ScrollBar.vertical: ScrollBar {}
-            }
-
-            background: Rectangle {
-                color: panel.tile
-                border.color: "#51485f"
-            }
-        }
-    }
-
     component AudioSection: ColumnLayout {
         id: section
 
@@ -364,7 +310,8 @@ Popup {
             color: section.muted ? "#efacbe" : panel.foreground
         }
 
-        DevicePicker {
+        PanelPicker {
+            fontFamily: panel.fontFamily
             objectName: "volume" + section.direction + "Device"
             Accessible.name: section.deviceLabel
             model: section.devices

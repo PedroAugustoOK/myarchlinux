@@ -9,16 +9,24 @@ Popup {
     required property string fontFamily
     required property string iconFamily
     property var monitorStatus: null
-    readonly property int preferredHeight: monitorStatus === null ? 448 : 320
+    readonly property bool isPreview: monitorStatus === null
+    readonly property int observedHeight: observedOutputs.count > 0
+        ? observedOutputs.count * observedOutputs.rowHeight + (observedOutputs.count - 1) * observedOutputs.spacing
+        : emptyState.implicitHeight
+    readonly property int preferredHeight: Math.ceil(padding * 2 + header.implicitHeight + 12
+        + (isPreview ? scroll.bodyHeight : observedHeight))
     readonly property color foreground: "#e9e1f1"
     readonly property color secondary: "#b2a8bf"
     readonly property color accent: "#cbb8f4"
+    readonly property color tile: "#292633"
+    readonly property color pendingColor: "#e5c89d"
     readonly property var displays: [
         { name: "Monitor principal Demo", port: "DP-1", resolutions: ["2560 × 1440", "1920 × 1080"],
             rates: [["165 Hz", "120 Hz", "60 Hz"], ["120 Hz", "60 Hz"]] },
         { name: "Monitor auxiliar Demo", port: "HDMI-A-1", resolutions: ["1920 × 1080", "1280 × 720"],
             rates: [["75 Hz", "60 Hz"], ["60 Hz"]] }
     ]
+
     property int selectedDisplay: 0
     property var applied: [
         { brightness: 75, resolution: 0, refresh: 0, scale: 0, orientation: 0 },
@@ -27,9 +35,10 @@ Popup {
     property var drafts: applied.map(settings => Object.assign({}, settings))
     readonly property var display: displays[selectedDisplay]
     readonly property var draft: drafts[selectedDisplay]
-    readonly property bool pending: Object.keys(draft).some(key => draft[key] !== applied[selectedDisplay][key])
+    readonly property bool pending: hasChanges(selectedDisplay)
     property bool identifying: false
     property string message: ""
+    signal displayFocusRequested(int index)
 
     objectName: "monitorPanel"
     width: Math.min(384, parent.width - 16)
@@ -37,87 +46,131 @@ Popup {
     padding: 14
     focus: true
     closePolicy: Popup.CloseOnEscape
+
+    onOpened: {
+        if (isPreview) {
+            scroll.resetScroll()
+            displayFocusRequested(selectedDisplay)
+        } else if (observedOutputs.count > 0) {
+            observedOutputs.forceActiveFocus()
+        }
+    }
     onClosed: {
         identifying = false
         message = ""
     }
 
-    function edit(changes) {
+    function selectDisplay(index: int) {
+        if (index < 0 || index >= displays.length)
+            return
+        selectedDisplay = index
+        message = ""
+        displayFocusRequested(index)
+    }
+
+    function hasChanges(index: int): bool {
+        const settings = drafts[index]
+        return Object.keys(settings).some(key => settings[key] !== applied[index][key])
+    }
+
+    function edit(changes: var) {
         const updated = drafts.slice()
         updated[selectedDisplay] = Object.assign({}, draft, changes)
         drafts = updated
         message = ""
     }
 
+    function changeResolution(index: int) {
+        const currentRate = display.rates[draft.resolution][draft.refresh]
+        const supportedIndex = display.rates[index].indexOf(currentRate)
+        edit({ resolution: index, refresh: Math.max(0, supportedIndex) })
+    }
+
     function applyDraft() {
         const updated = applied.slice()
         updated[selectedDisplay] = Object.assign({}, draft)
         applied = updated
-        message = qsTr("Alterações aplicadas à simulação")
+        message = qsTr("Alterações aplicadas à prévia")
+    }
+
+    function revertDraft() {
+        edit(applied[selectedDisplay])
+        message = qsTr("Alterações descartadas")
     }
 
     background: Rectangle {
         color: "#1d1b25"
         border.color: "#51485f"
-        radius: 16
     }
 
     contentItem: ColumnLayout {
-        spacing: 10
+        spacing: 12
 
         RowLayout {
+            id: header
             spacing: 10
 
-            Text {
-                text: "\uef5b"
-                color: panel.accent
-                font.family: panel.iconFamily
-                font.pixelSize: 25
+            Rectangle {
+                implicitWidth: 34
+                implicitHeight: 34
+                color: "#383045"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "\uef5b"
+                    color: panel.accent
+                    font.family: panel.iconFamily
+                    font.pixelSize: 22
+                }
             }
+
             ColumnLayout {
+                Layout.fillWidth: true
                 spacing: 1
 
-                Label {
+                Text {
                     text: qsTr("Monitores")
                     font.family: panel.fontFamily
                     font.weight: Font.Medium
                     font.pixelSize: 20
                     color: panel.foreground
                 }
-                Label {
-                    text: panel.monitorStatus === null ? qsTr("2 monitores simulados")
-                        : qsTr("Saídas ativas: %1").arg(panel.monitorStatus.length)
-                    font.family: panel.fontFamily
-                    font.pixelSize: 11
-                    color: panel.secondary
+                StatusLabel {
+                    text: panel.isPreview ? qsTr("Prévia · %1 monitores").arg(panel.displays.length)
+                        : qsTr("Hyprland · Somente leitura")
                 }
             }
         }
 
-        Label {
+        Rectangle {
+            id: emptyState
             objectName: "monitorUnavailable"
             Layout.fillWidth: true
-            visible: panel.monitorStatus !== null && panel.monitorStatus.length === 0
-            text: qsTr("Nenhuma saída disponível.")
-            color: panel.secondary
-            font.family: panel.fontFamily
-            font.pixelSize: 13
+            implicitHeight: 42
+            color: panel.tile
+            visible: !panel.isPreview && observedOutputs.count === 0
+
+            StatusLabel {
+                anchors.centerIn: parent
+                text: qsTr("Nenhuma saída disponível.")
+            }
         }
 
         ListView {
             id: observedOutputs
 
             objectName: "monitorObservedOutputs"
-            readonly property int rowHeight: 42
+            readonly property int rowHeight: 44
             Layout.fillWidth: true
             Layout.fillHeight: true
-            visible: panel.monitorStatus !== null && count > 0
+            visible: !panel.isPreview && count > 0
             model: panel.monitorStatus ?? []
             spacing: 4
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             activeFocusOnTab: true
             keyNavigationEnabled: false
+            Accessible.name: qsTr("Saídas ativas")
             ScrollBar.vertical: ScrollBar {}
             Keys.onUpPressed: contentY = Math.max(0, contentY - rowHeight - spacing)
             Keys.onDownPressed: contentY = Math.max(0, Math.min(contentHeight - height, contentY + rowHeight + spacing))
@@ -128,16 +181,15 @@ Popup {
                 required property var modelData
                 width: observedOutputs.width - 8
                 height: observedOutputs.rowHeight
-                radius: 8
-                color: "#292633"
+                color: output.modelData.focused ? "#383045" : panel.tile
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
+                    anchors.leftMargin: 9
+                    anchors.rightMargin: 9
                     spacing: 0
 
-                    Label {
+                    Text {
                         objectName: "monitorObservedName"
                         Layout.fillWidth: true
                         text: output.modelData.focused ? qsTr("%1 · Em foco").arg(output.modelData.name) : output.modelData.name
@@ -146,152 +198,183 @@ Popup {
                         font.pixelSize: 13
                         elide: Text.ElideRight
                     }
-                    Label {
+                    StatusLabel {
                         objectName: "monitorObservedMode"
                         Layout.fillWidth: true
                         text: qsTr("%1 × %2 px · %3%").arg(output.modelData.width).arg(output.modelData.height)
                             .arg(Math.round(output.modelData.scale * 100))
-                        color: panel.secondary
-                        font.family: panel.fontFamily
-                        font.pixelSize: 11
                         elide: Text.ElideRight
                     }
                 }
             }
         }
 
-        ScrollView {
+        PanelScroll {
             id: scroll
 
             objectName: "monitorScroll"
-            visible: panel.monitorStatus === null
+            visible: panel.isPreview
             Layout.fillWidth: true
             Layout.fillHeight: true
-            clip: true
-            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+            revealFocus: panel.opened
 
-            function reveal(item) {
-                const top = item.mapToItem(sections, 0, 0).y
-                if (top < flick.contentY)
-                    flick.contentY = top
-                else if (top + item.height > flick.contentY + flick.height)
-                    flick.contentY = top + item.height - flick.height
-            }
+            body: ColumnLayout {
+                spacing: 9
 
-            Flickable {
-                id: flick
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 78
+                    color: "#25232e"
 
-                contentWidth: width
-                contentHeight: sections.implicitHeight
-                boundsBehavior: Flickable.StopAtBounds
+                    RowLayout {
+                        anchors.centerIn: parent
+                        spacing: 8
 
-                ColumnLayout {
-                    id: sections
+                        Repeater {
+                            model: panel.displays
 
-                    width: flick.width
-                    spacing: 8
+                            Button {
+                                id: screenTile
 
-                    Rectangle {
-                        Layout.fillWidth: true
-                        implicitHeight: 68
-                        radius: 8
-                        color: "#25232e"
+                                required property int index
+                                required property var modelData
+                                readonly property bool selected: panel.selectedDisplay === index
+                                readonly property bool hasDraft: panel.hasChanges(index)
 
-                        Row {
-                            anchors.centerIn: parent
-                            spacing: 8
+                                objectName: "monitorDisplay" + index
+                                implicitWidth: index === 0 ? 108 : 90
+                                implicitHeight: index === 0 ? 51 : 47
+                                Layout.alignment: Qt.AlignBottom
+                                padding: 4
+                                Accessible.name: qsTr("Monitor %1, %2").arg(index + 1).arg(modelData.port)
+                                Accessible.description: hasDraft ? qsTr("Alterações pendentes") : ""
+                                Accessible.checkable: true
+                                Accessible.checked: selected
+                                onClicked: panel.selectDisplay(index)
+                                Keys.onLeftPressed: panel.selectDisplay(index - 1)
+                                Keys.onRightPressed: panel.selectDisplay(index + 1)
 
-                            Repeater {
-                                model: panel.displays
-
-                                Button {
-                                    id: tile
-
-                                    required property int index
-                                    required property var modelData
-                                    readonly property bool selected: panel.selectedDisplay === index
-
-                                    objectName: "monitorDisplay" + index
-                                    implicitWidth: index === 0 ? 94 : 78
-                                    implicitHeight: index === 0 ? 48 : 42
-                                    Accessible.name: modelData.name + ", " + modelData.port
-                                    Accessible.checkable: true
-                                    Accessible.checked: selected
-                                    onClicked: {
-                                        panel.selectedDisplay = index
-                                        panel.message = ""
+                                Connections {
+                                    target: panel
+                                    function onDisplayFocusRequested(index) {
+                                        if (screenTile.index === index && screenTile.visible)
+                                            screenTile.forceActiveFocus()
                                     }
-                                    onActiveFocusChanged: {
-                                        if (activeFocus)
-                                            scroll.reveal(tile)
+                                }
+
+                                background: Rectangle {
+                                    border.width: screenTile.activeFocus || panel.identifying ? 2 : 1
+                                    border.color: screenTile.activeFocus ? panel.foreground
+                                        : screenTile.selected || panel.identifying ? panel.accent : "#665d74"
+                                    color: screenTile.selected || screenTile.hovered ? "#514262" : "#373340"
+                                }
+
+                                Rectangle {
+                                    anchors.top: parent.top
+                                    anchors.right: parent.right
+                                    anchors.margins: 6
+                                    width: 6
+                                    height: 6
+                                    color: panel.pendingColor
+                                    visible: screenTile.hasDraft
+                                }
+
+                                contentItem: ColumnLayout {
+                                    spacing: 1
+
+                                    Text {
+                                        Layout.alignment: Qt.AlignHCenter
+                                        text: String(screenTile.index + 1)
+                                        font.family: panel.fontFamily
+                                        font.weight: Font.Medium
+                                        font.pixelSize: panel.identifying ? 18 : 13
+                                        color: panel.foreground
                                     }
-                                    background: Rectangle {
-                                        radius: 4
-                                        border.width: tile.activeFocus ? 2 : 1
-                                        border.color: tile.selected || tile.activeFocus ? panel.accent : "#665d74"
-                                        color: tile.selected || tile.hovered ? "#514463" : "#373340"
-                                    }
-                                    contentItem: Column {
-                                        spacing: 1
-                                        Label {
-                                            width: parent.width
-                                            text: panel.identifying ? String(tile.index + 1) + " · Demo" : String(tile.index + 1)
-                                            horizontalAlignment: Text.AlignHCenter
-                                            font.family: panel.fontFamily
-                                            font.weight: Font.Medium
-                                            font.pixelSize: 13
-                                            color: panel.foreground
-                                        }
-                                        Label {
-                                            width: parent.width
-                                            text: tile.modelData.port
-                                            horizontalAlignment: Text.AlignHCenter
-                                            font.family: panel.fontFamily
-                                            font.pixelSize: 10
-                                            color: panel.secondary
-                                        }
+                                    StatusLabel {
+                                        Layout.alignment: Qt.AlignHCenter
+                                        text: screenTile.modelData.port
                                     }
                                 }
                             }
                         }
                     }
+                }
 
-                    Label {
-                        Layout.fillWidth: true
-                        text: panel.display.name + " · " + panel.display.port
-                        color: panel.accent
-                        font.family: panel.fontFamily
-                        font.weight: Font.Medium
-                        font.pixelSize: 13
-                        elide: Text.ElideRight
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 47
+                    color: "#383045"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 9
+                        anchors.rightMargin: 9
+                        spacing: 9
+
+                        Text {
+                            text: "\uef5b"
+                            font.family: panel.iconFamily
+                            font.pixelSize: 20
+                            color: panel.accent
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 1
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: panel.display.name
+                                font.family: panel.fontFamily
+                                font.weight: Font.Medium
+                                font.pixelSize: 13
+                                color: panel.foreground
+                                elide: Text.ElideRight
+                            }
+                            StatusLabel {
+                                Layout.fillWidth: true
+                                text: panel.display.port + " · "
+                                    + (panel.selectedDisplay === 0 ? qsTr("Principal") : qsTr("Auxiliar"))
+                                elide: Text.ElideRight
+                            }
+                        }
                     }
+                }
 
-                    Label {
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 3
+
+                    StatusLabel {
                         text: qsTr("Brilho")
                         color: panel.foreground
-                        font.family: panel.fontFamily
                         font.pixelSize: 13
                     }
                     PanelLevel {
-                        id: brightness
-
                         objectName: "monitorBrightness"
                         fontFamily: panel.fontFamily
                         Accessible.name: qsTr("Brilho")
+                        square: true
                         value: panel.draft.brightness
                         onMoved: panel.edit({ brightness: value })
-                        onSliderFocusedChanged: {
-                            if (sliderFocused)
-                                scroll.reveal(brightness)
-                        }
                     }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 1
+                    color: "#373140"
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
 
                     Setting {
                         label: qsTr("Resolução")
                         objectName: "monitorResolution"
                         model: panel.display.resolutions
                         currentIndex: panel.draft.resolution
-                        onActivated: index => panel.edit({ resolution: index, refresh: 0 })
+                        onActivated: index => panel.changeResolution(index)
                     }
                     Setting {
                         label: qsTr("Taxa de atualização")
@@ -314,57 +397,86 @@ Popup {
                         currentIndex: panel.draft.orientation
                         onActivated: index => panel.edit({ orientation: index })
                     }
+                }
 
-                    RowLayout {
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 1
+                    color: "#373140"
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    MonitorButton {
+                        id: identify
+                        objectName: "monitorIdentify"
                         Layout.fillWidth: true
-                        spacing: 8
-
-                        RadioRow {
-                            id: identify
-
-                            objectName: "monitorIdentify"
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            text: panel.identifying ? qsTr("Ocultar números") : qsTr("Identificar")
-                            fontFamily: panel.fontFamily
-                            onClicked: panel.identifying = !panel.identifying
-                            onActiveFocusChanged: {
-                                if (activeFocus)
-                                    scroll.reveal(identify)
-                            }
-                        }
-                        RadioRow {
-                            id: apply
-
-                            objectName: "monitorApply"
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            text: qsTr("Aplicar")
-                            fontFamily: panel.fontFamily
-                            enabled: panel.pending
-                            opacity: enabled ? 1 : 0.55
-                            fill: enabled ? "#514463" : "#292633"
-                            onClicked: panel.applyDraft()
-                            onActiveFocusChanged: {
-                                if (activeFocus)
-                                    scroll.reveal(apply)
-                            }
-                        }
+                        text: panel.identifying ? qsTr("Ocultar números") : qsTr("Identificar")
+                        selected: panel.identifying
+                        checkable: true
+                        checked: panel.identifying
+                        onClicked: panel.identifying = checked
                     }
 
-                    Label {
+                    MonitorButton {
+                        id: applyButton
+                        objectName: "monitorApply"
                         Layout.fillWidth: true
-                        visible: panel.message !== ""
-                        text: panel.message
-                        color: panel.accent
-                        Accessible.name: text
-                        font.family: panel.fontFamily
-                        font.pixelSize: 11
-                        wrapMode: Text.Wrap
+                        text: qsTr("Aplicar alterações")
+                        textColor: enabled ? "#21192c" : panel.secondary
+                        enabled: panel.pending
+
+                        background: Rectangle {
+                            color: !applyButton.enabled ? panel.tile : applyButton.hovered ? "#dfd1fa" : panel.accent
+                            border.color: panel.foreground
+                            border.width: applyButton.activeFocus ? 2 : 0
+                        }
+                        onClicked: {
+                            panel.applyDraft()
+                            identify.forceActiveFocus()
+                        }
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: panel.pending || panel.message !== ""
+                    spacing: 6
+
+                    StatusLabel {
+                        objectName: "monitorChangeStatus"
+                        Layout.fillWidth: true
+                        text: panel.pending ? qsTr("Alterações pendentes neste monitor") : panel.message
+                        color: panel.pending ? panel.pendingColor : panel.accent
+                        wrapMode: Text.WordWrap
+                    }
+                    MonitorButton {
+                        objectName: "monitorRevert"
+                        visible: panel.pending
+                        text: qsTr("Descartar")
+                        fill: "transparent"
+                        onClicked: {
+                            panel.revertDraft()
+                            identify.forceActiveFocus()
+                        }
                     }
                 }
             }
         }
+    }
+
+    component MonitorButton: RadioRow {
+        fontFamily: panel.fontFamily
+        cornerRadius: 0
+        focusBorderWidth: 2
+    }
+
+    component StatusLabel: Text {
+        color: panel.secondary
+        font.family: panel.fontFamily
+        font.pixelSize: 11
     }
 
     component Setting: RowLayout {
@@ -377,7 +489,7 @@ Popup {
 
         Layout.fillWidth: true
 
-        Label {
+        Text {
             Layout.fillWidth: true
             text: setting.label
             color: panel.foreground
@@ -390,14 +502,10 @@ Popup {
 
             objectName: setting.objectName + "Picker"
             Layout.fillWidth: false
-            Layout.preferredWidth: 138
+            Layout.preferredWidth: 150
             fontFamily: panel.fontFamily
             Accessible.name: setting.label
             onActivated: index => setting.activated(index)
-            onActiveFocusChanged: {
-                if (activeFocus)
-                    scroll.reveal(setting)
-            }
         }
     }
 }

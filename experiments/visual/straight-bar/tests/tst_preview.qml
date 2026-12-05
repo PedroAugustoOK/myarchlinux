@@ -265,10 +265,14 @@ TestCase {
         const scale = findChild(monitor.contentItem, "monitorScalePicker")
         const orientation = findChild(monitor.contentItem, "monitorOrientationPicker")
         const apply = findChild(monitor.contentItem, "monitorApply")
+        const revert = findChild(monitor.contentItem, "monitorRevert")
         const identify = findChild(monitor.contentItem, "monitorIdentify")
+        const changeStatus = findChild(monitor.contentItem, "monitorChangeStatus")
 
-        screenTwo.forceActiveFocus()
-        keyClick(Qt.Key_Space)
+        tryCompare(screenOne, "activeFocus", true)
+        compare(apply.enabled, false)
+        keyClick(Qt.Key_Right)
+        tryCompare(screenTwo, "activeFocus", true)
         compare(monitor.display.port, "HDMI-A-1")
         compare(brightness.value, 65)
         compare(refresh.currentText, "75 Hz")
@@ -292,6 +296,7 @@ TestCase {
         keyClick(Qt.Key_Space)
         compare(monitor.draft.brightness, 75)
         compare(monitor.pending, false)
+        compare(screenTwo.hasDraft, true)
         screenTwo.forceActiveFocus()
         keyClick(Qt.Key_Space)
         compare(monitor.draft.brightness, 66)
@@ -306,11 +311,21 @@ TestCase {
         }
 
         apply.forceActiveFocus()
+        if (data.height === 220) {
+            const viewport = findChild(monitor.contentItem, "monitorScroll").contentItem
+            tryVerify(() => {
+                const position = apply.mapToItem(viewport, 0, 0).y
+                return position >= -1 && position + apply.height <= viewport.height + 1
+            })
+        }
         keyClick(Qt.Key_Space)
         compare(monitor.applied[1].brightness, 66)
         compare(monitor.applied[1].orientation, 1)
         compare(monitor.pending, false)
         compare(monitor.applied[0].brightness, 75)
+        compare(screenTwo.hasDraft, false)
+        compare(changeStatus.text, "Alterações aplicadas à prévia")
+        tryCompare(identify, "activeFocus", true)
 
         mouseClick(volIcon)
         tryCompare(monitor, "visible", false)
@@ -321,6 +336,29 @@ TestCase {
         tryCompare(monitor, "opened", true)
         compare(monitor.draft.brightness, 66)
         compare(monitor.identifying, false)
+
+        brightness.focusSlider()
+        keyClick(Qt.Key_Left)
+        compare(monitor.draft.brightness, 65)
+        tryCompare(revert, "visible", true)
+        revert.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(monitor.draft.brightness, 66)
+        compare(changeStatus.text, "Alterações descartadas")
+        tryCompare(revert, "visible", false)
+        tryCompare(identify, "activeFocus", true)
+
+        screenOne.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        resolution.forceActiveFocus()
+        keyClick(Qt.Key_Down)
+        compare(refresh.currentText, "120 Hz")
+        refresh.forceActiveFocus()
+        keyClick(Qt.Key_Down)
+        compare(refresh.currentText, "60 Hz")
+        resolution.forceActiveFocus()
+        keyClick(Qt.Key_Up)
+        compare(refresh.currentText, "60 Hz")
         keyClick(Qt.Key_Escape)
         tryCompare(monitor, "visible", false)
     }

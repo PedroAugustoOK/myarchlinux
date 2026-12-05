@@ -49,7 +49,8 @@ possible surfaces for subsequent designs.
 
 ### Volume and monitors
 
-[Current Volume design and screenshots](volume/README.md)
+[Current Volume design and screenshots](volume/README.md) ·
+[Current Monitors design and screenshots](monitors/README.md)
 
 - [Monitor rounded.svg](references/Volume%20e%20Monitores/Monitor%20rounded.svg)
 - [Monitor sharp.svg](references/Volume%20e%20Monitores/Monitor%20sharp.svg)

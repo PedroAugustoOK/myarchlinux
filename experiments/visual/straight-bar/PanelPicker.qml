@@ -7,7 +7,6 @@ ComboBox {
     id: picker
 
     required property string fontFamily
-    property bool square: false
     readonly property color foreground: "#e9e1f1"
     readonly property color accent: "#cbb8f4"
 
@@ -26,8 +25,7 @@ ComboBox {
 
     background: Rectangle {
         color: "#292633"
-        radius: picker.square ? 0 : 8
-        border.width: picker.activeFocus ? (picker.square ? 2 : 1) : 0
+        border.width: picker.activeFocus ? 2 : 0
         border.color: picker.accent
     }
 
@@ -45,5 +43,52 @@ ComboBox {
         text: "▾"
         color: picker.accent
         font: picker.font
+    }
+
+    delegate: ItemDelegate {
+        id: option
+
+        required property int index
+        required property string modelData
+
+        width: picker.popup.availableWidth
+        implicitHeight: 30
+        text: modelData
+        font: picker.font
+        highlighted: picker.highlightedIndex === index
+
+        contentItem: Text {
+            text: option.text
+            font: option.font
+            color: picker.foreground
+            elide: Text.ElideRight
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        background: Rectangle {
+            color: option.highlighted || option.hovered ? "#514262" : "#292633"
+        }
+    }
+
+    popup: Popup {
+        y: picker.height + 2
+        width: picker.width
+        implicitHeight: Math.min(list.contentHeight + 2, 152)
+        margins: 4
+        padding: 1
+
+        contentItem: ListView {
+            id: list
+
+            clip: true
+            model: picker.delegateModel
+            currentIndex: picker.highlightedIndex
+            ScrollBar.vertical: ScrollBar {}
+        }
+
+        background: Rectangle {
+            color: "#292633"
+            border.color: "#51485f"
+        }
     }
 }

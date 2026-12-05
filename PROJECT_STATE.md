@@ -10,10 +10,12 @@ maps the design, tests and evidence.
   centered launcher and independent panels are the current Quickshell design
   track. Use the [MyArch visual references](docs/visual/straight-bar/README.md)
   and the [Qt preview](README.md#run-the-straight-bar-preview).
-- **Volume design review.** The independent [Volume panel](docs/visual/straight-bar/volume/README.md)
+- **Monitors design review.** The independent [Monitors panel](docs/visual/straight-bar/monitors/README.md)
+  groups settings by selected monitor, shows pending edits, and supports
+  simulated apply, discard and identification.
+- **Volume design.** The independent [Volume panel](docs/visual/straight-bar/volume/README.md)
   places output and microphone first, opens with focus on the output slider
-  and groups sample application controls under a collapsible row. Monitors
-  is the proposed next independent panel.
+  and groups sample application controls under a collapsible row.
 - **Wireless designs.** The [Wi-Fi and Bluetooth captures](docs/visual/straight-bar/wireless/README.md)
   show the shorter Wi-Fi overview, inline Bluetooth retry and keyboard-focused
   details.
