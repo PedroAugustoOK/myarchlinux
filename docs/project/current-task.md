@@ -2,11 +2,11 @@
 
 - **Round** `straight-bar-repository-test-entry-point`
 - **Roadmap item** [Reliability and maintenance](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`
-- **Next actor and action** Codex adds the existing straight-bar Qt suite to the standard repository test command.
+- **Status** `Ready for review`
+- **Next actor and action** Codex confirms publication and reviews the runner's isolation, discovery and known skip.
 - **Comparison base** `9e4224d2dd603e3a15ad17ff27a618e4e003e2ef`
 - **Work branch** `main`
-- **Delivery** Pending implementation.
+- **Delivery** The commit publishing this entry adds standard discovery for the existing Qt suite.
 - **Authorization** Continued maintenance of the existing experimental validation.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -31,3 +31,11 @@
 
 The Wi-Fi adapter loader failure fix was published in `17dadbb` and
 reviewed in `9e4224d`.
+
+## Result
+
+The standard test command passed 24 Python checks and reported 23 passes
+for the newly discovered straight-bar Qt suite. The associated
+[evidence](../audits/2026-12-04-straight-bar-wayland-host.md#straight-bar-qt-suite-discovery)
+records the nested counts, environment override control and missing-runner
+skip.

@@ -564,3 +564,23 @@ runtime observations. [Monitor binding](https://github.com/quickshell-mirror/qui
 `qmllint` passed for `MonitorPanel.qml`. The 23-check offscreen straight-bar
 suite passed, including the default editor, the compact read-only list,
 keyboard scrolling, focus marker, scale text and empty state.
+
+## Straight-bar Qt suite discovery
+
+`python -m unittest discover -s tests -v` now includes the existing
+straight-bar QML tests. The [runner](../../tests/test_straight_bar_preview.py)
+uses Qt offscreen software rendering, private HOME and XDG directories,
+unreachable D-Bus endpoints and the repository's 15-second subprocess
+deadline for this suite. The runner uses the synthetic preview and injected
+test statuses. Quickshell and the compositor are outside this test.
+
+The isolated run reported 23 Qt passes in 1.69 seconds. Setting invalid
+Qt platform and scene backend values in the parent environment produced
+23 passes under the runner's explicit environment. Substituting an absent
+runner path produced the expected Python skip. Runtime probes still need
+their separate Wayland or service fixtures.
+
+The complete repository run reported 24 Python passes in 127.1 seconds.
+Its nested Qt suites reported 165 differential passes and one software-shadow
+skip, 22 compact passes, 148 integrated passes, and 23 straight-bar passes.
+The straight-bar suite took 1.66 seconds inside the complete run.

@@ -127,10 +127,11 @@ collects the measured contracts and differences for owner review.
 
 ## Validation baseline
 
-The [Music transport appearance round](docs/visual/island-control-music-experiment.md#paired-music-transport-appearance)
-has the latest complete suite counts. The
-[validation guide](docs/project/CHATGPT.md#validation-environments)
-records the measured timings and 40/75/45-second suite deadlines. The known software-shadow skip, WidgetLoader
+The [repository test command](docs/project/CHATGPT.md#validation-environments)
+now discovers the [straight-bar Qt suite](docs/audits/2026-12-04-straight-bar-wayland-host.md#straight-bar-qt-suite-discovery).
+The complete notebook run reported 24 Python passes, with 165 differential
+Qt passes and one skip, 148 integrated Qt passes, 22 compact Qt passes,
+and 23 straight-bar Qt passes. The known software-shadow skip, WidgetLoader
 property-cache warning and [Wallpaper incubation messages](docs/visual/island-wallpaper-experiment.md#bounded-wallpaper-loader-lifecycle-diagnostic) remain.
 Nested Qt and Python counts describe their respective suites.
 
