@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-child-focus-on-resize`
 - **Roadmap item** [Compact geometry and input](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex reviews the published resize correction and compact evidence.
+- **Status** `Completed`
+- **Next actor and action** Codex checks keyboard dismissal of a focused synthetic notification child. Reuse the existing remove action and the Clipboard Delete convention. Preserve a visible focus target through the removal timer and resulting regrouping.
 - **Comparison base** `6af43f67501d3abf1208c45eb104405fd283d9a4`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `c8e80826ef8a72b2a28fff4648087e4a2d36371b`
 - **Authorization** Continue the isolated keyboard and geometry work. Publish the evidence and resumable state before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -48,3 +48,11 @@ tests in 133.388 seconds. Qt 6.12.1 offscreen/software reported 171
 differential passes with the existing software-shadow skip, 149
 integrated passes, 28 compact passes and 23 straight-bar passes.
 `git diff --check 6af43f6` passed.
+
+## Review
+
+The delivery matched remote `main`. Review confirmed both compact
+keyboard cases in the complete run and checked the width reflow and
+inactive-focus controls. The focused row is revealed after geometry
+notifications without another key press. The resize guard uses the
+current active-focus state.
