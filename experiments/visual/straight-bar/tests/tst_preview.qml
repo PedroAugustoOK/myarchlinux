@@ -337,6 +337,46 @@ TestCase {
         tryCompare(tray, "visible", false)
     }
 
+    function test_tray_status_items() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 220 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        tryCompare(findChild(preview, "topBar"), "width", 320)
+
+        const calls = []
+        const tray = findChild(preview, "trayPanel")
+        tray.items = []
+        tray.open()
+        tryCompare(tray, "opened", true)
+        compare(findChild(tray.contentItem, "trayEmpty").text, "Nenhum aplicativo na bandeja")
+        tray.items = [
+            { id: "menu", title: "Menu-only app", icon: "", onlyMenu: true, activate: () => calls.push("menu") },
+            { id: "probe", title: "Tray probe", icon: "", onlyMenu: false, activate: () => calls.push("probe") }
+        ]
+        const list = findChild(tray.contentItem, "trayItems")
+        tryCompare(list, "count", 2)
+        tryVerify(() => list.itemAtIndex(1) !== null)
+        const menu = list.itemAtIndex(0)
+        const row = list.itemAtIndex(1)
+        compare(menu.enabled, false)
+        compare(row.Accessible.name, "Tray probe")
+        mouseClick(menu)
+        compare(calls, [])
+        row.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(calls, ["probe"])
+        tryCompare(tray, "visible", false)
+
+        tray.open()
+        tryCompare(tray, "opened", true)
+        tray.items = []
+        tryCompare(list, "count", 0)
+        compare(findChild(tray.contentItem, "trayEmpty").visible, true)
+    }
+
     function test_volume_data() {
         return test_wireless_data()
     }

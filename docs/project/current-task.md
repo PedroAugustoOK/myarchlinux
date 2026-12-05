@@ -2,8 +2,8 @@
 
 - **Round** `straight-bar-status-notifier-pilot`
 - **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`
-- **Next actor and action** Codex adds StatusNotifier discovery and primary activation in the tray panel.
+- **Status** `Completed`
+- **Next actor and action** Codex plans native menus for registered tray items.
 - **Comparison base** `83f6ea5db5f7ce245cd25cd8f1c4bc88c58b8b1b`
 - **Work branch** `main`
 - **Delivery** The commit that publishes the result.
@@ -20,3 +20,12 @@
   unavailable for activation. Native D-Bus menus are a follow-up round.
 - Verify the list and activation in a private Wayland compositor and private
   session bus using generated test entries.
+
+
+## Result and review
+
+- The opt-in tray subscribes to the StatusNotifier catalog while keeping the
+  existing disclosure and the standalone fixture empty state.
+- Three isolated D-Bus and Wayland runs verified registration, icons, primary
+  activation, menu-only behavior, removal and preservation of the reservation.
+- All 20 Qt checks passed. [Capture and runtime evidence](../audits/2026-12-04-straight-bar-wayland-host.md#private-statusnotifier-tray-pilot).

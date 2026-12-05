@@ -348,3 +348,26 @@ Qt lint passed for the changed Volume controls and adapter. All 19 offscreen
 Qt checks passed. The added case verifies that external changes update the
 panel without replayed writes, a keyboard change issues one write, and loss
 of the input device disables its picker and slider.
+
+## Private StatusNotifier tray pilot
+
+Starting the experimental Wayland host with `MYARCH_TRAY=status-notifier`
+enables the [StatusNotifier adapter](../../experiments/visual/straight-bar/StatusNotifierTray.qml).
+The existing `<` button opens the independent panel, which shows registered
+items with the title and icon reported through the native service. Activatable
+entries run their primary action. Menu-only items remain visible and have
+their activation disabled. [Quickshell tray item API](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.SystemTray/SystemTrayItem/).
+
+Three private Wayland runs used a new session D-Bus and two generated
+StatusNotifier entries. Registration grew the open panel from 264 × 91 to
+264 × 149 at (1008, 34). The item names and protocol-provided pixmap appeared
+in the [capture](../../experiments/visual/straight-bar/preview-wayland-status-tray.png).
+A click on the menu-only row sent no calls. The primary item received exactly
+one `Activate` call and the panel closed. After both services disconnected,
+the open tray returned to its empty state and original size. The host kept
+a 26-unit bar reservation and released it at exit. The notebook's main
+session D-Bus remained outside the test.
+
+The standalone Qt suite passed all 20 checks, including recovery to the empty
+state, the native model contract, keyboard activation and the original
+three-unit glyph hover motion.

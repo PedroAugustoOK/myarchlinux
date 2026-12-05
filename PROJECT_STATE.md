@@ -98,6 +98,8 @@ collects the measured contracts and differences for owner review.
 - The [system tray](experiments/visual/straight-bar/preview-tray.png) uses
   the single `<` glyph as an interactive disclosure and shows an empty
   preview. [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#system-tray-disclosure).
+  Its [opt-in StatusNotifier pilot](docs/audits/2026-12-04-straight-bar-wayland-host.md#private-statusnotifier-tray-pilot)
+  lists registered entries and forwards primary activation in a private bus.
 - The visual preview uses synthetic data, fictitious identities and inert actions.
   The isolated desktop-entry probe is approved for a disposable compositor and
   data profile. The owner granted authority for integration rounds. Continue with a bounded

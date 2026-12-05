@@ -169,6 +169,12 @@ ShellRoot {
                 }
             }
 
+            Loader {
+                id: trayBackend
+
+                source: Quickshell.env("MYARCH_TRAY") === "status-notifier" ? "StatusNotifierTray.qml" : ""
+            }
+
             BarPanelSurface {
                 id: tray
 
@@ -180,6 +186,7 @@ ShellRoot {
                 panel: TrayPanel {
                     id: trayPanel
 
+                    items: trayBackend.item?.items ?? null
                     parent: tray.contentItem
                     width: parent.width
                     height: parent.height

@@ -8,7 +8,9 @@ Popup {
 
     required property string fontFamily
     readonly property int preferredWidth: 264
-    readonly property int preferredHeight: 91
+    property var items: null
+    readonly property int itemCount: items?.length ?? 0
+    readonly property int preferredHeight: itemCount ? 65 + Math.min(itemCount, 5) * 42 : 91
 
     objectName: "trayPanel"
     width: Math.min(preferredWidth, parent.width - 16)
@@ -36,11 +38,75 @@ Popup {
         Label {
             objectName: "trayEmpty"
             Layout.fillWidth: true
-            text: qsTr("Nenhum item nesta prévia")
+            visible: panel.itemCount === 0
+            text: panel.items === null ? qsTr("Nenhum item nesta prévia") : qsTr("Nenhum aplicativo na bandeja")
             color: "#b2a8bf"
             font.family: panel.fontFamily
             font.pixelSize: 13
             wrapMode: Text.Wrap
+        }
+
+        ScrollView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: panel.itemCount > 0
+            clip: true
+            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+
+            ListView {
+                id: list
+
+                objectName: "trayItems"
+                model: panel.items
+                spacing: 6
+                boundsBehavior: Flickable.StopAtBounds
+
+                delegate: Button {
+                    id: row
+
+                    required property var modelData
+                    readonly property string title: modelData.title || modelData.id
+                    objectName: "trayEntry-" + modelData.id
+                    enabled: !modelData.onlyMenu
+                    text: title
+                    Accessible.name: title
+                    Accessible.description: modelData.onlyMenu ? qsTr("O aplicativo oferece apenas um menu") : ""
+                    width: list.width
+                    height: 36
+                    onClicked: {
+                        modelData.activate()
+                        panel.close()
+                    }
+
+                    background: Rectangle {
+                        radius: 8
+                        color: row.down || row.hovered ? "#423650" : "#292633"
+                        border.width: row.activeFocus ? 1 : 0
+                        border.color: "#cbb8f4"
+                    }
+                    contentItem: RowLayout {
+                        spacing: 8
+
+                        Image {
+                            Layout.preferredWidth: 18
+                            Layout.preferredHeight: 18
+                            visible: status === Image.Ready
+                            source: row.modelData.icon
+                            sourceSize.width: 18
+                            sourceSize.height: 18
+                            fillMode: Image.PreserveAspectFit
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            text: row.title
+                            color: row.enabled ? "#e9e1f1" : "#b2a8bf"
+                            font.family: panel.fontFamily
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+            }
         }
     }
 }
