@@ -75,7 +75,10 @@ collects the measured contracts and differences for owner review.
   opens centered, takes keyboard focus and restores it to the previous window
   in private Hyprland. An opt-in [disposable profile](docs/audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile)
   also lists desktop entries and starts a graphical test app. The default
-  launcher uses fixtures.
+  launcher uses fixtures. The [launcher-only pilot](README.md#try-just-the-launcher-in-hyprland)
+  launches graphical desktop entries in the active notebook Hyprland session
+  without adding a bar reservation. The Omarchy workstation has separate
+  validation pending.
 - [Wi-Fi and Bluetooth](docs/audits/2026-12-04-straight-bar-wayland-host.md#wireless-panel-surfaces)
   open as separate surfaces in the private host with synthetic data and actions.
 - The [Volume panel](experiments/visual/straight-bar/preview-volume.png) adds
@@ -92,14 +95,14 @@ collects the measured contracts and differences for owner review.
   preview. [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#system-tray-disclosure).
 - The visual preview uses synthetic data, fictitious identities and inert actions.
   The isolated desktop-entry probe is approved for a disposable compositor and
-  data profile. Production shell and service integration require separate approval.
+  data profile. The owner granted authority for integration rounds. Continue with a bounded
+  plan and reversible checks.
 - Preserve the functional desktop, Hyprland, SSH, personal files and configuration.
   The experimental Control Center is provisional and frozen; future specialized
   panels are independent.
 - Do not import assets with unresolved rights, overwrite historical captures,
   or change the active compositor/session without explicit authorization.
-- User approval remains required for production shell/system integration,
-  operational or destructive actions and unapproved architecture decisions.
+- Preserve recovery paths when integrating with the existing desktop or services.
 
 ## Validation baseline
 

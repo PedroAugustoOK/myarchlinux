@@ -1,4 +1,4 @@
-"""Discover and activate desktop entries from the opt-in launcher test profile."""
+"""Discover and activate graphical desktop entries in an explicit XDG catalog."""
 
 import argparse
 import json
@@ -31,13 +31,17 @@ def eligible(app, roots):
         return False
     if app.get_boolean("Terminal") or app.get_boolean("DBusActivatable"):
         return False
+    if roots is None:
+        return True
     filename = Path(app.get_filename()).resolve()
     return any(filename.is_relative_to(root / "applications") for root in roots)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("profile", type=Path)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--profile", type=Path, help="use the disposable profile")
+    source.add_argument("--session", action="store_true", help="use the current XDG application catalog")
     parser.add_argument("action", choices=("list", "launch"))
     parser.add_argument("desktop_id", nargs="?")
     args = parser.parse_args()
@@ -45,7 +49,7 @@ def main():
         parser.error("launch requires a desktop ID, and list takes no ID")
 
     try:
-        roots = configure_profile(args.profile)
+        roots = configure_profile(args.profile) if args.profile else None
         import gi
 
         gi.require_version("GioUnix", "2.0")

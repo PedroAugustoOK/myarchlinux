@@ -275,3 +275,26 @@ batch excluding the integrated Qt wrapper passed 21 checks, with 165
 differential and 22 compact Qt passes. The differential suite retained its
 known offscreen Island shadow skip. Running the integrated Qt command
 directly with its temporary profile and software backend passed 148 checks.
+
+## Launcher-only pilot on the notebook
+
+The [standalone Wayland entry point](../../experiments/visual/straight-bar/launcher.qml)
+enables the session's GIO catalog, with native XDG directory order and desktop
+visibility rules. It creates the launcher overlay on the first output and
+does not reserve a bar area. The pilot lists graphical spawn-based entries;
+terminal and D-Bus-activated apps remain outside the adapter's current scope.
+
+The reachable notebook session was Hyprland 0.57.2 with its existing Quickshell
+configuration. The unmodified session XDG environment yielded 19 eligible
+entries. A second process used the same session environment and search paths
+plus one temporary XDG entry for a small graphical test app. A keyboard
+search and Enter launched exactly one app. The launcher mapped only while
+requested. The bar reservation, existing surface namespaces and previous
+window focus matched their original values after removing the test process
+and launcher host. The notebook's Quickshell/Qt version warning remained.
+The separate Omarchy workstation was outside this run.
+
+The 17 straight-bar Qt checks and four targeted catalog tests passed. The
+catalog tests cover the disposable and inherited XDG search paths. The
+disposable-profile Hyprland launcher also passed after the helper gained the
+explicit source options.

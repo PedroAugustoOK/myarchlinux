@@ -9,7 +9,9 @@ PanelWindow {
 
     required property string fontFamily
     readonly property string desktopProfile: Quickshell.env("MYARCH_LAUNCHER_TEST_PROFILE") ?? ""
-    readonly property var helper: ["/usr/bin/python3", Quickshell.shellDir + "/desktop_entries.py", desktopProfile]
+    property bool sessionCatalog: false
+    readonly property var helper: ["/usr/bin/python3", Quickshell.shellDir + "/desktop_entries.py"]
+        .concat(sessionCatalog ? ["--session"] : ["--profile", desktopProfile])
     property var desktopApps: []
     property string catalogError: ""
 
@@ -33,7 +35,7 @@ PanelWindow {
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
         fontFamily: surface.fontFamily
-        desktopApplications: surface.desktopProfile ? surface.desktopApps : null
+        desktopApplications: surface.sessionCatalog || surface.desktopProfile ? surface.desktopApps : null
         catalogStatus: catalog.running ? qsTr("Loading apps…") : surface.catalogError
         onClosed: surface.visible = false
         onAboutToShow: {

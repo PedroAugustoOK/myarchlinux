@@ -19,6 +19,22 @@ preview data. [Captures and private Wayland results](docs/audits/2026-12-04-stra
 The [disposable Wayland launcher experiment](docs/audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile)
 documents native desktop-entry discovery and activation in an opt-in test profile.
 
+### Try just the launcher in Hyprland
+
+From the repository root in a Hyprland session with Quickshell and Python
+PyGObject with GioUnix, use the launcher-only configuration:
+
+```sh
+launcher="$PWD/experiments/visual/straight-bar/launcher.qml"
+quickshell -n -d -p "$launcher"
+quickshell ipc -p "$launcher" call launcher toggle
+```
+
+Type to search graphical apps from your session's XDG catalog. Use the arrow
+keys and Enter to open an app, or Escape to close the launcher. To stop this
+instance, run `quickshell kill -p "$launcher"`.
+[Notebook validation and current catalog scope](docs/audits/2026-12-04-straight-bar-wayland-host.md#launcher-only-pilot-on-the-notebook).
+
 ## Development
 
 To resume development in Codex from a new account or session, open [PROJECT_STATE.md](PROJECT_STATE.md) and the [active round](docs/project/current-task.md) on the published default branch. The [development workflow](docs/project/CHATGPT.md) explains how Codex chooses, executes, reviews and publishes a round. See [AGENTS.md](AGENTS.md) for working instructions, the [roadmap](ROADMAP.md) for priorities, and [decisions](docs/decisions/) for approved scope.

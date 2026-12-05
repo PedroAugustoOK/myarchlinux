@@ -38,7 +38,7 @@ class StraightBarDesktopEntries(unittest.TestCase):
         path.write_text("[Desktop Entry]\n" + "".join(f"{key}={value}\n" for key, value in entry.items()))
 
     def helper_command(self, *args):
-        return [sys.executable, str(HELPER), str(self.profile), *args]
+        return [sys.executable, str(HELPER), "--profile", str(self.profile), *args]
 
     def helper(self, *args):
         return subprocess.run(self.helper_command(*args), env=self.env,
@@ -60,6 +60,21 @@ class StraightBarDesktopEntries(unittest.TestCase):
         self.assertEqual(json.loads(run.stdout), [
             {"id": "available.desktop", "name": "Available app"},
             {"id": "repeat.desktop", "name": "User override"},
+        ])
+
+    def test_session_catalog_uses_inherited_xdg_paths(self):
+        self.desktop("user", "session.desktop", "Session catalog application")
+        run = subprocess.run(
+            [sys.executable, str(HELPER), "--session", "list"],
+            env={
+                **self.env, "XDG_DATA_HOME": str(self.profile / "user"),
+                "XDG_DATA_DIRS": str(self.profile / "system"),
+            },
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout), [
+            {"id": "session.desktop", "name": "Session catalog application"},
         ])
 
     def test_launch_reports_unavailable_entry_and_spawn_failure(self):
