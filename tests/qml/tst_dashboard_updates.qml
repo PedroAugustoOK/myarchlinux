@@ -33,8 +33,19 @@ TestCase {
         animationsEnabled: false
     }
 
-    function init() { Core.Constants.durationFactor = 0 }
-    function cleanup() { Core.Constants.durationFactor = 1 }
+    function init() {
+        Core.Constants.durationFactor = 0
+        Services.UpdateService.isCheckingUpdates = false
+        Services.UpdateService.isSystemUpdating = false
+        preview.animationsEnabled = false
+    }
+
+    function cleanup() {
+        Services.UpdateService.isCheckingUpdates = false
+        Services.UpdateService.isSystemUpdating = false
+        preview.animationsEnabled = false
+        Core.Constants.durationFactor = 1
+    }
 
     function locate(item, predicate) {
         if (predicate(item))
@@ -128,5 +139,57 @@ TestCase {
         verify(edge.x <= buttonPosition.x)
         verify(edge.y <= preview.height)
         preview.width = 420
+    }
+
+    function test_reload_motion() {
+        Core.Constants.durationFactor = 1
+        preview.animationsEnabled = true
+        const lab = findChild(preview, "updatesStatusMark")
+        Services.UpdateService.isCheckingUpdates = true
+        preview.updateState = "checking"
+        const source = locate(reference, child => child.icon === "reload")
+        verify(source && lab)
+        tryVerify(() => source.rotation > 30 && lab.rotation > 30, 350)
+
+        const beforeSource = source.rotation
+        const beforeLab = lab.rotation
+        Services.UpdateService.isSystemUpdating = true
+        Services.UpdateService.isCheckingUpdates = false
+        preview.updateState = "updating"
+        compare(source.rotation, beforeSource)
+        compare(lab.rotation, beforeLab)
+
+        let previousSource = beforeSource
+        let previousLab = beforeLab
+        let sourceWrapped = false
+        let labWrapped = false
+        let maxGap = 0
+        for (let sample = 0; sample < 36; ++sample) {
+            wait(32)
+            const difference = Math.abs(source.rotation - lab.rotation)
+            maxGap = Math.max(maxGap, Math.min(difference, 360 - difference))
+            sourceWrapped = sourceWrapped || source.rotation < previousSource
+            labWrapped = labWrapped || lab.rotation < previousLab
+            previousSource = source.rotation
+            previousLab = lab.rotation
+            if (sourceWrapped && labWrapped)
+                break
+        }
+        verify(sourceWrapped && labWrapped, "both reload marks complete a revolution")
+        verify(maxGap < 16, "paired reload angles remain close through the wrap")
+        console.info("Dashboard updates reload maximum circular angle gap", maxGap)
+
+        Core.Constants.durationFactor = 0
+        preview.animationsEnabled = false
+        compare(source.icon, "reload")
+        compare(source.rotation, 0)
+        compare(lab.rotation, 0)
+        Core.Constants.durationFactor = 1
+        preview.animationsEnabled = true
+        tryVerify(() => source.rotation > 10 && lab.rotation > 10, 250)
+        Services.UpdateService.isSystemUpdating = false
+        preview.updateState = "available"
+        compare(source.rotation, 0)
+        compare(lab.rotation, 0)
     }
 }

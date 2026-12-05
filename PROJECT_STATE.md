@@ -64,6 +64,10 @@ collects the measured contracts and differences for owner review.
   exposure gaps. [Paired reversals](docs/visual/island-notification-center-experiment.md#reversing-a-partially-exposed-child)
   preserve the current height at the second toggle and settle towards the
   new endpoint in both directions.
+  [Dashboard busy animation](docs/visual/island-dashboard-experiment.md#paired-dashboard-busy-animations)
+  covers the Updates mark and profile ring. The profile ring's
+  restart after returning from an unavailable state differs from the
+  source's continued rotation.
 - V32-01 Wallpaper masks and gradients: **resolved in the private CPU-RHI
   scope** using OpenGL and Vulkan controls plus three matched aspect cases.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
@@ -159,7 +163,7 @@ collects the measured contracts and differences for owner review.
 
 The [repository test command](docs/project/CHATGPT.md#validation-environments)
 now discovers the [straight-bar Qt suite](docs/audits/2026-12-04-straight-bar-wayland-host.md#straight-bar-qt-suite-discovery).
-The complete notification-reversal run reported 24 Python passes, with 169 differential
+The complete Dashboard busy-motion run reported 24 Python passes, with 171 differential
 Qt passes and one skip, 149 integrated Qt passes, 26 compact Qt passes,
 and 23 straight-bar Qt passes. The known software-shadow skip, the [pinned
 WidgetLoader warning](docs/visual/island-center-expansion.md#widgetloader-warning-provenance)

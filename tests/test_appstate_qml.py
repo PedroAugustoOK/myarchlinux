@@ -425,9 +425,10 @@ QtObject {
                          'test_refresh_position', 'test_wheel_offsets'):
                 self.assertIn('PASS   : qmltestrunner::DashboardContributionsDifferential::' + name, run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardProfileDifferential::test_featured_repository', run.stdout)
-            for name in ('test_header_roles', 'test_statistics'):
+            for name in ('test_header_roles', 'test_statistics', 'test_loading_ring_motion'):
                 self.assertIn('PASS   : qmltestrunner::DashboardProfileDifferential::' + name, run.stdout)
             self.assertIn('PASS   : qmltestrunner::DashboardUpdatesDifferential::test_status_roles', run.stdout)
+            self.assertIn('PASS   : qmltestrunner::DashboardUpdatesDifferential::test_reload_motion', run.stdout)
             for name in ('test_layout', 'test_surface_samples'):
                 self.assertIn('PASS   : qmltestrunner::DashboardCompositionDifferential::' + name, run.stdout)
             self.assertIn('PASS   : qmltestrunner::MusicVisualizerDifferential::test_motion', run.stdout)

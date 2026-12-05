@@ -398,6 +398,37 @@ complete isolated suite reported 19 Python, 158 differential Qt,
 148 integrated Qt and 18 compact Qt passes with zero failures and
 the known software-shadow skip.
 
+## Paired Dashboard busy animations
+
+The [Updates case](../../tests/qml/tst_dashboard_updates.qml) compares
+the pinned `UpdatesCard.qml:82–113` with the synthetic mark at
+[Dashboard Updates](../../experiments/visual/preview/dashboard/UpdatesCard.qml).
+Both run a 1,000 ms rotation while checking or updating at default
+motion settings. Moving from checking to updating with no idle state
+preserved the angle. Both completed a revolution and matched at all
+sampled angles in the focused runs. Gating motion or leaving the busy
+state immediately reset both marks to zero. Re-enabling motion while
+busy restarted both.
+
+The [profile case](../../tests/qml/tst_dashboard_profile.qml) compares
+the pinned `GithubWidget.qml:44–85` and the [laboratory ring](../../experiments/visual/preview/dashboard/ProfileCard.qml#L26).
+Both run an 800 ms rotation while fetching with a visible profile at
+default motion settings. Their visible angle samples agreed in the
+focused runs, and both reset when motion was disabled or fetching
+ended.
+
+While a fetch was still active, making the profile unavailable hid
+both rings. The reference rotation continued while hidden. The
+laboratory ring reset to zero and reappeared at zero when the profile
+returned. The reference resumed display at its continued
+angle, 29.7°–30.6° across five focused runs. This is a measured
+difference at the visibility gate, using the same fetch state on both
+sides.
+
+The comparisons use Qt 6.12.1 offscreen/software, inert services and
+QML rotation properties. The angle samples do not compare icon
+pixels or exercise external services.
+
 ## Wide Dashboard raster samples
 
 The [paired fixture](../../tests/qml/tst_dashboard_composition.qml)

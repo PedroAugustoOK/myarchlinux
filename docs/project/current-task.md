@@ -2,10 +2,11 @@
 
 - **Round** `island-dashboard-busy-motion`
 - **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex compares the Dashboard Updates and profile busy-motion properties using the existing pinned fixtures.
+- **Status** `Ready for review`
+- **Next actor and action** Codex reviews the published busy-animation evidence and records the next lab input task.
 - **Comparison base** `6cf963b434319332d821fa760eda9f2765b3a5f7`
 - **Work branch** `main`
+- **Delivery** The commit publishing this entry.
 - **Authorization** Continue the Dashboard and motion evidence within the isolated visual laboratory, and publish progress before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -28,3 +29,21 @@
 The [notification reversal evidence](../visual/island-notification-center-experiment.md#reversing-a-partially-exposed-child)
 was delivered in `3d57346` and reviewed in `6cf963b`. Both wrappers kept
 their height at the second toggle and settled at the requested endpoint.
+
+## Result
+
+The [paired busy-motion tests](../visual/island-dashboard-experiment.md#paired-dashboard-busy-animations)
+matched the visible Updates and profile angles at the sampled points.
+The Updates mark continued through the change from checking to
+updating. Both components reset when motion was disabled. When an
+unavailable profile returned while its fetch remained active, the
+reference ring carried its hidden rotation forward and the laboratory
+ring restarted at zero.
+
+## Verification
+
+Five focused pairs passed. `python -m unittest discover -s tests -v`
+passed all 24 Python tests in 132.170 seconds. The offscreen/software
+Qt 6.12.1 suites reported 171 differential passes with the existing
+software-shadow skip, 149 integrated passes, 26 compact passes and
+23 straight-bar passes. `git diff --check 6cf963b` passed.

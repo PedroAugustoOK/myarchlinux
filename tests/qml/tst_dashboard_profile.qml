@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import DashboardReference as Original
+import qs.Core as Core
 import qs.Core.Services as Services
 import "../../experiments/visual/preview/dashboard" as Dashboard
 
@@ -29,15 +30,80 @@ TestCase {
         animationsEnabled: false
     }
 
-    function findText(item, value) {
-        if (item.visible && item.text === value)
+    function locate(item, predicate) {
+        if (predicate(item))
             return item
         for (const child of item.children) {
-            const match = findText(child, value)
+            const match = locate(child, predicate)
             if (match)
                 return match
         }
         return null
+    }
+
+    function findText(item, value) {
+        return locate(item, child => child.visible && child.text === value)
+    }
+
+    function cleanup() {
+        Services.GithubService.username = "example-dev"
+        Services.GithubService.isFetching = false
+        preview.profileAvailable = true
+        preview.profileLoading = false
+        preview.animationsEnabled = false
+        Core.Constants.durationFactor = 1
+    }
+
+    function test_loading_ring_motion() {
+        const service = Services.GithubService
+        const source = locate(reference, child => child.gradient && child.width === 54 && child.radius === 27)
+        const lab = findChild(preview, "syntheticAvatarRing")
+        verify(source && lab)
+        verify(source.visible && lab.visible)
+        Core.Constants.durationFactor = 1
+        preview.animationsEnabled = true
+        service.isFetching = true
+        preview.profileLoading = true
+        tryVerify(() => source.rotation > 20 && lab.rotation > 20, 250)
+
+        let previousSource = source.rotation
+        let previousLab = lab.rotation
+        let maxGap = 0
+        for (let sample = 0; sample < 6; ++sample) {
+            wait(25)
+            verify(source.rotation > previousSource && lab.rotation > previousLab)
+            maxGap = Math.max(maxGap, Math.abs(source.rotation - lab.rotation))
+            previousSource = source.rotation
+            previousLab = lab.rotation
+        }
+        verify(maxGap < 20, "paired loading ring angles remain close")
+        console.info("Dashboard profile loading ring maximum angle gap", maxGap)
+
+        Core.Constants.durationFactor = 0
+        preview.animationsEnabled = false
+        compare(source.rotation, 0)
+        compare(lab.rotation, 0)
+        Core.Constants.durationFactor = 1
+        preview.animationsEnabled = true
+        tryVerify(() => source.rotation > 20 && lab.rotation > 20, 250)
+
+        service.username = ""
+        preview.profileAvailable = false
+        verify(!source.visible && !lab.visible)
+        compare(lab.rotation, 0)
+        const hiddenSource = source.rotation
+        tryVerify(() => source.rotation > hiddenSource, 200)
+        compare(lab.rotation, 0)
+        service.username = "example-dev"
+        preview.profileAvailable = true
+        verify(source.visible && lab.visible)
+        verify(source.rotation > hiddenSource)
+        compare(lab.rotation, 0)
+        console.info("Dashboard profile ring on return", source.rotation, lab.rotation)
+        service.isFetching = false
+        preview.profileLoading = false
+        compare(source.rotation, 0)
+        compare(lab.rotation, 0)
     }
 
     function sourceRepository(item) {
