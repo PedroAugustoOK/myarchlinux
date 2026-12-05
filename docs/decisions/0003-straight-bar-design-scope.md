@@ -1,0 +1,24 @@
+# Straight-bar design scope
+
+**Status** Accepted by owner direction. This updates the active focus and Quickshell role in [decision 0002](0002-project-principles-and-scope.md).
+
+> Vamos trabalhar somente na bara reta por agora.
+> O island deve ser somente para aprender como trabalhar com Quickshell. Estamos entrando na fase de construção do nosso quickshell próprio.
+> Ele será baseado nos previews que coloquei na pasta em ~/Downloads/MyArch (Coloque no repo). Por enquanto somente design.
+
+## Decision
+
+The straight bar is the active design track for the project-owned Quickshell
+shell. Its [visual reference set](../visual/straight-bar/README.md) comes from
+the owner's MyArch previews. Use it to study layout, styling and interface
+states. Treat generated dimensions, values and controls as suggestions unless
+the owner explicitly confirms them.
+
+The Island laboratory and its evidence remain available for learning how
+Quickshell and QML handle rendering, layout and interaction. Island feature
+work and the pending compact Wallpaper renderer comparison are deferred.
+
+The current phase covers visual specifications and fixture-based previews
+of the straight bar and its separate surfaces. Existing runtime probes are
+retained as evidence. Service integration, deployment and changes to the
+running desktop are outside the current phase.

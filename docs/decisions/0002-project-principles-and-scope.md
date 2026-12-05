@@ -2,6 +2,9 @@
 
 **Status: ACCEPTED for established principles and the solo workflow, Prompt 45.1.** This record consolidates existing user direction. It does not approve an architecture proposal, production deployment, additional integrations or remaining visual deviations.
 
+The [straight-bar design scope](0003-straight-bar-design-scope.md) supersedes
+this record's earlier phase priority and Quickshell evaluation wording.
+
 ## Context
 
 MyArchLinux aims to become a cohesive, minimal, modular, keyboard-focused and maintainable Linux desktop environment that can progressively replace Omarchy in daily use. It is more than a collection of dotfiles, but is not necessarily a complete distribution. A distribution, operating-system infrastructure, desktop environment, shell, applications and services are distinct concerns and must not be treated as interchangeable.

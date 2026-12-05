@@ -2,10 +2,11 @@
 
 MyArchLinux is an incremental project to create a cohesive, minimal, keyboard-focused and maintainable Arch Linux environment that can progressively replace Omarchy for daily use. Hyprland is the chosen compositor; Quickshell and QML remain under technical evaluation. Minflair is the primary visual reference, Omarchy a future usability and functional reference, and Frameshell a future complementary functional reference. Their implementations are not adopted by default.
 
-The present priority is visual reverse engineering and a reviewable specification. An isolated [experimental visual laboratory](experiments/visual/preview/README.md) already exists with synthetic data and inert actions; it is not a production shell. A project-owned shell and later Arch environment integration require separate authorization.
-
-The [paired Dashboard capture](docs/visual/island-dashboard-experiment.md#wide-dashboard-review-capture)
-shows the settled Minflair and experimental layouts at matching sizes.
+The current priority is the design of the project-owned Quickshell straight
+bar and its separate panels. The [MyArch design references](docs/visual/straight-bar/README.md)
+index the owner's previews and the established visual direction. The
+[Island laboratory](experiments/visual/preview/README.md) is retained for
+learning Quickshell and QML.
 
 ## Run the straight-bar preview
 

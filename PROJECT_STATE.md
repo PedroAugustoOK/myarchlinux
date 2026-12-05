@@ -7,22 +7,22 @@ scope.
 
 ## Current phase
 
-MyArchLinux has two isolated Qt Quick experiments. **Island Visual v1** contains
-the Minflair study and is awaiting visual review. The [straight top bar](experiments/visual/straight-bar/preview-26px.png)
-explores the project's own visual direction in a resizable window.
-The project aims at a cohesive, minimal, modular, keyboard-focused and maintainable
-Linux desktop environment that can progressively replace Omarchy in daily use.
-It is not a production shell or necessarily a complete Linux distribution.
+The [straight bar](experiments/visual/straight-bar/preview-26px.png) is the
+active design track for the project-owned Quickshell shell. The
+[MyArch visual reference set](docs/visual/straight-bar/README.md) indexes the
+owner's supplied previews and the established design direction. This phase
+covers visual design and fixture-based previews.
+[Scope decision](docs/decisions/0003-straight-bar-design-scope.md).
 
-The [private Wayland probe](docs/visual/island-wallpaper-experiment.md#private-wayland-validation)
-validated Wallpaper effects on CPU-backed OpenGL and Vulkan. Prompt 46,
-published in `41adfc4`, documents the earlier direct offscreen block.
-Use the published branch head for the current repository revision.
-Minflair visual source is pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
-The [visual specification](docs/visual/minflair-visual-specification.md#current-island-visual-v1-evidence)
-collects the measured contracts and differences for owner review.
+Island Visual v1 remains a Quickshell learning laboratory. Its existing
+code, [visual specification](docs/visual/minflair-visual-specification.md)
+and [private Wayland evidence](docs/visual/island-wallpaper-experiment.md#private-wayland-validation)
+are available for study. The short Wallpaper renderer comparison is deferred.
+Minflair visual source remains pinned to `d2d47d005932455ba5dadf82d7b7fec48c0d0ad6`.
 
 ## Status and boundaries
+
+The Island entries below record archived laboratory findings.
 
 - V23-02 compact geometry: **resolved within the declared synthetic-window scope**.
   [Music host keyboard reach](docs/visual/island-control-music-experiment.md#compact-music-host-keyboard-reach) covers three routes.
@@ -176,8 +176,8 @@ collects the measured contracts and differences for owner review.
   in explicit StatusNotifier mode.
 - The visual preview uses synthetic data, fictitious identities and inert actions.
   The isolated desktop-entry probe is approved for a disposable compositor and
-  data profile. The owner granted authority for integration rounds. Continue with a bounded
-  plan and reversible checks.
+  data profile. The previous runtime pilots are retained as evidence. New
+  integration work is outside the current design phase.
 - Preserve the functional desktop, Hyprland, SSH, personal files and configuration.
   The experimental Control Center is provisional and frozen; future specialized
   panels are independent.
