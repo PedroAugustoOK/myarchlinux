@@ -18,7 +18,8 @@ Rectangle {
                                                foreground.g * 0.3 + accent.g * 0.7,
                                                foreground.b * 0.3 + accent.b * 0.7, 0.06)
     implicitWidth: 420; implicitHeight: 16 + 12 + 95 + 28
-    radius: 12; color: "#17141d"; border.color: "#37313f"
+    radius: 12; color: "#17141d"
+    border.color: flick.activeFocus ? root.accent : "#37313f"
 
     function levelFor(index) {
         if (contributionLevels !== null)
@@ -89,6 +90,11 @@ Rectangle {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 flickableDirection: Flickable.HorizontalFlick
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Pane
+                Accessible.name: qsTr("Contribution grid")
+                Keys.onLeftPressed: contentX = Math.max(0, contentX - root.cellSize - root.cellSpacing)
+                Keys.onRightPressed: contentX = Math.min(latestX, contentX + root.cellSize + root.cellSpacing)
                 onLatestXChanged: contentX = latestX
                 Grid {
                     id: grid; rows: 7; flow: Grid.TopToBottom; spacing: root.cellSpacing

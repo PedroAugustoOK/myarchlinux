@@ -9,11 +9,34 @@ Rectangle {
     property bool animationsEnabled: true
     property bool advancePending: false
     implicitWidth: 350; implicitHeight: layout.implicitHeight + 32
-    radius: 12; color: "#17141d"; border.color: "#37313f"
+    radius: 12; color: "#17141d"
+    border.color: activeFocus ? "#a77ef5" : "#37313f"
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: qsTr("Next quote")
+    Accessible.onPressAction: requestAdvance()
+    Keys.onPressed: event => {
+        if ([Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
+            event.accepted = true
+            if (!event.isAutoRepeat)
+                requestAdvance()
+        }
+    }
     property var quotes: ["Small steps make meaningful progress.", "Build with care, and leave room to learn."]
     function advanceQuote() {
         advancePending = false
         quoteIndex = (quoteIndex + 1) % quotes.length
+    }
+
+    function requestAdvance() {
+        if (fade.running)
+            return
+        if (animationsEnabled) {
+            advancePending = true
+            fade.start()
+        } else {
+            advanceQuote()
+        }
     }
 
     onAnimationsEnabledChanged: {
@@ -94,15 +117,6 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            if (fade.running)
-                return
-            if (root.animationsEnabled) {
-                root.advancePending = true
-                fade.start()
-            } else {
-                root.advanceQuote()
-            }
-        }
+        onClicked: root.requestAdvance()
     }
 }

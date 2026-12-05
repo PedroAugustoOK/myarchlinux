@@ -63,6 +63,7 @@ scope.
 | Keep a separate quote surface and compact scrolling | At equal vertical allocation the lab is 27 units taller. The quote shell adds 32 units and the other card heights account for the remainder. The last card is reachable in the tested 260-unit viewport. The wide sample confirms that the source quote exposes the backdrop and the lab quote has a visible card fill. In the aligned quote crops, 2,410 of 2,415 raster sample positions differ. [Composition](island-dashboard-experiment.md#paired-dashboard-composition), [surface samples](island-dashboard-experiment.md#paired-dashboard-composition-surfaces), [wide raster](island-dashboard-experiment.md#wide-dashboard-raster-samples) |
 | Keep project-drawn marks and software artwork stand-ins | Individual source SVG provenance and the remaining raster differences require review. The stand-ins have their own software evidence and the effect path has private RHI evidence. [Icon disposition](island-icon-fidelity.md#stage-45--consolidated-icon-audit), [Wallpaper fallback](island-wallpaper-experiment.md#rendering-and-limits) |
 
+The laboratory Dashboard supports [compact keyboard access to the contribution grid and quote](island-dashboard-experiment.md#compact-dashboard-keyboard-controls).
 The [wide Dashboard review capture](../../experiments/visual/preview/references/dashboard-wide-paired-review.png)
 places the settled, inert source and laboratory panels alongside one
 another. [Fixture and capture conditions](island-dashboard-experiment.md#wide-dashboard-review-capture).

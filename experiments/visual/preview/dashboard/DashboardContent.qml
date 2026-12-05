@@ -22,6 +22,15 @@ Flickable {
     property var widget
     property bool isVertical: compact
 
+    function revealCard(card) {
+        if (contentHeight <= height)
+            return
+        cancelFlick()
+        const top = card.mapToItem(contentItem, 0, 0).y
+        const bottom = top + Math.min(card.height, height)
+        contentY = Math.max(bottom - height, Math.min(contentY, top))
+    }
+
     GridLayout {
     id: layout
     width: root.width; height: implicitHeight
@@ -77,6 +86,14 @@ Flickable {
 
             Layout.fillWidth: true
             Layout.fillHeight: false
+
+            Connections {
+                target: githubContributionsWidget.scroll
+                function onActiveFocusChanged() {
+                    if (githubContributionsWidget.scroll.activeFocus)
+                        root.revealCard(githubContributionsWidget)
+                }
+            }
         }
 
         UpdatesCard {
@@ -98,6 +115,10 @@ Flickable {
 
             Layout.fillWidth: true
             Layout.fillHeight: !root.isVertical
+            onActiveFocusChanged: {
+                if (activeFocus)
+                    root.revealCard(quoteWidget)
+            }
         }
 
     }

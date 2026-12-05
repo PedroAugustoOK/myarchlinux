@@ -37,7 +37,8 @@ collects the measured contracts and differences for owner review.
   text, compact contribution input evidence and
   [wide raster samples](docs/visual/island-dashboard-experiment.md#wide-dashboard-raster-samples).
   A [paired review capture](docs/visual/island-dashboard-experiment.md#wide-dashboard-review-capture)
-  shows both settled fixtures.
+  shows both settled fixtures. [Compact keyboard checks](docs/visual/island-dashboard-experiment.md#compact-dashboard-keyboard-controls)
+  cover the contribution grid and quote in both host routes.
 - V23-06 transient notifications: **partially resolved** with paired
   [text and replacement](docs/visual/island-transient-experiment.md#matched-notification-text-evidence),
   artwork and gesture evidence. The extra app line and upward gesture

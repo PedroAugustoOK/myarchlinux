@@ -2,11 +2,11 @@
 
 - **Round** `island-dashboard-compact-keyboard-reach`
 - **Roadmap item** [V23-05 Dashboard interaction and review](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex adds keyboard reach to the existing synthetic Dashboard contribution grid and quote.
+- **Status** `Ready for review`
+- **Next actor and action** Codex verifies publication and the full regression run, then reviews the two compact routes.
 - **Comparison base** `9f435c14969ecf3c742e6b430d84e1ef2d72dcca`
 - **Work branch** `main`
-- **Delivery** Pending implementation.
+- **Delivery** The commit publishing this entry adds the compact Dashboard keyboard controls.
 - **Authorization** Continued keyboard-focused laboratory refinement with inert existing actions.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -31,3 +31,11 @@
 
 The settled Dashboard comparison was published in `1212173` and
 reviewed in `9f435c1`.
+
+## Result
+
+The [compact Dashboard test](../visual/island-dashboard-experiment.md#compact-dashboard-keyboard-controls)
+passed on both host routes at scales 1, 1.25, 1.5 and 2. The pre-change
+negative control failed at Tab reach. The wide idle image's two decoded
+panel crops matched the published evidence. The standard regression run
+is part of the delivery review.

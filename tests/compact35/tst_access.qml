@@ -78,6 +78,52 @@ TestCase {
         tryVerify(() => dashboard.contentY > initialY, 800)
         scene.destroy()
     }
+    function test_dashboard_keyboard_controls() {
+        for (const single of [false, true]) {
+            const scene = sceneAt(320, single)
+            scene.height = 420
+            scene.forceActiveFocus()
+            const dashboard = open(scene, "dashboard")
+            const grid = findChild(dashboard, "contributionsScroll")
+            const quote = findChild(dashboard, "quoteCard")
+            verify(!reachable(quote, scene), "the quote starts below the compact viewport")
+            verify(!grid.activeFocus, "the grid does not autofocus")
+
+            for (let tabs = 0; !grid.activeFocus && tabs < 12; ++tabs)
+                keyClick(Qt.Key_Tab)
+            verify(grid.activeFocus, "Tab reaches the contribution grid")
+            verify(reachable(grid, scene), "focusing the grid reveals it")
+            verify(!reachable(quote, scene), "the quote is still below the viewport")
+            const vertical = dashboard.contentY
+            grid.contentX = grid.latestX
+            keyClick(Qt.Key_Left)
+            compare(grid.contentX, grid.latestX - 14)
+            keyClick(Qt.Key_Right)
+            compare(grid.contentX, grid.latestX)
+            keyClick(Qt.Key_Right)
+            compare(grid.contentX, grid.latestX)
+            grid.contentX = 0
+            keyClick(Qt.Key_Left)
+            compare(grid.contentX, 0)
+            compare(dashboard.contentY, vertical)
+
+            keyClick(Qt.Key_Tab)
+            verify(quote.activeFocus, "Tab reaches the next-quote action")
+            verify(reachable(quote, scene), "focusing the quote reveals it")
+            const quoteTop = quote.mapToItem(dashboard, 0, 0).y
+            verify(quoteTop >= 0 && quoteTop + quote.height <= dashboard.height)
+            verify(dashboard.contentY > vertical)
+            const initialQuote = quote.quoteIndex
+            keyClick(Qt.Key_Return)
+            compare(quote.quoteIndex, (initialQuote + 1) % quote.quotes.length)
+            keyClick(Qt.Key_Space)
+            compare(quote.quoteIndex, initialQuote)
+            keyClick(Qt.Key_Backtab)
+            verify(grid.activeFocus, "reverse Tab returns to the contribution grid")
+            verify(reachable(grid, scene))
+            scene.destroy()
+        }
+    }
     function test_usage_popups() {
         for(let single of [false,true]) {
             let s=sceneAt(320,single), p=open(s,"systemUsage")
