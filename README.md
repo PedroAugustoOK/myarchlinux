@@ -16,6 +16,9 @@ Press `F2` for the centered launcher, `T` to switch the clock format, or use the
 bar's status buttons to open their panels. The desktop and controls use
 preview data. [Captures and private Wayland results](docs/audits/2026-12-04-straight-bar-wayland-host.md).
 
+The [disposable Wayland launcher experiment](docs/audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile)
+documents native desktop-entry discovery and activation in an opt-in test profile.
+
 ## Development
 
 To resume development in Codex from a new account or session, open [PROJECT_STATE.md](PROJECT_STATE.md) and the [active round](docs/project/current-task.md) on the published default branch. The [development workflow](docs/project/CHATGPT.md) explains how Codex chooses, executes, reviews and publishes a round. See [AGENTS.md](AGENTS.md) for working instructions, the [roadmap](ROADMAP.md) for priorities, and [decisions](docs/decisions/) for approved scope.

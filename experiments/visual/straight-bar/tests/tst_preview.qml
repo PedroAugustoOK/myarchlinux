@@ -90,6 +90,62 @@ TestCase {
         compare(requests, ["Firejail", "Firefox"])
     }
 
+    function test_launcher_desktop_activation() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 220 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+
+        const launcher = findChild(preview, "straightBarLauncher")
+        const requests = []
+        launcher.activationRequested.connect(id => requests.push(id))
+        launcher.desktopApplications = [
+            { id: "broken.desktop", name: "Focus Broken" },
+            { id: "probe.desktop", name: "Focus Probe" },
+            { id: "other.desktop", name: "Other App" }
+        ]
+        keyClick(Qt.Key_F2)
+        tryCompare(launcher, "opened", true)
+        const search = findChild(launcher.contentItem, "straightLauncherInput")
+        const results = findChild(launcher.contentItem, "straightLauncherResults")
+        tryCompare(search, "activeFocus", true)
+        compare(search.text, "")
+        compare(results.count, 3)
+        keyClick(Qt.Key_F)
+        tryCompare(results, "count", 2)
+        keyClick(Qt.Key_Return)
+        keyClick(Qt.Key_Return)
+        compare(requests, ["broken.desktop"])
+        compare(launcher.activating, true)
+        compare(launcher.opened, true)
+
+        launcher.finishActivation(false)
+        compare(launcher.statusText, "Could not open Focus Broken")
+        compare(search.text, "f")
+        compare(search.activeFocus, true)
+        keyClick(Qt.Key_Down)
+        compare(results.currentIndex, 1)
+        keyClick(Qt.Key_Return)
+        compare(requests, ["broken.desktop", "probe.desktop"])
+        launcher.finishActivation(true)
+        tryCompare(launcher, "visible", false)
+
+        keyClick(Qt.Key_F2)
+        tryCompare(launcher, "opened", true)
+        compare(search.text, "")
+        compare(launcher.statusText, "")
+        keyClick(Qt.Key_Return)
+        compare(launcher.activating, true)
+        keyClick(Qt.Key_Escape)
+        tryCompare(launcher, "visible", false)
+        keyClick(Qt.Key_F2)
+        tryCompare(launcher, "opened", true)
+        launcher.finishActivation(true)
+        compare(launcher.opened, true)
+    }
+
     function test_wireless_data() {
         return [ { tag: "wide", width: 1100, height: 620 }, { tag: "compact", width: 320, height: 220 } ]
     }

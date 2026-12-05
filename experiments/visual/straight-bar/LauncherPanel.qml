@@ -6,20 +6,29 @@ Popup {
     id: launcher
 
     required property string fontFamily
-    signal activationRequested(string name)
+    signal activationRequested(string identity)
 
-    readonly property var applications: [
+    property var desktopApplications: null
+    readonly property bool desktopMode: desktopApplications !== null
+    property string catalogStatus: ""
+    property string activationError: ""
+    property string activatingName: ""
+    readonly property bool activating: activatingName !== ""
+    readonly property string statusText: activationError || (activating ? qsTr("Starting app…") : catalogStatus)
+
+    readonly property var fixtureApplications: [
         { name: "Firefox", color: "#eb9a72", size: 16, radius: 8 },
         { name: "Firejail", color: "#77708a", size: 14, radius: 4 }
     ]
     readonly property var results: {
         const query = search.text.trim().toLowerCase()
+        const applications = desktopMode ? desktopApplications : fixtureApplications
         return applications.filter(app => app.name.toLowerCase().includes(query))
     }
 
     objectName: "straightBarLauncher"
     width: Math.min(340, parent.width - 16)
-    height: 139
+    height: 139 + (statusText ? 20 : 0)
     padding: 0
     focus: true
     modal: true
@@ -27,7 +36,8 @@ Popup {
     closePolicy: Popup.CloseOnEscape
 
     onAboutToShow: {
-        search.text = "fire"
+        activationError = ""
+        search.text = desktopMode ? "" : "fire"
         resultsList.currentIndex = 0
     }
     onOpened: {
@@ -35,11 +45,33 @@ Popup {
         search.cursorPosition = search.length
     }
 
+    onAboutToHide: activatingName = ""
+
     function activate(index: int) {
-        if (index < 0 || index >= results.length)
+        if (activating || index < 0 || index >= results.length)
             return
-        activationRequested(results[index].name)
-        close()
+        const app = results[index]
+        activationError = ""
+        if (desktopMode) {
+            activatingName = app.name
+            activationRequested(app.id)
+        } else {
+            activationRequested(app.name)
+            close()
+        }
+    }
+
+    function finishActivation(success: bool) {
+        if (!activating)
+            return
+        const name = activatingName
+        activatingName = ""
+        if (success)
+            close()
+        else {
+            activationError = qsTr("Could not open %1").arg(name)
+            search.forceActiveFocus()
+        }
     }
 
     background: Rectangle {
@@ -97,7 +129,10 @@ Popup {
                 color: "#cbb6f0"
             }
 
-            onTextChanged: resultsList.currentIndex = launcher.results.length > 0 ? 0 : -1
+            onTextChanged: {
+                launcher.activationError = ""
+                resultsList.currentIndex = launcher.results.length > 0 ? 0 : -1
+            }
             onAccepted: launcher.activate(resultsList.currentIndex)
             Keys.onUpPressed: resultsList.decrementCurrentIndex()
             Keys.onDownPressed: resultsList.incrementCurrentIndex()
@@ -144,14 +179,16 @@ Popup {
                     Rectangle {
                         x: 17 - width / 2
                         anchors.verticalCenter: parent.verticalCenter
-                        width: result.modelData.size
+                        width: result.modelData.size ?? 14
                         height: width
-                        radius: result.modelData.radius
-                        color: result.modelData.color
+                        radius: result.modelData.radius ?? 4
+                        color: result.modelData.color ?? "#77708a"
                     }
 
                     Text {
                         x: 34
+                        width: parent.width - x - 32
+                        elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         text: result.modelData.name
                         color: result.selected ? "#eee6f4" : "#c2bacf"
@@ -176,12 +213,25 @@ Popup {
 
             Text {
                 anchors.centerIn: parent
-                visible: resultsList.count === 0
+                visible: resultsList.count === 0 && !launcher.statusText
                 text: "No matching apps"
                 color: "#c2bacf"
                 font.family: launcher.fontFamily
                 font.pixelSize: 11
             }
+        }
+
+        Label {
+            objectName: "straightLauncherStatus"
+            x: 22
+            y: 130
+            width: parent.width - 44
+            visible: launcher.statusText !== ""
+            text: launcher.statusText
+            elide: Text.ElideRight
+            color: "#cdb9ee"
+            font.family: launcher.fontFamily
+            font.pixelSize: 11
         }
     }
 }

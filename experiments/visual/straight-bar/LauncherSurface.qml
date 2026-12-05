@@ -8,6 +8,10 @@ PanelWindow {
     id: surface
 
     required property string fontFamily
+    readonly property string desktopProfile: Quickshell.env("MYARCH_LAUNCHER_TEST_PROFILE") ?? ""
+    readonly property var helper: ["/usr/bin/python3", Quickshell.shellDir + "/desktop_entries.py", desktopProfile]
+    property var desktopApps: []
+    property string catalogError: ""
 
     visible: false
     color: "transparent"
@@ -29,7 +33,50 @@ PanelWindow {
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
         fontFamily: surface.fontFamily
+        desktopApplications: surface.desktopProfile ? surface.desktopApps : null
+        catalogStatus: catalog.running ? qsTr("Loading apps…") : surface.catalogError
         onClosed: surface.visible = false
+        onAboutToShow: {
+            if (desktopMode && !catalog.running) {
+                surface.catalogError = ""
+                surface.desktopApps = []
+                catalog.running = true
+            }
+        }
+        onActivationRequested: app => {
+            if (!desktopMode)
+                return
+            if (launch.running) {
+                finishActivation(false)
+                return
+            }
+            launch.command = surface.helper.concat(["launch", app])
+            launch.running = true
+        }
+    }
+
+    Process {
+        id: catalog
+
+        command: surface.helper.concat(["list"])
+        stdout: StdioCollector { id: catalogOutput }
+        onExited: (code, status) => {
+            if (code !== 0 || status !== 0) {
+                surface.catalogError = qsTr("Could not load apps")
+                return
+            }
+            try {
+                surface.desktopApps = JSON.parse(catalogOutput.text)
+            } catch (error) {
+                surface.catalogError = qsTr("Could not load apps")
+            }
+        }
+    }
+
+    Process {
+        id: launch
+
+        onExited: (code, status) => launcher.finishActivation(code === 0 && status === 0)
     }
 
     IpcHandler {

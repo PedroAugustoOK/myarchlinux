@@ -224,3 +224,48 @@ differential, 148 integrated and 22 compact passes. The differential run
 skipped the known Island shadow raster case because the offscreen fixture
 showed no shadow. The existing WidgetLoader property-cache warning was
 present. The straight-bar suite ran separately with 16 passes and no skips.
+
+## Desktop-entry launcher in a disposable profile
+
+The Wayland launcher uses desktop entries when its host receives
+`MYARCH_LAUNCHER_TEST_PROFILE` with an absolute disposable profile path. The
+[helper](../../experiments/visual/straight-bar/desktop_entries.py) sets GIO's
+data roots to the profile's `user` and `system` directories and enumerates
+their `applications` subdirectories. The standalone Qt preview and the Wayland
+host without this variable still use the original fixtures. The test helper
+requires Python 3 and PyGObject with the GioUnix namespace.
+
+GIO resolves desktop IDs and their XDG precedence. The helper applies
+`should_show()`, checks the resolved source against the profile roots, and
+omits terminal and D-Bus-activated entries for this round. The launcher passes
+the selected desktop ID back to the helper and leaves command parsing to GIO.
+A direct GUI launch could lose its inherited output pipes when the helper
+exited. The manager spawn now gives stdout and stderr independent
+`/dev/null` destinations. The helper can still report spawn errors via its
+own stderr. [GIO application discovery](https://docs.gtk.org/gio/type_func.AppInfo.get_all.html).
+[GioUnix manager launch](https://docs.gtk.org/gio-unix/method.DesktopAppInfo.launch_uris_as_manager.html).
+
+Three private Hyprland runs used the environment and IPC toggle described
+above. The profile included a visible graphical app, a visible app with a
+missing working directory, an unrelated search control, a hidden entry, an
+unavailable `TryExec` and a lower-priority duplicate. Typing `Focus` excluded
+the unrelated entry. Entering the broken entry preserved the query and
+keyboard focus. The Down key selected the graphical entry and two consecutive
+Enter events produced exactly one new window, titled `MyArch Launcher Test App`.
+The test launched the QML app directly from the entry, including its quoted,
+space-containing argument. Escape after reopening restored focus to the test
+window. After host shutdown the test window remained open and the bar released
+its 26-unit reservation. The private session teardown removed the test clients.
+The warning at the top of the captures comes from the private compositor's
+direct-launch debugging mode.
+
+- [Keyboard recovery after the failed entry](../../experiments/visual/straight-bar/preview-wayland-desktop-launcher.png)
+- [The test app open in private Hyprland](../../experiments/visual/straight-bar/preview-wayland-desktop-app.png)
+
+All 17 straight-bar Qt checks and the three targeted Python checks passed.
+The Python tests cover catalog precedence and visibility, launch failures,
+and a launched process surviving after the helper's pipes close. A separate
+Wayland run with the profile setting absent verified the original fixture-only
+launcher and keyboard focus restoration. The profile setting enables the
+desktop-entry adapter; the private compositor, process and filesystem
+isolation come from the test environment described above.

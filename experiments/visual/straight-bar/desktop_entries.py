@@ -1,0 +1,81 @@
+"""Discover and activate desktop entries from the opt-in launcher test profile."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+
+
+def configure_profile(profile):
+    if not profile.is_absolute():
+        raise ValueError("The test profile must be an absolute directory")
+    root = profile.resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("The test profile must be an absolute directory")
+
+    roots = {}
+    for variable, directory in (("XDG_DATA_HOME", "user"), ("XDG_DATA_DIRS", "system")):
+        location = (root / directory).resolve(strict=True)
+        if not location.is_dir() or not location.is_relative_to(root):
+            raise ValueError(f"{directory} must be a directory inside the test profile")
+        roots[variable] = location
+
+    for variable, location in roots.items():
+        os.environ[variable] = str(location)
+    return tuple(roots.values())
+
+
+def eligible(app, roots):
+    if app is None or not app.should_show() or app.get_is_hidden():
+        return False
+    if app.get_boolean("Terminal") or app.get_boolean("DBusActivatable"):
+        return False
+    filename = Path(app.get_filename()).resolve()
+    return any(filename.is_relative_to(root / "applications") for root in roots)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("profile", type=Path)
+    parser.add_argument("action", choices=("list", "launch"))
+    parser.add_argument("desktop_id", nargs="?")
+    args = parser.parse_args()
+    if (args.action == "launch") != bool(args.desktop_id):
+        parser.error("launch requires a desktop ID, and list takes no ID")
+
+    try:
+        roots = configure_profile(args.profile)
+        import gi
+
+        gi.require_version("GioUnix", "2.0")
+        from gi.repository import Gio, GioUnix, GLib
+
+        eligible_apps = (
+            app for app in Gio.AppInfo.get_all()
+            if isinstance(app, GioUnix.DesktopAppInfo) and eligible(app, roots)
+        )
+        if args.action == "list":
+            apps = [{"id": app.get_id(), "name": app.get_display_name()} for app in eligible_apps]
+            apps.sort(key=lambda app: (app["name"].casefold(), app["id"]))
+            print(json.dumps(apps, ensure_ascii=False))
+            return 0
+
+        app = next((app for app in eligible_apps if app.get_id() == args.desktop_id), None)
+        if app is None:
+            raise ValueError("The desktop entry is unavailable in this profile")
+        try:
+            # The GUI outlives the helper and its Quickshell process pipes.
+            flags = (GLib.SpawnFlags.SEARCH_PATH | GLib.SpawnFlags.STDOUT_TO_DEV_NULL
+                     | GLib.SpawnFlags.STDERR_TO_DEV_NULL)
+            started = app.launch_uris_as_manager([], None, flags, None, None, None, None)
+            return 0 if started else 1
+        except GLib.Error as error:
+            raise ValueError(error.message) from error
+    except (ImportError, OSError, ValueError) as error:
+        print(f"Desktop entries: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -73,7 +73,9 @@ collects the measured contracts and differences for owner review.
   local date and time, with both display formats verified in isolation.
 - The [Wayland launcher](docs/audits/2026-12-04-straight-bar-wayland-host.md#launcher-surface-and-keyboard-focus)
   opens centered, takes keyboard focus and restores it to the previous window
-  in private Hyprland. Application entries and activation are fixtures.
+  in private Hyprland. An opt-in [disposable profile](docs/audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile)
+  also lists desktop entries and starts a graphical test app. The default
+  launcher uses fixtures.
 - [Wi-Fi and Bluetooth](docs/audits/2026-12-04-straight-bar-wayland-host.md#wireless-panel-surfaces)
   open as separate surfaces in the private host with synthetic data and actions.
 - The [Volume panel](experiments/visual/straight-bar/preview-volume.png) adds
@@ -88,8 +90,9 @@ collects the measured contracts and differences for owner review.
 - The [system tray](experiments/visual/straight-bar/preview-tray.png) uses
   the single `<` glyph as an interactive disclosure and shows an empty
   preview. [Private Wayland and keyboard evidence](docs/audits/2026-12-04-straight-bar-wayland-host.md#system-tray-disclosure).
-- Fixtures use synthetic data, fictitious identities and inert actions in isolated
-  Qt Quick windows. No real services or production shell are authorized here.
+- The visual preview uses synthetic data, fictitious identities and inert actions.
+  The isolated desktop-entry probe is approved for a disposable compositor and
+  data profile. Production shell and service integration require separate approval.
 - Preserve the functional desktop, Hyprland, SSH, personal files and configuration.
   The experimental Control Center is provisional and frozen; future specialized
   panels are independent.
