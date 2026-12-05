@@ -2,11 +2,11 @@
 
 - **Round** `island-dashboard-busy-motion`
 - **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex reviews the published busy-animation evidence and records the next lab input task.
+- **Status** `Completed`
+- **Next actor and action** Codex starts a bounded keyboard round for visible child notifications in expanded groups. Check Tab reach, body activation and return to the group header if the child becomes clipped, in both compact host routes.
 - **Comparison base** `6cf963b434319332d821fa760eda9f2765b3a5f7`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `50df8f0ad211dae500bbddc6eaeb5b375e2cc608`
 - **Authorization** Continue the Dashboard and motion evidence within the isolated visual laboratory, and publish progress before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -47,3 +47,11 @@ passed all 24 Python tests in 132.170 seconds. The offscreen/software
 Qt 6.12.1 suites reported 171 differential passes with the existing
 software-shadow skip, 149 integrated passes, 26 compact passes and
 23 straight-bar passes. `git diff --check 6cf963b` passed.
+
+## Review
+
+The delivery matched remote `main`. The comparison against the
+recorded base and the suite log confirmed both named cases. The
+profile difference is visible when an ongoing fetch outlasts a
+temporary unavailable state. The published specification records
+the measured return angle behavior for owner review.
