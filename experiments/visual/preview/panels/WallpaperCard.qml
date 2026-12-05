@@ -7,6 +7,7 @@ Item {
     required property int index
     property bool selected: false
     readonly property bool hovered: hover.hovered
+    readonly property real cornerRadius: Math.min(16, 16 * height / 162)
     property bool animationsEnabled: true
     signal activated(int index)
     width: 240; height: 162
@@ -17,7 +18,7 @@ Item {
     readonly property url softwareSource: assetIndex ? Qt.resolvedUrl("../wallpapers/synthetic-"+assetIndex+"-software.png") : ""
     readonly property bool softwareRenderer: GraphicsInfo.api === GraphicsInfo.Software
     Rectangle {
-        anchors.fill: parent; radius: 16; color: "#211e27"
+        anchors.fill: parent; radius: root.cornerRadius; color: "#211e27"
         Item {
             id: imageLayer
             anchors.fill: parent; anchors.margins: borderRect.border.width
@@ -47,7 +48,7 @@ Item {
                 maskEnabled: true; maskThresholdMin: 0.5; maskSpreadAtMin: 1
                 maskSource: ShaderEffectSource {
                     visible: false; hideSource: true; smooth: true
-                    sourceItem: Rectangle { width:imageLayer.width; height:imageLayer.height; radius:Math.max(0,16-borderRect.border.width); antialiasing:true; color:"white" }
+                    sourceItem: Rectangle { width:imageLayer.width; height:imageLayer.height; radius:Math.max(0,root.cornerRadius-borderRect.border.width); antialiasing:true; color:"white" }
                 }
             }
         }
@@ -65,7 +66,7 @@ Item {
             Behavior on color { enabled:root.animationsEnabled; ColorAnimation { duration:150 } }
         }
         Rectangle {
-            id:borderRect; objectName:"wallpaperBorder"; anchors.fill:parent; radius:16; color:"transparent"; z:10
+            id:borderRect; objectName:"wallpaperBorder"; anchors.fill:parent; radius:root.cornerRadius; color:"transparent"; z:10
             border.width:root.selected ? 2 : 1
             border.color:root.selected ? "#a77ef5" : (hover.hovered ? "#736d7c" : "#49444f")
             Behavior on border.color { enabled:root.animationsEnabled; ColorAnimation { duration:150 } }

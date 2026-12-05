@@ -734,6 +734,67 @@ TestCase {
         }
     }
 
+    function test_wallpaper_gallery_in_short_viewport() {
+        for (const single of [false, true]) {
+            const scene = sceneAt(320, single)
+            const panel = open(scene, "wallpaper")
+            const pill = scene.targetPill(scene.controller.activeIslandTarget)
+            const gallery = findChild(panel, "wallpaperGallery")
+            const selectedCard = () => findChild(panel, "wallpaperCard-" + panel.selectedIndex)
+            function selectedCardFits() {
+                const card = selectedCard()
+                if (!card || !reachable(card, scene))
+                    return false
+                const top = card.mapToItem(gallery, 0, 0)
+                const title = findChild(card, "wallpaperTitle")
+                return top.x >= -0.5 && top.x + card.width <= gallery.width + 0.5
+                    && top.y >= -0.5 && top.y + card.height <= gallery.height + 0.5
+                    && reachable(title, scene) && wallpaperCardReady(panel)
+            }
+
+            verify(panel.initialFocusItem.activeFocus)
+            keyClick(Qt.Key_End)
+            compare(panel.selectedIndex, panel.results.length - 1)
+            tryVerify(selectedCardFits)
+            const normalWidth = selectedCard().width
+            const normalHeight = selectedCard().height
+            scene.animationsEnabled = true
+            scene.height = 220
+            tryVerify(() => pill.mapToItem(scene, 0, pill.height).y <= scene.height + 0.5,
+                      800, "the Wallpaper shell fits the short scene")
+            tryVerify(selectedCardFits, 800, "the full selected card follows the resized gallery")
+            verify(panel.initialFocusItem.activeFocus && reachable(panel.initialFocusItem, scene))
+            compare(panel.selectedIndex, panel.results.length - 1)
+            const card = selectedCard()
+            verify(card.width < normalWidth && card.height < normalHeight)
+            fuzzyCompare(card.width / card.height, normalWidth / normalHeight, 0.01)
+
+            keyClick(Qt.Key_Left)
+            compare(panel.selectedIndex, panel.results.length - 2)
+            tryVerify(selectedCardFits)
+            keyClick(Qt.Key_Right)
+            compare(panel.selectedIndex, panel.results.length - 1)
+            tryVerify(selectedCardFits)
+            keyClick(Qt.Key_B)
+            keyClick(Qt.Key_L)
+            keyClick(Qt.Key_U)
+            compare(panel.query, "blu")
+            compare(panel.results.length, 1)
+            compare(panel.results[0].id, "wall-2")
+            tryVerify(selectedCardFits)
+            for (let index = 0; index < 3; ++index)
+                keyClick(Qt.Key_Backspace)
+            compare(panel.query, "")
+            keyClick(Qt.Key_End)
+            tryVerify(selectedCardFits)
+            keyClick(Qt.Key_Return)
+            compare(scene.lastWallpaperIntent.id, "wall-8")
+            compare(scene.wallpaperState.appliedId, "wall-8")
+            tryVerify(() => !scene.controller.isOpen)
+            scene.destroy()
+        }
+    }
+
     function test_popup_resize() {
         let s=sceneAt(320,false), p=open(s,"systemUsage"), combo=findChild(p,"gpuSelector")
         mouseClick(combo,combo.width/2,combo.height/2); tryVerify(()=>combo.popup.visible)

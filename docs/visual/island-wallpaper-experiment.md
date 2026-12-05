@@ -233,3 +233,27 @@ Each of the three focused runs reported five passes. The complete
 isolated suite reported 19 Python, 163 differential Qt, 148
 integrated Qt and 21 compact Qt passes, zero failures and the known
 software-shadow skip.
+
+## Short gallery keyboard bounds
+
+The [compact fixture](../../tests/compact35/tst_access.qml) selects
+the last synthetic card, resizes to 320 × 220 and continues using
+the keyboard. The fixed gallery height overflowed that scene.
+The first height-limited probe also left the selected card outside
+the horizontal viewport when the delegate width changed.
+
+The [gallery](../../experiments/visual/preview/panels/WallpaperSelector.qml)
+keeps its search region and reduces the cards proportionally
+within the host's available height. At 320 × 220 the selected
+card is 157 × 106 logical units. The resized selection is measured
+from the ListView's current horizontal origin. The card's border
+and mask radius follow its resized geometry.
+
+The focused case keeps the complete selected card and title in
+view, checks that the bundled software image is ready, exercises
+Left, Right and a search, and reports the local `wall-8` intent on
+Enter. It passed in both host routes at scale factors 1, 1.25, 1.5
+and 2 on Qt 6.12.1 offscreen/software. A disposable 320 × 220
+capture showed the selected border, artwork and elided title
+inside the shell. The short-window result concerns this software
+rendering path.

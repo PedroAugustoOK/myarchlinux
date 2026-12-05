@@ -285,6 +285,7 @@ Rectangle {
     } }
     Component { id: wallpaperPanel; Panels.WallpaperSelector {
         wallpaperState:wallpaperFixture; animationsEnabled:scene.animationsEnabled; availableWidth:Math.max(0,scene.width - 64)
+        availableHeight: Math.max(0, scene.height - 60)
         onWallpaperRequested: wallpaperId => { scene.lastWallpaperIntent={id:wallpaperId}; wallpaperFixture.appliedId=wallpaperId }
         onCloseRequested:scene.closePanel()
     } }

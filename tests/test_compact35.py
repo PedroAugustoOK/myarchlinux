@@ -29,7 +29,7 @@ class Compact35Test(unittest.TestCase):
                          'test_notification_child_focus_on_resize', 'test_notification_child_keyboard_dismissal',
                          'test_clipboard_keyboard_in_short_viewport', 'test_launcher_action_in_short_viewport',
                          'test_usage_selectors_in_short_viewport', 'test_calendar_shell_in_short_viewport',
-                         'test_long_tray_menu_in_short_viewport'):
+                         'test_long_tray_menu_in_short_viewport', 'test_wallpaper_gallery_in_short_viewport'):
                 self.assertIn('PASS   : qmltestrunner::CompactAccessibility35::' + name, run.stdout)
             for tag in ('immediate', 'loader-ready', 'gallery-ready'):
                 self.assertIn(f'PASS   : qmltestrunner::CompactAccessibility35::test_wallpaper_loader_lifecycle({tag})',
