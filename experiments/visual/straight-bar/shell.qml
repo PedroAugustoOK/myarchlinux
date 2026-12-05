@@ -128,7 +128,6 @@ ShellRoot {
                     height: parent.height
                     fontFamily: bar.textFamily
                     clockDate: systemClock.date
-                    clockTime: bar.formattedTime
                     twelveHourClock: bar.twelveHourClock
                     onClockFormatRequested: twelveHour => bar.twelveHourClock = twelveHour
                 }

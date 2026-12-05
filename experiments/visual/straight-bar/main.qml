@@ -73,7 +73,6 @@ Window {
         y: bar.height + preview.windowGap
         fontFamily: bar.textFamily
         clockDate: bar.clockDate
-        clockTime: bar.formattedTime
         twelveHourClock: bar.twelveHourClock
         showSampleEvents: true
         onClockFormatRequested: twelveHour => bar.twelveHourClock = twelveHour

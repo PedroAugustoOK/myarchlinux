@@ -8,7 +8,6 @@ Popup {
 
     required property string fontFamily
     required property date clockDate
-    required property string clockTime
     required property bool twelveHourClock
     property bool showSampleEvents: false
     property date selectedDate: dayAt(clockDate.getFullYear(), clockDate.getMonth(), clockDate.getDate())
@@ -16,9 +15,10 @@ Popup {
     readonly property int firstWeekday: dayAt(selectedDate.getFullYear(), selectedDate.getMonth(), 1).getDay()
     readonly property int selectedIndex: firstWeekday + selectedDate.getDate() - 1
     readonly property string selectedEvent: eventFor(selectedDate)
-    readonly property int preferredWidth: 344
-    readonly property bool compact: width < 328
-    readonly property int preferredHeight: Math.ceil(padding * 2 + layout.spacing + header.implicitHeight + scroll.bodyHeight)
+    readonly property int daysInMonth: dayAt(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0).getDate()
+    readonly property int weekCount: Math.ceil((firstWeekday + daysInMonth) / 7)
+    readonly property int preferredWidth: 304
+    readonly property int preferredHeight: Math.ceil(contentItem.implicitHeight + padding * 2)
     readonly property color foreground: "#e9e1f1"
     readonly property color secondary: "#b2a8bf"
     readonly property color accent: "#cbb8f4"
@@ -30,7 +30,7 @@ Popup {
     objectName: "calendarPanel"
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: compact ? 10 : 14
+    padding: 10
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -81,100 +81,38 @@ Popup {
     }
 
     contentItem: ColumnLayout {
-        id: layout
-        spacing: panel.compact ? 8 : 12
+        spacing: 6
 
-        ColumnLayout {
-            id: header
-
+        RowLayout {
             Layout.fillWidth: true
-            spacing: 2
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 6
-
-                Text {
-                    objectName: "calendarClock"
-                    Layout.fillWidth: true
-                    text: panel.clockTime
-                    color: panel.foreground
-                    font.family: panel.fontFamily
-                    font.features: ({ tnum: 1 })
-                    font.pixelSize: panel.compact ? 26 : 36
-                    font.weight: Font.Medium
-                }
-
-                CalendarButton {
-                    objectName: "calendarFormat12"
-                    text: qsTr("12 h")
-                    Accessible.name: qsTr("Formato de 12 horas")
-                    Accessible.checkable: true
-                    Accessible.checked: selected
-                    selected: panel.twelveHourClock
-                    onClicked: panel.clockFormatRequested(true)
-                }
-
-                CalendarButton {
-                    objectName: "calendarFormat24"
-                    text: qsTr("24 h")
-                    Accessible.name: qsTr("Formato de 24 horas")
-                    Accessible.checkable: true
-                    Accessible.checked: selected
-                    selected: !panel.twelveHourClock
-                    onClicked: panel.clockFormatRequested(false)
-                }
-            }
+            spacing: 3
 
             Text {
-                objectName: "calendarFullDate"
+                objectName: "calendarMonth"
                 Layout.fillWidth: true
-                text: panel.capitalize(panel.clockDate.toLocaleDateString(panel.calendarLocale, "dddd, d 'de' MMMM 'de' yyyy"))
-                color: panel.secondary
+                Layout.leftMargin: 4
+                text: panel.capitalize(panel.selectedDate.toLocaleDateString(panel.calendarLocale, "MMMM yyyy"))
+                color: panel.foreground
                 font.family: panel.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: 16
+                font.weight: Font.Medium
                 elide: Text.ElideRight
             }
 
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 8
-                spacing: 4
+            CalendarButton {
+                objectName: "calendarPrevious"
+                text: "‹"
+                Accessible.name: qsTr("Mês anterior")
+                Layout.preferredWidth: 28
+                onClicked: panel.moveMonth(-1)
+            }
 
-                CalendarButton {
-                    objectName: "calendarPrevious"
-                    text: "‹"
-                    Accessible.name: qsTr("Mês anterior")
-                    onClicked: panel.moveMonth(-1)
-                }
-
-                Text {
-                    objectName: "calendarMonth"
-                    Layout.fillWidth: true
-                    text: panel.capitalize(panel.selectedDate.toLocaleDateString(panel.calendarLocale, "MMMM yyyy"))
-                    horizontalAlignment: Text.AlignHCenter
-                    color: panel.foreground
-                    font.family: panel.fontFamily
-                    font.pixelSize: 15
-                    font.weight: Font.Medium
-                    elide: Text.ElideRight
-                }
-
-                CalendarButton {
-                    objectName: "calendarNext"
-                    text: "›"
-                    Accessible.name: qsTr("Próximo mês")
-                    onClicked: panel.moveMonth(1)
-                }
-
-                CalendarButton {
-                    objectName: "calendarToday"
-                    text: qsTr("Hoje")
-                    onClicked: {
-                        panel.selectToday()
-                        panel.dayFocusRequested()
-                    }
-                }
+            CalendarButton {
+                objectName: "calendarNext"
+                text: "›"
+                Accessible.name: qsTr("Próximo mês")
+                Layout.preferredWidth: 28
+                onClicked: panel.moveMonth(1)
             }
         }
 
@@ -184,6 +122,7 @@ Popup {
             objectName: "calendarScroll"
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.preferredHeight: scroll.bodyHeight
             revealFocus: panel.opened
 
             body: ColumnLayout {
@@ -200,7 +139,7 @@ Popup {
                     Layout.fillWidth: true
                     columns: 7
                     columnSpacing: 3
-                    rowSpacing: 3
+                    rowSpacing: 2
 
                     Repeater {
                         model: [qsTr("Dom"), qsTr("Seg"), qsTr("Ter"), qsTr("Qua"), qsTr("Qui"), qsTr("Sex"), qsTr("Sáb")]
@@ -219,7 +158,7 @@ Popup {
 
                     Repeater {
                         id: days
-                        model: 42
+                        model: panel.weekCount * 7
 
                         Button {
                             id: cell
@@ -235,7 +174,7 @@ Popup {
                             objectName: "calendarDay" + index
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
-                            Layout.preferredHeight: panel.compact ? 26 : 30
+                            Layout.preferredHeight: 28
                             focusPolicy: selected || activeFocus ? Qt.StrongFocus : Qt.ClickFocus
                             padding: 0
                             Accessible.name: day.toLocaleDateString(panel.calendarLocale, "dddd, d 'de' MMMM 'de' yyyy")
@@ -281,16 +220,16 @@ Popup {
                             }
 
                             background: Rectangle {
-                                color: cell.selected ? panel.accent : cell.hovered ? "#383045" : "transparent"
-                                border.color: cell.activeFocus ? panel.foreground : panel.accent
-                                border.width: cell.activeFocus ? 2 : cell.today ? 1 : 0
+                                color: cell.selected ? "#514262" : cell.hovered ? "#383045" : "transparent"
+                                border.color: panel.accent
+                                border.width: cell.activeFocus ? 2 : 0
                             }
 
                             contentItem: Text {
                                 text: cell.day.getDate()
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
-                                color: cell.selected ? "#21192c" : cell.inMonth ? panel.foreground : "#91879e"
+                                color: cell.today ? panel.accent : cell.inMonth ? panel.foreground : "#91879e"
                                 font.family: panel.fontFamily
                                 font.features: ({ tnum: 1 })
                                 font.pixelSize: 13
@@ -301,45 +240,63 @@ Popup {
                                 anchors.bottom: parent.bottom
                                 anchors.bottomMargin: 3
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                width: 4
+                                width: 8
+                                height: 1
+                                visible: cell.today && !cell.selected
+                                color: panel.accent
+                            }
+
+                            Rectangle {
+                                anchors.top: parent.top
+                                anchors.topMargin: 4
+                                anchors.right: parent.right
+                                anchors.rightMargin: 4
+                                width: 3
                                 height: 3
                                 visible: cell.eventTitle !== ""
-                                color: cell.selected ? "#654259" : panel.eventColor
+                                color: panel.eventColor
                             }
                         }
                     }
                 }
 
-                Rectangle {
+                Text {
+                    objectName: "calendarEvent"
                     Layout.fillWidth: true
-                    implicitHeight: eventLines.implicitHeight + 16
+                    Layout.leftMargin: 4
                     visible: panel.selectedEvent !== ""
-                    color: "#383045"
-
-                    ColumnLayout {
-                        id: eventLines
-
-                        anchors.fill: parent
-                        anchors.margins: 8
-                        spacing: 2
-
-                        Text {
-                            text: qsTr("Evento de exemplo")
-                            color: panel.secondary
-                            font.family: panel.fontFamily
-                            font.pixelSize: 11
-                        }
-                        Text {
-                            objectName: "calendarEvent"
-                            Layout.fillWidth: true
-                            text: panel.selectedEvent
-                            color: panel.foreground
-                            font.family: panel.fontFamily
-                            font.pixelSize: 13
-                            elide: Text.ElideRight
-                        }
-                    }
+                    text: panel.selectedEvent
+                    Accessible.name: qsTr("Evento de exemplo: %1").arg(text)
+                    color: panel.secondary
+                    font.family: panel.fontFamily
+                    font.pixelSize: 11
+                    elide: Text.ElideRight
                 }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+
+            CalendarButton {
+                objectName: "calendarToday"
+                text: qsTr("Hoje")
+                onClicked: {
+                    panel.selectToday()
+                    panel.dayFocusRequested()
+                }
+            }
+
+            Item { Layout.fillWidth: true }
+
+            CalendarButton {
+                objectName: "calendarFormat"
+                text: panel.twelveHourClock ? qsTr("12 h") : qsTr("24 h")
+                Accessible.name: qsTr("Formato atual: %1. Alternar formato da hora").arg(text)
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                ToolTip.text: qsTr("Alternar formato da hora")
+                onClicked: panel.clockFormatRequested(!panel.twelveHourClock)
             }
         }
     }
@@ -347,6 +304,8 @@ Popup {
     component CalendarButton: RadioRow {
         fontFamily: panel.fontFamily
         cornerRadius: 0
+        implicitHeight: 28
+        fill: "transparent"
         focusBorderWidth: 2
     }
 }

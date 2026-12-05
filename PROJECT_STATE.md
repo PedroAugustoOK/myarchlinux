@@ -11,8 +11,8 @@ maps the design, tests and evidence.
   track. Use the [MyArch visual references](docs/visual/straight-bar/README.md)
   and the [Qt preview](README.md#run-the-straight-bar-preview).
 - **Calendar and Clock design review.** Select the center clock to open the
-  [monthly calendar](docs/visual/straight-bar/calendar/README.md). The panel
-  includes keyboard date navigation and a shared 12/24-hour format setting.
+  [compact month view](docs/visual/straight-bar/calendar/README.md). The
+  clock stays in the bar, with Today and the 12/24-hour toggle below the grid.
 - **Monitors design.** The independent [Monitors panel](docs/visual/straight-bar/monitors/README.md)
   groups settings by selected monitor, shows pending edits, and supports
   simulated apply, discard and identification.

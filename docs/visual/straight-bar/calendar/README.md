@@ -1,22 +1,25 @@
 # Calendar and clock design
 
-The square panel opens below the centered bar clock. It shares the bar's
-time and 12/24-hour setting and displays the full date in Brazilian
-Portuguese. The calendar starts its weeks on Sunday, following the
-[owner's sketch](../README.md#notifications-calendar-and-clock).
+The square panel opens below the centered bar clock. The month and grid
+come first, with only the weeks needed for that month. The clock displays the
+time in the bar. **Hoje** and the 12/24-hour format toggle sit below the grid.
+Weeks start on Sunday. [Original sketch](../README.md#notifications-calendar-and-clock).
 
 | Preview | Details |
 | --- | --- |
 | [Overview](overview.png) | The current day is focused when opening the panel |
-| [Sample event and 12-hour format](event.png) | The selected day and today's outline are distinct |
-| [Compact window](compact.png) | The month controls stay visible while the grid scrolls |
+| [Sample event and 12-hour format](event.png) | Selection uses a square outline, today is underlined, and the event appears on one line |
+| [Compact window](compact.png) | Month controls and the footer stay visible as the grid scrolls |
+
+[Compare with the first calendar design](https://github.com/PedroAugustoOK/myarchlinux/blob/a4c70e6a907c8dd50035a656d14676aaeab96247/docs/visual/straight-bar/calendar/README.md).
 
 Run `./experiments/visual/straight-bar/run.sh` from the repository root and
 click the clock, or focus it and press `Enter` or `Space`. Use the left and
 right arrows to move one day, the up and down arrows to move one week,
 `Page Up` and `Page Down` to change month, and `Home` or **Hoje** to return to
-today. `Tab` and `Shift+Tab` reach the month and clock format buttons. `T`
-also toggles the format in the standalone preview. `Esc` closes the panel.
+today. `Tab` and `Shift+Tab` reach the month and footer buttons. Select the
+current format in the footer to switch between 12 h and 24 h. `T` also
+toggles it in the standalone preview. `Esc` closes the panel.
 
 A marker identifies the sample November event in the standalone preview.
 The experimental Quickshell host uses its system clock and the same calendar
