@@ -38,9 +38,10 @@ Rectangle {
     Behavior on opacity { enabled: root.animationsEnabled; NumberAnimation { duration: 180 } }
     Behavior on scale { enabled: root.animationsEnabled; NumberAnimation { duration: 180 } }
     Behavior on color { enabled: root.animationsEnabled; ColorAnimation { duration: 150 } }
-    function remove() { if (removing) return; removing=true; if (animationsEnabled) removeTimer.restart(); else removeRequested(notification.notificationId) }
-    onAnimationsEnabledChanged: if (!animationsEnabled && removing && removeTimer.running) { removeTimer.stop(); removeRequested(notification.notificationId) }
-    Timer { id: removeTimer; interval: 180; onTriggered: root.removeRequested(root.notification.notificationId) }
+    function remove() {
+        if (!removing)
+            removeRequested(notification.notificationId)
+    }
     MouseArea { id: hover; anchors.fill: parent; enabled: !root.removing; hoverEnabled: true; onClicked: root.expanded=!root.expanded; cursorShape: Qt.PointingHandCursor }
     ColumnLayout {
         id: content; anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 16; spacing: 4

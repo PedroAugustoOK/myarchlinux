@@ -2,10 +2,11 @@
 
 - **Round** `island-notification-pending-removal-lifetime`
 - **Roadmap item** [Motion and interaction](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex reproduces pending-removal behavior when the synthetic history delegates rebuild.
+- **Status** `Ready for review`
+- **Next actor and action** Codex reviews the published removal lifetime and focus regression evidence.
 - **Comparison base** `fb462669939788916b0427c7edc700c29b163674`
 - **Work branch** `main`
+- **Delivery** The commit publishing this entry.
 - **Authorization** Continue the synthetic history laboratory work. Keep removal operations scoped to fictional entries and publish a recoverable checkpoint before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -28,3 +29,21 @@
 The [compact keyboard dismissal](../visual/island-notification-center-experiment.md#keyboard-dismissal-of-a-grouped-notification)
 was delivered in `ffcb9d9` and reviewed in `fb46266`. Delete shares
 the existing pointer removal path and recovers the tested focus state.
+
+## Result
+
+The [pending removal checks](../visual/island-notification-center-experiment.md#pending-removals-across-regrouping)
+failed in the prior preview when two removals overlapped or an arrival
+rebuilt the target delegate. The panel now owns the animated removal by
+ID, while the delegate consumes the panel's pending state. Both
+requested removals complete, a new arrival survives, and pending
+operations settle if motion is disabled or the panel is destroyed.
+
+## Verification
+
+The focused notification-history run passed seven Qt cases including
+setup and cleanup. `python -m unittest discover -s tests -v` passed
+all 24 Python tests in 134.743 seconds. Qt 6.12.1 offscreen/software
+reported 171 differential passes and the existing software-shadow
+skip, 153 integrated passes, 29 compact passes and 23 straight-bar
+passes. `git diff --check fb46266` passed.

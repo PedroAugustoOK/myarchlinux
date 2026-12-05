@@ -8,6 +8,8 @@ Item {
     property var expandedGroups: ({})
     property bool isClearingAll:false
     property var clearingIds: []
+    property var pendingItemRemovals: []
+    readonly property var pendingItemIds: pendingItemRemovals.map(removal => removal.notificationId)
     property real availableHeight: 450
     property Item focusedHistoryChild: null
     readonly property var groups: buildGroups()
@@ -67,6 +69,25 @@ Item {
         if (focusGroup)
             Qt.callLater(root.restoreGroupHeader, focusGroup)
     }
+    function requestItemRemoval(id, focusGroup) {
+        if (pendingItemIds.includes(id))
+            return
+        if (!animationsEnabled) {
+            removeItem(id, focusGroup)
+            return
+        }
+        const removal = itemRemovalTimer.createObject(root, { notificationId: id, focusGroup })
+        pendingItemRemovals = pendingItemRemovals.concat([removal])
+        removal.start()
+    }
+    function finishItemRemoval(removal) {
+        const index = groups.findIndex(group => group.key === removal.focusGroup)
+        const group = list.itemAtIndex(index)
+        removal.stop()
+        removeItem(removal.notificationId, group?.headerHasFocus ? removal.focusGroup : "")
+        pendingItemRemovals = pendingItemRemovals.filter(pending => pending !== removal)
+        removal.destroy()
+    }
     function removeGroup(key) { root.state.history=root.state.history.filter(n => ((n.appName||"").trim() || "Other").toLowerCase() !== key) }
     function finishClear() { if (!isClearingAll) return; root.state.history=root.state.history.filter(n => clearingIds.indexOf(n.notificationId) < 0); clearingIds=[]; isClearingAll=false }
     function clearAll() {
@@ -81,8 +102,33 @@ Item {
         else
             finishClear()
     }
-    onAnimationsEnabledChanged: if (!animationsEnabled && isClearingAll) { clearTimer.stop(); finishClear() }
-    Component.onDestruction: { if (isClearingAll) finishClear() }
+    onAnimationsEnabledChanged: {
+        if (animationsEnabled)
+            return
+        for (const removal of pendingItemRemovals)
+            finishItemRemoval(removal)
+        if (isClearingAll) {
+            clearTimer.stop()
+            finishClear()
+        }
+    }
+    Component.onDestruction: {
+        if (state && pendingItemIds.length)
+            state.history = state.history.filter(entry => !pendingItemIds.includes(entry.notificationId))
+        if (isClearingAll)
+            finishClear()
+    }
+    Component {
+        id: itemRemovalTimer
+
+        Timer {
+            id: removal
+            required property var notificationId
+            required property string focusGroup
+            interval: 180
+            onTriggered: root.finishItemRemoval(removal)
+        }
+    }
     // Text wrapping can change row geometry after the viewport resizes.
     Connections {
         target: root.focusedHistoryChild
@@ -178,13 +224,14 @@ Item {
                     groupData: modelData
                     expanded: root.expandedGroups[modelData.key] === true
                     animationsEnabled: root.animationsEnabled
+                    pendingItemIds: root.pendingItemIds
                     onHeaderFocused: list.positionViewAtIndex(index, ListView.Contain)
                     onChildFocused: item => {
                         root.focusedHistoryChild = item
                         root.revealFocusedHistoryChild()
                     }
                     onToggleRequested: key => root.toggleGroup(key)
-                    onRemoveItem: (id, focusGroup) => root.removeItem(id, focusGroup)
+                    onRemoveItem: (id, focusGroup) => root.requestItemRemoval(id, focusGroup)
                     onRemoveGroup: key => root.removeGroup(key)
                 }
             }

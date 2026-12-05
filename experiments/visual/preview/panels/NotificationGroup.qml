@@ -6,6 +6,7 @@ Item {
     required property var groupData
     property bool animationsEnabled: true
     property bool expanded: false
+    property var pendingItemIds: []
     signal toggleRequested(string key)
     signal headerFocused()
     signal childFocused(Item item)
@@ -14,6 +15,7 @@ Item {
     objectName: "historyGroup-" + groupData.key
     width: parent ? parent.width : 400
     readonly property bool isGroup: groupData.items.length > 1
+    readonly property bool headerHasFocus: groupHover.activeFocus
     implicitHeight: isGroup ? groupCard.height : single.height
     height: implicitHeight
 
@@ -30,7 +32,15 @@ Item {
             focusHeader()
     }
 
-    NotificationItem { id:single; width:root.width; visible:!root.isGroup; notification:root.groupData.latest; animationsEnabled:root.animationsEnabled; onRemoveRequested: id => root.removeItem(id, "") }
+    NotificationItem {
+        id: single
+        width: root.width
+        visible: !root.isGroup
+        notification: root.groupData.latest
+        animationsEnabled: root.animationsEnabled
+        removing: root.pendingItemIds.includes(notification.notificationId)
+        onRemoveRequested: id => root.removeItem(id, "")
+    }
     Rectangle {
         id:groupCard; width:root.width; visible:root.isGroup; height: cover.implicitHeight + 32 + extra.height; radius:20; color:"#27232e"; clip:true
         Rectangle {
@@ -108,16 +118,17 @@ Item {
                         width: extraColumn.width
                         notification: modelData
                         animationsEnabled: root.animationsEnabled
+                        removing: root.pendingItemIds.includes(notification.notificationId)
                         keyboardAvailable: root.expanded && y + keyboardControlHeight <= extra.height + 0.5
                         onActiveFocusChanged: {
                             if (activeFocus)
                                 root.childFocused(row)
                         }
-                        onRemovingChanged: {
-                            if (removing && activeFocus)
+                        onRemoveRequested: id => {
+                            if (activeFocus)
                                 root.focusHeader()
+                            root.removeItem(id, groupHover.activeFocus ? root.groupData.key : "")
                         }
-                        onRemoveRequested: id => root.removeItem(id, groupHover.activeFocus ? root.groupData.key : "")
                     }
                 }
             }

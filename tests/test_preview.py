@@ -31,4 +31,8 @@ class PreviewTest(unittest.TestCase):
             self.assertIn('PASS   : qmltestrunner::IntegratedIslandPreview::test_workspace_synthetic_states',run.stdout)
             self.assertIn('PASS   : qmltestrunner::SyntheticWallpaper::test_geometry_search_keyboard_and_intent',run.stdout)
             self.assertIn('PASS   : qmltestrunner::SyntheticWallpaper::test_window_shortcut_and_escape',run.stdout)
+            for scenario in ('overlap', 'arrival', 'disable-motion'):
+                self.assertIn(f'PASS   : qmltestrunner::NotificationCenter::test_pending_removals_survive_regrouping({scenario})',
+                              run.stdout)
+            self.assertIn('PASS   : qmltestrunner::NotificationCenter::test_pending_removal_settles_on_teardown', run.stdout)
             self.assertNotIn('TypeError:',run.stdout)

@@ -350,3 +350,23 @@ removal, a second Delete while the first removal is in progress,
 and the remaining synthetic IDs after each operation. It passed in
 both routes at scale factors 1, 1.25, 1.5 and 2 on Qt 6.12.1
 offscreen/software.
+
+### Pending removals across regrouping
+
+The [integrated cases](../../tests/preview/tst_notification_center.qml)
+reproduced incomplete removal in two situations. Two close marks
+accepted before their animations settled left a requested entry
+behind. An arrival in the same app could rebuild the current
+notification delegate and drop its pending removal.
+
+The [history panel](../../experiments/visual/preview/panels/NotificationCenter.qml)
+now keeps the 180 ms item removal timers by notification ID. Rows use
+the panel's pending IDs to animate and suppress repeated input. The
+operation completes against the live synthetic history after a
+regrouping. Disabling motion finishes all pending removals immediately,
+and panel teardown applies the captured IDs. A newly arrived ID survives.
+
+The focused Qt 6.12.1 offscreen/software cases passed for overlapping
+pointer dismissals, an arrival during removal, the immediate
+reduced-motion path and panel teardown. The existing pointer guard
+also passed.

@@ -1,10 +1,12 @@
 import QtQuick
 import QtTest
 import "../../experiments/visual/preview" as P
+import "../../experiments/visual/preview/panels" as Panels
 
 TestCase {
     id:test; name:"NotificationCenter"; width:1280; height:720; visible:true; when:windowShown
     Component { id:factory; P.PreviewScene { width:1280; height:720; animationsEnabled:false } }
+    Component { id:historyFactory; Panels.NotificationCenter {} }
     function open(scene) { scene.requestNamedPanel("notificationsCenter"); tryVerify(()=>scene.centerPill.activeItem!==null); return scene.centerPill.activeItem }
     function test_grouping_and_geometry() {
         let s=createTemporaryObject(factory,test), c=open(s)
@@ -56,6 +58,59 @@ TestCase {
         tryVerify(() => scene.notificationHistory.history.length === originalCount - 1)
         verify(!scene.notificationHistory.history.some(entry => entry.notificationId === 2))
     }
+    function test_pending_removals_survive_regrouping_data() {
+        return [
+            { tag: "overlap", overlap: true, finishImmediately: false },
+            { tag: "arrival", overlap: false, finishImmediately: false },
+            { tag: "disable-motion", overlap: true, finishImmediately: true }
+        ]
+    }
+
+    function test_pending_removals_survive_regrouping(data) {
+        const scene = createTemporaryObject(factory, test)
+        const panel = open(scene)
+        const state = scene.notificationHistory
+        tryVerify(() => findChild(panel, "historyGroup-workshop chat") !== null
+                        && findChild(panel, "historyGroup-system demo") !== null)
+        const first = findChild(findChild(panel, "historyGroup-workshop chat"), "historyItem")
+        const second = findChild(findChild(panel, "historyGroup-system demo"), "historyItem")
+        const firstClose = findChild(first, "removeItemButton")
+        const secondClose = findChild(second, "removeItemButton")
+        verify(firstClose && secondClose)
+        scene.animationsEnabled = true
+        mouseClick(firstClose)
+        verify(first.removing)
+        if (data.overlap) {
+            mouseClick(secondClose)
+            verify(second.removing)
+        } else {
+            state.history = state.history.concat([{
+                notificationId: 99, appName: "Workshop Chat", summary: "New synthetic entry",
+                body: "Arrived during removal", timestamp: state.now
+            }])
+        }
+        const expected = data.overlap ? [1, 3] : [1, 3, 4, 99]
+        if (data.finishImmediately) {
+            scene.animationsEnabled = false
+            compare(state.history.length, expected.length)
+        } else {
+            tryVerify(() => state.history.length === expected.length, 800, "pending removals complete after regrouping")
+        }
+        compare(state.history.map(entry => entry.notificationId), expected)
+    }
+
+    function test_pending_removal_settles_on_teardown() {
+        const scene = createTemporaryObject(factory, test)
+        const state = scene.notificationHistory
+        const panel = createTemporaryObject(historyFactory, test, { state })
+        verify(panel)
+        panel.requestItemRemoval(2, "")
+        compare(state.history.length, 4)
+        panel.destroy()
+        tryCompare(state, "history", state.history.filter(entry => entry.notificationId !== 2), 600)
+        compare(state.history.map(entry => entry.notificationId), [1, 3, 4])
+    }
+
     function test_single_and_render() {
         let s=createTemporaryObject(factory,test); s.singlePill=true; let c=open(s); compare(s.controller.activeIslandTarget,"center"); wait(100)
         let img=grabImage(s); let count=0
