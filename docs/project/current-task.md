@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-group-reveal-reversal`
 - **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex reviews the paired reversal evidence and records the next motion comparison.
+- **Status** `Completed`
+- **Next actor and action** Codex compares the Dashboard Updates reload mark and profile loading ring with the pinned source using both inert service fixtures. Sample rotation while busy, reset when motion is disabled, and the source and laboratory profile visibility gates.
 - **Comparison base** `5fbc74792c0345f3e78ffc0169ba1226c704fd2a`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `3d57346859c51b2c93d362ae42b1015493a9bbe1`
 - **Authorization** Continue the documented V23-07 visual laboratory work and publish a recoverable handoff as the session usage limit approaches.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -47,3 +47,11 @@ in 130.870 seconds. Qt 6.12.1 offscreen/software reported 169
 differential passes with the existing software-shadow skip, 149
 integrated passes, 26 compact passes and 23 straight-bar passes.
 `git diff --check 5fbc747` passed.
+
+## Review
+
+The delivery matched remote `main`. Review checked both named reversal
+passes in the differential log and confirmed that the new coverage
+reuses the settled clipping fixture. Both directions preserved the
+instantaneous height through the interrupt and reached the commanded
+endpoint.
