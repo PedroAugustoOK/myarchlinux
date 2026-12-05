@@ -136,6 +136,23 @@ TestCase {
         return image.pixel(Math.floor(point.x), Math.floor(point.y))
     }
 
+    function settleQuote(source, lab) {
+        const layout = source.children.find(item => item.children.some(child => child.typeInterval === 20))
+        verify(layout !== undefined)
+        const quote = layout.children.find(item => item.typeInterval === 20)
+        const authorRow = layout.children.find(item => item.children.some(child => child.typeInterval === 40))
+        verify(authorRow !== undefined)
+        const author = authorRow.children.find(item => item.typeInterval === 40)
+        for (const [referenceText, labText] of [[quote, findChild(lab, "quoteText")],
+                                                [author, findChild(lab, "quoteAuthor")]]) {
+            verify(referenceText && labText)
+            compare(referenceText.text, labText.text)
+            referenceText._charCount = referenceText.text.length
+            for (const item of [referenceText, labText])
+                verify(item.children.some(child => child.visible && child.text === item.text))
+        }
+    }
+
     function rasterPair(image, source, lab) {
         const stride = 4
         const width = Math.floor(Math.min(source.width, lab.width))
@@ -190,6 +207,7 @@ TestCase {
         tryCompare(local[1].scroll, "contentWidth", sources[1].gridContentWidth)
         sources[1].scrollToLatest()
         local[1].scroll.contentX = local[1].scroll.latestX
+        settleQuote(sources[3], local[3])
 
         const image = grabImage(test)
         for (let i = 0; i < 3; ++i) {

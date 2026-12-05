@@ -405,9 +405,10 @@ captures both wide Dashboard compositions in one 1500 × 820 Qt window.
 The two 714 × 367 views share the same `#030107` backdrop, profile text,
 featured repository, active update counts, quote and author. The two
 contribution cards receive the same 364 generated cell levels and start at
-their latest edge. The reference comes from the pinned Minflair revision
-`d2d47d0` through the inert differential imports. Qt 6.12.1 used its offscreen
-software backend at scale 1.
+their latest edge. Both typewriters display the complete quotation and
+author before the grab. The reference comes from the pinned Minflair
+revision `d2d47d0` through the inert differential imports. Qt 6.12.1 used
+its offscreen software backend at scale 1.
 
 The fixture samples every fourth row and column, starting at each top-left
 origin. The whole view uses its full bounds. The local card comparisons align
@@ -417,18 +418,18 @@ levels. The ≥32 column reports sample magnitude for inspection.
 
 | Region | Shared bounds | Samples | Changed | Δ ≥ 32 | Peak Δ |
 |---|---:|---:|---:|---:|---:|
-| Composition | 714 × 367 | 16,468 | 3,624 (22.0%) | 576–577 | 209 |
+| Composition | 714 × 367 | 16,468 | 3,624 (22.0%) | 634 | 209 |
 | Profile | 280 × 367 | 6,440 | 295 (4.6%) | 104 | 209 |
 | Contributions | 420 × 151 | 3,990 | 284 (7.1%) | 38 | 189 |
 | Updates | 420 × 94 | 2,520 | 346 (13.7%) | 158 | 203 |
-| Quote | 420 × 89 | 2,415 | 2,410 (99.8%) | 237–238 | 179 |
+| Quote | 420 × 89 | 2,415 | 2,410 (99.8%) | 299 | 179 |
 
-The four focused processes reported the same aggregates as each other. The
-two full differential processes agreed with each other and differed from the
-focused processes by one Δ ≥ 32 sample in the quote and composition. The
-counts describe the sampled positions. The test does not compare the complete
-decoded images between processes or establish a golden image under the
-[capture evidence policy](island-capture-reproducibility.md#evidence-policy-and-disposition).
+The four focused capture processes reported the same aggregates. The
+initial unsettled control used the same quote strings as input, but the
+reference's visible string had not completed its typewriter animation.
+That control recorded 576–577 composition samples and 237–238 quote samples
+at Δ ≥ 32. The changed-position counts stayed the same after settling.
+The scope of the counts is the regular sampling grid.
 
 The near-continuous quote difference is consistent with the [stationary
 surface samples](#paired-dashboard-composition-surfaces): the lab draws a
@@ -439,8 +440,31 @@ source grid and a populated lab grid, producing 906 changed contribution
 samples. With matched data, the corresponding count was 284. A review decision
 about the quote surface and remaining card treatments is still pending.
 
-The complete repository run reported 24 Python passes, 165 paired Qt passes
-and one software-shadow skip, 148 integrated Qt passes, 22 compact Qt
-passes and 23 straight-bar Qt passes. A separate differential run completed
-with the same differential counts. The focused processes each reported
-three passes including setup and cleanup.
+The repository run of the initial sampling control reported 24 Python
+passes, 165 paired Qt passes and one software-shadow skip, 148 integrated
+Qt passes, 22 compact Qt passes and 23 straight-bar Qt passes. The settled
+focused processes each reported three passes including setup and cleanup.
+
+### Wide Dashboard review capture
+
+[Open the labeled comparison](../../experiments/visual/preview/references/dashboard-wide-paired-review.png).
+The pinned Minflair fixture is on the left and the laboratory fixture is
+on the right. This rendering uses inert services and icon stubs, with an
+empty source avatar URL. It supports review of the two-column arrangement,
+card treatments and quote framing. Icon and avatar differences require their
+separate evidence.
+
+For each of four independent Qt processes, a disposable copy of
+`tst_dashboard_composition.qml` saved the 1500 × 820 `grabImage(test)` used by
+`DashboardCompositionDifferential::test_surface_samples`. The captioned
+image uses two 714 × 367 crops at `(12, 12)` and `(760, 12)` without resampling.
+The panels occupy `(8, 40)` and `(738, 40)` in the 1460 × 415 review image.
+Decoded 8-bit RGBA matched for each crop across all four processes, and
+extracting each panel from the captioned image reproduced the original crop
+byte-for-byte. This is category A for these two crops under the stated fixture
+and backend only. [Capture evidence policy](island-capture-reproducibility.md#evidence-policy-and-disposition).
+
+Decoded RGBA SHA-256 values:
+
+- Pinned fixture `66d37ce90a58ed3096980dc66de6032dabae8b5ce1833ffd48f29b9d49de03a3`
+- Laboratory `059e99f310b22531d8848d5f27b1e58a67f5700576455fa439e50f16a7945510`
