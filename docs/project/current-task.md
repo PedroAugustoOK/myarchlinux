@@ -2,11 +2,11 @@
 
 - **Round** `island-wallpaper-short-gallery`
 - **Roadmap item** [Compact geometry](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex reviews the short Wallpaper verification and publishes the session handoff.
+- **Status** `Completed`
+- **Next actor and action** Codex resumes the short Wallpaper comparison in the private CPU-backed Wayland fixture. Run the [existing OpenGL and Vulkan controls](../visual/island-wallpaper-experiment.md#private-wayland-validation), then exercise the 320 × 220 gallery to check the resized mask, selected border and title against the software evidence.
 - **Comparison base** `d1114bce44af636a840c50d36e14fe8ac916a197`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `d92dfa70c37ac5a13f22ccc11e5d759f8464f214`
 - **Authorization** Continue isolated preview geometry and keyboard validation using the existing synthetic assets. Publish the reviewed state before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -50,3 +50,14 @@ all 24 Python tests in 139.004 seconds. Qt 6.12.1 offscreen/software
 reported 171 differential passes and the existing software-shadow
 skip, 153 integrated passes, 35 compact passes and 23 straight-bar
 passes. `git diff --check d1114bc` passed.
+
+## Review and session checkpoint
+
+The delivery matched remote `main`. Review checked the compact
+Wallpaper case and the existing search and keyboard case in the
+complete run. The short capture shows the selected border, artwork
+and title inside the shell. The short evidence uses the software
+renderer. The private CPU-backed effect check is the next step.
+
+The five-hour usage window reported 89% before this handoff was
+published. The Island Visual v1 quality gate awaits owner review.
