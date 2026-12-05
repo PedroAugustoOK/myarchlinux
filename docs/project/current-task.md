@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-group-chevron-motion`
 - **Roadmap item** [V23-07 notification history motion](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex confirms publication and the standard regression result, then reviews the motion comparison and its limits.
+- **Status** `Completed`
+- **Next actor and action** Codex publishes a bounded comparison of the individual notification removal and input guard.
 - **Comparison base** `7f7260bd093e90ff77e1ccc08077e774bf03df69`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry adds the laboratory chevron rotation and paired motion test.
+- **Delivery** `3d961136eb480dfb16acb9e0ac1a3f23f9aa4e0e` implements the motion, with the pointer verification updated in `e8abadbe6420ea9a8779e87dfd214b052c363ba9`.
 - **Authorization** Continued visual motion work in the pinned-source, synthetic-notification laboratory.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -44,3 +44,14 @@ mark's symbol to switch to `up`. The mark now retains its drawing and
 rotates. The pointer regression asserts 0°, 180° and 0° through expand and
 collapse, and its focused rerun passed. The complete suite is being repeated
 after this correction.
+
+## Review
+
+Compared the confirmed delivery with `7f7260b`. The fixed down mark
+rotates at the existing 250 ms normal speed and honors the laboratory
+animation flag. The new differential case measures actual intermediate
+angles. The integrated pointer case verifies both rotated endpoints.
+The corrected complete run passed 24 Python tests with 166 differential
+Qt passes and one known software-shadow skip, 148 integrated Qt passes,
+25 compact Qt passes and 23 straight-bar Qt passes. `git diff --check`
+passed.
