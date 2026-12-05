@@ -2,10 +2,11 @@
 
 - **Round** `island-tray-short-menu-viewport`
 - **Roadmap item** [Synthetic tray keyboard navigation](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex checks long synthetic tray menus and nested actions in short preview windows.
+- **Status** `Ready for review`
+- **Next actor and action** Codex reviews the published tray geometry, navigation and capture checks.
 - **Comparison base** `a044a35b8640a03f4197fbfaf6cf6dad5bafede5`
 - **Work branch** `main`
+- **Delivery** The commit publishing this entry.
 - **Authorization** Continue the keyboard-focused preview laboratory with inert tray actions. Publish evidence and a resumable checkpoint before the session usage limit.
 
 > Siga com o desenvolvimento e pare somente quando a o limite de cinco horas estiver perto de finazalzar.
@@ -28,3 +29,23 @@
 The [Calendar shell correction](../visual/island-compact-geometry.md#calendar-shell-at-height-360)
 was delivered in `d858fc4` and reviewed in `a044a35`. The short
 shell fits and the complete month grid retains its dimensions.
+
+## Result
+
+The [long tray check](../visual/island-tray-menu-experiment.md#long-tray-menus-in-short-windows)
+found shell overflow and a hidden parent row on return from a
+submenu after a height-only cap. The tray now fits its host
+viewport and reveals the selection after the column places its
+rows. The test selects the submenu's last row, restores the
+parent on Back and verifies an inert nested activation with Enter.
+
+## Verification
+
+The compact case passed at scales 1, 1.25, 1.5 and 2 in both
+routes. The standard tray capture fixture passed ten Qt steps and
+produced eleven dimension-checked PNGs with distinct menu states.
+`python -m unittest discover -s tests -v` passed all 24 Python
+tests in 137.044 seconds. Qt 6.12.1 offscreen/software reported
+171 differential passes and the existing software-shadow skip,
+153 integrated passes, 34 compact passes and 23 straight-bar
+passes. `git diff --check a044a35` passed.

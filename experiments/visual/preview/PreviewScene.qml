@@ -299,6 +299,7 @@ Rectangle {
     }
     Component { id: trayMenuPanel; Panels.TrayMenu {
         app:scene.pinnedTrayApp; animationsEnabled:scene.animationsEnabled
+        availableHeight: Math.max(0, scene.height - 60)
         onVisibleChanged: {
             if (visible && host.isOpen && host.currentPanel.startsWith("systemTray_"))
                 forceActiveFocus()

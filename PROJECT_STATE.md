@@ -93,6 +93,8 @@ collects the measured contracts and differences for owner review.
 - V32-02 capture reproducibility: **partially resolved; investigation suspended**.
 - V32-03 tray keyboard navigation: **resolved in the synthetic preview**.
   [Qt keyboard and focus evidence](docs/visual/island-tray-menu-experiment.md#v32-03-keyboard-navigation).
+  [Long menus in short windows](docs/visual/island-tray-menu-experiment.md#long-tray-menus-in-short-windows)
+  retain the parent row in view after returning from a submenu.
 - V32-05 System Usage: **resolved for the synthetic selector contract**,
   with [device marks and popup bounds](docs/visual/island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds)
   validated in Qt. [Short-window selectors](docs/visual/island-system-usage-experiment.md#keyboard-selectors-in-short-windows)
@@ -184,8 +186,8 @@ collects the measured contracts and differences for owner review.
 
 The [repository test command](docs/project/CHATGPT.md#validation-environments)
 now discovers the [straight-bar Qt suite](docs/audits/2026-12-04-straight-bar-wayland-host.md#straight-bar-qt-suite-discovery).
-The complete short Calendar run reported 24 Python passes, with 171 differential
-Qt passes and one skip, 153 integrated Qt passes, 33 compact Qt passes,
+The complete short tray-menu run reported 24 Python passes, with 171 differential
+Qt passes and one skip, 153 integrated Qt passes, 34 compact Qt passes,
 and 23 straight-bar Qt passes. The known software-shadow skip, the [pinned
 WidgetLoader warning](docs/visual/island-center-expansion.md#widgetloader-warning-provenance)
 and [Wallpaper incubation messages](docs/visual/island-wallpaper-experiment.md#bounded-wallpaper-loader-lifecycle-diagnostic) remain.

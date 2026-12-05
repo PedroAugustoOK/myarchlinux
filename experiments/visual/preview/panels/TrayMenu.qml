@@ -6,6 +6,7 @@ Item {
     id:root
     required property var app
     property bool animationsEnabled:true
+    property real availableHeight: Infinity
     property var menuStack:[]
     property real contentSlideX:0
     property real contentOpacity:1
@@ -18,7 +19,7 @@ Item {
     signal actionRequested(string appId,string itemId,var path,bool checked)
     objectName:"trayMenu"
     implicitWidth:Math.max(220,Math.min(340,Math.max(headerLabel.implicitWidth+40,itemsColumn.implicitWidth)))
-    implicitHeight:Math.max(120,Math.min(380,header.height+17+itemsColumn.implicitHeight))
+    implicitHeight:Math.min(availableHeight, Math.max(120, Math.min(380, header.height + 17 + itemsColumn.implicitHeight)))
     width:implicitWidth; height:implicitHeight
     function normalize(items) {
         let out=[],pending=null
@@ -103,6 +104,10 @@ Item {
         contentWidth:availableWidth; contentHeight:itemsColumn.implicitHeight; ScrollBar.horizontal.policy:ScrollBar.AlwaysOff
         ScrollBar.vertical:ScrollBar { id:vbar; active:true; policy:ScrollBar.AsNeeded; width:4; contentItem:Rectangle { implicitWidth:4; radius:2; color:"#a77ef5"; opacity:vbar.active ? 0.6 : 0; Behavior on opacity { enabled:root.animationsEnabled; NumberAnimation { duration:150 } } } }
         Column { id:itemsColumn; width:scroll.availableWidth; spacing:8; opacity:root.contentOpacity; transform:Translate { x:root.contentSlideX }
+            onPositioningComplete: {
+                if (root.activeFocus)
+                    Qt.callLater(root.ensureSelectionVisible)
+            }
             Repeater {
                 id:items
                 model:root.displayedItems

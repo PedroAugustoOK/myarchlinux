@@ -79,3 +79,22 @@ The Qt 6.12.1 offscreen/software focused tray fixture reported six
 passes. The final complete isolated suite reported 19 Python,
 128 differential Qt, 148 integrated Qt and 16 compact Qt passes
 with zero failures and the known differential software-shadow skip.
+
+## Long tray menus in short windows
+
+The [compact case](../../tests/compact35/tst_access.qml) exercises a
+16-row synthetic menu and a 16-row submenu at 320 logical units
+wide in both host routes. In the baseline the shell extended past
+the scene after shrinking to height 360. A height cap revealed
+another failure on returning from the submenu. The parent selection
+was restored, but its row lay outside the viewport after the list
+was rebuilt.
+
+The [tray menu](../../experiments/visual/preview/panels/TrayMenu.qml)
+now caps its height to the preview host budget and reveals the
+keyboard selection after the menu column has positioned its rows.
+The test measures the full selected row after resizing, navigating
+to the submenu's end and returning to its parent. Enter delivers
+the expected synthetic application, submenu path and item ID.
+The case passed at scales 1, 1.25, 1.5 and 2 on Qt 6.12.1
+offscreen/software.

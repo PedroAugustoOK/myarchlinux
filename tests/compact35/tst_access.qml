@@ -674,6 +674,66 @@ TestCase {
         }
     }
 
+    function test_long_tray_menu_in_short_viewport() {
+        for (const single of [false, true]) {
+            const scene = sceneAt(320, single)
+            const parentIndex = 12
+            const roots = Array.from({ length: 16 }, (_, index) => ({
+                id: "root-" + index, text: "Synthetic action " + index, enabled: index !== 4
+            }))
+            const leaves = Array.from({ length: 16 }, (_, index) => ({
+                id: "leaf-" + index, text: "Synthetic nested action " + index
+            }))
+            roots[parentIndex].children = leaves
+            scene.trayApplications = [{ id: "short-tray", title: "Synthetic tray menu", children: roots }]
+            scene.trayVisible = true
+            const menu = open(scene, "systemTray_0")
+            const pill = scene.targetPill(scene.controller.activeIslandTarget)
+            const scroll = findChild(menu, "trayScroll")
+            function selectedRowFits() {
+                const entry = menu.displayedItems[menu.selectedIndex]
+                const row = entry && findChild(menu, "trayItem-" + entry.id)
+                if (!reachable(row, scene))
+                    return false
+                const top = row.mapToItem(scroll, 0, 0).y
+                return top >= -0.5 && top + row.height <= scroll.height + 0.5
+            }
+
+            tryVerify(() => menu.activeFocus)
+            for (let key = 0; menu.selectedIndex < parentIndex && key < roots.length; ++key)
+                keyClick(Qt.Key_Down)
+            compare(menu.selectedIndex, parentIndex)
+            tryVerify(selectedRowFits)
+            scene.animationsEnabled = true
+            scene.height = 360
+            tryVerify(() => pill.mapToItem(scene, 0, pill.height).y <= scene.height + 0.5,
+                      800, "the long tray menu fits the short window")
+            compare(menu.selectedIndex, parentIndex)
+            tryVerify(selectedRowFits)
+
+            keyClick(Qt.Key_Right)
+            compare(menu.menuStack.length, 2)
+            for (let index = 1; index < leaves.length; ++index)
+                keyClick(Qt.Key_Down)
+            compare(menu.selectedIndex, leaves.length - 1)
+            tryVerify(selectedRowFits)
+            keyClick(Qt.Key_Left)
+            compare(menu.menuStack.length, 1)
+            compare(menu.selectedIndex, parentIndex)
+            tryVerify(selectedRowFits)
+
+            keyClick(Qt.Key_Right)
+            compare(menu.selectedIndex, 0)
+            tryVerify(selectedRowFits)
+            keyClick(Qt.Key_Return)
+            compare(scene.lastTrayIntent.applicationId, "short-tray")
+            compare(scene.lastTrayIntent.itemId, leaves[0].id)
+            compare(scene.lastTrayIntent.path, [roots[parentIndex].id])
+            tryVerify(() => !scene.controller.isOpen)
+            scene.destroy()
+        }
+    }
+
     function test_popup_resize() {
         let s=sceneAt(320,false), p=open(s,"systemUsage"), combo=findChild(p,"gpuSelector")
         mouseClick(combo,combo.width/2,combo.height/2); tryVerify(()=>combo.popup.visible)
