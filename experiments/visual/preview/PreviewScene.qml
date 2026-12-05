@@ -246,7 +246,12 @@ Rectangle {
     Component { id: controlPanel; Panels.ControlCenterViewport { state: synthetic; animationsEnabled: scene.animationsEnabled; availableWidth:Math.max(0,scene.width - 64); availableHeight:Math.max(0,scene.height - 60) } }
     Component {
         id: calendarPanel
-        Visual.CalendarWidget { today: scene.clock.currentTime; calendarLocale: Qt.locale(scene.calendarLocaleName); calendarWidth: Math.min(320, Math.max(0, scene.width - 64)) }
+        Visual.CalendarWidget {
+            objectName: "calendarPanel"
+            today: scene.clock.currentTime
+            calendarLocale: Qt.locale(scene.calendarLocaleName)
+            calendarWidth: Math.min(320, Math.max(0, scene.width - 64))
+        }
     }
     Component {
         id: notificationCenterPanel
@@ -304,7 +309,17 @@ Rectangle {
     QtObject {
         id: metrics
         function compactResizable(name) { return name === "dashboard" || name === "calendar" || name === "wallpaper" || name === "systemUsage" || name === "music" || name === "controlCenter" || name === "launcher" || name === "clipboard" || name === "notificationsCenter" || name === "powerMenu" || name === "screenshot" || name.startsWith("systemTray_") }
-        function getTargetPadding(name) { return name === "" || name === "powerMenu" || name === "screenshot" ? 0 : 16 }
+        function getTargetPadding(name) {
+            if (name === "" || name === "powerMenu" || name === "screenshot")
+                return 0
+            const calendar = name === "calendar" ? center.activeItem : null
+            if (calendar?.objectName === "calendarPanel") {
+                const spareHeight = barArea.height - barArea.y - calendar.implicitHeight
+                if (spareHeight >= 0)
+                    return Math.min(16, Math.floor(spareHeight / 2))
+            }
+            return 16
+        }
         function getTargetWidth(name, item, ignored) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item && item.implicitWidth > 0 ? (compactResizable(name) ? Math.min(item.implicitWidth + getTargetPadding(name)*2, Math.max(0, scene.width-32)) : item.implicitWidth + getTargetPadding(name)*2) : 24) : 192 }
         function getTargetHeight(name, item) { return (name === "dashboard" || name === "calendar" || name === "music" || name === "controlCenter" || name === "notificationsCenter" || name === "launcher" || name === "clipboard" || name === "powerMenu" || name === "screenshot" || name === "systemUsage" || name === "wallpaper" || name.startsWith("systemTray_")) ? (item && item.implicitHeight > 0 ? item.implicitHeight + getTargetPadding(name)*2 : 36) : 122 }
         function getTargetRadius(name) { return name === "powerMenu" || name === "screenshot" ? 12 : 32 }

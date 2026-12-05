@@ -196,3 +196,25 @@ adds the panel padding.
 These are settled default geometry observations. Popups, expanded
 rows, text input and longer models have individual interaction
 evidence. Calendar's short shell is the next bounded case.
+
+### Calendar shell at height 360
+
+The [Calendar case](../../tests/compact35/tst_access.qml) reproduced
+the shell overflow at height 360. The [preview host](../../experiments/visual/preview/PreviewScene.qml)
+now limits Calendar's outer padding when the natural calendar content
+would exceed the available shell height with full padding. At the
+measured short height, the six-week grid continues to use its normal
+content and cell dimensions.
+At heights where the complete content exceeds the available shell
+budget, the host keeps its standard padding. The 200-unit integrated
+fixture checks pill interpolation under that condition.
+
+The compact case checks all 42 cells, Tab focus and Right and Home
+month navigation at widths 320 and 640 in both routes. Returning to
+height 720 restores 16-unit padding. Shrinking back with animations
+enabled fits the shell and keeps the focused Calendar and all six
+weeks visible. Focused checks passed at scales 1, 1.25, 1.5 and 2.
+Repeating the 72-observation inventory at scale 1 measured the four
+short Calendar shells at y = 12 with height 343. Their content
+widths and heights matched the earlier samples, and the other 68
+observations matched their earlier logical bounds.

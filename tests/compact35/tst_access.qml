@@ -201,6 +201,56 @@ TestCase {
             scene.destroy()
         }
     }
+    function test_calendar_shell_in_short_viewport() {
+        for (const single of [false, true]) {
+            for (const width of [320, 640]) {
+                const scene = sceneAt(width, single)
+                scene.height = 360
+                scene.forceActiveFocus()
+                const calendar = open(scene, "calendar")
+                const pill = scene.targetPill(scene.controller.activeIslandTarget)
+                const grid = findChild(calendar, "calendarGrid")
+                const cells = () => grid.contentItem.children.filter(child => child.objectName.startsWith("calendarDay-"))
+                tryVerify(() => pill.mapToItem(scene, 0, pill.height).y <= scene.height + 0.5,
+                          600, "the Calendar shell fits the short scene")
+                tryVerify(() => cells().length === 42)
+                const monthFits = () => cells().every(cell => {
+                    const top = cell.mapToItem(scene, 0, 0).y
+                    const bottom = cell.mapToItem(scene, 0, cell.height).y
+                    return top >= -0.5 && bottom <= scene.height + 0.5 && reachable(cell, scene)
+                })
+                verify(monthFits(), "all six calendar weeks remain visible")
+                const contentWidth = calendar.width
+                const contentHeight = calendar.height
+                const cellHeight = cells()[0].height
+                const shortShellHeight = pill.height
+                for (let tabs = 0; !calendar.activeFocus && tabs < 12; ++tabs)
+                    keyClick(Qt.Key_Tab)
+                verify(calendar.activeFocus)
+                keyClick(Qt.Key_Right)
+                compare(calendar.viewMonth, 11)
+                tryVerify(monthFits)
+                keyClick(Qt.Key_Home)
+                verify(calendar.isCurrentMonth)
+
+                scene.height = 720
+                tryCompare(pill, "height", contentHeight + 32)
+                verify(pill.height > shortShellHeight)
+                compare(calendar.width, contentWidth)
+                compare(calendar.height, contentHeight)
+                compare(cells()[0].height, cellHeight)
+                verify(calendar.activeFocus)
+
+                scene.animationsEnabled = true
+                scene.height = 360
+                tryVerify(() => pill.mapToItem(scene, 0, pill.height).y <= scene.height + 0.5)
+                tryVerify(monthFits)
+                verify(calendar.activeFocus)
+                scene.destroy()
+            }
+        }
+    }
+
     function test_notification_history_header_keyboard() {
         for (const single of [false, true]) {
             const scene = sceneAt(320, single)

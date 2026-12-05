@@ -47,8 +47,9 @@ collects the measured contracts and differences for owner review.
   stay reachable at 320 × 220, including the selected action in a row
   taller than the visible list.
   The [short bounds inventory](docs/visual/island-compact-geometry.md#short-viewport-inventory)
-  found a 7-unit Calendar shell overflow at height 360. The other
-  eleven default panels fit at the measured sizes.
+  found a 7-unit Calendar shell overflow at height 360.
+  [Adaptive Calendar padding](docs/visual/island-compact-geometry.md#calendar-shell-at-height-360)
+  keeps the full month grid and shell visible at both measured widths.
 - V23-03 icon fidelity: **partially resolved; active refinement concluded**;
   remaining visual differences are proposed for acceptance, not user-approved.
 - V23-04 Music artwork: **resolved for the synthetic cover** on private
@@ -183,8 +184,8 @@ collects the measured contracts and differences for owner review.
 
 The [repository test command](docs/project/CHATGPT.md#validation-environments)
 now discovers the [straight-bar Qt suite](docs/audits/2026-12-04-straight-bar-wayland-host.md#straight-bar-qt-suite-discovery).
-The complete short System Usage run reported 24 Python passes, with 171 differential
-Qt passes and one skip, 153 integrated Qt passes, 32 compact Qt passes,
+The complete short Calendar run reported 24 Python passes, with 171 differential
+Qt passes and one skip, 153 integrated Qt passes, 33 compact Qt passes,
 and 23 straight-bar Qt passes. The known software-shadow skip, the [pinned
 WidgetLoader warning](docs/visual/island-center-expansion.md#widgetloader-warning-provenance)
 and [Wallpaper incubation messages](docs/visual/island-wallpaper-experiment.md#bounded-wallpaper-loader-lifecycle-diagnostic) remain.
