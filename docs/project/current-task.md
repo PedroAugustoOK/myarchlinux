@@ -2,10 +2,11 @@
 
 - **Round** `straight-bar-host-run-guide`
 - **Roadmap item** [V32-04 runtime host](../../ROADMAP.md#defect-register)
-- **Status** `Authorized`
-- **Next actor and action** Codex adds the experimental host commands to the README and runs them inside the private Wayland setup.
+- **Status** `Ready for review`
+- **Next actor and action** Codex confirms the published run guide and reviews the command, adapter and visual reference links.
 - **Comparison base** `058fe683cbea789a38c5e2a08a8105aa5d33241d`
 - **Work branch** `main`
+- **Delivery** The commit publishing this entry adds the run guide and command validation.
 - **Authorization** Continue the experimental straight-bar work and document its existing launch, control and recovery commands.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -28,3 +29,12 @@
 
 The compact synthetic notification groups gained keyboard expansion in
 `52e9f05`. The standard regression and review were published in `058fe68`.
+
+## Result
+
+The [README](../../README.md#try-the-experimental-bar-in-hyprland) covers
+launch, config-path IPC, Escape, shutdown and six opt-in settings.
+The [command probe](../audits/2026-12-04-straight-bar-wayland-host.md#run-guide-command-validation)
+passed in two isolated sessions, including reservation cleanup and an
+explicit NetworkManager relaunch. All 18 local README links and the six
+settings were checked against their destinations and QML declarations.

@@ -86,6 +86,8 @@ collects the measured contracts and differences for owner review.
   and support keyboard activation in the Qt preview. The
   [clock](docs/audits/2026-12-04-straight-bar-wayland-host.md#local-clock) reads
   local date and time, with both display formats verified in isolation.
+  The [run guide](README.md#try-the-experimental-bar-in-hyprland) lists
+  config-path launch, IPC and stop commands and the opt-in adapter settings.
 - [Two virtual outputs and fullscreen](docs/audits/2026-12-04-straight-bar-wayland-host.md#two-virtual-outputs-and-fullscreen)
   confirmed a single reservation, panel placement, launcher focus restoration
   and recovery after output removal. The [launcher IPC command](docs/audits/2026-12-04-straight-bar-wayland-host.md#launcher-command-across-output-replacement)

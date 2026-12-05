@@ -636,3 +636,22 @@ The complete repository run reported 24 Python passes in 127.1 seconds.
 Its nested Qt suites reported 165 differential passes and one software-shadow
 skip, 22 compact passes, 148 integrated passes, and 23 straight-bar passes.
 The straight-bar suite took 1.66 seconds inside the complete run.
+
+## Run guide command validation
+
+Two private nested Hyprland sessions used Quickshell 0.3.2 to exercise the
+[README commands](../../README.md#try-the-experimental-bar-in-hyprland).
+The detached host reserved 26 units on the first output. Selecting the
+instance by its absolute QML path found the launcher and panel IPC targets.
+The launcher and Wi-Fi opened and closed with Escape, and the existing Qt
+client received a new character after each dismissal. The other five panel
+commands opened and closed their named layers when repeated. Killing the
+instance by config path released its reservation. Relaunching with the
+explicit NetworkManager setting opened Wi-Fi again and stopped cleanly,
+with unavailable D-Bus endpoints as in the original private fixture.
+
+For the keyboard checks the same virtual keyboard was present before either
+overlay opened. Earlier attempts that attached or replaced the keyboard
+after mapping gave inconsistent Escape delivery or focus restoration in
+the fixture. These results cover the private Wayland session and service
+opt-ins retain their individual evidence above.
