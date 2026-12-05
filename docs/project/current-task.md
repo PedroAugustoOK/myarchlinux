@@ -2,11 +2,11 @@
 
 - **Round** `island-notification-group-clipping`
 - **Roadmap item** [V23-07](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex verifies the published delivery against the plan and records the follow-up for the opening timing discrepancy.
+- **Status** `Completed`
+- **Next actor and action** Codex opens a bounded V23-07 timing round. In the paired clipping case, record the trigger and first height change for each wrapper on a shared clock. Compare samples against both the trigger and each wrapper's first movement in focused and complete differential runs before considering any presentation change.
 - **Comparison base** `ad3e1a54a4656a570a197de56be0e464d8b17be5`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry.
+- **Delivery** `604a0ddea073bfcff3650b1c6892c67728078664`
 - **Authorization** Resume the published V23-07 handoff within the isolated visual laboratory.
 
 > Veja o estado atual do repositório e retome o trabalho de onde paramos.
@@ -49,3 +49,12 @@ the nested suites reported 167 differential passes with the existing
 software-shadow skip, 149 integrated passes, 26 compact passes and
 23 straight-bar passes. The differential suite completed in 40.379
 seconds of Qt time. `git diff --check ad3e1a5` passed.
+
+## Review
+
+The delivery matched remote `main`. Review compared it with the
+recorded base and checked the differential log and Minflair revision.
+The new case verifies child identity, matched inputs, partial exposure
+and settled endpoints. Motion gap values are observations from the
+sampler. The larger opening sample needs timing evidence to establish
+its cause. The visual quality gate still awaits owner review.
