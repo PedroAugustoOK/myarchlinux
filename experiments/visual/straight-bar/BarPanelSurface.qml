@@ -11,6 +11,7 @@ PanelWindow {
     required property int barHeight
     property int preferredWidth: 384
     required property int preferredHeight
+    property bool keyboardRequested: false
 
     visible: false
     color: "transparent"
@@ -26,9 +27,10 @@ PanelWindow {
     implicitHeight: Math.min(preferredHeight, screen.height - barHeight - 16)
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    WlrLayershell.keyboardFocus: keyboardRequested ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
-    function openPanel() {
+    function openPanel(requestKeyboard: bool): void {
+        keyboardRequested = requestKeyboard
         visible = true
         Qt.callLater(() => {
             if (surface.visible)

@@ -10,6 +10,7 @@ ShellRoot {
     id: shell
 
     readonly property ShellScreen barScreen: Quickshell.screens[0] ?? null
+    readonly property var currentBar: Array.from(outputs.instances).find(window => window.modelData === shell.barScreen)
 
     SystemClock {
         id: systemClock
@@ -20,8 +21,15 @@ ShellRoot {
         target: "launcher"
 
         function toggle(): void {
-            const bar = Array.from(outputs.instances).find(window => window.modelData === shell.barScreen)
-            bar?.toggleLauncher()
+            shell.currentBar?.toggleLauncher()
+        }
+    }
+
+    IpcHandler {
+        target: "panel"
+
+        function toggle(name: string): bool {
+            return shell.currentBar?.togglePanel(name, true) ?? false
         }
     }
 
@@ -52,6 +60,24 @@ ShellRoot {
                 launcherSurface.toggle()
             }
 
+            function togglePanel(name: string, fromKeyboard: bool): bool {
+                if (!Object.keys(panels).includes(name))
+                    return false
+                if (launcherSurface.visible)
+                    launcherSurface.toggle()
+
+                const target = panels[name]
+                for (const surface of Object.values(panels)) {
+                    if (surface !== target)
+                        surface.closePanel()
+                }
+                if (target.visible)
+                    target.closePanel()
+                else
+                    target.openPanel(fromKeyboard)
+                return true
+            }
+
             TopBar {
                 id: bar
                 anchors.fill: parent
@@ -69,17 +95,7 @@ ShellRoot {
                     else
                         Hyprland.dispatch(`workspace ${workspace}`)
                 }
-                onPanelRequested: name => {
-                    const target = barWindow.panels[name]
-                    for (const surface of Object.values(barWindow.panels)) {
-                        if (surface !== target)
-                            surface.closePanel()
-                    }
-                    if (target.visible)
-                        target.closePanel()
-                    else
-                        target.openPanel()
-                }
+                onPanelRequested: name => barWindow.togglePanel(name, false)
             }
 
             LauncherSurface {

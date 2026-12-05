@@ -561,6 +561,32 @@ duplicate-registration assertion. Passing `/dev/null` instead of a render
 node failed the prerequisite check. This executable check complements the
 earlier fullscreen and keyboard-focus evidence.
 
+## Keyboard entry for status panels
+
+In the experimental straight-bar host, an external keyboard shortcut can
+call the same configuration-lifetime command as this CLI example:
+
+```sh
+quickshell ipc -p "$PWD/experiments/visual/straight-bar/shell.qml" call panel toggle wifi
+```
+
+The accepted targets are `wifi`, `bluetooth`, `volume`, `monitor`, `ai` and
+`systemTray`. The call reports `true` when it handles a toggle and `false`
+when the name is unknown or the bar output has no delegate. An IPC-opened
+panel requests exclusive keyboard input while mapped and closes with
+Escape or another toggle. Opening it closes the previous panel or launcher.
+Opening the launcher closes the panel. Pointer-opened panels use on-demand
+keyboard interactivity. The command does not install a desktop shortcut.
+
+Three private runs toggled all six surfaces, exercised panel and launcher
+switching in both directions, and checked that an unknown name left the
+current panel open. A continuous virtual keyboard typed an initial marker
+into the Qt client, closed the IPC-opened Wi-Fi panel with Escape, then
+extended the marker in the original client. The Wayland trace reported
+exclusive interactivity for each IPC-opened panel and on-demand interactivity
+for pointer-opened Wi-Fi. The bar reservation stayed at 26. The 23 straight-bar
+Qt checks and the private output recovery probe passed.
+
 ## Read-only Hyprland Monitors pilot
 
 `MYARCH_MONITORS=hyprland` enables the read-only Monitors panel in
