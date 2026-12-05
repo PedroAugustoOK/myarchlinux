@@ -2,11 +2,11 @@
 
 - **Round** `straight-bar-launcher-ipc-lifetime`
 - **Roadmap item** [V32-04 runtime host, layer-shell and multi-output](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex confirms remote delivery and reviews both configuration entry points and their evidence.
+- **Status** `Completed`
+- **Next actor and action** Codex publishes a read-only Hyprland Monitors panel plan, using the private two-output environment to verify the data source.
 - **Comparison base** `21cfcc591e2300077a2c1723379c0149da329564`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry implements the launcher command lifetime fix.
+- **Delivery** `d2b2e33b3beaf9d5c7c9e5ebe17fa4fc93bd6926` on `origin/main`.
 - **Authorization** Owner-authorized continuation inside the experimental host and private validation setup.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -42,3 +42,14 @@ appropriate surface. The [audit](../audits/2026-12-04-straight-bar-wayland-host.
 records three passing private output turnover runs and a launcher-only
 desktop-entry activation from disposable XDG paths. The logs showed no
 duplicate target warning. The four desktop-entry Python checks passed.
+
+## Review
+
+Compared the published delivery with `21cfcc5`. Both entry points still
+export `launcher toggle(): void`. The straight-bar handler selects the
+delegate matching the current screen and safely returns when the list has
+no match. The shared surface still owns its deferred open and close logic.
+The source check found one launcher handler in each entry point and zero in
+the shared surface. The review checked the standalone registration output
+and its private host log. `git diff --check` passed. No runtime source
+changes were needed during review.
