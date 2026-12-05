@@ -444,6 +444,8 @@ The repository run of the initial sampling control reported 24 Python
 passes, 165 paired Qt passes and one software-shadow skip, 148 integrated
 Qt passes, 22 compact Qt passes and 23 straight-bar Qt passes. The settled
 focused processes each reported three passes including setup and cleanup.
+The standard run at `1212173` reproduced the settled raster counts and
+the same Python and nested Qt totals.
 
 ### Wide Dashboard review capture
 

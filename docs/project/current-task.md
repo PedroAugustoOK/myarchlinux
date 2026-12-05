@@ -2,11 +2,11 @@
 
 - **Round** `island-dashboard-wide-review-capture`
 - **Roadmap item** [V23-05 Dashboard cards](../../ROADMAP.md#defect-register)
-- **Status** `Ready for review`
-- **Next actor and action** Codex verifies publication and reruns the standard repository suite against the settled fixture.
+- **Status** `Completed`
+- **Next actor and action** Codex publishes a bounded plan for keyboard access to the contribution grid and quote action in the compact Dashboard lab.
 - **Comparison base** `43daa9271963da3607af66af13d60f6065a1f507`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry adds the labeled capture and the corrected measurement.
+- **Delivery** `12121739fea806e1162b43d886196fdeafa318d7` on `origin/main`.
 - **Authorization** Continued visual specification evidence inside the pinned-source laboratory and approved synthetic fixture scope.
 
 > Verifique o estado atual do repositório e retome exatamente de onde o trabalho parou.
@@ -46,6 +46,17 @@ shows both complete quote and author strings. Four independent focused runs
 and matched decoded pixels for each panel support the published review image.
 The regional sample counts now reference the settled quote. The earlier
 unsettled comparison is documented as a control.
+
+## Review
+
+Compared the confirmed delivery with `43daa92`. The two panel crops in the
+committed image decode to the same RGBA samples as the four private capture
+processes. The scene shows the matched quote and author and the documentation
+explicitly identifies the icon and avatar fixture limitations. The standard
+run passed 24 Python tests and reported 165 differential Qt passes and one
+software-shadow skip, 148 integrated Qt passes, 22 compact Qt passes and 23
+straight-bar Qt passes. The full differential run reproduced the focused
+settled raster metrics. `git diff --check` passed.
 
 ## Last completed round
 
