@@ -7,10 +7,11 @@ plan, including used percentages and renewal labels for the five-hour and
 weekly windows. These values are sample data, and the experimental Quickshell
 host displays the disconnected view.
 
-**Iniciar Codex** previews launching in `~/Documents/IAs/Codex`.
-**Editar AGENTS.md** previews opening `~/Documents/IAs/Codex/AGENTS.md`
-in an editor. Both buttons display local simulation feedback. The folder and
-file paths are design targets.
+Two icons sit at the right of the IA heading. The play icon, **Iniciar Codex**,
+previews launching in `~/Documents/IAs/Codex`. The pencil,
+**Editar AGENTS.md**, previews opening `~/Documents/IAs/Codex/AGENTS.md`.
+The controls have hover tooltips and accessible names. Both show local
+simulation feedback below the panel content.
 
 | Preview | Details |
 | --- | --- |
@@ -18,10 +19,14 @@ file paths are design targets.
 | [Example](example.png) | A sample agent, plan and two usage windows |
 | [Compact keyboard view](compact.png) | Both actions stay visible, including the file path shown by Edit |
 
-Run `./experiments/visual/straight-bar/run.sh` and open **IA**. Press `Space`
-on **Exemplo** to switch to the sample values. Use `Tab` to focus the content
-and `↑` or `↓` to scroll it, then `Esc` to close.
-Use `Tab` to reach the two footer actions and `Space` to activate them.
+Run `./experiments/visual/straight-bar/run.sh` and open **IA**. Focus starts
+on the play icon. Use `Tab` to move to the pencil, the scrolling content and
+the **Exemplo** toggle. `Space` activates the focused button, `↑` or `↓`
+scrolls the content, and `Esc` closes the panel.
 
 [AgentPanel.qml](../../../../experiments/visual/straight-bar/AgentPanel.qml)
 contains the layout and local sample values.
+
+The Material Symbols Rounded subset adds `play_arrow` and `edit` from the
+same pinned font revision. [Font source](https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf) ·
+[Bundled Apache 2.0 license](../../../../experiments/visual/straight-bar/fonts/Apache-2.0-Material-Symbols.txt).

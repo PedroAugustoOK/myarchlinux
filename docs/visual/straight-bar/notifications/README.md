@@ -31,8 +31,8 @@ runtime integration. [Experimental host commands](../runtime-pilots.md#try-the-e
 - [TopBar.qml](../../../../experiments/visual/straight-bar/TopBar.qml)
   defines the bell, including its muted icon.
 
-The Material Symbols Rounded subset adds notifications, notifications off,
-event and download to the 20 existing glyphs. The subset was rebuilt with
+The Notifications design added notifications, notifications off, event and
+download to the 20 existing glyphs. The subset was rebuilt with
 FontTools 4.61.1 from the same source revision and retains the font metadata.
 [Pinned upstream font](https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf) ·
 [Bundled Apache 2.0 license](../../../../experiments/visual/straight-bar/fonts/Apache-2.0-Material-Symbols.txt).

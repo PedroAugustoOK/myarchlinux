@@ -31,10 +31,7 @@ Popup {
     onAboutToShow: actionFeedback = ""
     onOpened: {
         scroll.resetScroll()
-        if (allowExample)
-            exampleButton.forceActiveFocus()
-        else
-            startButton.forceActiveFocus()
+        startButton.forceActiveFocus()
     }
 
     background: Rectangle {
@@ -65,20 +62,20 @@ Popup {
                 font.pixelSize: 19
             }
 
-            RadioRow {
-                id: exampleButton
+            AgentAction {
+                id: startButton
 
-                objectName: "agentExample"
-                visible: panel.allowExample
-                text: checked ? qsTr("Exemplo ativo") : qsTr("Exemplo")
-                Accessible.name: qsTr("Exibir dados de exemplo")
-                checkable: true
-                selected: checked
-                fill: "transparent"
-                fontFamily: panel.fontFamily
-                cornerRadius: 0
-                focusBorderWidth: 2
-                onClicked: scroll.resetScroll()
+                objectName: "agentStartCodex"
+                label: qsTr("Iniciar Codex")
+                glyph: "\ue037"
+                onClicked: panel.actionFeedback = qsTr("Início simulado em %1").arg(panel.codexDirectory)
+            }
+
+            AgentAction {
+                objectName: "agentEditInstructions"
+                label: qsTr("Editar AGENTS.md")
+                glyph: "\uf097"
+                onClicked: panel.actionFeedback = qsTr("Edição simulada de %1/AGENTS.md").arg(panel.codexDirectory)
             }
         }
 
@@ -200,29 +197,9 @@ Popup {
             }
         }
 
-        ColumnLayout {
+        RowLayout {
             Layout.fillWidth: true
-            spacing: 4
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 6
-
-                AgentAction {
-                    id: startButton
-
-                    objectName: "agentStartCodex"
-                    text: qsTr("Iniciar Codex")
-                    fill: "#383045"
-                    onClicked: panel.actionFeedback = qsTr("Início simulado em %1").arg(panel.codexDirectory)
-                }
-
-                AgentAction {
-                    objectName: "agentEditInstructions"
-                    text: qsTr("Editar AGENTS.md")
-                    onClicked: panel.actionFeedback = qsTr("Edição simulada de %1/AGENTS.md").arg(panel.codexDirectory)
-                }
-            }
+            spacing: 6
 
             StatusText {
                 objectName: "agentActionFeedback"
@@ -232,14 +209,53 @@ Popup {
                 elide: Text.ElideNone
                 font.pixelSize: 11
             }
+
+            RadioRow {
+                id: exampleButton
+
+                objectName: "agentExample"
+                visible: panel.allowExample
+                text: checked ? qsTr("Exemplo ativo") : qsTr("Exemplo")
+                Accessible.name: qsTr("Exibir dados de exemplo")
+                checkable: true
+                selected: checked
+                fill: "transparent"
+                fontFamily: panel.fontFamily
+                cornerRadius: 0
+                focusBorderWidth: 2
+                onClicked: scroll.resetScroll()
+            }
         }
     }
 
-    component AgentAction: RadioRow {
-        Layout.fillWidth: true
-        fontFamily: panel.fontFamily
-        cornerRadius: 0
-        focusBorderWidth: 2
+    component AgentAction: Button {
+        id: action
+
+        required property string label
+        required property string glyph
+
+        implicitWidth: 32
+        implicitHeight: 32
+        padding: 0
+        Accessible.name: label
+        ToolTip.visible: hovered
+        ToolTip.delay: 450
+        ToolTip.text: label
+
+        background: Rectangle {
+            color: action.hovered || action.down ? "#383045" : "transparent"
+            border.color: panel.accent
+            border.width: action.activeFocus ? 2 : 0
+        }
+
+        contentItem: Text {
+            text: action.glyph
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            color: panel.accent
+            font.family: panel.iconFamily
+            font.pixelSize: 20
+        }
     }
 
     component StatusText: Text {
