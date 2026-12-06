@@ -6,7 +6,7 @@ Window {
     id: preview
 
     readonly property int windowGap: 8
-    readonly property var panels: ({ calendar, wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray })
+    readonly property var panels: ({ calendar, clipboard, wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray })
     readonly property bool levelShortcutsEnabled: !launcher.visible && bar.activePanel === ""
     property int sampleBrightness: 58
 
@@ -38,7 +38,7 @@ Window {
         notificationsMuted: notifications.doNotDisturb
         onWorkspaceRequested: workspace => bar.activeWorkspace = workspace
         onPanelRequested: name => {
-            if ((name === "calendar" || name === "notifications" || name === "ai") && launcher.visible)
+            if ((name === "calendar" || name === "clipboard" || name === "notifications" || name === "ai") && launcher.visible)
                 launcher.close()
             const target = preview.panels[name]
             for (const panel of Object.values(preview.panels)) {
@@ -122,6 +122,22 @@ Window {
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
         fontFamily: bar.textFamily
+    }
+
+    Shortcut {
+        sequence: "F3"
+        context: Qt.ApplicationShortcut
+        onActivated: bar.panelRequested("clipboard")
+    }
+
+    ClipboardPanel {
+        id: clipboard
+
+        parent: preview.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
     }
 
     CalendarPanel {

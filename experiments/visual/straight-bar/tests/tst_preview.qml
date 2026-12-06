@@ -150,6 +150,90 @@ TestCase {
         return [ { tag: "wide", width: 1100, height: 620 }, { tag: "compact", width: 320, height: 220 } ]
     }
 
+    function test_clipboard_data() {
+        return test_wireless_data()
+    }
+
+    function test_clipboard(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        tryCompare(findChild(preview, "topBar"), "width", data.width)
+
+        const clipboard = findChild(preview, "clipboardPanel")
+        const search = findChild(clipboard.contentItem, "clipboardSearch")
+        const details = findChild(clipboard.contentItem, "clipboardPreview")
+        const image = findChild(clipboard.contentItem, "clipboardImage")
+        const content = findChild(clipboard.contentItem, "clipboardPreviewText")
+        const feedback = findChild(clipboard.contentItem, "clipboardFeedback")
+        const empty = findChild(clipboard.contentItem, "clipboardEmpty")
+        const remove = findChild(clipboard.contentItem, "clipboardRemove")
+        const copy = findChild(clipboard.contentItem, "clipboardCopy")
+        keyClick(Qt.Key_F3)
+        tryCompare(clipboard, "opened", true)
+        tryCompare(search, "activeFocus", true)
+        fuzzyCompare(clipboard.x + clipboard.width / 2, data.width / 2, 1)
+        fuzzyCompare(clipboard.y + clipboard.height / 2, data.height / 2, 1)
+        compare(clipboard.filteredEntries.length, 4)
+        compare(clipboard.selectedEntry.title, "Imagem")
+        tryCompare(image, "status", Image.Ready)
+        compare(details.visible, data.width > 320)
+
+        keyClick(Qt.Key_Down)
+        compare(clipboard.selectedEntry.title, "Ajustes do Hyprland")
+        if (data.width === 320) {
+            const history = findChild(clipboard.contentItem, "clipboardHistory")
+            keyClick(Qt.Key_Down)
+            keyClick(Qt.Key_Down)
+            compare(clipboard.selectedEntry.title, "MyArchLinux")
+            tryVerify(() => history.contentY > 0)
+            keyClick(Qt.Key_Up)
+            keyClick(Qt.Key_Up)
+            compare(clipboard.selectedEntry.title, "Ajustes do Hyprland")
+        }
+        keyClick(Qt.Key_Return)
+        compare(feedback.text, "Cópia simulada")
+        compare(content.text, "decoration {\n    rounding = 0\n}")
+
+        search.text = "EXAMPLE.org"
+        tryVerify(() => clipboard.filteredEntries.length === 1)
+        compare(clipboard.selectedEntry.detail, "Link")
+        if (data.width === 320) {
+            const toggle = findChild(clipboard.contentItem, "clipboardTogglePreview")
+            keyClick(Qt.Key_Tab)
+            tryCompare(toggle, "activeFocus", true)
+            keyClick(Qt.Key_Space)
+            compare(details.visible, true)
+            compare(toggle.text, "Voltar")
+            keyClick(Qt.Key_Space)
+            compare(details.visible, false)
+        }
+        compare(content.text, "https://example.org/myarch")
+        remove.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(search, "activeFocus", true)
+        compare(clipboard.entries.length, 3)
+        tryCompare(empty, "visible", true)
+        compare(empty.text, "Nenhum resultado")
+        compare(copy.enabled, false)
+        compare(remove.enabled, false)
+
+        keyClick(Qt.Key_F2)
+        tryCompare(clipboard, "visible", false)
+        const launcher = findChild(preview, "straightBarLauncher")
+        tryCompare(launcher, "opened", true)
+        keyClick(Qt.Key_F3)
+        tryCompare(launcher, "visible", false)
+        tryCompare(clipboard, "opened", true)
+        compare(search.text, "")
+        compare(clipboard.filteredEntries.length, 3)
+        keyClick(Qt.Key_Escape)
+        tryCompare(clipboard, "visible", false)
+    }
+
     function test_level_osd_data() {
         return test_wireless_data()
     }

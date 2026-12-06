@@ -12,20 +12,21 @@ PanelWindow {
     property int preferredWidth: 384
     required property int preferredHeight
     property bool centered: false
+    property bool verticallyCentered: false
     property bool keyboardRequested: false
 
     visible: false
     color: "transparent"
     anchors {
-        top: true
+        top: !surface.verticallyCentered
         right: !surface.centered
     }
     margins {
-        top: surface.barHeight + 8
+        top: surface.verticallyCentered ? 0 : surface.barHeight + 8
         right: 8
     }
     implicitWidth: Math.min(preferredWidth, screen.width - 16)
-    implicitHeight: Math.min(preferredHeight, screen.height - barHeight - 16)
+    implicitHeight: Math.min(preferredHeight, screen.height - (verticallyCentered ? 0 : barHeight) - 16)
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: keyboardRequested ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand

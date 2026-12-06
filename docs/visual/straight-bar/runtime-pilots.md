@@ -25,12 +25,13 @@ terminal. Press Escape or repeat the command to close the overlay.
 ```sh
 quickshell ipc -p "$bar" call launcher toggle
 quickshell ipc -p "$bar" call panel toggle calendar
+quickshell ipc -p "$bar" call panel toggle clipboard
 quickshell ipc -p "$bar" call panel toggle notifications
 quickshell ipc -p "$bar" call panel toggle wifi
 ```
 
-The panel names are `calendar`, `notifications`, `wifi`, `bluetooth`, `volume`,
-`monitor`, `ai` and `systemTray`. To stop the bar and release its reservation, run
+The panel names are `calendar`, `clipboard`, `notifications`, `wifi`,
+`bluetooth`, `volume`, `monitor`, `ai` and `systemTray`. To stop the bar and release its reservation, run
 `quickshell kill -p "$bar"`.
 
 The OSD IPC calls display sample values through the experimental host.

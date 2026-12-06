@@ -55,7 +55,7 @@ ShellRoot {
 
             required property ShellScreen modelData
             readonly property alias levelDisplay: levelOsd
-            readonly property var panels: ({ calendar, wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray })
+            readonly property var panels: ({ calendar, clipboard, wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray })
             screen: modelData
             anchors {
                 top: true
@@ -166,6 +166,27 @@ ShellRoot {
                     clockDate: systemClock.date
                     twelveHourClock: bar.twelveHourClock
                     onClockFormatRequested: twelveHour => bar.twelveHourClock = twelveHour
+                }
+            }
+
+            BarPanelSurface {
+                id: clipboard
+
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight
+                centered: true
+                verticallyCentered: true
+                preferredWidth: clipboardPanel.preferredWidth
+                preferredHeight: clipboardPanel.preferredHeight
+                WlrLayershell.namespace: "myarch-clipboard"
+                panel: ClipboardPanel {
+                    id: clipboardPanel
+
+                    parent: clipboard.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
                 }
             }
 
