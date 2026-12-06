@@ -6,7 +6,7 @@ Window {
     id: preview
 
     readonly property int windowGap: 8
-    readonly property var panels: ({ calendar, wifi, bluetooth, volume, monitor, ai: agent, systemTray: tray })
+    readonly property var panels: ({ calendar, wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray })
 
     width: 1100
     height: 620
@@ -22,9 +22,10 @@ Window {
         width: parent.width
         height: implicitHeight
         activePanel: Object.keys(preview.panels).find(name => preview.panels[name].visible) ?? ""
+        notificationsMuted: notifications.doNotDisturb
         onWorkspaceRequested: workspace => bar.activeWorkspace = workspace
         onPanelRequested: name => {
-            if (name === "calendar" && launcher.visible)
+            if ((name === "calendar" || name === "notifications") && launcher.visible)
                 launcher.close()
             const target = preview.panels[name]
             for (const panel of Object.values(preview.panels)) {
@@ -110,6 +111,16 @@ Window {
 
     MonitorPanel {
         id: monitor
+
+        parent: preview.contentItem
+        x: parent.width - width - preview.windowGap
+        y: bar.height + preview.windowGap
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+    }
+
+    NotificationsPanel {
+        id: notifications
 
         parent: preview.contentItem
         x: parent.width - width - preview.windowGap

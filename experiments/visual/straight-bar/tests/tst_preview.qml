@@ -154,6 +154,99 @@ TestCase {
         return test_wireless_data()
     }
 
+    function test_notifications_data() {
+        return test_wireless_data()
+    }
+
+    function test_notifications(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+
+        const bar = findChild(preview, "topBar")
+        tryCompare(bar, "width", data.width)
+        const bell = findChild(bar, "notifications")
+        const panel = findChild(preview, "notificationsPanel")
+        const quiet = findChild(panel.contentItem, "notificationsQuiet")
+        const history = findChild(panel.contentItem, "notificationsHistory")
+        const archiveAll = findChild(panel.contentItem, "notificationsArchiveAll")
+        const viewport = findChild(panel.contentItem, "notificationsScroll").contentItem
+        const entry = id => findChild(panel.contentItem, "notificationEntry-" + id)
+
+        bell.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        tryCompare(panel, "opened", true)
+        grabImage(preview.contentItem)
+        verify(panel.x >= 8 && panel.x + panel.width <= data.width - 8)
+        verify(panel.y > bar.height && panel.y + panel.height <= data.height - 8)
+        compare(panel.recentEntries.length, 5)
+        tryVerify(() => entry("wifi").activeFocus)
+        keyClick(Qt.Key_Tab)
+        tryVerify(() => entry("bluetooth").activeFocus)
+        keyClick(Qt.Key_Tab)
+        tryVerify(() => entry("update").activeFocus)
+        const action = findChild(panel.contentItem, "notificationAction-update-0")
+        verify(!action.visible)
+        keyClick(Qt.Key_Space)
+        tryCompare(action, "visible", true)
+        keyClick(Qt.Key_Tab)
+        tryCompare(action, "activeFocus", true)
+        if (data.height === 220) {
+            grabImage(preview.contentItem)
+            tryVerify(() => {
+                const position = action.mapToItem(viewport, 0, 0).y
+                return viewport.contentY > 0 && position >= -1 && position + action.height <= viewport.height + 1
+            })
+        }
+        keyClick(Qt.Key_Space)
+        tryCompare(findChild(panel.contentItem, "notificationsFeedback"), "text", "Atualização marcada na prévia.")
+        keyClick(Qt.Key_Tab)
+        tryCompare(findChild(panel.contentItem, "notificationArchive-update"), "activeFocus", true)
+        keyClick(Qt.Key_Space)
+        tryCompare(panel, "selectedEntryId", "")
+        compare(panel.recentEntries.length, 4)
+        tryVerify(() => entry("download").activeFocus)
+
+        quiet.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(panel.doNotDisturb, true)
+        compare(bell.text, "\ue7f6")
+        compare(panel.recentEntries.length, 4)
+        history.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(panel.showingHistory, true)
+        compare(panel.displayedEntries.map(item => item.id), ["update"])
+        verify(!archiveAll.visible)
+        entry("update").forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(panel.selectedEntryId, "update")
+        verify(!findChild(panel.contentItem, "notificationAction-update-0").visible)
+        history.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        verify(!panel.showingHistory)
+
+        archiveAll.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(findChild(panel.contentItem, "notificationsEmpty"), "visible", true)
+        compare(panel.recentEntries.length, 0)
+        tryCompare(history, "activeFocus", true)
+        keyClick(Qt.Key_Space)
+        compare(panel.displayedEntries.map(item => item.id), ["wifi", "bluetooth", "update", "download", "calendar"])
+        keyClick(Qt.Key_Escape)
+        tryCompare(panel, "visible", false)
+        tryCompare(bell, "activeFocus", true)
+
+        mouseClick(bell)
+        tryCompare(panel, "opened", true)
+        verify(panel.doNotDisturb && !panel.showingHistory)
+        mouseClick(findChild(bar, "dateTime"))
+        tryCompare(panel, "visible", false)
+        tryCompare(findChild(preview, "calendarPanel"), "opened", true)
+    }
+
     function test_calendar(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
@@ -878,8 +971,10 @@ TestCase {
         verify(!dns.visible && !linkMetrics.visible)
         keyClick(Qt.Key_Space)
         tryCompare(network, "activeFocus", true)
-        const networkPosition = network.mapToItem(viewport, 0, 0).y
-        verify(networkPosition >= 0 && networkPosition + network.height <= viewport.height + 1)
+        tryVerify(() => {
+            const position = network.mapToItem(viewport, 0, 0).y
+            return position >= -1 && position + network.height <= viewport.height + 1
+        })
 
         toggle.forceActiveFocus()
         for (let step = 0; step < 20 && !add.activeFocus; step++)
@@ -1093,7 +1188,7 @@ TestCase {
         compare(arch.x, bar.horizontalInset)
         verify(arch.x + arch.width < workspaces.x)
         const roles = statuses.children.filter(item => item.width > 0)
-        compare(roles.map(item => item.objectName), ["systemTray", "ai", "wifi", "bluetooth", "volume", "monitor"])
+        compare(roles.map(item => item.objectName), ["systemTray", "ai", "wifi", "bluetooth", "volume", "monitor", "notifications"])
         for (const item of roles.slice(1)) {
             tryCompare(item.font, "family", "Material Symbols Rounded")
             verify(item.implicitWidth > 0)

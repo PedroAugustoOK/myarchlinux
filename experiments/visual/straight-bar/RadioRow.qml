@@ -11,6 +11,7 @@ Button {
     property string glyph
     property string detail
     property string trailing
+    property int trailingPixelSize: 17
     property int cornerRadius: 8
     property int focusBorderWidth: 1
     property bool iconTile: false
@@ -82,7 +83,7 @@ Button {
             text: row.trailing
             color: row.trailingColor
             font.family: row.fontFamily
-            font.pixelSize: 17
+            font.pixelSize: row.trailingPixelSize
         }
     }
 }

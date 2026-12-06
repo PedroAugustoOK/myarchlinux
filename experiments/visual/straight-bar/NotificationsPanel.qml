@@ -1,0 +1,305 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+Popup {
+    id: panel
+
+    required property string fontFamily
+    required property string iconFamily
+    property bool doNotDisturb: false
+    property bool showingHistory: false
+    property string selectedEntryId
+    property string feedback
+    readonly property var sampleEntries: [
+        { id: "wifi", title: qsTr("Wi-Fi"), message: qsTr("Conectado à rede MyArch Demo."),
+            time: qsTr("Agora"), glyph: "\ue63e", actions: [] },
+        { id: "bluetooth", title: qsTr("Bluetooth"), message: qsTr("Fones de ouvido conectados."),
+            time: qsTr("2 min"), glyph: "\ue1a7", actions: [] },
+        { id: "update", title: qsTr("Atualização do sistema"), message: qsTr("3 pacotes prontos para instalar."),
+            time: qsTr("18 min"), glyph: "\ue627",
+            actions: [{ label: qsTr("Atualizar"), feedback: qsTr("Atualização marcada na prévia.") }] },
+        { id: "download", title: qsTr("Download concluído"), message: qsTr("wallpaper-demo.png salvo em Downloads."),
+            time: qsTr("24 min"), glyph: "\uf090", actions: [
+                { label: qsTr("Abrir"), feedback: qsTr("Abertura do arquivo simulada.") },
+                { label: qsTr("Mostrar na pasta"), feedback: qsTr("Abertura da pasta simulada.") }
+            ] },
+        { id: "calendar", title: qsTr("Calendário"), message: qsTr("Reunião de revisão em 15 minutos."),
+            time: qsTr("29 min"), glyph: "\ue878", actions: [] }
+    ]
+    property var archivedEntryIds: []
+    readonly property var recentEntries: sampleEntries.filter(entry => !archivedEntryIds.includes(entry.id))
+    readonly property var historyEntries: sampleEntries.filter(entry => archivedEntryIds.includes(entry.id))
+    readonly property var displayedEntries: showingHistory ? historyEntries : recentEntries
+    readonly property string bellGlyph: doNotDisturb ? "\ue7f6" : "\ue7f5"
+    readonly property int preferredWidth: 384
+    readonly property int preferredHeight: Math.ceil(contentItem.implicitHeight + padding * 2)
+    readonly property color foreground: "#e9e1f1"
+    readonly property color secondary: "#b2a8bf"
+    readonly property color accent: "#cbb8f4"
+
+    signal entryFocusRequested(int index)
+
+    objectName: "notificationsPanel"
+    width: Math.min(preferredWidth, parent.width - 16)
+    height: Math.min(preferredHeight, parent.height - y - 8)
+    padding: 12
+    focus: true
+    closePolicy: Popup.CloseOnEscape
+
+    onAboutToShow: {
+        showingHistory = false
+        selectedEntryId = ""
+        feedback = ""
+    }
+    onOpened: {
+        scroll.resetScroll()
+        focusEntry(0)
+    }
+
+    function focusEntry(index: int) {
+        Qt.callLater(() => {
+            if (!panel.opened)
+                return
+            quietButton.forceActiveFocus()
+            if (panel.displayedEntries.length > 0)
+                panel.entryFocusRequested(Math.min(index, panel.displayedEntries.length - 1))
+        })
+    }
+
+    function archiveEntry(id: string) {
+        const index = recentEntries.findIndex(entry => entry.id === id)
+        if (index < 0)
+            return
+        archivedEntryIds = archivedEntryIds.concat(id)
+        selectedEntryId = ""
+        feedback = ""
+        focusEntry(index)
+    }
+
+    function archiveAll() {
+        archivedEntryIds = sampleEntries.map(entry => entry.id)
+        selectedEntryId = ""
+        feedback = ""
+        historyButton.forceActiveFocus()
+    }
+
+    background: Rectangle {
+        color: "#1d1b25"
+        border.color: "#51485f"
+    }
+
+    contentItem: ColumnLayout {
+        spacing: 8
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+
+            Text {
+                text: panel.bellGlyph
+                color: panel.accent
+                font.family: panel.iconFamily
+                font.pixelSize: 21
+            }
+
+            Text {
+                objectName: "notificationsTitle"
+                Layout.fillWidth: true
+                text: panel.showingHistory ? qsTr("Histórico") : qsTr("Notificações")
+                color: panel.foreground
+                font.family: panel.fontFamily
+                font.pixelSize: 19
+                font.weight: Font.Medium
+                elide: Text.ElideRight
+            }
+
+            NotificationButton {
+                id: quietButton
+
+                objectName: "notificationsQuiet"
+                text: qsTr("Não perturbe")
+                fill: "transparent"
+                checkable: true
+                checked: panel.doNotDisturb
+                selected: checked
+                onClicked: panel.doNotDisturb = checked
+            }
+        }
+
+        PanelScroll {
+            id: scroll
+
+            objectName: "notificationsScroll"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredHeight: scroll.bodyHeight
+            revealFocus: panel.opened
+
+            body: ColumnLayout {
+                spacing: 5
+
+                Repeater {
+                    model: panel.displayedEntries
+
+                    ColumnLayout {
+                        id: row
+
+                        required property int index
+                        required property var modelData
+                        readonly property bool expanded: panel.selectedEntryId === modelData.id
+
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        NotificationButton {
+                            id: entryButton
+
+                            objectName: "notificationEntry-" + row.modelData.id
+                            Layout.fillWidth: true
+                            text: row.modelData.title
+                            detail: row.expanded ? "" : row.modelData.message
+                            trailing: row.modelData.time
+                            trailingColor: panel.secondary
+                            trailingPixelSize: 11
+                            glyph: row.modelData.glyph
+                            iconTile: true
+                            selected: row.expanded
+                            Accessible.description: qsTr("%1. %2").arg(row.modelData.message).arg(row.modelData.time)
+                            Accessible.checkable: true
+                            Accessible.checked: row.expanded
+                            onClicked: {
+                                panel.selectedEntryId = row.expanded ? "" : row.modelData.id
+                                panel.feedback = ""
+                            }
+
+                            Connections {
+                                target: panel
+
+                                function onEntryFocusRequested(index) {
+                                    if (row.index === index)
+                                        entryButton.forceActiveFocus()
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: details.implicitHeight + 16
+                            visible: row.expanded
+                            color: "#292633"
+
+                            ColumnLayout {
+                                id: details
+
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                spacing: 6
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: row.modelData.message
+                                    color: panel.foreground
+                                    font.family: panel.fontFamily
+                                    font.pixelSize: 13
+                                    wrapMode: Text.Wrap
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 4
+                                    visible: !panel.showingHistory
+
+                                    Repeater {
+                                        model: row.modelData.actions
+
+                                        NotificationButton {
+                                            required property int index
+                                            required property var modelData
+
+                                            objectName: "notificationAction-" + row.modelData.id + "-" + index
+                                            Layout.minimumWidth: 0
+                                            text: modelData.label
+                                            fill: "#383045"
+                                            onClicked: panel.feedback = modelData.feedback
+                                        }
+                                    }
+
+                                    Item { Layout.fillWidth: true }
+
+                                    NotificationButton {
+                                        objectName: "notificationArchive-" + row.modelData.id
+                                        text: qsTr("Arquivar")
+                                        fill: "transparent"
+                                        onClicked: panel.archiveEntry(row.modelData.id)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    objectName: "notificationsEmpty"
+                    Layout.fillWidth: true
+                    Layout.topMargin: 18
+                    Layout.bottomMargin: 18
+                    visible: panel.displayedEntries.length === 0
+                    text: panel.showingHistory ? qsTr("Histórico vazio") : qsTr("Nenhuma notificação recente")
+                    horizontalAlignment: Text.AlignHCenter
+                    color: panel.secondary
+                    font.family: panel.fontFamily
+                    font.pixelSize: 13
+                }
+            }
+        }
+
+        Text {
+            objectName: "notificationsFeedback"
+            Layout.fillWidth: true
+            Layout.leftMargin: 8
+            visible: panel.feedback !== ""
+            text: panel.feedback
+            color: panel.accent
+            font.family: panel.fontFamily
+            font.pixelSize: 11
+            wrapMode: Text.WordWrap
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+
+            NotificationButton {
+                objectName: "notificationsArchiveAll"
+                text: qsTr("Arquivar todas")
+                fill: "transparent"
+                visible: !panel.showingHistory && panel.recentEntries.length > 0
+                onClicked: panel.archiveAll()
+            }
+
+            Item { Layout.fillWidth: true }
+
+            NotificationButton {
+                id: historyButton
+
+                objectName: "notificationsHistory"
+                text: panel.showingHistory ? qsTr("Recentes") : qsTr("Histórico")
+                fill: "transparent"
+                onClicked: {
+                    panel.showingHistory = !panel.showingHistory
+                    panel.selectedEntryId = ""
+                    panel.feedback = ""
+                    scroll.resetScroll()
+                }
+            }
+        }
+    }
+
+    component NotificationButton: RadioRow {
+        fontFamily: panel.fontFamily
+        iconFamily: panel.iconFamily
+        cornerRadius: 0
+        focusBorderWidth: 2
+    }
+}

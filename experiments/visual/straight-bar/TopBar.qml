@@ -8,6 +8,7 @@ Rectangle {
     property list<int> occupiedWorkspaces: [2, 4, 7]
     property date clockDate: new Date(2026, 11, 3, 23, 27)
     property bool twelveHourClock: false
+    property bool notificationsMuted: false
     readonly property string formattedTime: clockDate.toLocaleTimeString(Qt.locale("en_US"),
         twelveHourClock ? "hh:mm AP" : "HH:mm")
     property string activePanel
@@ -25,7 +26,7 @@ Rectangle {
     }
     readonly property bool compact: width < 560
     readonly property int horizontalInset: compact ? 6 : 12
-    readonly property int statusWidth: compact ? 14 : 27
+    readonly property int statusWidth: compact ? 13 : 27
     readonly property color foreground: "#e4e3e8"
     readonly property color activeColor: "#b39aff"
     readonly property color occupiedColor: "#c2bfce"
@@ -220,18 +221,19 @@ Rectangle {
                 { name: "wifi", label: "Wi-Fi", glyph: "\ue63e" },
                 { name: "bluetooth", label: "Bluetooth", glyph: "\ue1a7" },
                 { name: "volume", label: "Volume", glyph: "\ue050" },
-                { name: "monitor", label: "Monitor", glyph: "\uef5b" }
+                { name: "monitor", label: "Monitor", glyph: "\uef5b" },
+                { name: "notifications", label: qsTr("Notificações"), glyph: "\ue7f5" }
             ]
 
             Text {
                 id: statusItem
 
                 required property var modelData
-                readonly property bool opensPanel: ["ai", "wifi", "bluetooth", "volume", "monitor"].includes(modelData.name)
+                readonly property bool opensPanel: ["ai", "wifi", "bluetooth", "volume", "monitor", "notifications"].includes(modelData.name)
                 objectName: modelData.name
                 width: bar.statusWidth
                 height: bar.height
-                text: modelData.glyph
+                text: modelData.name === "notifications" && bar.notificationsMuted ? "\ue7f6" : modelData.glyph
                 color: activeFocus || bar.activePanel === modelData.name ? bar.activeColor : bar.foreground
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -240,6 +242,8 @@ Rectangle {
                 activeFocusOnTab: opensPanel
                 Accessible.role: opensPanel ? Accessible.Button : Accessible.StaticText
                 Accessible.name: modelData.label
+                Accessible.description: modelData.name === "notifications" && bar.notificationsMuted
+                    ? qsTr("Não perturbe ativo") : ""
                 Accessible.onPressAction: {
                     if (opensPanel)
                         bar.panelRequested(modelData.name)

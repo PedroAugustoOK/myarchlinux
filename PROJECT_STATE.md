@@ -10,7 +10,9 @@ maps the design, tests and evidence.
   centered launcher and independent panels are the current Quickshell design
   track. Use the [MyArch visual references](docs/visual/straight-bar/README.md)
   and the [Qt preview](README.md#run-the-straight-bar-preview).
-- **Calendar and Clock design review.** Select the center clock to open the
+- **Notifications design review.** The [rightmost bell](docs/visual/straight-bar/notifications/README.md)
+  opens recent sample notices, expandable actions and an archive history.
+- **Calendar and Clock design.** Select the center clock to open the
   [compact month view](docs/visual/straight-bar/calendar/README.md). The
   clock stays in the bar, with Today and the 12/24-hour toggle below the grid.
 - **Monitors design.** The independent [Monitors panel](docs/visual/straight-bar/monitors/README.md)

@@ -38,7 +38,7 @@ pilot provides device selection, output and input level, and output mute.
 ## Icons
 
 The bundled Material Symbols Rounded font is a FontTools 4.61.1 subset.
-This revision retains the 14 existing glyphs and adds microphone,
+The Volume design retained the 14 existing glyphs and added microphone,
 microphone off, volume off, globe, music note and chat. The subset retains
 the upstream copyright and font metadata.
 [Pinned upstream font](https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf) ·

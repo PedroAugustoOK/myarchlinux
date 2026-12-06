@@ -53,6 +53,8 @@ ScrollView {
         contentWidth: width
         contentHeight: bodyLoader.height
         boundsBehavior: Flickable.StopAtBounds
+        onContentHeightChanged: Qt.callLater(scroll.revealFocusedItem)
+        onHeightChanged: Qt.callLater(scroll.revealFocusedItem)
 
         Loader {
             id: bodyLoader

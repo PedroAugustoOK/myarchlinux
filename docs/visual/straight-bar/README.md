@@ -20,7 +20,8 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
   visible, distinguish active, occupied and empty states, and show higher
   numbers while active or occupied.
 - Center the date before the time and retain the 12-hour AM/PM option.
-  Keep the right-side order as tray, IA, Wi-Fi, Bluetooth, Volume and Monitors.
+  The right-side order is tray, IA, Wi-Fi, Bluetooth, Volume, Monitors and
+  Notifications.
   The tray uses one `<` glyph that moves left on hover.
 - Keep an independent surface for each status panel. The launcher opens at
   the center, prioritizes keyboard focus and supports use with little mouse
@@ -59,7 +60,8 @@ possible surfaces for subsequent designs.
 
 ### Notifications, calendar and clock
 
-[Current Calendar and Clock design and screenshots](calendar/README.md)
+[Current Calendar and Clock design and screenshots](calendar/README.md) ·
+[Current Notifications design and screenshots](notifications/README.md)
 
 - [Calendário e Relógio.png](references/Notifica%C3%A7%C3%B5es%20e%20Calend%C3%A1rio%26Rel%C3%B3gio/Calend%C3%A1rio%20e%20Rel%C3%B3gio.png)
 - [Notificações.png](references/Notifica%C3%A7%C3%B5es%20e%20Calend%C3%A1rio%26Rel%C3%B3gio/Notifica%C3%A7%C3%B5es.png)

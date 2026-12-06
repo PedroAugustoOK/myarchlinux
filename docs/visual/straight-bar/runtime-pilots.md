@@ -25,11 +25,12 @@ terminal. Press Escape or repeat the command to close the overlay.
 ```sh
 quickshell ipc -p "$bar" call launcher toggle
 quickshell ipc -p "$bar" call panel toggle calendar
+quickshell ipc -p "$bar" call panel toggle notifications
 quickshell ipc -p "$bar" call panel toggle wifi
 ```
 
-The panel names are `calendar`, `wifi`, `bluetooth`, `volume`, `monitor`, `ai` and
-`systemTray`. To stop the bar and release its reservation, run
+The panel names are `calendar`, `notifications`, `wifi`, `bluetooth`, `volume`,
+`monitor`, `ai` and `systemTray`. To stop the bar and release its reservation, run
 `quickshell kill -p "$bar"`.
 
 Set an adapter variable on the launch command to try the corresponding

@@ -42,7 +42,7 @@ ShellRoot {
             id: barWindow
 
             required property ShellScreen modelData
-            readonly property var panels: ({ calendar, wifi, bluetooth, volume, monitor, ai: agent, systemTray: tray })
+            readonly property var panels: ({ calendar, wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray })
             screen: modelData
             anchors {
                 top: true
@@ -83,6 +83,7 @@ ShellRoot {
                 anchors.fill: parent
                 clockDate: systemClock.date
                 activePanel: Object.keys(barWindow.panels).find(name => barWindow.panels[name].visible) ?? ""
+                notificationsMuted: notificationsPanel.doNotDisturb
                 activeWorkspace: Hyprland.focusedWorkspace?.id ?? 0
                 occupiedWorkspaces: Hyprland.workspaces.values
                     .filter(workspace => workspace.id > 0 && workspace.toplevels.values.length > 0)
@@ -95,7 +96,7 @@ ShellRoot {
                     else
                         Hyprland.dispatch(`workspace ${workspace}`)
                 }
-                onPanelRequested: name => barWindow.togglePanel(name, name === "calendar")
+                onPanelRequested: name => barWindow.togglePanel(name, name === "calendar" || name === "notifications")
             }
 
             LauncherSurface {
@@ -130,6 +131,25 @@ ShellRoot {
                     clockDate: systemClock.date
                     twelveHourClock: bar.twelveHourClock
                     onClockFormatRequested: twelveHour => bar.twelveHourClock = twelveHour
+                }
+            }
+
+            BarPanelSurface {
+                id: notifications
+
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight
+                preferredWidth: notificationsPanel.preferredWidth
+                preferredHeight: notificationsPanel.preferredHeight
+                WlrLayershell.namespace: "myarch-notifications"
+                panel: NotificationsPanel {
+                    id: notificationsPanel
+
+                    parent: notifications.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
                 }
             }
 
