@@ -1,45 +1,25 @@
 # Active development round
 
-- **Round** `straight-bar-notifications-design`
+- **Round** `straight-bar-agent-design`
 - **Roadmap item** [Project-owned Quickshell design](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Comparison base** `bbef258b465366d6ce6b6f4dc271057342fc874b`
+- **Status** `Authorized`
+- **Comparison base** `454c7f6c28d27bb8248066c38be5b678b06ac24c`
 - **Work branch** `main`
-- **Delivery** The independent Notifications design, captures and verification.
-- **Next actor and action** The owner can review the Notifications captures and try the archive and keyboard flows.
-- **Authorization** The owner asked to continue with the Notifications panel in the design phase.
+- **Delivery** The requested bell order and an independent IA design with captures.
+- **Next actor and action** Codex moves the bell and continues with the IA panel design.
+- **Authorization** The owner requested the bell position and asked to continue. The recent design discussion identified the agent and subscription panel as the next surface.
 
-> Perfeito. Podemos seguir para o painel de notificações.
+> Perfeito, revisamos ela depois. Deixe ela entre a IA e o Wifi.
+>
+> Vamos seguir
 
 ## Plan
 
-- Use the square reference for a compact list with timestamps, a preview
-  Do Not Disturb state, and actions shown when a notification is expanded.
-- Add a bell after Monitors, preserving the relative order of the existing
-  status buttons. Use sample data for recent, archive, history and empty states.
-- Integrate the shared panel with the Qt preview and experimental Quickshell
-  host. Verify keyboard focus, compact width, panel switching and the
-  read-through history flow. Publish review captures.
-
-## Result and review
-
-- Added the rightmost bell and a square panel. Recent notices show a short
-  message and timestamp, with actions exposed when expanded. Archive moves
-  notices into read-only history, and Do Not Disturb updates the sample state
-  and bell icon.
-- Reviewed [five captures](../visual/straight-bar/notifications/README.md)
-  including the 320 × 220 keyboard flow. The shared viewport now rechecks
-  focused controls when expanding content changes its geometry.
-- `qmllint` passed for the standalone QML files. The straight-bar suite
-  passed all five Python tests and reported 28 Qt passes, including the
-  archive and history flow, compact focus, mute state and overlay switching.
-- The full suite passed all 24 Python tests. The nested Qt suites reported
-  387 passes and the existing offscreen skip for the Island shadow raster.
-- Consulted the Quickshell MCP for the Qt
-  [Popup API](https://doc.qt.io/qt-6.12/qml-qtquick-controls-popup.html).
-  The bundled icon subset retains the 20 previous glyph outlines and adds
-  four symbols under the existing Apache 2.0 license.
-- Three private nested Hyprland runs verified a 384 × 319 panel at (888, 34)
-  on a 1280 × 720 output, keyboard expansion and Escape with one virtual
-  keyboard, IPC reopening and switching to Wi-Fi. The 26-unit reservation
-  stayed assigned to the bar.
+- Move Notifications between IA and Wi-Fi. Update the button order
+  verification and the notification capture that shows the bar.
+- Refine the IA panel around agent and subscription status. Keep the default
+  disconnected state and add a labeled standalone example for an active
+  agent, subscription and usage windows.
+- Keep account, usage and agent values local to the design example. Verify
+  tab focus and scrolling in compact windows, panel switching and the
+  experimental host, then publish the design evidence.
