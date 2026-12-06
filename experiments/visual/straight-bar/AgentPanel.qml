@@ -9,6 +9,8 @@ Popup {
     required property string fontFamily
     required property string iconFamily
     property bool allowExample: false
+    property string actionFeedback
+    readonly property string codexDirectory: "~/Documents/IAs/Codex"
     readonly property bool showingExample: allowExample && exampleButton.checked
     readonly property int preferredHeight: Math.ceil(contentItem.implicitHeight + padding * 2)
     readonly property color foreground: "#e9e1f1"
@@ -26,10 +28,13 @@ Popup {
     focus: true
     closePolicy: Popup.CloseOnEscape
 
+    onAboutToShow: actionFeedback = ""
     onOpened: {
         scroll.resetScroll()
         if (allowExample)
             exampleButton.forceActiveFocus()
+        else
+            startButton.forceActiveFocus()
     }
 
     background: Rectangle {
@@ -194,6 +199,47 @@ Popup {
                 }
             }
         }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 4
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+
+                AgentAction {
+                    id: startButton
+
+                    objectName: "agentStartCodex"
+                    text: qsTr("Iniciar Codex")
+                    fill: "#383045"
+                    onClicked: panel.actionFeedback = qsTr("Início simulado em %1").arg(panel.codexDirectory)
+                }
+
+                AgentAction {
+                    objectName: "agentEditInstructions"
+                    text: qsTr("Editar AGENTS.md")
+                    onClicked: panel.actionFeedback = qsTr("Edição simulada de %1/AGENTS.md").arg(panel.codexDirectory)
+                }
+            }
+
+            StatusText {
+                objectName: "agentActionFeedback"
+                Layout.fillWidth: true
+                text: panel.actionFeedback || panel.codexDirectory
+                wrapMode: Text.Wrap
+                elide: Text.ElideNone
+                font.pixelSize: 11
+            }
+        }
+    }
+
+    component AgentAction: RadioRow {
+        Layout.fillWidth: true
+        fontFamily: panel.fontFamily
+        cornerRadius: 0
+        focusBorderWidth: 2
     }
 
     component StatusText: Text {

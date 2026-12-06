@@ -11,8 +11,8 @@ maps the design, tests and evidence.
   track. Use the [MyArch visual references](docs/visual/straight-bar/README.md)
   and the [Qt preview](README.md#run-the-straight-bar-preview).
 - **IA design review.** The independent [IA panel](docs/visual/straight-bar/agent/README.md)
-  shows agent and subscription status. The Qt example illustrates the
-  five-hour and weekly usage windows.
+  shows agent and subscription status, sample usage windows and two simulated
+  actions targeting the Codex folder and its `AGENTS.md`.
 - **Notifications design.** The [bell between IA and Wi-Fi](docs/visual/straight-bar/notifications/README.md)
   opens recent sample notices, expandable actions and an archive history.
 - **Calendar and Clock design.** Select the center clock to open the
