@@ -69,6 +69,8 @@ possible surfaces for subsequent designs.
 
 ### Volume and brightness OSD and clipboard
 
+[Current Volume and Brightness OSD design and screenshots](osd/README.md)
+
 - [Gerenciador da área de transferência.png](references/OSD%20de%20volume%20%26%20brilho%20e%20Gerenciador%20de%20%C3%A1rea%20de%20transfer%C3%AAncia/Gerenciador%20da%20%C3%A1rea%20de%20transfer%C3%AAncia.png)
 - [OSD de volume e brilho.png](references/OSD%20de%20volume%20%26%20brilho%20e%20Gerenciador%20de%20%C3%A1rea%20de%20transfer%C3%AAncia/OSD%20de%20volume%20e%20brilho.png)
 

@@ -7,6 +7,8 @@ Window {
 
     readonly property int windowGap: 8
     readonly property var panels: ({ calendar, wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray })
+    readonly property bool levelShortcutsEnabled: !launcher.visible && bar.activePanel === ""
+    property int sampleBrightness: 58
 
     width: 1100
     height: 620
@@ -15,6 +17,17 @@ Window {
     visible: true
     color: "#2c323d"
     title: "MyArchLinux — Straight Top Bar Preview"
+
+    function adjustVolume(step: int) {
+        volume.fixtureOutputLevel = Math.max(0, Math.min(100, volume.fixtureOutputLevel + step))
+        volume.fixtureMuted = false
+        levelOsd.showVolume(volume.fixtureOutputLevel, volume.fixtureMuted)
+    }
+
+    function adjustBrightness(step: int) {
+        sampleBrightness = Math.max(0, Math.min(100, sampleBrightness + step))
+        levelOsd.showBrightness(sampleBrightness)
+    }
 
     TopBar {
         id: bar
@@ -44,6 +57,51 @@ Window {
         context: Qt.ApplicationShortcut
         enabled: !launcher.visible && (bar.activePanel === "" || bar.activePanel === "calendar")
         onActivated: bar.twelveHourClock = !bar.twelveHourClock
+    }
+
+    Shortcut {
+        sequence: "Alt+Up"
+        enabled: preview.levelShortcutsEnabled
+        onActivated: preview.adjustVolume(5)
+    }
+
+    Shortcut {
+        sequence: "Alt+Down"
+        enabled: preview.levelShortcutsEnabled
+        onActivated: preview.adjustVolume(-5)
+    }
+
+    Shortcut {
+        sequence: "Alt+Shift+Up"
+        enabled: preview.levelShortcutsEnabled
+        onActivated: preview.adjustBrightness(5)
+    }
+
+    Shortcut {
+        sequence: "Alt+Shift+Down"
+        enabled: preview.levelShortcutsEnabled
+        onActivated: preview.adjustBrightness(-5)
+    }
+
+    Shortcut {
+        sequence: "Alt+M"
+        enabled: preview.levelShortcutsEnabled
+        onActivated: {
+            volume.fixtureMuted = !volume.fixtureMuted
+            levelOsd.showVolume(volume.fixtureOutputLevel, volume.fixtureMuted)
+        }
+    }
+
+    LevelOsd {
+        id: levelOsd
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: parent.height <= 240 ? 12 : 32
+        width: Math.min(implicitWidth, parent.width - 24)
+        height: implicitHeight
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+        z: 1
     }
 
     Shortcut {

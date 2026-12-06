@@ -150,6 +150,60 @@ TestCase {
         return [ { tag: "wide", width: 1100, height: 620 }, { tag: "compact", width: 320, height: 220 } ]
     }
 
+    function test_level_osd_data() {
+        return test_wireless_data()
+    }
+
+    function test_level_osd(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const bar = findChild(preview, "topBar")
+        tryCompare(bar, "width", data.width)
+        const source = findChild(bar, "volume")
+        const volume = findChild(preview, "volumePanel")
+        const osd = findChild(preview, "levelOsd")
+        source.forceActiveFocus()
+        compare(osd.visible, false)
+
+        keyClick(Qt.Key_Up, Qt.AltModifier)
+        tryCompare(osd, "visible", true)
+        compare(osd.reading, "73%")
+        compare(volume.fixtureOutputLevel, 73)
+        compare(source.activeFocus, true)
+        fuzzyCompare(osd.x + osd.width / 2, data.width / 2, 1)
+        verify(osd.x >= 12 && osd.x + osd.width <= data.width - 12)
+        verify(osd.y + osd.height < data.height)
+
+        keyClick(Qt.Key_M, Qt.AltModifier)
+        tryCompare(osd, "reading", "Mudo")
+        compare(volume.fixtureOutputLevel, 73)
+        compare(volume.fixtureMuted, true)
+        keyClick(Qt.Key_Down, Qt.AltModifier)
+        tryCompare(osd, "reading", "68%")
+        compare(volume.fixtureMuted, false)
+
+        osd.displayDuration = 700
+        keyClick(Qt.Key_Up, Qt.AltModifier | Qt.ShiftModifier)
+        tryCompare(osd, "showingBrightness", true)
+        compare(osd.reading, "63%")
+        wait(400)
+        keyClick(Qt.Key_Down, Qt.AltModifier | Qt.ShiftModifier)
+        tryCompare(osd, "reading", "58%")
+        wait(400)
+        verify(osd.visible)
+        tryCompare(osd, "visible", false)
+        compare(source.activeFocus, true)
+
+        osd.showBrightness(130)
+        compare(osd.reading, "100%")
+        osd.showVolume(-20, false)
+        compare(osd.reading, "0%")
+    }
+
     function test_calendar_data() {
         return test_wireless_data()
     }

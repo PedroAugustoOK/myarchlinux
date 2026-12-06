@@ -10,7 +10,9 @@ maps the design, tests and evidence.
   centered launcher and independent panels are the current Quickshell design
   track. Use the [MyArch visual references](docs/visual/straight-bar/README.md)
   and the [Qt preview](README.md#run-the-straight-bar-preview).
-- **IA design review.** The independent [IA panel](docs/visual/straight-bar/agent/README.md)
+- **OSD design review.** The lower-center [Volume and Brightness indicator](docs/visual/straight-bar/osd/README.md)
+  shows sample levels and mute, then dismisses automatically.
+- **IA design.** The independent [IA panel](docs/visual/straight-bar/agent/README.md)
   shows agent and subscription status, sample usage windows and two header
   icons for the simulated Codex launch and `AGENTS.md` edit.
 - **Notifications design.** The [bell between IA and Wi-Fi](docs/visual/straight-bar/notifications/README.md)

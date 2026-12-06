@@ -33,6 +33,18 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "osd"
+
+        function volume(value: int, muted: bool): void {
+            shell.currentBar?.levelDisplay.showVolume(value, muted)
+        }
+
+        function brightness(value: int): void {
+            shell.currentBar?.levelDisplay.showBrightness(value)
+        }
+    }
+
     Variants {
         id: outputs
 
@@ -42,6 +54,7 @@ ShellRoot {
             id: barWindow
 
             required property ShellScreen modelData
+            readonly property alias levelDisplay: levelOsd
             readonly property var panels: ({ calendar, wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray })
             screen: modelData
             anchors {
@@ -97,6 +110,28 @@ ShellRoot {
                         Hyprland.dispatch(`workspace ${workspace}`)
                 }
                 onPanelRequested: name => barWindow.togglePanel(name, name === "calendar" || name === "notifications" || name === "ai")
+            }
+
+            PanelWindow {
+                screen: barWindow.screen
+                visible: levelOsd.showing
+                anchors.bottom: true
+                margins.bottom: screen.height <= 240 ? 12 : 32
+                implicitWidth: Math.min(levelOsd.implicitWidth, screen.width - 24)
+                implicitHeight: levelOsd.implicitHeight
+                exclusionMode: ExclusionMode.Ignore
+                color: "transparent"
+                WlrLayershell.namespace: "myarch-level-osd"
+                WlrLayershell.layer: WlrLayer.Overlay
+                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                mask: Region { item: levelOsd; intersection: Intersection.Xor }
+
+                LevelOsd {
+                    id: levelOsd
+                    anchors.fill: parent
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
+                }
             }
 
             LauncherSurface {

@@ -33,6 +33,13 @@ The panel names are `calendar`, `notifications`, `wifi`, `bluetooth`, `volume`,
 `monitor`, `ai` and `systemTray`. To stop the bar and release its reservation, run
 `quickshell kill -p "$bar"`.
 
+The OSD IPC calls display sample values through the experimental host.
+
+```sh
+quickshell ipc -p "$bar" call osd volume 72 false
+quickshell ipc -p "$bar" call osd brightness 58
+```
+
 Set an adapter variable on the launch command to try the corresponding
 service, for example `MYARCH_WIFI=networkmanager quickshell -n -d -p "$bar"`.
 Stop the instance before relaunching with different settings.
