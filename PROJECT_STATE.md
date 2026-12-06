@@ -11,8 +11,9 @@ maps the design, tests and evidence.
   track. Use the [MyArch visual references](docs/visual/straight-bar/README.md)
   and the [Qt preview](README.md#run-the-straight-bar-preview).
 - **Clipboard design review.** Press F3 to open the centered
-  [Clipboard preview](docs/visual/straight-bar/clipboard/README.md), with a
-  searchable sample history and image, text and link previews.
+  [Clipboard preview](docs/visual/straight-bar/clipboard/README.md). It uses
+  a single dark surface, a divider and lavender accents for search focus
+  and selection.
 - **OSD design.** The lower-center [Volume and Brightness indicator](docs/visual/straight-bar/osd/README.md)
   shows sample levels and mute, then dismisses automatically.
 - **IA design.** The independent [IA panel](docs/visual/straight-bar/agent/README.md)

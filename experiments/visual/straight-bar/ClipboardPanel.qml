@@ -9,7 +9,7 @@ Popup {
     required property string fontFamily
     required property string iconFamily
     readonly property int preferredWidth: 704
-    readonly property int preferredHeight: 334
+    readonly property int preferredHeight: 306
     readonly property bool wide: width >= 540
     readonly property color foreground: "#e9e1f1"
     readonly property color secondary: "#b2a8bf"
@@ -19,7 +19,7 @@ Popup {
         { title: qsTr("Imagem"), detail: "480 × 270", glyph: "\ue3f4",
             image: "fixtures/clipboard-image.png" },
         { title: qsTr("Ajustes do Hyprland"), detail: qsTr("Texto"), glyph: "\ue873",
-            text: "decoration {\n    rounding = 0\n}" },
+            text: "decoration {\n    rounding = 0\n}", code: true },
         { title: "example.org/myarch", detail: qsTr("Link"), glyph: "\ue250",
             text: "https://example.org/myarch" },
         { title: "MyArchLinux", detail: qsTr("Texto"), glyph: "\ue873",
@@ -77,25 +77,15 @@ Popup {
     contentItem: ColumnLayout {
         spacing: panel.wide ? 8 : 5
 
-        Text {
-            Layout.fillWidth: true
-            text: qsTr("Área de transferência")
-            font.family: panel.fontFamily
-            font.pixelSize: 18
-            font.weight: Font.Medium
-            color: panel.foreground
-            elide: Text.ElideRight
-        }
-
         TextField {
             id: search
 
             objectName: "clipboardSearch"
             Layout.fillWidth: true
             implicitHeight: 34
-            leftPadding: 9
-            rightPadding: 9
-            placeholderText: qsTr("Buscar no histórico")
+            leftPadding: 5
+            rightPadding: 5
+            placeholderText: qsTr("Buscar na área de transferência")
             placeholderTextColor: panel.secondary
             Accessible.name: placeholderText
             font.family: panel.fontFamily
@@ -111,10 +101,13 @@ Popup {
             Keys.onDownPressed: panel.moveSelection(1)
             onAccepted: panel.copySelection()
 
-            background: Rectangle {
-                color: "#292633"
-                border.width: search.activeFocus ? 2 : 1
-                border.color: search.activeFocus ? panel.accent : "#51485f"
+            background: Item {
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: search.activeFocus ? 2 : 1
+                    color: search.activeFocus ? panel.accent : "#51485f"
+                }
             }
         }
 
@@ -135,7 +128,7 @@ Popup {
                     objectName: "clipboardHistory"
                     anchors.fill: parent
                     clip: true
-                    spacing: 4
+                    spacing: 2
                     boundsBehavior: Flickable.StopAtBounds
                     model: panel.filteredEntries
                     currentIndex: panel.selectedEntry ? panel.selectedIndex : -1
@@ -156,13 +149,27 @@ Popup {
                         required property var modelData
                         width: history.width
                         text: modelData.title
-                        detail: modelData.detail
+                        detail: modelData.image ? modelData.detail : ""
                         glyph: modelData.glyph
-                        iconTile: true
                         selected: panel.selectedIndex === index
                         focusPolicy: Qt.NoFocus
                         Accessible.checkable: true
                         Accessible.checked: selected
+                        Accessible.description: modelData.detail
+
+                        background: Rectangle {
+                            color: row.selected ? "#393047" : row.hovered ? "#292633" : "transparent"
+
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                width: 2
+                                visible: row.selected
+                                color: panel.accent
+                            }
+                        }
+
                         onClicked: {
                             panel.selectedIndex = row.index
                             panel.feedback = ""
@@ -183,16 +190,25 @@ Popup {
             }
 
             Rectangle {
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                Layout.topMargin: 3
+                Layout.bottomMargin: 3
+                visible: panel.wide && panel.selectedEntry !== null
+                color: "#373140"
+            }
+
+            Item {
                 objectName: "clipboardPreview"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 visible: panel.selectedEntry !== null && (panel.wide || panel.showingDetails)
-                color: "#25222e"
                 clip: true
 
                 Image {
                     objectName: "clipboardImage"
                     anchors.fill: parent
+                    anchors.margins: 4
                     source: panel.selectedEntry?.image ?? ""
                     visible: source.toString() !== ""
                     fillMode: Image.PreserveAspectFit
@@ -215,7 +231,7 @@ Popup {
                         text: panel.selectedEntry?.text ?? ""
                         textFormat: Text.PlainText
                         wrapMode: Text.Wrap
-                        font.family: panel.fontFamily
+                        font.family: panel.selectedEntry?.code ? "monospace" : panel.fontFamily
                         font.pixelSize: 14
                         color: panel.foreground
                     }
@@ -255,7 +271,7 @@ Popup {
             ClipboardButton {
                 objectName: "clipboardCopy"
                 text: qsTr("Copiar")
-                fill: "#383045"
+                textColor: enabled ? panel.accent : panel.secondary
                 enabled: panel.selectedEntry !== null
                 onClicked: panel.copySelection()
             }
@@ -266,6 +282,7 @@ Popup {
         fontFamily: panel.fontFamily
         iconFamily: panel.iconFamily
         cornerRadius: 0
+        fill: "transparent"
         focusBorderWidth: 2
     }
 }

@@ -1,8 +1,10 @@
 # Clipboard history design
 
 The centered square panel has a searchable list and a preview of the
-selected image, text or link. On a compact window, **Prévia** and **Voltar**
-switch between the list and the selected item. [Owner's sketch](../README.md#volume-and-brightness-osd-and-clipboard).
+selected image, text or link. The search starts at the top, and a thin divider
+separates the two panes. A lavender edge marks the selected entry. On a compact
+window, **Prévia** and **Voltar** switch between the list and the selected item.
+[Owner's sketch](../README.md#volume-and-brightness-osd-and-clipboard).
 
 | Preview | Details |
 | --- | --- |
@@ -10,6 +12,8 @@ switch between the list and the selected item. [Owner's sketch](../README.md#vol
 | [Filtered text](filtered.png) | Matching entry and simulation feedback |
 | [Compact history](compact.png) | List and buttons in a 320 × 220 window |
 | [Compact preview](compact-preview.png) | Selected text in the compact view |
+
+[Compare with the first clipboard design](https://github.com/PedroAugustoOK/myarchlinux/blob/76aeb00fc86e08974095791d3b10069390fdde15/docs/visual/straight-bar/clipboard/README.md).
 
 Run `./experiments/visual/straight-bar/run.sh` and press `F3`. Start typing
 to filter the list, use `↑` and `↓` to select, and press `Enter` for simulated
