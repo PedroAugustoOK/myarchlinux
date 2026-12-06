@@ -12,6 +12,7 @@ Rectangle {
     readonly property string formattedTime: clockDate.toLocaleTimeString(Qt.locale("en_US"),
         twelveHourClock ? "hh:mm AP" : "HH:mm")
     property string activePanel
+    property bool archMenuEnabled: false
     signal panelRequested(string name)
     signal workspaceRequested(int workspace)
     readonly property list<int> visibleWorkspaces: {
@@ -63,8 +64,17 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
         font.family: bar.nerdFontAvailable ? bar.terminalFamily : bar.textFamily
         font.pixelSize: bar.nerdFontAvailable ? (bar.compact ? 14 : 17) : (bar.compact ? 8 : 12)
-        Accessible.role: Accessible.StaticText
-        Accessible.name: "Arch Linux menu preview"
+        Accessible.role: bar.archMenuEnabled ? Accessible.Button : Accessible.StaticText
+        Accessible.name: "Menu MyArchLinux"
+        Accessible.onPressAction: {
+            if (bar.archMenuEnabled)
+                bar.panelRequested("archMenu")
+        }
+
+        TapHandler {
+            enabled: bar.archMenuEnabled
+            onTapped: bar.panelRequested("archMenu")
+        }
     }
 
     ListView {

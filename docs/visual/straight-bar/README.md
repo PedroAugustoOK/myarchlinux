@@ -31,15 +31,14 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
 
 [Current Qt preview](../../../experiments/visual/straight-bar/preview-26px.png) ·
 [Run the design preview](../../../README.md#run-the-straight-bar-preview) ·
-[Before and after for all 11 surfaces](minimal/README.md) ·
+[Complete design review and shortcuts](completion/README.md) ·
+[Before and after for the first 11 surfaces](minimal/README.md) ·
 [Current IA design and screenshots](agent/README.md) ·
 [Earlier runtime pilots](runtime-pilots.md)
 
 ## Reference index
 
-The primary design review starts with the existing straight bar and its
-independent Wi-Fi and Bluetooth panels. The remaining references record
-possible surfaces for subsequent designs.
+The original references record the starting point for each design.
 
 ### Wi-Fi and Bluetooth
 
@@ -85,6 +84,8 @@ possible surfaces for subsequent designs.
 
 ### Application and package installer
 
+[Current Package Installer](completion/README.md#package-installer)
+
 - [Instalador de Pacotes.png](references/Instalador%20de%20aplicativos%20e%20pacotes/Instalador%20de%20Pacotes.png)
 - [instalador_aur_janela_anexada_painel_omarchy.html](references/Instalador%20de%20aplicativos%20e%20pacotes/instalador_aur_janela_anexada_painel_omarchy.html)
 
@@ -101,5 +102,7 @@ possible surfaces for subsequent designs.
 - [Seletor de emojis.png](references/Seletor%20de%20emojis/Seletor%20de%20emojis.png)
 
 ### Themes and wallpapers
+
+[Current theme and wallpaper pickers](completion/README.md#themes-and-wallpapers)
 
 - [Seletor de Temas e Wallpapers.png](references/Seletor%20de%20temas%20e%20Seletor%20de%20wallpapers/Seletor%20de%20Temas%20e%20Wallpapers.png)

@@ -162,6 +162,107 @@ TestCase {
         return test_wireless_data()
     }
 
+    function test_remaining_surfaces_data() {
+        return test_wireless_data()
+    }
+
+    function test_remaining_surfaces(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const menu = findChild(preview, "archMenu")
+        const menuList = findChild(menu.contentItem, "archMenuList")
+        const logo = findChild(preview, "archLogo")
+        const packages = findChild(preview, "packagePanel")
+        const packageSearch = findChild(packages.contentItem, "packageSearch")
+        const results = findChild(packages.contentItem, "packageResults")
+        const sources = findChild(packages.contentItem, "packageSource")
+        const packageDetails = findChild(packages.contentItem, "packageDetails")
+        const install = findChild(packages.contentItem, "packageInstall")
+        const feedback = findChild(packages.contentItem, "packageFeedback")
+        const themes = findChild(preview, "themePanel")
+        const themeSearch = findChild(themes.contentItem, "appearanceSearch")
+        const wallpapers = findChild(preview, "wallpaperPanel")
+        const wallpaperSearch = findChild(wallpapers.contentItem, "appearanceSearch")
+        const backdrop = findChild(preview, "sampleDesktopWallpaper")
+
+        mouseClick(logo, logo.width / 2, logo.height / 2)
+        tryCompare(menuList, "activeFocus", true)
+        mouseClick(logo, logo.width / 2, logo.height / 2)
+        tryCompare(menu, "visible", false)
+        keyClick(Qt.Key_F11)
+        tryCompare(menuList, "activeFocus", true)
+        for (let row = 0; row < 5; row++)
+            keyClick(Qt.Key_Down)
+        compare(menuList.currentIndex, 5)
+        if (data.width === 320) {
+            tryVerify(() => {
+                const row = menuList.itemAtIndex(5)
+                return row && row.mapToItem(menuList, 0, row.height).y <= menuList.height + 1
+            })
+        }
+        keyClick(Qt.Key_Return)
+        tryCompare(menu, "visible", false)
+        tryCompare(packageSearch, "activeFocus", true)
+        compare(packages.results.length, 6)
+        tryVerify(() => results.width > 180)
+        packageSearch.text = "fastfetch"
+        compare(packages.results.length, 2)
+        sources.forceActiveFocus()
+        keyClick(Qt.Key_Down)
+        compare(packages.results[0].name, "fastfetch")
+        keyClick(Qt.Key_Down)
+        compare(packages.results[0].name, "fastfetch-git")
+        packageSearch.forceActiveFocus()
+        keyClick(Qt.Key_Space, Qt.ControlModifier)
+        compare(packages.marked, ["fastfetch-git"])
+        if (data.width === 320) {
+            compare(packageDetails.visible, false)
+            keyClick(Qt.Key_D, Qt.ControlModifier)
+        }
+        tryCompare(packageDetails, "visible", true)
+        tryCompare(findChild(packageDetails, "packageWarning"), "visible", true)
+        install.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(packages.marked.length, 0)
+        compare(feedback.text, "Simulação concluída · 1 pacote")
+
+        keyClick(Qt.Key_F9)
+        tryCompare(packages, "visible", false)
+        tryCompare(themeSearch, "activeFocus", true)
+        themeSearch.text = "aurora"
+        keyClick(Qt.Key_Return)
+        compare(preview.sampleThemeKey, "aurora")
+        compare(themes.appliedKey, "aurora")
+        compare(preview.sampleWindowColor.toString(), "#142822")
+
+        keyClick(Qt.Key_F10)
+        tryCompare(themes, "visible", false)
+        tryCompare(wallpaperSearch, "activeFocus", true)
+        const gallery = findChild(wallpapers.contentItem, "appearanceGallery")
+        keyClick(Qt.Key_Tab)
+        tryCompare(gallery, "activeFocus", true)
+        keyClick(Qt.Key_Right)
+        keyClick(Qt.Key_Down)
+        compare(wallpapers.selection.key, "4")
+        keyClick(Qt.Key_Return)
+        tryCompare(backdrop, "status", Image.Ready)
+        compare(preview.sampleWallpaperKey, "4")
+        compare(themes.appliedKey, "aurora")
+        keyClick(Qt.Key_Escape)
+        tryCompare(wallpapers, "visible", false)
+        keyClick(Qt.Key_F10)
+        tryCompare(wallpaperSearch, "activeFocus", true)
+        compare(wallpapers.selection.key, "4")
+        wallpaperSearch.text = "zzz"
+        compare(wallpapers.choices.length, 0)
+        keyClick(Qt.Key_Return)
+        compare(preview.sampleWallpaperKey, "4")
+    }
+
     function test_resources(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
