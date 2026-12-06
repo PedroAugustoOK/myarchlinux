@@ -10,7 +10,7 @@ RadioPanel {
     radioName: "Wi-Fi"
     title: addingNetwork ? qsTr("Adicionar rede")
         : selectedNetwork ? qsTr("Detalhes da conexão") : radioName
-    subtitle: selectedNetwork ? "Wi-Fi / " + selectedNetwork : qsTr("Conexões sem fio")
+    subtitle: selectedNetwork ? "Wi-Fi / " + selectedNetwork : ""
     glyph: "\ue63e"
     disabledGlyph: "\ue648"
     disabledTitle: networkStatus && !networkStatus.available ? qsTr("Wi-Fi indisponível") : qsTr("Wi-Fi desativado")
@@ -159,7 +159,6 @@ RadioPanel {
                 detailColor: wifi.featuredConnected ? "#b5dfbd" : wifi.muted
                 glyph: wifi.glyph
                 trailing: wifi.selectedNetwork ? "" : "›"
-                iconTile: true
                 fill: wifi.raised
                 enabled: wifi.selectedNetwork === ""
                 onClicked: wifi.showNetwork(wifi.featuredNetwork)
@@ -285,7 +284,7 @@ RadioPanel {
                 objectName: "wifiDnsOptions"
                 visible: !wifi.networkStatus && wifi.featuredConnected
                 implicitHeight: dns.implicitHeight + 16
-                color: wifi.tile
+                color: "transparent"
 
                 ColumnLayout {
                     id: dns
@@ -369,10 +368,13 @@ RadioPanel {
                 font.family: wifi.fontFamily
                 onAccepted: wifi.rememberNetwork(text)
 
-                background: Rectangle {
-                    color: wifi.tile
-                    border.color: networkName.activeFocus ? wifi.accent : "#51485f"
-                    border.width: networkName.activeFocus ? 2 : 1
+                background: Item {
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        width: parent.width
+                        height: networkName.activeFocus ? 2 : 1
+                        color: networkName.activeFocus ? wifi.accent : "#51485f"
+                    }
                 }
             }
 
@@ -390,8 +392,6 @@ RadioPanel {
     component PanelButton: RadioRow {
         fontFamily: wifi.fontFamily
         iconFamily: wifi.iconFamily
-        cornerRadius: 0
-        focusBorderWidth: 2
     }
 
     component SectionLabel: Text {

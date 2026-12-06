@@ -98,10 +98,7 @@ Popup {
         message = qsTr("Alterações descartadas")
     }
 
-    background: Rectangle {
-        color: "#1d1b25"
-        border.color: "#51485f"
-    }
+    background: PanelFrame {}
 
     contentItem: ColumnLayout {
         spacing: 12
@@ -110,10 +107,9 @@ Popup {
             id: header
             spacing: 10
 
-            Rectangle {
-                implicitWidth: 34
+            Item {
+                implicitWidth: 26
                 implicitHeight: 34
-                color: "#383045"
 
                 Text {
                     anchors.centerIn: parent
@@ -181,7 +177,7 @@ Popup {
                 required property var modelData
                 width: observedOutputs.width - 8
                 height: observedOutputs.rowHeight
-                color: output.modelData.focused ? "#383045" : panel.tile
+                color: output.modelData.focused ? "#393047" : "transparent"
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -224,7 +220,7 @@ Popup {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 78
-                    color: "#25232e"
+                    color: "transparent"
 
                     RowLayout {
                         anchors.centerIn: parent
@@ -266,7 +262,7 @@ Popup {
                                     border.width: screenTile.activeFocus || panel.identifying ? 2 : 1
                                     border.color: screenTile.activeFocus ? panel.foreground
                                         : screenTile.selected || panel.identifying ? panel.accent : "#665d74"
-                                    color: screenTile.selected || screenTile.hovered ? "#514262" : "#373340"
+                                    color: screenTile.selected ? "#393047" : screenTile.hovered ? "#292633" : "transparent"
                                 }
 
                                 Rectangle {
@@ -303,7 +299,7 @@ Popup {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 47
-                    color: "#383045"
+                    color: "#393047"
 
                     RowLayout {
                         anchors.fill: parent
@@ -469,8 +465,6 @@ Popup {
 
     component MonitorButton: RadioRow {
         fontFamily: panel.fontFamily
-        cornerRadius: 0
-        focusBorderWidth: 2
     }
 
     component StatusLabel: Text {

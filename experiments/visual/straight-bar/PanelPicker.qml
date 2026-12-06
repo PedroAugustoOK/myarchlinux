@@ -24,9 +24,17 @@ ComboBox {
     palette.highlightedText: picker.foreground
 
     background: Rectangle {
-        color: "#292633"
+        color: "transparent"
         border.width: picker.activeFocus ? 2 : 0
         border.color: picker.accent
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            visible: !picker.activeFocus
+            color: "#373140"
+        }
     }
 
     contentItem: Text {
@@ -66,7 +74,7 @@ ComboBox {
         }
 
         background: Rectangle {
-            color: option.highlighted || option.hovered ? "#514262" : "#292633"
+            color: option.highlighted || option.hovered ? "#393047" : "transparent"
         }
     }
 
@@ -86,9 +94,6 @@ ComboBox {
             ScrollBar.vertical: ScrollBar {}
         }
 
-        background: Rectangle {
-            color: "#292633"
-            border.color: "#51485f"
-        }
+        background: PanelFrame {}
     }
 }

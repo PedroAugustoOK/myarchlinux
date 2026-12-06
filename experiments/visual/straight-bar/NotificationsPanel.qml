@@ -85,10 +85,7 @@ Popup {
         historyButton.forceActiveFocus()
     }
 
-    background: Rectangle {
-        color: "#1d1b25"
-        border.color: "#51485f"
-    }
+    background: PanelFrame {}
 
     contentItem: ColumnLayout {
         spacing: 8
@@ -164,7 +161,6 @@ Popup {
                             trailingColor: panel.secondary
                             trailingPixelSize: 11
                             glyph: row.modelData.glyph
-                            iconTile: true
                             selected: row.expanded
                             Accessible.description: qsTr("%1. %2").arg(row.modelData.message).arg(row.modelData.time)
                             Accessible.checkable: true
@@ -188,7 +184,7 @@ Popup {
                             Layout.fillWidth: true
                             implicitHeight: details.implicitHeight + 16
                             visible: row.expanded
-                            color: "#292633"
+                            color: "transparent"
 
                             ColumnLayout {
                                 id: details
@@ -299,7 +295,5 @@ Popup {
     component NotificationButton: RadioRow {
         fontFamily: panel.fontFamily
         iconFamily: panel.iconFamily
-        cornerRadius: 0
-        focusBorderWidth: 2
     }
 }

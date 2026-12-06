@@ -9,7 +9,7 @@ RadioPanel {
     radioName: "Bluetooth"
     title: selectedDevice ? qsTr("Detalhes do dispositivo") : radioName
     subtitle: selectedDevice ? selectedDevice.name : radioEnabled
-        ? qsTr("Dispositivos conectados: %1").arg(connectedCount) : qsTr("Conexões sem fio")
+        ? qsTr("Dispositivos conectados: %1").arg(connectedCount) : ""
     glyph: "\ue1a7"
     disabledGlyph: "\ue1a9"
     disabledTitle: bluetoothStatus && !bluetoothStatus.available ? qsTr("Bluetooth indisponível") : qsTr("Bluetooth desativado")
@@ -195,8 +195,6 @@ RadioPanel {
                                 detail: deviceRow.connected ? qsTr("Conectado") : bluetooth.stateLabel(deviceRow.modelData)
                                 detailColor: bluetooth.stateColor(deviceRow.modelData.state)
                                 glyph: deviceRow.modelData.glyph
-                                iconTile: deviceRow.connected
-                                fill: deviceRow.connected ? bluetooth.raised : bluetooth.tile
                                 enabled: !bluetooth.bluetoothStatus
                                 trailing: deviceRow.hasBattery ? deviceRow.modelData.battery + "%" : "›"
                                 trailingColor: deviceRow.hasBattery ? "#b5dfbd" : bluetooth.accent
@@ -279,7 +277,6 @@ RadioPanel {
                     : bluetooth.selectedDevice ? bluetooth.stateLabel(bluetooth.selectedDevice) : ""
                 detailColor: bluetooth.stateColor(bluetooth.selectedDevice?.state ?? "")
                 glyph: bluetooth.selectedDevice?.glyph ?? bluetooth.glyph
-                iconTile: true
                 fill: bluetooth.raised
                 enabled: false
             }
@@ -317,7 +314,5 @@ RadioPanel {
     component PanelButton: RadioRow {
         fontFamily: bluetooth.fontFamily
         iconFamily: bluetooth.iconFamily
-        cornerRadius: 0
-        focusBorderWidth: 2
     }
 }

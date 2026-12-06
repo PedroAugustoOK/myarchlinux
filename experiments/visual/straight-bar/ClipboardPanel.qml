@@ -69,10 +69,7 @@ Popup {
         search.forceActiveFocus()
     }
 
-    background: Rectangle {
-        color: "#1d1b25"
-        border.color: "#51485f"
-    }
+    background: PanelFrame {}
 
     contentItem: ColumnLayout {
         spacing: panel.wide ? 8 : 5
@@ -156,19 +153,6 @@ Popup {
                         Accessible.checkable: true
                         Accessible.checked: selected
                         Accessible.description: modelData.detail
-
-                        background: Rectangle {
-                            color: row.selected ? "#393047" : row.hovered ? "#292633" : "transparent"
-
-                            Rectangle {
-                                anchors.left: parent.left
-                                anchors.top: parent.top
-                                anchors.bottom: parent.bottom
-                                width: 2
-                                visible: row.selected
-                                color: panel.accent
-                            }
-                        }
 
                         onClicked: {
                             panel.selectedIndex = row.index
@@ -281,8 +265,6 @@ Popup {
     component ClipboardButton: RadioRow {
         fontFamily: panel.fontFamily
         iconFamily: panel.iconFamily
-        cornerRadius: 0
         fill: "transparent"
-        focusBorderWidth: 2
     }
 }

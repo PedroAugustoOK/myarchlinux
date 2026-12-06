@@ -31,6 +31,7 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
 
 [Current Qt preview](../../../experiments/visual/straight-bar/preview-26px.png) ·
 [Run the design preview](../../../README.md#run-the-straight-bar-preview) ·
+[Before and after for all 11 surfaces](minimal/README.md) ·
 [Current IA design and screenshots](agent/README.md) ·
 [Earlier runtime pilots](runtime-pilots.md)
 

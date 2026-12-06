@@ -46,10 +46,7 @@ Popup {
         initialFocusRequested()
     }
 
-    background: Rectangle {
-        color: "#1d1b25"
-        border.color: "#51485f"
-    }
+    background: PanelFrame {}
 
     contentItem: ColumnLayout {
         spacing: 12
@@ -58,10 +55,9 @@ Popup {
             id: header
             spacing: 10
 
-            Rectangle {
-                implicitWidth: 34
+            Item {
+                implicitWidth: 26
                 implicitHeight: 34
-                color: "#383045"
 
                 Text {
                     anchors.centerIn: parent
@@ -81,12 +77,6 @@ Popup {
                     font.weight: Font.Medium
                     font.pixelSize: 20
                     color: panel.foreground
-                }
-                Text {
-                    text: qsTr("Dispositivos de áudio")
-                    font.family: panel.fontFamily
-                    font.pixelSize: 12
-                    color: panel.mutedText
                 }
             }
         }
@@ -228,7 +218,7 @@ Popup {
                             required property var modelData
                             Layout.fillWidth: true
                             implicitHeight: 34
-                            color: panel.tile
+                            color: "transparent"
 
                             RowLayout {
                                 anchors.fill: parent
@@ -268,8 +258,6 @@ Popup {
     component AudioButton: RadioRow {
         fontFamily: panel.fontFamily
         iconFamily: panel.iconFamily
-        cornerRadius: 0
-        focusBorderWidth: 2
     }
 
     component AudioSection: ColumnLayout {

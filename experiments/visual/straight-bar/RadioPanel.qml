@@ -23,8 +23,6 @@ Popup {
     property int preferredHeight: 520
     readonly property int preferredWidth: 384
     readonly property int panelHeight: radioEnabled ? preferredHeight : 172
-    readonly property color surface: "#1d1b25"
-    readonly property color tile: "#292633"
     readonly property color raised: "#383045"
     readonly property color foreground: "#e9e1f1"
     readonly property color muted: "#b2a8bf"
@@ -49,10 +47,7 @@ Popup {
             panel.contentItem.forceActiveFocus()
     }
 
-    background: Rectangle {
-        color: panel.surface
-        border.color: "#51485f"
-    }
+    background: PanelFrame {}
 
     contentItem: ColumnLayout {
         spacing: 12
@@ -69,16 +64,13 @@ Popup {
                 text: "←"
                 Accessible.name: qsTr("Voltar")
                 fontFamily: panel.fontFamily
-                cornerRadius: 0
-                focusBorderWidth: 2
                 onClicked: panel.backRequested()
             }
 
-            Rectangle {
+            Item {
                 visible: !panel.showBack
-                implicitWidth: 34
+                implicitWidth: 26
                 implicitHeight: 34
-                color: panel.raised
 
                 Text {
                     anchors.centerIn: parent
@@ -105,6 +97,7 @@ Popup {
                 Text {
                     Layout.fillWidth: true
                     text: panel.subtitle
+                    visible: text !== ""
                     color: panel.muted
                     font.family: panel.fontFamily
                     font.pixelSize: 12

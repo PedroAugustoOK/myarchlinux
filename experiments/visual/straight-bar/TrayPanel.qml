@@ -21,11 +21,7 @@ Popup {
     focus: true
     closePolicy: Popup.CloseOnEscape
 
-    background: Rectangle {
-        color: "#1d1b25"
-        border.color: "#51485f"
-        radius: 16
-    }
+    background: PanelFrame {}
 
     contentItem: ColumnLayout {
         spacing: 6
@@ -102,9 +98,8 @@ Popup {
                     }
 
                     background: Rectangle {
-                        radius: 8
-                        color: row.down || row.hovered ? "#423650" : "#292633"
-                        border.width: row.activeFocus ? 1 : 0
+                        color: row.down || row.hovered ? "#292633" : "transparent"
+                        border.width: row.activeFocus ? 2 : 0
                         border.color: "#cbb8f4"
                     }
                     contentItem: RowLayout {

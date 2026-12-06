@@ -10,6 +10,9 @@ maps the design, tests and evidence.
   centered launcher and independent panels are the current Quickshell design
   track. Use the [MyArch visual references](docs/visual/straight-bar/README.md)
   and the [Qt preview](README.md#run-the-straight-bar-preview).
+- **Surface design review.** The [11 straight-bar comparisons](docs/visual/straight-bar/minimal/README.md)
+  show a shared square frame, flatter content and lavender focus and selection,
+  with compact examples for the launcher, Bluetooth and clipboard.
 - **Clipboard design review.** Press F3 to open the centered
   [Clipboard preview](docs/visual/straight-bar/clipboard/README.md). It uses
   a single dark surface, a divider and lavender accents for search focus

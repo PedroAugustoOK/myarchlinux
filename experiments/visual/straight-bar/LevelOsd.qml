@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-Rectangle {
+PanelFrame {
     id: osd
 
     required property string fontFamily
@@ -19,8 +19,6 @@ Rectangle {
     implicitWidth: 320
     implicitHeight: 46
     visible: showing
-    color: "#1d1b25"
-    border.color: "#51485f"
     Accessible.role: Accessible.Indicator
     Accessible.name: showingBrightness ? qsTr("Brilho") : qsTr("Volume")
     Accessible.description: reading
@@ -61,7 +59,7 @@ Rectangle {
 
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: 6
+            implicitHeight: 5
             color: "#51485f"
 
             Rectangle {

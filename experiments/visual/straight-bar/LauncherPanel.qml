@@ -74,10 +74,7 @@ Popup {
         }
     }
 
-    background: Rectangle {
-        radius: 12
-        color: "#37323f"
-    }
+    background: PanelFrame {}
 
     contentItem: Item {
         TextField {
@@ -102,10 +99,13 @@ Popup {
             font.family: launcher.fontFamily
             font.pixelSize: 13
 
-            background: Rectangle {
-                radius: 12
-                color: "#1a1923"
-                border.color: "#5e536d"
+            background: Item {
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: search.activeFocus ? 2 : 1
+                    color: search.activeFocus ? "#cbb8f4" : "#51485f"
+                }
             }
 
             Rectangle {
@@ -144,21 +144,18 @@ Popup {
             }
         }
 
-        Rectangle {
+        Item {
             x: 22
             y: 60
             width: parent.width - 44
             height: 65
-            radius: 12
-            color: "#1c1b26"
-            border.color: "#51495e"
 
             ListView {
                 id: resultsList
 
                 objectName: "straightLauncherResults"
                 anchors.fill: parent
-                anchors.margins: 6
+                anchors.topMargin: 3
                 spacing: 3
                 clip: true
                 interactive: false
@@ -173,8 +170,16 @@ Popup {
                     readonly property bool selected: ListView.isCurrentItem
                     width: ListView.view.width
                     height: 26
-                    radius: 7
-                    color: selected ? "#40354e" : "transparent"
+                    color: selected ? "#393047" : "transparent"
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        width: 2
+                        color: "#cbb8f4"
+                        visible: result.selected
+                    }
 
                     Rectangle {
                         x: 17 - width / 2

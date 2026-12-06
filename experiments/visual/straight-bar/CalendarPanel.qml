@@ -75,10 +75,7 @@ Popup {
         selectedDate = dayAt(year, month, Math.min(selectedDate.getDate(), lastDay))
     }
 
-    background: Rectangle {
-        color: "#1d1b25"
-        border.color: "#51485f"
-    }
+    background: PanelFrame {}
 
     contentItem: ColumnLayout {
         spacing: 6
@@ -220,7 +217,7 @@ Popup {
                             }
 
                             background: Rectangle {
-                                color: cell.selected ? "#514262" : cell.hovered ? "#383045" : "transparent"
+                                color: cell.selected ? "#393047" : cell.hovered ? "#292633" : "transparent"
                                 border.color: panel.accent
                                 border.width: cell.activeFocus ? 2 : 0
                             }
@@ -303,9 +300,7 @@ Popup {
 
     component CalendarButton: RadioRow {
         fontFamily: panel.fontFamily
-        cornerRadius: 0
         implicitHeight: 28
         fill: "transparent"
-        focusBorderWidth: 2
     }
 }

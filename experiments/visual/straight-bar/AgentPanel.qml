@@ -34,10 +34,7 @@ Popup {
         startButton.forceActiveFocus()
     }
 
-    background: Rectangle {
-        color: "#1d1b25"
-        border.color: "#51485f"
-    }
+    background: PanelFrame {}
 
     contentItem: ColumnLayout {
         spacing: 8
@@ -120,7 +117,7 @@ Popup {
                     Layout.fillWidth: true
                     implicitHeight: limits.implicitHeight + 18
                     visible: panel.showingExample
-                    color: "#292633"
+                    color: "transparent"
 
                     ColumnLayout {
                         id: limits
@@ -221,8 +218,6 @@ Popup {
                 selected: checked
                 fill: "transparent"
                 fontFamily: panel.fontFamily
-                cornerRadius: 0
-                focusBorderWidth: 2
                 onClicked: scroll.resetScroll()
             }
         }
@@ -274,7 +269,14 @@ Popup {
 
         Layout.fillWidth: true
         implicitHeight: textRows.implicitHeight + 14
-        color: "#292633"
+        color: "transparent"
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: "#373140"
+        }
 
         ColumnLayout {
             id: textRows

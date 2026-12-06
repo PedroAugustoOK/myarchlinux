@@ -14,14 +14,13 @@ ColumnLayout {
     Repeater {
         model: details.entries
 
-        Rectangle {
+        Item {
             id: line
 
             required property var modelData
 
             Layout.fillWidth: true
             implicitHeight: 30
-            color: "#292633"
 
             RowLayout {
                 anchors.fill: parent

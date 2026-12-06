@@ -12,14 +12,11 @@ Button {
     property string detail
     property string trailing
     property int trailingPixelSize: 17
-    property int cornerRadius: 8
-    property int focusBorderWidth: 1
-    property bool iconTile: false
     property bool selected: false
     property color detailColor: "#b2a8bf"
     property color textColor: "#e9e1f1"
     property color trailingColor: "#cbb8f4"
-    property color fill: "#292633"
+    property color fill: "transparent"
 
     implicitHeight: detail ? 39 : 32
     topPadding: 4
@@ -28,31 +25,29 @@ Button {
     rightPadding: 9
 
     background: Rectangle {
-        radius: row.cornerRadius
-        color: row.down || row.hovered ? "#423650" : row.selected ? "#514262" : row.fill
+        color: row.selected ? "#393047" : row.down || row.hovered ? "#292633" : row.fill
         border.color: "#cbb8f4"
-        border.width: row.activeFocus ? row.focusBorderWidth : 0
+        border.width: row.activeFocus ? 2 : 0
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 2
+            visible: row.selected
+            color: "#cbb8f4"
+        }
     }
 
     contentItem: RowLayout {
         spacing: 8
 
-        Rectangle {
+        Text {
             visible: row.glyph !== ""
-            Layout.preferredWidth: row.iconTile ? 26 : leadingIcon.implicitWidth
-            Layout.preferredHeight: row.iconTile ? 26 : leadingIcon.implicitHeight
-            radius: row.cornerRadius
-            color: row.iconTile ? "#514262" : "transparent"
-
-            Text {
-                id: leadingIcon
-
-                anchors.centerIn: parent
-                text: row.glyph
-                color: "#cbb8f4"
-                font.family: row.iconFamily
-                font.pixelSize: 17
-            }
+            text: row.glyph
+            color: "#cbb8f4"
+            font.family: row.iconFamily
+            font.pixelSize: 17
         }
 
         ColumnLayout {
