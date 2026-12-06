@@ -1,30 +1,25 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Window
+import "fixtures/PackageSamples.js" as PackageSamples
 
 Window {
     id: preview
 
     readonly property int windowGap: 8
     readonly property var panels: ({
-        archMenu, packages, themes, wallpapers, calendar, clipboard, energy, session, emoji, resources,
+        archMenu, packages, aur, flatpak, calendar, clipboard, energy, session, emoji, resources,
         wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray
     })
     readonly property bool levelShortcutsEnabled: !launcher.visible && bar.activePanel === ""
     property int sampleBrightness: 58
-    property string sampleThemeKey: "graphite"
-    property string sampleWallpaperKey: ""
-    property color sampleDesktopColor: "#2c323d"
-    property color sampleWindowColor: "#0d0e12"
-    property color sampleTextColor: "#afb1bc"
-    property url sampleWallpaperSource: ""
 
     width: 1100
     height: 620
     minimumWidth: 320
     minimumHeight: 220
     visible: true
-    color: sampleDesktopColor
+    color: "#2c323d"
     title: "MyArchLinux — Straight Top Bar Preview"
 
     function adjustVolume(step: int) {
@@ -45,7 +40,7 @@ Window {
     }
 
     function togglePanel(name: string) {
-        if (launcher.visible && ["archMenu", "packages", "themes", "wallpapers", "calendar", "clipboard",
+        if (launcher.visible && ["archMenu", "packages", "aur", "flatpak", "calendar", "clipboard",
                 "energy", "session", "emoji", "resources", "notifications", "ai"].includes(name))
             launcher.close()
         const target = panels[name]
@@ -57,14 +52,6 @@ Window {
             target.close()
         else
             target.open()
-    }
-
-    Image {
-        objectName: "sampleDesktopWallpaper"
-        anchors.fill: parent
-        source: preview.sampleWallpaperSource
-        fillMode: Image.PreserveAspectCrop
-        visible: status === Image.Ready
     }
 
     TopBar {
@@ -236,57 +223,53 @@ Window {
     PackagePanel {
         id: packages
 
+        objectName: "packagePanel"
         parent: preview.contentItem
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
-        fontFamily: bar.textFamily
+        heading: qsTr("Pacotes oficiais")
+        fontFamily: bar.terminalFamily
         iconFamily: bar.iconFamily
+        catalog: PackageSamples.official
     }
 
     Shortcut {
         sequence: "F9"
         context: Qt.ApplicationShortcut
-        onActivated: preview.togglePanel("themes")
+        onActivated: preview.togglePanel("aur")
     }
 
-    AppearancePanel {
-        id: themes
+    PackagePanel {
+        id: aur
 
+        objectName: "aurPanel"
         parent: preview.contentItem
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
-        fontFamily: bar.textFamily
+        heading: qsTr("AUR")
+        fontFamily: bar.terminalFamily
         iconFamily: bar.iconFamily
-        wallpaperMode: false
-        appliedKey: preview.sampleThemeKey
-        onApplied: choice => {
-            preview.sampleThemeKey = choice.key
-            preview.sampleDesktopColor = choice.desktop
-            preview.sampleWindowColor = choice.window
-            preview.sampleTextColor = choice.text
-        }
+        catalog: PackageSamples.aur
+        showsRecipe: true
     }
 
     Shortcut {
         sequence: "F10"
         context: Qt.ApplicationShortcut
-        onActivated: preview.togglePanel("wallpapers")
+        onActivated: preview.togglePanel("flatpak")
     }
 
-    AppearancePanel {
-        id: wallpapers
+    PackagePanel {
+        id: flatpak
 
+        objectName: "flatpakPanel"
         parent: preview.contentItem
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
-        fontFamily: bar.textFamily
+        heading: qsTr("Flatpak")
+        fontFamily: bar.terminalFamily
         iconFamily: bar.iconFamily
-        wallpaperMode: true
-        appliedKey: preview.sampleWallpaperKey
-        onApplied: choice => {
-            preview.sampleWallpaperKey = choice.key
-            preview.sampleWallpaperSource = Qt.resolvedUrl("../preview/wallpapers/synthetic-" + choice.wallpaper + ".png")
-        }
+        catalog: PackageSamples.flatpak
     }
 
     Shortcut {
@@ -299,9 +282,10 @@ Window {
         id: archMenu
 
         parent: preview.contentItem
-        x: bar.horizontalInset
-        y: bar.height + preview.windowGap
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
         fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
         onOpenRequested: target => {
             if (target === "launcher")
                 preview.openLauncher()
@@ -410,14 +394,13 @@ Window {
             Rectangle {
                 width: (windowGrid.width - windowGrid.spacing) / 2
                 height: (windowGrid.height - windowGrid.spacing) / 2
-                color: preview.sampleWindowColor
-                opacity: preview.sampleWallpaperSource.toString() === "" ? 1 : 0.76
+                color: "#0d0e12"
 
                 Text {
                     x: 12
                     y: 12
                     text: "demo ~ $"
-                    color: preview.sampleTextColor
+                    color: "#afb1bc"
                     font.family: bar.nerdFontAvailable ? bar.terminalFamily : "monospace"
                     font.pixelSize: 12
                 }

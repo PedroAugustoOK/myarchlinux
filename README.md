@@ -18,9 +18,8 @@ From the repository root in a graphical session with Qt 6 Quick and Controls ins
 
 Press `F2` for the centered launcher, `F3` for clipboard history, `F4` for
 energy and battery, `F5` for session actions, `F6` for the emoji picker,
-or `F7` for the resource monitor. `F8` opens the package installer,
-`F9` the theme picker, and `F10` the wallpaper picker. Click the Arch
-mark or press `F11` for the menu.
+or `F7` for the resource monitor. `F8` opens Official Packages, `F9` AUR,
+and `F10` Flatpak. Click the Arch mark or press `F11` for the centered menu.
 Click the clock to open the calendar. The status buttons open their panels.
 `T` switches the clock format.
 The desktop and controls use preview data.

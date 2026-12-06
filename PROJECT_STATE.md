@@ -11,9 +11,9 @@ maps the design, tests and evidence.
   track. Use the [MyArch visual references](docs/visual/straight-bar/README.md)
   and the [Qt preview](README.md#run-the-straight-bar-preview).
 - **Design set ready for review.** The [complete design index](docs/visual/straight-bar/completion/README.md)
-  covers all 19 preview surfaces. The last additions are the installer,
-  theme and wallpaper pickers, and Arch menu. Their operations stay in
-  the standalone preview.
+  covers all 19 active preview surfaces. Official Packages, AUR and Flatpak
+  have individual windows and routes through the centered Arch menu.
+  The Theme and Wallpaper Pickers are retired and preserved in Git history.
 - **Surface design review.** The [11 straight-bar comparisons](docs/visual/straight-bar/minimal/README.md)
   show a shared square frame, flatter content and lavender focus and selection,
   with compact examples for the launcher, Bluetooth and clipboard.

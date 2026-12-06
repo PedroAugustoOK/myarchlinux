@@ -84,7 +84,7 @@ The original references record the starting point for each design.
 
 ### Application and package installer
 
-[Current Package Installer](completion/README.md#package-installer)
+[Current Official Packages, AUR and Flatpak windows](installer-menu/README.md)
 
 - [Instalador de Pacotes.png](references/Instalador%20de%20aplicativos%20e%20pacotes/Instalador%20de%20Pacotes.png)
 - [instalador_aur_janela_anexada_painel_omarchy.html](references/Instalador%20de%20aplicativos%20e%20pacotes/instalador_aur_janela_anexada_painel_omarchy.html)
@@ -103,6 +103,6 @@ The original references record the starting point for each design.
 
 ### Themes and wallpapers
 
-[Current theme and wallpaper pickers](completion/README.md#themes-and-wallpapers)
+[Retired theme and wallpaper picker designs](completion/README.md#retired-designs)
 
 - [Seletor de Temas e Wallpapers.png](references/Seletor%20de%20temas%20e%20Seletor%20de%20wallpapers/Seletor%20de%20Temas%20e%20Wallpapers.png)
