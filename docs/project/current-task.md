@@ -1,39 +1,21 @@
 # Active development round
 
-- **Round** `straight-bar-agent-header-icons`
+- **Round** `straight-bar-level-osd-design`
 - **Roadmap item** [Project-owned Quickshell design](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Comparison base** `fffced03946985b07adaeeb713eea58068edea53`
+- **Status** `Authorized`
+- **Comparison base** `24fb9ca6d95bb8a24e0fa30eb11b673cbbf6691b`
 - **Work branch** `main`
-- **Delivery** Two icon-only IA header controls, verification and updated captures.
-- **Next actor and action** The owner can review the icon placement in the IA captures.
-- **Authorization** The owner requested icon-only controls on the right of the existing IA header.
+- **Delivery** The volume and brightness OSD preview, screenshots and verification.
+- **Next actor and action** Codex designs the level OSD using the supplied reference.
+- **Authorization** The owner asked to continue the independent surface designs and deferred further IA refinement.
 
-> esses dois botões podem ser apenas dois ícones na mesma layer que está o ícone e nome IA, mas do lado direito
+> Depois refinamos mais, podemos seguir.
 
 ## Plan
 
-- Put the two actions on the right side of the IA title row. Preserve
-  accessible names, keyboard activation and simulated feedback.
-- Move the standalone example toggle below the content so the header has
-  only the two requested actions on the right. Verify both window sizes
-  and publish updated captures.
-
-## Result and review
-
-- Put play and pencil icons in the title row, aligned at the right. Play
-  receives initial focus, then Tab reaches the edit icon. Both actions
-  retain their accessible names and simulated destinations, with hover
-  tooltips.
-- Moved the example toggle into the footer. Reviewed the three updated
-  [captures](../visual/straight-bar/agent/README.md), including the compact
-  view with both icons and wrapped destination feedback.
-- `qmllint` passed on AgentPanel. All five straight-bar Python tests and
-  28 Qt cases passed. The tests cover header order, accessible names and
-  keyboard activation at wide and compact sizes.
-- Rebuilt the licensed Material Symbols Rounded subset with two additional
-  glyphs from the pinned source. All 24 existing glyph outlines matched.
-- A private nested Hyprland run showed the right-aligned 384 × 191 panel
-  and verified Escape dismissal, IPC reopening and switching to Wi-Fi.
-- All 24 Python tests passed across three batches. The nested Qt suites
-  reported 387 passes and the existing offscreen skip for the Island shadow.
+- Use the sharp reference to design a transient lower-center volume and
+  brightness indicator. Show the level or mute state and dismiss automatically.
+- Exercise the design from the Qt preview with local keyboard controls
+  and from the experimental Quickshell host with sample IPC commands.
+  Verify resizing, repeated adjustments and keyboard focus behavior.
+- Publish the captures and document the preview controls.
