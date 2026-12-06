@@ -94,6 +94,8 @@ possible surfaces for subsequent designs.
 
 ### Emoji picker
 
+[Current emoji picker and captures](emoji/README.md)
+
 - [Seletor de emojis.png](references/Seletor%20de%20emojis/Seletor%20de%20emojis.png)
 
 ### Themes and wallpapers

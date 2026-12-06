@@ -154,6 +154,85 @@ TestCase {
         return test_wireless_data()
     }
 
+    function test_emoji_data() {
+        return test_wireless_data()
+    }
+
+    function test_emoji(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const launcher = findChild(preview, "straightBarLauncher")
+        const panel = findChild(preview, "emojiPanel")
+        const search = findChild(panel.contentItem, "emojiSearch")
+        const grid = findChild(panel.contentItem, "emojiGrid")
+        const feedback = findChild(panel.contentItem, "emojiFeedback")
+        const empty = findChild(panel.contentItem, "emojiEmpty")
+
+        keyClick(Qt.Key_F2)
+        tryCompare(launcher, "opened", true)
+        keyClick(Qt.Key_F6)
+        tryCompare(launcher, "visible", false)
+        tryCompare(panel, "opened", true)
+        tryCompare(search, "activeFocus", true)
+        compare(panel.selection[1], "Sorriso")
+        compare(grid.count, 35)
+        verify(panel.height <= data.height - 16)
+        verify(panel.width <= data.width - 16)
+
+        keyClick(Qt.Key_Down)
+        compare(grid.currentIndex, panel.columns)
+        keyClick(Qt.Key_Tab)
+        tryCompare(grid, "activeFocus", true)
+        keyClick(Qt.Key_Right)
+        compare(grid.currentIndex, panel.columns + 1)
+        if (data.width === 320) {
+            for (let row = 0; row < 4; row++)
+                keyClick(Qt.Key_Down)
+            tryVerify(() => grid.contentY > 0)
+        }
+        keyClick(Qt.Key_PageDown)
+        compare(panel.categoryIndex, 2)
+        compare(panel.selection[1], "Gato")
+        keyClick(Qt.Key_Backtab)
+        tryCompare(search, "activeFocus", true)
+        for (const key of [Qt.Key_C, Qt.Key_A, Qt.Key_F, Qt.Key_E])
+            keyClick(key)
+        tryCompare(grid, "count", 1)
+        compare(panel.selection[1], "Café")
+        keyClick(Qt.Key_Return)
+        compare(feedback.text, "Cópia simulada")
+        compare(panel.recent.length, 1)
+        keyClick(Qt.Key_Return)
+        compare(panel.recent.length, 1)
+
+        search.text = "zzzzz"
+        tryCompare(empty, "visible", true)
+        compare(empty.text, "Nenhum emoji encontrado")
+        keyClick(Qt.Key_Return)
+        compare(feedback.text, "")
+        compare(panel.recent.length, 1)
+        keyClick(Qt.Key_PageUp)
+        keyClick(Qt.Key_PageUp)
+        compare(panel.categoryIndex, 0)
+        compare(search.text, "")
+        compare(panel.selection[1], "Café")
+
+        keyClick(Qt.Key_Escape)
+        tryCompare(panel, "visible", false)
+        keyClick(Qt.Key_F6)
+        tryCompare(search, "activeFocus", true)
+        compare(panel.categoryIndex, 1)
+        compare(panel.selection[1], "Sorriso")
+        keyClick(Qt.Key_PageUp)
+        compare(panel.selection[1], "Café")
+        keyClick(Qt.Key_F6)
+        tryCompare(panel, "visible", false)
+    }
+
     function test_energy_session_data() {
         return test_wireless_data()
     }

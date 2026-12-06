@@ -6,7 +6,7 @@ Window {
     id: preview
 
     readonly property int windowGap: 8
-    readonly property var panels: ({ calendar, clipboard, energy, session, wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray })
+    readonly property var panels: ({ calendar, clipboard, energy, session, emoji, wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray })
     readonly property bool levelShortcutsEnabled: !launcher.visible && bar.activePanel === ""
     property int sampleBrightness: 58
 
@@ -39,7 +39,7 @@ Window {
         onWorkspaceRequested: workspace => bar.activeWorkspace = workspace
         onPanelRequested: name => {
             if ((name === "calendar" || name === "clipboard" || name === "energy"
-                    || name === "session" || name === "notifications" || name === "ai") && launcher.visible)
+                    || name === "session" || name === "emoji" || name === "notifications" || name === "ai") && launcher.visible)
                 launcher.close()
             const target = preview.panels[name]
             for (const panel of Object.values(preview.panels)) {
@@ -165,6 +165,22 @@ Window {
 
     SessionPanel {
         id: session
+
+        parent: preview.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+    }
+
+    Shortcut {
+        sequence: "F6"
+        context: Qt.ApplicationShortcut
+        onActivated: bar.panelRequested("emoji")
+    }
+
+    EmojiPanel {
+        id: emoji
 
         parent: preview.contentItem
         x: Math.round((parent.width - width) / 2)

@@ -17,6 +17,10 @@ maps the design, tests and evidence.
   [Energy and Battery examples](docs/visual/straight-bar/power/README.md).
   F5 opens the independent keyboard-driven Session menu, with simulated
   confirmation for sign-out, restart and shutdown.
+- **Emoji picker design.** Press F6 for the
+  [centered emoji picker](docs/visual/straight-bar/emoji/README.md). The
+  search, categories and recent choices run on a local sample catalog,
+  with simulated copy and a keyboard-focused grid.
 - **Clipboard design review.** Press F3 to open the centered
   [Clipboard preview](docs/visual/straight-bar/clipboard/README.md). It uses
   a single dark surface, a divider and lavender accents for search focus
