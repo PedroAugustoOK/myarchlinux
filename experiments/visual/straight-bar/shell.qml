@@ -96,7 +96,7 @@ ShellRoot {
                     else
                         Hyprland.dispatch(`workspace ${workspace}`)
                 }
-                onPanelRequested: name => barWindow.togglePanel(name, name === "calendar" || name === "notifications")
+                onPanelRequested: name => barWindow.togglePanel(name, name === "calendar" || name === "notifications" || name === "ai")
             }
 
             LauncherSurface {

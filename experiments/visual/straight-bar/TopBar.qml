@@ -217,12 +217,12 @@ Rectangle {
 
         Repeater {
             model: [
-                { name: "ai", label: "AI agent and subscription", glyph: "\ue65f" },
+                { name: "ai", label: qsTr("IA, agente e assinatura"), glyph: "\ue65f" },
+                { name: "notifications", label: qsTr("Notificações"), glyph: "\ue7f5" },
                 { name: "wifi", label: "Wi-Fi", glyph: "\ue63e" },
                 { name: "bluetooth", label: "Bluetooth", glyph: "\ue1a7" },
                 { name: "volume", label: "Volume", glyph: "\ue050" },
-                { name: "monitor", label: "Monitor", glyph: "\uef5b" },
-                { name: "notifications", label: qsTr("Notificações"), glyph: "\ue7f5" }
+                { name: "monitor", label: "Monitor", glyph: "\uef5b" }
             ]
 
             Text {

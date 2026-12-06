@@ -1,6 +1,6 @@
 # Notifications panel design
 
-The bell at the far right opens a separate square panel. Compact rows show
+The bell between IA and Wi-Fi opens a separate square panel. Compact rows show
 the app or event, a message, and a timestamp. Select a row to read the full
 message and reach its actions. The header and footer remain visible as the
 list scrolls. [Owner's sketch](../README.md#notifications-calendar-and-clock).

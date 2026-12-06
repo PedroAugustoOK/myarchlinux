@@ -20,8 +20,8 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
   visible, distinguish active, occupied and empty states, and show higher
   numbers while active or occupied.
 - Center the date before the time and retain the 12-hour AM/PM option.
-  The right-side order is tray, IA, Wi-Fi, Bluetooth, Volume, Monitors and
-  Notifications.
+  The right-side order is tray, IA, Notifications, Wi-Fi, Bluetooth, Volume
+  and Monitors.
   The tray uses one `<` glyph that moves left on hover.
 - Keep an independent surface for each status panel. The launcher opens at
   the center, prioritizes keyboard focus and supports use with little mouse
@@ -31,6 +31,7 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
 
 [Current Qt preview](../../../experiments/visual/straight-bar/preview-26px.png) ·
 [Run the design preview](../../../README.md#run-the-straight-bar-preview) ·
+[Current IA design and screenshots](agent/README.md) ·
 [Earlier runtime pilots](runtime-pilots.md)
 
 ## Reference index

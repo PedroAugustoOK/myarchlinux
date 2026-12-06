@@ -17,6 +17,10 @@ ScrollView {
         viewport.contentY = 0
     }
 
+    function scrollBy(offset: real) {
+        viewport.contentY = Math.max(0, Math.min(viewport.contentHeight - viewport.height, viewport.contentY + offset))
+    }
+
     function revealFocusedItem() {
         const focused = viewport.popupWindow?.activeFocusItem
         if (!revealFocus || !focused || !bodyLoader.item)
