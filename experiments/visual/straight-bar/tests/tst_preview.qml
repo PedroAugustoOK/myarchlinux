@@ -158,6 +158,89 @@ TestCase {
         return test_wireless_data()
     }
 
+    function test_resources_data() {
+        return test_wireless_data()
+    }
+
+    function test_resources(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const emoji = findChild(preview, "emojiPanel")
+        const panel = findChild(preview, "resourcePanel")
+        const overview = findChild(panel.contentItem, "resourceOverviewButton")
+        const metrics = findChild(panel.contentItem, "resourceMetrics")
+        const network = findChild(panel.contentItem, "resourceNetwork")
+        const search = findChild(panel.contentItem, "resourceSearch")
+        const list = findChild(panel.contentItem, "resourceProcessList")
+        const ram = findChild(panel.contentItem, "resourceSort-ram")
+        const pid = findChild(panel.contentItem, "resourceSort-pid")
+        const empty = findChild(panel.contentItem, "resourceEmpty")
+
+        keyClick(Qt.Key_F6)
+        tryCompare(emoji, "opened", true)
+        keyClick(Qt.Key_F7)
+        tryCompare(emoji, "visible", false)
+        tryCompare(panel, "opened", true)
+        verify(panel.width <= data.width - 16)
+        verify(panel.height <= data.height - 16)
+        compare(metrics.visible, true)
+        compare(panel.filteredProcesses[0].name, "Chromium")
+
+        if (data.width === 320) {
+            tryCompare(overview, "activeFocus", true)
+            compare(search.visible, false)
+            tryVerify(() => network.mapToItem(panel.contentItem, 0, network.height).y <= panel.availableHeight)
+            keyClick(Qt.Key_Tab, Qt.ControlModifier)
+            compare(metrics.visible, false)
+        }
+        tryCompare(search, "activeFocus", true)
+        compare(list.count, 5)
+        for (let row = 0; row < 4; row++)
+            keyClick(Qt.Key_Down)
+        compare(list.currentIndex, 4)
+        if (data.width === 320) {
+            tryVerify(() => {
+                const row = list.itemAtIndex(4)
+                return row && list.contentY > 0 && row.mapToItem(list, 0, row.height).y <= list.height + 1
+            })
+        }
+
+        for (const key of [Qt.Key_1, Qt.Key_0, Qt.Key_4, Qt.Key_2])
+            keyClick(key)
+        tryCompare(list, "count", 1)
+        compare(panel.filteredProcesses[0].name, "Quickshell")
+        compare(list.currentIndex, 0)
+        search.text = "hyPR"
+        compare(panel.filteredProcesses[0].pid, 912)
+        search.text = "zzz"
+        tryCompare(empty, "visible", true)
+        compare(list.currentIndex, -1)
+        search.clear()
+        tryCompare(list, "count", 5)
+
+        ram.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(panel.sortKey, "ram")
+        compare(panel.filteredProcesses[0].ram, 1229)
+        keyClick(Qt.Key_Return)
+        compare(panel.filteredProcesses[0].ram, 24)
+        pid.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(panel.filteredProcesses.map(process => process.pid), [840, 912, 1042, 1620, 2841])
+
+        if (data.width === 320) {
+            keyClick(Qt.Key_Tab, Qt.ControlModifier)
+            tryCompare(overview, "activeFocus", true)
+            compare(metrics.visible, true)
+        }
+        keyClick(Qt.Key_Escape)
+        tryCompare(panel, "visible", false)
+    }
+
     function test_emoji(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

@@ -90,6 +90,8 @@ possible surfaces for subsequent designs.
 
 ### System resource monitor
 
+[Current System Resource Monitor and captures](resources/README.md)
+
 - [Monitor de recursos do sistema.png](references/Monitor%20de%20recursos%20do%20sistema/Monitor%20de%20recursos%20do%20sistema.png)
 
 ### Emoji picker

@@ -21,6 +21,10 @@ maps the design, tests and evidence.
   [centered emoji picker](docs/visual/straight-bar/emoji/README.md). The
   search, categories and recent choices run on a local sample catalog,
   with simulated copy and a keyboard-focused grid.
+- **System Resource Monitor design.** Press F7 for the
+  [sample metrics and read-only process table](docs/visual/straight-bar/resources/README.md).
+  Compact windows split the metrics and searchable, sortable process table
+  into separate views.
 - **Clipboard design review.** Press F3 to open the centered
   [Clipboard preview](docs/visual/straight-bar/clipboard/README.md). It uses
   a single dark surface, a divider and lavender accents for search focus
