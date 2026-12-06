@@ -6,7 +6,7 @@ Window {
     id: preview
 
     readonly property int windowGap: 8
-    readonly property var panels: ({ calendar, clipboard, wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray })
+    readonly property var panels: ({ calendar, clipboard, energy, session, wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray })
     readonly property bool levelShortcutsEnabled: !launcher.visible && bar.activePanel === ""
     property int sampleBrightness: 58
 
@@ -38,7 +38,8 @@ Window {
         notificationsMuted: notifications.doNotDisturb
         onWorkspaceRequested: workspace => bar.activeWorkspace = workspace
         onPanelRequested: name => {
-            if ((name === "calendar" || name === "clipboard" || name === "notifications" || name === "ai") && launcher.visible)
+            if ((name === "calendar" || name === "clipboard" || name === "energy"
+                    || name === "session" || name === "notifications" || name === "ai") && launcher.visible)
                 launcher.close()
             const target = preview.panels[name]
             for (const panel of Object.values(preview.panels)) {
@@ -132,6 +133,38 @@ Window {
 
     ClipboardPanel {
         id: clipboard
+
+        parent: preview.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+    }
+
+    Shortcut {
+        sequence: "F4"
+        context: Qt.ApplicationShortcut
+        onActivated: bar.panelRequested("energy")
+    }
+
+    EnergyPanel {
+        id: energy
+
+        parent: preview.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+    }
+
+    Shortcut {
+        sequence: "F5"
+        context: Qt.ApplicationShortcut
+        onActivated: bar.panelRequested("session")
+    }
+
+    SessionPanel {
+        id: session
 
         parent: preview.contentItem
         x: Math.round((parent.width - width) / 2)

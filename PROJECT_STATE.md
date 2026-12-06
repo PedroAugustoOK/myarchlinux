@@ -13,6 +13,10 @@ maps the design, tests and evidence.
 - **Surface design review.** The [11 straight-bar comparisons](docs/visual/straight-bar/minimal/README.md)
   show a shared square frame, flatter content and lavender focus and selection,
   with compact examples for the launcher, Bluetooth and clipboard.
+- **Energy and session designs.** Press F4 for the charging and desktop
+  [Energy and Battery examples](docs/visual/straight-bar/power/README.md).
+  F5 opens the independent keyboard-driven Session menu, with simulated
+  confirmation for sign-out, restart and shutdown.
 - **Clipboard design review.** Press F3 to open the centered
   [Clipboard preview](docs/visual/straight-bar/clipboard/README.md). It uses
   a single dark surface, a divider and lavender accents for search focus

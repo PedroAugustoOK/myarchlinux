@@ -16,11 +16,13 @@ From the repository root in a graphical session with Qt 6 Quick and Controls ins
 ./experiments/visual/straight-bar/run.sh
 ```
 
-Press `F2` for the centered launcher, `F3` for clipboard history, or click
-the clock to open the calendar. The status buttons open their panels.
+Press `F2` for the centered launcher, `F3` for clipboard history, `F4` for
+energy and battery, or `F5` for session actions. Click the clock to open
+the calendar. The status buttons open their panels.
 `T` switches the clock format.
 The desktop and controls use preview data.
 [Calendar design](docs/visual/straight-bar/calendar/README.md) ·
+[Energy and session designs](docs/visual/straight-bar/power/README.md) ·
 [Captures and private Wayland results](docs/audits/2026-12-04-straight-bar-wayland-host.md).
 
 The [disposable Wayland launcher experiment](docs/audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile)

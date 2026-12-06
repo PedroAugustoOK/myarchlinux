@@ -1,0 +1,195 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+Popup {
+    id: panel
+
+    required property string fontFamily
+    required property string iconFamily
+
+    readonly property var actions: [
+        { label: qsTr("Proteção de tela"), glyph: "\ue30c", prompt: "" },
+        { label: qsTr("Bloquear"), glyph: "\ue899", prompt: "" },
+        { label: qsTr("Suspender"), glyph: "\uf159", prompt: "" },
+        { label: qsTr("Hibernar"), glyph: "\uf037", prompt: "" },
+        { label: qsTr("Sair"), glyph: "\ue9ba", prompt: qsTr("Sair da sessão?") },
+        { label: qsTr("Reiniciar"), glyph: "\uf053", prompt: qsTr("Reiniciar o computador?") },
+        { label: qsTr("Desligar"), glyph: "\uf8c7", prompt: qsTr("Desligar o computador?") }
+    ]
+    property int pendingIndex: -1
+    property string feedback: ""
+    property Repeater actionRows
+    readonly property bool confirming: pendingIndex >= 0
+
+    objectName: "sessionPanel"
+    width: Math.min(292, parent.width - 16)
+    height: Math.min(confirming ? 168 : 324, parent.height - 16)
+    padding: 14
+    focus: true
+    modal: true
+    dim: false
+    closePolicy: confirming ? Popup.NoAutoClose : Popup.CloseOnEscape
+
+    onAboutToShow: {
+        pendingIndex = -1
+        feedback = ""
+    }
+    onOpened: {
+        scroll.resetScroll()
+        focusAction(0)
+    }
+
+    function focusAction(index: int) {
+        if (actionRows)
+            actionRows.itemAt(Math.max(0, Math.min(index, actionRows.count - 1)))?.forceActiveFocus()
+    }
+
+    function activateAction(index: int) {
+        if (actions[index].prompt !== "") {
+            pendingIndex = index
+            cancelButton.forceActiveFocus()
+        } else {
+            showResult(index)
+        }
+    }
+
+    function showResult(index: int) {
+        feedback = qsTr("Simulação · %1").arg(actions[index].label)
+    }
+
+    function finishConfirmation(confirmed: bool) {
+        const index = pendingIndex
+        pendingIndex = -1
+        if (confirmed)
+            showResult(index)
+        focusAction(index)
+    }
+
+    background: PanelFrame {}
+
+    contentItem: ColumnLayout {
+        spacing: 8
+
+        Keys.onEscapePressed: event => {
+            if (panel.confirming) {
+                panel.finishConfirmation(false)
+                event.accepted = true
+            } else {
+                event.accepted = false
+            }
+        }
+
+        Text {
+            text: qsTr("Sessão")
+            font.family: panel.fontFamily
+            font.weight: Font.Medium
+            font.pixelSize: 18
+            color: "#e9e1f1"
+        }
+
+        PanelScroll {
+            id: scroll
+
+            objectName: "sessionScroll"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: !panel.confirming
+
+            body: ColumnLayout {
+                spacing: 2
+
+                Repeater {
+                    id: rows
+
+                    model: panel.actions
+                    Component.onCompleted: panel.actionRows = rows
+
+                    delegate: RadioRow {
+                        required property int index
+                        required property var modelData
+
+                        objectName: "sessionAction" + index
+                        Layout.fillWidth: true
+                        fontFamily: panel.fontFamily
+                        iconFamily: panel.iconFamily
+                        glyph: modelData.glyph
+                        text: modelData.label
+
+                        Keys.onUpPressed: panel.focusAction(index - 1)
+                        Keys.onDownPressed: panel.focusAction(index + 1)
+                        Keys.onPressed: event => {
+                            if (event.key === Qt.Key_Home || event.key === Qt.Key_End) {
+                                panel.focusAction(event.key === Qt.Key_Home ? 0 : rows.count - 1)
+                                event.accepted = true
+                            }
+                        }
+                        Keys.onReturnPressed: panel.activateAction(index)
+                        Keys.onEnterPressed: panel.activateAction(index)
+                        onClicked: panel.activateAction(index)
+                    }
+                }
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: panel.confirming
+            spacing: 10
+
+            Text {
+                objectName: "sessionPrompt"
+                Layout.fillWidth: true
+                text: panel.confirming ? panel.actions[panel.pendingIndex].prompt : ""
+                color: "#e9e1f1"
+                font.family: panel.fontFamily
+                font.pixelSize: 16
+                wrapMode: Text.WordWrap
+            }
+
+            RowLayout {
+                RadioRow {
+                    id: cancelButton
+
+                    objectName: "sessionCancel"
+                    Layout.fillWidth: true
+                    fontFamily: panel.fontFamily
+                    text: qsTr("Cancelar")
+                    Keys.onReturnPressed: panel.finishConfirmation(false)
+                    Keys.onEnterPressed: panel.finishConfirmation(false)
+                    onClicked: panel.finishConfirmation(false)
+                }
+
+                RadioRow {
+                    objectName: "sessionConfirm"
+                    Layout.fillWidth: true
+                    fontFamily: panel.fontFamily
+                    text: qsTr("Confirmar")
+                    textColor: "#efb2b8"
+                    Keys.onReturnPressed: panel.finishConfirmation(true)
+                    Keys.onEnterPressed: panel.finishConfirmation(true)
+                    onClicked: panel.finishConfirmation(true)
+                }
+            }
+
+            Item { Layout.fillHeight: true }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: "#373140"
+        }
+
+        Text {
+            objectName: "sessionFeedback"
+            Layout.fillWidth: true
+            text: panel.feedback || qsTr("Prévia · ações simuladas")
+            color: "#b2a8bf"
+            font.family: panel.fontFamily
+            font.pixelSize: 11
+        }
+    }
+}

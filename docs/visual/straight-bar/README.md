@@ -78,6 +78,8 @@ possible surfaces for subsequent designs.
 
 ### Power, battery and session actions
 
+[Current Energy, Battery and Session designs](power/README.md)
+
 - [Energia e Bateria.png](references/Energia%20e%20bateria%20e%20Menu%20de%20encerramento%20de%20sess%C3%A3o/Energia%20e%20Bateria.png)
 - [Menu de encerramento.png](references/Energia%20e%20bateria%20e%20Menu%20de%20encerramento%20de%20sess%C3%A3o/Menu%20de%20encerramento.png)
 

@@ -11,6 +11,7 @@ RowLayout {
     readonly property color accent: "#cbb8f4"
 
     property alias value: slider.value
+    property alias minimumValue: slider.from
     property real displayedValue: slider.value
     property bool square: false
     property bool muted: false
