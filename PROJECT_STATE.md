@@ -14,6 +14,10 @@ maps the design, tests and evidence.
   covers all 19 active preview surfaces. Official Packages, AUR and Flatpak
   have individual windows and routes through the centered Arch menu.
   The Theme and Wallpaper Pickers are retired and preserved in Git history.
+- **Arch menu and launcher pilot.** The experimental host opens the centered
+  menu from the Arch mark or `panel toggle archMenu`. **Aplicativos** hands
+  keyboard input to the launcher. The [runtime pilot guide](docs/visual/straight-bar/runtime-pilots.md#try-the-experimental-bar-in-hyprland)
+  documents the disposable catalog.
 - **Surface design review.** The [11 straight-bar comparisons](docs/visual/straight-bar/minimal/README.md)
   show a shared square frame, flatter content and lavender focus and selection,
   with compact examples for the launcher, Bluetooth and clipboard.

@@ -24,15 +24,22 @@ terminal. Press Escape or repeat the command to close the overlay.
 
 ```sh
 quickshell ipc -p "$bar" call launcher toggle
+quickshell ipc -p "$bar" call panel toggle archMenu
 quickshell ipc -p "$bar" call panel toggle calendar
 quickshell ipc -p "$bar" call panel toggle clipboard
 quickshell ipc -p "$bar" call panel toggle notifications
 quickshell ipc -p "$bar" call panel toggle wifi
 ```
 
-The panel names are `calendar`, `clipboard`, `notifications`, `wifi`,
+The panel names are `archMenu`, `calendar`, `clipboard`, `notifications`, `wifi`,
 `bluetooth`, `volume`, `monitor`, `ai` and `systemTray`. To stop the bar and release its reservation, run
 `quickshell kill -p "$bar"`.
+
+The Arch mark also opens the centered menu. Choose **Aplicativos** to move
+keyboard focus into the launcher search. Escape goes up one menu level
+before closing the root. The menu lists destinations provided by this host.
+For catalog testing, start the host with `MYARCH_LAUNCHER_TEST_PROFILE` set
+to an absolute disposable profile path. [Disposable profile setup](../../audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile).
 
 The OSD IPC calls display sample values through the experimental host.
 

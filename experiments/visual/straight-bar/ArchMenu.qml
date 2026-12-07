@@ -8,9 +8,11 @@ Popup {
 
     required property string fontFamily
     required property string iconFamily
+    property var availableTargets: null
+    property bool showPreviewShortcuts: true
     signal openRequested(string target)
 
-    readonly property var rootEntries: [
+    readonly property var menuEntries: [
         { title: qsTr("Aplicativos"), glyph: "\ue30c", target: "launcher" },
         { title: qsTr("Instalar"), glyph: "\uf090", children: [
             { title: qsTr("Pacotes oficiais"), glyph: "\uf090", target: "packages", shortcut: "F8" },
@@ -34,13 +36,24 @@ Popup {
             { title: qsTr("Sessão"), glyph: "\ue9ba", target: "session", shortcut: "F5" }
         ] }
     ]
+    readonly property var rootEntries: {
+        if (availableTargets === null)
+            return menuEntries
+        return menuEntries.map(entry => entry.children ? ({
+            title: entry.title,
+            glyph: entry.glyph,
+            children: entry.children.filter(child => availableTargets.includes(child.target))
+        }) : entry).filter(entry => entry.children ? entry.children.length > 0 : availableTargets.includes(entry.target))
+    }
     readonly property var entries: groupIndex < 0 ? rootEntries : rootEntries[groupIndex].children
-    readonly property bool compact: parent.height < 260
+    readonly property int preferredWidth: 308
+    readonly property int preferredHeight: 60 + entries.length * (compact ? 29 : 34)
+    property bool compact: parent.height < 260
     property int groupIndex: -1
 
     objectName: "archMenu"
-    width: Math.min(308, parent.width - 16)
-    height: Math.min(60 + entries.length * (compact ? 29 : 34), parent.height - 16)
+    width: Math.min(preferredWidth, parent.width - 16)
+    height: Math.min(preferredHeight, parent.height - 16)
     padding: 12
     focus: true
     closePolicy: groupIndex < 0 ? Popup.CloseOnEscape : Popup.NoAutoClose
@@ -78,11 +91,11 @@ Popup {
     contentItem: ColumnLayout {
         spacing: 7
 
-        Keys.onEscapePressed: event => {
+        Keys.onEscapePressed: {
             if (menu.groupIndex >= 0)
                 menu.goBack()
             else
-                event.accepted = false
+                menu.close()
         }
 
         RowLayout {
@@ -155,7 +168,7 @@ Popup {
                 iconFamily: menu.iconFamily
                 text: modelData.title
                 glyph: modelData.glyph
-                trailing: modelData.children ? "›" : modelData.shortcut ?? ""
+                trailing: modelData.children ? "›" : menu.showPreviewShortcuts ? modelData.shortcut ?? "" : ""
                 trailingPixelSize: modelData.children ? 17 : 11
                 selected: ListView.isCurrentItem
                 focusPolicy: Qt.NoFocus

@@ -22,3 +22,7 @@ The current phase covers visual specifications and fixture-based previews
 of the straight bar and its separate surfaces. Existing runtime probes are
 retained as evidence. Service integration, deployment and changes to the
 running desktop are outside the current phase.
+
+The owner subsequently authorized the Arch menu and launcher pilot inside
+an isolated Hyprland session. The launcher uses an opt-in disposable catalog.
+The scope of this pilot is recorded in the [Wayland audit](../audits/2026-12-04-straight-bar-wayland-host.md#arch-menu-to-launcher-handoff).

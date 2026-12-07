@@ -697,3 +697,34 @@ overlay opened. Earlier attempts that attached or replaced the keyboard
 after mapping gave inconsistent Escape delivery or focus restoration in
 the fixture. These results cover the private Wayland session and service
 opt-ins retain their individual evidence above.
+
+## Arch menu to launcher handoff
+
+The [experimental host](../../experiments/visual/straight-bar/shell.qml)
+mounts the shared Arch menu in a centered overlay with exclusive keyboard
+focus while open. The bar keeps its 26-unit reservation. The overlay opens
+from the Arch mark or `quickshell ipc -p "$bar" call panel toggle archMenu`.
+The menu lists destinations available in the host. The standalone preview
+provides the three simulated installer windows.
+
+In private 1280 × 720 Hyprland 0.57.2-3 nested in headless Labwc 0.20.3-2,
+a virtual pointer clicked the Arch mark. The centered menu measured
+308 × 162 logical units. A virtual keyboard opened a submenu. The first
+Escape moved back to the root and the second closed it. A private Kitty
+terminal received another line of input. A later click opened the same menu.
+Enter on **Aplicativos** focused search in the launcher. Typing `focus`
+selected the disposable profile's matching entry. Enter ran its harmless
+marker action. The other entry's marker was absent and Kitty received
+typing again. Escape after a separate launcher opening also restored typing.
+
+The left crop shows the centered menu. The right crop shows the focused
+launcher and filtered fixture result.
+
+![Arch menu and launcher in private Hyprland](../visual/straight-bar/arch-menu-launcher-pilot.png)
+
+The [output-recovery probe](../../tests/wayland/straight_bar_output_recovery.py)
+also mapped the menu from IPC before and after replacing the output. Opening
+the launcher released the menu overlay. Host exit restored the output's
+top reservation to zero. The straight-bar suite passed 40 Qt cases,
+including wide and compact tests of the shared menu with a limited set
+of targets. [Pilot commands](../visual/straight-bar/runtime-pilots.md#try-the-experimental-bar-in-hyprland).

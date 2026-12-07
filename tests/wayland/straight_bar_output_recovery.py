@@ -15,6 +15,7 @@ import time
 
 SANDBOX_SCRIPT = Path("/output-recovery-probe.py")
 BAR = "myarch-straight-bar"
+ARCH_MENU = "myarch-arch-menu"
 LAUNCHER = "myarch-launcher"
 SECOND_OUTPUT = "MYARCH-OUTPUT-PROBE"
 DUPLICATE_HANDLER = "another handler is registered for target launcher"
@@ -110,8 +111,11 @@ def run_probe(labwc, render_node):
         assert layer_outputs(BAR) == [original], "One bar before removal"
         assert monitors()[SECOND_OUTPUT]["reserved"] == [0, 0, 0, 0], "Unused output reservation"
 
+        assert command(*ipc, "call", "panel", "toggle", "archMenu") == "true"
+        wait_for("menu on original output", lambda: layer_outputs(ARCH_MENU) == [original])
         command(*ipc, "call", "launcher", "toggle")
-        wait_for("launcher on original output", lambda: layer_outputs(LAUNCHER) == [original])
+        wait_for("launcher replaces menu on original output", lambda: layer_outputs(LAUNCHER) == [original]
+                 and not layer_outputs(ARCH_MENU))
         assert command("hyprctl", "output", "remove", original) == "ok"
         wait_for("original output removal", lambda: set(monitors()) == {SECOND_OUTPUT})
         wait_for("bar on replacement output", lambda: layer_outputs(BAR) == [SECOND_OUTPUT])
@@ -119,8 +123,11 @@ def run_probe(labwc, render_node):
         assert monitors()[SECOND_OUTPUT]["reserved"] == [0, 26, 0, 0], "Replacement bar reservation"
         assert command(*ipc, "show").splitlines().count("target launcher") == 1
 
+        assert command(*ipc, "call", "panel", "toggle", "archMenu") == "true"
+        wait_for("menu on replacement output", lambda: layer_outputs(ARCH_MENU) == [SECOND_OUTPUT])
         command(*ipc, "call", "launcher", "toggle")
-        wait_for("launcher on replacement output", lambda: layer_outputs(LAUNCHER) == [SECOND_OUTPUT])
+        wait_for("launcher replaces menu on replacement output", lambda: layer_outputs(LAUNCHER) == [SECOND_OUTPUT]
+                 and not layer_outputs(ARCH_MENU))
         command(*ipc, "call", "launcher", "toggle")
         wait_for("launcher dismissal", lambda: not layer_outputs(LAUNCHER))
 
@@ -131,7 +138,7 @@ def run_probe(labwc, render_node):
         assert DUPLICATE_HANDLER not in log, "Duplicate launcher IPC registration"
         assert not re.search(r"\b(?:TypeError|ReferenceError|Binding loop)\b", log), "QML runtime error"
 
-    print("PASS: launcher IPC and bar reservation recovered after private output removal")
+    print("PASS: Arch menu and launcher IPC and bar reservation recovered after private output removal")
 
 
 def run_in_namespace(options):

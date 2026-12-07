@@ -253,6 +253,23 @@ TestCase {
         tryCompare(aur, "visible", false)
         verify(!findChild(preview, "themePanel"))
         verify(!findChild(preview, "wallpaperPanel"))
+
+        menu.availableTargets = ["launcher", "clipboard", "wifi"]
+        menu.showPreviewShortcuts = false
+        keyClick(Qt.Key_F11)
+        tryCompare(menuList, "activeFocus", true)
+        compare(menuList.count, 3)
+        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Right)
+        compare(menu.entries.map(entry => entry.target), ["clipboard"])
+        keyClick(Qt.Key_Escape)
+        tryCompare(menu, "groupIndex", -1)
+        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Right)
+        compare(menu.entries.map(entry => entry.target), ["wifi"])
+        keyClick(Qt.Key_Return)
+        tryCompare(menu, "visible", false)
+        tryCompare(findChild(preview, "wifiPanel"), "opened", true)
     }
 
     function test_resources(data) {

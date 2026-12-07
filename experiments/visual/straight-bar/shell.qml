@@ -55,7 +55,8 @@ ShellRoot {
 
             required property ShellScreen modelData
             readonly property alias levelDisplay: levelOsd
-            readonly property var panels: ({ calendar, clipboard, wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray })
+            readonly property var panels: ({ archMenu, calendar, clipboard, wifi, bluetooth, volume, monitor,
+                notifications, ai: agent, systemTray: tray })
             screen: modelData
             anchors {
                 top: true
@@ -96,6 +97,7 @@ ShellRoot {
                 anchors.fill: parent
                 clockDate: systemClock.date
                 activePanel: Object.keys(barWindow.panels).find(name => barWindow.panels[name].visible) ?? ""
+                archMenuEnabled: true
                 notificationsMuted: notificationsPanel.doNotDisturb
                 activeWorkspace: Hyprland.focusedWorkspace?.id ?? 0
                 occupiedWorkspaces: Hyprland.workspaces.values
@@ -109,7 +111,8 @@ ShellRoot {
                     else
                         Hyprland.dispatch(`workspace ${workspace}`)
                 }
-                onPanelRequested: name => barWindow.togglePanel(name, name === "calendar" || name === "notifications" || name === "ai")
+                onPanelRequested: name => barWindow.togglePanel(name,
+                    ["archMenu", "calendar", "notifications", "ai"].includes(name))
             }
 
             PanelWindow {
@@ -143,6 +146,36 @@ ShellRoot {
                     if (visible) {
                         for (const surface of Object.values(barWindow.panels))
                             surface.closePanel()
+                    }
+                }
+            }
+
+            BarPanelSurface {
+                id: archMenu
+
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight
+                centered: true
+                verticallyCentered: true
+                preferredWidth: archMenuPanel.preferredWidth
+                preferredHeight: archMenuPanel.preferredHeight
+                WlrLayershell.namespace: "myarch-arch-menu"
+                panel: ArchMenu {
+                    id: archMenuPanel
+
+                    parent: archMenu.contentItem
+                    width: parent.width
+                    height: parent.height
+                    compact: archMenu.screen.height < 260
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
+                    availableTargets: Object.keys(barWindow.panels).concat(["launcher"])
+                    showPreviewShortcuts: false
+                    onOpenRequested: target => {
+                        if (target === "launcher")
+                            barWindow.toggleLauncher()
+                        else
+                            barWindow.togglePanel(target, true)
                     }
                 }
             }
