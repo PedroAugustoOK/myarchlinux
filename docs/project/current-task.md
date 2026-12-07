@@ -1,41 +1,23 @@
 # Active development round
 
-- **Round** `straight-bar-arch-menu-launcher-pilot`
+- **Round** `straight-bar-reversible-omarchy-pilot`
 - **Roadmap item** [Isolated Quickshell runtime pilots](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Comparison base** `b8235f030c55733ff9ce44fce7bfab05559cb630`
+- **Status** `Authorized`
+- **Comparison base** `8035e4959cce1c5d6420dd90e8c731bbc32cb340`
 - **Work branch** `main`
-- **Delivery** The commit publishing this entry includes the experimental host handoff and [private Wayland evidence](../audits/2026-12-04-straight-bar-wayland-host.md#arch-menu-to-launcher-handoff).
-- **Authorization** The owner accepted the proposed first integration milestone. This authorizes the menu and launcher pilot in private Hyprland, using a disposable desktop-entry catalog.
-- **Next actor and action** On the next continuation, Codex prepares the reversible Omarchy pilot and checks the desktop prerequisites before launching anything there.
+- **Delivery** A checked, reversible nested pilot for a local Omarchy terminal, with launch and teardown evidence.
+- **Authorization** The owner asked to continue. The published next step is to prepare the isolated Omarchy pilot. The current Codex session is on the notebook through SSH.
+- **Next actor and action** Codex prepares and tests the launcher against a private Wayland parent on the notebook.
 
-> Vamos fazer isso
+> Vamos continuar.
 
 ## Plan
 
-- Mount the centered Arch menu in the experimental Quickshell host. Open it
-  from the Arch mark or host IPC. Offer routes backed by that host.
-- Reuse the launcher surface and its existing disposable desktop-entry
-  profile. Verify the menu-to-search handoff, safe sample activation,
-  submenu Escape and restoration to the previously focused client.
-- Verify the standalone preview and the existing host output recovery.
-  Record how to reproduce the test. Keep the pilot in a private compositor.
-
-## Result and review
-
-- The Arch mark and `panel toggle archMenu` open the centered menu in
-  Quickshell. **Aplicativos** moves keyboard input to the existing launcher
-  search. The host menu lists the routes available in the native pilot.
-- The private run clicked the Arch mark, exercised submenu Escape and root
-  dismissal, and opened a filtered desktop entry under the disposable
-  profile. A Kitty terminal received input again after dismissing the menu,
-  activating the sample entry, and dismissing the launcher with Escape.
-
-## Verification
-
-- `qmllint` passed on the shared menu and `git diff --check` passed.
-- Five targeted Python tests and 40 nested Qt checks passed. The wide and
-  compact Qt cases exercise the same menu when some targets are unavailable.
-- The private output-recovery probe passed with the menu and launcher before
-  and after removal of the first output. The nested runtime also verified
-  click, focus handoff, activation, and terminal input recovery.
+- Provide a local preflight and an isolated runner that opens Hyprland as a
+  window on a parent Wayland desktop. Use a private configuration, sockets,
+  process namespace and disposable launcher catalog.
+- Verify the same runner against a private Wayland parent. Test application
+  launch and cleanup, plus its diagnostic on an SSH session without a
+  local Wayland socket.
+- Document commands for the user's Omarchy terminal. Publish the tested
+  runner and identify any workstation-specific checks still pending.
