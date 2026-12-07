@@ -18,6 +18,9 @@ maps the design, tests and evidence.
   menu from the Arch mark or `panel toggle archMenu`. **Aplicativos** hands
   keyboard input to the launcher. The [runtime pilot guide](docs/visual/straight-bar/runtime-pilots.md#try-the-experimental-bar-in-hyprland)
   documents the disposable catalog.
+- **Reversible desktop pilot.** The [nested runner](docs/visual/straight-bar/runtime-pilots.md#run-the-nested-pilot-on-omarchy)
+  was verified on the notebook with a private Wayland parent. The Omarchy
+  workstation preflight and visual check run from its local terminal.
 - **Surface design review.** The [11 straight-bar comparisons](docs/visual/straight-bar/minimal/README.md)
   show a shared square frame, flatter content and lavender focus and selection,
   with compact examples for the launcher, Bluetooth and clipboard.

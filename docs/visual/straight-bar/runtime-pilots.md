@@ -7,6 +7,37 @@ The runtime host can reserve space and connect to the services specified below.
 [Design scope](../../decisions/0003-straight-bar-design-scope.md) ·
 [Runtime evidence](../../audits/2026-12-04-straight-bar-wayland-host.md)
 
+## Run the nested pilot on Omarchy
+
+Open a **local terminal in the graphical session on the Omarchy desktop**.
+The notebook remains the source checkout for development. From a local
+checkout of this repository, run:
+
+```sh
+./experiments/visual/straight-bar/run_nested_pilot.py --check
+./experiments/visual/straight-bar/run_nested_pilot.py
+```
+
+The first command checks the Wayland socket, installed tools, render node,
+isolation setup and GioUnix. The second opens Hyprland in a separate window
+on the local Wayland desktop. Click the Arch logo inside it, choose
+**Aplicativos**, type `MyArch` and press Enter to open **MyArch Demo**.
+Click the sample field and type to check keyboard input. Close the nested
+window or press Ctrl+C in the launch terminal to end the pilot.
+
+The runner expects Hyprland with Lua configuration support, Quickshell, Qt 6
+Quick and Controls, Python PyGObject with GioUnix, Bubblewrap, and `unshare`.
+It uses `/dev/dri/renderD128` by default. Use `--render-node` on both
+commands if the parent compositor uses a different render node.
+
+The runner uses the parent Wayland socket to display the nested window.
+Within the namespace it uses a temporary home, its own Wayland and Hyprland
+IPC sockets, a disposable application catalog, and no desktop D-Bus
+endpoints. The repository is mounted read-only and the host adapters are
+disabled. The current notebook SSH session can still show the standalone
+Qt preview over X11 forwarding.
+[Notebook verification](../../audits/2026-12-04-straight-bar-wayland-host.md#reversible-nested-desktop-pilot).
+
 ## Try the experimental bar in Hyprland
 
 Run from the repository root in a Hyprland session with Quickshell. The bar

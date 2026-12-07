@@ -728,3 +728,31 @@ the launcher released the menu overlay. Host exit restored the output's
 top reservation to zero. The straight-bar suite passed 40 Qt cases,
 including wide and compact tests of the shared menu with a limited set
 of targets. [Pilot commands](../visual/straight-bar/runtime-pilots.md#try-the-experimental-bar-in-hyprland).
+
+## Reversible nested desktop pilot
+
+The [local pilot runner](../../experiments/visual/straight-bar/run_nested_pilot.py)
+binds the explicitly selected parent Wayland socket and render node into a
+temporary user, network and process environment. Hyprland and Quickshell
+use a private home, configuration and IPC sockets. The only launcher entry
+in this pilot is a local Qt demo in a writable temporary profile.
+
+The notebook used the same runner from a private 1280 × 720 Labwc parent.
+The preflight and live run passed with Hyprland 0.57.2-3, Quickshell 0.3.2-1
+and Qt 6.12.1. A virtual pointer on the parent clicked the Arch logo.
+A keyboard attached to the nested Wayland socket searched the launcher
+and opened **MyArch Demo**. A click and typing populated its input field.
+
+![Text input in the nested pilot](../visual/straight-bar/nested-pilot-demo.png)
+
+Closing the nested window caused Hyprland to replace the Wayland output
+with its headless fallback. The runner detected the missing Wayland output
+and closed its own shell and compositor. A separate run verified Ctrl+C.
+Both runs left the parent responsive and returned its screenshot to the
+pre-launch image byte for byte. The isolated process inventory showed no
+pilot compositor, shell or demo after exit.
+
+The notebook's forwarded X11 session produced the local-Wayland diagnostic
+before starting the pilot. The Omarchy workstation itself remains to be
+checked from its local terminal.
+[Run the pilot](../visual/straight-bar/runtime-pilots.md#run-the-nested-pilot-on-omarchy).

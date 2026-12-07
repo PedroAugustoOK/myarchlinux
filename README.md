@@ -35,7 +35,8 @@ documents native desktop-entry discovery and activation in an opt-in test profil
 
 ### Try the experimental bar in Hyprland
 
-See the [runtime pilot commands](docs/visual/straight-bar/runtime-pilots.md#try-the-experimental-bar-in-hyprland)
+See the [nested pilot for a local Omarchy terminal](docs/visual/straight-bar/runtime-pilots.md#run-the-nested-pilot-on-omarchy)
+or the [runtime pilot commands](docs/visual/straight-bar/runtime-pilots.md#try-the-experimental-bar-in-hyprland)
 for the Quickshell host, its status panels and optional service adapters.
 
 ### Try just the launcher in Hyprland
