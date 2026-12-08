@@ -1,3 +1,4 @@
+//@ pragma IconTheme Colloid
 //@ pragma UseQApplication
 pragma ComponentBehavior: Bound
 import QtQuick

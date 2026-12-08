@@ -17,8 +17,9 @@ maps the design, tests and evidence.
 - **First usable desktop configuration.** The live session has the
   application launcher, theme and wallpaper selectors, and initial
   Hyprland shortcuts. Foot is the terminal, and appearance configuration
-  uses Super+Ctrl shortcuts. Theme and wallpaper use the reference galleries
-  with live Apply actions and persist across session restart.
+  uses Super+Ctrl shortcuts. The AppLauncher reads desktop-entry icons and
+  uses Colloid with fallback for missing artwork. Theme and wallpaper use the
+  reference galleries with live Apply actions and persist across session restart.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.
 - **AUR helper.** yay 13.1.0 is installed from its source recipe and the

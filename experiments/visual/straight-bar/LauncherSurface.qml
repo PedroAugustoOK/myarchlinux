@@ -36,6 +36,11 @@ PanelWindow {
         y: Math.round((parent.height - height) / 2)
         fontFamily: surface.fontFamily
         desktopApplications: surface.sessionCatalog || surface.desktopProfile ? surface.desktopApps : null
+        iconSource: name => {
+            if (!name || name.startsWith("file:"))
+                return name
+            return Quickshell.iconPath(name, true)
+        }
         catalogStatus: catalog.running ? qsTr("Loading apps…") : surface.catalogError
         onClosed: surface.visible = false
         onAboutToShow: {

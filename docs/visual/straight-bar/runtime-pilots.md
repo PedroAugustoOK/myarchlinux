@@ -26,8 +26,23 @@ independently of it.
 
 The [standalone Hyprland configuration](../../project/arch-reinstall.md#try-the-myarch-hyprland-configuration)
 launches the bar automatically for that session. Open the launcher with
-Super+Space or **Aplicativos** in the Arch menu. **Aparência** in the
-same menu opens separate **Temas** and **Papéis de parede** windows.
+Super+Space or **Aplicativos** in the Arch menu. The AppLauncher displays
+icons declared by desktop entries. MyArch's Quickshell entry points select
+Colloid for named icons. The icon theme uses its inherited themes, including
+Hicolor. Desktop entries can also point directly to a local image. Rows
+without a readable icon display the existing marker.
+
+Colloid can be installed from the
+[Arch User Repository package](https://aur.archlinux.org/packages/colloid-icon-theme)
+or from [the upstream release](https://github.com/vinceliuice/Colloid-icon-theme/releases).
+A per-user install uses `${XDG_DATA_HOME:-$HOME/.local/share}/icons`. Keep
+the three directories `Colloid`, `Colloid-Light` and `Colloid-Dark` together,
+since they share icon files through relative symlinks. Start a new Quickshell
+process after changing the icon theme pragma. The Hyprland session can stay
+running.
+
+**Aparência** in the Arch menu opens separate **Temas** and **Papéis de
+parede** windows.
 Their shortcuts are Super+Ctrl+T and Super+Ctrl+Space, respectively.
 Use the search and arrow keys to select a tile, then press Enter or use
 the Apply action. The wallpaper gallery ships with six MyArch images and

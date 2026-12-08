@@ -37,6 +37,15 @@ def eligible(app, roots):
     return any(filename.is_relative_to(root / "applications") for root in roots)
 
 
+def catalog_entry(app):
+    entry = {"id": app.get_id(), "name": app.get_display_name()}
+    icon = app.get_string("Icon")
+    if icon:
+        path = Path(icon)
+        entry["icon"] = path.as_uri() if path.is_absolute() else icon
+    return entry
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
@@ -60,7 +69,7 @@ def main():
             if isinstance(app, GioUnix.DesktopAppInfo) and eligible(app, roots)
         )
         if args.action == "list":
-            apps = [{"id": app.get_id(), "name": app.get_display_name()} for app in eligible_apps]
+            apps = [catalog_entry(app) for app in eligible_apps]
             apps.sort(key=lambda app: (app["name"].casefold(), app["id"]))
             print(json.dumps(apps, ensure_ascii=False))
             return 0

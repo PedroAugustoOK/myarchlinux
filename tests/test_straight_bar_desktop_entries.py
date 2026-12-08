@@ -46,7 +46,7 @@ class StraightBarDesktopEntries(unittest.TestCase):
 
     def test_discovery_respects_profile_precedence_and_visibility(self):
         self.desktop("system", "repeat.desktop", "System duplicate")
-        self.desktop("user", "repeat.desktop", "User override")
+        self.desktop("user", "repeat.desktop", "User override", Icon="terminal")
         self.desktop("system", "masked.desktop", "System masked app")
         self.desktop("user", "masked.desktop", "Hidden override", Hidden="true")
         self.desktop("user", "nodisplay.desktop", "No display", NoDisplay="true")
@@ -59,11 +59,12 @@ class StraightBarDesktopEntries(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(json.loads(run.stdout), [
             {"id": "available.desktop", "name": "Available app"},
-            {"id": "repeat.desktop", "name": "User override"},
+            {"id": "repeat.desktop", "name": "User override", "icon": "terminal"},
         ])
 
     def test_session_catalog_uses_inherited_xdg_paths(self):
-        self.desktop("user", "session.desktop", "Session catalog application")
+        icon = self.profile / "App icon #1.png"
+        self.desktop("user", "session.desktop", "Session catalog application", Icon=str(icon))
         run = subprocess.run(
             [sys.executable, str(HELPER), "--session", "list"],
             env={
@@ -74,7 +75,7 @@ class StraightBarDesktopEntries(unittest.TestCase):
         )
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(json.loads(run.stdout), [
-            {"id": "session.desktop", "name": "Session catalog application"},
+            {"id": "session.desktop", "name": "Session catalog application", "icon": icon.as_uri()},
         ])
 
     def test_launch_reports_unavailable_entry_and_spawn_failure(self):

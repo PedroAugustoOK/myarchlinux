@@ -1,3 +1,4 @@
+//@ pragma IconTheme Colloid
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell

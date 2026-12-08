@@ -141,9 +141,10 @@ TestCase {
         const launcher = findChild(preview, "straightBarLauncher")
         const requests = []
         launcher.activationRequested.connect(id => requests.push(id))
+        launcher.iconSource = icon => icon
         launcher.desktopApplications = [
             { id: "broken.desktop", name: "Focus Broken" },
-            { id: "probe.desktop", name: "Focus Probe" },
+            { id: "probe.desktop", name: "Focus Probe", icon: Qt.resolvedUrl("../preview-26px.png") },
             { id: "other.desktop", name: "Other App" }
         ]
         keyClick(Qt.Key_F2)
@@ -155,6 +156,12 @@ TestCase {
         compare(results.count, 3)
         keyClick(Qt.Key_F)
         tryCompare(results, "count", 2)
+        tryVerify(() => results.itemAtIndex(0) && results.itemAtIndex(1))
+        const fallback = findChild(results.itemAtIndex(0), "launcherIconFallback")
+        const appIcon = findChild(results.itemAtIndex(1), "launcherAppIcon")
+        tryCompare(fallback, "visible", true)
+        tryCompare(appIcon, "status", Image.Ready)
+        compare(findChild(results.itemAtIndex(1), "launcherIconFallback").visible, false)
         keyClick(Qt.Key_Return)
         keyClick(Qt.Key_Return)
         compare(requests, ["broken.desktop"])

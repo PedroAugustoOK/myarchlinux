@@ -10,6 +10,7 @@ Popup {
     signal activationRequested(string identity)
 
     property var desktopApplications: null
+    property var iconSource: icon => ""
     readonly property bool desktopMode: desktopApplications !== null
     property string catalogStatus: ""
     property string activationError: ""
@@ -182,13 +183,30 @@ Popup {
                         visible: result.selected
                     }
 
+                    Image {
+                        id: appIcon
+
+                        objectName: "launcherAppIcon"
+                        x: 17 - width / 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 18
+                        height: 18
+                        sourceSize.width: width
+                        sourceSize.height: height
+                        source: launcher.iconSource(result.modelData.icon ?? "")
+                        fillMode: Image.PreserveAspectFit
+                        visible: status === Image.Ready
+                    }
+
                     Rectangle {
+                        objectName: "launcherIconFallback"
                         x: 17 - width / 2
                         anchors.verticalCenter: parent.verticalCenter
                         width: result.modelData.size ?? 14
                         height: width
                         radius: result.modelData.radius ?? 4
                         color: result.modelData.color ?? "#77708a"
+                        visible: !appIcon.visible
                     }
 
                     Text {
