@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Blocked` on owner observations and a fresh authenticated SSH login from the workstation. The automated physical console checks are complete.
+- **Status** `Authorized` for the Bluetooth keyboard test. Other owner observations and a fresh authenticated SSH login from the workstation are pending.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** The owner confirms the notebook's screen, keyboard layout, touchpad and audible audio in a local pilot, and opens a fresh SSH login from the workstation after the Wi-Fi test. Codex records the results and tests pairing when a Bluetooth peripheral is selected.
+- **Next actor and action** The owner puts the keyboard in pairing mode. Codex identifies it, pairs it through BlueZ and verifies its input device and reconnect state while the notebook stays at the TTY.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -119,3 +119,12 @@ an explicit return to the original VT. The local candidate configuration
 was unchanged and no automatic startup was installed. The keyboard
 test used the kernel input path to the real seat, while the physical
 keyboard and touchpad remain owner acceptance checks.
+
+### Bluetooth keyboard authorization
+
+> estou conversando contigo pelo desktop via ssh. O notebook segue no tty.
+> Vamos se conectar no meu teclado para testar o bluetooth, apenas enviar esse prompt vou colocar para parear.
+
+Pair the owner's keyboard, check that BlueZ connects it, and verify that
+the notebook registers a keyboard input device. Keep Bluetooth addresses
+and any pairing passkey out of the repository.
