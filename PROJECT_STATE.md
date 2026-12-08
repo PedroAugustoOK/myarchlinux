@@ -9,10 +9,10 @@ maps the design, tests and evidence.
 - **Clean Arch setup.** GitHub publication works. The
   [initial configuration round](docs/project/current-task.md) records the
   live DNS transition, audio checks and isolated foreground bar test.
-  The notebook is at the TTY. The
-  [physical acceptance plan](docs/project/current-task.md#physical-acceptance-plan)
-  covers the first standalone Hyprland session, foreground bar and return
-  to the console.
+  The notebook is back at the TTY after two
+  [physical Hyprland runs](docs/project/current-task.md#physical-acceptance-results).
+  The seat keyboard test, foreground bar, launcher and return to the
+  console passed. Owner observations and Bluetooth pairing remain pending.
 - **Accepted system baseline.** The [system decision](docs/decisions/0004-system-baseline.md)
   selects Arch `linux` with CachyOS EAC as a separate boot entry, NetworkManager
   with `wpa_supplicant` and `systemd-resolved`, BlueZ, and PipeWire with
@@ -20,9 +20,10 @@ maps the design, tests and evidence.
 
 - **Notebook baseline.** NetworkManager now uses systemd-resolved.
   System and resolved DNS lookups, Wi-Fi connectivity and the SSH
-  handshake passed after the [DNS transition](docs/project/notebook-dns.md).
-  Physical Bluetooth pairing and a fresh SSH login from the workstation
-  remain pending. The EAC boot entry has a separate hardware and recovery check.
+  handshake passed after the [DNS transition](docs/project/notebook-dns.md)
+  and a controlled Wi-Fi reconnect. A fresh authenticated SSH login from
+  the workstation remains pending. The EAC boot entry has a separate
+  hardware and recovery check.
 - **Audio integration.** The pre-reinstall notebook routed audio through
   PipeWire and WirePlumber over ALSA. The experimental Volume panel controls default
   devices, microphone and output mute, and active playback streams.

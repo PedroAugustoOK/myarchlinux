@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Authorized` for the first physical session. The notebook is at the TTY.
+- **Status** `Blocked` on owner observations and a fresh authenticated SSH login from the workstation. The automated physical console checks are complete.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** Codex starts step 1 of the [physical acceptance plan](#physical-acceptance-plan), retaining the current TTY and SSH recovery path.
+- **Next actor and action** The owner confirms the notebook's screen, keyboard layout, touchpad and audible audio in a local pilot, and opens a fresh SSH login from the workstation after the Wi-Fi test. Codex records the results and tests pairing when a Bluetooth peripheral is selected.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -100,3 +100,22 @@ Record each result as passed, failed, or pending with the missing prerequisite.
 8. **Publish the acceptance checkpoint.** Record the observed results and
    any reproducible defects, then publish the exact next action. Review
    automatic startup in a separate round after physical acceptance.
+
+### Physical acceptance results
+
+| Steps | Observed result | Pending |
+| --- | --- | --- |
+| 1–3 | Preserved the logged-in `tty1` and active SSH connection. Hyprland ran twice as the normal user in a transient logind session on a spare VT on `seat0`. It enabled the internal display at 1920 × 1080, 60 Hz and scale 1.5 and enumerated keyboards and pointing devices. A temporary Linux input device on that seat exercised the real keybindings for opening Kitty, switching workspaces, directional focus, moving a window and closing it. | Owner checks image, scale, keyboard layout and touchpad on the physical hardware. |
+| 4 | The foreground preflight passed on both runs. The bar reserved the top edge; the Arch menu opened and closed; the launcher found and started the installed Kitty desktop entry. Dismissing the launcher restored focus to the previous window. | Owner checks the visible workflow at the notebook. |
+| 5 | Wi-Fi, Bluetooth and volume panels opened and dismissed on the physical session. The previous PipeWire checks established playback, recording transport and mute restoration. BlueZ had a powered controller and no paired target. | Confirm audible playback and microphone behavior. Pair and reconnect a selected Bluetooth peripheral when available. |
+| 6 | Both runs stopped the foreground bar, verified its reservation was released, and exercised the compositor exit shortcut. The original TTY became active each time, and the transient graphical unit stopped. The second run repeated the Kitty, launcher and workspace flow. | None for the automated check. |
+| 7 | A transient systemd job performed a controlled disconnect and reconnected the existing Wi-Fi profile while the original TTY was active. The journal confirmed both operations, system and resolved DNS queries, and a fresh loopback SSH handshake. NetworkManager reported full connectivity afterward. | Authenticate a new connection from the workstation. |
+| 8 | The observed results and remaining checks are recorded in this checkpoint. | Record owner observations before reviewing startup integration. |
+
+The initial `openvt` attempt returned to the recovery TTY after
+Aquamarine failed to create a backend. Both successful runs used a transient
+systemd unit with a PAM login session attached to the test VT, followed by
+an explicit return to the original VT. The local candidate configuration
+was unchanged and no automatic startup was installed. The keyboard
+test used the kernel input path to the real seat, while the physical
+keyboard and touchpad remain owner acceptance checks.
