@@ -1,29 +1,19 @@
 # Active development round
 
-- **Round** `myarch-codex-account-switcher-recovery`
+- **Round** `myarch-clean-arch-first-inventory`
 - **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Comparison base** `f301671c55ccca41cc3f1a395b9976080377ac9d`
+- **Status** `Authorized`
+- **Comparison base** `b30fe41c7a87b83ff43aa2fa293e235f4f367457`
 - **Work branch** `main`
-- **Delivery** Publish the Codex account switcher and its reinstall instructions.
-- **Next actor and action** The owner includes the private profiles in the encrypted backup and restores the script after reinstalling.
-- **Authorization** The owner asked to preserve the script used to switch Codex accounts.
+- **Next actor and action** Codex checks the installed base and validates the available isolated preview.
+- **Authorization** The owner confirmed the fresh Arch checkout and asked to start building MyArchLinux. The [reinstall handoff](arch-reinstall.md#recover-and-resume-after-the-first-boot) sets a read-only inventory as the first round.
 
-> salve o arquivo script que permite trocar entre as contas do codex
+> estamos no arch puro minimal com o repositório clonado. Nosso objetivo é começar a construir o MyArchLinux aqui.
+> Instalei o Hyprland e suas dependências inicias além do quickshell.
 
 ## Plan
 
-- Review the local script and preserve its numbered profile workflow without
-  account identifiers or authentication files in Git.
-- Test with disposable profiles and a substitute Codex executable.
-- Document restoration and publish the result.
-
-## Result and review
-
-- [The portable switcher](../../tools/cx-switch) supports the existing
-  numbered profile filenames. The authentication file is installed
-  with private permissions. Credentials stay in the private backup.
-- Verified numbered profile selection, argument forwarding, private
-  file permissions and rejected selections with disposable fixtures.
-  The installed Codex CLI accepted `--no-daemon --version`.
-- [Restore after reinstalling Arch](arch-reinstall.md#restore-the-codex-account-switcher).
+- Confirm the published recovery point and compare the fresh install with the accepted system baseline.
+- Check resolver readiness and pilot dependencies without modifying network, services or desktop settings.
+- Run the isolated straight-bar preview suite if the Qt runner is available. Check the live entry point from the current session and record any prerequisite for local Hyprland validation.
+- Publish sanitized observations, verification and the next bounded action. The round is complete when the current baseline and any remaining prerequisites are recorded.
