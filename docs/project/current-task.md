@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Ready for review` in the running manual notebook session.
+- **Status** `Authorized` for the desktop adjustments reported in manual testing.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** The owner uses the Bluetooth panel in the running desktop session on `tty2` to test the mouse and keyboard, then reports the result. Super+Shift+Esc exits Hyprland and returns to `tty1`.
+- **Next actor and action** Codex updates the live monitor and Bluetooth panels and reduces the Hyprland candidate to compositor defaults plus the terminal binding.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -212,3 +212,21 @@ remain active. The bar uses the existing live adapters and is launched
 as a foreground child of the graphical session. The session has no
 automatic shutdown deadline, so the owner can test and exit at their
 own pace. No automatic desktop startup was configured.
+
+### Desktop adjustments after manual testing
+
+> Consegui conectar no teclado, mas conseguir notar alguns problemas.
+>
+> 1- Precisamos adicionar uma opção da para modificar a escala na UI do monitor (Atualmente está 150%)
+> 2- O mouse não aparece de nenhuma forma para lista de disponíveis
+> 3- Após terminar a busca de dispositivos os dispositivos desconectam e conectam de novo.
+> 4- Toda janela nova aberta do Hyprland abre em foco. Deixe as configurações padrão do hyprland na versão atual dele. Deixe apenas para abrir o terminal com super enter
+
+- Keep the Hyprland 0.57.2 compositor defaults, with Super+Enter as the
+  only project binding. Verify the configuration and update the console
+  recovery instructions.
+- Add live, per-output scale choices to the monitor panel and verify
+  the scale on a private compositor output. Keep preview edits simulated.
+- Make discoverable BlueZ devices selectable even without a reported
+  name. Check the discovery lifecycle for connection actions and record
+  whether the physical mouse and disconnect/reconnect report reproduce.
