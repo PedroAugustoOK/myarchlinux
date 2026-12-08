@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Authorized` for the Bluetooth keyboard test. Other owner observations and a fresh authenticated SSH login from the workstation are pending.
+- **Status** `Blocked` on identifying the keyboard during discovery. Other owner observations and a fresh authenticated SSH login from the workstation are pending.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** The owner puts the keyboard in pairing mode. Codex identifies it, pairs it through BlueZ and verifies its input device and reconnect state while the notebook stays at the TTY.
+- **Next actor and action** The owner confirms the keyboard model and re-enters its pairing mode near the notebook. Codex retries discovery, pairs the identified keyboard and checks input registration and reconnection.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -128,3 +128,10 @@ keyboard and touchpad remain owner acceptance checks.
 Pair the owner's keyboard, check that BlueZ connects it, and verify that
 the notebook registers a keyboard input device. Keep Bluetooth addresses
 and any pairing passkey out of the repository.
+
+The notebook remained at `tty1`. BlueZ was active, the controller was
+powered, and neither software nor hardware rfkill was set. Discovery
+started in Bluetooth LE, BR/EDR, and automatic modes. One transient
+advertisement appeared without enough information to identify the
+keyboard, and a subsequent scan produced no named keyboard. Discovery
+ended without pairing a device.
