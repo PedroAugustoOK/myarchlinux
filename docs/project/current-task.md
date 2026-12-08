@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Authorized` for further notebook-side Bluetooth diagnostics. Other owner observations and a fresh authenticated SSH login from the workstation are pending.
+- **Status** `Blocked` on identifying the 8BitDo advertisement at the notebook. Other owner observations and a fresh authenticated SSH login from the workstation are pending.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** Codex checks the notebook controller's receive path with a reversible runtime-power control. If the keyboard is detected, pair it and verify input registration and reconnection.
+- **Next actor and action** If the desktop shows the unpaired keyboard's Bluetooth address, the owner can provide it privately. Codex compares it with the unnamed advertisements, then attempts pairing once the device is identified.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -164,3 +164,11 @@ controller that can stop delivering advertisements during active
 discovery. This is a lead for testing, with no root cause confirmed for
 this notebook. The next controlled check rebinds only the Bluetooth USB
 interface, then starts discovery immediately. [Linux Bluetooth patch discussion](https://lists.openwall.net/netdev/2026/11/17/761)
+
+The USB interface rebound successfully and BlueZ again reported a powered
+controller. Automatic, BR/EDR, and LE discovery detected four devices
+without a named 8BitDo match. No device was paired. Wi-Fi and SSH remained
+available. The 8BitDo was visible on two other scanners, and the notebook
+received some LE traffic during the awake test. Matching the target by
+its address would distinguish an unnamed advertisement from a missing
+target report.
