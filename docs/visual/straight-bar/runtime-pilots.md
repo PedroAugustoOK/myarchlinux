@@ -28,6 +28,7 @@ The [standalone Hyprland configuration](../../project/arch-reinstall.md#try-the-
 launches the bar automatically for that session. Open the launcher with
 Super+Space or **Aplicativos** in the Arch menu. **Aparência** in the
 same menu opens separate **Temas** and **Papéis de parede** windows.
+Their shortcuts are Super+Ctrl+T and Super+Ctrl+Space, respectively.
 Choose a palette for the MyArch surfaces or browse for a local image and
 apply it to the desktop. The two choices are stored in
 `${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/desktop.ini`.

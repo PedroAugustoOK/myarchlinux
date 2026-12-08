@@ -16,9 +16,13 @@ maps the design, tests and evidence.
   `tty1` available for recovery.
 - **First usable desktop configuration.** The live session has the
   application launcher, theme and wallpaper selectors, and initial
-  Hyprland shortcuts. Appearance choices survive session restart.
+  Hyprland shortcuts. Foot is the terminal, and appearance configuration
+  uses Super+Ctrl shortcuts. Appearance choices survive session restart.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.
+- **AUR helper.** yay 13.1.0 is installed from its source recipe and the
+  user profile enables the combined upgrade and diff menus.
+  [Setup and verification](docs/project/arch-reinstall.md#install-and-configure-yay).
 - **Accepted system baseline.** The [system decision](docs/decisions/0004-system-baseline.md)
   selects Arch `linux` with CachyOS EAC as a separate boot entry, NetworkManager
   with `wpa_supplicant` and `systemd-resolved`, BlueZ, and PipeWire with

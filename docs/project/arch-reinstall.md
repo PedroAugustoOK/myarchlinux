@@ -128,7 +128,7 @@ and microcode appropriate to the machine.
 | Arch and development access | `linux`, `linux-firmware`, `systemd`, `openssh`, `git` |
 | Wi-Fi and DNS | `networkmanager`, `wpa_supplicant`; resolved is provided by the installed `systemd` |
 | Bluetooth and audio | `bluez`, `bluez-utils`, `pipewire`, `wireplumber`, `pipewire-alsa`, `pipewire-pulse` |
-| Desktop pilot | `hyprland`, `kitty`, `quickshell`, `ttf-dejavu`, `qt6-declarative`, `qt6-wayland`, `python-gobject` |
+| Desktop pilot | `hyprland`, `foot`, `xdg-terminal-exec`, `quickshell`, `ttf-dejavu`, `qt6-declarative`, `qt6-wayland`, `python-gobject` |
 
 `brightnessctl` is optional for backlight adjustment. ImageMagick is used
 by the Island capture comparisons. The diagnostic Labwc environment uses
@@ -145,13 +145,14 @@ start-hyprland -- -c "$PWD/experiments/visual/hyprland/hyprland.lua"
 
 Hyprland starts the MyArch bar when this standalone session starts.
 The compositor uses its default window settings, with these MyArch bindings.
+System configuration shortcuts use Super+Ctrl.
 
 | Keys | Action |
 | --- | --- |
-| Super+Enter | Open Kitty |
+| Super+Enter | Open Foot |
 | Super+Space | Open the application launcher |
-| Super+Shift+T | Open the theme selector |
-| Super+Shift+W | Open the wallpaper selector |
+| Super+Ctrl+T | Open the theme selector |
+| Super+Ctrl+Space | Open the wallpaper selector |
 | Super+1 through Super+9 | Switch workspace |
 | Super+Shift+1 through Super+Shift+9 | Move the focused window to a workspace |
 | Super+arrow | Focus in that direction |
@@ -169,6 +170,30 @@ entry point from a terminal at the repository root.
 
 Stop a manually started bar with Ctrl+C. Ctrl+Alt+F1 switches to the
 original console when the pilot runs on `tty2`.
+
+To select Foot from clients using `xdg-terminal-exec`, put `foot.desktop`
+first in `${XDG_CONFIG_HOME:-$HOME/.config}/xdg-terminals.list`.
+Verify the selection with `xdg-terminal-exec --print-id`.
+
+## Install and configure yay
+
+Install the Arch build prerequisites, clone the AUR recipe into a working
+directory, and review its `PKGBUILD`. Build and configure yay as the regular
+user.
+
+```sh
+sudo pacman -S --needed base-devel go
+git clone https://aur.archlinux.org/yay.git
+cd yay
+makepkg -si
+yay -Y --save --combinedupgrade --diffmenu
+yay --version
+```
+
+The preferences combine the repository and AUR upgrade menus and keep
+the AUR recipe diff menu enabled. They are stored in the user's yay
+configuration.
+[Yay options](https://jguer.github.io/yay/man.html)
 
 ## Restore the Codex account switcher
 

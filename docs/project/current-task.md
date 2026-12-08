@@ -2,10 +2,10 @@
 
 - **Round** `myarch-usable-desktop-first-pass`
 - **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Authorized` to configure Foot, system shortcuts and yay.
+- **Status** `Ready for review`
 - **Comparison base** `2d574f64518cf819184a6e3d4322bfe11eff7669`
 - **Work branch** `main`
-- **Next actor and action** Codex installs Foot and yay, updates the shortcut bindings, and verifies the running session.
+- **Next actor and action** The owner can use Foot and the new Super+Ctrl appearance shortcuts in the running session and report the next daily-use gap.
 - **Authorization** The owner directed the first usable desktop round and deferred Bluetooth investigation.
 
 > Vamos verificar isso depois.
@@ -66,3 +66,18 @@ preserves the notebook, Bluetooth and MCP evidence.
   package, and save the combined upgrade and diff menu preferences.
 - Validate terminal selection, live Hyprland bindings and the installed
   yay build and configuration.
+
+### Terminal and yay results
+
+- Installed Foot 1.28.0 and `xdg-terminal-exec` from the Arch repositories.
+  Added `foot.desktop` to the user XDG terminal preference. The XDG command
+  selected Foot, and a private Hyprland session mapped a Foot window.
+- Reloaded the running Hyprland session and verified Super+Enter for Foot,
+  Super+Space for applications, Super+Ctrl+Space for wallpaper, and
+  Super+Ctrl+T for themes. The previous appearance chords are gone.
+- Reviewed the [yay AUR recipe](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=yay&id=a856562dc26bb1ea060e167983cd22ca6bcac9ec)
+  at `a856562dc26bb1ea060e167983cd22ca6bcac9ec`, checked its upstream source
+  checksum, and built it as the regular user with the Arch Go toolchain.
+  Installed `yay 13.1.0-1` and saved the combined upgrade and diff menu
+  preferences in the user profile. The version command and an AUR metadata
+  lookup both passed.

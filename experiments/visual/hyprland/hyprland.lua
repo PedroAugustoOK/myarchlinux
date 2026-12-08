@@ -13,10 +13,13 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(quote_shell(bar_directory .. "/run_live.py"))
 end)
 
-hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
+hl.bind("SUPER + Return", hl.dsp.exec_cmd("foot"))
 hl.bind("SUPER + Space", hl.dsp.exec_cmd(ipc .. "launcher toggle"))
-hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd(ipc .. "panel toggle themes"))
-hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd(ipc .. "panel toggle wallpapers"))
+
+-- Reserve Super+Ctrl for system configuration.
+hl.bind("SUPER + CTRL + T", hl.dsp.exec_cmd(ipc .. "panel toggle themes"))
+hl.bind("SUPER + CTRL + Space", hl.dsp.exec_cmd(ipc .. "panel toggle wallpapers"))
+
 hl.bind("SUPER + Q", hl.dsp.window.close())
 hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }))
