@@ -57,6 +57,7 @@ Button {
             Text {
                 Layout.fillWidth: true
                 text: row.text
+                textFormat: Text.PlainText
                 color: row.textColor
                 font.family: row.fontFamily
                 font.pixelSize: 13
@@ -66,6 +67,7 @@ Button {
                 Layout.fillWidth: true
                 visible: row.detail !== ""
                 text: row.detail
+                textFormat: Text.PlainText
                 color: row.detailColor
                 font.family: row.fontFamily
                 font.pixelSize: 11
@@ -76,6 +78,7 @@ Button {
         Text {
             visible: row.trailing !== ""
             text: row.trailing
+            textFormat: Text.PlainText
             color: row.trailingColor
             font.family: row.fontFamily
             font.pixelSize: row.trailingPixelSize

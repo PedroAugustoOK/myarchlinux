@@ -6,7 +6,7 @@
 - **Comparison base** `4fdc54808cc2459634f8ff8d35a8664cecc7473d`
 - **Work branch** `main`
 - **Delivery** Live notifications, backlight controls and a repeatable local runtime pilot.
-- **Next actor and action** Codex implements native notifications and tests them on a private session bus.
+- **Next actor and action** Codex implements and verifies backlight controls for the existing OSD.
 - **Authorization** The owner requested an executed five-hour development plan and granted permission to carry it out.
 
 > Crie um plano de desenvolvimento utilizando o limite de cinco horas do plano.
@@ -30,3 +30,13 @@ account window ends early.
 The work targets the experimental straight-bar host. The nested test
 uses private IPC and bus endpoints. The standalone design preview
 continues to use fixtures.
+
+## Checkpoint 1 — live notifications
+
+The native adapter receives and replaces notifications, invokes D-Bus
+actions, and archives closed notifications in session memory. DND hides
+the banner while keeping regular notifications in the list. The adapter
+is opt-in through `MYARCH_NOTIFICATIONS=native`. The private session-bus
+test verified replacement, `ActionInvoked`, transient expiry, DND and
+archive-all. The 40 straight-bar Qt cases passed. The next checkpoint
+adds backlight IPC and validates the host under Wayland.

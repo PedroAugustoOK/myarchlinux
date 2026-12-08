@@ -8,7 +8,10 @@ Popup {
 
     required property string fontFamily
     required property string iconFamily
-    property bool doNotDisturb: false
+    property var notificationSource: null
+    property bool fixtureEnabled: true
+    property bool fixtureQuiet: false
+    readonly property bool doNotDisturb: notificationSource?.quiet ?? fixtureQuiet
     property bool showingHistory: false
     property string selectedEntryId
     property string feedback
@@ -29,8 +32,10 @@ Popup {
             time: qsTr("29 min"), glyph: "\ue878", actions: [] }
     ]
     property var archivedEntryIds: []
-    readonly property var recentEntries: sampleEntries.filter(entry => !archivedEntryIds.includes(entry.id))
-    readonly property var historyEntries: sampleEntries.filter(entry => archivedEntryIds.includes(entry.id))
+    readonly property var recentEntries: notificationSource?.recentEntries
+        ?? (fixtureEnabled ? sampleEntries.filter(entry => !archivedEntryIds.includes(entry.id)) : [])
+    readonly property var historyEntries: notificationSource?.historyEntries
+        ?? (fixtureEnabled ? sampleEntries.filter(entry => archivedEntryIds.includes(entry.id)) : [])
     readonly property var displayedEntries: showingHistory ? historyEntries : recentEntries
     readonly property string bellGlyph: doNotDisturb ? "\ue7f6" : "\ue7f5"
     readonly property int preferredWidth: 384
@@ -72,14 +77,20 @@ Popup {
         const index = recentEntries.findIndex(entry => entry.id === id)
         if (index < 0)
             return
-        archivedEntryIds = archivedEntryIds.concat(id)
+        if (notificationSource)
+            notificationSource.archive(id)
+        else
+            archivedEntryIds = archivedEntryIds.concat(id)
         selectedEntryId = ""
         feedback = ""
         focusEntry(index)
     }
 
     function archiveAll() {
-        archivedEntryIds = sampleEntries.map(entry => entry.id)
+        if (notificationSource)
+            notificationSource.archiveAll()
+        else
+            archivedEntryIds = sampleEntries.map(entry => entry.id)
         selectedEntryId = ""
         feedback = ""
         historyButton.forceActiveFocus()
@@ -121,7 +132,14 @@ Popup {
                 checkable: true
                 checked: panel.doNotDisturb
                 selected: checked
-                onClicked: panel.doNotDisturb = checked
+                enabled: panel.fixtureEnabled || !!panel.notificationSource
+                onClicked: {
+                    if (panel.notificationSource)
+                        panel.notificationSource.quiet = checked
+                    else
+                        panel.fixtureQuiet = checked
+                    checked = Qt.binding(() => panel.doNotDisturb)
+                }
             }
         }
 
@@ -199,6 +217,7 @@ Popup {
                                     color: panel.foreground
                                     font.family: panel.fontFamily
                                     font.pixelSize: 13
+                                    textFormat: Text.PlainText
                                     wrapMode: Text.Wrap
                                 }
 
@@ -218,7 +237,12 @@ Popup {
                                             Layout.minimumWidth: 0
                                             text: modelData.label
                                             fill: "#383045"
-                                            onClicked: panel.feedback = modelData.feedback
+                                            onClicked: {
+                                                if (panel.notificationSource)
+                                                    panel.notificationSource.invoke(row.modelData.id, modelData.key)
+                                                else
+                                                    panel.feedback = modelData.feedback
+                                            }
                                         }
                                     }
 
@@ -242,7 +266,8 @@ Popup {
                     Layout.topMargin: 18
                     Layout.bottomMargin: 18
                     visible: panel.displayedEntries.length === 0
-                    text: panel.showingHistory ? qsTr("Histórico vazio") : qsTr("Nenhuma notificação recente")
+                    text: !panel.fixtureEnabled && !panel.notificationSource ? qsTr("Serviço de notificações indisponível")
+                        : panel.showingHistory ? qsTr("Histórico vazio") : qsTr("Nenhuma notificação recente")
                     horizontalAlignment: Text.AlignHCenter
                     color: panel.secondary
                     font.family: panel.fontFamily

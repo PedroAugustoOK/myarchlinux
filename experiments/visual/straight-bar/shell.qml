@@ -12,6 +12,12 @@ ShellRoot {
     readonly property ShellScreen barScreen: Quickshell.screens[0] ?? null
     readonly property var currentBar: Array.from(outputs.instances).find(window => window.modelData === shell.barScreen)
 
+    Loader {
+        id: notificationBackend
+        active: Quickshell.env("MYARCH_NOTIFICATIONS") === "native"
+        source: "LiveNotifications.qml"
+    }
+
     SystemClock {
         id: systemClock
         precision: SystemClock.Minutes
@@ -190,6 +196,36 @@ ShellRoot {
                 }
             }
 
+            PanelWindow {
+                screen: barWindow.screen
+                visible: !!notificationBackend.item?.banner && !notifications.visible
+                anchors.top: true
+                anchors.right: true
+                margins.top: bar.height + 8
+                margins.right: 8
+                implicitWidth: Math.min(352, screen.width - 16)
+                implicitHeight: bannerContent.implicitHeight
+                color: "transparent"
+                exclusionMode: ExclusionMode.Ignore
+                WlrLayershell.namespace: "myarch-notification-banner"
+                WlrLayershell.layer: WlrLayer.Overlay
+                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                mask: Region { item: bannerContent; intersection: Intersection.Xor }
+
+                PanelFrame { anchors.fill: parent }
+
+                RadioRow {
+                    id: bannerContent
+                    anchors.fill: parent
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
+                    glyph: "\ue7f5"
+                    text: notificationBackend.item?.banner?.summary || notificationBackend.item?.banner?.appName || ""
+                    detail: notificationBackend.item?.banner?.body ?? ""
+                    fill: "transparent"
+                }
+            }
+
             BarPanelSurface {
                 id: archMenu
 
@@ -274,6 +310,8 @@ ShellRoot {
                 panel: NotificationsPanel {
                     id: notificationsPanel
 
+                    notificationSource: notificationBackend.item
+                    fixtureEnabled: !notificationBackend.active
                     parent: notifications.contentItem
                     width: parent.width
                     height: parent.height
