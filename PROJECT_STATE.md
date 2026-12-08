@@ -9,10 +9,12 @@ maps the design, tests and evidence.
 - **Clean Arch setup.** GitHub publication works. The
   [initial configuration round](docs/project/current-task.md) records the
   live DNS transition, audio checks and isolated foreground bar test.
-  The notebook is back at the TTY after two
+  The notebook completed two
   [physical Hyprland runs](docs/project/current-task.md#physical-acceptance-results).
   The seat keyboard test, foreground bar, launcher and return to the
-  console passed. Owner observations and Bluetooth pairing remain pending.
+  console passed. A [manual session](docs/project/current-task.md#manual-notebook-session)
+  is running on `tty2` for the owner's peripheral tests, with `tty1`
+  available for recovery.
 - **Accepted system baseline.** The [system decision](docs/decisions/0004-system-baseline.md)
   selects Arch `linux` with CachyOS EAC as a separate boot entry, NetworkManager
   with `wpa_supplicant` and `systemd-resolved`, BlueZ, and PipeWire with

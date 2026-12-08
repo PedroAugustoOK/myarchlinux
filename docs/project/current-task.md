@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Authorized` to start the desktop for the owner's manual tests.
+- **Status** `Ready for review` in the running manual notebook session.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** Codex starts the standalone Hyprland candidate and the MyArch Quickshell bar on a spare VT. The owner then tests the peripherals locally.
+- **Next actor and action** The owner uses the Bluetooth panel in the running desktop session on `tty2` to test the mouse and keyboard, then reports the result. Super+Shift+Esc exits Hyprland and returns to `tty1`.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -203,3 +203,12 @@ MyArch bar's live preflight and start the bar as a foreground process
 inside the session. Confirm that its layer is mapped on the internal
 display and leave the session running for the owner. The owner can exit
 back to the original VT with the candidate's existing exit shortcut.
+
+The transient `myarch-manual-desktop.service` is active on `tty2` and
+the original `tty1` remains available. The preflight passed in the
+physical session. Quickshell mapped the MyArch bar and reserved 26
+logical pixels on the internal 1920 × 1080 display. Bluetooth and SSH
+remain active. The bar uses the existing live adapters and is launched
+as a foreground child of the graphical session. The session has no
+automatic shutdown deadline, so the owner can test and exit at their
+own pace. No automatic desktop startup was configured.
