@@ -22,6 +22,9 @@ maps the design, tests and evidence.
   reference galleries with live Apply actions and persist across session restart.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.
+- **Notebook language.** The system and user manager default to Brazilian
+  Portuguese. The obsolete Breton locale and message catalogs were removed
+  from active use. [Locale setup and recovery](docs/project/arch-reinstall.md#configure-the-notebook-language).
 - **AUR helper.** yay 13.1.0 is installed from its source recipe and the
   user profile enables the combined upgrade and diff menus.
   [Setup and verification](docs/project/arch-reinstall.md#install-and-configure-yay).

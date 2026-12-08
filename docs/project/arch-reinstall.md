@@ -175,6 +175,30 @@ To select Foot from clients using `xdg-terminal-exec`, put `foot.desktop`
 first in `${XDG_CONFIG_HOME:-$HOME/.config}/xdg-terminals.list`.
 Verify the selection with `xdg-terminal-exec --print-id`.
 
+## Configure the notebook language
+
+Enable `pt_BR.UTF-8 UTF-8` in `/etc/locale.gen`, run `sudo locale-gen`,
+then run `sudo localectl set-locale LANG=pt_BR.UTF-8`. Confirm with
+`localectl status` and `locale -a`. Existing terminal sessions can
+retain their inherited environment until the next login. Environment
+overrides such as `LC_ALL` take priority over `LANG`.
+[Arch locale guide](https://wiki.archlinux.org/title/Locale_%28Portugu%C3%AAs%29).
+
+The notebook previously generated and selected Breton (`br_FR.UTF-8`).
+The repair disabled it in `/etc/locale.gen`, moved its installed message
+catalogs to `/var/backups/myarch-locale-before-pt_BR`, and added
+`NoExtract = usr/share/locale/br/* usr/share/locale/br_FR/*` under
+`[options]` in `/etc/pacman.conf`. This keeps subsequent package
+upgrades from restoring the catalogs. The Brazilian keyboard layout
+is configured separately. [pacman.conf manual](https://man.archlinux.org/man/core/pacman/pacman.conf.5.en).
+
+To reverse the notebook repair, use the root-only backup to restore the
+locale entries and move the `br` directory back under `/usr/share/locale`.
+Remove the added `NoExtract` line, preserving later pacman configuration
+changes. Run `sudo locale-gen` and restore the previous `LANG` with
+`localectl`. The backup also contains the previous locale archive and
+configuration files.
+
 ## Install and configure yay
 
 Install the Arch build prerequisites, clone the AUR recipe into a working
