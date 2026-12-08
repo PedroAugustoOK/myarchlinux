@@ -178,3 +178,21 @@ Finish other sessions sharing the same Codex home before switching.
 Run `cx-switch 1` with `~/.local/bin` on `PATH`. The script replaces
 the active authentication file and launches Codex with `--no-daemon`.
 Arguments after the number are passed to Codex.
+
+## Restore the Quickshell MCP
+
+The project-scoped Codex configuration starts a pinned server from the
+user cache. Recreate that environment on a fresh Arch installation.
+
+```sh
+myarch_mcp_venv="$HOME/.cache/myarchlinux/quickshell-mcp-2.17.0"
+python -m venv "$myarch_mcp_venv"
+"$myarch_mcp_venv/bin/python" -m pip install 'quickshell-mcp==2.17.0'
+"$myarch_mcp_venv/bin/python" -m pip check
+python tools/codex_mcp_probe.py --project-profile
+```
+
+The probe opens a fresh ephemeral Codex thread using the current profile,
+compares the tool list to the project's nine allowed tools, and calls
+the PanelWindow lookup and static QML validation. Start a new Codex
+session to use the restored server.

@@ -1,4 +1,5 @@
-"""Exercise Codex MCP filtering in a temporary trusted project, not user config."""
+"""Check Codex's Quickshell MCP allowlist and exercise two read-only tools."""
+import argparse
 import asyncio
 import json
 import os
@@ -10,18 +11,32 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / '.codex/config.toml'
 
-async def main():
+async def main(project_profile):
     codex = shutil.which('codex')
     if not codex:
         raise SystemExit('Codex CLI not found')
     allowed = set(tomllib.loads(CONFIG.read_text())['mcp_servers']['quickshell']['enabled_tools'])
     with tempfile.TemporaryDirectory(prefix='myarch-codex-mcp-') as tmp:
-        base = Path(tmp); work = base / 'work'; work.mkdir()
-        (work / '.codex').mkdir(); shutil.copyfile(CONFIG, work / '.codex/config.toml')
-        home = base / 'codex'; home.mkdir()
-        (home / 'config.toml').write_text('[projects.' + json.dumps(str(work)) + ']\ntrust_level = "trusted"\n')
-        env = {'HOME': str(Path.home()), 'PATH': '/usr/bin:/bin', 'CODEX_HOME': str(home), 'LANG': 'C.UTF-8'}
-        proc = await asyncio.create_subprocess_exec(codex, 'app-server', '--listen', 'stdio://', cwd=work, env=env, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+        if project_profile:
+            work = ROOT
+            env = os.environ.copy()
+        else:
+            base = Path(tmp)
+            work = base / 'work'
+            (work / '.codex').mkdir(parents=True)
+            shutil.copyfile(CONFIG, work / '.codex/config.toml')
+            home = base / 'codex'
+            home.mkdir()
+            (home / 'config.toml').write_text(
+                '[projects.' + json.dumps(str(work)) + ']\ntrust_level = "trusted"\n'
+            )
+            env = {'HOME': str(Path.home()), 'PATH': '/usr/bin:/bin', 'CODEX_HOME': str(home), 'LANG': 'C.UTF-8'}
+        proc = await asyncio.create_subprocess_exec(
+            codex, 'app-server', '--listen', 'stdio://',
+            cwd=work, env=env, stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+            limit=4 * 1024 * 1024,
+        )
         async def call(num, method, params):
             proc.stdin.write((json.dumps({'id': num, 'method': method, 'params': params}) + '\n').encode())
             await proc.stdin.drain()
@@ -41,10 +56,12 @@ async def main():
             tid = thread['thread']['id']
             for attempt in range(30):
                 status = await call(3 + attempt, 'mcpServerStatus/list', {'threadId': tid})
-                server = next(e for e in status['data'] if e['name'] == 'quickshell')
-                if server['runtimeStatus'] != 'starting':
+                server = next((e for e in status['data'] if e['name'] == 'quickshell'), None)
+                if server is not None and server['runtimeStatus'] != 'starting':
                     break
                 await asyncio.sleep(0.5)
+            if server is None:
+                raise RuntimeError('Codex did not load the project Quickshell MCP configuration')
             exposed = set(server['tools'])
             if server['runtimeStatus'] != 'connected' or exposed != allowed:
                 raise RuntimeError(f'Unexpected state or tools: {server["runtimeStatus"]}: {sorted(exposed)}')
@@ -65,4 +82,9 @@ async def main():
                 proc.kill(); await proc.wait()
 
 if __name__ == '__main__':
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        '--project-profile', action='store_true',
+        help='Use the current Codex profile and this checkout for a fresh ephemeral thread.',
+    )
+    asyncio.run(main(parser.parse_args().project_profile))

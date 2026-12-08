@@ -1,5 +1,11 @@
 # Codex MCP and shadow diagnostics — stage 10
 
+The initial checks below describe the pre-reinstall environment. The
+[clean Arch recovery](../project/current-task.md#omarchy-bluetooth-comparison-and-quickshell-mcp-recovery)
+verified the Quickshell MCP in a fresh ephemeral thread using the actual
+checkout and current Codex profile. See the
+[restore procedure](../project/arch-reinstall.md#restore-the-quickshell-mcp).
+
 ## Codex client verification
 
 **Verified in an isolated Codex app-server session, not in the user's actual session.** On Codex CLI 0.169.0, `python tools/codex_mcp_probe.py` creates a temporary Codex home and a separate temporary project. It copies the tracked `.codex/config.toml` into that project, sets trust **only in the temporary Codex home**, starts `codex app-server` over stdio, creates an ephemeral thread, and asks that thread for `mcpServerStatus/list`. The server connected and its client-filtered inventory contained exactly the nine configured names, including `quickshell_validate_qml` and excluding all runtime, patch and UI mutation tools. Real `mcpServer/tool/call` requests returned PanelWindow v0.3.2 documentation and ran `quickshell_validate_qml` on synthetic QML; validation diagnostics require review. No mutable tool was invoked. The temporary process and directories were cleaned up. An initial repeated probe encountered the legitimate asynchronous `starting` state; the probe now polls for `connected` and fails if it cannot verify connection and the exact list. This tests the actual Codex client filtering and a real call, not merely the server's raw advertisement or a model's assertion.

@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Authorized` to compare the Bluetooth setup and restore the Quickshell MCP.
+- **Status** `Ready for review` for the Omarchy comparison and restored Quickshell MCP. Physical mouse discovery remains open.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** Codex completes the read-only Omarchy comparison and verifies the restored project MCP. Physical mouse discovery and the reported reconnect remain open.
+- **Next actor and action** Compare the Omarchy desktop's actual controller, kernel and BlueZ versions with the notebook while the same mouse is in pairing mode. Retest the reported link transition with a connected peer.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -266,3 +266,49 @@ own pace. No automatic desktop startup was configured.
 - Confirm the configured Quickshell MCP is visible to Codex, restore its
   missing pinned cache environment, and verify real tool calls and the
   existing project allowlist.
+
+#### Omarchy and notebook Bluetooth findings
+
+The official Omarchy default branch was `quattro` at
+`d10a20835bf00ea3b1ad68135ab534b06b1261a7`. The comparison used that
+source checkout read-only. The desktop's installed revision and
+controller are still unknown.
+
+| Area | Omarchy source | Fresh Arch notebook |
+| --- | --- | --- |
+| Service and power | Installs `bluez`, `bluez-utils` and `bluez-tools`, enables `bluetooth.service`, keeps the BlueZ `AutoEnable` default and persists power choice with an rfkill soft block. [Packages](https://github.com/omacom/omarchy/blob/d10a20835bf00ea3b1ad68135ab534b06b1261a7/install/omarchy-base.packages#L12-L14) · [Service](https://github.com/omacom/omarchy/blob/d10a20835bf00ea3b1ad68135ab534b06b1261a7/install/hardware/bluetooth.sh#L1-L17) · [Power](https://github.com/omacom/omarchy/blob/d10a20835bf00ea3b1ad68135ab534b06b1261a7/bin/omarchy-bluetooth-power#L7-L17) | BlueZ 5.88 is enabled and active. The powered Intel `8087:0aaa` controller is unblocked. The standard BlueZ dual transport and automatic power defaults apply. |
+| Discovery | The Quickshell panel maintains discovery while open and releases its request on close. The CLI uses a bounded `bluetoothctl` scan. [Panel](https://github.com/omacom/omarchy/blob/d10a20835bf00ea3b1ad68135ab534b06b1261a7/shell/plugins/panels/bluetooth/Panel.qml#L491-L539) · [CLI](https://github.com/omacom/omarchy/blob/d10a20835bf00ea3b1ad68135ab534b06b1261a7/bin/omarchy-bluetooth#L565-L569) | The panel and the equivalent bounded CLI scan both use the same BlueZ stack. The CLI scan reported no mouse without involving Quickshell. |
+| Privacy and reconnection | Enables `Privacy=device` on fresh setups with no pairings, motivated by Bluetooth LE controllers retaining their bonds. Its device launcher trusts selected peers after pairing or before connecting. [Privacy](https://github.com/omacom/omarchy/blob/d10a20835bf00ea3b1ad68135ab534b06b1261a7/install/hardware/bluetooth-privacy.sh#L1-L7) · [Device actions](https://github.com/omacom/omarchy/blob/d10a20835bf00ea3b1ad68135ab534b06b1261a7/bin/omarchy-bluetooth-device#L28-L42) | The notebook uses the default privacy setting. Its existing paired peer was disconnected and untrusted at inspection. Trust is a reconnection policy for a paired peer. |
+
+Keep the stock BlueZ dual-mode setup for this comparison. Treat the
+privacy override as a separate, reversible experiment for an established
+LE bonding problem. The same Intel USB ID appears in a Linux proposal
+for dropped LE advertising reports; the notebook's prior capture also
+received some LE traffic, so this remains a diagnostic lead. Comparing
+the desktop's controller ID, kernel and BlueZ version against the
+notebook is more informative than replacing the panel.
+[Arch Bluetooth guidance](https://wiki.archlinux.org/title/Bluetooth) ·
+[BlueZ defaults](https://github.com/bluez/bluez/blob/5.88/src/main.conf) ·
+[Linux patch discussion](https://lists.openwall.net/netdev/2026/11/17/761)
+
+The owner identified the mouse as Redragon King 1K and reported the
+advertised name as approximately `BT 5.1 Mouse`. A targeted LE and
+automatic discovery observed one other address and no Redragon match.
+Pairing shortcuts differ between the Standard and Lite product variants.
+[M916-STD-1K manual](https://m.media-amazon.com/images/I/A19y0%2BUhgSL.pdf#page=1) ·
+[M916-LIT-1K manual](https://redragon.pl/wp-content/uploads/2025/05/M916-LIT-1K-Instrukcja.pdf#page=3)
+
+#### Quickshell MCP recovery results
+
+`codex mcp get quickshell` already found the project configuration on
+Codex CLI 0.174.0. The configured server executable was absent after
+reinstalling Arch. Restored `quickshell-mcp==2.17.0` in its user-cache venv.
+`pip check` and the stdio smoke test passed. The probe also passed in
+both the temporary trusted project and a fresh ephemeral thread in the
+actual checkout, with exactly nine allowed tools and real PanelWindow
+and QML validation calls. The probe's stream limit was raised for the
+larger app-server replies in the actual profile. The project's server
+definition and user trust settings were unchanged. The current running
+conversation does not expose the new tools.
+[Restore procedure](arch-reinstall.md#restore-the-quickshell-mcp) ·
+[Codex MCP guide](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)

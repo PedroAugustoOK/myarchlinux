@@ -30,6 +30,10 @@ maps the design, tests and evidence.
   and a controlled Wi-Fi reconnect. A fresh authenticated SSH login from
   the workstation remains pending. The EAC boot entry has a separate
   hardware and recovery check.
+- **Quickshell MCP.** Restored the pinned server cache on the fresh Arch
+  install. A fresh Codex thread in the real checkout exposed the nine
+  allowed tools and completed two real calls.
+  [Restore and verify](docs/project/arch-reinstall.md#restore-the-quickshell-mcp).
 - **Audio integration.** The pre-reinstall notebook routed audio through
   PipeWire and WirePlumber over ALSA. The experimental Volume panel controls default
   devices, microphone and output mute, and active playback streams.
