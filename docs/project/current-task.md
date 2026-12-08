@@ -1,40 +1,21 @@
 # Active development round
 
-- **Round** `myarch-system-baseline-selection`
+- **Round** `myarch-notebook-baseline-preflight`
 - **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Comparison base** `64f797c4824b215567acd8d7e2026e1253075dfe`
+- **Status** `Authorized`
+- **Comparison base** `84cb8ebad4ab5d24536ae8082e6a012b3d5fed55`
 - **Work branch** `main`
-- **Delivery** [Accepted system baseline](../decisions/0004-system-baseline.md) for networking, Bluetooth, kernels, and audio.
-- **Next actor and action** On continuation, Codex can validate the selected audio stack with the private PipeWire pilot. DNS activation and EAC boot preparation have separate prerequisites.
-- **Authorization** The owner selected the baseline below. This round documents the selection.
+- **Delivery** Notebook baseline verification, installation script location, and a reversible DNS transition.
+- **Next actor and action** Codex checks the saved installer, verifies current services, and prepares the DNS transition if root access is unavailable.
+- **Authorization** The owner requested configuration of the approved stack where possible and verification of the saved installation script.
 
-> Gerenciador de rede: NetworkManager
-> Backend Wi-Fi: wpa_supplicant
-> DNS: systemd-resolved
-> Bluetooth: BlueZ
-> Kernel: Linux padrão
-> Kernel 2: CachyOS EAC
-> Servidor de áudio: PipeWire
-> Gerenciador de áudio: WirePlumber
-> Driver de áudio: ALSA
->
-> Vamos usar essa configuração.
+> vamos primeiro configurar TUDO que pode ser configurado agora.
+> Verifique se meu script de instalação do Arch foi salvo.
 
 ## Plan
 
-- Publish the accepted ownership of each system layer.
-- Verify the EAC kernel package name and record boot and signing topics for
-  the installation round.
-- Update the handoff and roadmap. Keep the round within documentation.
-
-## Result and verification
-
-- Recorded all nine selections. Verified the package name
-  `linux-cachyos-eac` against CachyOS and linked its boot and signature
-  requirements. Recorded the network DNS handoff and ALSA's role.
-- Read-only checks found the Arch kernel and the selected networking,
-  Bluetooth and audio packages on the notebook. The notebook's
-  `systemd-resolved.service` reported inactive. These observations describe
-  the notebook. The decision describes the target configuration.
-- Checked the documentation diff and relative links.
+- Locate the installation script and validate its syntax without running it.
+- Verify the selected services and separate the DNS migration from EAC boot
+  requirements. Preserve the current network configuration for recovery.
+- Apply changes that can be authorized in this session. Publish any remaining
+  prerequisite and the exact resumption step.
