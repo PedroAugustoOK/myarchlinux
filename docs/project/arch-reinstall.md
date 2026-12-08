@@ -67,14 +67,9 @@ Open [PROJECT_STATE.md](../../PROJECT_STATE.md),
 Resume development on the current `main`. Use the tag to inspect the
 known pre-reinstall state.
 
-The first development round on the fresh Arch should turn the accepted
-baseline into small, repeatable setup steps, starting with a read-only
-inventory of the new install. Configure and test NetworkManager with
-`wpa_supplicant` and `systemd-resolved`, then BlueZ and PipeWire with
-WirePlumber and ALSA. Add Hyprland and Quickshell after the base works.
-Run the [local MyArch pilot](../visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot)
-before adopting it as a startup component. Keep changes small enough to
-verify boot, SSH, Wi-Fi, audio and the shell at each step.
+Start with the [initial MyArch configuration plan](#initial-myarch-configuration-plan).
+The [first inventory](current-task.md#result-and-review) records the base
+already available on the fresh install.
 
 Prompt for the first Codex session in the new installation:
 
@@ -83,6 +78,45 @@ Prompt for the first Codex session in the new installation:
 > e comece pelo inventário do sistema novo. Prepare etapas versionadas e
 > verificáveis para configurar a base decidida no projeto. Preserve o acesso
 > SSH durante os testes e publique cada etapa validada.
+
+## Initial MyArch configuration plan
+
+The owner requested the plan before changing the fresh install.
+
+> Ótimo! Vamos criar um plano de configurações inciais primeiro.
+>
+> 15 ações no plano.
+
+The plan starts from the [fresh Arch inventory](current-task.md) and the
+[accepted baseline](../decisions/0004-system-baseline.md). Steps 1–5 cover
+recovery, network access and the package baseline. Steps 6–9 verify
+local devices and the compositor. Steps 10–15 prepare and review the
+keyboard-focused desktop. Open a bounded round before each change, retain
+the applicable rollback, and publish verification once GitHub write access
+is restored. System and personal configuration changes follow the
+[authorization workflow](CHATGPT.md#prepare-and-authorize).
+
+| # | Action | Acceptance |
+| --- | --- | --- |
+| 1 | Restore GitHub write access and set the desired Git identity for this clone. | Publish the pending commits without force and verify the remote tip. |
+| 2 | Verify recovery from the local console and the stock Arch boot entry. Keep current network and Hyprland configuration copies in private storage. | Local login works, the current boot entry is identified, and the owner can locate the copies before applying changes. |
+| 3 | Check NetworkManager, the `wpa_supplicant` backend and SSH from the workstation. | Wi-Fi reconnects locally and a new SSH session succeeds. |
+| 4 | Move DNS to `systemd-resolved` using the [existing procedure](notebook-dns.md) from the local console. | Both the system resolver and `resolvectl` resolve names, a fresh SSH connection succeeds, and the rollback path is recorded. |
+| 5 | Record the minimal package set for the base and desktop, separating required components from optional diagnostics. | Each requirement maps to an installed package or a specific gap. Machine inventories and private data stay outside Git. |
+| 6 | Validate PipeWire, WirePlumber and ALSA with the laptop hardware. | Speaker or headphone playback, mute, and microphone capture work in the local session. |
+| 7 | Validate BlueZ with a chosen peripheral. | Pairing and reconnection work, including audio routing if the peripheral is a headset. |
+| 8 | Establish a local Hyprland session with the installed packages. | A local terminal opens, input works, and the session can exit cleanly to the console. |
+| 9 | Review the notebook display and input settings in Hyprland. | The chosen resolution, scale, keyboard layout and touchpad behavior are usable on the physical hardware. |
+| 10 | Draft a minimal, versioned Hyprland candidate configuration. | Reviewable settings cover the terminal, keyboard, workspace navigation and window actions. Machine-specific values have a local configuration path. |
+| 11 | Validate the keyboard workflow with the approved candidate configuration in a controlled session. | Terminal, workspace switching, window focus and close actions work. The original configuration can be restored. |
+| 12 | Run the isolated straight-bar suite and the live session preflight. | The suite passes and the preflight sees an active Hyprland output. |
+| 13 | Start the [MyArch bar in the foreground](../visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot). | The bar reserves its space and releases it on exit. The Arch menu, launcher, keyboard focus, and available audio and connectivity panels work in the session. |
+| 14 | Test the daily-use sequence after a clean login. | The owner can open a terminal and launcher, switch workspaces, reconnect to Wi-Fi, check audio, and end the foreground pilot. Record any reproducible defects. |
+| 15 | Publish the verified initial setup and review readiness for adoption. | The handoff records the configurations used, verification, rollback, and a separate proposal if startup integration is ready for approval. |
+
+The first system change in the plan is the DNS transition. Its read-only
+preflight passed in the inventory round. Evaluate the secondary CachyOS EAC
+boot entry in its own round after the primary system is stable.
 
 ## Restore the Codex account switcher
 

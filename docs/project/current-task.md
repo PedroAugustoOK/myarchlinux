@@ -48,6 +48,9 @@
   [accepted baseline](../decisions/0004-system-baseline.md).
   This round used read-only system checks and isolated tests. The DNS
   transition requires separate approval and a locally available recovery path.
+- The owner requested a 15-action plan before configuration. The
+  [initial configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
+  records the sequence and acceptance criteria for later rounds.
 
 ## Publication
 

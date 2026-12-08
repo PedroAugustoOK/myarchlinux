@@ -10,7 +10,8 @@ maps the design, tests and evidence.
   The [first inventory](docs/project/current-task.md) found Hyprland and
   Quickshell installed and passed the isolated straight-bar tests.
   GitHub write authentication is pending. The
-  [reinstall runbook](docs/project/arch-reinstall.md) preserves recovery steps.
+  [15-action initial configuration plan](docs/project/arch-reinstall.md#initial-myarch-configuration-plan)
+  orders recovery, network, hardware checks and the local desktop pilot.
 - **Accepted system baseline.** The [system decision](docs/decisions/0004-system-baseline.md)
   selects Arch `linux` with CachyOS EAC as a separate boot entry, NetworkManager
   with `wpa_supplicant` and `systemd-resolved`, BlueZ, and PipeWire with
