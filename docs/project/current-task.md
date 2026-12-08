@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Blocked` on identifying the keyboard during discovery. Other owner observations and a fresh authenticated SSH login from the workstation are pending.
+- **Status** `Authorized` for further notebook-side Bluetooth diagnostics. Other owner observations and a fresh authenticated SSH login from the workstation are pending.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** The owner checks whether a second nearby scanner can see the 8BitDo advertisement. Codex uses that result to isolate the discovery failure, then pairs the identified keyboard and checks input registration and reconnection.
+- **Next actor and action** Codex checks the notebook controller's receive path with a reversible runtime-power control. If the keyboard is detected, pair it and verify input registration and reconnection.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -147,3 +147,11 @@ the second discovery. A short HCI capture during the retry saw zero
 advertising or inquiry reports and none of the checked HCI error events.
 The source of the missing advertisement is unresolved. A second nearby
 scanner is the next comparison. No keyboard was paired.
+
+The owner completed the independent discovery control.
+
+> Sim apareceu. No celular e no desktop.
+
+Check scanning while holding the notebook's Bluetooth USB device awake.
+Compare LE and BR/EDR receive events, restore its original power policy,
+and keep the current Wi-Fi connection available.
