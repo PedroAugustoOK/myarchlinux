@@ -1,0 +1,114 @@
+<section id="myarch-bar-style" aria-label="Proposta visual para a barra superior do MyArchLinux">
+  <style>
+    #myarch-bar-style {
+      color-scheme: light dark;
+      --bar-height: 36px;
+      --shell-surface: light-dark(#f2f3f7, #17191f);
+      --shell-foreground: light-dark(#22252f, #eef0f7);
+      --shell-secondary: light-dark(#4f5463, #aab0bf);
+      --shell-divider: light-dark(#c4c8d1, #454a57);
+      --shell-accent: #b39aff;
+      --shell-active-label: light-dark(color-mix(in srgb, var(--shell-accent) 34%, #382057), var(--shell-accent));
+      padding-block-start: 44px;
+      font: 400 13px Geist, system-ui, sans-serif;
+    }
+    #myarch-bar-style .screen {
+      container-type: inline-size;
+      background: light-dark(#d5d9e3, #343b49);
+    }
+    #myarch-bar-style .bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      min-height: var(--bar-height);
+      padding-inline: 12px;
+      background: var(--shell-surface);
+      color: var(--shell-foreground);
+    }
+    #myarch-bar-style .workspaces,
+    #myarch-bar-style .controls,
+    #myarch-bar-style .clock { display: flex; align-items: center; }
+    #myarch-bar-style .workspace {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      box-sizing: border-box;
+      border-block-end: 2px solid transparent;
+      color: var(--shell-secondary);
+    }
+    #myarch-bar-style .active {
+      color: var(--shell-active-label);
+      border-block-end-color: currentColor;
+      background: color-mix(in srgb, var(--shell-accent) 14%, var(--shell-surface));
+      font-weight: 600;
+    }
+    #myarch-bar-style .clock { gap: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #myarch-bar-style .hour { font-size: 14px; font-weight: 600; }
+    #myarch-bar-style .date { font-size: 12px; color: var(--shell-secondary); }
+    #myarch-bar-style .date-compact { display: none; }
+    #myarch-bar-style .controls { justify-self: end; gap: 9px; }
+    #myarch-bar-style .glyph { display: grid; place-items: center; width: 16px; min-width: 16px; height: 16px; }
+    #myarch-bar-style .glyph svg { width: 16px; height: 16px; stroke-width: 2.25; }
+    #myarch-bar-style .separator { width: 1px; height: 14px; background: var(--shell-divider); }
+    #myarch-bar-style .agent {
+      display: grid;
+      place-items: center;
+      width: 25px;
+      height: 22px;
+      background: light-dark(#e0e3ec, #2c303c);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    #myarch-bar-style .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+    #myarch-bar-style .tiles span { min-height: 40px; background: light-dark(#ebedf3, #11131a); }
+    @container (max-width: 530px) {
+      #myarch-bar-style .bar { padding-inline: 8px; }
+      #myarch-bar-style .workspace { width: 17px; }
+      #myarch-bar-style .controls { gap: 3px; }
+      #myarch-bar-style .glyph { width: 14px; min-width: 14px; }
+      #myarch-bar-style .glyph svg { width: 14px; height: 14px; }
+      #myarch-bar-style .agent { width: 19px; }
+      #myarch-bar-style .clock { gap: 4px; }
+      #myarch-bar-style .hour { font-size: 12px; }
+      #myarch-bar-style .date { font-size: 11px; }
+      #myarch-bar-style .date-regular { display: none; }
+      #myarch-bar-style .date-compact { display: inline; }
+    }
+  </style>
+  <div class="screen">
+    <div class="bar">
+      <div class="workspaces" aria-label="Workspaces numerados">
+        <span class="workspace">1</span><span class="workspace active" aria-current="true">2</span><span class="workspace">3</span><span class="workspace">4</span>
+      </div>
+      <time class="clock" datetime="2026-12-03T14:27"><span class="hour">14:27</span><span class="date date-regular">qui, 3 dez</span><span class="date date-compact">03/12</span></time>
+      <div class="controls" role="group" aria-label="System tray, Internet, Bluetooth, Volume, Monitores e IA">
+        <span class="glyph"><i data-lucide="chevron-up" aria-hidden="true"></i></span>
+        <span class="separator" aria-hidden="true"></span>
+        <span class="glyph"><i data-lucide="wifi" aria-hidden="true"></i></span>
+        <span class="glyph"><i data-lucide="bluetooth" aria-hidden="true"></i></span>
+        <span class="glyph"><i data-lucide="volume-2" aria-hidden="true"></i></span>
+        <span class="glyph"><i data-lucide="monitor" aria-hidden="true"></i></span>
+        <span class="separator" aria-hidden="true"></span>
+        <span class="agent">IA</span>
+      </div>
+    </div>
+    <div class="tiles" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  </div>
+  <script>
+    {
+      const root = document.getElementById('myarch-bar-style');
+      const state = { height: 36, accent: '#b39aff' };
+      function render() {
+        root.style.setProperty('--bar-height', `${state.height}px`);
+        root.style.setProperty('--shell-accent', state.accent);
+      }
+      render();
+      if (globalThis.Tweak) {
+        const tweak = new globalThis.Tweak({ container: root, onChange: render });
+        tweak.addSlider(state, 'height', { label: 'Altura da barra', min: 30, max: 42, step: 2, unit: 'px' });
+        tweak.addColorPicker(state, 'accent', { label: 'Destaque do workspace', reference: '--shell-accent' });
+      }
+    }
+  </script>
+</section>

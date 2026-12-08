@@ -1,0 +1,55 @@
+<section id="convex-top-study" aria-label="Estudo da barra superior do MyArchLinux">
+  <style>
+    #convex-top-study { color-scheme: light dark; padding-top: 44px; }
+    #convex-top-study .desktop { background: light-dark(#e5e9eb, #24282e); padding-bottom: 40px; }
+    #convex-top-study .top-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px;
+      min-height: 32px;
+      color: light-dark(#292a2d, #f2f0f2);
+      background: light-dark(#fbfbfa, #15171a);
+      font: 500 13px system-ui, sans-serif;
+    }
+    #convex-top-study .workspaces, #convex-top-study .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #convex-top-study .status { justify-self: end; }
+    #convex-top-study .status svg { width: 14px; height: 14px; }
+    #convex-top-study .workspaces span { display: grid; place-items: center; width: 22px; height: 22px; }
+    #convex-top-study .workspaces .current {
+      background: light-dark(#e0d9f1, #352c44);
+      color: light-dark(#462b78, #e1cffd);
+    }
+    #convex-top-study time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #convex-top-study .date { margin-inline-start: 6px; }
+    #convex-top-study .short-date { display: none; }
+    @media (max-width: 620px) {
+      #convex-top-study .top-bar { gap: 5px; padding-inline: 8px; font-size: 12px; }
+      #convex-top-study .workspaces, #convex-top-study .status { gap: 5px; }
+      #convex-top-study .workspaces span { width: 14px; }
+      #convex-top-study .long-date { display: none; }
+      #convex-top-study .short-date { display: inline; }
+    }
+  </style>
+  <div class="desktop">
+    <div class="top-bar" aria-label="Barra superior de ponta a ponta, com altura uniforme e sem contorno">
+      <div class="workspaces" aria-label="Workspaces">
+        <span>1</span><span class="current" aria-current="true">2</span><span>3</span><span>4</span>
+      </div>
+      <time datetime="2026-12-03T16:42">16:42<span class="date long-date">qui, 3 dez</span><span class="date short-date">03/12</span></time>
+      <div class="status" aria-label="System tray, Internet, Bluetooth, Volume, Monitores e IA">
+        <i data-lucide="chevron-up" aria-hidden="true"></i>
+        <i data-lucide="wifi" aria-hidden="true"></i>
+        <i data-lucide="bluetooth" aria-hidden="true"></i>
+        <i data-lucide="volume-2" aria-hidden="true"></i>
+        <i data-lucide="monitor" aria-hidden="true"></i>
+        <span>IA</span>
+      </div>
+    </div>
+  </div>
+</section>

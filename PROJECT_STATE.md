@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Clean Arch recovery point.** The [reinstall runbook](docs/project/arch-reinstall.md)
+  covers private backup, the GitHub recovery tag and the first development
+  round on a clean installation. The owner controls the reinstall and
+  confirms the private backup before formatting.
 - **Accepted system baseline.** The [system decision](docs/decisions/0004-system-baseline.md)
   selects Arch `linux` with CachyOS EAC as a separate boot entry, NetworkManager
   with `wpa_supplicant` and `systemd-resolved`, BlueZ, and PipeWire with
