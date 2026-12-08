@@ -83,3 +83,23 @@ Prompt for the first Codex session in the new installation:
 > e comece pelo inventário do sistema novo. Prepare etapas versionadas e
 > verificáveis para configurar a base decidida no projeto. Preserve o acesso
 > SSH durante os testes e publique cada etapa validada.
+
+## Restore the Codex account switcher
+
+After installing Codex CLI, install the repository's
+[`cx-switch` script](../../tools/cx-switch).
+
+```sh
+install -D -m 755 tools/cx-switch ~/.local/bin/cx-switch
+```
+
+Restore the profiles from the owner's encrypted backup to
+`~/.codex/accounts/`. Existing numbered filenames work. Use one file
+per account, for example `1.json` or `1-label.json`, with mode `600`.
+The script uses `CODEX_HOME` when it is set. If the profiles are missing
+or expired, sign in again and recreate the private copies.
+
+Finish other sessions sharing the same Codex home before switching.
+Run `cx-switch 1` with `~/.local/bin` on `PATH`. The script replaces
+the active authentication file and launches Codex with `--no-daemon`.
+Arguments after the number are passed to Codex.

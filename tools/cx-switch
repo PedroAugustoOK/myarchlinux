@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+codex_directory=${CODEX_HOME:-"$HOME/.codex"}
+profiles_directory="$codex_directory/accounts"
+active_marker="$codex_directory/active_account"
+
+if [[ ! ${1:-} =~ ^[1-9][0-9]*$ ]]; then
+    printf 'Uso: cx-switch <número> [argumentos do codex]\n' >&2
+    exit 1
+fi
+
+account=$1
+shift
+shopt -s nullglob
+profiles=()
+for candidate in "$profiles_directory/$account.json" "$profiles_directory/$account"-*.json; do
+    if [[ -f $candidate && -r $candidate ]]; then
+        profiles+=("$candidate")
+    fi
+done
+
+if (( ${#profiles[@]} != 1 )); then
+    printf 'Esperado exatamente um perfil legível para a conta %s em %s.\n' "$account" "$profiles_directory" >&2
+    exit 1
+fi
+
+if ! command -v codex >/dev/null 2>&1; then
+    printf 'Executável codex não encontrado no PATH.\n' >&2
+    exit 1
+fi
+
+temporary_auth=$(mktemp "$codex_directory/.cx-auth.XXXXXX")
+trap 'rm -f -- "$temporary_auth"' EXIT
+cat -- "${profiles[0]}" > "$temporary_auth"
+mv -fT -- "$temporary_auth" "$codex_directory/auth.json"
+trap - EXIT
+
+printf '%s\n' "$account" > "$active_marker"
+printf 'Conta %s selecionada.\n' "$account"
+exec codex --no-daemon "$@"
