@@ -756,3 +756,19 @@ The notebook's forwarded X11 session produced the local-Wayland diagnostic
 before starting the pilot. The Omarchy workstation itself remains to be
 checked from its local terminal.
 [Run the pilot](../visual/straight-bar/runtime-pilots.md#run-the-nested-pilot-on-omarchy).
+
+## Local notebook pilot
+
+The preflight passed directly on the notebook's active Wayland session,
+using baseline `0c80303`. Its first live startup reached the private IPC
+socket before the nested compositor could answer the layer query and hit the
+two-second timeout. The [runner](../../experiments/visual/straight-bar/run_nested_pilot.py)
+now waits for a live Wayland output before starting Quickshell and treats
+a timed-out query as a pending response during startup.
+
+The corrected runner mapped the bar on a 940 × 1016 nested output. Input
+directed to that private socket opened the Arch menu, entered **Aplicativos**,
+searched for `MyArch`, launched **MyArch Demo**, and typed into its field.
+The captured launcher and demo showed the search and typed text.
+Interrupting the runner removed its nested compositor and preserved the
+original Wayland socket. The Omarchy workstation remains a separate check.

@@ -107,8 +107,11 @@ def nested_connection():
 
 
 def compositor_state(topic, environment):
-    result = subprocess.run(["/usr/bin/hyprctl", "-j", topic], env=environment,
-                            capture_output=True, text=True, timeout=2)
+    try:
+        result = subprocess.run(["/usr/bin/hyprctl", "-j", topic], env=environment,
+                                capture_output=True, text=True, timeout=2)
+    except subprocess.TimeoutExpired:
+        return None
     return json.loads(result.stdout) if result.returncode == 0 else None
 
 
@@ -117,6 +120,13 @@ def bar_ready(environment):
     return any(layer["namespace"] == "myarch-straight-bar"
                for output, screen in layers.items() if output.startswith("WAYLAND-")
                for level in screen["levels"].values() for layer in level)
+
+
+def has_nested_output(environment):
+    outputs = compositor_state("monitors", environment)
+    if outputs is None:
+        return None
+    return any(output["name"].startswith("WAYLAND-") for output in outputs)
 
 
 def write_sample_catalog():
@@ -154,13 +164,13 @@ def sandbox_main(mode):
         environment = {**os.environ, "WAYLAND_DISPLAY": display,
                        "HYPRLAND_INSTANCE_SIGNATURE": signature,
                        "MYARCH_LAUNCHER_TEST_PROFILE": str(PROFILE)}
+        wait_for("the nested Wayland output", compositor, lambda: has_nested_output(environment))
         shell = start(cleanup, ["/usr/bin/quickshell", "-n", "-p", str(PILOT / "shell.qml")], environment)
         wait_for("the MyArch bar", shell, lambda: bar_ready(environment))
         print("MyArch pilot is ready. Click the Arch logo and search for MyArch Demo.", flush=True)
         print("Close the nested window or press Ctrl+C in this terminal to end the pilot.", flush=True)
         while compositor.poll() is None and shell.poll() is None:
-            outputs = compositor_state("monitors", environment)
-            if outputs is not None and not any(output["name"].startswith("WAYLAND-") for output in outputs):
+            if has_nested_output(environment) is False:
                 # Hyprland can keep a headless fallback after the parent closes the window.
                 return 0
             time.sleep(0.5)
