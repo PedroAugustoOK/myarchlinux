@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Ready for review` in the running notebook session. The mouse and physical reconnect report remain open.
+- **Status** `Authorized` to compare the Bluetooth setup and restore the Quickshell MCP.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** The owner checks the scale choices and mouse discovery in the updated panel. Codex can trace the reported reconnect once a paired device is connected to the notebook during a scan.
+- **Next actor and action** Codex completes the read-only Omarchy comparison and verifies the restored project MCP. Physical mouse discovery and the reported reconnect remain open.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -252,3 +252,17 @@ own pace. No automatic desktop startup was configured.
   as confirmed by the owner, so this does not validate behavior with an
   active link. Mouse availability and the reported disconnect/reconnect
   remain unverified on physical devices.
+
+### Omarchy Bluetooth comparison and Quickshell MCP recovery
+
+> O mouse ainda não aparece no notebook. Mas aparece no desktop com Omarhcy.
+> Veja no repositório do Omarchy como que ele configura o bluetooth e pesquise na internet a melhor forma de configurar.
+> Também arrume o quickshell mcp.
+
+- Inspect the official Omarchy revision and compare its BlueZ packages,
+  service, power policy, discovery and optional settings with the notebook.
+  Verify the recommendation against upstream documentation and keep
+  findings distinct from untested driver hypotheses.
+- Confirm the configured Quickshell MCP is visible to Codex, restore its
+  missing pinned cache environment, and verify real tool calls and the
+  existing project allowlist.
