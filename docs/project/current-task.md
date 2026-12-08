@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Blocked` on physical notebook acceptance.
+- **Status** `Prepared` for the first physical session. The notebook is at the TTY.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** The owner confirms console availability and identifies a Bluetooth peripheral. Codex then coordinates the [local Hyprland and foreground bar check](arch-reinstall.md#try-the-myarch-hyprland-configuration), pairing, and Wi-Fi reconnect followed by a new workstation SSH login.
+- **Next actor and action** When the owner resumes execution with access to the notebook, start step 1 of the [physical acceptance plan](#physical-acceptance-plan) at the local TTY.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -52,3 +52,47 @@ recovery. The resolver script's rollback location is recorded in
 `journalctl -u myarch-initial-dns`; see the
 [rollback procedure](notebook-dns.md). The observed connection remained
 active through migration.
+
+## Physical acceptance plan
+
+**Plan base** `f77a2a7`. This continues the physical checks from the
+initial configuration round. The latest request covers preparing the plan.
+
+> Por enquanto o notebook ainda está no tty.
+>
+> Vamos fazer o próximo plano de ação.
+
+Use the [existing standalone candidate and foreground commands](arch-reinstall.md#try-the-myarch-hyprland-configuration).
+Record each result as passed, failed, or pending with the missing prerequisite.
+
+1. **Confirm recovery from the local TTY.** Check that the owner can use
+   the console and that a second local TTY is available if the graphical
+   session stops responding. Keep the current SSH session available while
+   starting the desktop.
+2. **Start the standalone Hyprland candidate manually.** Confirm an image
+   on the internal display and open Kitty with Super+Enter. If either
+   fails, return to the TTY and collect the relevant error before testing
+   the bar.
+3. **Check the physical input and display.** Verify legibility and scale,
+   the keyboard layout used by the owner, touchpad behavior, workspace
+   switching, directional focus, window move and close. Record specific
+   gaps for a private local override or an update to the candidate.
+4. **Run the MyArch bar in the foreground.** Run the preflight in Kitty,
+   then open the Arch menu and use the launcher to start an installed
+   application. Verify that opening and dismissing the launcher restores
+   typing to Kitty and that the bar reserves the top edge.
+5. **Validate the live panels with the notebook hardware.** Confirm
+   audible playback, mute and microphone behavior, and check that the
+   Wi-Fi panel shows the active connection. Test pairing and reconnection
+   only with a peripheral selected by the owner. If one is unavailable,
+   record Bluetooth as pending and continue the session checks.
+6. **Verify shutdown and repeat from the TTY.** Stop the foreground bar,
+   confirm that it releases the top edge, and exit Hyprland back to the
+   console. Start again from the TTY and repeat the terminal, launcher,
+   and workspace flow.
+7. **Reconnect Wi-Fi from the local console.** With a local recovery path
+   available, reconnect the existing network profile, verify DNS and
+   establish a fresh authenticated SSH session from the workstation.
+8. **Publish the acceptance checkpoint.** Record the observed results and
+   any reproducible defects, then publish the exact next action. Review
+   automatic startup in a separate round after physical acceptance.

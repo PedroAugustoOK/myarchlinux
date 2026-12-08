@@ -9,8 +9,10 @@ maps the design, tests and evidence.
 - **Clean Arch setup.** GitHub publication works. The
   [initial configuration round](docs/project/current-task.md) records the
   live DNS transition, audio checks and isolated foreground bar test.
-  The [standalone Hyprland candidate](docs/project/arch-reinstall.md#try-the-myarch-hyprland-configuration)
-  is ready for the physical notebook session.
+  The notebook is at the TTY. The
+  [physical acceptance plan](docs/project/current-task.md#physical-acceptance-plan)
+  covers the first standalone Hyprland session, foreground bar and return
+  to the console.
 - **Accepted system baseline.** The [system decision](docs/decisions/0004-system-baseline.md)
   selects Arch `linux` with CachyOS EAC as a separate boot entry, NetworkManager
   with `wpa_supplicant` and `systemd-resolved`, BlueZ, and PipeWire with
