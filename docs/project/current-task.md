@@ -155,3 +155,12 @@ The owner completed the independent discovery control.
 Check scanning while holding the notebook's Bluetooth USB device awake.
 Compare LE and BR/EDR receive events, restore its original power policy,
 and keep the current Wi-Fi connection available.
+
+With the USB device held awake, HCI reported 69 LE advertising events
+and zero BR/EDR inquiry results. BlueZ saw five devices with no named
+8BitDo match. The temporary power policy was restored. The adapter is
+Intel USB `8087:0aaa`. A proposed Linux patch for that ID describes a
+controller that can stop delivering advertisements during active
+discovery. This is a lead for testing, with no root cause confirmed for
+this notebook. The next controlled check rebinds only the Bluetooth USB
+interface, then starts discovery immediately. [Linux Bluetooth patch discussion](https://lists.openwall.net/netdev/2026/11/17/761)
