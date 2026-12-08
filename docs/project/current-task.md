@@ -5,7 +5,7 @@
 - **Status** `Blocked` on identifying the keyboard during discovery. Other owner observations and a fresh authenticated SSH login from the workstation are pending.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** The owner confirms the keyboard model and re-enters its pairing mode near the notebook. Codex retries discovery, pairs the identified keyboard and checks input registration and reconnection.
+- **Next actor and action** The owner checks whether a second nearby scanner can see the 8BitDo advertisement. Codex uses that result to isolate the discovery failure, then pairs the identified keyboard and checks input registration and reconnection.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -135,3 +135,15 @@ started in Bluetooth LE, BR/EDR, and automatic modes. One transient
 advertisement appeared without enough information to identify the
 keyboard, and a subsequent scan produced no named keyboard. Discovery
 ended without pairing a device.
+
+The owner identified the peripheral as the 8BitDo Retro 87 Mechanical
+Keyboard Mecha BREAK and confirmed the fast pairing indicator with the
+Bluetooth mode selected. Its expected advertisement is
+`8BitDo Retro Keyboard X`. [Manufacturer manual](https://download.8bitdo.cn/Manual/PC-Peripherals/Retro-87-Mechanical-Keyboard-MechaBREAK-cn.pdf#page=6)
+
+Automatic discovery returned zero devices both before and after a
+controlled adapter power cycle. The controller was powered again before
+the second discovery. A short HCI capture during the retry saw zero
+advertising or inquiry reports and none of the checked HCI error events.
+The source of the missing advertisement is unresolved. A second nearby
+scanner is the next comparison. No keyboard was paired.
