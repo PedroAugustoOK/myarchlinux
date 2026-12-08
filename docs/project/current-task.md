@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Authorized` for a comparison with the owner's Bluetooth mouse. The 8BitDo link and other owner observations remain pending.
+- **Status** `Blocked` on identifying the owner's mouse during discovery. The 8BitDo link and other owner observations remain pending.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** Codex scans for the owner's mouse on the notebook's existing controller. Once the owner identifies the mouse, pair it and verify input registration and reconnection.
+- **Next actor and action** The owner provides the mouse model or advertised Bluetooth name and puts the mouse in pairing mode. Codex identifies it during discovery, then tests pairing, input registration and reconnection.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -188,3 +188,7 @@ The target address was kept out of the project record.
 Use the notebook's existing controller to discover and pair the owner's
 mouse. Check the connected state, the resulting pointer device and
 reconnection. Keep device addresses out of the repository.
+
+Automatic discovery received one advertisement with no mouse candidate.
+Separate LE and BR/EDR scans produced four advertisements without a
+named device or mouse identifier. No device was paired.
