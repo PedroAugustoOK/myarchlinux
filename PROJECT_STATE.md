@@ -6,21 +6,23 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Clean Arch recovery point.** The [reinstall runbook](docs/project/arch-reinstall.md)
-  covers private backup, the GitHub recovery tag and the first development
-  round on a clean installation. The owner controls the reinstall and
-  confirms the private backup before formatting.
+- **Clean Arch checkout.** The owner confirmed the reinstall and clone.
+  The [first inventory](docs/project/current-task.md) found Hyprland and
+  Quickshell installed and passed the isolated straight-bar tests.
+  GitHub write authentication is pending. The
+  [reinstall runbook](docs/project/arch-reinstall.md) preserves recovery steps.
 - **Accepted system baseline.** The [system decision](docs/decisions/0004-system-baseline.md)
   selects Arch `linux` with CachyOS EAC as a separate boot entry, NetworkManager
   with `wpa_supplicant` and `systemd-resolved`, BlueZ, and PipeWire with
   WirePlumber over ALSA.
 
-- **Notebook baseline.** The [DNS transition](docs/project/notebook-dns.md)
-  is active and verified. NetworkManager passes DNS to systemd-resolved.
-  Network, Bluetooth and audio services match the selected stack. The EAC
-  boot entry has a separate hardware and recovery check.
-- **Audio integration.** The notebook routes audio through PipeWire and
-  WirePlumber over ALSA. The experimental Volume panel controls default
+- **Notebook baseline.** On the fresh install, NetworkManager, SSH and
+  BlueZ are active, and PipeWire user sockets are available. DNS works with
+  the current resolver file, and the [DNS transition preflight](docs/project/notebook-dns.md)
+  passed. Applying the transition from a local administrator terminal
+  remains pending. The EAC boot entry has a separate hardware and recovery check.
+- **Audio integration.** The pre-reinstall notebook routed audio through
+  PipeWire and WirePlumber over ALSA. The experimental Volume panel controls default
   devices, microphone and output mute, and active playback streams.
   [Run the live adapter](docs/visual/straight-bar/runtime-pilots.md#live-audio-controls).
   [Verification](docs/audits/2026-12-04-straight-bar-wayland-host.md#notebook-audio-integration).
