@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Accepted system baseline.** The [system decision](docs/decisions/0004-system-baseline.md)
+  selects Arch `linux` with CachyOS EAC as a separate boot entry, NetworkManager
+  with `wpa_supplicant` and `systemd-resolved`, BlueZ, and PipeWire with
+  WirePlumber over ALSA.
+
 - **Straight-bar design.** The [26 px top bar](experiments/visual/straight-bar/preview-26px.png),
   centered launcher and independent panels are the current Quickshell design
   track. Use the [MyArch visual references](docs/visual/straight-bar/README.md)

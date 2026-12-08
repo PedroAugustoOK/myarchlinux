@@ -7,7 +7,7 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 1. **Minflair reverse engineering — learning reference:** use the inspected source and behavior to study Quickshell and QML.
 2. **Island Visual v1 — learning laboratory:** the preserved preview has experimental coverage of all eleven named panels. The [visual specification](docs/visual/minflair-visual-specification.md#current-island-visual-v1-evidence) summarizes the measured contracts and open review choices. The quality gate remains open.
 3. **Project-owned Quickshell design — ready for review:** the [complete design index](docs/visual/straight-bar/completion/README.md) maps the straight bar and 19 preview surfaces to shortcuts and evidence. Review uses the [standalone Qt preview](README.md#run-the-straight-bar-preview).
-4. **Arch Linux environment and integration — isolated pilots:** the [nested pilot](docs/visual/straight-bar/runtime-pilots.md#run-the-nested-pilot-on-omarchy) is ready for a local Omarchy preflight after verification with a private Wayland parent. Production deployment remains pending.
+4. **Arch Linux environment and integration — baseline accepted, isolated pilots:** use the [accepted system stack](docs/decisions/0004-system-baseline.md) to guide incremental tests. The [nested pilot](docs/visual/straight-bar/runtime-pilots.md#run-the-nested-pilot-on-omarchy) passed on the notebook and is ready for a local Omarchy preflight. Production deployment remains pending.
 5. **Performance, usability, reliability and maintenance — ongoing principles and future refinement:** claims require comparable measurements.
 
 ## Defect register
