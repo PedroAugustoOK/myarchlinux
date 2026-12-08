@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 Popup {
     id: panel
@@ -9,10 +10,10 @@ Popup {
     required property string fontFamily
     required property string iconFamily
     readonly property bool compact: height < 350
-    readonly property color foreground: "#e9e1f1"
-    readonly property color secondary: "#b2a8bf"
-    readonly property color separator: "#373140"
-    readonly property color accent: "#cbb8f4"
+    readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color secondary: DesktopTheme.colors.muted
+    readonly property color separator: DesktopTheme.colors.divider
+    readonly property color accent: DesktopTheme.colors.accent
     readonly property var numberLocale: Qt.locale("pt_BR")
     readonly property var processes: [
         { name: "Chromium", pid: 2841, cpu: 8.2, ram: 1229 },
@@ -358,7 +359,7 @@ Popup {
                         }
 
                         background: Rectangle {
-                            color: processRow.selected ? "#393047" : processRow.hovered ? "#292633" : "transparent"
+                            color: processRow.selected ? DesktopTheme.colors.selected : processRow.hovered ? DesktopTheme.colors.tile : "transparent"
 
                             Rectangle {
                                 width: 2
@@ -511,7 +512,7 @@ Popup {
         }
 
         background: Rectangle {
-            color: header.hovered ? "#292633" : "transparent"
+            color: header.hovered ? DesktopTheme.colors.tile : "transparent"
             border.width: header.activeFocus ? 1 : 0
             border.color: panel.accent
         }

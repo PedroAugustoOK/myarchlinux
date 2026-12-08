@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 RadioPanel {
     id: wifi
@@ -500,7 +501,7 @@ RadioPanel {
                         anchors.bottom: parent.bottom
                         width: parent.width
                         height: networkName.activeFocus ? 2 : 1
-                        color: networkName.activeFocus ? wifi.accent : "#51485f"
+                        color: networkName.activeFocus ? wifi.accent : DesktopTheme.colors.border
                     }
                 }
             }

@@ -2,13 +2,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 ComboBox {
     id: picker
 
     required property string fontFamily
-    readonly property color foreground: "#e9e1f1"
-    readonly property color accent: "#cbb8f4"
+    readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color accent: DesktopTheme.colors.accent
 
     Layout.fillWidth: true
     implicitHeight: 32
@@ -16,11 +17,11 @@ ComboBox {
     rightPadding: 25
     font.family: picker.fontFamily
     font.pixelSize: 13
-    palette.button: "#292633"
+    palette.button: DesktopTheme.colors.tile
     palette.buttonText: picker.foreground
-    palette.base: "#292633"
+    palette.base: DesktopTheme.colors.tile
     palette.text: picker.foreground
-    palette.highlight: "#51485f"
+    palette.highlight: DesktopTheme.colors.border
     palette.highlightedText: picker.foreground
 
     background: Rectangle {
@@ -33,7 +34,7 @@ ComboBox {
             width: parent.width
             height: 1
             visible: !picker.activeFocus
-            color: "#373140"
+            color: DesktopTheme.colors.divider
         }
     }
 
@@ -74,7 +75,7 @@ ComboBox {
         }
 
         background: Rectangle {
-            color: option.highlighted || option.hovered ? "#393047" : "transparent"
+            color: option.highlighted || option.hovered ? DesktopTheme.colors.selected : "transparent"
         }
     }
 

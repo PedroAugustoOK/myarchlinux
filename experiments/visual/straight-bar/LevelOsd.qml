@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import "appearance"
 
 PanelFrame {
     id: osd
@@ -14,7 +15,7 @@ PanelFrame {
     property bool muted: false
     property string statusMessage
     readonly property string reading: statusMessage || (muted ? qsTr("Mudo") : qsTr("%1%").arg(percentage))
-    readonly property color accent: "#cbb8f4"
+    readonly property color accent: DesktopTheme.colors.accent
 
     objectName: "levelOsd"
     implicitWidth: 320
@@ -69,7 +70,7 @@ PanelFrame {
             Layout.fillWidth: true
             visible: osd.statusMessage === ""
             implicitHeight: 5
-            color: "#51485f"
+            color: DesktopTheme.colors.border
 
             Rectangle {
                 width: parent.width * osd.percentage / 100
@@ -85,7 +86,7 @@ PanelFrame {
             horizontalAlignment: osd.statusMessage ? Text.AlignLeft : Text.AlignRight
             elide: Text.ElideRight
             text: osd.reading
-            color: "#e9e1f1"
+            color: DesktopTheme.colors.foreground
             font.family: osd.fontFamily
             font.features: ({ tnum: 1 })
             font.pixelSize: 14

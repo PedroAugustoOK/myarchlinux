@@ -24,6 +24,15 @@ is installed. Clipboard and IA display fixture data.
 The live pilot uses the current desktop session and can be closed
 independently of it.
 
+The [standalone Hyprland configuration](../../project/arch-reinstall.md#try-the-myarch-hyprland-configuration)
+launches the bar automatically for that session. Open the launcher with
+Super+Space or **Aplicativos** in the Arch menu. **Aparência** in the
+same menu opens separate **Temas** and **Papéis de parede** windows.
+Choose a palette for the MyArch surfaces or browse for a local image and
+apply it to the desktop. The two choices are stored in
+`${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/desktop.ini`.
+**Usar cor do tema** clears the wallpaper and restores the theme background.
+
 Enable MyArch notifications on a session with a free notification service
 name. If the name is occupied, the running daemon takes precedence.
 

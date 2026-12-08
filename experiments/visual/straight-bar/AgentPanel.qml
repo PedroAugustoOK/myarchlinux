@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 Popup {
     id: panel
@@ -13,9 +14,9 @@ Popup {
     readonly property string codexDirectory: "~/Documents/IAs/Codex"
     readonly property bool showingExample: allowExample && exampleButton.checked
     readonly property int preferredHeight: Math.ceil(contentItem.implicitHeight + padding * 2)
-    readonly property color foreground: "#e9e1f1"
-    readonly property color secondary: "#b2a8bf"
-    readonly property color accent: "#cbb8f4"
+    readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color secondary: DesktopTheme.colors.muted
+    readonly property color accent: DesktopTheme.colors.accent
     readonly property var sampleUsage: [
         { title: qsTr("Janela de 5 h"), used: 42, reset: qsTr("Renova em 2 h 18 min") },
         { title: qsTr("Janela semanal"), used: 78, reset: qsTr("Renova em 3 dias") }
@@ -171,7 +172,7 @@ Popup {
                                     Accessible.name: limit.modelData.title
 
                                     background: Rectangle {
-                                        color: "#51485f"
+                                        color: DesktopTheme.colors.border
                                     }
 
                                     contentItem: Item {
@@ -238,7 +239,7 @@ Popup {
         ToolTip.text: label
 
         background: Rectangle {
-            color: action.hovered || action.down ? "#383045" : "transparent"
+            color: action.hovered || action.down ? DesktopTheme.colors.raised : "transparent"
             border.color: panel.accent
             border.width: action.activeFocus ? 2 : 0
         }
@@ -275,7 +276,7 @@ Popup {
             anchors.bottom: parent.bottom
             width: parent.width
             height: 1
-            color: "#373140"
+            color: DesktopTheme.colors.divider
         }
 
         ColumnLayout {

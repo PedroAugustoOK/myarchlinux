@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 Popup {
     id: panel
@@ -41,9 +42,9 @@ Popup {
     readonly property string bellGlyph: doNotDisturb ? "\ue7f6" : "\ue7f5"
     readonly property int preferredWidth: 384
     readonly property int preferredHeight: Math.ceil(contentItem.implicitHeight + padding * 2)
-    readonly property color foreground: "#e9e1f1"
-    readonly property color secondary: "#b2a8bf"
-    readonly property color accent: "#cbb8f4"
+    readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color secondary: DesktopTheme.colors.muted
+    readonly property color accent: DesktopTheme.colors.accent
 
     signal entryFocusRequested(int index)
 
@@ -237,7 +238,7 @@ Popup {
                                             objectName: "notificationAction-" + row.modelData.id + "-" + index
                                             Layout.minimumWidth: 0
                                             text: modelData.label
-                                            fill: "#383045"
+                                            fill: DesktopTheme.colors.raised
                                             onClicked: {
                                                 if (panel.notificationSource)
                                                     panel.notificationSource.invoke(row.modelData.id, modelData.key)

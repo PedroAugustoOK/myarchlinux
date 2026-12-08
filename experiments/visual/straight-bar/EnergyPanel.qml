@@ -2,14 +2,15 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 Popup {
     id: panel
 
     required property string fontFamily
     required property string iconFamily
-    readonly property color foreground: "#e9e1f1"
-    readonly property color secondary: "#b2a8bf"
+    readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color secondary: DesktopTheme.colors.muted
     readonly property bool compact: parent.height < 230
     property bool desktopExample: false
     property Item profileControl
@@ -45,7 +46,7 @@ Popup {
 
             Text {
                 text: panel.desktopExample ? "\ue63c" : "\ue1a3"
-                color: "#cbb8f4"
+                color: DesktopTheme.colors.accent
                 font.family: panel.iconFamily
                 font.pixelSize: 28
             }
@@ -78,7 +79,7 @@ Popup {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 1
-            color: "#373140"
+            color: DesktopTheme.colors.divider
         }
 
         PanelScroll {

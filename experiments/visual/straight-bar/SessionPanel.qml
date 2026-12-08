@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 Popup {
     id: panel
@@ -86,7 +87,7 @@ Popup {
             font.family: panel.fontFamily
             font.weight: Font.Medium
             font.pixelSize: 18
-            color: "#e9e1f1"
+            color: DesktopTheme.colors.foreground
         }
 
         PanelScroll {
@@ -143,7 +144,7 @@ Popup {
                 objectName: "sessionPrompt"
                 Layout.fillWidth: true
                 text: panel.confirming ? panel.actions[panel.pendingIndex].prompt : ""
-                color: "#e9e1f1"
+                color: DesktopTheme.colors.foreground
                 font.family: panel.fontFamily
                 font.pixelSize: 16
                 wrapMode: Text.WordWrap
@@ -180,14 +181,14 @@ Popup {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 1
-            color: "#373140"
+            color: DesktopTheme.colors.divider
         }
 
         Text {
             objectName: "sessionFeedback"
             Layout.fillWidth: true
             text: panel.feedback || qsTr("Prévia · ações simuladas")
-            color: "#b2a8bf"
+            color: DesktopTheme.colors.muted
             font.family: panel.fontFamily
             font.pixelSize: 11
         }

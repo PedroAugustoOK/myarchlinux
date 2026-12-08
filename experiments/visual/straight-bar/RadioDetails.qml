@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import "appearance"
 
 ColumnLayout {
     id: details
@@ -31,7 +32,7 @@ ColumnLayout {
                 Text {
                     Layout.fillWidth: true
                     text: line.modelData[0]
-                    color: "#b2a8bf"
+                    color: DesktopTheme.colors.muted
                     font.family: details.fontFamily
                     font.pixelSize: 12
                     elide: Text.ElideRight
@@ -39,7 +40,7 @@ ColumnLayout {
                 Text {
                     Layout.maximumWidth: line.width * 0.58
                     text: line.modelData[1]
-                    color: "#e9e1f1"
+                    color: DesktopTheme.colors.foreground
                     font.family: details.fontFamily
                     font.pixelSize: 12
                     horizontalAlignment: Text.AlignRight

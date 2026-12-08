@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 Popup {
     id: panel
@@ -25,10 +26,10 @@ Popup {
     property int preferredHeight: 520
     readonly property int preferredWidth: 384
     readonly property int panelHeight: radioEnabled ? preferredHeight : 172
-    readonly property color raised: "#383045"
-    readonly property color foreground: "#e9e1f1"
-    readonly property color muted: "#b2a8bf"
-    readonly property color accent: "#cbb8f4"
+    readonly property color raised: DesktopTheme.colors.raised
+    readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color muted: DesktopTheme.colors.muted
+    readonly property color accent: DesktopTheme.colors.accent
 
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(panelHeight, parent.height - y - 8)
@@ -134,7 +135,7 @@ Popup {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 14
                         height: width
-                        color: radioSwitch.checked ? "#332842" : "#b2a8bf"
+                        color: radioSwitch.checked ? "#332842" : DesktopTheme.colors.muted
                     }
                 }
             }

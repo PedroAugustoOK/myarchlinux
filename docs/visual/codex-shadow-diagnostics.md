@@ -1,7 +1,7 @@
 # Codex MCP and shadow diagnostics — stage 10
 
 The initial checks below describe the pre-reinstall environment. The
-[clean Arch recovery](../project/current-task.md#omarchy-bluetooth-comparison-and-quickshell-mcp-recovery)
+[clean Arch recovery](https://github.com/PedroAugustoOK/myarchlinux/blob/2d574f6/docs/project/current-task.md#omarchy-bluetooth-comparison-and-quickshell-mcp-recovery)
 verified the Quickshell MCP in a fresh ephemeral thread using the actual
 checkout and current Codex profile. See the
 [restore procedure](../project/arch-reinstall.md#restore-the-quickshell-mcp).

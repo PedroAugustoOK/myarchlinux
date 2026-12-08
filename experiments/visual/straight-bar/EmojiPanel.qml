@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "fixtures/EmojiSamples.js" as EmojiSamples
+import "appearance"
 
 Popup {
     id: panel
@@ -10,10 +11,10 @@ Popup {
     required property string fontFamily
     required property string iconFamily
     readonly property bool compact: height < 260
-    readonly property color foreground: "#e9e1f1"
-    readonly property color secondary: "#b2a8bf"
-    readonly property color accent: "#cbb8f4"
-    readonly property color separator: "#373140"
+    readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color secondary: DesktopTheme.colors.muted
+    readonly property color accent: DesktopTheme.colors.accent
+    readonly property color separator: DesktopTheme.colors.divider
     readonly property var categories: EmojiSamples.categories
     readonly property int columns: Math.max(1, Math.floor(grid.width / (compact ? 36 : 44)))
     readonly property string query: EmojiSamples.searchText(search.text)
@@ -115,7 +116,7 @@ Popup {
                     Keys.onEnterPressed: panel.chooseCategory(index)
 
                     background: Rectangle {
-                        color: categoryButton.chosen ? "#393047" : categoryButton.hovered ? "#292633" : "transparent"
+                        color: categoryButton.chosen ? DesktopTheme.colors.selected : categoryButton.hovered ? DesktopTheme.colors.tile : "transparent"
                         border.color: panel.accent
                         border.width: categoryButton.activeFocus ? 2 : 0
 
@@ -252,7 +253,7 @@ Popup {
                         background: Rectangle {
                             anchors.fill: parent
                             anchors.margins: 2
-                            color: emoji.selected ? "#393047" : emoji.hovered ? "#292633" : "transparent"
+                            color: emoji.selected ? DesktopTheme.colors.selected : emoji.hovered ? DesktopTheme.colors.tile : "transparent"
                             border.width: emoji.selected && grid.activeFocus ? 2 : 0
                             border.color: panel.accent
 

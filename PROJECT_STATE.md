@@ -7,18 +7,18 @@ maps the design, tests and evidence.
 ## Current phase
 
 - **Clean Arch setup.** GitHub publication works. The
-  [initial configuration round](docs/project/current-task.md) records the
+  [initial configuration round](https://github.com/PedroAugustoOK/myarchlinux/blob/2d574f6/docs/project/current-task.md) records the
   live DNS transition, audio checks and isolated foreground bar test.
   The notebook completed two
-  [physical Hyprland runs](docs/project/current-task.md#physical-acceptance-results).
+  [physical Hyprland runs](https://github.com/PedroAugustoOK/myarchlinux/blob/2d574f6/docs/project/current-task.md#physical-acceptance-results).
   The seat keyboard test, foreground bar, launcher and return to the
-  console passed. A [manual session](docs/project/current-task.md#manual-notebook-session)
-  is running on `tty2` for the owner's peripheral tests, with `tty1`
-  available for recovery.
-- **Manual desktop adjustments.** The [updated pilot](docs/project/current-task.md#desktop-adjustment-results)
-  offers per-output scale controls and uses Hyprland defaults with
-  Super+Enter for Kitty. The Bluetooth list includes unnamed devices.
-  Physical mouse discovery and the reported link transition remain open.
+  console passed. The standalone session is running on `tty2` with
+  `tty1` available for recovery.
+- **First usable desktop configuration.** The live session has the
+  application launcher, theme and wallpaper selectors, and initial
+  Hyprland shortcuts. Appearance choices survive session restart.
+  [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
+  Physical mouse discovery and the reported link transition are deferred.
 - **Accepted system baseline.** The [system decision](docs/decisions/0004-system-baseline.md)
   selects Arch `linux` with CachyOS EAC as a separate boot entry, NetworkManager
   with `wpa_supplicant` and `systemd-resolved`, BlueZ, and PipeWire with
@@ -56,7 +56,7 @@ maps the design, tests and evidence.
 - **Design set ready for review.** The [complete design index](docs/visual/straight-bar/completion/README.md)
   covers all 19 active preview surfaces. Official Packages, AUR and Flatpak
   have individual windows and routes through the centered Arch menu.
-  The Theme and Wallpaper Pickers are retired and preserved in Git history.
+  The live desktop provides theme and wallpaper pickers as separate windows.
 - **Arch menu and launcher pilot.** The experimental host opens the centered
   menu from the Arch mark or `panel toggle archMenu`. **Aplicativos** hands
   keyboard input to the launcher. The [runtime pilot guide](docs/visual/straight-bar/runtime-pilots.md#try-the-experimental-bar-in-hyprland)

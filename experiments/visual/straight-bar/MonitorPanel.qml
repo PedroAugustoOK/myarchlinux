@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 Popup {
     id: panel
@@ -20,10 +21,10 @@ Popup {
     readonly property int preferredHeight: Math.ceil(padding * 2 + header.implicitHeight + 12
         + (isPreview ? scroll.bodyHeight : observedHeight)
         + (!isPreview && scaleFeedback.visible ? scaleFeedback.implicitHeight + 12 : 0))
-    readonly property color foreground: "#e9e1f1"
-    readonly property color secondary: "#b2a8bf"
-    readonly property color accent: "#cbb8f4"
-    readonly property color tile: "#292633"
+    readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color secondary: DesktopTheme.colors.muted
+    readonly property color accent: DesktopTheme.colors.accent
+    readonly property color tile: DesktopTheme.colors.tile
     readonly property color pendingColor: "#e5c89d"
     readonly property var displays: [
         { name: "Monitor principal Demo", port: "DP-1", resolutions: ["2560 × 1440", "1920 × 1080"],
@@ -188,7 +189,7 @@ Popup {
                 required property var modelData
                 width: observedOutputs.width - 8
                 height: observedOutputs.rowHeight
-                color: output.modelData.focused ? "#393047" : "transparent"
+                color: output.modelData.focused ? DesktopTheme.colors.selected : "transparent"
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -306,7 +307,7 @@ Popup {
                                     border.width: screenTile.activeFocus || panel.identifying ? 2 : 1
                                     border.color: screenTile.activeFocus ? panel.foreground
                                         : screenTile.selected || panel.identifying ? panel.accent : "#665d74"
-                                    color: screenTile.selected ? "#393047" : screenTile.hovered ? "#292633" : "transparent"
+                                    color: screenTile.selected ? DesktopTheme.colors.selected : screenTile.hovered ? DesktopTheme.colors.tile : "transparent"
                                 }
 
                                 Rectangle {
@@ -343,7 +344,7 @@ Popup {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 47
-                    color: "#393047"
+                    color: DesktopTheme.colors.selected
 
                     RowLayout {
                         anchors.fill: parent
@@ -402,7 +403,7 @@ Popup {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 1
-                    color: "#373140"
+                    color: DesktopTheme.colors.divider
                 }
 
                 ColumnLayout {
@@ -442,7 +443,7 @@ Popup {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 1
-                    color: "#373140"
+                    color: DesktopTheme.colors.divider
                 }
 
                 RowLayout {

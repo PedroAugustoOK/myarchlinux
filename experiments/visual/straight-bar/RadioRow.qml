@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 Button {
     id: row
@@ -13,9 +14,9 @@ Button {
     property string trailing
     property int trailingPixelSize: 17
     property bool selected: false
-    property color detailColor: "#b2a8bf"
-    property color textColor: "#e9e1f1"
-    property color trailingColor: "#cbb8f4"
+    property color detailColor: DesktopTheme.colors.muted
+    property color textColor: DesktopTheme.colors.foreground
+    property color trailingColor: DesktopTheme.colors.accent
     property color fill: "transparent"
 
     implicitHeight: detail ? 39 : 32
@@ -25,8 +26,8 @@ Button {
     rightPadding: 9
 
     background: Rectangle {
-        color: row.selected ? "#393047" : row.down || row.hovered ? "#292633" : row.fill
-        border.color: "#cbb8f4"
+        color: row.selected ? DesktopTheme.colors.selected : row.down || row.hovered ? DesktopTheme.colors.tile : row.fill
+        border.color: DesktopTheme.colors.accent
         border.width: row.activeFocus ? 2 : 0
 
         Rectangle {
@@ -35,7 +36,7 @@ Button {
             anchors.bottom: parent.bottom
             width: 2
             visible: row.selected
-            color: "#cbb8f4"
+            color: DesktopTheme.colors.accent
         }
     }
 
@@ -45,7 +46,7 @@ Button {
         Text {
             visible: row.glyph !== ""
             text: row.glyph
-            color: "#cbb8f4"
+            color: DesktopTheme.colors.accent
             font.family: row.iconFamily
             font.pixelSize: 17
         }

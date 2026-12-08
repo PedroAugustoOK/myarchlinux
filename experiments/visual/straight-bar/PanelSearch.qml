@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
+import "appearance"
 
 TextField {
     id: search
@@ -11,8 +12,8 @@ TextField {
     implicitHeight: 30
     leftPadding: 25
     Accessible.name: placeholderText
-    placeholderTextColor: "#b2a8bf"
-    color: "#e9e1f1"
+    placeholderTextColor: DesktopTheme.colors.muted
+    color: DesktopTheme.colors.foreground
     font.family: textFamily
     font.pixelSize: 13
 
@@ -21,7 +22,7 @@ TextField {
             x: 3
             anchors.verticalCenter: parent.verticalCenter
             text: "\uef7a"
-            color: "#cbb8f4"
+            color: DesktopTheme.colors.accent
             font.family: search.iconFamily
             font.pixelSize: 17
         }
@@ -30,7 +31,7 @@ TextField {
             anchors.bottom: parent.bottom
             width: parent.width
             height: search.activeFocus ? 2 : 1
-            color: search.activeFocus ? "#cbb8f4" : "#373140"
+            color: search.activeFocus ? DesktopTheme.colors.accent : DesktopTheme.colors.divider
         }
     }
 }

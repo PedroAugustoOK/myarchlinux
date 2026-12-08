@@ -2,13 +2,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 RowLayout {
     id: level
 
     required property string fontFamily
-    readonly property color foreground: "#e9e1f1"
-    readonly property color accent: "#cbb8f4"
+    readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color accent: DesktopTheme.colors.accent
 
     property alias value: slider.value
     property alias minimumValue: slider.from
@@ -41,7 +42,7 @@ RowLayout {
             width: slider.availableWidth
             height: level.square ? 6 : 5
             radius: level.square ? 0 : height / 2
-            color: "#51485f"
+            color: DesktopTheme.colors.border
 
             Rectangle {
                 width: parent.width * slider.visualPosition
@@ -58,7 +59,7 @@ RowLayout {
             height: 14
             radius: level.square ? 0 : 4
             color: level.muted ? "#8a7d9d" : level.accent
-            border.color: level.square ? "#1d1b25" : level.foreground
+            border.color: level.square ? DesktopTheme.colors.frame : level.foreground
             border.width: slider.activeFocus ? (level.square ? 2 : 1) : 0
 
             Rectangle {

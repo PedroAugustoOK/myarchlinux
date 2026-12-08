@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 Popup {
     id: panel
@@ -19,9 +20,9 @@ Popup {
     readonly property int weekCount: Math.ceil((firstWeekday + daysInMonth) / 7)
     readonly property int preferredWidth: 304
     readonly property int preferredHeight: Math.ceil(contentItem.implicitHeight + padding * 2)
-    readonly property color foreground: "#e9e1f1"
-    readonly property color secondary: "#b2a8bf"
-    readonly property color accent: "#cbb8f4"
+    readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color secondary: DesktopTheme.colors.muted
+    readonly property color accent: DesktopTheme.colors.accent
     readonly property color eventColor: "#efacbe"
 
     signal clockFormatRequested(bool twelveHour)
@@ -217,7 +218,7 @@ Popup {
                             }
 
                             background: Rectangle {
-                                color: cell.selected ? "#393047" : cell.hovered ? "#292633" : "transparent"
+                                color: cell.selected ? DesktopTheme.colors.selected : cell.hovered ? DesktopTheme.colors.tile : "transparent"
                                 border.color: panel.accent
                                 border.width: cell.activeFocus ? 2 : 0
                             }

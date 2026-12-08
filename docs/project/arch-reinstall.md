@@ -68,7 +68,7 @@ Resume development on the current `main`. Use the tag to inspect the
 known pre-reinstall state.
 
 Start with the [initial MyArch configuration plan](#initial-myarch-configuration-plan).
-The [first inventory](current-task.md#result-and-review) records the base
+The [first inventory](https://github.com/PedroAugustoOK/myarchlinux/blob/47eb2f5/docs/project/current-task.md#result-and-review) records the base
 already available on the fresh install.
 
 Prompt for the first Codex session in the new installation:
@@ -143,21 +143,32 @@ From the local console, open the repository root and launch the
 start-hyprland -- -c "$PWD/experiments/visual/hyprland/hyprland.lua"
 ```
 
-The pilot uses Hyprland's compositor defaults. Super+Enter opens Kitty
-and is the sole project shortcut.
+Hyprland starts the MyArch bar when this standalone session starts.
+The compositor uses its default window settings, with these MyArch bindings.
 
-Inside Kitty, change to the repository root, run the preflight and start
-the bar in the foreground.
+| Keys | Action |
+| --- | --- |
+| Super+Enter | Open Kitty |
+| Super+Space | Open the application launcher |
+| Super+Shift+T | Open the theme selector |
+| Super+Shift+W | Open the wallpaper selector |
+| Super+1 through Super+9 | Switch workspace |
+| Super+Shift+1 through Super+Shift+9 | Move the focused window to a workspace |
+| Super+arrow | Focus in that direction |
+| Super+Q / Super+F / Super+V | Close, fullscreen, or float the focused window |
+| Super+left drag / Super+right drag | Move or resize a window |
+| Super+Shift+Esc | Exit Hyprland |
+
+To run the bar separately in another Hyprland session, use the foreground
+entry point from a terminal at the repository root.
 
 ```sh
 ./experiments/visual/straight-bar/run_live.py --check
 ./experiments/visual/straight-bar/run_live.py
 ```
 
-Stop the bar with Ctrl+C if you started it from Kitty. Check that the top
-reservation is released. Run `hyprctl dispatch 'hl.dsp.exit()'` from
-Kitty to exit Hyprland. Ctrl+Alt+F1 switches to the original console
-when the pilot runs on `tty2`.
+Stop a manually started bar with Ctrl+C. Ctrl+Alt+F1 switches to the
+original console when the pilot runs on `tty2`.
 
 ## Restore the Codex account switcher
 

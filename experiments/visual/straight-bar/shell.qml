@@ -1,16 +1,68 @@
 //@ pragma UseQApplication
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtCore as QtCore
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
+import "appearance"
 
 ShellRoot {
     id: shell
 
     readonly property ShellScreen barScreen: Quickshell.screens[0] ?? null
     readonly property var currentBar: Array.from(outputs.instances).find(window => window.modelData === shell.barScreen)
+    readonly property bool desktopAppearance: Quickshell.env("MYARCH_LAUNCHER") === "session"
+    property url selectedWallpaper: ""
+    readonly property url desktopWallpaper: String(selectedWallpaper).startsWith("file:") ? selectedWallpaper : ""
+
+    Loader {
+        id: desktopSettings
+        active: shell.desktopAppearance
+
+        sourceComponent: QtCore.Settings {
+            location: String(QtCore.StandardPaths.writableLocation(QtCore.StandardPaths.GenericConfigLocation))
+                + "/myarchlinux/desktop.ini"
+            Component.onCompleted: {
+                DesktopTheme.current = value("theme", "lavender")
+                shell.selectedWallpaper = value("wallpaper", "")
+            }
+        }
+    }
+
+    Variants {
+        model: shell.desktopAppearance ? Quickshell.screens : []
+
+        PanelWindow {
+            id: backgroundWindow
+
+            required property ShellScreen modelData
+
+            screen: modelData
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+            color: DesktopTheme.colors.desktop
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.namespace: "myarch-wallpaper"
+            WlrLayershell.layer: WlrLayer.Background
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            mask: Region {}
+
+            Image {
+                anchors.fill: parent
+                asynchronous: true
+                fillMode: Image.PreserveAspectCrop
+                sourceSize.width: Math.ceil(parent.width * backgroundWindow.devicePixelRatio)
+                sourceSize.height: Math.ceil(parent.height * backgroundWindow.devicePixelRatio)
+                source: shell.desktopWallpaper
+            }
+        }
+    }
 
     Process {
         id: monitorScale
@@ -153,8 +205,10 @@ ShellRoot {
             required property ShellScreen modelData
             readonly property alias levelDisplay: levelOsd
             readonly property var audio: audioBackend.item
-            readonly property var panels: ({ archMenu, calendar, clipboard, wifi, bluetooth, volume, monitor,
-                notifications, ai: agent, systemTray: tray })
+            readonly property var panels: Object.assign(
+                { archMenu, calendar, clipboard, wifi, bluetooth, volume, monitor,
+                    notifications, ai: agent, systemTray: tray },
+                shell.desktopAppearance ? { themes, wallpapers } : {})
             screen: modelData
             anchors {
                 top: true
@@ -324,6 +378,53 @@ ShellRoot {
                             barWindow.toggleLauncher()
                         else
                             barWindow.togglePanel(target, true)
+                    }
+                }
+            }
+
+            BarPanelSurface {
+                id: themes
+
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight
+                centered: true
+                verticallyCentered: true
+                preferredWidth: 308
+                preferredHeight: 172
+                WlrLayershell.namespace: "myarch-themes"
+                panel: ThemePicker {
+                    parent: themes.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
+                    onThemeRequested: name => {
+                        DesktopTheme.current = name
+                        desktopSettings.item.setValue("theme", name)
+                        desktopSettings.item.sync()
+                    }
+                }
+            }
+
+            BarPanelSurface {
+                id: wallpapers
+
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight
+                centered: true
+                verticallyCentered: true
+                preferredWidth: 524
+                preferredHeight: 362
+                WlrLayershell.namespace: "myarch-wallpapers"
+                panel: WallpaperPicker {
+                    parent: wallpapers.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
+                    wallpaper: shell.desktopWallpaper
+                    onWallpaperRequested: source => {
+                        shell.selectedWallpaper = source
+                        desktopSettings.item.setValue("wallpaper", String(source))
+                        desktopSettings.item.sync()
                     }
                 }
             }

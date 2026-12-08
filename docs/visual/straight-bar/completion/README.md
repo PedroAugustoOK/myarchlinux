@@ -32,8 +32,12 @@ and carries the Arch mark, workspaces, clock and status controls.
 [Installer controls and captures](../installer-menu/README.md) cover the
 three independent windows and the Arch menu's **Instalar** submenu.
 
-## Retired designs
+## Appearance windows
 
-The owner retired the Theme and Wallpaper Pickers from the active preview.
+The live MyArch session offers independent theme and local wallpaper windows
+through **Aparência**. The fixture preview keeps its existing surface set.
+[Live appearance controls](../runtime-pilots.md#start-the-local-runtime-pilot).
+
+The previous fixture pickers remain in Git history.
 [Previous implementation and captures](https://github.com/PedroAugustoOK/myarchlinux/blob/ba0b72f/docs/visual/straight-bar/completion/README.md) ·
 [Original sketches](../README.md#themes-and-wallpapers)

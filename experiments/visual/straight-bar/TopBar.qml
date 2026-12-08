@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "appearance"
 
 Rectangle {
     id: bar
@@ -29,8 +30,8 @@ Rectangle {
     readonly property bool compact: width < 560
     readonly property int horizontalInset: compact ? 6 : 12
     readonly property int statusWidth: compact ? 13 : 27
-    readonly property color foreground: "#e4e3e8"
-    readonly property color activeColor: "#b39aff"
+    readonly property color foreground: DesktopTheme.colors.barText
+    readonly property color activeColor: DesktopTheme.colors.barAccent
     readonly property color occupiedColor: "#c2bfce"
     readonly property color emptyColor: "#858292"
     readonly property string textFamily: plexRegular.name
@@ -39,7 +40,7 @@ Rectangle {
     readonly property bool nerdFontAvailable: Qt.fontFamilies().includes(terminalFamily)
 
     implicitHeight: 26
-    color: "#15161a"
+    color: DesktopTheme.colors.bar
 
     FontLoader {
         id: plexRegular

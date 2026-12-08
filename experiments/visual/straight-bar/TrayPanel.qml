@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 Popup {
     id: panel
@@ -28,7 +29,7 @@ Popup {
 
         Label {
             text: qsTr("Bandeja do sistema")
-            color: "#e9e1f1"
+            color: DesktopTheme.colors.foreground
             font.family: panel.fontFamily
             font.weight: Font.Medium
             font.pixelSize: 18
@@ -42,7 +43,7 @@ Popup {
                     return qsTr("Bandeja do sistema indisponível")
                 return panel.items === null ? qsTr("Nenhum item nesta prévia") : qsTr("Nenhum aplicativo na bandeja")
             }
-            color: "#b2a8bf"
+            color: DesktopTheme.colors.muted
             font.family: panel.fontFamily
             font.pixelSize: 13
             wrapMode: Text.Wrap
@@ -98,9 +99,9 @@ Popup {
                     }
 
                     background: Rectangle {
-                        color: row.down || row.hovered ? "#292633" : "transparent"
+                        color: row.down || row.hovered ? DesktopTheme.colors.tile : "transparent"
                         border.width: row.activeFocus ? 2 : 0
-                        border.color: "#cbb8f4"
+                        border.color: DesktopTheme.colors.accent
                     }
                     contentItem: RowLayout {
                         spacing: 8
@@ -117,7 +118,7 @@ Popup {
                         Label {
                             Layout.fillWidth: true
                             text: row.title
-                            color: row.enabled ? "#e9e1f1" : "#b2a8bf"
+                            color: row.enabled ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
                             font.family: panel.fontFamily
                             font.pixelSize: 13
                             elide: Text.ElideRight

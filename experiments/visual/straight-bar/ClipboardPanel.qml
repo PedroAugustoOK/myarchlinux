@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 Popup {
     id: panel
@@ -11,9 +12,9 @@ Popup {
     readonly property int preferredWidth: 704
     readonly property int preferredHeight: 306
     readonly property bool wide: width >= 540
-    readonly property color foreground: "#e9e1f1"
-    readonly property color secondary: "#b2a8bf"
-    readonly property color accent: "#cbb8f4"
+    readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color secondary: DesktopTheme.colors.muted
+    readonly property color accent: DesktopTheme.colors.accent
 
     property var entries: [
         { title: qsTr("Imagem"), detail: "480 × 270", glyph: "\ue3f4",
@@ -103,7 +104,7 @@ Popup {
                     anchors.bottom: parent.bottom
                     width: parent.width
                     height: search.activeFocus ? 2 : 1
-                    color: search.activeFocus ? panel.accent : "#51485f"
+                    color: search.activeFocus ? panel.accent : DesktopTheme.colors.border
                 }
             }
         }
@@ -179,7 +180,7 @@ Popup {
                 Layout.topMargin: 3
                 Layout.bottomMargin: 3
                 visible: panel.wide && panel.selectedEntry !== null
-                color: "#373140"
+                color: DesktopTheme.colors.divider
             }
 
             Item {

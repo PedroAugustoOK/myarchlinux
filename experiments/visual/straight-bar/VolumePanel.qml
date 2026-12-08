@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 Popup {
     id: panel
@@ -14,10 +15,10 @@ Popup {
     readonly property bool audioUnavailable: !useFixture && !audio
     readonly property bool muted: audio?.muted ?? (useFixture && fixtureMuted)
     readonly property int preferredHeight: Math.ceil(padding * 2 + header.implicitHeight + 12 + scroll.bodyHeight)
-    readonly property color foreground: "#e9e1f1"
-    readonly property color mutedText: "#b2a8bf"
-    readonly property color accent: "#cbb8f4"
-    readonly property color tile: "#292633"
+    readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color mutedText: DesktopTheme.colors.muted
+    readonly property color accent: DesktopTheme.colors.accent
+    readonly property color tile: DesktopTheme.colors.tile
 
     property bool fixtureMuted: false
     property bool fixtureMicMuted: false

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Window
 import "fixtures/PackageSamples.js" as PackageSamples
+import "appearance"
 
 Window {
     id: preview
@@ -19,7 +20,7 @@ Window {
     minimumWidth: 320
     minimumHeight: 220
     visible: true
-    color: "#2c323d"
+    color: DesktopTheme.colors.desktop
     title: "MyArchLinux — Straight Top Bar Preview"
 
     function adjustVolume(step: int) {
@@ -287,6 +288,7 @@ Window {
         y: Math.round((parent.height - height) / 2)
         fontFamily: bar.textFamily
         iconFamily: bar.iconFamily
+        availableTargets: Object.keys(preview.panels).concat(["launcher"])
         onOpenRequested: target => {
             if (target === "launcher")
                 preview.openLauncher()

@@ -1,6 +1,7 @@
 import QtQuick
+import "appearance"
 
 Rectangle {
-    color: "#1d1b25"
-    border.color: "#51485f"
+    color: DesktopTheme.colors.frame
+    border.color: DesktopTheme.colors.border
 }

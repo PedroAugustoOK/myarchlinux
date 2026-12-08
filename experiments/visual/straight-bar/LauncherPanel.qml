@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
+import "appearance"
 
 Popup {
     id: launcher
@@ -104,7 +105,7 @@ Popup {
                     anchors.bottom: parent.bottom
                     width: parent.width
                     height: search.activeFocus ? 2 : 1
-                    color: search.activeFocus ? "#cbb8f4" : "#51485f"
+                    color: search.activeFocus ? DesktopTheme.colors.accent : DesktopTheme.colors.border
                 }
             }
 
@@ -170,14 +171,14 @@ Popup {
                     readonly property bool selected: ListView.isCurrentItem
                     width: ListView.view.width
                     height: 26
-                    color: selected ? "#393047" : "transparent"
+                    color: selected ? DesktopTheme.colors.selected : "transparent"
 
                     Rectangle {
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
                         width: 2
-                        color: "#cbb8f4"
+                        color: DesktopTheme.colors.accent
                         visible: result.selected
                     }
 

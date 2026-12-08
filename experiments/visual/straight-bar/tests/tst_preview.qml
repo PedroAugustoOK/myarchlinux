@@ -10,6 +10,43 @@ TestCase {
         return [ { tag: "wide", width: 1100 }, { tag: "compact", width: 320 } ]
     }
 
+    function test_appearance_pickers() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test)
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+
+        const props = { parent: preview.contentItem, width: 380, height: 300, fontFamily: "sans-serif" }
+        const theme = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../ThemePicker.qml")), test, props)
+        verify(theme)
+        const themes = []
+        theme.themeRequested.connect(name => themes.push(name))
+        theme.open()
+        tryCompare(theme, "opened", true)
+        tryCompare(findChild(theme.contentItem, "themeChoices"), "activeFocus", true)
+        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Return)
+        compare(themes, ["slate"])
+        theme.close()
+
+        const wallpaper = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../WallpaperPicker.qml")), test, props)
+        verify(wallpaper)
+        const images = []
+        wallpaper.wallpaperRequested.connect(source => images.push(String(source)))
+        wallpaper.open()
+        tryCompare(wallpaper, "opened", true)
+        const apply = findChild(wallpaper.contentItem, "wallpaperApply")
+        compare(apply.enabled, false)
+        const sample = Qt.resolvedUrl("../preview-26px.png")
+        wallpaper.selectFile(sample, false)
+        tryCompare(apply, "enabled", true)
+        mouseClick(apply)
+        compare(images, [String(sample)])
+        tryCompare(wallpaper, "opened", false)
+    }
+
     function test_launcher_data() {
         return test_preview_data()
     }

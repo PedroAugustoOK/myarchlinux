@@ -26,3 +26,10 @@ running desktop are outside the current phase.
 The owner subsequently authorized the Arch menu and launcher pilot inside
 an isolated Hyprland session. The launcher uses an opt-in disposable catalog.
 The scope of this pilot is recorded in the [Wayland audit](../audits/2026-12-04-straight-bar-wayland-host.md#arch-menu-to-launcher-handoff).
+
+The owner later authorized a first usable desktop round covering the live
+application launcher, MyArch theme and wallpaper selectors, and initial
+Hyprland shortcuts. This extends the standalone MyArch session. The
+theme applies to MyArch shell surfaces, and wallpaper selection uses
+local images. See the [desktop round](../project/current-task.md) for the
+authorization and acceptance checks.

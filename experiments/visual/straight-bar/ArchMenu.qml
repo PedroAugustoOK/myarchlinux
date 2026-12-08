@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 Popup {
     id: menu
@@ -34,6 +35,10 @@ Popup {
         { title: qsTr("Sistema"), glyph: "\uf8c7", children: [
             { title: qsTr("Energia e bateria"), glyph: "\ue1a3", target: "energy", shortcut: "F4" },
             { title: qsTr("Sessão"), glyph: "\ue9ba", target: "session", shortcut: "F5" }
+        ] },
+        { title: qsTr("Aparência"), glyph: "\ue3ae", children: [
+            { title: qsTr("Temas"), glyph: "\ue40a", target: "themes" },
+            { title: qsTr("Papéis de parede"), glyph: "\ue3f4", target: "wallpapers" }
         ] }
     ]
     readonly property var rootEntries: {
@@ -117,7 +122,7 @@ Popup {
                 objectName: "archMenuHeading"
                 Layout.fillWidth: true
                 text: menu.groupIndex < 0 ? "MyArchLinux" : menu.rootEntries[menu.groupIndex].title
-                color: "#e9e1f1"
+                color: DesktopTheme.colors.foreground
                 font.family: menu.fontFamily
                 font.weight: Font.Medium
                 font.pixelSize: 17
