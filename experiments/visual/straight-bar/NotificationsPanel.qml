@@ -10,6 +10,7 @@ Popup {
     required property string iconFamily
     property var notificationSource: null
     property bool fixtureEnabled: true
+    property bool backendDisabled: false
     property bool fixtureQuiet: false
     readonly property bool doNotDisturb: notificationSource?.quiet ?? fixtureQuiet
     property bool showingHistory: false
@@ -266,7 +267,8 @@ Popup {
                     Layout.topMargin: 18
                     Layout.bottomMargin: 18
                     visible: panel.displayedEntries.length === 0
-                    text: !panel.fixtureEnabled && !panel.notificationSource ? qsTr("Serviço de notificações indisponível")
+                    text: panel.backendDisabled ? qsTr("Notificações gerenciadas pela sessão")
+                        : !panel.fixtureEnabled && !panel.notificationSource ? qsTr("Serviço de notificações indisponível")
                         : panel.showingHistory ? qsTr("Histórico vazio") : qsTr("Nenhuma notificação recente")
                     horizontalAlignment: Text.AlignHCenter
                     color: panel.secondary

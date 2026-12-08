@@ -25,6 +25,11 @@ maps the design, tests and evidence.
   The Wi-Fi panel reads real connection details. The Bluetooth panel can
   handle BlueZ pairing prompts directly.
   [Run the live adapters](docs/visual/straight-bar/runtime-pilots.md#live-network-and-bluetooth-controls).
+- **Local runtime pilot.** A foreground launcher starts the experimental
+  bar with the session application catalog and live service adapters.
+  Notifications are optional and handle banners, DND and in-memory history.
+  The brightness IPC shows the read or applied backlight level in the OSD.
+  [Start the local pilot](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
 - **Straight-bar design.** The [26 px top bar](experiments/visual/straight-bar/preview-26px.png),
   centered launcher and independent panels are the current Quickshell design
   track. Use the [MyArch visual references](docs/visual/straight-bar/README.md)
@@ -64,8 +69,8 @@ maps the design, tests and evidence.
 - **IA design.** The independent [IA panel](docs/visual/straight-bar/agent/README.md)
   shows agent and subscription status, sample usage windows and two header
   icons for the simulated Codex launch and `AGENTS.md` edit.
-- **Notifications design.** The [bell between IA and Wi-Fi](docs/visual/straight-bar/notifications/README.md)
-  opens recent sample notices, expandable actions and an archive history.
+- **Notifications design.** The standalone preview's [bell between IA and Wi-Fi](docs/visual/straight-bar/notifications/README.md)
+  opens sample notices, expandable actions and archive history.
 - **Calendar and Clock design.** Select the center clock to open the
   [compact month view](docs/visual/straight-bar/calendar/README.md). The
   clock stays in the bar, with Today and the 12/24-hour toggle below the grid.

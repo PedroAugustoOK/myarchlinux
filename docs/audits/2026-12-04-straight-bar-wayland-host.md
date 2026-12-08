@@ -836,3 +836,37 @@ Joining a physical access point and pairing with physical peripherals
 remain local hardware checks. The notebook's connection stayed up
 throughout validation.
 [Run both adapters](../visual/straight-bar/runtime-pilots.md#live-network-and-bluetooth-controls).
+
+## Local runtime pilot with notifications and backlight
+
+The notification service received real D-Bus messages on a private bus.
+The regression test sent a replacement with the same ID and checked the
+updated text and single row. It observed the external `ActionInvoked`
+signal, transient expiry, a client close, DND and archive-all. Notification
+text uses plain text. Quickshell 0.3.2 assigns the D-Bus expiry value directly
+to `expireTimeout`, so the banner consumes milliseconds.
+[Notification API](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Notifications/NotificationServer/) ·
+[Pinned Quickshell implementation](https://github.com/quickshell-mirror/quickshell/blob/v0.3.2/src/services/notifications/notification.cpp).
+
+The foreground launcher passed preflight under Hyprland 0.57.2 nested in
+private headless Labwc 0.20.3. It accepted a free notification name and declined a second
+request once the service had registered. An incoming test notice mapped a
+banner. Opening the notification center hid the banner, and Escape closed
+the center. The launcher found a desktop entry in the disposable session
+catalog and activated its harmless marker command by keyboard.
+
+The same host read and adjusted a mock backlight using the real brightness
+IPC and displayed the OSD. Two queued changes moved the fixture from 40%
+to 50%. A separate private PipeWire graph moved a null output from 30%
+to 35%. Wi-Fi, Bluetooth, monitor and volume surfaces each opened. The
+Wayland test provided no system D-Bus, so wireless hardware transitions
+remain covered by the previous round's isolated service tests and local
+hardware checks. The 26-unit reservation disappeared after the bar exited.
+The existing output recovery probe also passed a separate run.
+
+The physical notebook backlight was identified and read without a write.
+Physical brightness changes and the local Omarchy session remain to be
+checked. No privileged commands were needed for the implementation or
+verification.
+[Kernel backlight interface](https://docs.kernel.org/gpu/backlight.html) ·
+[Start the pilot](../visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).

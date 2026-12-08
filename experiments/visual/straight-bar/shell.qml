@@ -84,7 +84,7 @@ ShellRoot {
         target: "brightness"
 
         function adjust(step: int): bool { return backlightBackend.item?.request(step) ?? false }
-        function show(): bool { return adjust(0) }
+        function report(): bool { return adjust(0) }
     }
 
     Variants {
@@ -203,6 +203,7 @@ ShellRoot {
                 id: launcherSurface
 
                 screen: barWindow.screen
+                sessionCatalog: Quickshell.env("MYARCH_LAUNCHER") === "session"
                 fontFamily: bar.textFamily
                 onVisibleChanged: {
                     if (visible) {
@@ -327,7 +328,8 @@ ShellRoot {
                     id: notificationsPanel
 
                     notificationSource: notificationBackend.item
-                    fixtureEnabled: !notificationBackend.active
+                    fixtureEnabled: !Quickshell.env("MYARCH_NOTIFICATIONS")
+                    backendDisabled: Quickshell.env("MYARCH_NOTIFICATIONS") === "disabled"
                     parent: notifications.contentItem
                     width: parent.width
                     height: parent.height

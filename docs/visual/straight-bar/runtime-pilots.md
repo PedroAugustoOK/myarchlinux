@@ -7,6 +7,52 @@ The runtime host can reserve space and connect to the services specified below.
 [Design scope](../../decisions/0003-straight-bar-design-scope.md) ·
 [Runtime evidence](../../audits/2026-12-04-straight-bar-wayland-host.md)
 
+## Start the local runtime pilot
+
+From a local Hyprland terminal at the repository root, start the bar in
+the foreground. Ctrl+C ends it and releases its top reservation.
+
+```sh
+./experiments/visual/straight-bar/run_live.py --check
+./experiments/visual/straight-bar/run_live.py
+```
+
+The launcher uses the current session's application catalog. The bar
+enables PipeWire, NetworkManager, BlueZ, Hyprland monitor status and the
+StatusNotifier tray. It enables display brightness if `brightnessctl`
+is installed. Clipboard and IA display fixture data.
+The live pilot uses the current desktop session and can be closed
+independently of it.
+
+Enable MyArch notifications on a session with a free notification service
+name. If the name is occupied, the running daemon takes precedence.
+
+```sh
+./experiments/visual/straight-bar/run_live.py --check --notifications
+./experiments/visual/straight-bar/run_live.py --notifications
+```
+
+Incoming notifications appear in a temporary banner and in the bell's
+panel. **Não perturbe** hides banners and accepts regular notifications.
+Archive dismisses notifications and keeps a short, in-memory history of
+closed entries. Transient entries stay out of the archive. Send a sample
+with `notify-send 'MyArch' 'Teste da barra'` from a second terminal.
+
+To read or adjust the backlight from a shortcut, call the brightness IPC
+on the running bar. It shows the new reading after the command completes.
+The `adjust` call takes percentage points and permits a nonzero hardware
+minimum. The shell uses the session user's permissions. Existing Hyprland
+hotkeys can be pointed at these calls when adopting the pilot.
+
+```sh
+bar="$PWD/experiments/visual/straight-bar/shell.qml"
+quickshell ipc -p "$bar" call brightness report
+quickshell ipc -p "$bar" call brightness adjust 5
+quickshell ipc -p "$bar" call brightness adjust -5
+```
+
+[Runtime validation](../../audits/2026-12-04-straight-bar-wayland-host.md#local-runtime-pilot-with-notifications-and-backlight).
+
 ## Run the nested pilot on Omarchy
 
 Open a **local terminal in the graphical session on the Omarchy desktop**.
@@ -90,6 +136,9 @@ Stop the instance before relaunching with different settings.
 | `MYARCH_MONITORS=hyprland` | Reads output modes, scales and focus from [Hyprland](../../audits/2026-12-04-straight-bar-wayland-host.md#read-only-hyprland-monitors-pilot). |
 | `MYARCH_AUDIO=pipewire` | Selects default devices and controls playback, microphone and application levels and mute through [PipeWire](../../audits/2026-12-04-straight-bar-wayland-host.md#notebook-audio-integration). |
 | `MYARCH_TRAY=status-notifier` | Lists session tray items and can invoke their [primary and menu actions](../../audits/2026-12-04-straight-bar-wayland-host.md#native-statusnotifier-menus), tested on a private D-Bus. |
+| `MYARCH_NOTIFICATIONS=native` | Receives application notifications, shows a banner and archives closed entries in memory. Use a session with a free notification service name. |
+| `MYARCH_BACKLIGHT=brightnessctl` | Enables the brightness OSD's hardware IPC through the display backlight class. |
+| `MYARCH_LAUNCHER=session` | Uses the session's installed desktop application catalog in the bar's launcher. |
 | `MYARCH_LAUNCHER_TEST_PROFILE=/absolute/path` | Launches apps from an [explicit disposable catalog](../../audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile). |
 
 ## Live network and Bluetooth controls
