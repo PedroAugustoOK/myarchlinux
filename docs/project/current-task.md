@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Blocked` on identifying the owner's mouse during discovery. The 8BitDo link and other owner observations remain pending.
+- **Status** `Authorized` to start the desktop for the owner's manual tests.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** The owner provides the mouse model or advertised Bluetooth name and puts the mouse in pairing mode. Codex identifies it during discovery, then tests pairing, input registration and reconnection.
+- **Next actor and action** Codex starts the standalone Hyprland candidate and the MyArch Quickshell bar on a spare VT. The owner then tests the peripherals locally.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -192,3 +192,14 @@ reconnection. Keep device addresses out of the repository.
 Automatic discovery received one advertisement with no mouse candidate.
 Separate LE and BR/EDR scans produced four advertisements without a
 named device or mouse identifier. No device was paired.
+
+### Manual notebook session
+
+> É mais fácil testar manualmente. Vamos inciar o hyprland e o quickshell e faço esses testes.
+
+Start the existing Hyprland candidate in a transient login session on a
+spare VT, keeping the original console and SSH available. Run the
+MyArch bar's live preflight and start the bar as a foreground process
+inside the session. Confirm that its layer is mapped on the internal
+display and leave the session running for the owner. The owner can exit
+back to the original VT with the candidate's existing exit shortcut.
