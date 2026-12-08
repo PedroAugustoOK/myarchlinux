@@ -1,41 +1,32 @@
 # Active development round
 
-- **Round** `myarch-network-and-bluetooth-controls`
+- **Round** `myarch-five-hour-runtime-pilot`
 - **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Comparison base** `712b1ca69e4f45f6768bd182ced15ab1cd547547`
+- **Status** `Authorized`
+- **Comparison base** `4fdc54808cc2459634f8ff8d35a8664cecc7473d`
 - **Work branch** `main`
-- **Delivery** Functional NetworkManager and BlueZ controls in the independent straight-bar panels.
-- **Next actor and action** Codex resumes from the published handoff on the owner's next request.
-- **Authorization** The owner requested completion of the network and Bluetooth panels against the accepted system baseline.
+- **Delivery** Live notifications, backlight controls and a repeatable local runtime pilot.
+- **Next actor and action** Codex implements native notifications and tests them on a private session bus.
+- **Authorization** The owner requested an executed five-hour development plan and granted permission to carry it out.
 
-> agora façá 100% do painel de rede e bluetooth.
+> Crie um plano de desenvolvimento utilizando o limite de cinco horas do plano.
+> Execute-o
+> Você tem permissão para fazer tudo.
 
 ## Plan
 
-- Connect the network panel to Wi-Fi radio, discovery, existing profiles,
-  visible and hidden network activation, disconnection and profile removal.
-  Keep connection details tied to NetworkManager and protect Wi-Fi credentials.
-- Enable Bluetooth power, discovery, pairing, device connection and removal
-  with BlueZ. Keep the two panels independent and keyboard accessible.
-- Cover failures and service unavailability with tests. Exercise mutations
-  against private services and inspect the notebook's services read-only
-  to protect its SSH connection. Preserve the standalone design fixtures.
-- Record verification and publish the result.
+The five-hour window is a maximum planning budget. Publish verified
+checkpoints as each delivery completes so the round can resume if the
+account window ends early.
 
-## Result and review
+| Budget | Work | Acceptance |
+| --- | --- | --- |
+| 30 min | Reconcile the repository and publish the plan | Confirm the base revision and choose bounded parts of the straight-bar runtime. |
+| 100 min | Live notifications | Receive, replace and close notifications over private D-Bus. Verify a banner, DND, archive and action behavior. |
+| 65 min | Backlight control | Wire the existing brightness OSD to the Linux backlight backend. Verify device discovery, step boundaries, failure feedback and unavailable hardware in isolation. |
+| 70 min | Local start and integration checks | Provide a single foreground start command, preflight and explicit notification ownership. Exercise the actual straight-bar host. |
+| 35 min | Final validation and handoff | Run the repository suite, record hardware and environment limits, publish and verify the final Git revision. |
 
-- The live Wi-Fi panel exposes radio and scan controls, saved-network
-  activation, personal Wi-Fi credentials, hidden-network joining,
-  disconnection and confirmed removal. It reports IPv4, IPv6, gateway
-  and DNS details, with connected Ethernet listed in the header.
-- The live Bluetooth panel controls power, discovery and device
-  connections. It handles interactive pairing and confirmed removal,
-  shows battery levels reported by devices, and lets the user set trust.
-- Both adapters passed private D-Bus checks and private Wayland window
-  checks. The repository suite passed, including the straight-bar Qt
-  cases. The notebook services were inspected read-only.
-  [Verification](../audits/2026-12-04-straight-bar-wayland-host.md#live-network-and-bluetooth-controls).
-- The owner can open both opt-in panels in a local Hyprland session to
-  exercise a physical access point or Bluetooth peripheral.
-  [Runtime commands](../visual/straight-bar/runtime-pilots.md#live-network-and-bluetooth-controls).
+The work targets the experimental straight-bar host. The nested test
+uses private IPC and bus endpoints. The standalone design preview
+continues to use fixtures.
