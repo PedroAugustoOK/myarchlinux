@@ -45,6 +45,26 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "audio"
+
+        function adjustOutput(step: int): bool {
+            return shell.currentBar?.adjustOutput(step) ?? false
+        }
+
+        function toggleOutputMute(): bool {
+            return shell.currentBar?.toggleOutputMute() ?? false
+        }
+
+        function toggleInputMute(): bool {
+            const audio = shell.currentBar?.audio
+            if (!audio?.inputAvailable)
+                return false
+            audio.setInputMuted(!audio.inputMuted)
+            return true
+        }
+    }
+
     Variants {
         id: outputs
 
@@ -55,6 +75,7 @@ ShellRoot {
 
             required property ShellScreen modelData
             readonly property alias levelDisplay: levelOsd
+            readonly property var audio: audioBackend.item
             readonly property var panels: ({ archMenu, calendar, clipboard, wifi, bluetooth, volume, monitor,
                 notifications, ai: agent, systemTray: tray })
             screen: modelData
@@ -72,6 +93,24 @@ ShellRoot {
 
             function toggleLauncher(): void {
                 launcherSurface.toggle()
+            }
+
+            function adjustOutput(step: int): bool {
+                if (!audio?.outputAvailable)
+                    return false
+                const level = Math.max(0, Math.min(100, audio.outputVolume + step))
+                audio.setOutputVolume(level)
+                levelOsd.showVolume(level, audio.muted)
+                return true
+            }
+
+            function toggleOutputMute(): bool {
+                if (!audio?.outputAvailable)
+                    return false
+                const muted = !audio.muted
+                audio.setMuted(muted)
+                levelOsd.showVolume(audio.outputVolume, muted)
+                return true
             }
 
             function togglePanel(name: string, fromKeyboard: bool): bool {
@@ -99,6 +138,7 @@ ShellRoot {
                 activePanel: Object.keys(barWindow.panels).find(name => barWindow.panels[name].visible) ?? ""
                 archMenuEnabled: true
                 notificationsMuted: notificationsPanel.doNotDisturb
+                audioMuted: barWindow.audio?.muted ?? false
                 activeWorkspace: Hyprland.focusedWorkspace?.id ?? 0
                 occupiedWorkspaces: Hyprland.workspaces.values
                     .filter(workspace => workspace.id > 0 && workspace.toplevels.values.length > 0)

@@ -31,6 +31,7 @@ Popup {
         { name: "Música Demo", level: 45, glyph: "\ue405" },
         { name: "Conversa Demo", level: 100, glyph: "\ue0c9" }
     ]
+    readonly property var applications: useFixture ? sampleApps : audio?.playbackStreams ?? []
 
     signal initialFocusRequested()
 
@@ -173,8 +174,8 @@ Popup {
                     glyph: muted ? "\ue02b" : "\ue31d"
                     muteObjectName: "volumeInputMute"
                     available: panel.useFixture || panel.audio?.inputAvailable === true
-                    muted: panel.useFixture && panel.fixtureMicMuted
-                    showMute: panel.useFixture
+                    muted: panel.useFixture ? panel.fixtureMicMuted : panel.audio?.inputMuted ?? false
+                    showMute: true
                     devices: panel.useFixture ? ["Microfone Demo", "Microfone USB Demo"] : panel.audio?.inputNames ?? []
                     deviceIndex: panel.useFixture ? panel.fixtureInputIndex : panel.audio?.inputIndex ?? -1
                     level: panel.useFixture ? panel.fixtureInputLevel : panel.audio?.inputVolume ?? 0
@@ -190,13 +191,18 @@ Popup {
                         else
                             panel.audio?.setInputVolume(value)
                     }
-                    onMuteRequested: panel.fixtureMicMuted = !muted
+                    onMuteRequested: {
+                        if (panel.useFixture)
+                            panel.fixtureMicMuted = !muted
+                        else
+                            panel.audio?.setInputMuted(!muted)
+                    }
                 }
 
                 AudioButton {
                     objectName: "volumeApps"
                     Layout.fillWidth: true
-                    visible: panel.useFixture
+                    visible: !panel.audioUnavailable
                     text: qsTr("Aplicativos")
                     trailing: panel.showApps ? "▴" : "▾"
                     checkable: true
@@ -205,17 +211,29 @@ Popup {
                 }
 
                 ColumnLayout {
-                    visible: panel.useFixture && panel.showApps
+                    visible: !panel.audioUnavailable && panel.showApps
                     Layout.fillWidth: true
                     spacing: 4
 
+                    Text {
+                        visible: panel.applications.length === 0
+                        text: qsTr("Nenhum aplicativo reproduzindo áudio")
+                        font.family: panel.fontFamily
+                        font.pixelSize: 12
+                        color: panel.mutedText
+                    }
+
                     Repeater {
-                        model: panel.useFixture ? panel.sampleApps : []
+                        model: panel.applications
 
                         Rectangle {
                             id: app
 
                             required property var modelData
+                            readonly property string appName: panel.useFixture ? modelData.name
+                                : modelData.properties?.["application.name"] || modelData.description || modelData.name
+                            readonly property bool muted: modelData.audio?.muted ?? false
+                            readonly property real level: panel.useFixture ? modelData.level : (modelData.audio?.volume ?? 0) * 100
                             Layout.fillWidth: true
                             implicitHeight: 34
                             color: "transparent"
@@ -226,15 +244,28 @@ Popup {
                                 anchors.rightMargin: 8
                                 spacing: 7
 
+                                AudioButton {
+                                    objectName: "volumeAppMute-" + app.appName
+                                    visible: !panel.useFixture
+                                    enabled: app.modelData.ready === true
+                                    Layout.preferredWidth: 34
+                                    glyph: app.muted ? "\ue04f" : "\ue050"
+                                    Accessible.name: (app.muted ? qsTr("Reativar %1") : qsTr("Silenciar %1")).arg(app.appName)
+                                    checkable: true
+                                    checked: app.muted
+                                    selected: app.muted
+                                    onClicked: panel.audio?.setPlaybackMuted(app.modelData.id, !app.muted)
+                                }
                                 Text {
-                                    text: app.modelData.glyph
+                                    visible: panel.useFixture
+                                    text: app.modelData.glyph ?? ""
                                     color: panel.accent
                                     font.family: panel.iconFamily
                                     font.pixelSize: 15
                                 }
                                 Text {
                                     Layout.preferredWidth: 105
-                                    text: app.modelData.name
+                                    text: app.appName
                                     color: panel.foreground
                                     font.family: panel.fontFamily
                                     font.pixelSize: 12
@@ -242,10 +273,17 @@ Popup {
                                 }
                                 PanelLevel {
                                     fontFamily: panel.fontFamily
-                                    objectName: "volumeApp-" + app.modelData.name
-                                    Accessible.name: app.modelData.name
+                                    objectName: "volumeApp-" + app.appName
+                                    Accessible.name: app.appName
                                     square: true
-                                    value: app.modelData.level
+                                    enabled: panel.useFixture || app.modelData.ready === true
+                                    muted: app.muted
+                                    value: app.level
+                                    displayedValue: panel.useFixture ? value : app.level
+                                    onMoved: {
+                                        if (!panel.useFixture)
+                                            panel.audio?.setPlaybackVolume(app.modelData.id, value)
+                                    }
                                 }
                             }
                         }

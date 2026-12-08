@@ -9,6 +9,7 @@ Rectangle {
     property date clockDate: new Date(2026, 11, 3, 23, 27)
     property bool twelveHourClock: false
     property bool notificationsMuted: false
+    property bool audioMuted: false
     readonly property string formattedTime: clockDate.toLocaleTimeString(Qt.locale("en_US"),
         twelveHourClock ? "hh:mm AP" : "HH:mm")
     property string activePanel
@@ -243,7 +244,13 @@ Rectangle {
                 objectName: modelData.name
                 width: bar.statusWidth
                 height: bar.height
-                text: modelData.name === "notifications" && bar.notificationsMuted ? "\ue7f6" : modelData.glyph
+                text: {
+                    if (modelData.name === "notifications" && bar.notificationsMuted)
+                        return "\ue7f6"
+                    if (modelData.name === "volume" && bar.audioMuted)
+                        return "\ue04f"
+                    return modelData.glyph
+                }
                 color: activeFocus || bar.activePanel === modelData.name ? bar.activeColor : bar.foreground
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter

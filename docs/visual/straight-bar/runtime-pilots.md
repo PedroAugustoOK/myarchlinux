@@ -88,9 +88,36 @@ Stop the instance before relaunching with different settings.
 | `MYARCH_WIFI=networkmanager` | Reads Wi-Fi status and cached access points from [NetworkManager](../../audits/2026-12-04-straight-bar-wayland-host.md#read-only-networkmanager-wi-fi-pilot). |
 | `MYARCH_BLUETOOTH=bluez` | Reads adapter and device state from [BlueZ](../../audits/2026-12-04-straight-bar-wayland-host.md#read-only-bluez-bluetooth-pilot). |
 | `MYARCH_MONITORS=hyprland` | Reads output modes, scales and focus from [Hyprland](../../audits/2026-12-04-straight-bar-wayland-host.md#read-only-hyprland-monitors-pilot). |
-| `MYARCH_AUDIO=pipewire` | Reads and changes default devices, levels and output mute through [PipeWire](../../audits/2026-12-04-straight-bar-wayland-host.md#private-pipewire-volume-pilot), tested on a private server. |
+| `MYARCH_AUDIO=pipewire` | Selects default devices and controls playback, microphone and application levels and mute through [PipeWire](../../audits/2026-12-04-straight-bar-wayland-host.md#notebook-audio-integration). |
 | `MYARCH_TRAY=status-notifier` | Lists session tray items and can invoke their [primary and menu actions](../../audits/2026-12-04-straight-bar-wayland-host.md#native-statusnotifier-menus), tested on a private D-Bus. |
 | `MYARCH_LAUNCHER_TEST_PROFILE=/absolute/path` | Launches apps from an [explicit disposable catalog](../../audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile). |
+
+## Live audio controls
+
+In a local Hyprland session, start the experimental host with the live audio
+adapter. Stop a running host for the same configuration before relaunching.
+
+```sh
+bar="$PWD/experiments/visual/straight-bar/shell.qml"
+MYARCH_AUDIO=pipewire quickshell -n -d -p "$bar"
+quickshell ipc -p "$bar" call panel toggle volume
+```
+
+The Volume panel selects the default output and microphone and lists
+individual playback streams as applications play audio. Panel actions
+change the current session's audio settings. Existing Hyprland media
+bindings can continue to control PipeWire through `wpctl`. Bind these IPC
+calls if you want the MyArch OSD to accompany output shortcuts.
+
+```sh
+quickshell ipc -p "$bar" call audio adjustOutput 5
+quickshell ipc -p "$bar" call audio adjustOutput -5
+quickshell ipc -p "$bar" call audio toggleOutputMute
+quickshell ipc -p "$bar" call audio toggleInputMute
+```
+
+The audio IPC returns false if the corresponding device is unavailable.
+The standalone design preview uses sample audio controls.
 
 ## Try just the launcher in Hyprland
 

@@ -772,3 +772,31 @@ searched for `MyArch`, launched **MyArch Demo**, and typed into its field.
 The captured launcher and demo showed the search and typed text.
 Interrupting the runner removed its nested compositor and preserved the
 original Wayland socket. The Omarchy workstation remains a separate check.
+
+## Notebook audio integration
+
+The notebook was already using the accepted audio stack. The user services
+for PipeWire and WirePlumber were running and the PulseAudio compatibility
+socket was active. The PipeWire ALSA, PulseAudio and JACK compatibility
+packages and the SOF firmware were installed. The integrated ALSA speaker
+and digital microphone were the default devices. PipeWire routed a silent
+PCM stream to the live speaker sink. The existing Hyprland media bindings
+for output volume and both mutes use `wpctl`. The check preserved the user's
+service configuration, defaults, volume and mute settings.
+
+Private PipeWire and WirePlumber verified the live adapter's initial device
+levels, edits in both directions, output and microphone mute, selection of
+both defaults, output removal and fallback, and availability of a newly
+attached output. A silent playback stream appeared in the application
+list. Its volume and mute could change independently of the default output,
+and its row disappeared when playback stopped.
+
+The experimental host ran under Hyprland nested in a private Wayland
+compositor with the same private audio graph. IPC adjusted output volume,
+opened the OSD and toggled both mutes. The volume panel opened through IPC
+and closed with Escape. The shared Qt tests cover live state binding,
+including application volume, mute and removal. The OSD and bar mute icon
+were exercised in wide and compact layouts.
+Acoustic speaker output, microphone recording and external audio hardware
+require local equipment or listening to verify.
+[Run the live adapter](../visual/straight-bar/runtime-pilots.md#live-audio-controls).

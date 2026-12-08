@@ -623,9 +623,12 @@ TestCase {
         tryCompare(osd, "reading", "Mudo")
         compare(volume.fixtureOutputLevel, 73)
         compare(volume.fixtureMuted, true)
+        tryCompare(source, "text", "\ue04f")
+        verify(source.activeFocus)
         keyClick(Qt.Key_Down, Qt.AltModifier)
         tryCompare(osd, "reading", "68%")
         compare(volume.fixtureMuted, false)
+        tryCompare(source, "text", "\ue050")
 
         osd.displayDuration = 700
         keyClick(Qt.Key_Up, Qt.AltModifier | Qt.ShiftModifier)
@@ -1334,6 +1337,8 @@ TestCase {
             property real outputVolume: 50
             property real inputVolume: 65
             property bool muted: false
+            property bool inputMuted: false
+            property var playbackStreams: []
             property var outputNames: ["Saída A", "Saída B"]
             property var inputNames: ["Entrada A"]
             property int outputIndex: 0
@@ -1347,6 +1352,20 @@ TestCase {
 
             function selectOutput(index) {
                 outputIndex = index
+            }
+
+            function setInputMuted(mute) {
+                inputMuted = mute
+            }
+
+            function setPlaybackVolume(id, level) {
+                playbackStreams = [{ id, name: "Reprodutor", ready: true,
+                    audio: { volume: level / 100, muted: playbackStreams[0].audio.muted } }]
+            }
+
+            function setPlaybackMuted(id, mute) {
+                playbackStreams = [{ id, name: "Reprodutor", ready: true,
+                    audio: { volume: playbackStreams[0].audio.volume, muted: mute } }]
             }
         }
     }
@@ -1381,7 +1400,12 @@ TestCase {
         compare(output.value, 50)
         compare(input.value, 65)
         compare(outputPicker.currentText, "Saída A")
-        compare(findChild(volume.contentItem, "volumeInputMute").visible, false)
+        const micMute = findChild(volume.contentItem, "volumeInputMute")
+        verify(micMute.visible)
+        micMute.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(audio.inputMuted, true)
+        compare(micMute.checked, true)
         compare(findChild(volume.contentItem, "volumeApp-Música Demo"), null)
 
         audio.outputVolume = 125
@@ -1399,6 +1423,21 @@ TestCase {
         keyClick(Qt.Key_Down)
         compare(audio.outputIndex, 1)
         compare(outputPicker.currentText, "Saída B")
+
+        audio.playbackStreams = [{ id: 10, name: "Reprodutor", ready: true, audio: { volume: 0.5, muted: false } }]
+        volume.showApps = true
+        const appLevel = findChild(volume.contentItem, "volumeApp-Reprodutor")
+        verify(appLevel.visible)
+        compare(appLevel.value, 50)
+        appLevel.focusSlider()
+        keyClick(Qt.Key_Right)
+        compare(audio.playbackStreams[0].audio.volume, 0.51)
+        const appMute = findChild(volume.contentItem, "volumeAppMute-Reprodutor")
+        appMute.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(audio.playbackStreams[0].audio.muted, true)
+        audio.playbackStreams = []
+        tryVerify(() => !findChild(volume.contentItem, "volumeApp-Reprodutor"))
 
         audio.inputAvailable = false
         audio.inputNames = []

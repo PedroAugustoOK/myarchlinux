@@ -15,6 +15,11 @@ maps the design, tests and evidence.
   is active and verified. NetworkManager passes DNS to systemd-resolved.
   Network, Bluetooth and audio services match the selected stack. The EAC
   boot entry has a separate hardware and recovery check.
+- **Audio integration.** The notebook routes audio through PipeWire and
+  WirePlumber over ALSA. The experimental Volume panel controls default
+  devices, microphone and output mute, and active playback streams.
+  [Run the live adapter](docs/visual/straight-bar/runtime-pilots.md#live-audio-controls).
+  [Verification](docs/audits/2026-12-04-straight-bar-wayland-host.md#notebook-audio-integration).
 - **Straight-bar design.** The [26 px top bar](experiments/visual/straight-bar/preview-26px.png),
   centered launcher and independent panels are the current Quickshell design
   track. Use the [MyArch visual references](docs/visual/straight-bar/README.md)

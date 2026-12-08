@@ -61,6 +61,7 @@ Window {
         height: implicitHeight
         activePanel: Object.keys(preview.panels).find(name => preview.panels[name].visible) ?? ""
         notificationsMuted: notifications.doNotDisturb
+        audioMuted: volume.fixtureMuted
         onWorkspaceRequested: workspace => bar.activeWorkspace = workspace
         archMenuEnabled: true
         onPanelRequested: name => preview.togglePanel(name)
