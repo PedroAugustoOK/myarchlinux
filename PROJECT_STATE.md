@@ -12,9 +12,9 @@ maps the design, tests and evidence.
   WirePlumber over ALSA.
 
 - **Notebook baseline.** The [DNS transition](docs/project/notebook-dns.md)
-  is prepared and passed preflight. Activation needs local administrator
-  access. Network, Bluetooth and audio services already match the selected
-  stack. The EAC boot entry has a separate hardware and recovery check.
+  is active and verified. NetworkManager passes DNS to systemd-resolved.
+  Network, Bluetooth and audio services match the selected stack. The EAC
+  boot entry has a separate hardware and recovery check.
 - **Straight-bar design.** The [26 px top bar](experiments/visual/straight-bar/preview-26px.png),
   centered launcher and independent panels are the current Quickshell design
   track. Use the [MyArch visual references](docs/visual/straight-bar/README.md)
