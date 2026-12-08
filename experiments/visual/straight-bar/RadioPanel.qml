@@ -18,7 +18,9 @@ Popup {
     property bool radioEnabled: true
     property bool radioWritable: true
     property bool showBack: false
+    property string statusMessage
     signal backRequested()
+    signal powerRequested(bool enabled)
     property string disabledTitle: title + " desativado"
     property int preferredHeight: 520
     readonly property int preferredWidth: 384
@@ -113,7 +115,11 @@ Popup {
                 enabled: panel.radioWritable
                 opacity: enabled ? 1 : 0.6
                 Accessible.name: panel.radioName
-                onToggled: panel.radioEnabled = checked
+                onToggled: {
+                    panel.powerRequested(checked)
+                    // The backend remains authoritative even when a request fails.
+                    checked = Qt.binding(() => panel.radioEnabled)
+                }
 
                 indicator: Rectangle {
                     implicitWidth: 40
@@ -142,6 +148,16 @@ Popup {
             Layout.fillHeight: true
             revealFocus: panel.opened
             body: panel.radioEnabled ? panel.body : disabledBody
+        }
+
+        Text {
+            Layout.fillWidth: true
+            visible: panel.statusMessage !== ""
+            text: panel.statusMessage
+            color: panel.muted
+            font.family: panel.fontFamily
+            font.pixelSize: 11
+            wrapMode: Text.Wrap
         }
     }
 

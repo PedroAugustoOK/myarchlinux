@@ -800,3 +800,39 @@ were exercised in wide and compact layouts.
 Acoustic speaker output, microphone recording and external audio hardware
 require local equipment or listening to verify.
 [Run the live adapter](../visual/straight-bar/runtime-pilots.md#live-audio-controls).
+
+## Live network and Bluetooth controls
+
+The notebook had active NetworkManager, wpa_supplicant, systemd-resolved and
+BlueZ services. The Wi-Fi adapter showed the existing connection. A read-only
+probe returned its IPv4 address, gateway, DNS and IPv6 address. BlueZ
+reported one available adapter with power off. Tests against the notebook's
+services preserved its radio state, profiles and SSH connection.
+
+The adapters use the Quickshell device models. Opening the Wi-Fi panel
+enables its scanner so unconfigured access points appear. Closing the
+panel releases it. The NetworkManager helper sends hidden-network
+credentials through process stdin and then D-Bus. It starts the profile as
+volatile and persists it after activation. The BlueZ helper registers an
+agent for the initiated pairing and releases it when the operation ends.
+Discovery holds a separate D-Bus connection with a 20-second deadline.
+[Quickshell networking API](https://quickshell.org/docs/v0.3.2/types/Quickshell.Networking/) ·
+[NetworkManager activation API](https://networkmanager.pages.freedesktop.org/NetworkManager/NetworkManager/gdbus-org.freedesktop.NetworkManager.html#gdbus-method-org-freedesktop-NetworkManager.AddAndActivateConnection2) ·
+[BlueZ Agent API](https://github.com/bluez/bluez/blob/master/doc/org.bluez.Agent.rst).
+
+A private D-Bus fixture received Wi-Fi radio, scan, open-network activation,
+disconnection, saved-profile activation and profile deletion requests.
+Its hidden-network cases checked validation, successful persistence and
+failed-activation cleanup. BlueZ cases covered radio,
+discovery and stop, device connection and disconnection, trust, removal,
+and pairing confirmation, rejection and cancellation. Quickshell loaded
+both models, requested scan and open-network activation, carried a BlueZ
+confirmation to the shell and reflected an external power update. Under
+private nested Hyprland, both live panels opened via IPC and closed with
+Escape. The Qt suite exercises password entry by keyboard, credential
+clearing, unavailable states and pairing by device ID when names collide.
+
+Joining a physical access point and pairing with physical peripherals
+remain local hardware checks. The notebook's connection stayed up
+throughout validation.
+[Run both adapters](../visual/straight-bar/runtime-pilots.md#live-network-and-bluetooth-controls).

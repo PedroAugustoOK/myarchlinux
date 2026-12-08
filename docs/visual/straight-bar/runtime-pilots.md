@@ -85,12 +85,44 @@ Stop the instance before relaunching with different settings.
 
 | Variable | What the adapter does |
 |---|---|
-| `MYARCH_WIFI=networkmanager` | Reads Wi-Fi status and cached access points from [NetworkManager](../../audits/2026-12-04-straight-bar-wayland-host.md#read-only-networkmanager-wi-fi-pilot). |
-| `MYARCH_BLUETOOTH=bluez` | Reads adapter and device state from [BlueZ](../../audits/2026-12-04-straight-bar-wayland-host.md#read-only-bluez-bluetooth-pilot). |
+| `MYARCH_WIFI=networkmanager` | Controls Wi-Fi and shows connection details from [NetworkManager](../../audits/2026-12-04-straight-bar-wayland-host.md#live-network-and-bluetooth-controls). |
+| `MYARCH_BLUETOOTH=bluez` | Controls Bluetooth discovery, pairing and connections through [BlueZ](../../audits/2026-12-04-straight-bar-wayland-host.md#live-network-and-bluetooth-controls). |
 | `MYARCH_MONITORS=hyprland` | Reads output modes, scales and focus from [Hyprland](../../audits/2026-12-04-straight-bar-wayland-host.md#read-only-hyprland-monitors-pilot). |
 | `MYARCH_AUDIO=pipewire` | Selects default devices and controls playback, microphone and application levels and mute through [PipeWire](../../audits/2026-12-04-straight-bar-wayland-host.md#notebook-audio-integration). |
 | `MYARCH_TRAY=status-notifier` | Lists session tray items and can invoke their [primary and menu actions](../../audits/2026-12-04-straight-bar-wayland-host.md#native-statusnotifier-menus), tested on a private D-Bus. |
 | `MYARCH_LAUNCHER_TEST_PROFILE=/absolute/path` | Launches apps from an [explicit disposable catalog](../../audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile). |
+
+## Live network and Bluetooth controls
+
+From a local Hyprland terminal, start the host with both adapters. The
+wireless actions use Python with PyGObject on the system D-Bus. The session
+needs the permissions that NetworkManager and BlueZ apply to local users.
+NetworkManager can require a polkit authentication agent for some actions.
+
+```sh
+bar="$PWD/experiments/visual/straight-bar/shell.qml"
+MYARCH_WIFI=networkmanager MYARCH_BLUETOOTH=bluez MYARCH_AUDIO=pipewire quickshell -n -d -p "$bar"
+quickshell ipc -p "$bar" call panel toggle wifi
+quickshell ipc -p "$bar" call panel toggle bluetooth
+```
+
+- **Network.** The Wi-Fi panel switches the radio, scans, reconnects using
+  saved NetworkManager profiles and accepts credentials for personal Wi-Fi.
+  The hidden-network form accepts an SSID and open, OWE or WPA Personal
+  security. Select the active row for IP addresses, gateways and DNS. The
+  header shows connected Ethernet interfaces. Forgetting a network requires
+  confirmation and removes its matching saved profiles. Enterprise and
+  legacy Wi-Fi can use profiles already configured in NetworkManager.
+- **Bluetooth.** Switch adapter power, run a 20-second discovery or stop it
+  early, and select a device to pair, connect, disconnect or forget it.
+  Confirm a matching code or enter the device PIN when BlueZ requests it.
+  The panel shows battery data when provided and lets you control trust
+  explicitly. Closing the panel ends its discovery and cancels its pairing.
+
+The two adapters are independent. The standalone preview uses sample data.
+The runtime actions affect the selected local session's hardware and saved
+profiles. Open the live host locally when testing disconnection or radio
+power on a machine reached through Wi-Fi.
 
 ## Live audio controls
 

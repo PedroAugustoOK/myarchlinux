@@ -10,7 +10,8 @@ RadioPanel {
     radioName: "Wi-Fi"
     title: addingNetwork ? qsTr("Adicionar rede")
         : selectedNetwork ? qsTr("Detalhes da conexão") : radioName
-    subtitle: selectedNetwork ? "Wi-Fi / " + selectedNetwork : ""
+    subtitle: selectedNetwork ? "Wi-Fi / " + selectedNetwork
+        : (networkStatus?.wired?.length ?? 0) > 0 ? qsTr("Ethernet conectada · %1").arg(networkStatus.wired.join(", ")) : ""
     glyph: "\ue63e"
     disabledGlyph: "\ue648"
     disabledTitle: networkStatus && !networkStatus.available ? qsTr("Wi-Fi indisponível") : qsTr("Wi-Fi desativado")
@@ -20,7 +21,14 @@ RadioPanel {
         : !networkStatus.hardwareEnabled ? qsTr("Bloqueio de hardware ativo.")
         : qsTr("O rádio está desligado.")
     radioEnabled: networkStatus ? networkStatus.enabled : true
-    radioWritable: networkStatus === null
+    radioWritable: !networkStatus || (liveControls && !busy)
+    statusMessage: networkStatus?.message ?? ""
+    onPowerRequested: value => {
+        if (networkStatus)
+            networkStatus.setPower(value)
+        else
+            radioEnabled = value
+    }
     showBack: addingNetwork || selectedNetwork !== ""
     preferredHeight: {
         if (networkStatus)
@@ -35,6 +43,10 @@ RadioPanel {
     property var networkStatus: null
     property bool backendLoadFailed: false
     property bool addingNetwork: false
+    property bool enteringPassword: false
+    property bool confirmingForget: false
+    readonly property bool liveControls: networkStatus?.writable === true
+    readonly property bool busy: networkStatus?.busy ?? false
     property string selectedNetwork
     property string demoConnection: "Rede Demo 5G"
     property string dnsProvider: "DHCP"
@@ -60,9 +72,17 @@ RadioPanel {
 
     onBackRequested: showOverview()
     onAboutToShow: {
+        if (networkStatus?.panelOpen !== undefined)
+            networkStatus.panelOpen = true
         selectedNetwork = ""
         addingNetwork = false
         notice = ""
+    }
+    onClosed: {
+        if (networkStatus?.panelOpen !== undefined)
+            networkStatus.panelOpen = false
+        enteringPassword = false
+        confirmingForget = false
     }
     onRadioEnabledChanged: {
         if (!radioEnabled) {
@@ -75,6 +95,13 @@ RadioPanel {
     Connections {
         target: wifi.networkStatus
 
+        ignoreUnknownSignals: true
+        function onHiddenConnected() { wifi.showOverview() }
+        function onRetryPasswordChanged() {
+            if (wifi.selectedEntry?.password && wifi.networkStatus.retryPassword) {
+                wifi.enteringPassword = true
+            }
+        }
         function onEntriesChanged() {
             if (wifi.selectedNetwork && !wifi.networkStatus.entries.some(entry => entry.name === wifi.selectedNetwork))
                 wifi.showOverview()
@@ -86,6 +113,8 @@ RadioPanel {
         const fromAddForm = addingNetwork
         selectedNetwork = ""
         addingNetwork = false
+        enteringPassword = false
+        confirmingForget = false
         resetScroll()
         // Let the overview rows become visible before restoring focus.
         Qt.callLater(() => {
@@ -98,6 +127,10 @@ RadioPanel {
 
     function showNetwork(name: string) {
         selectedNetwork = name
+        enteringPassword = false
+        confirmingForget = false
+        if (featuredConnected)
+            networkStatus?.refreshDetails?.()
         notice = ""
         resetScroll()
         focusHeader()
@@ -113,12 +146,21 @@ RadioPanel {
         if (networkStatus) {
             const facts = [
                 [qsTr("Rede"), selectedNetwork],
-                [qsTr("Estado"), featuredConnected ? qsTr("Conectado") : qsTr("Em cache")],
+                [qsTr("Estado"), featuredConnected ? qsTr("Conectado") : selectedEntry?.known ? qsTr("Salva") : qsTr("Disponível")],
                 [qsTr("Segurança"), selectedEntry?.security ?? "—"],
                 [qsTr("Interface"), networkStatus.interfaceName]
             ]
             if (!featuredConnected && selectedEntry)
                 facts.splice(2, 0, [qsTr("Sinal"), selectedEntry.signal + "%"])
+            if (featuredConnected && networkStatus.details) {
+                const details = networkStatus.details
+                for (const [label, value] of [[qsTr("IPv4"), details.ip4], [qsTr("IPv6"), details.ip6],
+                    [qsTr("Gateway IPv4"), details.gateway4], [qsTr("Gateway IPv6"), details.gateway6],
+                    [qsTr("DNS IPv4"), details.dns4], [qsTr("DNS IPv6"), details.dns6]]) {
+                    if (value)
+                        facts.push([label, value])
+                }
+            }
             return facts
         }
 
@@ -130,6 +172,19 @@ RadioPanel {
         return [[qsTr("Endereço IP"), "192.0.2.42"], [qsTr("Gateway"), "192.0.2.1"],
                 [qsTr("Segurança"), selectedEntry?.security ?? "—"], [qsTr("Canal"), "36 · 5 GHz"],
                 [qsTr("Interface"), "wifi-demo"]]
+    }
+
+    function submitPassword(password: string): void {
+        if (!busy && password.length >= 8) {
+            networkStatus.connectNetwork(selectedNetwork, password)
+            enteringPassword = false
+        }
+    }
+
+    function connectHidden(ssid: string, security: string, password: string): void {
+        const needsPassword = security === "wpa-psk" || security === "sae"
+        if (!busy && ssid && (!needsPassword || password.length >= 8))
+            networkStatus.connectHidden(ssid, security, needsPassword ? password : "")
     }
 
     function rememberNetwork(name: string) {
@@ -183,14 +238,21 @@ RadioPanel {
 
                 SectionLabel {
                     Layout.fillWidth: true
-                    text: wifi.networkStatus ? qsTr("Redes em cache") : qsTr("Redes disponíveis")
+                    text: qsTr("Redes Wi-Fi")
                 }
 
                 PanelButton {
-                    visible: !wifi.networkStatus
+                    objectName: "wifiScan"
+                    visible: !wifi.networkStatus || wifi.liveControls
+                    enabled: !wifi.busy
                     text: qsTr("Atualizar")
                     glyph: "\ue627"
-                    onClicked: wifi.notice = qsTr("Busca concluída na prévia.")
+                    onClicked: {
+                        if (wifi.networkStatus)
+                            wifi.networkStatus.scan()
+                        else
+                            wifi.notice = qsTr("Busca concluída na prévia.")
+                    }
                 }
             }
 
@@ -220,15 +282,16 @@ RadioPanel {
 
             SecondaryLabel {
                 visible: wifi.networks.length === 0
-                text: wifi.networkStatus ? qsTr("Nenhuma rede adicional em cache.") : qsTr("Nenhuma rede disponível.")
+                text: qsTr("Nenhuma outra rede disponível.")
             }
 
             PanelButton {
                 id: addNetworkButton
                 objectName: "wifiAddNetwork"
                 Layout.fillWidth: true
-                visible: !wifi.networkStatus
-                text: qsTr("Adicionar rede")
+                visible: !wifi.networkStatus || wifi.liveControls
+                enabled: !wifi.busy
+                text: wifi.networkStatus ? qsTr("Conectar à rede oculta") : qsTr("Adicionar rede")
                 trailing: "+"
                 fill: wifi.raised
                 onClicked: {
@@ -326,19 +389,44 @@ RadioPanel {
 
             RowLayout {
                 Layout.fillWidth: true
-                visible: !wifi.networkStatus
+                visible: !wifi.networkStatus || wifi.liveControls
 
                 PanelButton {
+                    objectName: "wifiNetworkAction"
                     Layout.fillWidth: true
+                    enabled: !wifi.busy && (!wifi.networkStatus || wifi.featuredConnected || wifi.selectedEntry?.supported === true)
                     text: wifi.featuredConnected ? qsTr("Desconectar") : qsTr("Conectar")
                     fill: wifi.raised
-                    onClicked: wifi.demoConnection = wifi.featuredConnected ? "" : wifi.selectedNetwork
+                    onClicked: {
+                        if (!wifi.networkStatus) {
+                            wifi.demoConnection = wifi.featuredConnected ? "" : wifi.selectedNetwork
+                        } else if (wifi.featuredConnected) {
+                            wifi.networkStatus.disconnectNetwork(wifi.selectedNetwork)
+                        } else if (wifi.selectedEntry?.password && !wifi.selectedEntry.known) {
+                            wifi.enteringPassword = true
+                            passwordField.focusInput()
+                        } else {
+                            wifi.networkStatus.connectNetwork(wifi.selectedNetwork, "")
+                        }
+                    }
                 }
                 PanelButton {
-                    text: qsTr("Esquecer")
+                    objectName: "wifiForget"
+                    visible: !wifi.networkStatus || wifi.selectedEntry?.known === true
+                    enabled: !wifi.busy
+                    text: wifi.confirmingForget ? qsTr("Confirmar remoção") : qsTr("Esquecer")
                     fill: "transparent"
                     textColor: "#efacbe"
                     onClicked: {
+                        if (wifi.networkStatus) {
+                            if (!wifi.confirmingForget) {
+                                wifi.confirmingForget = true
+                                return
+                            }
+                            wifi.networkStatus.forgetNetwork(wifi.selectedNetwork)
+                            wifi.showOverview()
+                            return
+                        }
                         if (wifi.featuredConnected)
                             wifi.demoConnection = ""
                         wifi.demoNetworks = wifi.demoNetworks.filter(entry => entry.name !== wifi.selectedNetwork)
@@ -346,12 +434,46 @@ RadioPanel {
                     }
                 }
             }
+            SecondaryLabel {
+                Layout.fillWidth: true
+                visible: !!wifi.networkStatus && !!wifi.selectedEntry && !wifi.selectedEntry.supported
+                text: qsTr("Use um perfil configurado no NetworkManager para esta segurança.")
+                wrapMode: Text.Wrap
+            }
+
+            PasswordField {
+                id: passwordField
+                objectName: "wifiPassword"
+                visible: wifi.enteringPassword
+                onAccepted: wifi.submitPassword(secret)
+                onVisibleChanged: {
+                    if (visible)
+                        focusInput()
+                    else
+                        clearSecret()
+                }
+            }
+
+            PanelButton {
+                visible: wifi.enteringPassword
+                enabled: passwordField.acceptable && !wifi.busy
+                text: qsTr("Conectar com senha")
+                onClicked: wifi.submitPassword(passwordField.secret)
+            }
         }
 
         ColumnLayout {
             Layout.fillWidth: true
+            id: hiddenForm
             visible: wifi.addingNetwork
             spacing: 8
+
+            function submit() {
+                if (!wifi.busy && networkName.text && (!hiddenPassword.visible || hiddenPassword.acceptable)) {
+                    wifi.connectHidden(networkName.text, hiddenSecurity.currentValue, hiddenPassword.secret)
+                    hiddenPassword.clearSecret()
+                }
+            }
 
             SectionLabel { text: qsTr("Nome da rede") }
 
@@ -366,7 +488,12 @@ RadioPanel {
                 color: wifi.foreground
                 placeholderTextColor: wifi.muted
                 font.family: wifi.fontFamily
-                onAccepted: wifi.rememberNetwork(text)
+                onAccepted: {
+                    if (wifi.networkStatus)
+                        hiddenForm.submit()
+                    else
+                        wifi.rememberNetwork(text)
+                }
 
                 background: Item {
                     Rectangle {
@@ -378,8 +505,39 @@ RadioPanel {
                 }
             }
 
+            ComboBox {
+                id: hiddenSecurity
+                Layout.fillWidth: true
+                visible: !!wifi.networkStatus
+                Accessible.name: qsTr("Segurança da rede oculta")
+                textRole: "label"
+                valueRole: "value"
+                model: [
+                    { label: "WPA/WPA2 Personal", value: "wpa-psk" },
+                    { label: "WPA3 Personal", value: "sae" },
+                    { label: qsTr("Aberta"), value: "open" },
+                    { label: "OWE", value: "owe" }
+                ]
+                onActivated: hiddenPassword.clearSecret()
+            }
+
+            PasswordField {
+                id: hiddenPassword
+                visible: !!wifi.networkStatus && ["wpa-psk", "sae"].includes(hiddenSecurity.currentValue)
+                onAccepted: hiddenForm.submit()
+            }
+
             PanelButton {
                 Layout.fillWidth: true
+                visible: !!wifi.networkStatus
+                enabled: networkName.text !== "" && !wifi.busy && (!hiddenPassword.visible || hiddenPassword.acceptable)
+                text: wifi.busy ? qsTr("Conectando…") : qsTr("Conectar")
+                onClicked: hiddenForm.submit()
+            }
+
+            PanelButton {
+                Layout.fillWidth: true
+                visible: !wifi.networkStatus
                 text: qsTr("Adicionar à prévia")
                 enabled: networkName.text.trim() !== ""
                     && !wifi.demoNetworks.some(entry => entry.name === networkName.text.trim())
@@ -387,6 +545,27 @@ RadioPanel {
                 onClicked: wifi.rememberNetwork(networkName.text)
             }
         }
+    }
+
+    component PasswordField: TextField {
+        readonly property string secret: text
+        readonly property bool acceptable: text.length >= 8
+        Layout.fillWidth: true
+        echoMode: TextInput.Password
+        inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+        Accessible.name: qsTr("Senha da rede")
+        placeholderText: qsTr("Senha da rede")
+        color: wifi.foreground
+        placeholderTextColor: wifi.muted
+        font.family: wifi.fontFamily
+        maximumLength: 64
+        onVisibleChanged: {
+            if (!visible)
+                clear()
+        }
+
+        function clearSecret() { clear() }
+        function focusInput() { forceActiveFocus() }
     }
 
     component PanelButton: RadioRow {

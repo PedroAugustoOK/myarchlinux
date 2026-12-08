@@ -1625,11 +1625,22 @@ TestCase {
             property bool available: true
             property bool enabled: true
             property bool hardwareEnabled: true
+            property bool writable: false
+            property bool busy: false
+            property string message
+            property string requestedPassword
+            property string requestedNetwork
             property string interfaceName: "test-wifi"
             property var entries: [
                 { name: "Connected test", connected: true, known: true, signal: 78, security: "Wpa2Psk" },
                 { name: "Cached test", connected: false, known: false, signal: 45, security: "Aberta" }
             ]
+
+            function setPower(value) { enabled = value }
+            function connectNetwork(name, password) {
+                requestedNetwork = name
+                requestedPassword = password
+            }
         }
     }
 
@@ -1638,6 +1649,8 @@ TestCase {
         compare(component.status, Component.Ready, component.errorString())
         const preview = createTemporaryObject(component, test, { width: 320, height: 220 })
         verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
         const backend = createTemporaryObject(wifiStatusFixture, test)
         const wifi = findChild(preview, "wifiPanel")
         wifi.networkStatus = backend
@@ -1653,8 +1666,32 @@ TestCase {
         backend.entries = backend.entries.slice(0, 1)
         tryCompare(wifi, "selectedNetwork", "")
 
+        backend.writable = true
+        tryCompare(toggle, "enabled", true)
+        toggle.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(toggle, "checked", false)
+        keyClick(Qt.Key_Space)
+        tryCompare(toggle, "checked", true)
+
+        backend.entries = backend.entries.concat({ name: "Secured test", password: true,
+            supported: true, signal: 55, security: "Wpa2Psk" })
+        wifi.showNetwork("Secured test")
+        const action = findChild(wifi.contentItem, "wifiNetworkAction")
+        action.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        const password = findChild(wifi.contentItem, "wifiPassword")
+        tryCompare(password, "activeFocus", true)
+        compare(password.echoMode, TextInput.Password)
+        password.text = "fixture-password"
+        keyClick(Qt.Key_Return)
+        compare(backend.requestedNetwork, "Secured test")
+        compare(backend.requestedPassword, "fixture-password")
+        compare(password.text, "")
+
         backend.enabled = false
         backend.available = false
+        backend.writable = false
         tryCompare(wifi, "radioEnabled", false)
         compare(wifi.disabledTitle, "Wi-Fi indisponível")
         compare(wifi.disabledMessage, "Nenhum adaptador disponível.")
@@ -1669,10 +1706,28 @@ TestCase {
         QtObject {
             property bool available: true
             property bool enabled: true
+            property bool writable: false
+            property bool busy: false
+            property string prompt
+            property string code
+            property string pairingDevice
+            property string lastAction
             property var entries: [
                 { name: "Connected test", connected: true },
                 { name: "Known test", connected: false }
             ]
+
+            function deviceAction(id, action) {
+                lastAction = action + " " + id
+                pairingDevice = id
+                prompt = "confirm"
+                code = "012345"
+            }
+            function answer(accept) {
+                lastAction = accept ? "confirmed" : "rejected"
+                pairingDevice = ""
+                prompt = ""
+            }
         }
     }
 
@@ -1681,6 +1736,8 @@ TestCase {
         compare(component.status, Component.Ready, component.errorString())
         const preview = createTemporaryObject(component, test, { width: 320, height: 220 })
         verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
         const backend = createTemporaryObject(bluetoothStatusFixture, test)
         const bluetooth = findChild(preview, "bluetoothPanel")
         bluetooth.bluetoothStatus = backend
@@ -1696,6 +1753,21 @@ TestCase {
         mouseClick(toggle, toggle.width / 2, toggle.height / 2)
         compare(bluetooth.radioEnabled, true)
 
+        backend.writable = true
+        backend.entries = backend.entries.concat([
+            { id: "fixture-A", name: "Nearby", known: false },
+            { id: "fixture-B", name: "Nearby", known: false }
+        ])
+        bluetooth.showDevice("fixture-B")
+        const pair = findChild(bluetooth.contentItem, "bluetoothDeviceAction")
+        pair.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(backend.lastAction, "pair fixture-B")
+        const accept = findChild(bluetooth.contentItem, "bluetoothPairingAccept")
+        tryCompare(accept, "activeFocus", true)
+        keyClick(Qt.Key_Space)
+        compare(backend.lastAction, "confirmed")
+
         backend.entries = [{ name: "Connected test", connected: false }]
         tryCompare(bluetooth, "connectedCount", 0)
         compare(bluetooth.deviceGroups.map(group => group.title), ["Conhecidos"])
@@ -1706,6 +1778,7 @@ TestCase {
         tryCompare(toggle, "checked", false)
         compare(bluetooth.disabledTitle, "Bluetooth desativado")
         backend.available = false
+        backend.writable = false
         tryCompare(bluetooth, "disabledTitle", "Bluetooth indisponível")
         compare(toggle.enabled, false)
     }
