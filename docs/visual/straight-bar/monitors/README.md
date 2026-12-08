@@ -26,7 +26,9 @@ Each sample monitor keeps its own draft during the preview session. The amber
 marker signals a pending draft. **Aplicar alterações** saves the selected
 draft in memory. **Descartar** restores its last applied settings.
 **Identificar** highlights the numbers in the preview diagram. The opt-in
-Hyprland pilot displays observed outputs in read-only mode.
+Hyprland pilot displays observed outputs and offers supported scale choices
+per output. Selecting a scale applies it to the current Hyprland session.
+A compositor reload restores the configured scale.
 [Pilot guide](../runtime-pilots.md).
 
 ## Where to edit

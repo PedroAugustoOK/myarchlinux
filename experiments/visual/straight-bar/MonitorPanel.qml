@@ -9,12 +9,17 @@ Popup {
     required property string fontFamily
     required property string iconFamily
     property var monitorStatus: null
+    property bool liveScaleEnabled: false
+    property bool scaleChanging: false
+    property string scaleMessage: ""
+    signal scaleRequested(string output, real scale)
     readonly property bool isPreview: monitorStatus === null
     readonly property int observedHeight: observedOutputs.count > 0
         ? observedOutputs.count * observedOutputs.rowHeight + (observedOutputs.count - 1) * observedOutputs.spacing
         : emptyState.implicitHeight
     readonly property int preferredHeight: Math.ceil(padding * 2 + header.implicitHeight + 12
-        + (isPreview ? scroll.bodyHeight : observedHeight))
+        + (isPreview ? scroll.bodyHeight : observedHeight)
+        + (!isPreview && scaleFeedback.visible ? scaleFeedback.implicitHeight + 12 : 0))
     readonly property color foreground: "#e9e1f1"
     readonly property color secondary: "#b2a8bf"
     readonly property color accent: "#cbb8f4"
@@ -98,6 +103,12 @@ Popup {
         message = qsTr("Alterações descartadas")
     }
 
+    function scaleChoices(output: var): var {
+        return [1, 1.25, 1.5, 2].filter(scale =>
+            Math.abs(output.width / scale - Math.round(output.width / scale)) < 0.01
+            && Math.abs(output.height / scale - Math.round(output.height / scale)) < 0.01)
+    }
+
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
@@ -133,7 +144,7 @@ Popup {
                 }
                 StatusLabel {
                     text: panel.isPreview ? qsTr("Prévia · %1 monitores").arg(panel.displays.length)
-                        : qsTr("Hyprland · Somente leitura")
+                        : panel.liveScaleEnabled ? qsTr("Hyprland · Escala da sessão") : qsTr("Hyprland · Somente leitura")
                 }
             }
         }
@@ -156,7 +167,7 @@ Popup {
             id: observedOutputs
 
             objectName: "monitorObservedOutputs"
-            readonly property int rowHeight: 44
+            readonly property int rowHeight: panel.liveScaleEnabled ? 76 : 44
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: !panel.isPreview && count > 0
@@ -201,8 +212,41 @@ Popup {
                             .arg(Math.round(output.modelData.scale * 100))
                         elide: Text.ElideRight
                     }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        visible: panel.liveScaleEnabled
+                        spacing: 4
+
+                        Repeater {
+                            model: panel.liveScaleEnabled ? panel.scaleChoices(output.modelData) : []
+
+                            MonitorButton {
+                                required property real modelData
+                                objectName: "monitorLiveScale" + Math.round(modelData * 100)
+                                Layout.fillWidth: true
+                                text: qsTr("%1%").arg(Math.round(modelData * 100))
+                                selected: Math.abs(output.modelData.scale - modelData) < 0.001
+                                enabled: !panel.scaleChanging
+                                Accessible.name: qsTr("Escala de %1: %2").arg(output.modelData.name).arg(text)
+                                onClicked: {
+                                    if (!selected)
+                                        panel.scaleRequested(output.modelData.name, modelData)
+                                }
+                            }
+                        }
+                    }
                 }
             }
+        }
+
+        StatusLabel {
+            id: scaleFeedback
+            objectName: "monitorLiveScaleStatus"
+            Layout.fillWidth: true
+            visible: panel.liveScaleEnabled && text !== ""
+            text: panel.scaleMessage
+            wrapMode: Text.WordWrap
         }
 
         PanelScroll {

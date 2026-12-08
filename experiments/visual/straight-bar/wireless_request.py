@@ -143,6 +143,12 @@ def bluez(bus, request):
 
 def discover(bus, adapter):
     interface = BLUEZ + ".Adapter1"
+    discovery_filter = {
+        "Transport": GLib.Variant("s", "auto"),
+        "DuplicateData": GLib.Variant("b", False),
+    }
+    call(bus, BLUEZ, adapter, interface, "SetDiscoveryFilter",
+         GLib.Variant("(a{sv})", (discovery_filter,)))
     call(bus, BLUEZ, adapter, interface, "StartDiscovery")
     loop = GLib.MainLoop()
     stop = GLib.timeout_add_seconds(20, lambda: loop.quit() or False)

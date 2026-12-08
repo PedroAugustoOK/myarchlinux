@@ -15,6 +15,10 @@ maps the design, tests and evidence.
   console passed. A [manual session](docs/project/current-task.md#manual-notebook-session)
   is running on `tty2` for the owner's peripheral tests, with `tty1`
   available for recovery.
+- **Manual desktop adjustments.** The [updated pilot](docs/project/current-task.md#desktop-adjustment-results)
+  offers per-output scale controls and uses Hyprland defaults with
+  Super+Enter for Kitty. The Bluetooth list includes unnamed devices.
+  Physical mouse discovery and the reported link transition remain open.
 - **Accepted system baseline.** The [system decision](docs/decisions/0004-system-baseline.md)
   selects Arch `linux` with CachyOS EAC as a separate boot entry, NetworkManager
   with `wpa_supplicant` and `systemd-resolved`, BlueZ, and PipeWire with

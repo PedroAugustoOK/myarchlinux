@@ -12,6 +12,61 @@ ShellRoot {
     readonly property ShellScreen barScreen: Quickshell.screens[0] ?? null
     readonly property var currentBar: Array.from(outputs.instances).find(window => window.modelData === shell.barScreen)
 
+    Process {
+        id: monitorScale
+
+        property string outputName: ""
+        property real requestedScale: 1
+        property string message: ""
+        property int scaleChecks: 0
+
+        command: ["/usr/bin/hyprctl", "eval",
+            `hl.monitor({ output = "${outputName}", scale = ${requestedScale} })`]
+        stdout: StdioCollector { id: scaleReply }
+
+        onExited: (code, status) => {
+            if (code === 0 && status === 0 && scaleReply.text.trim() === "ok") {
+                scaleChecks = 0
+                verifyScale.restart()
+            } else {
+                finish(false)
+            }
+        }
+
+        function apply(output: string, scale: real): void {
+            const monitor = Hyprland.monitors.values.find(entry => entry.name === output)
+            if (outputName || !monitor || !/^[A-Za-z0-9_.-]+$/.test(output)
+                    || ![1, 1.25, 1.5, 2].includes(scale))
+                return
+            message = ""
+            outputName = output
+            requestedScale = scale
+            running = true
+        }
+
+        function finish(success: bool): void {
+            verifyScale.stop()
+            message = success ? "" : qsTr("O Hyprland não aplicou a escala solicitada.")
+            outputName = ""
+        }
+    }
+
+    Timer {
+        id: verifyScale
+
+        interval: 250
+        repeat: true
+        onTriggered: {
+            const monitor = Hyprland.monitors.values.find(entry => entry.name === monitorScale.outputName)
+            if (monitor && Math.abs(monitor.scale - monitorScale.requestedScale) < 0.001)
+                monitorScale.finish(true)
+            else if (++monitorScale.scaleChecks >= 8)
+                monitorScale.finish(false)
+            else
+                Hyprland.refreshMonitors()
+        }
+    }
+
     Loader {
         id: notificationBackend
         active: Quickshell.env("MYARCH_NOTIFICATIONS") === "native"
@@ -447,6 +502,10 @@ ShellRoot {
                             scale: output.scale,
                             focused: output === Hyprland.focusedMonitor
                         })) : null
+                    liveScaleEnabled: monitorStatus !== null && Hyprland.usingLua
+                    scaleChanging: monitorScale.outputName !== ""
+                    scaleMessage: monitorScale.message
+                    onScaleRequested: (output, scale) => monitorScale.apply(output, scale)
                     parent: monitor.contentItem
                     width: parent.width
                     height: parent.height

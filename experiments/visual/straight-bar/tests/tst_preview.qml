@@ -982,10 +982,31 @@ TestCase {
         tryVerify(() => outputs.contentY > 0)
         keyClick(Qt.Key_Up)
         tryCompare(outputs, "contentY", 0)
+
+        monitor.monitorStatus = [
+            { name: "TEST-0", width: 1920, height: 1080, scale: 1.5, focused: true },
+            { name: "TEST-1", width: 1366, height: 768, scale: 1, focused: false }
+        ]
+        monitor.liveScaleEnabled = true
+        const scaleRequests = []
+        monitor.scaleRequested.connect((name, scale) => scaleRequests.push([name, scale]))
+        tryVerify(() => outputs.itemAtIndex(0) !== null)
+        const firstOutput = outputs.itemAtIndex(0)
+        const scale125 = findChild(firstOutput, "monitorLiveScale125")
+        verify(scale125 && scale125.visible)
+        tryVerify(() => scale125.x > 0 && scale125.width > 0)
+        compare(findChild(firstOutput, "monitorLiveScale150").selected, true)
+        mouseClick(scale125)
+        compare(scaleRequests, [["TEST-0", 1.25]])
+        monitor.scaleChanging = true
+        compare(scale125.enabled, false)
+        monitor.scaleChanging = false
+
         monitor.monitorStatus = monitor.monitorStatus.slice(1, 2)
         tryCompare(outputs, "count", 1)
         tryVerify(() => outputs.itemAtIndex(0) !== null)
         compare(findChild(outputs.itemAtIndex(0), "monitorObservedName").text, "TEST-1")
+        compare(findChild(outputs.itemAtIndex(0), "monitorLiveScale125"), null)
         monitor.monitorStatus = []
         tryCompare(outputs, "count", 0)
         tryCompare(findChild(monitor.contentItem, "monitorUnavailable"), "visible", true)

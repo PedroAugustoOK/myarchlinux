@@ -13,10 +13,10 @@ QtObject {
     readonly property bool busy: operation.busy
     readonly property var deviceModel: adapter?.devices
     readonly property var entries: (deviceModel?.values ?? [])
-        .filter(device => device.connected || device.paired || device.bonded || device.deviceName)
         .map(device => ({
             id: device.dbusPath,
-            name: device.name || qsTr("Dispositivo Bluetooth"),
+            name: device.name || device.address || qsTr("Dispositivo Bluetooth"),
+            icon: device.icon,
             connected: device.connected,
             known: device.paired || device.bonded,
             blocked: device.blocked,

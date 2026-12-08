@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Authorized` for the desktop adjustments reported in manual testing.
+- **Status** `Ready for review` in the running notebook session. The mouse and physical reconnect report remain open.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** Codex updates the live monitor and Bluetooth panels and reduces the Hyprland candidate to compositor defaults plus the terminal binding.
+- **Next actor and action** The owner checks the scale choices and mouse discovery in the updated panel. Codex can trace the reported reconnect once a paired device is connected to the notebook during a scan.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -230,3 +230,25 @@ own pace. No automatic desktop startup was configured.
 - Make discoverable BlueZ devices selectable even without a reported
   name. Check the discovery lifecycle for connection actions and record
   whether the physical mouse and disconnect/reconnect report reproduce.
+
+#### Desktop adjustment results
+
+- The running notebook session reloaded the minimal Hyprland configuration.
+  Its only binding is Super+Enter for Kitty. The isolated Hyprland 0.57.2
+  check also confirmed the built-in focus-on-activation setting. To exit
+  from Kitty, use `hyprctl dispatch 'hl.dsp.exit()'`; Ctrl+Alt+F1 switches
+  to the original console.
+- The monitor panel offers scale changes for each active output in the
+  current session. In private Hyprland, the same QML action applied 125%
+  and restored the previous scale, preserving mode, position, and rotation.
+  The notebook remained at 150% during the live reload. The isolated
+  straight-bar suite passed all 10 unittest entries and all 40 Qt cases.
+- The Bluetooth panel now includes BlueZ devices without a name and
+  identifies a reported mouse or keyboard by its icon. The scan uses an
+  explicit automatic transport, with duplicate advertising data disabled.
+  The scan helper only requests the filter and starts and stops its own
+  discovery. A live discovery finished successfully without a paired-device
+  connection transition. The keyboard was disconnected at the start,
+  as confirmed by the owner, so this does not validate behavior with an
+  active link. Mouse availability and the reported disconnect/reconnect
+  remain unverified on physical devices.

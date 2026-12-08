@@ -51,7 +51,8 @@ RadioPanel {
             id: entry.id ?? entry.name,
             name: entry.name,
             state: entry.connected ? "connected" : entry.known === false ? "available" : "known",
-            glyph: bluetooth.glyph,
+            glyph: entry.icon === "input-mouse" ? "\ue323"
+                : entry.icon === "input-keyboard" ? "\ue312" : bluetooth.glyph,
             blocked: entry.blocked ?? false,
             trusted: entry.trusted,
             known: entry.known,

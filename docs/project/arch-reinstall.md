@@ -143,17 +143,8 @@ From the local console, open the repository root and launch the
 start-hyprland -- -c "$PWD/experiments/visual/hyprland/hyprland.lua"
 ```
 
-| Keys | Action |
-| --- | --- |
-| Super+Enter | Open Kitty |
-| Super+1 through Super+9 | Switch workspace |
-| Super+Shift+1 through Super+Shift+9 | Move the focused window to a workspace |
-| Super+arrow | Focus in that direction |
-| Super+Q | Close the focused window |
-| Super+Shift+Esc | Return to the console |
-
-For local input or output overrides, set `MYARCH_HYPRLAND_LOCAL` to the
-absolute path of a private Lua file before starting the session.
+The pilot uses Hyprland's compositor defaults. Super+Enter opens Kitty
+and is the sole project shortcut.
 
 Inside Kitty, change to the repository root, run the preflight and start
 the bar in the foreground.
@@ -163,9 +154,10 @@ the bar in the foreground.
 ./experiments/visual/straight-bar/run_live.py
 ```
 
-Stop the bar with Ctrl+C. Check that the top reservation is released, then
-use the compositor's exit shortcut. A normal session can be started with
-its usual configuration path when leaving the pilot.
+Stop the bar with Ctrl+C if you started it from Kitty. Check that the top
+reservation is released. Run `hyprctl dispatch 'hl.dsp.exit()'` from
+Kitty to exit Hyprland. Ctrl+Alt+F1 switches to the original console
+when the pilot runs on `tty2`.
 
 ## Restore the Codex account switcher
 
