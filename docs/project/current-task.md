@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Blocked` on establishing a Bluetooth link to the 8BitDo from the notebook. Other owner observations and a fresh authenticated SSH login from the workstation are pending.
+- **Status** `Authorized` for a comparison with the owner's Bluetooth mouse. The 8BitDo link and other owner observations remain pending.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** If the owner has a second Bluetooth controller available, Codex repeats discovery and pairing on the same notebook with that controller as a comparison. Review a separate kernel test if a second controller is unavailable.
+- **Next actor and action** Codex scans for the owner's mouse on the notebook's existing controller. Once the owner identifies the mouse, pair it and verify input registration and reconnection.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -180,3 +180,11 @@ connection. Directed pairing with LE public and random address types
 ended without a pairing result or passkey prompt. BlueZ reported no
 paired devices afterward. Wi-Fi and the original TTY remained available.
 The target address was kept out of the project record.
+
+### Bluetooth mouse comparison
+
+> Vamos testar com o mouse
+
+Use the notebook's existing controller to discover and pair the owner's
+mouse. Check the connected state, the resulting pointer device and
+reconnection. Keep device addresses out of the repository.
