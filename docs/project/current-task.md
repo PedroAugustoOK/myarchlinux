@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Blocked` on identifying the 8BitDo advertisement at the notebook. Other owner observations and a fresh authenticated SSH login from the workstation are pending.
+- **Status** `Blocked` on establishing a Bluetooth link to the 8BitDo from the notebook. Other owner observations and a fresh authenticated SSH login from the workstation are pending.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** If the desktop shows the unpaired keyboard's Bluetooth address, the owner can provide it privately. Codex compares it with the unnamed advertisements, then attempts pairing once the device is identified.
+- **Next actor and action** If the owner has a second Bluetooth controller available, Codex repeats discovery and pairing on the same notebook with that controller as a comparison. Review a separate kernel test if a second controller is unavailable.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -172,3 +172,11 @@ available. The 8BitDo was visible on two other scanners, and the notebook
 received some LE traffic during the awake test. Matching the target by
 its address would distinguish an unnamed advertisement from a missing
 target report.
+
+The owner supplied the target address privately. None of the automatic,
+LE, or BR/EDR BlueZ discovery passes exposed a matching device object.
+A directed management pairing attempt failed to establish a BR/EDR
+connection. Directed pairing with LE public and random address types
+ended without a pairing result or passkey prompt. BlueZ reported no
+paired devices afterward. Wi-Fi and the original TTY remained available.
+The target address was kept out of the project record.
