@@ -8,11 +8,12 @@ monitors with their connector names.
 
 | Preview | Details |
 | --- | --- |
-| [Overview](overview.png) | Selected monitor and its settings |
+| [Overview](overview.png) | Selected sample monitor and its settings |
+| [Live window](live.png) | Virtual Hyprland output after applying 125% scale |
 | [Pending changes](pending.png) | Pending marker, Apply and Discard actions |
 | [Identify](identify.png) | Emphasized numbers in the diagram |
 | [Compact window](compact.png) | Fixed header and keyboard focus on Apply |
-| [Observed outputs](observed.png) | Read-only output name, focus, mode and scale |
+| [Historical observed outputs](observed.png) | Former read-only layout |
 | [Empty state](empty.png) | Message for zero observed outputs |
 
 Run `./experiments/visual/straight-bar/run.sh` from the repository root and
@@ -25,10 +26,15 @@ close the current picker or panel.
 Each sample monitor keeps its own draft during the preview session. The amber
 marker signals a pending draft. **Aplicar alterações** saves the selected
 draft in memory. **Descartar** restores its last applied settings.
-**Identificar** highlights the numbers in the preview diagram. The opt-in
-Hyprland pilot displays observed outputs and offers supported scale choices
-per output. Selecting a scale applies it to the current Hyprland session.
-A compositor reload restores the configured scale.
+**Identificar** highlights the numbers in the preview diagram.
+
+The live Hyprland panel uses the same numbered tiles and scrollable settings
+layout. It shows the observed resolution, refresh rate and orientation as
+read-only values. Select a supported **Escala**, then choose **Aplicar
+alterações** or **Descartar**. The scale applies to the selected output for
+the current session. A compositor reload restores the configured scale.
+The preview demonstrates brightness and identify controls. The live
+brightness shortcut and its on-screen indicator remain available separately.
 [Pilot guide](../runtime-pilots.md).
 
 ## Where to edit

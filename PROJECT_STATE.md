@@ -17,7 +17,8 @@ maps the design, tests and evidence.
 - **First usable desktop configuration.** The live session has the
   application launcher, theme and wallpaper selectors, and initial
   Hyprland shortcuts. Foot is the terminal, and appearance configuration
-  uses Super+Ctrl shortcuts. Appearance choices survive session restart.
+  uses Super+Ctrl shortcuts. Theme and wallpaper use the reference galleries
+  with live Apply actions and persist across session restart.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.
 - **AUR helper.** yay 13.1.0 is installed from its source recipe and the
@@ -98,8 +99,9 @@ maps the design, tests and evidence.
   [compact month view](docs/visual/straight-bar/calendar/README.md). The
   clock stays in the bar, with Today and the 12/24-hour toggle below the grid.
 - **Monitors design.** The independent [Monitors panel](docs/visual/straight-bar/monitors/README.md)
-  groups settings by selected monitor, shows pending edits, and supports
-  simulated apply, discard and identification.
+  shares its numbered monitor tiles and settings layout with the live
+  Hyprland window. The live panel applies scale on confirmation and shows
+  the current resolution, refresh rate and orientation.
 - **Volume design.** The independent [Volume panel](docs/visual/straight-bar/volume/README.md)
   places output and microphone first, opens with focus on the output slider
   and groups sample application controls under a collapsible row.

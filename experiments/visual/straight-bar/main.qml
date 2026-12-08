@@ -9,11 +9,12 @@ Window {
 
     readonly property int windowGap: 8
     readonly property var panels: ({
-        archMenu, packages, aur, flatpak, calendar, clipboard, energy, session, emoji, resources,
+        archMenu, themes, wallpapers, packages, aur, flatpak, calendar, clipboard, energy, session, emoji, resources,
         wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray
     })
     readonly property bool levelShortcutsEnabled: !launcher.visible && bar.activePanel === ""
     property int sampleBrightness: 58
+    property url sampleWallpaper: ""
 
     width: 1100
     height: 620
@@ -42,7 +43,7 @@ Window {
 
     function togglePanel(name: string) {
         if (launcher.visible && ["archMenu", "packages", "aur", "flatpak", "calendar", "clipboard",
-                "energy", "session", "emoji", "resources", "notifications", "ai"].includes(name))
+                "energy", "session", "emoji", "resources", "notifications", "ai", "themes", "wallpapers"].includes(name))
             launcher.close()
         const target = panels[name]
         for (const panel of Object.values(panels)) {
@@ -53,6 +54,13 @@ Window {
             target.close()
         else
             target.open()
+    }
+
+    Image {
+        anchors.fill: parent
+        asynchronous: true
+        source: preview.sampleWallpaper
+        fillMode: Image.PreserveAspectCrop
     }
 
     TopBar {
@@ -295,6 +303,29 @@ Window {
             else
                 preview.togglePanel(target)
         }
+    }
+
+    ThemePicker {
+        id: themes
+
+        parent: preview.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+        onThemeRequested: name => DesktopTheme.current = name
+    }
+
+    WallpaperPicker {
+        id: wallpapers
+
+        parent: preview.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+        wallpaper: preview.sampleWallpaper
+        onWallpaperRequested: source => preview.sampleWallpaper = source
     }
 
     CalendarPanel {

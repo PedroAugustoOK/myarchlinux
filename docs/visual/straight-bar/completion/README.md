@@ -34,10 +34,17 @@ three independent windows and the Arch menu's **Instalar** submenu.
 
 ## Appearance windows
 
-The live MyArch session offers independent theme and local wallpaper windows
-through **Aparência**. The fixture preview keeps its existing surface set.
-[Live appearance controls](../runtime-pilots.md#start-the-local-runtime-pilot).
+The live session and Qt preview open **Temas** and **Papéis de parede**
+from **Aparência**. Both use the square frame, underlined search and
+two-column gallery. Theme cards show a miniature bar and window in each
+palette. Wallpaper cards show the original project-authored artwork.
+The live wallpaper window also browses local folders and can restore the
+theme's background color.
 
-The previous fixture pickers remain in Git history.
-[Previous implementation and captures](https://github.com/PedroAugustoOK/myarchlinux/blob/ba0b72f/docs/visual/straight-bar/completion/README.md) ·
-[Original sketches](../README.md#themes-and-wallpapers)
+[Live Themes capture](live-themes.png) · [Live Wallpapers capture](live-wallpapers.png).
+
+[Live controls and shortcuts](../runtime-pilots.md#start-the-local-runtime-pilot) ·
+[Original sketches](../README.md#themes-and-wallpapers) ·
+[Historical theme preview](themes.png) ·
+[Historical wallpaper preview](wallpapers.png) ·
+[Historical compact preview](compact-wallpapers.png).

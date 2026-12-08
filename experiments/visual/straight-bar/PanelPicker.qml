@@ -8,6 +8,7 @@ ComboBox {
     id: picker
 
     required property string fontFamily
+    property bool filled: false
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color accent: DesktopTheme.colors.accent
 
@@ -25,7 +26,7 @@ ComboBox {
     palette.highlightedText: picker.foreground
 
     background: Rectangle {
-        color: "transparent"
+        color: picker.filled ? DesktopTheme.colors.tile : "transparent"
         border.width: picker.activeFocus ? 2 : 0
         border.color: picker.accent
 
@@ -33,7 +34,7 @@ ComboBox {
             anchors.bottom: parent.bottom
             width: parent.width
             height: 1
-            visible: !picker.activeFocus
+            visible: !picker.activeFocus && !picker.filled
             color: DesktopTheme.colors.divider
         }
     }
@@ -47,6 +48,7 @@ ComboBox {
     }
 
     indicator: Text {
+        visible: picker.enabled || !picker.filled
         x: picker.width - width - 9
         y: (picker.height - height) / 2
         text: "▾"

@@ -18,17 +18,17 @@ TestCase {
         preview.requestActivate()
         tryCompare(preview, "active", true)
 
-        const props = { parent: preview.contentItem, width: 380, height: 300, fontFamily: "sans-serif" }
+        const props = { parent: preview.contentItem, width: 380, height: 300, fontFamily: "sans-serif", iconFamily: "sans-serif" }
         const theme = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../ThemePicker.qml")), test, props)
         verify(theme)
         const themes = []
         theme.themeRequested.connect(name => themes.push(name))
         theme.open()
         tryCompare(theme, "opened", true)
-        tryCompare(findChild(theme.contentItem, "themeChoices"), "activeFocus", true)
+        tryCompare(findChild(theme.contentItem, "appearanceSearch"), "activeFocus", true)
         keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Return)
-        compare(themes, ["slate"])
+        compare(themes, ["aurora"])
         theme.close()
 
         const wallpaper = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../WallpaperPicker.qml")), test, props)
@@ -38,7 +38,10 @@ TestCase {
         wallpaper.open()
         tryCompare(wallpaper, "opened", true)
         const apply = findChild(wallpaper.contentItem, "wallpaperApply")
+        wallpaper.selectFile(Qt.resolvedUrl("../missing.png"), false)
+        tryVerify(() => wallpaper.statusText !== "")
         compare(apply.enabled, false)
+        compare(images, [])
         const sample = Qt.resolvedUrl("../preview-26px.png")
         wallpaper.selectFile(sample, false)
         tryCompare(apply, "enabled", true)
@@ -288,8 +291,6 @@ TestCase {
         tryCompare(aurSearch, "activeFocus", true)
         keyClick(Qt.Key_Escape)
         tryCompare(aur, "visible", false)
-        verify(!findChild(preview, "themePanel"))
-        verify(!findChild(preview, "wallpaperPanel"))
 
         menu.availableTargets = ["launcher", "clipboard", "wifi"]
         menu.showPreviewShortcuts = false
@@ -1001,52 +1002,135 @@ TestCase {
         preview.requestActivate()
         tryCompare(preview, "active", true)
         const monitor = findChild(preview, "monitorPanel")
-        monitor.monitorStatus = Array.from({ length: 8 }, (_, index) => ({
-            name: "TEST-" + index, width: 1920, height: 1080, scale: 1.25, focused: index === 0
-        }))
+        monitor.monitorStatus = [
+            { name: "TEST-0", description: "Test Display", width: 1920, height: 1080,
+                scale: 1.5, refreshRate: 59.94, transform: 1, focused: true },
+            ...Array.from({ length: 7 }, (_, index) => ({
+                name: "TEST-" + (index + 1), width: 1366, height: 768, scale: 1, focused: false
+            }))
+        ]
         monitor.open()
         tryCompare(monitor, "opened", true)
-        const outputs = findChild(monitor.contentItem, "monitorObservedOutputs")
-        tryCompare(outputs, "count", 8)
-        compare(findChild(monitor.contentItem, "monitorScroll").visible, false)
-        compare(findChild(monitor.contentItem, "monitorApply").visible, false)
-        tryVerify(() => outputs.itemAtIndex(0) !== null)
-        compare(findChild(outputs.itemAtIndex(0), "monitorObservedName").text, "TEST-0 · Em foco")
-        compare(findChild(outputs.itemAtIndex(0), "monitorObservedMode").text, "1920 × 1080 px · 125%")
+        const tile = findChild(monitor.contentItem, "monitorDisplay0")
+        const lastTile = findChild(monitor.contentItem, "monitorDisplay7")
+        const scroll = findChild(monitor.contentItem, "monitorScroll")
+        const resolution = findChild(monitor.contentItem, "monitorResolutionPicker")
+        const refresh = findChild(monitor.contentItem, "monitorRefreshPicker")
+        const orientation = findChild(monitor.contentItem, "monitorOrientationPicker")
+        const scale = findChild(monitor.contentItem, "monitorScalePicker")
+        const apply = findChild(monitor.contentItem, "monitorApply")
+        const discard = findChild(monitor.contentItem, "monitorRevert")
+        verify(tile && lastTile && scroll.visible)
+        tryVerify(() => lastTile.y > tile.y)
+        tryCompare(tile, "activeFocus", true)
+        compare(resolution.currentText, "1920 × 1080 px")
+        compare(refresh.currentText, "59.94 Hz")
+        compare(orientation.currentText, "Retrato")
+        verify(!resolution.enabled && !refresh.enabled && !orientation.enabled && !scale.enabled)
 
-        outputs.forceActiveFocus()
-        keyClick(Qt.Key_Down)
-        tryVerify(() => outputs.contentY > 0)
-        keyClick(Qt.Key_Up)
-        tryCompare(outputs, "contentY", 0)
-
-        monitor.monitorStatus = [
-            { name: "TEST-0", width: 1920, height: 1080, scale: 1.5, focused: true },
-            { name: "TEST-1", width: 1366, height: 768, scale: 1, focused: false }
-        ]
         monitor.liveScaleEnabled = true
         const scaleRequests = []
-        monitor.scaleRequested.connect((name, scale) => scaleRequests.push([name, scale]))
-        tryVerify(() => outputs.itemAtIndex(0) !== null)
-        const firstOutput = outputs.itemAtIndex(0)
-        const scale125 = findChild(firstOutput, "monitorLiveScale125")
-        verify(scale125 && scale125.visible)
-        tryVerify(() => scale125.x > 0 && scale125.width > 0)
-        compare(findChild(firstOutput, "monitorLiveScale150").selected, true)
-        mouseClick(scale125)
-        compare(scaleRequests, [["TEST-0", 1.25]])
-        monitor.scaleChanging = true
-        compare(scale125.enabled, false)
-        monitor.scaleChanging = false
+        monitor.scaleRequested.connect((name, value) => scaleRequests.push([name, value]))
+        monitor.monitorStatus = monitor.monitorStatus.slice(0, 2)
+        compare(scale.currentText, "150%")
+        scale.forceActiveFocus()
+        keyClick(Qt.Key_Up)
+        compare(scale.currentText, "125%")
+        compare(monitor.pending, true)
+        compare(scaleRequests, [])
+        discard.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(scale.currentText, "150%")
+        compare(monitor.pending, false)
 
-        monitor.monitorStatus = monitor.monitorStatus.slice(1, 2)
-        tryCompare(outputs, "count", 1)
-        tryVerify(() => outputs.itemAtIndex(0) !== null)
-        compare(findChild(outputs.itemAtIndex(0), "monitorObservedName").text, "TEST-1")
-        compare(findChild(outputs.itemAtIndex(0), "monitorLiveScale125"), null)
+        scale.forceActiveFocus()
+        keyClick(Qt.Key_Up)
+        monitor.scaleChanging = true
+        verify(!scale.enabled && !apply.enabled)
+        monitor.scaleChanging = false
+        apply.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(scaleRequests, [["TEST-0", 1.25]])
+        compare(monitor.pending, false)
+
+        monitor.selectDisplay(1)
+        monitor.monitorStatus = monitor.monitorStatus.slice().reverse()
+        compare(monitor.display.port, "TEST-1")
+        compare(scale.model, ["100%", "200%"])
         monitor.monitorStatus = []
-        tryCompare(outputs, "count", 0)
         tryCompare(findChild(monitor.contentItem, "monitorUnavailable"), "visible", true)
+        compare(scroll.visible, false)
+    }
+
+    function test_appearance_data() {
+        return test_wireless_data()
+    }
+
+    function test_appearance(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+
+        const menu = findChild(preview, "archMenu")
+        keyClick(Qt.Key_F11)
+        tryCompare(menu, "opened", true)
+        menu.openEntry(menu.entries.findIndex(entry => entry.title === "Aparência"))
+        menu.openEntry(0)
+        const themes = findChild(preview, "themePicker")
+        tryCompare(themes, "opened", true)
+        const search = findChild(themes.contentItem, "appearanceSearch")
+        const gallery = findChild(themes.contentItem, "appearanceGallery")
+        tryCompare(search, "activeFocus", true)
+        compare(gallery.count, 6)
+        compare(gallery.cellWidth, Math.floor(gallery.width / 2))
+        keyClick(Qt.Key_Down)
+        compare(gallery.currentIndex, 2)
+        search.text = "ard"
+        compare(gallery.count, 1)
+        keyClick(Qt.Key_Return)
+        compare(themes.appliedKey, "slate")
+        search.text = "lav"
+        keyClick(Qt.Key_Return)
+        compare(themes.appliedKey, "lavender")
+
+        preview.togglePanel("wallpapers")
+        const wallpapers = findChild(preview, "wallpaperPicker")
+        tryCompare(wallpapers, "opened", true)
+        compare(themes.visible, false)
+        const wallSearch = findChild(wallpapers.contentItem, "appearanceSearch")
+        const wallGallery = findChild(wallpapers.contentItem, "appearanceGallery")
+        compare(wallGallery.count, 6)
+        wallSearch.text = "coral"
+        compare(wallGallery.count, 1)
+        tryCompare(wallpapers, "selectionReady", true)
+        const source = wallpapers.choice.source
+        keyClick(Qt.Key_Return)
+        tryCompare(wallpapers, "visible", false)
+        compare(String(preview.sampleWallpaper), String(source))
+
+        preview.togglePanel("wallpapers")
+        tryCompare(wallpapers, "opened", true)
+        compare(wallpapers.choice.name, "Faixas coral")
+        wallpapers.selectFile(Qt.resolvedUrl("../../preview/wallpapers/"), true)
+        tryVerify(() => wallGallery.count >= 8)
+        wallSearch.text = "synthetic-1.png"
+        tryCompare(wallGallery, "count", 1)
+        tryCompare(wallpapers, "selectionReady", true)
+        compare(wallpapers.choice.name, "synthetic-1.png")
+        keyClick(Qt.Key_Return)
+        tryCompare(wallpapers, "visible", false)
+        compare(String(preview.sampleWallpaper), String(Qt.resolvedUrl("../../preview/wallpapers/synthetic-1.png")))
+
+        preview.sampleWallpaper = Qt.resolvedUrl("../preview-26px.png")
+        wallpapers.browsing = false
+        preview.togglePanel("wallpapers")
+        tryCompare(wallpapers, "opened", true)
+        compare(wallGallery.count, 7)
+        compare(wallpapers.choice.name, "Papel atual")
+        compare(wallpapers.choice.key, wallpapers.appliedKey)
     }
 
     function test_monitors(data) {

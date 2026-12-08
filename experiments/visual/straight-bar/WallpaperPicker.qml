@@ -1,34 +1,55 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
 import QtCore
 import Qt.labs.folderlistmodel
-import "appearance"
 
-Popup {
+AppearanceGallery {
     id: picker
 
-    required property string fontFamily
     property url wallpaper: ""
     property url selection: ""
     property url folder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
+    property bool browsing: false
     readonly property bool selectionReady: preview.status === Image.Ready
     signal wallpaperRequested(url source)
 
+    readonly property var featured: [
+        qsTr("Verde e ouro"), qsTr("Luz vertical"), qsTr("Azul e lilás"),
+        qsTr("Horizonte quente"), qsTr("Luz violeta"), qsTr("Faixas coral")
+    ].map((name, index) => {
+        const source = artwork(index + 1)
+        return { key: String(source), name, source, directory: false }
+    })
+
     objectName: "wallpaperPicker"
-    padding: 14
-    focus: true
-    closePolicy: Popup.CloseOnEscape
-    onAboutToShow: selection = wallpaper
-    onOpened: files.forceActiveFocus()
-    background: PanelFrame {}
+    wallpaperMode: true
+    entries: {
+        if (browsing)
+            return localEntries
+        if (!appliedKey || featured.some(entry => entry.key === appliedKey))
+            return featured
+        return [{ key: appliedKey, name: qsTr("Papel atual"), source: wallpaper, directory: false }, ...featured]
+    }
+    appliedKey: String(wallpaper)
+    actionText: choice?.directory ? qsTr("Abrir pasta")
+        : choice?.key === appliedKey ? qsTr("Aplicado") : qsTr("Aplicar imagem")
+    canApply: choice !== null && (choice.directory || (selectionReady && String(selection) !== appliedKey))
+    emptyText: browsing && images.status === FolderListModel.Loading ? qsTr("Carregando…") : qsTr("Nenhum resultado")
+    statusText: preview.status === Image.Error ? qsTr("Não foi possível abrir a imagem.")
+        : browsing ? String(folder).replace(/^file:\/\//, "") : ""
+    onChoiceChanged: selection = choice && !choice.directory ? choice.source : ""
+    onActivated: {
+        if (choice.directory)
+            selectFile(choice.source, true)
+        else
+            applySelection()
+    }
 
     function selectFile(file: url, directory: bool): void {
         if (directory) {
+            browsing = true
             folder = file
-            files.currentIndex = 0
-            files.positionViewAtBeginning()
+            resetSearch()
         } else if (String(file).startsWith("file:")) {
             selection = file
         }
@@ -41,123 +62,62 @@ Popup {
         }
     }
 
+    property var localEntries: []
+
     FolderListModel {
         id: images
-        folder: picker.folder
+
+        folder: picker.browsing ? picker.folder : ""
         nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp"]
         showDirsFirst: true
         sortField: FolderListModel.Name
+        onStatusChanged: updateEntries()
+        onCountChanged: updateEntries()
+        onDataChanged: updateEntries()
+
+        function updateEntries() {
+            picker.localEntries = status === FolderListModel.Ready
+                ? Array.from({ length: count }, (_, index) => {
+                    const source = get(index, "fileUrl")
+                    return { key: String(source), name: get(index, "fileName"), source,
+                        directory: get(index, "fileIsDir") }
+                }) : []
+        }
     }
 
-    contentItem: ColumnLayout {
-        spacing: 8
+    Image {
+        id: preview
+        visible: false
+        asynchronous: true
+        sourceSize.width: 300
+        sourceSize.height: 300
+        source: picker.selection
+    }
 
-        Label {
-            text: qsTr("Papéis de parede")
-            font.family: picker.fontFamily
-            font.pixelSize: 20
-            color: DesktopTheme.colors.foreground
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-
-            RadioRow {
-                text: qsTr("Pasta acima")
-                fontFamily: picker.fontFamily
-                enabled: String(images.parentFolder) !== "" && images.parentFolder !== images.folder
-                onClicked: picker.selectFile(images.parentFolder, true)
-            }
-
-            Label {
-                Layout.fillWidth: true
-                elide: Text.ElideLeft
-                text: String(picker.folder).replace(/^file:\/\//, "")
-                font.family: picker.fontFamily
-                color: DesktopTheme.colors.muted
+    headerAction: [
+        RadioRow {
+            visible: picker.browsing
+            text: qsTr("Pasta acima")
+            fontFamily: picker.fontFamily
+            enabled: String(images.parentFolder) !== "" && images.parentFolder !== images.folder
+            onClicked: picker.selectFile(images.parentFolder, true)
+        },
+        RadioRow {
+            text: picker.browsing ? qsTr("Galeria") : qsTr("Pastas")
+            fontFamily: picker.fontFamily
+            onClicked: {
+                picker.browsing = !picker.browsing
+                picker.resetSearch()
             }
         }
+    ]
 
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-
-            ListView {
-                id: files
-                objectName: "wallpaperFiles"
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-                model: images
-                Accessible.name: qsTr("Imagens e pastas")
-                ScrollBar.vertical: ScrollBar {}
-
-                function openCurrent(): void {
-                    if (currentItem)
-                        picker.selectFile(currentItem.fileUrl, currentItem.fileIsDir)
-                }
-
-                Keys.onReturnPressed: openCurrent()
-                Keys.onEnterPressed: openCurrent()
-
-                delegate: RadioRow {
-                    required property int index
-                    required property string fileName
-                    required property url fileUrl
-                    required property bool fileIsDir
-
-                    width: files.width
-                    text: fileName
-                    trailing: fileIsDir ? "›" : ""
-                    fontFamily: picker.fontFamily
-                    selected: ListView.isCurrentItem
-                    focusPolicy: Qt.NoFocus
-                    onClicked: {
-                        files.currentIndex = index
-                        files.forceActiveFocus()
-                        files.openCurrent()
-                    }
-                }
-            }
-
-            Image {
-                id: preview
-                Layout.preferredWidth: Math.min(172, picker.availableWidth * 0.36)
-                Layout.fillHeight: true
-                asynchronous: true
-                sourceSize.width: 300
-                sourceSize.height: 300
-                fillMode: Image.PreserveAspectFit
-                source: picker.selection
-            }
-        }
-
-        Label {
-            visible: preview.status === Image.Error
-            text: qsTr("Não foi possível abrir a imagem.")
-            font.family: picker.fontFamily
-            color: DesktopTheme.colors.foreground
-        }
-
-        RowLayout {
-            Layout.alignment: Qt.AlignRight
-
-            RadioRow {
-                text: qsTr("Usar cor do tema")
-                fontFamily: picker.fontFamily
-                onClicked: {
-                    picker.wallpaperRequested("")
-                    picker.close()
-                }
-            }
-
-            RadioRow {
-                objectName: "wallpaperApply"
-                text: qsTr("Aplicar imagem")
-                fontFamily: picker.fontFamily
-                enabled: picker.selectionReady
-                onClicked: picker.applySelection()
-            }
+    footerAction: RadioRow {
+        text: qsTr("Usar cor do tema")
+        fontFamily: picker.fontFamily
+        onClicked: {
+            picker.wallpaperRequested("")
+            picker.close()
         }
     }
 }

@@ -1,0 +1,339 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import "appearance"
+
+Popup {
+    id: panel
+
+    required property string fontFamily
+    required property string iconFamily
+    required property bool wallpaperMode
+    required property var entries
+    property string artworkDirectory: String(Qt.resolvedUrl("../preview/wallpapers/"))
+    property string appliedKey: ""
+    property string emptyText: qsTr("Nenhum resultado")
+    property string statusText: ""
+    property bool canApply: choice !== null && choice.key !== appliedKey
+    property string actionText: choice?.key === appliedKey ? qsTr("Aplicado") : qsTr("Aplicar")
+    property alias headerAction: headerExtras.data
+    property alias footerAction: footerExtras.data
+    signal activated()
+
+    readonly property bool compact: height < 275
+    readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color secondary: DesktopTheme.colors.muted
+    readonly property color accent: DesktopTheme.colors.accent
+
+    readonly property var choices: {
+        const query = search.text.trim().toLowerCase()
+        return entries.filter(choice => choice.name.toLowerCase().includes(query))
+    }
+    readonly property var choice: choices[gallery.currentIndex] ?? null
+
+    width: Math.min(452, parent.width - 16)
+    height: Math.min(416, parent.height - 16)
+    padding: compact ? 8 : 12
+    closePolicy: Popup.CloseOnEscape
+    focus: true
+
+    onAboutToShow: {
+        resetSearch()
+        const appliedIndex = choices.findIndex(choice => choice.key === appliedKey)
+        gallery.currentIndex = Math.max(appliedIndex, gallery.currentIndex)
+    }
+    onOpened: search.forceActiveFocus()
+    onChoicesChanged: {
+        gallery.currentIndex = choices.length ? 0 : -1
+        gallery.positionViewAtBeginning()
+    }
+
+    function moveSelection(offset: int) {
+        if (choices.length)
+            gallery.currentIndex = Math.max(0, Math.min(choices.length - 1, gallery.currentIndex + offset))
+    }
+
+    function artwork(number: int): url {
+        return artworkDirectory + "synthetic-" + number + ".png"
+    }
+
+    function resetSearch() {
+        search.clear()
+        gallery.currentIndex = choices.length ? 0 : -1
+        gallery.positionViewAtBeginning()
+    }
+
+    function activateSelection() {
+        if (canApply)
+            activated()
+    }
+
+    background: PanelFrame {}
+
+    contentItem: ColumnLayout {
+        spacing: panel.compact ? 4 : 8
+
+        RowLayout {
+            Layout.fillWidth: true
+
+            Label {
+                Layout.fillWidth: true
+                text: panel.wallpaperMode ? qsTr("Papéis de parede") : qsTr("Temas")
+                color: panel.foreground
+                font.family: panel.fontFamily
+                font.weight: Font.Medium
+                font.pixelSize: panel.compact ? 16 : 19
+            }
+
+            RowLayout { id: headerExtras }
+        }
+
+        PanelSearch {
+            id: search
+
+            objectName: "appearanceSearch"
+            Layout.fillWidth: true
+            implicitHeight: panel.compact ? 26 : 32
+            textFamily: panel.fontFamily
+            iconFamily: panel.iconFamily
+            placeholderText: panel.wallpaperMode ? qsTr("Buscar papel de parede") : qsTr("Buscar tema")
+            Keys.onUpPressed: panel.moveSelection(-2)
+            Keys.onDownPressed: panel.moveSelection(2)
+            onAccepted: panel.activateSelection()
+        }
+
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+
+            GridView {
+                id: gallery
+
+                objectName: "appearanceGallery"
+                anchors.fill: parent
+                model: panel.choices
+                cellWidth: Math.floor(width / 2)
+                cellHeight: panel.compact ? Math.max(46, Math.floor(height / 2))
+                    : Math.max(64, Math.min(90, Math.floor(height / 3)))
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                visible: count > 0
+                activeFocusOnTab: true
+                keyNavigationEnabled: false
+                Accessible.role: Accessible.List
+                Accessible.name: panel.wallpaperMode ? qsTr("Papéis de parede") : qsTr("Temas")
+                Keys.onLeftPressed: panel.moveSelection(-1)
+                Keys.onRightPressed: panel.moveSelection(1)
+                Keys.onUpPressed: panel.moveSelection(-2)
+                Keys.onDownPressed: panel.moveSelection(2)
+                Keys.onReturnPressed: panel.activateSelection()
+                Keys.onEnterPressed: panel.activateSelection()
+                ScrollBar.vertical: ScrollBar {}
+                onCurrentIndexChanged: Qt.callLater(revealSelection)
+                onHeightChanged: Qt.callLater(revealSelection)
+
+                function revealSelection() {
+                    if (currentIndex >= 0 && visible) {
+                        forceLayout()
+                        positionViewAtIndex(currentIndex, GridView.Contain)
+                    }
+                }
+
+                delegate: Button {
+                    id: tile
+
+                    required property int index
+                    required property var modelData
+                    readonly property bool selected: gallery.currentIndex === index
+                    readonly property bool active: panel.appliedKey === modelData.key
+
+                    width: gallery.cellWidth
+                    height: gallery.cellHeight
+                    focusPolicy: Qt.NoFocus
+                    Accessible.name: modelData.name
+                    Accessible.checkable: true
+                    Accessible.checked: active
+                    Accessible.selected: selected
+                    onClicked: {
+                        gallery.currentIndex = index
+                        search.forceActiveFocus()
+                    }
+
+                    background: Item {}
+
+                    contentItem: Item {
+                        Item {
+                            id: card
+
+                            anchors.fill: parent
+                            anchors.margins: 3
+                            clip: true
+
+                            Rectangle {
+                                anchors.fill: parent
+                                color: tile.modelData.desktop ?? DesktopTheme.colors.tile
+                            }
+
+                            Image {
+                                anchors.fill: parent
+                                source: tile.modelData.directory ? "" : (tile.modelData.source ?? "")
+                                sourceSize.width: 380
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                visible: tile.modelData.directory ?? false
+                                text: "▸"
+                                color: panel.accent
+                                font.family: panel.fontFamily
+                                font.pixelSize: 24
+                            }
+
+                            Item {
+                                anchors.fill: parent
+                                visible: !panel.wallpaperMode
+
+                                Rectangle {
+                                    anchors.top: parent.top
+                                    width: parent.width
+                                    height: 8
+                                    color: tile.modelData.window ?? "transparent"
+
+                                    Rectangle {
+                                        x: 9
+                                        width: 15
+                                        height: 2
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: tile.modelData.accent ?? "transparent"
+                                    }
+                                }
+
+                                Rectangle {
+                                    x: parent.width * 0.1
+                                    y: 16
+                                    width: parent.width * 0.46
+                                    height: Math.max(12, parent.height * 0.5)
+                                    color: tile.modelData.window ?? "transparent"
+
+                                    Column {
+                                        anchors.left: parent.left
+                                        anchors.top: parent.top
+                                        anchors.margins: 7
+                                        spacing: 4
+
+                                        Rectangle {
+                                            width: 21
+                                            height: 2
+                                            color: tile.modelData.accent ?? "transparent"
+                                        }
+
+                                        Rectangle {
+                                            width: 12
+                                            height: 2
+                                            color: tile.modelData.text ?? "transparent"
+                                        }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.bottom: parent.bottom
+                                height: 21
+                                color: "#df1d1b25"
+
+                                Text {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 6
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: tile.modelData.name
+                                    color: panel.foreground
+                                    font.family: panel.fontFamily
+                                    font.pixelSize: 11
+                                }
+                            }
+
+                            Rectangle {
+                                anchors.top: parent.top
+                                anchors.right: parent.right
+                                anchors.margins: 4
+                                width: 16
+                                height: 16
+                                color: panel.accent
+                                visible: tile.active
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "✓"
+                                    color: "#1d1b25"
+                                    font.family: panel.fontFamily
+                                    font.pixelSize: 12
+                                }
+                            }
+
+                            Rectangle {
+                                anchors.fill: parent
+                                color: "transparent"
+                                border.width: tile.selected || tile.hovered ? 2 : 0
+                                border.color: panel.accent
+                            }
+                        }
+                    }
+
+                    padding: 0
+                }
+            }
+
+            Text {
+                objectName: "appearanceEmpty"
+                anchors.centerIn: parent
+                visible: !gallery.visible
+                text: panel.emptyText
+                color: panel.secondary
+                font.family: panel.fontFamily
+                font.pixelSize: 13
+            }
+        }
+
+        Label {
+            Layout.fillWidth: true
+            visible: panel.statusText !== ""
+            text: panel.statusText
+            elide: Text.ElideLeft
+            color: panel.secondary
+            font.family: panel.fontFamily
+            font.pixelSize: 11
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+
+            Text {
+                objectName: "appearanceSelection"
+                Layout.fillWidth: true
+                text: panel.choice?.name ?? ""
+                color: panel.foreground
+                font.family: panel.fontFamily
+                font.pixelSize: 12
+                elide: Text.ElideRight
+            }
+
+            RowLayout { id: footerExtras }
+
+            RadioRow {
+                objectName: panel.wallpaperMode ? "wallpaperApply" : "appearanceApply"
+                implicitHeight: panel.compact ? 25 : 29
+                fontFamily: panel.fontFamily
+                enabled: panel.canApply
+                text: panel.actionText
+                textColor: enabled ? panel.accent : panel.secondary
+                onClicked: panel.activateSelection()
+                Keys.onReturnPressed: panel.activateSelection()
+            }
+        }
+    }
+}

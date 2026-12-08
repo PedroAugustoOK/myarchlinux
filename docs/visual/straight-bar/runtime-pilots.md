@@ -29,8 +29,11 @@ launches the bar automatically for that session. Open the launcher with
 Super+Space or **Aplicativos** in the Arch menu. **Aparência** in the
 same menu opens separate **Temas** and **Papéis de parede** windows.
 Their shortcuts are Super+Ctrl+T and Super+Ctrl+Space, respectively.
-Choose a palette for the MyArch surfaces or browse for a local image and
-apply it to the desktop. The two choices are stored in
+Use the search and arrow keys to select a tile, then press Enter or use
+the Apply action. The wallpaper gallery ships with six MyArch images and
+shows the current wallpaper when a separate local image is in use.
+Choose **Pastas** to browse local images and **Galeria** to return to the
+built-in images. The two choices are stored in
 `${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/desktop.ini`.
 **Usar cor do tema** clears the wallpaper and restores the theme background.
 
@@ -143,7 +146,7 @@ Stop the instance before relaunching with different settings.
 |---|---|
 | `MYARCH_WIFI=networkmanager` | Controls Wi-Fi and shows connection details from [NetworkManager](../../audits/2026-12-04-straight-bar-wayland-host.md#live-network-and-bluetooth-controls). |
 | `MYARCH_BLUETOOTH=bluez` | Controls Bluetooth discovery, pairing and connections through [BlueZ](../../audits/2026-12-04-straight-bar-wayland-host.md#live-network-and-bluetooth-controls). |
-| `MYARCH_MONITORS=hyprland` | Reads output modes, scales and focus from [Hyprland](../../audits/2026-12-04-straight-bar-wayland-host.md#read-only-hyprland-monitors-pilot). |
+| `MYARCH_MONITORS=hyprland` | Reads the current output settings and uses the [Monitors panel](monitors/README.md) to apply a supported scale to the selected output with the Hyprland Lua configuration. |
 | `MYARCH_AUDIO=pipewire` | Selects default devices and controls playback, microphone and application levels and mute through [PipeWire](../../audits/2026-12-04-straight-bar-wayland-host.md#notebook-audio-integration). |
 | `MYARCH_TRAY=status-notifier` | Lists session tray items and can invoke their [primary and menu actions](../../audits/2026-12-04-straight-bar-wayland-host.md#native-statusnotifier-menus), tested on a private D-Bus. |
 | `MYARCH_NOTIFICATIONS=native` | Receives application notifications, shows a banner and archives closed entries in memory. Use a session with a free notification service name. |

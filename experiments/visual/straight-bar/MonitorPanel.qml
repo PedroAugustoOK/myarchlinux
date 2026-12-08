@@ -15,32 +15,60 @@ Popup {
     property string scaleMessage: ""
     signal scaleRequested(string output, real scale)
     readonly property bool isPreview: monitorStatus === null
-    readonly property int observedHeight: observedOutputs.count > 0
-        ? observedOutputs.count * observedOutputs.rowHeight + (observedOutputs.count - 1) * observedOutputs.spacing
-        : emptyState.implicitHeight
     readonly property int preferredHeight: Math.ceil(padding * 2 + header.implicitHeight + 12
-        + (isPreview ? scroll.bodyHeight : observedHeight)
-        + (!isPreview && scaleFeedback.visible ? scaleFeedback.implicitHeight + 12 : 0))
+        + (display ? scroll.bodyHeight : emptyState.implicitHeight))
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
     readonly property color tile: DesktopTheme.colors.tile
     readonly property color pendingColor: "#e5c89d"
-    readonly property var displays: [
+    readonly property var sampleDisplays: [
         { name: "Monitor principal Demo", port: "DP-1", resolutions: ["2560 × 1440", "1920 × 1080"],
             rates: [["165 Hz", "120 Hz", "60 Hz"], ["120 Hz", "60 Hz"]] },
         { name: "Monitor auxiliar Demo", port: "HDMI-A-1", resolutions: ["1920 × 1080", "1280 × 720"],
             rates: [["75 Hz", "60 Hz"], ["60 Hz"]] }
     ]
 
-    property int selectedDisplay: 0
+    readonly property var displays: isPreview ? sampleDisplays : monitorStatus.map(output => ({
+        name: output.description || output.name,
+        port: output.name,
+        resolutions: [qsTr("%1 × %2 px").arg(output.width).arg(output.height)],
+        rates: [[output.refreshRate > 0 ? qsTr("%1 Hz").arg(Number(output.refreshRate.toFixed(2))) : "—"]],
+        orientations: output.transform >= 0 && output.transform < orientationLabels.length
+            ? [orientationLabels[output.transform]] : ["—"],
+        focused: output.focused,
+        scale: output.scale,
+        scales: Array.from(new Set([output.scale, ...scaleChoices(output)])).sort((a, b) => a - b)
+    }))
+    readonly property var orientationLabels: [
+        qsTr("Paisagem"), qsTr("Retrato"), qsTr("Paisagem invertida"), qsTr("Retrato invertido"),
+        qsTr("Paisagem espelhada"), qsTr("Retrato espelhado"),
+        qsTr("Paisagem invertida e espelhada"), qsTr("Retrato invertido e espelhado")
+    ]
+    property string selectedOutput: ""
+    property string pendingOutput: ""
+    property real pendingScale: 0
+
+    property int previewIndex: 0
+    readonly property int selectedDisplay: {
+        if (isPreview)
+            return previewIndex
+        const selected = displays.findIndex(output => output.port === selectedOutput)
+        if (selected >= 0)
+            return selected
+        return Math.max(0, displays.findIndex(output => output.focused))
+    }
     property var applied: [
         { brightness: 75, resolution: 0, refresh: 0, scale: 0, orientation: 0 },
         { brightness: 65, resolution: 0, refresh: 0, scale: 0, orientation: 0 }
     ]
     property var drafts: applied.map(settings => Object.assign({}, settings))
-    readonly property var display: displays[selectedDisplay]
-    readonly property var draft: drafts[selectedDisplay]
+    readonly property var display: displays[selectedDisplay] ?? null
+    readonly property var liveScales: display?.scales ?? []
+    readonly property real liveScale: pendingOutput && display?.port === pendingOutput ? pendingScale : (display?.scale ?? 1)
+    readonly property var draft: isPreview ? drafts[selectedDisplay] : {
+        resolution: 0, refresh: 0, scale: liveScales.indexOf(liveScale), orientation: 0
+    }
     readonly property bool pending: hasChanges(selectedDisplay)
     property bool identifying: false
     property string message: ""
@@ -54,29 +82,46 @@ Popup {
     closePolicy: Popup.CloseOnEscape
 
     onOpened: {
-        if (isPreview) {
-            scroll.resetScroll()
-            displayFocusRequested(selectedDisplay)
-        } else if (observedOutputs.count > 0) {
-            observedOutputs.forceActiveFocus()
-        }
+        scroll.resetScroll()
+        displayFocusRequested(selectedDisplay)
     }
     onClosed: {
         identifying = false
         message = ""
+        pendingOutput = ""
+    }
+    onDisplaysChanged: {
+        if (pendingOutput && !displays.some(output => output.port === pendingOutput && output.scales?.includes(pendingScale)))
+            pendingOutput = ""
     }
 
     function selectDisplay(index: int) {
         if (index < 0 || index >= displays.length)
             return
-        selectedDisplay = index
+        if (isPreview)
+            previewIndex = index
+        else
+            selectedOutput = displays[index].port
         message = ""
         displayFocusRequested(index)
     }
 
     function hasChanges(index: int): bool {
+        if (!isPreview) {
+            const output = displays[index]
+            return !!output && pendingOutput === output.port && Math.abs(output.scale - pendingScale) >= 0.001
+        }
         const settings = drafts[index]
         return Object.keys(settings).some(key => settings[key] !== applied[index][key])
+    }
+
+    function changeScale(index: int) {
+        if (isPreview) {
+            edit({ scale: index })
+        } else if (liveScaleEnabled && !scaleChanging && index >= 0 && index < liveScales.length) {
+            pendingOutput = display.port
+            pendingScale = liveScales[index]
+        }
     }
 
     function edit(changes: var) {
@@ -93,6 +138,15 @@ Popup {
     }
 
     function applyDraft() {
+        if (!isPreview) {
+            if (pending && liveScaleEnabled && !scaleChanging) {
+                const output = pendingOutput
+                const scale = pendingScale
+                pendingOutput = ""
+                scaleRequested(output, scale)
+            }
+            return
+        }
         const updated = applied.slice()
         updated[selectedDisplay] = Object.assign({}, draft)
         applied = updated
@@ -100,7 +154,10 @@ Popup {
     }
 
     function revertDraft() {
-        edit(applied[selectedDisplay])
+        if (isPreview)
+            edit(applied[selectedDisplay])
+        else
+            pendingOutput = ""
         message = qsTr("Alterações descartadas")
     }
 
@@ -119,9 +176,10 @@ Popup {
             id: header
             spacing: 10
 
-            Item {
-                implicitWidth: 26
+            Rectangle {
+                implicitWidth: 34
                 implicitHeight: 34
+                color: DesktopTheme.colors.raised
 
                 Text {
                     anchors.centerIn: parent
@@ -156,7 +214,7 @@ Popup {
             Layout.fillWidth: true
             implicitHeight: 42
             color: panel.tile
-            visible: !panel.isPreview && observedOutputs.count === 0
+            visible: !panel.display
 
             StatusLabel {
                 anchors.centerIn: parent
@@ -164,97 +222,11 @@ Popup {
             }
         }
 
-        ListView {
-            id: observedOutputs
-
-            objectName: "monitorObservedOutputs"
-            readonly property int rowHeight: panel.liveScaleEnabled ? 76 : 44
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            visible: !panel.isPreview && count > 0
-            model: panel.monitorStatus ?? []
-            spacing: 4
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            activeFocusOnTab: true
-            keyNavigationEnabled: false
-            Accessible.name: qsTr("Saídas ativas")
-            ScrollBar.vertical: ScrollBar {}
-            Keys.onUpPressed: contentY = Math.max(0, contentY - rowHeight - spacing)
-            Keys.onDownPressed: contentY = Math.max(0, Math.min(contentHeight - height, contentY + rowHeight + spacing))
-
-            delegate: Rectangle {
-                id: output
-
-                required property var modelData
-                width: observedOutputs.width - 8
-                height: observedOutputs.rowHeight
-                color: output.modelData.focused ? DesktopTheme.colors.selected : "transparent"
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 9
-                    anchors.rightMargin: 9
-                    spacing: 0
-
-                    Text {
-                        objectName: "monitorObservedName"
-                        Layout.fillWidth: true
-                        text: output.modelData.focused ? qsTr("%1 · Em foco").arg(output.modelData.name) : output.modelData.name
-                        color: panel.foreground
-                        font.family: panel.fontFamily
-                        font.pixelSize: 13
-                        elide: Text.ElideRight
-                    }
-                    StatusLabel {
-                        objectName: "monitorObservedMode"
-                        Layout.fillWidth: true
-                        text: qsTr("%1 × %2 px · %3%").arg(output.modelData.width).arg(output.modelData.height)
-                            .arg(Math.round(output.modelData.scale * 100))
-                        elide: Text.ElideRight
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        visible: panel.liveScaleEnabled
-                        spacing: 4
-
-                        Repeater {
-                            model: panel.liveScaleEnabled ? panel.scaleChoices(output.modelData) : []
-
-                            MonitorButton {
-                                required property real modelData
-                                objectName: "monitorLiveScale" + Math.round(modelData * 100)
-                                Layout.fillWidth: true
-                                text: qsTr("%1%").arg(Math.round(modelData * 100))
-                                selected: Math.abs(output.modelData.scale - modelData) < 0.001
-                                enabled: !panel.scaleChanging
-                                Accessible.name: qsTr("Escala de %1: %2").arg(output.modelData.name).arg(text)
-                                onClicked: {
-                                    if (!selected)
-                                        panel.scaleRequested(output.modelData.name, modelData)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        StatusLabel {
-            id: scaleFeedback
-            objectName: "monitorLiveScaleStatus"
-            Layout.fillWidth: true
-            visible: panel.liveScaleEnabled && text !== ""
-            text: panel.scaleMessage
-            wrapMode: Text.WordWrap
-        }
-
         PanelScroll {
             id: scroll
 
             objectName: "monitorScroll"
-            visible: panel.isPreview
+            visible: panel.display !== null
             Layout.fillWidth: true
             Layout.fillHeight: true
             revealFocus: panel.opened
@@ -264,10 +236,14 @@ Popup {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: 78
-                    color: "transparent"
+                    implicitHeight: Math.max(78, diagram.implicitHeight + 12)
+                    color: panel.tile
 
-                    RowLayout {
+                    Flow {
+                        id: diagram
+                        readonly property int columns: Math.max(1, Math.min(panel.displays.length,
+                            Math.floor((parent.width - 12 + spacing) / 98)))
+                        width: panel.isPreview ? 206 : columns * 98 - spacing
                         anchors.centerIn: parent
                         spacing: 8
 
@@ -283,9 +259,8 @@ Popup {
                                 readonly property bool hasDraft: panel.hasChanges(index)
 
                                 objectName: "monitorDisplay" + index
-                                implicitWidth: index === 0 ? 108 : 90
-                                implicitHeight: index === 0 ? 51 : 47
-                                Layout.alignment: Qt.AlignBottom
+                                implicitWidth: panel.isPreview && index === 0 ? 108 : 90
+                                implicitHeight: panel.isPreview && index !== 0 ? 47 : 51
                                 padding: 4
                                 Accessible.name: qsTr("Monitor %1, %2").arg(index + 1).arg(modelData.port)
                                 Accessible.description: hasDraft ? qsTr("Alterações pendentes") : ""
@@ -294,6 +269,8 @@ Popup {
                                 onClicked: panel.selectDisplay(index)
                                 Keys.onLeftPressed: panel.selectDisplay(index - 1)
                                 Keys.onRightPressed: panel.selectDisplay(index + 1)
+                                Keys.onUpPressed: panel.selectDisplay(index - diagram.columns)
+                                Keys.onDownPressed: panel.selectDisplay(index + diagram.columns)
 
                                 Connections {
                                     target: panel
@@ -306,8 +283,8 @@ Popup {
                                 background: Rectangle {
                                     border.width: screenTile.activeFocus || panel.identifying ? 2 : 1
                                     border.color: screenTile.activeFocus ? panel.foreground
-                                        : screenTile.selected || panel.identifying ? panel.accent : "#665d74"
-                                    color: screenTile.selected ? DesktopTheme.colors.selected : screenTile.hovered ? DesktopTheme.colors.tile : "transparent"
+                                        : screenTile.selected || panel.identifying ? panel.accent : DesktopTheme.colors.border
+                                    color: screenTile.selected || screenTile.hovered ? DesktopTheme.colors.raised : DesktopTheme.colors.tile
                                 }
 
                                 Rectangle {
@@ -364,7 +341,7 @@ Popup {
 
                             Text {
                                 Layout.fillWidth: true
-                                text: panel.display.name
+                                text: panel.display?.name ?? ""
                                 font.family: panel.fontFamily
                                 font.weight: Font.Medium
                                 font.pixelSize: 13
@@ -373,8 +350,14 @@ Popup {
                             }
                             StatusLabel {
                                 Layout.fillWidth: true
-                                text: panel.display.port + " · "
-                                    + (panel.selectedDisplay === 0 ? qsTr("Principal") : qsTr("Auxiliar"))
+                                text: {
+                                    if (!panel.display)
+                                        return ""
+                                    const role = panel.isPreview
+                                        ? (panel.selectedDisplay === 0 ? qsTr("Principal") : qsTr("Auxiliar"))
+                                        : (panel.display.focused ? qsTr("Em foco") : qsTr("Ativo"))
+                                    return panel.display.name === panel.display.port ? role : panel.display.port + " · " + role
+                                }
                                 elide: Text.ElideRight
                             }
                         }
@@ -384,6 +367,7 @@ Popup {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 3
+                    visible: panel.isPreview
 
                     StatusLabel {
                         text: qsTr("Brilho")
@@ -395,7 +379,7 @@ Popup {
                         fontFamily: panel.fontFamily
                         Accessible.name: qsTr("Brilho")
                         square: true
-                        value: panel.draft.brightness
+                        value: panel.draft.brightness ?? 0
                         onMoved: panel.edit({ brightness: value })
                     }
                 }
@@ -413,28 +397,33 @@ Popup {
                     Setting {
                         label: qsTr("Resolução")
                         objectName: "monitorResolution"
-                        model: panel.display.resolutions
+                        enabled: panel.isPreview
+                        model: panel.display?.resolutions ?? []
                         currentIndex: panel.draft.resolution
                         onActivated: index => panel.changeResolution(index)
                     }
                     Setting {
                         label: qsTr("Taxa de atualização")
                         objectName: "monitorRefresh"
-                        model: panel.display.rates[panel.draft.resolution]
+                        enabled: panel.isPreview
+                        model: panel.display?.rates[panel.draft.resolution] ?? []
                         currentIndex: panel.draft.refresh
                         onActivated: index => panel.edit({ refresh: index })
                     }
                     Setting {
                         label: qsTr("Escala")
                         objectName: "monitorScale"
-                        model: ["100%", "125%", "150%", "200%"]
+                        enabled: panel.isPreview || (panel.liveScaleEnabled && !panel.scaleChanging && panel.liveScales.length > 1)
+                        model: panel.isPreview ? ["100%", "125%", "150%", "200%"]
+                            : panel.liveScales.map(scale => qsTr("%1%").arg(Math.round(scale * 100)))
                         currentIndex: panel.draft.scale
-                        onActivated: index => panel.edit({ scale: index })
+                        onActivated: index => panel.changeScale(index)
                     }
                     Setting {
                         label: qsTr("Orientação")
                         objectName: "monitorOrientation"
-                        model: [qsTr("Paisagem"), qsTr("Retrato"), qsTr("Paisagem invertida"), qsTr("Retrato invertido")]
+                        enabled: panel.isPreview
+                        model: panel.isPreview ? panel.orientationLabels.slice(0, 4) : (panel.display?.orientations ?? [])
                         currentIndex: panel.draft.orientation
                         onActivated: index => panel.edit({ orientation: index })
                     }
@@ -453,6 +442,7 @@ Popup {
                     MonitorButton {
                         id: identify
                         objectName: "monitorIdentify"
+                        visible: panel.isPreview
                         Layout.fillWidth: true
                         text: panel.identifying ? qsTr("Ocultar números") : qsTr("Identificar")
                         selected: panel.identifying
@@ -467,7 +457,7 @@ Popup {
                         Layout.fillWidth: true
                         text: qsTr("Aplicar alterações")
                         textColor: enabled ? "#21192c" : panel.secondary
-                        enabled: panel.pending
+                        enabled: panel.pending && (panel.isPreview || (panel.liveScaleEnabled && !panel.scaleChanging))
 
                         background: Rectangle {
                             color: !applyButton.enabled ? panel.tile : applyButton.hovered ? "#dfd1fa" : panel.accent
@@ -476,20 +466,24 @@ Popup {
                         }
                         onClicked: {
                             panel.applyDraft()
-                            identify.forceActiveFocus()
+                            if (panel.isPreview)
+                                identify.forceActiveFocus()
+                            else
+                                panel.displayFocusRequested(panel.selectedDisplay)
                         }
                     }
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    visible: panel.pending || panel.message !== ""
+                    visible: panel.pending || panel.message !== "" || panel.scaleMessage !== ""
                     spacing: 6
 
                     StatusLabel {
                         objectName: "monitorChangeStatus"
                         Layout.fillWidth: true
-                        text: panel.pending ? qsTr("Alterações pendentes neste monitor") : panel.message
+                        text: panel.pending ? qsTr("Alterações pendentes neste monitor")
+                            : panel.message || panel.scaleMessage
                         color: panel.pending ? panel.pendingColor : panel.accent
                         wrapMode: Text.WordWrap
                     }
@@ -500,7 +494,10 @@ Popup {
                         fill: "transparent"
                         onClicked: {
                             panel.revertDraft()
-                            identify.forceActiveFocus()
+                            if (panel.isPreview)
+                                identify.forceActiveFocus()
+                            else
+                                panel.displayFocusRequested(panel.selectedDisplay)
                         }
                     }
                 }
@@ -542,6 +539,7 @@ Popup {
             objectName: setting.objectName + "Picker"
             Layout.fillWidth: false
             Layout.preferredWidth: 150
+            filled: true
             fontFamily: panel.fontFamily
             Accessible.name: setting.label
             onActivated: index => setting.activated(index)

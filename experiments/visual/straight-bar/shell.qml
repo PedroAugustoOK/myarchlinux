@@ -14,6 +14,9 @@ ShellRoot {
     readonly property ShellScreen barScreen: Quickshell.screens[0] ?? null
     readonly property var currentBar: Array.from(outputs.instances).find(window => window.modelData === shell.barScreen)
     readonly property bool desktopAppearance: Quickshell.env("MYARCH_LAUNCHER") === "session"
+    // Quickshell intercepts relative URLs that leave its configuration directory.
+    readonly property string appearanceArtwork: "file://" + Quickshell.shellDir
+        .split("/").slice(0, -1).map(encodeURIComponent).join("/") + "/preview/wallpapers/"
     property url selectedWallpaper: ""
     readonly property url desktopWallpaper: String(selectedWallpaper).startsWith("file:") ? selectedWallpaper : ""
 
@@ -389,14 +392,16 @@ ShellRoot {
                 barHeight: bar.implicitHeight
                 centered: true
                 verticallyCentered: true
-                preferredWidth: 308
-                preferredHeight: 172
+                preferredWidth: 452
+                preferredHeight: 416
                 WlrLayershell.namespace: "myarch-themes"
                 panel: ThemePicker {
                     parent: themes.contentItem
+                    artworkDirectory: shell.appearanceArtwork
                     width: parent.width
                     height: parent.height
                     fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
                     onThemeRequested: name => {
                         DesktopTheme.current = name
                         desktopSettings.item.setValue("theme", name)
@@ -412,14 +417,16 @@ ShellRoot {
                 barHeight: bar.implicitHeight
                 centered: true
                 verticallyCentered: true
-                preferredWidth: 524
-                preferredHeight: 362
+                preferredWidth: 452
+                preferredHeight: 416
                 WlrLayershell.namespace: "myarch-wallpapers"
                 panel: WallpaperPicker {
                     parent: wallpapers.contentItem
+                    artworkDirectory: shell.appearanceArtwork
                     width: parent.width
                     height: parent.height
                     fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
                     wallpaper: shell.desktopWallpaper
                     onWallpaperRequested: source => {
                         shell.selectedWallpaper = source
@@ -598,6 +605,9 @@ ShellRoot {
                     monitorStatus: Quickshell.env("MYARCH_MONITORS") === "hyprland"
                         ? Hyprland.monitors.values.filter(output => output.width > 0 && output.height > 0).map(output => ({
                             name: output.name,
+                            description: output.description,
+                            refreshRate: output.lastIpcObject?.refreshRate,
+                            transform: output.lastIpcObject?.transform,
                             width: output.width,
                             height: output.height,
                             scale: output.scale,
