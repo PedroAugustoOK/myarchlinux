@@ -2,10 +2,10 @@
 
 - **Round** `myarch-clean-arch-initial-configuration`
 - **Roadmap item** [Initial MyArch configuration plan](arch-reinstall.md#initial-myarch-configuration-plan)
-- **Status** `Prepared` for the first physical session. The notebook is at the TTY.
+- **Status** `Authorized` for the first physical session. The notebook is at the TTY.
 - **Comparison base** `8e6dc1b`
 - **Work branch** `main`
-- **Next actor and action** When the owner resumes execution with access to the notebook, start step 1 of the [physical acceptance plan](#physical-acceptance-plan) at the local TTY.
+- **Next actor and action** Codex starts step 1 of the [physical acceptance plan](#physical-acceptance-plan), retaining the current TTY and SSH recovery path.
 - **Authorization** The owner authorized executing the remaining setup plan, including its system and session changes. Authentication material supplied separately is omitted.
 
 > Fiz login no github.
@@ -55,12 +55,16 @@ active through migration.
 
 ## Physical acceptance plan
 
-**Plan base** `f77a2a7`. This continues the physical checks from the
-initial configuration round. The latest request covers preparing the plan.
+**Plan base** `f77a2a7`. The prepared plan was published in `0db81b5`.
+This continues the physical checks from the initial configuration round.
 
 > Por enquanto o notebook ainda está no tty.
 >
 > Vamos fazer o próximo plano de ação.
+
+The owner then authorized executing the plan.
+
+> Execute
 
 Use the [existing standalone candidate and foreground commands](arch-reinstall.md#try-the-myarch-hyprland-configuration).
 Record each result as passed, failed, or pending with the missing prerequisite.
