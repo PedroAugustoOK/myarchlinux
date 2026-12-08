@@ -2,10 +2,10 @@
 
 - **Round** `myarch-usable-desktop-first-pass`
 - **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Ready for review`
+- **Status** `Authorized` to configure Foot, system shortcuts and yay.
 - **Comparison base** `2d574f64518cf819184a6e3d4322bfe11eff7669`
 - **Work branch** `main`
-- **Next actor and action** The owner tries Super+Space, Super+Shift+T and Super+Shift+W in the running notebook session and reports the next daily-use gap.
+- **Next actor and action** Codex installs Foot and yay, updates the shortcut bindings, and verifies the running session.
 - **Authorization** The owner directed the first usable desktop round and deferred Bluetooth investigation.
 
 > Vamos verificar isso depois.
@@ -50,3 +50,19 @@ preserves the notebook, Bluetooth and MCP evidence.
 - Review confirmed this delivery covers the requested starting set.
   System-wide application theming and Bluetooth diagnostics are outside
   this round. [Session shortcuts](arch-reinstall.md#try-the-myarch-hyprland-configuration).
+
+## Terminal, system shortcuts and yay
+
+> Vamos usar o foot de terminal.
+> Todo bind para alguma configuração do sistema deve ter super ctrl
+> Wallpaper super ctrl space
+> Temas super ctrl t
+> instale e configure o yay
+
+- Install Foot from Arch and make it the MyArch terminal and the user's
+  advertised XDG terminal. Move the wallpaper and theme selectors to
+  Super+Ctrl based shortcuts. Keep the application launcher on Super+Space.
+- Build the reviewed AUR yay recipe as the regular user, install its
+  package, and save the combined upgrade and diff menu preferences.
+- Validate terminal selection, live Hyprland bindings and the installed
+  yay build and configuration.
