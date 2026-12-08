@@ -1,42 +1,22 @@
 # Active development round
 
-- **Round** `myarch-notebook-baseline-preflight`
+- **Round** `myarch-notebook-audio-integration`
 - **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Comparison base** `84cb8ebad4ab5d24536ae8082e6a012b3d5fed55`
+- **Status** `Authorized`
+- **Comparison base** `79215bf4f1464655660f29ba3d9c222c79abdc11`
 - **Work branch** `main`
-- **Delivery** Notebook baseline verification, installation script location, and a reversible DNS transition.
-- **Next actor and action** On continuation, Codex can resume the isolated audio pilot. EAC boot preparation remains a separate hardware and recovery round.
-- **Authorization** The owner requested configuration of the approved stack where possible and verification of the saved installation script.
+- **Delivery** Verified notebook audio stack and live MyArch output, microphone and application volume controls.
+- **Next actor and action** Codex completes and verifies the audio adapter and panel.
+- **Authorization** The owner asked to complete audio against the accepted ALSA, PipeWire and WirePlumber baseline.
 
-> vamos primeiro configurar TUDO que pode ser configurado agora.
-> Verifique se meu script de instalação do Arch foi salvo.
+> Configure 100% do áudio. Volte somente quando terminar.
 
 ## Plan
 
-- Locate the installation script and validate its syntax without running it.
-- Verify the selected services and separate the DNS migration from EAC boot
-  requirements. Preserve the current network configuration for recovery.
-- Apply changes that can be authorized in this session. Publish any remaining
-  prerequisite and the exact resumption step.
-
-## Checkpoint and verification
-
-- Located the existing installation script in the owner's home directory.
-  Its Bash syntax passed. The Archinstall directory also contains an
-  installation log. The local installer and log were inspected without
-  execution and their contents stay outside Git.
-- NetworkManager, wpa_supplicant, BlueZ, PipeWire and WirePlumber were
-  active. A PulseAudio-compatible request reached PipeWire. Arch `linux`
-  is installed. The notebook reported Secure Boot disabled and no TPM 2.0
-  support exposed to the running system. EAC boot setup remains a separate
-  hardware and recovery round.
-- The [prepared DNS migration](notebook-dns.md) passed its read-only
-  preflight on the notebook. Bash syntax and ShellCheck passed. Tests with
-  simulated services verified successful migration, explicit restore and
-  automatic rollback after a resolver failure.
-- The owner ran the privileged migration and reported success. The notebook
-  confirmed NetworkManager and resolved are active, resolved is enabled,
-  and `/etc/resolv.conf` points to the resolved stub.
-- `resolvectl query archlinux.org`, `getent ahosts github.com` and
-  `git ls-remote origin refs/heads/main` passed after activation.
+- Verify the notebook's ALSA devices, enabled user services and compatibility
+  endpoints. Keep existing volume preferences and startup configuration.
+- Complete the live panel for device selection, volume, output and microphone
+  mute, playback streams and keyboard controls through the experimental host.
+- Test external changes, default switching, device loss and recovery using
+  private PipeWire and WirePlumber. Run the straight-bar suite and publish
+  the result.
