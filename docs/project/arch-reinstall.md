@@ -114,9 +114,58 @@ is restored. System and personal configuration changes follow the
 | 14 | Test the daily-use sequence after a clean login. | The owner can open a terminal and launcher, switch workspaces, reconnect to Wi-Fi, check audio, and end the foreground pilot. Record any reproducible defects. |
 | 15 | Publish the verified initial setup and review readiness for adoption. | The handoff records the configurations used, verification, rollback, and a separate proposal if startup integration is ready for approval. |
 
-The first system change in the plan is the DNS transition. Its read-only
-preflight passed in the inventory round. Evaluate the secondary CachyOS EAC
-boot entry in its own round after the primary system is stable.
+The [active round](current-task.md) tracks the completed checks and the
+remaining notebook acceptance. Evaluate the secondary CachyOS EAC boot
+entry in its own round after the primary system is stable.
+
+## Minimal package baseline
+
+This is the set used for the first MyArch configuration. Keep firmware
+and microcode appropriate to the machine.
+
+| Area | Packages used |
+| --- | --- |
+| Arch and development access | `linux`, `linux-firmware`, `systemd`, `openssh`, `git` |
+| Wi-Fi and DNS | `networkmanager`, `wpa_supplicant`; resolved is provided by the installed `systemd` |
+| Bluetooth and audio | `bluez`, `bluez-utils`, `pipewire`, `wireplumber`, `pipewire-alsa`, `pipewire-pulse` |
+| Desktop pilot | `hyprland`, `kitty`, `quickshell`, `ttf-dejavu`, `qt6-declarative`, `qt6-wayland`, `python-gobject` |
+
+`brightnessctl` is optional for backlight adjustment. ImageMagick is used
+by the Island capture comparisons. The diagnostic Labwc environment uses
+temporary extracted packages and the GPU render node.
+
+## Try the MyArch Hyprland configuration
+
+From the local console, open the repository root and launch the
+[standalone candidate](../../experiments/visual/hyprland/hyprland.lua).
+
+```sh
+start-hyprland -- -c "$PWD/experiments/visual/hyprland/hyprland.lua"
+```
+
+| Keys | Action |
+| --- | --- |
+| Super+Enter | Open Kitty |
+| Super+1 through Super+9 | Switch workspace |
+| Super+Shift+1 through Super+Shift+9 | Move the focused window to a workspace |
+| Super+arrow | Focus in that direction |
+| Super+Q | Close the focused window |
+| Super+Shift+Esc | Return to the console |
+
+For local input or output overrides, set `MYARCH_HYPRLAND_LOCAL` to the
+absolute path of a private Lua file before starting the session.
+
+Inside Kitty, change to the repository root, run the preflight and start
+the bar in the foreground.
+
+```sh
+./experiments/visual/straight-bar/run_live.py --check
+./experiments/visual/straight-bar/run_live.py
+```
+
+Stop the bar with Ctrl+C. Check that the top reservation is released, then
+use the compositor's exit shortcut. A normal session can be started with
+its usual configuration path when leaving the pilot.
 
 ## Restore the Codex account switcher
 

@@ -6,22 +6,21 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Clean Arch checkout.** The owner confirmed the reinstall and clone.
-  The [first inventory](docs/project/current-task.md) found Hyprland and
-  Quickshell installed and passed the isolated straight-bar tests.
-  GitHub write authentication is pending. The
-  [15-action initial configuration plan](docs/project/arch-reinstall.md#initial-myarch-configuration-plan)
-  orders recovery, network, hardware checks and the local desktop pilot.
+- **Clean Arch setup.** GitHub publication works. The
+  [initial configuration round](docs/project/current-task.md) records the
+  live DNS transition, audio checks and isolated foreground bar test.
+  The [standalone Hyprland candidate](docs/project/arch-reinstall.md#try-the-myarch-hyprland-configuration)
+  is ready for the physical notebook session.
 - **Accepted system baseline.** The [system decision](docs/decisions/0004-system-baseline.md)
   selects Arch `linux` with CachyOS EAC as a separate boot entry, NetworkManager
   with `wpa_supplicant` and `systemd-resolved`, BlueZ, and PipeWire with
   WirePlumber over ALSA.
 
-- **Notebook baseline.** On the fresh install, NetworkManager, SSH and
-  BlueZ are active, and PipeWire user sockets are available. DNS works with
-  the current resolver file, and the [DNS transition preflight](docs/project/notebook-dns.md)
-  passed. Applying the transition from a local administrator terminal
-  remains pending. The EAC boot entry has a separate hardware and recovery check.
+- **Notebook baseline.** NetworkManager now uses systemd-resolved.
+  System and resolved DNS lookups, Wi-Fi connectivity and the SSH
+  handshake passed after the [DNS transition](docs/project/notebook-dns.md).
+  Physical Bluetooth pairing and a fresh SSH login from the workstation
+  remain pending. The EAC boot entry has a separate hardware and recovery check.
 - **Audio integration.** The pre-reinstall notebook routed audio through
   PipeWire and WirePlumber over ALSA. The experimental Volume panel controls default
   devices, microphone and output mute, and active playback streams.
