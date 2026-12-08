@@ -18,6 +18,15 @@ ShellRoot {
         source: "LiveNotifications.qml"
     }
 
+    Loader {
+        id: backlightBackend
+        active: Quickshell.env("MYARCH_BACKLIGHT") === "brightnessctl"
+        sourceComponent: Backlight {
+            onLevelRead: percent => shell.currentBar?.levelDisplay.showBrightness(percent)
+            onFailed: reason => shell.currentBar?.levelDisplay.showBrightnessError(reason)
+        }
+    }
+
     SystemClock {
         id: systemClock
         precision: SystemClock.Minutes
@@ -69,6 +78,13 @@ ShellRoot {
             audio.setInputMuted(!audio.inputMuted)
             return true
         }
+    }
+
+    IpcHandler {
+        target: "brightness"
+
+        function adjust(step: int): bool { return backlightBackend.item?.request(step) ?? false }
+        function show(): bool { return adjust(0) }
     }
 
     Variants {

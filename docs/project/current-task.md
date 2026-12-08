@@ -6,7 +6,7 @@
 - **Comparison base** `4fdc54808cc2459634f8ff8d35a8664cecc7473d`
 - **Work branch** `main`
 - **Delivery** Live notifications, backlight controls and a repeatable local runtime pilot.
-- **Next actor and action** Codex implements and verifies backlight controls for the existing OSD.
+- **Next actor and action** Codex adds the foreground launcher and runs the private Wayland integration.
 - **Authorization** The owner requested an executed five-hour development plan and granted permission to carry it out.
 
 > Crie um plano de desenvolvimento utilizando o limite de cinco horas do plano.
@@ -40,3 +40,13 @@ is opt-in through `MYARCH_NOTIFICATIONS=native`. The private session-bus
 test verified replacement, `ActionInvoked`, transient expiry, DND and
 archive-all. The 40 straight-bar Qt cases passed. The next checkpoint
 adds backlight IPC and validates the host under Wayland.
+
+## Checkpoint 2 — backlight
+
+The opt-in backend reads the display backlight and applies percentage-point
+steps through `brightnessctl`. It prefers native backlights, clamps to the
+hardware range with a nonzero floor, and displays the verified reading or
+an error in the existing OSD. Ten focused Python checks passed, including
+the 40-case Qt suite, immutable test fixtures for device selection and
+write failure, and the private notification lifecycle. A read-only query
+identified the notebook's backlight and returned its current level.

@@ -12,7 +12,8 @@ PanelFrame {
     property bool showingBrightness: false
     property int percentage: 0
     property bool muted: false
-    readonly property string reading: muted ? qsTr("Mudo") : qsTr("%1%").arg(percentage)
+    property string statusMessage
+    readonly property string reading: statusMessage || (muted ? qsTr("Mudo") : qsTr("%1%").arg(percentage))
     readonly property color accent: "#cbb8f4"
 
     objectName: "levelOsd"
@@ -31,7 +32,14 @@ PanelFrame {
         showLevel(value, true, false)
     }
 
+    function showBrightnessError(reason: string): void {
+        showLevel(0, true, false)
+        statusMessage = reason === "write-failed" ? qsTr("Não foi possível ajustar o brilho")
+            : qsTr("Controle de brilho indisponível")
+    }
+
     function showLevel(value: real, brightness: bool, isMuted: bool) {
+        statusMessage = ""
         percentage = Math.max(0, Math.min(100, Math.round(value)))
         showingBrightness = brightness
         muted = isMuted
@@ -59,6 +67,7 @@ PanelFrame {
 
         Rectangle {
             Layout.fillWidth: true
+            visible: osd.statusMessage === ""
             implicitHeight: 5
             color: "#51485f"
 
@@ -71,8 +80,10 @@ PanelFrame {
 
         Text {
             objectName: "levelOsdReading"
-            Layout.preferredWidth: 42
-            horizontalAlignment: Text.AlignRight
+            Layout.fillWidth: osd.statusMessage !== ""
+            Layout.preferredWidth: osd.statusMessage ? implicitWidth : 42
+            horizontalAlignment: osd.statusMessage ? Text.AlignLeft : Text.AlignRight
+            elide: Text.ElideRight
             text: osd.reading
             color: "#e9e1f1"
             font.family: osd.fontFamily

@@ -1,0 +1,66 @@
+"""Read and adjust the Linux display backlight without elevated privileges."""
+
+import argparse
+import json
+from pathlib import Path
+import subprocess
+
+
+BACKLIGHT = Path("/sys/class/backlight")
+BRIGHTNESSCTL = "/usr/bin/brightnessctl"
+DEVICE_TYPES = {"raw": 0, "platform": 1, "firmware": 2}
+
+
+def read_number(device, name):
+    return int((device / name).read_text().strip())
+
+
+def device_type(device):
+    try:
+        return DEVICE_TYPES.get((device / "type").read_text().strip(), 3)
+    except OSError:
+        return 3
+
+
+def devices(root):
+    for device in sorted(root.glob("*"), key=lambda entry: (device_type(entry), entry.name)):
+        try:
+            maximum = read_number(device, "max_brightness")
+            current = read_number(device, "brightness")
+        except (OSError, ValueError):
+            continue
+        if maximum > 0 and 0 <= current <= maximum:
+            yield device, maximum, current
+
+
+def update(root, step):
+    selected = next(devices(root), None)
+    if selected is None:
+        return {"error": "unavailable"}
+    device, maximum, current = selected
+    if step:
+        amount = max(1, round(maximum * abs(step) / 100))
+        target = max(1, min(maximum, current + (amount if step > 0 else -amount)))
+        if target != current:
+            try:
+                subprocess.run([BRIGHTNESSCTL, "--class", "backlight", "--device", device.name, "set", str(target)],
+                               check=True, capture_output=True, timeout=4)
+                current = read_number(device, "brightness")
+            except FileNotFoundError:
+                return {"error": "unavailable"}
+            except (OSError, ValueError, subprocess.SubprocessError):
+                return {"error": "write-failed"}
+    return {"percent": round(100 * current / maximum)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("step", type=int, help="change in percentage points, or zero to read the current level")
+    options = parser.parse_args()
+    if not -100 <= options.step <= 100:
+        parser.error("step must be between -100 and 100")
+    print(json.dumps(update(BACKLIGHT, options.step)))
+
+
+if __name__ == "__main__":
+    main()
