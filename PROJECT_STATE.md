@@ -127,9 +127,11 @@ maps the design, tests and evidence.
   [compact month view](docs/visual/straight-bar/calendar/README.md). The
   clock stays in the bar, with Today and the 12/24-hour toggle below the grid.
 - **Monitors design.** The independent [Monitors panel](docs/visual/straight-bar/monitors/README.md)
-  shares its numbered monitor tiles and settings layout with the live
-  Hyprland window. The live panel applies scale on confirmation and shows
-  the current resolution, refresh rate and orientation.
+  follows the new sharp reference. The live panel controls internal brightness,
+  applies session-only scale on confirmation, and shows current resolution,
+  refresh rate and orientation as read-only values. All bar panels and the
+  launcher were checked in isolation at four output scales; physical slider
+  and multi-output visual acceptance remain pending.
 - **Volume design.** The independent [Volume panel](docs/visual/straight-bar/volume/README.md)
   places output and microphone first, opens with focus on the output slider
   and groups sample application controls under a collapsible row.

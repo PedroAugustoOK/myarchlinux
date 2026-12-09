@@ -9,6 +9,8 @@ ComboBox {
 
     required property string fontFamily
     property bool filled: false
+    property bool underline: true
+    property bool alignRight: false
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color accent: DesktopTheme.colors.accent
 
@@ -34,7 +36,7 @@ ComboBox {
             anchors.bottom: parent.bottom
             width: parent.width
             height: 1
-            visible: !picker.activeFocus && !picker.filled
+            visible: picker.underline && !picker.activeFocus && !picker.filled
             color: DesktopTheme.colors.divider
         }
     }
@@ -44,6 +46,7 @@ ComboBox {
         color: picker.foreground
         font: picker.font
         verticalAlignment: Text.AlignVCenter
+        horizontalAlignment: picker.alignRight ? Text.AlignRight : Text.AlignLeft
         elide: Text.ElideRight
     }
 

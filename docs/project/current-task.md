@@ -328,3 +328,35 @@
   and geometry across integer and fractional scales in isolated sessions.
   Validate the installed live window, document evidence and limitations,
   deploy the reviewed changes and publish the result.
+
+### Monitor redesign result and review
+
+- Rebuilt the monitor window around the owner's sharp reference, retaining
+  real display names, theme colors, keyboard navigation and the existing
+  scale draft. The [monitor guide](../visual/straight-bar/monitors/README.md)
+  records a synthetic capture, the source image checksum and the live versus
+  preview control boundary. Resolution, refresh rate and orientation remain
+  read-only in the live window; scale applies only for the current session.
+- Installed official Arch `brightnessctl` 0.5.1-3 and integrated a live
+  internal-display slider with the existing asynchronous backlight backend.
+  Reads and writes are serialized, failures are shown, external displays are
+  excluded, and multiple internal outputs disable the unmapped control. The
+  active graphical seat successfully wrote the existing brightness value;
+  an actual brightness change still needs owner acceptance.
+- The straight-bar suite passed 18 Python tests and 48 Qt cases. An isolated
+  nested Hyprland test checked 13 panels and the launcher at 100%, 125%, 150%
+  and 200%, including compact fitting, window pixel ratios, queued brightness
+  requests with failures and retry, and a rotated second output. The live
+  output remained at its observed 100% scale throughout. Visual inspection
+  confirmed that the deployed window reads the real monitor and brightness.
+- Next action: the owner can adjust brightness and inspect the panel at the
+  physical seat, then select a scale if desired. Physical multi-output sizing
+  and brightness acceptance remain open; a reload restores configured scale.
+- Recovery: the pre-deployment runtime files are in the root-owned temporary
+  directory `/tmp/myarch-monitor-backup.xeOoZ2` until reboot or temporary-file
+  cleanup. To restore them, copy its five files into
+  `/usr/local/share/myarchlinux/experiments/visual/straight-bar/` with root
+  permissions and touch the restored `shell.qml` to reload the shell. The
+  comparison base `c72dd1a` also preserves the prior tracked sources; installed
+  files can differ from tracked sources, so it is not a substitute for the
+  temporary runtime backup. The added `brightnessctl` package is independent.

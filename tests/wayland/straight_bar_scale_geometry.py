@@ -1,0 +1,311 @@
+"""Measure shell surfaces at several scales in a private nested compositor.
+
+Requires an extracted Labwc tree with its libraries and a DRM render node.
+The probe never uses the caller's Wayland, Hyprland or D-Bus sockets.
+"""
+import argparse
+from contextlib import ExitStack
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import time
+
+
+ROOT = Path(__file__).resolve().parents[2]
+PANELS = {
+    "archMenu": "myarch-arch-menu", "record": "myarch-screenrecord",
+    "calendar": "myarch-calendar", "clipboard": "myarch-clipboard",
+    "wifi": "myarch-wifi", "bluetooth": "myarch-bluetooth",
+    "volume": "myarch-volume", "monitor": "myarch-monitor",
+    "notifications": "myarch-notifications", "ai": "myarch-agent",
+    "systemTray": "myarch-tray", "themes": "myarch-themes",
+    "wallpapers": "myarch-wallpapers",
+}
+
+
+def wait_for(description, probe, timeout=10):
+    deadline = time.monotonic() + timeout
+    error = None
+    while time.monotonic() < deadline:
+        try:
+            value = probe()
+            if value:
+                return value
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            error = exc
+        time.sleep(0.05)
+    raise RuntimeError(f"Timed out waiting for {description}: {error}")
+
+
+def stop(process):
+    if process.poll() is None:
+        process.terminate()
+        try:
+            process.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+
+
+def run(labwc_root, render_node):
+    labwc = labwc_root / "usr/bin/labwc"
+    if not labwc.is_file() or not render_node.is_char_device():
+        raise ValueError("Provide an extracted Labwc tree and a DRM render node")
+    # Hyprland's instance signature is long; keep Unix socket paths below 108 bytes.
+    with tempfile.TemporaryDirectory(prefix="ms-", dir="/tmp") as temporary, ExitStack() as cleanup:
+        base = Path(temporary)
+        for name in ("runtime", "home", "config", "cache", "state"):
+            (base / name).mkdir(mode=0o700)
+        env = {
+            "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": str(base / "home"),
+            "XDG_RUNTIME_DIR": str(base / "runtime"), "XDG_CONFIG_HOME": str(base / "config"),
+            "XDG_CACHE_HOME": str(base / "cache"), "XDG_STATE_HOME": str(base / "state"),
+            "DBUS_SESSION_BUS_ADDRESS": f"unix:path={base}/no-session-bus",
+            "DBUS_SYSTEM_BUS_ADDRESS": f"unix:path={base}/no-system-bus",
+            "QT_QPA_PLATFORM": "wayland", "QT_QUICK_BACKEND": "software",
+            "HYPRLAND_NO_SD_VARS": "1", "HYPRLAND_NO_RT": "1",
+            "MYARCH_THEME_TEST_NO_RETINT": "1", "GSETTINGS_BACKEND": "memory",
+            "MYARCH_LAUNCHER": "session", "MYARCH_MONITORS": "hyprland",
+            "MYARCH_NOTIFICATIONS": "disabled", "QS_DISABLE_FILE_WATCHER": "1",
+        }
+
+        def start(command, name, process_env):
+            with (base / f"{name}.log").open("wb") as output:
+                process = subprocess.Popen(command, env=process_env, stdout=output, stderr=subprocess.STDOUT)
+            cleanup.callback(stop, process)
+            return process
+
+        def command(*args):
+            return subprocess.check_output(args, env=env, text=True, timeout=5).strip()
+
+        parent_env = {**env, "LD_LIBRARY_PATH": str(labwc_root / "usr/lib"),
+                      "WLR_BACKENDS": "headless", "WLR_HEADLESS_OUTPUTS": "1",
+                      "WLR_RENDERER": "gles2", "WLR_RENDER_DRM_DEVICE": str(render_node)}
+        start([str(labwc)], "labwc", parent_env)
+        parent_socket = wait_for("private parent socket", lambda: next(
+            (entry for entry in (base / "runtime").glob("wayland-*") if entry.is_socket()), None))
+        visual = base / "visual"
+        shutil.copytree(ROOT / "experiments/visual/straight-bar", visual / "straight-bar")
+        shutil.copytree(ROOT / "experiments/visual/preview/wallpapers", visual / "preview/wallpapers")
+        shell = visual / "straight-bar/shell.qml"
+        launcher = visual / "straight-bar/LauncherSurface.qml"
+        # Exercise the real QML queue against a private fake device, never sysfs.
+        (visual / "straight-bar/backlight.py").write_text('''import json, os, pathlib, sys, time
+root = pathlib.Path(os.environ["XDG_RUNTIME_DIR"])
+state = root / "fake-brightness"
+value = int(state.read_text()) if state.exists() else 70
+time.sleep(0.12)
+if (root / "fake-brightness-fail").exists() and sys.argv[1] == "--absolute":
+    print(json.dumps({"error": "write-failed"}))
+else:
+    value = int(sys.argv[2]) if sys.argv[1] == "--absolute" else max(1, min(100, value + int(sys.argv[1])))
+    state.write_text(str(value))
+    print(json.dumps({"percent": value}))
+''')
+        launcher.write_text(launcher.read_text().replace('    id: surface\n',
+            '    id: surface\n    readonly property alias testLauncher: launcher\n', 1))
+        source = shell.read_text().replace('            id: barWindow\n',
+            '            id: barWindow\n            readonly property alias testLauncherSurface: launcherSurface\n', 1)
+        source = source.replace('                    backlight: backlightBackend.item\n',
+                                '                    backlight: testBacklight\n', 1)
+        hook = '''    property int testBrightnessEvents: 0
+    Connections {
+        target: backlightBackend.item
+        ignoreUnknownSignals: true
+        function onLevelRead(value: int): void { shell.testBrightnessEvents++ }
+    }
+    QtObject {
+        id: testBacklight
+        property int percent: 70
+        property string lastError: ""
+        function refresh(): bool { return true }
+        function setAbsolute(value: real): bool { percent = value; return true }
+    }
+    IpcHandler {
+        target: "geometryTest"
+        function state(name: string): string {
+            const bar = shell.currentBar
+            const surface = name === "launcher" ? bar?.testLauncherSurface : bar?.panels[name]
+            const panel = name === "launcher" ? surface?.testLauncher : surface?.panel
+            return JSON.stringify({ screenWidth: bar?.screen?.width, screenHeight: bar?.screen?.height,
+                screenRatio: bar?.screen?.devicePixelRatio, windowRatio: bar?.devicePixelRatio,
+                surfaceRatio: surface?.devicePixelRatio, width: surface?.width, height: surface?.height,
+                panelX: panel?.x, panelY: panel?.y, panelWidth: panel?.width, panelHeight: panel?.height,
+                launcherStatus: name === "launcher" ? panel?.statusText : "" })
+        }
+        function requestScale(output: string, value: real): bool {
+            const panel = shell.currentBar?.panels.monitor.panel
+            if (!panel || !panel.liveScaleEnabled || panel.scaleChanging)
+                return false
+            const selected = panel.displays.findIndex(entry => entry.port === output)
+            if (selected < 0)
+                return false
+            panel.selectDisplay(selected)
+            const index = panel.liveScales.indexOf(value)
+            if (index < 0)
+                return false
+            panel.changeScale(index)
+            panel.applyDraft()
+            return true
+        }
+        function brightnessRead(): bool { return backlightBackend.item?.refresh() ?? false }
+        function brightnessSet(value: real): bool { return backlightBackend.item?.setAbsolute(value) ?? false }
+        function brightnessAdjust(step: int): bool { return backlightBackend.item?.request(step) ?? false }
+        function brightnessState(): string {
+            const item = backlightBackend.item
+            return JSON.stringify({ percent: item?.percent, error: item?.lastError,
+                running: item?.running, queued: item?.queued, events: shell.testBrightnessEvents })
+        }
+    }
+'''
+        shell.write_text(source.replace("    SystemClock {", hook + "\n    SystemClock {", 1))
+        config = base / "hyprland.lua"
+        config.write_text('hl.config({ animations = { enabled = false }, xwayland = { enabled = false } })\n')
+        start(["Hyprland", "-c", str(config)], "hyprland", {**env, "WAYLAND_DISPLAY": parent_socket.name})
+        child_socket = wait_for("private nested socket", lambda: next(
+            (entry for entry in (base / "runtime").glob("wayland-*")
+             if entry != parent_socket and entry.is_socket()), None))
+        try:
+            signature = wait_for("private Hyprland IPC", lambda: next(
+                (entry.parent.name for entry in (base / "runtime").glob("hypr/*/.socket.sock") if entry.is_socket()), None))
+        except RuntimeError:
+            print((base / "hyprland.log").read_text(errors="replace")[-2500:].replace(str(base), "[private]"))
+            raise
+        env.update(WAYLAND_DISPLAY=child_socket.name, HYPRLAND_INSTANCE_SIGNATURE=signature)
+        start(["quickshell", "-n", "-p", str(shell)], "shell", env)
+
+        def monitors():
+            return {item["name"]: item for item in json.loads(command("hyprctl", "-j", "monitors"))}
+
+        def layers():
+            data = json.loads(command("hyprctl", "-j", "layers"))
+            return {item["namespace"]: item for output in data.values()
+                    for level in output["levels"].values() for item in level}
+
+        def ipc(*args):
+            return command("quickshell", "ipc", "-p", str(shell), "call", *args)
+
+        def geometry(name):
+            return json.loads(ipc("geometryTest", "state", name))
+
+        try:
+            wait_for("bar", lambda: "myarch-straight-bar" in layers())
+            assert ipc("geometryTest", "brightnessRead") == "true"
+            read = wait_for("brightness read", lambda: next(
+                (v for v in [json.loads(ipc("geometryTest", "brightnessState"))]
+                 if v.get("percent") == 70 and not v.get("running")), None))
+            assert read["events"] == 0, read
+            assert ipc("geometryTest", "brightnessSet", "-1") == "false"
+            assert ipc("geometryTest", "brightnessSet", "80") == "true"
+            assert ipc("geometryTest", "brightnessSet", "60") == "true"
+            assert ipc("geometryTest", "brightnessAdjust", "5") == "true"
+            adjusted = wait_for("queued brightness changes", lambda: next(
+                (v for v in [json.loads(ipc("geometryTest", "brightnessState"))]
+                 if v.get("percent") == 65 and not v.get("running") and not v.get("queued")), None))
+            assert adjusted["events"] == 1, adjusted
+            failure = base / "runtime/fake-brightness-fail"
+            failure.touch()
+            assert ipc("geometryTest", "brightnessSet", "55") == "true"
+            failed = wait_for("failed brightness write", lambda: next(
+                (v for v in [json.loads(ipc("geometryTest", "brightnessState"))]
+                 if v.get("error") == "write-failed" and not v.get("running")), None))
+            assert failed["percent"] == 65, failed
+            failure.unlink()
+            assert ipc("geometryTest", "brightnessSet", "75") == "true"
+            wait_for("brightness retry", lambda: next(
+                (v for v in [json.loads(ipc("geometryTest", "brightnessState"))]
+                 if v.get("percent") == 75 and not v.get("error") and not v.get("running")), None))
+            print("brightness read, queue, failure and retry passed with private fake device", flush=True)
+            original, = monitors()
+            assert command("hyprctl", "output", "create", "headless", "eDP-PROBE") == "ok"
+            wait_for("headless output", lambda: "eDP-PROBE" in monitors())
+            assert command("hyprctl", "eval", 'hl.monitor({ output = "eDP-PROBE", mode = "1920x1080@60", position = "0x0", scale = 1 })') == "ok"
+            assert command("hyprctl", "output", "remove", original) == "ok"
+            wait_for("bar on isolated output", lambda: set(monitors()) == {"eDP-PROBE"}
+                     and "myarch-straight-bar" in layers())
+            initial = monitors()["eDP-PROBE"]
+            baseline = {}
+            for scale in (1, 1.25, 1.5, 2):
+                wait_for("monitor scale control", lambda: ipc("geometryTest", "requestScale", "eDP-PROBE", str(scale)) == "true")
+                output = wait_for("output scale", lambda: next(
+                    (m for m in [monitors()["eDP-PROBE"]] if abs(m["scale"] - scale) < 0.001), None))
+                assert (output["width"], output["height"], output["transform"]) == (
+                    initial["width"], initial["height"], initial["transform"]), (scale, output)
+                width, height = round(output["width"] / scale), round(output["height"] / scale)
+                state = wait_for("Qt screen geometry", lambda: next(
+                    (g for g in [geometry("monitor")]
+                     if g.get("screenWidth") == width and g.get("screenHeight") == height), None))
+                assert state["screenRatio"] > 0 and state["windowRatio"] > 0, (scale, state)
+                bar = layers()["myarch-straight-bar"]
+                assert bar["w"] == width and bar["h"] == 26, (scale, bar)
+                assert abs(state["windowRatio"] - scale) < 0.01, (scale, state)
+                monitor_ratio = None
+                monitor_size = None
+                for name, namespace in PANELS.items():
+                    assert ipc("panel", "toggle", name) == "true", name
+                    layer = wait_for(namespace, lambda: layers().get(namespace))
+                    g = geometry(name)
+                    assert 0 <= layer["x"] and 0 <= layer["y"], (scale, name, layer)
+                    assert layer["x"] + layer["w"] <= width and layer["y"] + layer["h"] <= height, (scale, name, layer)
+                    assert g["panelWidth"] <= g["width"] and g["panelHeight"] <= g["height"], (scale, name, g)
+                    opened = wait_for("panel fractional ratio", lambda: next(
+                        (item for item in [geometry(name)]
+                         if abs(item.get("surfaceRatio", 0) - scale) < 0.01), None))
+                    if scale == 1:
+                        baseline[name] = (layer["w"], layer["h"])
+                    else:
+                        original_width, original_height = baseline[name]
+                        assert layer["w"] == min(original_width, width - 16), (scale, name, layer, baseline[name])
+                        if original_height <= height - 42:
+                            assert layer["h"] == original_height, (scale, name, layer, baseline[name])
+                    if name == "monitor":
+                        monitor_ratio = opened["surfaceRatio"]
+                        monitor_size = (layer["w"], layer["h"])
+                    ipc("panel", "toggle", name)
+                    wait_for("panel close", lambda: namespace not in layers())
+                ipc("launcher", "toggle")
+                layer = wait_for("launcher", lambda: layers().get("myarch-launcher"))
+                g = geometry("launcher")
+                assert layer["w"] == width and layer["h"] == height, (scale, layer)
+                assert 0 <= g["panelX"] and 0 <= g["panelY"], (scale, g)
+                assert g["panelX"] + g["panelWidth"] <= width and g["panelY"] + g["panelHeight"] <= height, (scale, g)
+                launcher_state = wait_for("launcher fractional ratio", lambda: next(
+                    (item for item in [geometry("launcher")]
+                     if abs(item.get("surfaceRatio", 0) - scale) < 0.01 and item.get("launcherStatus") == ""), None))
+                if scale == 1:
+                    baseline["launcher"] = (launcher_state["panelWidth"], launcher_state["panelHeight"])
+                else:
+                    assert (launcher_state["panelWidth"], launcher_state["panelHeight"]) == baseline["launcher"], (scale, launcher_state)
+                ipc("launcher", "toggle")
+                wait_for("launcher close", lambda: "myarch-launcher" not in layers())
+                print(f"scale={scale:g} logical={width}x{height} screenRatio={state['screenRatio']} "
+                      f"windowRatio={state['windowRatio']} monitorRatio={monitor_ratio} monitorSize={monitor_size} "
+                      f"panels={len(PANELS)} launcher=ok", flush=True)
+            assert command("hyprctl", "output", "create", "headless", "MYARCH-ROTATED") == "ok"
+            wait_for("second output", lambda: "MYARCH-ROTATED" in monitors())
+            assert command("hyprctl", "eval", 'hl.monitor({ output = "MYARCH-ROTATED", mode = "1920x1080@60", position = "1920x0", scale = 1, transform = 1 })') == "ok"
+            before = wait_for("rotated output", lambda: next(
+                (m for m in [monitors()["MYARCH-ROTATED"]] if m["transform"] == 1 and m["x"] == 1920), None))
+            wait_for("second output control", lambda: ipc("geometryTest", "requestScale", "MYARCH-ROTATED", "1.25") == "true")
+            after = wait_for("rotated output scale", lambda: next(
+                (m for m in [monitors()["MYARCH-ROTATED"]] if abs(m["scale"] - 1.25) < 0.001), None))
+            fields = ("width", "height", "x", "y", "transform")
+            assert tuple(before[key] for key in fields) == tuple(after[key] for key in fields), (before, after)
+            print("scale change preserved mode, position and rotation on second output", flush=True)
+        except Exception:
+            for name in ("labwc", "hyprland", "shell"):
+                log = base / f"{name}.log"
+                if log.exists():
+                    print(f"{name}:\n" + log.read_text(errors="replace")[-1800:].replace(str(base), "[private]"))
+            raise
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--labwc-root", type=Path, required=True)
+    parser.add_argument("--render-node", type=Path, default=Path("/dev/dri/renderD128"))
+    options = parser.parse_args()
+    run(options.labwc_root.resolve(), options.render_node.resolve())

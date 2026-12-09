@@ -1092,6 +1092,72 @@ TestCase {
         return test_wireless_data()
     }
 
+    Component {
+        id: backlightFixture
+        QtObject {
+            property int percent: 70
+            property string lastError: ""
+            property int reads: 0
+            property real requested: -1
+            property bool reject: false
+            function refresh() { reads++ }
+            function setAbsolute(value) {
+                requested = value
+                lastError = ""
+                if (reject)
+                    lastError = "write-failed"
+                else
+                    percent = value
+            }
+        }
+    }
+
+    function test_monitor_live_brightness() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 700 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const backend = createTemporaryObject(backlightFixture, test)
+        const monitor = findChild(preview, "monitorPanel")
+        monitor.backlight = backend
+        monitor.monitorStatus = [
+            { name: "eDP-1", width: 1920, height: 1080, scale: 1, focused: true },
+            { name: "HDMI-A-1", width: 1920, height: 1080, scale: 1, focused: false }
+        ]
+        monitor.open()
+        tryCompare(monitor, "opened", true)
+        compare(backend.reads, 1)
+        const brightness = findChild(monitor.contentItem, "monitorBrightness")
+        verify(brightness.visible && brightness.enabled)
+        compare(brightness.value, 70)
+        brightness.focusSlider()
+        keyClick(Qt.Key_Right)
+        compare(backend.requested, 71)
+        backend.reject = true
+        keyClick(Qt.Key_Right)
+        tryCompare(brightness, "value", 71)
+        verify(findChild(monitor.contentItem, "monitorBacklightError").visible)
+        keyClick(Qt.Key_Right)
+        tryCompare(brightness, "value", 71)
+        backend.reject = false
+        backend.lastError = ""
+        monitor.selectDisplay(1)
+        verify(!brightness.visible)
+        compare(backend.reads, 1)
+        monitor.selectDisplay(0)
+        compare(backend.reads, 2)
+        monitor.monitorStatus = [
+            { name: "eDP-1", width: 1920, height: 1080, scale: 1, focused: true },
+            { name: "eDP-2", width: 1920, height: 1080, scale: 1, focused: false }
+        ]
+        verify(brightness.visible && !brightness.enabled)
+        verify(findChild(monitor.contentItem, "monitorBacklightError").visible)
+        monitor.selectDisplay(1)
+        compare(backend.reads, 2)
+    }
+
     function test_monitors_hyprland_status() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

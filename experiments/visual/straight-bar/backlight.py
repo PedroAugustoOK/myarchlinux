@@ -33,14 +33,17 @@ def devices(root):
             yield device, maximum, current
 
 
-def update(root, step):
+def update(root, step, absolute=None):
     selected = next(devices(root), None)
     if selected is None:
         return {"error": "unavailable"}
     device, maximum, current = selected
-    if step:
-        amount = max(1, round(maximum * abs(step) / 100))
-        target = max(1, min(maximum, current + (amount if step > 0 else -amount)))
+    if step or absolute is not None:
+        if absolute is not None:
+            target = max(1, min(maximum, round(maximum * absolute / 100)))
+        else:
+            amount = max(1, round(maximum * abs(step) / 100))
+            target = max(1, min(maximum, current + (amount if step > 0 else -amount)))
         if target != current:
             try:
                 subprocess.run([BRIGHTNESSCTL, "--class", "backlight", "--device", device.name, "set", str(target)],
@@ -55,11 +58,16 @@ def update(root, step):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", type=int, help="change in percentage points, or zero to read the current level")
+    parser.add_argument("step", nargs="?", type=int, help="change in percentage points, or zero to read the current level")
+    parser.add_argument("--absolute", type=int, help="set the level to this percentage")
     options = parser.parse_args()
-    if not -100 <= options.step <= 100:
+    if (options.step is None) == (options.absolute is None):
+        parser.error("specify either a step or an absolute percentage")
+    if options.step is not None and not -100 <= options.step <= 100:
         parser.error("step must be between -100 and 100")
-    print(json.dumps(update(BACKLIGHT, options.step)))
+    if options.absolute is not None and not 0 <= options.absolute <= 100:
+        parser.error("absolute percentage must be between 0 and 100")
+    print(json.dumps(update(BACKLIGHT, options.step or 0, options.absolute)))
 
 
 if __name__ == "__main__":

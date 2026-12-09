@@ -57,5 +57,19 @@ class StraightBarBacklightTest(unittest.TestCase):
         self.assertEqual((device / "brightness").read_text(), "25")
         self.assertEqual(BACKLIGHT.update(self.root, 0), {"percent": 25})
 
+    def test_absolute_level_is_clamped_and_does_not_repeat_a_write(self):
+        device = self.device("display", "raw", 20, 200)
+
+        def write(argv, **_kwargs):
+            (device / "brightness").write_text(argv[-1])
+
+        with patch.object(BACKLIGHT.subprocess, "run", side_effect=write) as run:
+            self.assertEqual(BACKLIGHT.update(self.root, 0, 70), {"percent": 70})
+            self.assertEqual(run.call_args.args[0][-1], "140")
+            self.assertEqual(BACKLIGHT.update(self.root, 0, 70), {"percent": 70})
+            self.assertEqual(run.call_count, 1)
+            self.assertEqual(BACKLIGHT.update(self.root, 0, 0), {"percent": 0})
+            self.assertEqual(run.call_args.args[0][-1], "1")
+
     def test_unavailable_device(self):
         self.assertEqual(BACKLIGHT.update(self.root, 5), {"error": "unavailable"})

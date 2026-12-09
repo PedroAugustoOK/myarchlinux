@@ -1,47 +1,61 @@
 # Monitors panel design
 
-The independent square panel follows the supplied
-[Monitor sketches](../README.md#volume-and-monitors). Select a numbered
-monitor to see its name and connector, then adjust brightness, resolution,
-refresh rate, scale and orientation. The diagram illustrates the sample
-monitors with their connector names.
+The December 2026 owner reference, `painel_monitores_minimalista_rounded_sharp.png`,
+is kept locally in Downloads (SHA-256
+`39b4f043779a41ff11ee40eccdea864c4681914a089920c943e87bc55d6ec789`).
+The implementation follows its sharp variant with the current theme palette,
+numbered output tiles, brightness slider, settings rows and Apply button.
+[Synthetic single-output capture](redesign-2026-12.png). The live window uses
+actual output names and values, which may differ from the reference.
 
-| Preview | Details |
+| Control | Live behavior |
 | --- | --- |
-| [Overview](overview.png) | Selected sample monitor and its settings |
-| [Live window](live.png) | Virtual Hyprland output after applying 125% scale |
-| [Pending changes](pending.png) | Pending marker, Apply and Discard actions |
-| [Identify](identify.png) | Emphasized numbers in the diagram |
-| [Compact window](compact.png) | Fixed header and keyboard focus on Apply |
-| [Historical observed outputs](observed.png) | Former read-only layout |
-| [Empty state](empty.png) | Message for zero observed outputs |
+| Display tiles | Select an observed output. |
+| Brightness | Changes the local backlight immediately for a single internal output; external monitors are not controlled. A read or write error is displayed and the slider returns to the observed value. The control is disabled if more than one internal output is observed because the backend does not map backlight devices to outputs. |
+| Resolution, refresh rate, orientation | Show observed values and are read-only. |
+| Scale | Choose a supported value and use Apply or Discard. Changes apply to the selected output for the current session; a compositor reload restores its configured scale. |
 
-Run `./experiments/visual/straight-bar/run.sh` from the repository root and
-open **Monitores**. Use the left and right arrow keys while a monitor tile is
-focused, then `Tab` or `Shift+Tab` to move between controls. Arrow keys change
-brightness in steps of one percentage point. For a settings picker, open it
-with `Space`, choose with the arrows, and confirm with `Enter`. Use `Esc` to
-close the current picker or panel.
+Brightness uses `brightnessctl` and the active graphical seat's logind access.
+The package was installed on the notebook. The slider requests a fresh value on
+opening or selecting an eligible output. Queued changes are serialized; a
+failed write does not pretend to succeed. The notebook's seat was verified by
+writing its current value back without changing the level. A physical change
+and visual acceptance of the slider remain to be checked by the owner. See the
+[runtime pilot guide](../runtime-pilots.md).
 
-Each sample monitor keeps its own draft during the preview session. The amber
-marker signals a pending draft. **Aplicar alterações** saves the selected
-draft in memory. **Descartar** restores its last applied settings.
-**Identificar** highlights the numbers in the preview diagram.
+The standalone preview uses sample values and additionally simulates editable
+resolution, refresh rate, orientation and Identify. Use the left and right
+arrows on a monitor tile, `Tab` and `Shift+Tab` to move between controls, and
+arrow keys for brightness. Open an enabled picker with `Space`, choose with
+the arrows and confirm with `Enter`; `Esc` closes the picker or panel. On a
+short screen, the panel scrolls to keep focused controls accessible.
 
-The live Hyprland panel uses the same numbered tiles and scrollable settings
-layout. It shows the observed resolution, refresh rate and orientation as
-read-only values. Select a supported **Escala**, then choose **Aplicar
-alterações** or **Descartar**. The scale applies to the selected output for
-the current session. A compositor reload restores the configured scale.
-The preview demonstrates brightness and identify controls. The live
-brightness shortcut and its on-screen indicator remain available separately.
-[Pilot guide](../runtime-pilots.md).
+## Scaling evidence
+
+The shell sizes surfaces in logical output coordinates. A private nested
+Hyprland run measured all 13 bar panels and the launcher at 100%, 125%, 150%
+and 200%, without changing the notebook's settings. The monitor panel was
+384 × 547 logical pixels at the first three scales and fitted its height to
+498 on a 960 × 540 logical output at 200%. Its mapped window reported the
+correct fractional pixel ratio; multiplying logical dimensions by output scale
+would scale them twice. The selected scale was also applied to a second,
+rotated virtual output without changing its mode, position or rotation.
+Physical multi-output visual acceptance remains pending.
+
+The test is `python tests/wayland/straight_bar_scale_geometry.py --labwc-root
+PATH_TO_EXTRACTED_LABWC`, and requires an isolated Labwc tree and DRM render
+node. See [Hyprland monitor configuration](https://wiki.hypr.land/0.55.0/configuring/basics/monitors/)
+and [Quickshell PanelWindow](https://quickshell.org/docs/v0.3.0/types/Quickshell/PanelWindow/)
+for the underlying compositor and window semantics.
 
 ## Where to edit
 
 - [MonitorPanel.qml](../../../../experiments/visual/straight-bar/MonitorPanel.qml)
-  contains the sample monitors, available modes, draft actions and layouts.
+  contains output selection, settings drafts and the layout.
+- [Backlight.qml](../../../../experiments/visual/straight-bar/Backlight.qml)
+  and [backlight.py](../../../../experiments/visual/straight-bar/backlight.py)
+  provide asynchronous brightness reads and writes.
 - [PanelPicker.qml](../../../../experiments/visual/straight-bar/PanelPicker.qml)
-  defines the square dropdown shared with Volume.
+  defines the shared square dropdown.
 - [PanelScroll.qml](../../../../experiments/visual/straight-bar/PanelScroll.qml)
   keeps the focused control within the scrolling area.

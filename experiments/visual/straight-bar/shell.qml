@@ -164,7 +164,7 @@ ShellRoot {
 
     Loader {
         id: backlightBackend
-        active: Quickshell.env("MYARCH_BACKLIGHT") === "brightnessctl"
+        active: Quickshell.env("MYARCH_BACKLIGHT") === "brightnessctl" || shell.desktopAppearance
         sourceComponent: Backlight {
             onLevelRead: percent => shell.currentBar?.levelDisplay.showBrightness(percent)
             onFailed: reason => shell.currentBar?.levelDisplay.showBrightnessError(reason)
@@ -715,6 +715,7 @@ ShellRoot {
                 WlrLayershell.namespace: "myarch-monitor"
                 panel: MonitorPanel {
                     id: monitorPanel
+                    backlight: backlightBackend.item
 
                     monitorStatus: Quickshell.env("MYARCH_MONITORS") === "hyprland"
                         ? Hyprland.monitors.values.filter(output => output.width > 0 && output.height > 0).map(output => ({
@@ -797,7 +798,10 @@ ShellRoot {
                         trayMenu.menu = item.menu
                         trayMenu.open()
                     }
-                    onClosed: trayMenu.close()
+                    onClosed: {
+                        if (trayMenu.visible)
+                            trayMenu.close()
+                    }
                 }
             }
         }

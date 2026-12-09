@@ -10,6 +10,7 @@ Popup {
     required property string fontFamily
     required property string iconFamily
     property var monitorStatus: null
+    property var backlight: null
     property bool liveScaleEnabled: false
     property bool scaleChanging: false
     property string scaleMessage: ""
@@ -64,6 +65,10 @@ Popup {
     ]
     property var drafts: applied.map(settings => Object.assign({}, settings))
     readonly property var display: displays[selectedDisplay] ?? null
+    readonly property bool internalDisplay: !!display && /^(eDP|LVDS|DSI)-/i.test(display.port)
+    // The backlight backend selects a system device, not an output-specific one.
+    readonly property bool backlightMapped: internalDisplay
+        && displays.filter(output => /^(eDP|LVDS|DSI)-/i.test(output.port)).length === 1
     readonly property var liveScales: display?.scales ?? []
     readonly property real liveScale: pendingOutput && display?.port === pendingOutput ? pendingScale : (display?.scale ?? 1)
     readonly property var draft: isPreview ? drafts[selectedDisplay] : {
@@ -77,13 +82,15 @@ Popup {
     objectName: "monitorPanel"
     width: Math.min(384, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: 14
+    padding: width < 330 ? 14 : 22
     focus: true
     closePolicy: Popup.CloseOnEscape
 
     onOpened: {
         scroll.resetScroll()
         displayFocusRequested(selectedDisplay)
+        if (!isPreview && backlightMapped)
+            backlight?.refresh()
     }
     onClosed: {
         identifying = false
@@ -104,6 +111,8 @@ Popup {
             selectedOutput = displays[index].port
         message = ""
         displayFocusRequested(index)
+        if (!isPreview && backlightMapped)
+            backlight?.refresh()
     }
 
     function hasChanges(index: int): bool {
@@ -176,20 +185,6 @@ Popup {
             id: header
             spacing: 10
 
-            Rectangle {
-                implicitWidth: 34
-                implicitHeight: 34
-                color: DesktopTheme.colors.raised
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "\uef5b"
-                    color: panel.accent
-                    font.family: panel.iconFamily
-                    font.pixelSize: 22
-                }
-            }
-
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 1
@@ -200,10 +195,6 @@ Popup {
                     font.weight: Font.Medium
                     font.pixelSize: 20
                     color: panel.foreground
-                }
-                StatusLabel {
-                    text: panel.isPreview ? qsTr("Prévia · %1 monitores").arg(panel.displays.length)
-                        : panel.liveScaleEnabled ? qsTr("Hyprland · Escala da sessão") : qsTr("Hyprland · Somente leitura")
                 }
             }
         }
@@ -236,14 +227,14 @@ Popup {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: Math.max(78, diagram.implicitHeight + 12)
+                    implicitHeight: Math.max(150, diagram.implicitHeight + 20)
                     color: panel.tile
 
                     Flow {
                         id: diagram
                         readonly property int columns: Math.max(1, Math.min(panel.displays.length,
-                            Math.floor((parent.width - 12 + spacing) / 98)))
-                        width: panel.isPreview ? 206 : columns * 98 - spacing
+                            Math.floor((parent.width - 12 + spacing) / 136)))
+                        width: columns * 136 - spacing
                         anchors.centerIn: parent
                         spacing: 8
 
@@ -259,8 +250,8 @@ Popup {
                                 readonly property bool hasDraft: panel.hasChanges(index)
 
                                 objectName: "monitorDisplay" + index
-                                implicitWidth: panel.isPreview && index === 0 ? 108 : 90
-                                implicitHeight: panel.isPreview && index !== 0 ? 47 : 51
+                                implicitWidth: 128
+                                implicitHeight: 112
                                 padding: 4
                                 Accessible.name: qsTr("Monitor %1, %2").arg(index + 1).arg(modelData.port)
                                 Accessible.description: hasDraft ? qsTr("Alterações pendentes") : ""
@@ -280,17 +271,12 @@ Popup {
                                     }
                                 }
 
-                                background: Rectangle {
-                                    border.width: screenTile.activeFocus || panel.identifying ? 2 : 1
-                                    border.color: screenTile.activeFocus ? panel.foreground
-                                        : screenTile.selected || panel.identifying ? panel.accent : DesktopTheme.colors.border
-                                    color: screenTile.selected || screenTile.hovered ? DesktopTheme.colors.raised : DesktopTheme.colors.tile
-                                }
+                                background: Item {}
 
                                 Rectangle {
                                     anchors.top: parent.top
                                     anchors.right: parent.right
-                                    anchors.margins: 6
+                                    anchors.margins: 10
                                     width: 6
                                     height: 6
                                     color: panel.pendingColor
@@ -298,19 +284,33 @@ Popup {
                                 }
 
                                 contentItem: ColumnLayout {
-                                    spacing: 1
+                                    spacing: 8
 
-                                    Text {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        text: String(screenTile.index + 1)
-                                        font.family: panel.fontFamily
-                                        font.weight: Font.Medium
-                                        font.pixelSize: panel.identifying ? 18 : 13
-                                        color: panel.foreground
+                                    Rectangle {
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 70
+                                        color: DesktopTheme.colors.frame
+                                        opacity: 1
+                                        border.width: 2
+                                        border.color: screenTile.selected || screenTile.activeFocus || panel.identifying
+                                            ? panel.accent : DesktopTheme.colors.border
+
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: String(screenTile.index + 1)
+                                            font.family: panel.fontFamily
+                                            font.pixelSize: panel.identifying ? 20 : 18
+                                            color: panel.accent
+                                        }
                                     }
                                     StatusLabel {
+                                        Layout.fillWidth: true
                                         Layout.alignment: Qt.AlignHCenter
-                                        text: screenTile.modelData.port
+                                        horizontalAlignment: Text.AlignHCenter
+                                        text: screenTile.modelData.name || screenTile.modelData.port
+                                        font.family: "monospace"
+                                        font.pixelSize: 13
+                                        elide: Text.ElideRight
                                     }
                                 }
                             }
@@ -318,70 +318,52 @@ Popup {
                     }
                 }
 
-                Rectangle {
+                RowLayout {
                     Layout.fillWidth: true
-                    implicitHeight: 47
-                    color: DesktopTheme.colors.selected
+                    Layout.preferredHeight: 48
+                    spacing: 10
+                    visible: panel.isPreview || panel.internalDisplay
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 9
-                        anchors.rightMargin: 9
-                        spacing: 9
-
-                        Text {
-                            text: "\uef5b"
-                            font.family: panel.iconFamily
-                            font.pixelSize: 20
-                            color: panel.accent
-                        }
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 1
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: panel.display?.name ?? ""
-                                font.family: panel.fontFamily
-                                font.weight: Font.Medium
-                                font.pixelSize: 13
-                                color: panel.foreground
-                                elide: Text.ElideRight
-                            }
-                            StatusLabel {
-                                Layout.fillWidth: true
-                                text: {
-                                    if (!panel.display)
-                                        return ""
-                                    const role = panel.isPreview
-                                        ? (panel.selectedDisplay === 0 ? qsTr("Principal") : qsTr("Auxiliar"))
-                                        : (panel.display.focused ? qsTr("Em foco") : qsTr("Ativo"))
-                                    return panel.display.name === panel.display.port ? role : panel.display.port + " · " + role
-                                }
-                                elide: Text.ElideRight
-                            }
-                        }
-                    }
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 3
-                    visible: panel.isPreview
-
-                    StatusLabel {
-                        text: qsTr("Brilho")
-                        color: panel.foreground
-                        font.pixelSize: 13
+                    Text {
+                        text: "\ue518"
+                        font.family: panel.iconFamily
+                        font.pixelSize: 20
+                        color: panel.secondary
                     }
                     PanelLevel {
+                        id: brightnessControl
                         objectName: "monitorBrightness"
                         fontFamily: panel.fontFamily
                         Accessible.name: qsTr("Brilho")
                         square: true
-                        value: panel.draft.brightness ?? 0
-                        onMoved: panel.edit({ brightness: value })
+                        enabled: panel.isPreview || (panel.backlightMapped && (panel.backlight?.percent ?? -1) >= 0)
+                        value: panel.isPreview ? panel.draft.brightness ?? 0 : Math.max(0, panel.backlight?.percent ?? 0)
+                        onMoved: {
+                            if (panel.isPreview)
+                                panel.edit({ brightness: value })
+                            else
+                                panel.backlight?.setAbsolute(value)
+                        }
                     }
+                }
+
+                Connections {
+                    target: panel.backlight
+                    ignoreUnknownSignals: true
+                    function onLastErrorChanged() {
+                        if (panel.backlight?.lastError)
+                            brightnessControl.value = Qt.binding(() => Math.max(0, panel.backlight?.percent ?? 0))
+                    }
+                }
+
+                StatusLabel {
+                    objectName: "monitorBacklightError"
+                    Layout.fillWidth: true
+                    visible: !panel.isPreview && panel.internalDisplay
+                        && (!panel.backlightMapped || !!panel.backlight?.lastError)
+                    text: panel.backlightMapped ? qsTr("Não foi possível ajustar o brilho.")
+                        : qsTr("Brilho indisponível para múltiplas telas internas.")
+                    wrapMode: Text.WordWrap
                 }
 
                 Rectangle {
@@ -403,7 +385,7 @@ Popup {
                         onActivated: index => panel.changeResolution(index)
                     }
                     Setting {
-                        label: qsTr("Taxa de atualização")
+                        label: qsTr("Taxa")
                         objectName: "monitorRefresh"
                         enabled: panel.isPreview
                         model: panel.display?.rates[panel.draft.resolution] ?? []
@@ -429,15 +411,11 @@ Popup {
                     }
                 }
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: 1
-                    color: DesktopTheme.colors.divider
-                }
-
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 6
+
+                    Item { Layout.fillWidth: true; visible: !panel.isPreview }
 
                     MonitorButton {
                         id: identify
@@ -454,13 +432,17 @@ Popup {
                     MonitorButton {
                         id: applyButton
                         objectName: "monitorApply"
-                        Layout.fillWidth: true
-                        text: qsTr("Aplicar alterações")
-                        textColor: enabled ? "#21192c" : panel.secondary
+                        Layout.fillWidth: panel.isPreview
+                        Layout.preferredWidth: panel.isPreview ? -1 : 112
+                        text: qsTr("Aplicar")
+                        implicitHeight: 42
+                        textAlignment: Text.AlignHCenter
+                        textPixelSize: 16
+                        textColor: enabled ? DesktopTheme.colors.frame : panel.secondary
                         enabled: panel.pending && (panel.isPreview || (panel.liveScaleEnabled && !panel.scaleChanging))
 
                         background: Rectangle {
-                            color: !applyButton.enabled ? panel.tile : applyButton.hovered ? "#dfd1fa" : panel.accent
+                            color: !applyButton.enabled ? panel.tile : panel.accent
                             border.color: panel.foreground
                             border.width: applyButton.activeFocus ? 2 : 0
                         }
@@ -524,13 +506,16 @@ Popup {
         signal activated(int index)
 
         Layout.fillWidth: true
+        Layout.preferredHeight: 44
 
         Text {
             Layout.fillWidth: true
             text: setting.label
-            color: panel.foreground
+            color: panel.secondary
             font.family: panel.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: 16
+            Layout.preferredHeight: 44
+            verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
         PanelPicker {
@@ -538,10 +523,15 @@ Popup {
 
             objectName: setting.objectName + "Picker"
             Layout.fillWidth: false
-            Layout.preferredWidth: 150
-            filled: true
+            Layout.preferredWidth: 170
+            filled: false
+            underline: false
+            alignRight: true
+            opacity: setting.enabled ? 1 : 0.65
+            font.pixelSize: 16
             fontFamily: panel.fontFamily
             Accessible.name: setting.label
+            Accessible.description: setting.enabled ? "" : qsTr("Somente leitura nesta sessão")
             onActivated: index => setting.activated(index)
         }
     }
