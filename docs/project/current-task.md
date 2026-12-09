@@ -2,7 +2,7 @@
 
 - **Round** `install-greetd`
 - **Roadmap item** [Graphical login](../../ROADMAP.md#development-phases)
-- **Status** `Prepared`
+- **Status** `In progress`
 - **Comparison base** `453b8ef2d5a65d1746193f99165c6a7151c7fb2c`
 - **Work branch** `main`
 - **Authorization** The owner requested installation and configuration of greetd.
@@ -16,3 +16,30 @@
 - Enable greetd on startup after verification. Record the exact state and recovery steps.
 
 [Previous round](https://github.com/PedroAugustoOK/myarchlinux/blob/453b8ef/docs/project/current-task.md).
+
+## Installed checkpoint
+
+- Installed Arch packages greetd 0.10.3 and Cage 0.3.1. The greetd
+  system account runs the graphical greeter from a root-owned snapshot at
+  `/usr/local/share/myarchlinux/experiments/visual`. The snapshot includes
+  the MyArch Hyprland session and bar, including wallpaper fixtures.
+- Configured `/etc/greetd/config.toml` to use tty3, the Brazilian
+  keyboard and the selected notebook account. Enabled greetd as the display
+  manager for the graphical boot target. The local
+  `/etc/systemd/system/greetd.service` keeps tty1 available and conflicts
+  with getty on tty3. `systemctl show display-manager.service` confirmed
+  that the local unit is loaded.
+- A separate transient greetd instance started on tty3. The logind greeter
+  session, Cage and Quickshell processes are running. The user's existing
+  tty2 desktop and tty1 console remain available. A physical authentication
+  and Hyprland handoff is awaiting the owner. The startup unit has not been
+  exercised by reboot, and logind authorization for power controls is pending.
+- Recovery over SSH is `sudo systemctl disable greetd.service`, then
+  `sudo systemctl stop myarch-greetd-trial.service`. To restore the vendor
+  configuration and unit, copy
+  `/var/backups/myarch-greetd/config.original.toml` to
+  `/etc/greetd/config.toml`, remove the locally created
+  `/etc/systemd/system/greetd.service`, and run
+  `sudo systemctl daemon-reload`. Ctrl+Alt+F1 reaches the original TTY.
+  Preserve the existing snapshot until it is reconciled with subsequent
+  repository changes.

@@ -16,11 +16,10 @@ maps the design, tests and evidence.
   `tty1` available for recovery. After reboot, the session and MyArch
   bar were started again manually. The installed Helcanium browser opened
   a test link as a native Wayland window.
-- **Graphical login candidate.** The owner's reference is implemented
-  in a Qt preview and a Quickshell greetd candidate. The isolated client
-  passed authentication protocol checks under Qt offscreen and Cage. It
-  displays the selected account and provides restart and shutdown confirmation.
-  [Design and physical trial](docs/visual/greeter/README.md).
+- **Graphical login.** greetd and Cage are installed. A transient greeter
+  runs on tty3 and greetd is enabled for the graphical boot target. The
+  [active round](docs/project/current-task.md) records physical login and
+  power authorization checks still pending and console recovery.
 - **First usable desktop configuration.** The live session has the
   application launcher, theme and wallpaper selectors, and initial
   Hyprland shortcuts. Foot is the terminal, and appearance configuration
