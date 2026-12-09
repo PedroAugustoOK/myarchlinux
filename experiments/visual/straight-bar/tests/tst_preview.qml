@@ -34,6 +34,27 @@ TestCase {
         keyClick(Qt.Key_Return)
     }
 
+    function test_screenrecord_options() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test)
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const panel = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../ScreenRecordPanel.qml")),
+            test, { parent: preview.contentItem, width: 340, height: 186, fontFamily: "sans-serif" })
+        verify(panel)
+        const requests = []
+        panel.requested.connect((mode, audio) => requests.push([mode, audio]))
+        panel.open()
+        tryCompare(panel, "opened", true)
+        const region = findChild(panel.contentItem, "recordRegion")
+        tryCompare(region, "activeFocus", true)
+        keyClick(Qt.Key_Space)
+        compare(requests, [["region", true]])
+        tryCompare(panel, "visible", false)
+    }
+
     function test_appearance_pickers() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

@@ -15,6 +15,8 @@ end)
 
 hl.bind("SUPER + Return", hl.dsp.exec_cmd(quote_shell(bar_directory .. "/myarch-foot.py")))
 hl.bind("SUPER + Space", hl.dsp.exec_cmd(ipc .. "launcher toggle"))
+hl.bind("PRINT", hl.dsp.exec_cmd(quote_shell(bar_directory .. "/screenshot.sh")))
+hl.bind("ALT + PRINT", hl.dsp.exec_cmd(ipc .. "recording toggle"))
 
 -- Reserve Super+Ctrl for system configuration.
 hl.bind("SUPER + CTRL + T", hl.dsp.exec_cmd(ipc .. "panel toggle themes"))

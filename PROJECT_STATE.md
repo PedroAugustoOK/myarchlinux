@@ -36,6 +36,11 @@ maps the design, tests and evidence.
   color updates. The GTK portal reports the dark appearance preference.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.
+- **Screenshot and recording.** Print opens Omasnap; Alt+Print opens the
+  recording options or stops the current recording. The live notebook's
+  Intel GPU successfully encoded a test video with system audio. Region
+  selection and screenshot editing still need physical-seat acceptance.
+  [Usage, dependencies and evidence](docs/visual/straight-bar/capture.md).
 - **Notebook language.** The system and user manager default to Brazilian
   Portuguese. The obsolete Breton locale and message catalogs were removed
   from active use. [Locale setup and recovery](docs/project/arch-reinstall.md#configure-the-notebook-language).

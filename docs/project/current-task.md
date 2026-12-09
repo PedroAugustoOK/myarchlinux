@@ -185,3 +185,21 @@
 - Review upstream Omasnap and recorder behavior and install the required packages using their normal packaging.
 - Bind Print to the screenshot editor and Alt+Print to a MyArch recording control that selects a region or monitor and stops only its own recording.
 - Verify cancellation, failed starts, concurrency, recording finalization and paths in isolated tests. Check the live session and publish the outcome.
+
+### Screenshot and recording result
+
+- Installed Omasnap from the upstream Omarchy packaging recipe and the
+  Arch recorder and selection dependencies. Added Print and Alt+Print
+  bindings, a themed recording options panel, a single-recording controller
+  and on-screen status. The [capture guide](../visual/straight-bar/capture.md)
+  records versions, sources, operation and recovery.
+- Reviewed the changes and tested cancellation, concurrent starts, errors,
+  output paths and keyboard interaction. Omasnap's upstream CTest passed.
+  A private Hyprland instance mapped the Omasnap overlay and recording
+  surfaces. Actual notebook recordings were inspected: focused monitor with
+  H.264 hardware encoding and AAC, and a selected logical region at 150%
+  scale. Physical pointer interaction and annotation are not yet verified.
+- Updated the installed runtime and reloaded the session. Next action: the
+  owner can press Print to check selecting a region or window and editing,
+  and Alt+Print to check selecting a region and stopping the video. The
+  existing greetd power-action acceptance remains separately pending.

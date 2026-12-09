@@ -21,6 +21,13 @@ ShellRoot {
     property url selectedWallpaper: ""
     readonly property url desktopWallpaper: String(selectedWallpaper).startsWith("file:") ? selectedWallpaper : ""
 
+    property string recordingMessage: ""
+    Timer {
+        id: recordingNoticeTimer
+        interval: 5000
+        onTriggered: shell.recordingMessage = ""
+    }
+
     property bool themeApplyPending: false
     property string themeApplyError: ""
 
@@ -169,6 +176,28 @@ ShellRoot {
         precision: SystemClock.Minutes
     }
 
+    Process {
+        id: recordingToggle
+        command: ["/usr/bin/python3", Quickshell.shellDir + "/screenrecord.py", "toggle"]
+        stdout: StdioCollector { id: recordingResult }
+        onExited: (code, status) => {
+            if (code === 0 && recordingResult.text.trim() === "idle")
+                shell.currentBar?.togglePanel("record", true)
+        }
+    }
+
+    IpcHandler {
+        target: "recording"
+        function feedback(message: string): void {
+            shell.recordingMessage = message
+            recordingNoticeTimer.restart()
+        }
+        function toggle(): void {
+            if (!recordingToggle.running)
+                recordingToggle.running = true
+        }
+    }
+
     IpcHandler {
         target: "launcher"
 
@@ -236,7 +265,7 @@ ShellRoot {
             readonly property alias levelDisplay: levelOsd
             readonly property var audio: audioBackend.item
             readonly property var panels: Object.assign(
-                { archMenu, calendar, clipboard, wifi, bluetooth, volume, monitor,
+                { archMenu, record, calendar, clipboard, wifi, bluetooth, volume, monitor,
                     notifications, ai: agent, systemTray: tray },
                 shell.desktopAppearance ? { themes, wallpapers } : {})
             screen: modelData
@@ -379,6 +408,59 @@ ShellRoot {
                     text: notificationBackend.item?.banner?.summary || notificationBackend.item?.banner?.appName || ""
                     detail: notificationBackend.item?.banner?.body ?? ""
                     fill: "transparent"
+                }
+            }
+
+            PanelWindow {
+                screen: barWindow.screen
+                visible: shell.recordingMessage !== ""
+                anchors.bottom: true
+                margins.bottom: 28
+                implicitWidth: Math.min(440, screen.width - 16)
+                implicitHeight: noticeText.implicitHeight + 28
+                color: "transparent"
+                exclusionMode: ExclusionMode.Ignore
+                WlrLayershell.namespace: "myarch-recording-notice"
+                WlrLayershell.layer: WlrLayer.Overlay
+                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                mask: Region { item: noticeFrame; intersection: Intersection.Xor }
+
+                PanelFrame {
+                    id: noticeFrame
+                    anchors.fill: parent
+                    Text {
+                        id: noticeText
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.margins: 14
+                        text: shell.recordingMessage
+                        color: DesktopTheme.colors.foreground
+                        font.family: bar.textFamily
+                        font.pixelSize: 13
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
+
+            BarPanelSurface {
+                id: record
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight
+                centered: true
+                verticallyCentered: true
+                preferredWidth: 340
+                preferredHeight: 186
+                WlrLayershell.namespace: "myarch-screenrecord"
+                panel: ScreenRecordPanel {
+                    parent: record.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
+                    onRequested: (mode, audio) => Quickshell.execDetached([
+                        "/usr/bin/python3", Quickshell.shellDir + "/screenrecord.py",
+                        "start", mode, audio ? "audio" : "silent"
+                    ])
                 }
             }
 
