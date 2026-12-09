@@ -1,39 +1,19 @@
 # Active development round
 
-- **Round** `post-reboot-desktop-and-browser`
-- **Roadmap item** [Arch Linux environment and integration](../../ROADMAP.md#development-phases)
-- **Status** `Completed`
-- **Comparison base** `f50c2948f38168ce93ca0de89e801c695fde455e`
+- **Round** `myarch-graphical-greeter`
+- **Roadmap item** [Graphical login](../../ROADMAP.md#development-phases)
+- **Status** `Prepared`
+- **Comparison base** `f9c43244a50c541f1a97e8920e3c276da9a823f0`
 - **Work branch** `main`
-- **Next actor and action** The owner can share the login screen concept. Review it before the next greetd and Quickshell/Qt implementation round.
-- **Authorization** The owner asked to start Hyprland and configure the installed browser before working on the login screen.
+- **Next actor and action** Codex will build and verify an isolated Quickshell login candidate from the owner's reference.
+- **Authorization** The owner previously requested a greetd login screen with a Quickshell/Qt interface and supplied its visual reference after the desktop and browser round.
 
-> instalei o helium-browser pelo yay e reiniciei o sistema.
-> Precisamos configurar nossa tela de login (greetd com visual quickshell/QT).
-> Fiz um conceito de como poderia ficar essa tela de login, mas primeiro vamos iniciar o hyprland e configurar o browser.
+> Deixei o exemplo do que devemo atingit com o greetd e quickshell na pasta de Downloads.
 
 ## Plan
 
-- Start the existing MyArch configuration in a transient session on the notebook seat. Preserve the tty1 console and the SSH connection.
-- Identify the installed package that provides `helium-browser`, verify its default browser associations and launch it in Wayland.
-- Record runtime and recovery evidence. The owner's login screen concept belongs to the next round.
+- Preserve the owner-supplied `GreetD.jpg` as design evidence and implement the layout with Qt Quick controls.
+- Connect the greeter to Quickshell's greetd client. Use a fixed MyArch Hyprland session command after authentication and include a Cage-based configuration example.
+- Verify an isolated UI and the real client against a private protocol fixture. Keep the active graphical session and recovery TTY available. A physical PAM and seat trial is a separate acceptance step before startup changes.
 
-The [previous handoff](https://github.com/PedroAugustoOK/myarchlinux/blob/f50c294/docs/project/current-task.md) recorded the notebook locale repair.
-
-## Result and verification
-
-- After reboot, Hyprland 0.57.2 started the existing MyArch configuration
-  on `tty2` through the transient `myarch-manual-desktop.service`.
-  Verified the active VT, the original login session on `tty1`, the
-  SSH session, and the MyArch bar and background layer namespaces.
-  The session can exit with Super+Shift+Escape. Ctrl+Alt+F1 switches to
-  the original console. [Manual launch and recovery](arch-reinstall.md#try-the-myarch-hyprland-configuration).
-- The installed package is `helcanium-bin` 159.0.8154.58-1. It provides
-  `helium-browser` and registers `helcanium.desktop`. The AppLauncher
-  catalog lists it as Helcanium. The package file check reported no
-  missing files. [Helcanium upstream](https://github.com/lumexren/vulcanium#install-arch-linux--aur).
-- Checked the live Hyprland environment with `xdg-settings` and
-  `xdg-mime`. Helcanium was already selected for HTTP, HTTPS, HTML and
-  XHTML. Opened a local HTTP test page through `xdg-open`; the request
-  reached the test server and Hyprland reported a native Wayland window.
-  The installed browser and default associations were retained.
+The [previous handoff](https://github.com/PedroAugustoOK/myarchlinux/blob/f9c4324/docs/project/current-task.md) records the manual session and browser check.
