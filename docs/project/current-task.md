@@ -2,7 +2,7 @@
 
 - **Round** `greeter-motion-and-power`
 - **Roadmap item** [Graphical login](../../ROADMAP.md#development-phases)
-- **Status** `Prepared`
+- **Status** `Completed`
 - **Comparison base** `26e3228`
 - **Work branch** `main`
 - **Authorization** The owner requested animation refinement, the machine user name and shutdown and restart controls.
@@ -18,3 +18,17 @@
 - Verify the UI, simulated actions and greetd protocol and publish the result.
 
 The [previous handoff](https://github.com/PedroAugustoOK/myarchlinux/blob/26e3228/docs/project/current-task.md) records the initial greeter candidate.
+
+
+## Result and verification
+
+- The local preview uses the current account's home-directory name. The
+  greetd example selects the notebook account via `MYARCH_GREETER_USER`.
+  The account can still be changed at the login screen.
+- Added fade-in and focus transitions and a power menu with separately
+  confirmed restart and shutdown actions. The runtime requests the
+  corresponding systemd action without interactive authorization.
+- The Qt power test passed confirmation, action selection and cancellation.
+  The greetd protocol test passed offscreen and under isolated Cage.
+  Real power authorization and physical PAM handoff remain to be verified
+  during the supervised greetd trial.

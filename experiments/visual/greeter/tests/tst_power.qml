@@ -1,0 +1,52 @@
+import QtQuick
+import QtQuick.Window
+import QtTest
+import ".."
+
+TestCase {
+    name: "GreeterPower"
+    when: windowShown
+    Window {
+        id: window
+        width: 900
+        height: 600
+        visible: true
+        LoginView {
+            id: login
+            anchors.fill: parent
+            userName: "test"
+        }
+    }
+    SignalSpy { id: power; target: login; signalName: "powerRequested" }
+
+    function test_power_confirmation() {
+        window.requestActivate()
+        tryCompare(window, "active", true)
+        login.confirmingPowerOff = true
+        const reboot = findChild(login, "restartButton")
+        const shutdown = findChild(login, "shutdownButton")
+        tryCompare(reboot, "visible", true)
+        tryCompare(reboot, "enabled", true)
+        wait(250)
+        mouseClick(reboot)
+        compare(login.pendingPower, "reboot")
+        compare(power.count, 0)
+        mouseClick(shutdown)
+        compare(login.pendingPower, "poweroff")
+        compare(power.count, 0)
+        mouseClick(shutdown)
+        compare(power.count, 1)
+        compare(power.signalArguments[0][0], "poweroff")
+        login.confirmingPowerOff = true
+        tryCompare(reboot, "enabled", true)
+        wait(250)
+        mouseClick(reboot)
+        mouseClick(reboot)
+        compare(power.count, 2)
+        compare(power.signalArguments[1][0], "reboot")
+        login.confirmingPowerOff = true
+        login.pendingPower = "reboot"
+        login.dismissPowerOff()
+        compare(login.pendingPower, "")
+    }
+}

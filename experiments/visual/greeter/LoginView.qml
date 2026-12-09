@@ -15,7 +15,8 @@ FocusScope {
     property bool confirmingPowerOff: false
     signal submitted(string response)
     signal userChangeRequested()
-    signal powerOffRequested()
+    signal powerRequested(string action)
+    property string pendingPower: ""
 
     readonly property color accent: "#dc7959"
     readonly property real unit: Math.min(width / 1536, height / 920)
@@ -36,6 +37,7 @@ FocusScope {
 
     function dismissPowerOff() {
         confirmingPowerOff = false
+        pendingPower = ""
         focusInput()
     }
 
@@ -74,6 +76,9 @@ FocusScope {
             elide: Text.ElideLeft
             textFormat: Text.PlainText
             text: view.hostName
+            opacity: 0
+            Component.onCompleted: opacity = 1
+            Behavior on opacity { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
             color: "#919098"
             font.family: "monospace"
             font.pixelSize: Math.max(12, 22 * view.unit)
@@ -87,6 +92,9 @@ FocusScope {
             anchors.rightMargin: Math.max(16, 72 * view.unit)
             anchors.bottomMargin: Math.max(18, 31 * view.unit)
             spacing: Math.max(6, 22 * view.unit)
+            opacity: 0
+            Component.onCompleted: opacity = 1
+            Behavior on opacity { NumberAnimation { duration: 550; easing.type: Easing.OutCubic } }
 
             Text {
                 textFormat: Text.StyledText
@@ -111,6 +119,7 @@ FocusScope {
                     textFormat: Text.PlainText
                     text: account.text
                     color: account.activeFocus || account.hovered ? "#ddd8ce" : "#aaa8b0"
+                    Behavior on color { ColorAnimation { duration: 160 } }
                     font.family: "monospace"
                     font.pixelSize: Math.max(13, 23 * view.unit)
                     elide: Text.ElideRight
@@ -195,6 +204,7 @@ FocusScope {
             Accessible.name: qsTr("Desligar")
             onClicked: {
                 view.confirmingPowerOff = true
+                view.pendingPower = ""
                 cancelPowerOff.forceActiveFocus()
             }
 
@@ -208,6 +218,7 @@ FocusScope {
             contentItem: Text {
                 text: "\u23fb"
                 color: powerOff.activeFocus || powerOff.hovered ? "#ddd8ce" : "#aaa8b0"
+                Behavior on color { ColorAnimation { duration: 160 } }
                 font.pixelSize: Math.max(19, 27 * view.unit)
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -219,7 +230,10 @@ FocusScope {
             anchors.bottom: parent.bottom
             anchors.margins: Math.max(9, 24 * view.unit)
             spacing: 4
-            visible: view.confirmingPowerOff
+            visible: opacity > 0
+            enabled: view.confirmingPowerOff
+            opacity: view.confirmingPowerOff ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
             Button {
                 id: cancelPowerOff
@@ -227,10 +241,27 @@ FocusScope {
                 onClicked: view.dismissPowerOff()
             }
             Button {
-                text: qsTr("Desligar")
+                objectName: "restartButton"
+                text: view.pendingPower === "reboot" ? qsTr("Confirmar reinício") : qsTr("Reiniciar")
                 onClicked: {
-                    view.dismissPowerOff()
-                    view.powerOffRequested()
+                    if (view.pendingPower === "reboot") {
+                        view.dismissPowerOff()
+                        view.powerRequested("reboot")
+                    } else {
+                        view.pendingPower = "reboot"
+                    }
+                }
+            }
+            Button {
+                objectName: "shutdownButton"
+                text: view.pendingPower === "poweroff" ? qsTr("Confirmar desligamento") : qsTr("Desligar")
+                onClicked: {
+                    if (view.pendingPower === "poweroff") {
+                        view.dismissPowerOff()
+                        view.powerRequested("poweroff")
+                    } else {
+                        view.pendingPower = "poweroff"
+                    }
                 }
             }
         }

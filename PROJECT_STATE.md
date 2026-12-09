@@ -18,7 +18,8 @@ maps the design, tests and evidence.
   a test link as a native Wayland window.
 - **Graphical login candidate.** The owner's reference is implemented
   in a Qt preview and a Quickshell greetd candidate. The isolated client
-  passed authentication protocol checks under Qt offscreen and Cage.
+  passed authentication protocol checks under Qt offscreen and Cage. It
+  displays the selected account and provides restart and shutdown confirmation.
   [Design and physical trial](docs/visual/greeter/README.md).
 - **First usable desktop configuration.** The live session has the
   application launcher, theme and wallpaper selectors, and initial

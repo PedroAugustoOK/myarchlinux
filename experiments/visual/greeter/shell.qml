@@ -93,10 +93,11 @@ ShellRoot {
 
     Process {
         id: powerOff
-        command: ["/usr/bin/systemctl", "--no-ask-password", "poweroff"]
+        property string action: ""
+        command: ["/usr/bin/systemctl", "--no-ask-password", action]
         onExited: code => {
             if (code !== 0)
-                root.feedback = qsTr("Desligamento indisponível.")
+                root.feedback = qsTr("Ação de energia indisponível.")
         }
     }
 
@@ -123,7 +124,12 @@ ShellRoot {
             }
             onSubmitted: response => root.submit(response)
             onUserChangeRequested: root.changeUser()
-            onPowerOffRequested: powerOff.running = true
+            onPowerRequested: action => {
+                if (!powerOff.running && (action === "poweroff" || action === "reboot")) {
+                    powerOff.action = action
+                    powerOff.running = true
+                }
+            }
         }
     }
 }

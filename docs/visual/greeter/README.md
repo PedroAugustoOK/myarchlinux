@@ -9,7 +9,7 @@ The clock and greeting use the local time. If a preferred username is
 configured, the greeter opens that account's authentication prompt.
 Otherwise the login starts by asking for a username. Click the greeting
 or press Escape to change user. Enter submits a response to the current
-authentication prompt. The shutdown control asks for confirmation.
+authentication prompt. The power control offers restart and shutdown, with a confirmation for either action.
 
 Run the shared layout in a regular window without a login service.
 
@@ -34,9 +34,8 @@ assumes the `greetd`, `cage`, `quickshell`, `hyprland` and
 `ttf-liberation` packages. Its paths assume a root-owned,
 greeter-readable copy of the project at `/usr/local/share/myarchlinux`,
 including the existing MyArch runtime assets. It uses the Brazilian
-keyboard layout and reads the hostname at launch. Set
-`MYARCH_GREETER_USER` in the command only if the login should start on a
-specific username. The example waits for an explicit VT switch.
+keyboard layout and reads the hostname at launch. The example selects the notebook account with `MYARCH_GREETER_USER`.
+Change this value for another account or remove it to ask for a username. The example waits for an explicit VT switch.
 [Cage options](https://man.archlinux.org/man/cage.1.en) ·
 [greetd configuration](https://man.archlinux.org/man/greetd.5.en).
 
@@ -55,4 +54,4 @@ handoff to Hyprland, and shutdown permission on a spare VT. Keep tty1
 and SSH available. Use a VT without an active compositor or getty user,
 and a transient trial with a separate config. For the trial, use Ctrl+Alt+F1
 to return to the console and stop the trial unit through SSH if needed.
-The notebook's manual desktop remains the current launch path.
+The notebook's manual desktop remains the current launch path. Restart and shutdown require the greeter account to receive systemd-logind authorization. The isolated tests check the selected action without issuing a system power command.
