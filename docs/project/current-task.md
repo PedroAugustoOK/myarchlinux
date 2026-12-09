@@ -141,3 +141,14 @@
   entries. The theme helper regression test passed. The installed runtime
   reloaded on the notebook and generated the current palette. A future
   Hyprland session will use the new Foot binding.
+
+## Desktop theme research and implementation
+
+> O que já poderia ser implementado do tema agora? Faça um pesquisa profunda, crie um plano de ação e execute.
+>
+> Fique de olho na janela de cinco horas.
+
+- Research current Foot, GTK, portal and browser theme interfaces and inspect existing notebook settings.
+- Improve terminal theme coverage with user-owned configuration and live updates where supported, preserving existing configuration.
+- Apply the current dark appearance preference through supported desktop settings and validate what the installed portal exposes.
+- Validate theme changes, error handling and restart persistence in isolated environments. Publish findings and update the live runtime.
