@@ -43,3 +43,13 @@
   `sudo systemctl daemon-reload`. Ctrl+Alt+F1 reaches the original TTY.
   Preserve the existing snapshot until it is reconciled with subsequent
   repository changes.
+
+## Greeter design correction
+
+> Precisamos arrumar algumas coisas.
+> 1- Remova aquela borda branca em volta, a borda branca da foto do design era apenas exemplo.
+> 2- O botão de desligar faz aparecer três opções em texto totalmente horríveis. Com o design péssimo e fora de lugar. Faça ter uma animação onde aparece os outros ícones para cada opção.
+
+- Remove the light frame and fill the display with the dark background.
+- Replace the power text buttons with animated, accessible icon controls and keep confirmation and keyboard navigation.
+- Verify normal and compact layouts and deploy the revised greeter to the installed snapshot without interrupting the session.
