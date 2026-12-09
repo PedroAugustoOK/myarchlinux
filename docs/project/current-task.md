@@ -426,3 +426,21 @@
   contains both previous runtime files until reboot or cleanup. Restore them to
   `/usr/local/share/myarchlinux/experiments/visual/straight-bar/` with root
   permissions and touch `shell.qml`; the tracked prior source is `3dd7e49`.
+
+## Nautilus installation and live theme integration
+
+> Agora vamos instalar e configurar o nosso file manager, o Nautilus.
+> Ele deve seguir as cores do tema ativo, ao aterar o tema ele deve seguir em tempo real, sem delay e sem precisar reiniciar.
+> Veja como o Omarchy fazia.
+
+- **Authorization:** install and configure Nautilus as the file manager and
+  match the active MyArch palette in already-open windows, without restarting
+  the application for theme switches. Base: `820b679`; work on `main`.
+- Inspect Omarchy's implementation, Nautilus and GTK behavior and existing
+  user configuration. Implement a minimal project-owned live integration;
+  preserve existing settings, use Colloid where available, and configure an
+  appropriate file-manager entry and shortcut.
+- Test palette generation, live updates and errors in isolation, then validate
+  a real open Nautilus process without changing the user's chosen theme or
+  closing their windows. Document dependencies, scope, recovery and evidence,
+  deploy the verified integration and publish the result.
