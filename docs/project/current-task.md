@@ -88,3 +88,11 @@
 - Updated the installed root-owned runtime snapshot, reloaded Quickshell
   and opened the launcher layer in the current Hyprland session.
   [Owner reference](../visual/straight-bar/launcher/reference.jpg).
+
+## Theme investigation and shell borders
+
+> Note que nossos temas devem funcionar de forma parecida com os temas do Omarchy. Veja no repositório dele como ele faz.
+> Além disso nossas janelas e designs do Quickshell deve ter uma borda visível que nem as janelas do hyprland.
+
+- Inspect the current Omarchy theme source and record its theme format, selection, integrations and relevant differences from MyArch.
+- Give the shared Quickshell panel frame and bar a visible theme-colored border, verify the existing surfaces and deploy the change to the running session.
