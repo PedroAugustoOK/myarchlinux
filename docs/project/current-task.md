@@ -586,3 +586,34 @@
 
 - **Owner decision:** use Super+Shift+F for the file manager and Super+F for
   fullscreen. No unrelated pasted test code was used. Continue HYP-02.
+
+### HYP-02 implementation and review
+
+- Implemented and published the eight supplied modules, MyArch bindings,
+  current-theme border restoration, optional user override and configurable
+  desktop-entry application roles in `0c2ee04`. The source archive hash and
+  adaptations, including valid Lua headings and removing inaccessible
+  hardcoded example applications, are recorded in the defaults README.
+  The Hyprland BSD license accompanies the derived modules.
+- Created `~/.config/hypr/myarch.lua` and
+  `~/.config/myarchlinux/default-apps.json` without overwriting user files.
+  The existing `~/.config/hypr/hyprland.lua` was preserved. Foot, Nautilus
+  and Helium resolve through the user's XDG defaults; music and text editor
+  have no configured defaults and report a message until selected. Installed
+  official `playerctl` 2.4.1-5 for the supplied media-key bindings.
+- The private [layered Hyprland test](../../tests/wayland/myarch_hyprland_config.py)
+  passed default values, all requested bindings, Quickshell and monitor panel,
+  theme restoration, user precedence, rebind, auto-reload, invalid-file error
+  and recovery, and a single startup. Three private application-launch tests
+  passed all five roles, XDG fallback, explicit desktop-entry selection and
+  invalid/missing choices. The straight-bar suite passed 19 Python and 48 Qt
+  cases. No physical keyboard acceptance has been performed.
+- Deployed with the existing greetd path, created a private backup and verified
+  installed files, unique bindings, application resolution, Quickshell IPC and
+  empty `hyprctl configerrors`. The supplied automatic monitor rule changed
+  the active scale from 100% to 150%; restored 100% for this session. A reload
+  will use the supplied automatic rule again. The [guide](hyprland-configuration.md)
+  records the limitation, application contract and rollback.
+- **Status:** implemented and reviewed; physical acceptance and music/editor
+  selection remain open. **Next action:** the owner can test the shortcuts and
+  choose applications; a future Quickshell window can edit the existing JSON.

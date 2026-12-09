@@ -1,7 +1,8 @@
 # Nautilus and live MyArch colors
 
 The notebook uses official Arch `nautilus` 51.2-1 and `nautilus-python`
-4.2.0-1, with GTK 4.24.2 and libadwaita 1.10.0. `Super+E` opens Nautilus,
+4.2.0-1, with GTK 4.24.2 and libadwaita 1.10.0. `Super+Shift+F` opens the
+selected file manager, currently Nautilus,
 `inode/directory` resolves to its desktop entry. The GNOME icon theme follows
 the active MyArch palette using Colloid folder variants. The package dependency
 closure includes GVfs, UDisks and Localsearch;

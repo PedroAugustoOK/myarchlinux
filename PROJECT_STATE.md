@@ -30,20 +30,22 @@ maps the design, tests and evidence.
   Quickshell surfaces have theme-colored borders. The
   [Omarchy theme investigation](docs/visual/straight-bar/themes/omarchy-investigation.md)
   records cross-application theme work. Theme selection now updates
-  Hyprland borders and saves wallpapers per theme. The next Hyprland
-  session's Super+Enter Foot uses the selected terminal colors. A generated
-  Foot include also supports direct launches, and running Foot PTYs receive
-  color updates. Nautilus is installed as the directory handler with Colloid
-  icons and Super+E. Its project-owned extension updates the active palette
+  Hyprland borders and saves wallpapers per theme. Super+Enter resolves the
+  selected default terminal, currently Foot, whose configuration includes the
+  generated colors; running Foot PTYs also receive color updates. Nautilus is
+  the directory handler with Colloid icons and Super+Shift+F; the supplied
+  example also retains Super+E. Its project-owned extension updates the active palette
   in open windows, and each palette selects a corresponding Colloid folder
   color. [Nautilus guide](docs/visual/straight-bar/themes/nautilus.md).
   The GTK portal reports the dark appearance preference.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.
-- **Hyprland layering proposal.** [Research and isolated evidence](docs/project/hyprland-layering.md)
-  describe project-owned defaults followed by an optional user file. The live
-  configuration has not been migrated; precedence during live theme changes
-  and the existing session-only monitor scale need explicit implementation.
+- **Hyprland layered configuration.** The [configuration guide](docs/project/hyprland-configuration.md)
+  covers the owner's supplied default modules, MyArch bindings, user override,
+  replaceable application choices, verification and rollback. The notebook's
+  active scale was restored to 100% for this session; the supplied fallback
+  selects automatic scale again on reload. Music and text-editor defaults and
+  physical keyboard acceptance remain open.
 - **Screenshot and recording.** Print opens Omasnap; Alt+Print opens the
   recording options or stops the current recording. The live notebook's
   Intel GPU successfully encoded a test video with system audio. Region

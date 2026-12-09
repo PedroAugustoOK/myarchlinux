@@ -31,8 +31,9 @@ configuration. The selected palette is restored on shell startup.
 
 The theme helper writes a Foot color include and creates the user's
 Foot configuration with that include when no configuration exists. It
-preserves an existing Foot configuration. The MyArch Super+Enter launcher
-also supplies the colors as overrides. Open Foot terminals receive foreground,
+preserves an existing Foot configuration. The standalone MyArch Foot launcher
+can supply colors as overrides; Super+Enter now resolves the user's default
+terminal through `xdg-terminal-exec`. Open Foot terminals receive foreground,
 background and cursor colors through OSC sequences when their PTYs are
 available to the current user. Other ANSI colors remain Foot defaults.
 

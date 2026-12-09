@@ -1,7 +1,8 @@
 # Hyprland configuration layering: research and proposal
 
-**Status: proposal, not implemented.** The owner requested research and a
-plan. The observations below were collected against MyArch commit `e1c517b`,
+**Historical research and proposal.** The first layered configuration was
+subsequently implemented; see the [current configuration guide](hyprland-configuration.md).
+The observations below were collected against MyArch commit `e1c517b`,
 Hyprland 0.57.2-4, and Omarchy commit
 [`70a1063c4f0184e467b6dc121ae8bf58cebb4a40`](https://github.com/omacom/omarchy/tree/70a1063c4f0184e467b6dc121ae8bf58cebb4a40).
 No MyArch, user, greetd or live compositor configuration was changed.

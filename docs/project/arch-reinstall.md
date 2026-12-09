@@ -143,20 +143,22 @@ From the local console, open the repository root and launch the
 start-hyprland -- -c "$PWD/experiments/visual/hyprland/hyprland.lua"
 ```
 
-Hyprland starts the MyArch bar when this standalone session starts.
-The compositor uses its default window settings, with these MyArch bindings.
-System configuration shortcuts use Super+Ctrl.
+Hyprland starts the MyArch bar when this standalone session starts. The
+supplied default modules, MyArch overrides and optional user file are described
+in the [layered configuration guide](hyprland-configuration.md). System
+configuration shortcuts use Super+Ctrl.
 
 | Keys | Action |
 | --- | --- |
-| Super+Enter | Open Foot |
+| Super+Enter | Open the selected default terminal |
+| Super+Shift+F / B / M / N | Open the selected file manager / browser / music player / text editor |
 | Super+Space | Open the application launcher |
 | Super+Ctrl+T | Open the theme selector |
 | Super+Ctrl+Space | Open the wallpaper selector |
 | Super+1 through Super+9 | Switch workspace |
 | Super+Shift+1 through Super+Shift+9 | Move the focused window to a workspace |
 | Super+arrow | Focus in that direction |
-| Super+Q / Super+F / Super+V | Close, fullscreen, or float the focused window |
+| Super+W / Super+F / Super+T | Close, fullscreen, or float the focused window |
 | Super+left drag / Super+right drag | Move or resize a window |
 | Super+Shift+Esc | Exit Hyprland |
 
