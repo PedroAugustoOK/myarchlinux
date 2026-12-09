@@ -33,7 +33,7 @@ Popup {
 
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(panelHeight, parent.height - y - 8)
-    padding: 14
+    padding: width < 330 ? 14 : 22
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -112,6 +112,7 @@ Popup {
                 id: radioSwitch
 
                 objectName: panel.objectName + "Toggle"
+                visible: !panel.showBack
                 checked: panel.radioEnabled
                 enabled: panel.radioWritable
                 opacity: enabled ? 1 : 0.6
@@ -123,8 +124,8 @@ Popup {
                 }
 
                 indicator: Rectangle {
-                    implicitWidth: 40
-                    implicitHeight: 22
+                    implicitWidth: 46
+                    implicitHeight: 24
                     y: (radioSwitch.height - height) / 2
                     color: radioSwitch.checked ? panel.accent : panel.raised
                     border.color: radioSwitch.checked ? panel.foreground : panel.accent
@@ -133,7 +134,7 @@ Popup {
                     Rectangle {
                         x: radioSwitch.checked ? parent.width - width - 4 : 4
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 14
+                        width: 16
                         height: width
                         color: radioSwitch.checked ? DesktopTheme.colors.frame : DesktopTheme.colors.muted
                     }

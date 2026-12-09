@@ -13,6 +13,11 @@ Button {
     property string detail
     property string trailing
     property string trailingFamily: fontFamily
+    property int textPixelSize: 13
+    property int detailPixelSize: 11
+    property int glyphPixelSize: 17
+    property int textAlignment: Text.AlignLeft
+    property color glyphColor: DesktopTheme.colors.accent
     property int trailingPixelSize: 17
     property bool selected: false
     property color detailColor: DesktopTheme.colors.muted
@@ -39,9 +44,9 @@ Button {
         Text {
             visible: row.glyph !== ""
             text: row.glyph
-            color: DesktopTheme.colors.accent
+            color: row.glyphColor
             font.family: row.iconFamily
-            font.pixelSize: 17
+            font.pixelSize: row.glyphPixelSize
         }
 
         ColumnLayout {
@@ -54,7 +59,8 @@ Button {
                 textFormat: Text.PlainText
                 color: row.textColor
                 font.family: row.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: row.textPixelSize
+                horizontalAlignment: row.textAlignment
                 elide: Text.ElideRight
             }
             Text {
@@ -64,7 +70,7 @@ Button {
                 textFormat: Text.PlainText
                 color: row.detailColor
                 font.family: row.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: row.detailPixelSize
                 elide: Text.ElideRight
             }
         }

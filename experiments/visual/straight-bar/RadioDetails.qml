@@ -21,12 +21,12 @@ ColumnLayout {
             required property var modelData
 
             Layout.fillWidth: true
-            implicitHeight: 30
+            implicitHeight: 44
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 9
-                anchors.rightMargin: 9
+                anchors.leftMargin: 0
+                anchors.rightMargin: 0
                 spacing: 8
 
                 Text {
@@ -34,15 +34,15 @@ ColumnLayout {
                     text: line.modelData[0]
                     color: DesktopTheme.colors.muted
                     font.family: details.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: 17
                     elide: Text.ElideRight
                 }
                 Text {
                     Layout.maximumWidth: line.width * 0.58
                     text: line.modelData[1]
                     color: DesktopTheme.colors.foreground
-                    font.family: details.fontFamily
-                    font.pixelSize: 12
+                    font.family: "monospace"
+                    font.pixelSize: 14
                     horizontalAlignment: Text.AlignRight
                     elide: Text.ElideRight
                 }

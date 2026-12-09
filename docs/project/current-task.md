@@ -283,3 +283,29 @@
 - Exercise keyboard navigation, existing service adapters, compact layouts
   and theme changes. Inspect rendered comparisons and deploy the verified
   windows to the running notebook; record remaining differences honestly.
+
+### Window design implementation and review
+
+- Refined the existing radio panels, volume, notification cards and banner,
+  theme picker, energy and session fixtures, resources and package fixtures
+  against the supplied sharp references. Adjusted geometry, typography,
+  action placement, selection, separators and thumbnail proportions.
+  The theme picker applies a clicked palette and reduces its height when
+  filtering; the fixture-only Wi-Fi diagnostics remain accessible via Ctrl+D.
+- The [redesign index](../visual/straight-bar/redesign-2026-12/README.md)
+  contains updated fixture captures, including details, expanded and quiet
+  states. Active theme colors and real data are retained; light and automatic
+  theme modes are informational only, while resource, energy, session and
+  package features remain fixtures. Concurrent smart-banner grouping remains
+  unimplemented. The result is not claimed to be pixel-identical.
+- `python -m unittest discover -s tests -p 'test_straight_bar_*.py' -v`
+  passed 17 Python tests and 47 Qt cases. The isolated nested Hyprland
+  startup and existing theme, wallpaper and recording flows passed. The
+  full 37-test suite reported three failures, two errors and three skips:
+  missing ImageMagick affected three capture tests; one Island test expected
+  Noto Sans and another Island compact focus test failed. These are separate
+  from the straight-bar suite and remain unresolved.
+- Updated the live runtime with atomic replacements and a temporary rollback
+  copy. IPC and live theme, Wi-Fi, Bluetooth and volume layers opened and
+  closed successfully. Next action: the owner can review the actual windows
+  and the fixture captures; physical visual acceptance remains pending.

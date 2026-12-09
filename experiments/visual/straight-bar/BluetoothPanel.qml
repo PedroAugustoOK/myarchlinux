@@ -25,7 +25,8 @@ RadioPanel {
             radioEnabled = value
     }
     showBack: selectedDevice !== null
-    preferredHeight: bluetoothStatus ? 360 : showBack ? 280 : 505
+    preferredHeight: showBack ? 360 : Math.min(560, Math.max(190,
+        132 + devices.length * 46 + (deviceGroups.length > 1 ? 36 : 0)))
 
     property var bluetoothStatus: null
     property string selectedName
@@ -192,6 +193,35 @@ RadioPanel {
             visible: !bluetooth.showBack
             spacing: 8
 
+            RowLayout {
+                Layout.fillWidth: true
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("Conhecidos")
+                    color: bluetooth.muted
+                    font.family: bluetooth.fontFamily
+                    font.pixelSize: 16
+                }
+                PanelButton {
+                    objectName: "bluetoothScan"
+                    visible: !bluetooth.bluetoothStatus || bluetooth.liveControls
+                    implicitHeight: 32
+                    textPixelSize: 14
+                    text: bluetooth.bluetoothStatus?.scanning ? qsTr("Parar") : qsTr("Buscar")
+                    glyph: "\uef7a"
+                    glyphColor: bluetooth.accent
+                    Accessible.name: bluetooth.bluetoothStatus?.scanning ? qsTr("Parar busca") : qsTr("Buscar dispositivos")
+                    onClicked: {
+                        if (bluetooth.bluetoothStatus) {
+                            bluetooth.bluetoothStatus.toggleDiscovery()
+                            return
+                        }
+                        const count = bluetooth.devices.filter(device => device.state === "available").length
+                        bluetooth.notice = qsTr("Busca na prévia · disponíveis: %1").arg(count)
+                    }
+                }
+            }
+
             Repeater {
                 model: bluetooth.deviceGroups
 
@@ -204,13 +234,14 @@ RadioPanel {
 
                     RowLayout {
                         Layout.fillWidth: true
+                        visible: group.modelData.title !== qsTr("Conhecidos")
 
                         Text {
                             Layout.fillWidth: true
                             text: group.modelData.title
                             color: bluetooth.muted
                             font.family: bluetooth.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: 16
                         }
                     }
 
@@ -299,23 +330,6 @@ RadioPanel {
                 font.family: bluetooth.fontFamily
                 font.pixelSize: 13
                 wrapMode: Text.WordWrap
-            }
-
-            PanelButton {
-                objectName: "bluetoothScan"
-                Layout.fillWidth: true
-                visible: !bluetooth.bluetoothStatus || bluetooth.liveControls
-                text: bluetooth.bluetoothStatus?.scanning ? qsTr("Parar busca") : qsTr("Buscar")
-                glyph: "\ue627"
-                fill: bluetooth.raised
-                onClicked: {
-                    if (bluetooth.bluetoothStatus) {
-                        bluetooth.bluetoothStatus.toggleDiscovery()
-                        return
-                    }
-                    const count = bluetooth.devices.filter(device => device.state === "available").length
-                    bluetooth.notice = qsTr("Busca na prévia · disponíveis: %1").arg(count)
-                }
             }
 
             Text {
@@ -460,5 +474,9 @@ RadioPanel {
     component PanelButton: RadioRow {
         fontFamily: bluetooth.fontFamily
         iconFamily: bluetooth.iconFamily
+        textPixelSize: bluetooth.width < 330 ? 15 : 18
+        glyphPixelSize: 20
+        glyphColor: selected ? bluetooth.accent : bluetooth.muted
+        implicitHeight: detail ? 56 : 46
     }
 }

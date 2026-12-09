@@ -61,6 +61,7 @@ NotificationServer {
             title: notification.summary || notification.appName || qsTr("Notificação"),
             message: notification.body,
             time: notification.appName,
+            progress: typeof notification.hints?.value === "number" ? notification.hints.value : -1,
             glyph: "\ue7f5",
             actions: includeActions ? Array.from(notification.actions, action => ({
                 label: action.text || qsTr("Abrir"),

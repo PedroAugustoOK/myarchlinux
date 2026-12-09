@@ -23,33 +23,28 @@ Popup {
         return catalog.filter(entry => [entry.name, entry.applicationId, entry.summary].join(" ").toLowerCase().includes(query))
     }
     readonly property var selection: results[resultsList.currentIndex] ?? null
-    readonly property var fields: {
+    readonly property var sections: {
         if (!selection)
             return []
-        return [
-            [qsTr("Repositório"), selection.repository],
-            ["URL", selection.sourceUrl],
-            [qsTr("Licenças"), selection.license],
-            [qsTr("Arquitetura"), selection.architecture],
-            [qsTr("Grupos"), selection.groups],
-            [qsTr("Fornece"), selection.provides],
-            [qsTr("Depende de"), selection.requires],
-            [qsTr("Dep. opcionais"), selection.optional],
-            [qsTr("Dep. de compilação"), selection.build],
-            [qsTr("Dep. de verificação"), selection.check],
-            [qsTr("Em conflito com"), selection.conflicts],
-            [qsTr("Substitui"), selection.replaces],
-            [qsTr("URL do AUR"), selection.packageUrl],
-            [qsTr("Primeira submissão"), selection.submitted],
-            [qsTr("Última modificação"), selection.modified],
-            [qsTr("Palavras-chave"), selection.keywords],
-            [qsTr("Mantenedor"), selection.maintainer],
-            [qsTr("Votos"), selection.votes],
-            [qsTr("Pacote base"), selection.base],
-            [qsTr("ID do aplicativo"), selection.applicationId],
-            [qsTr("Ramo"), selection.branch],
-            [qsTr("Runtime"), selection.runtime]
-        ].filter(field => field[1])
+        const groups = [
+            { title: qsTr("Geral"), fields: [
+                [qsTr("Repositório"), selection.repository], [qsTr("Site"), selection.sourceUrl],
+                [qsTr("Licença"), selection.license], [qsTr("Arquitetura"), selection.architecture],
+                [qsTr("Fornece"), selection.provides], [qsTr("Conflita"), selection.conflicts],
+                [qsTr("Grupos"), selection.groups], [qsTr("Substitui"), selection.replaces],
+                [qsTr("ID do aplicativo"), selection.applicationId], [qsTr("Ramo"), selection.branch],
+                [qsTr("Runtime"), selection.runtime]] },
+            { title: qsTr("Dependências"), fields: [
+                [qsTr("Requer"), selection.requires], [qsTr("Opcionais"), selection.optional],
+                [qsTr("Compilação"), selection.build], [qsTr("Verificação"), selection.check]] },
+            { title: qsTr("Comunidade"), fields: [
+                [qsTr("Mantenedor"), selection.maintainer], [qsTr("Votos"), selection.votes],
+                [qsTr("Enviado"), selection.submitted], [qsTr("Atualizado"), selection.modified],
+                [qsTr("URL do AUR"), selection.packageUrl], [qsTr("Palavras-chave"), selection.keywords],
+                [qsTr("Pacote base"), selection.base]] }
+        ]
+        return groups.map(group => ({ title: group.title, fields: group.fields.filter(field => field[1]) }))
+            .filter(group => group.fields.length)
     }
     property var marked: []
     property bool showingDetails: false
@@ -57,7 +52,7 @@ Popup {
     property string feedback: ""
 
     width: Math.min(800, parent.width - 16)
-    height: Math.min(488, parent.height - 16)
+    height: Math.min(650, parent.height - 16)
     padding: compact ? 8 : 12
     focus: true
     closePolicy: Popup.CloseOnEscape
@@ -184,6 +179,8 @@ Popup {
             }
         }
 
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: panel.separator }
+
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -228,7 +225,7 @@ Popup {
                         readonly property bool selected: resultsList.currentIndex === index
 
                         width: resultsList.width
-                        height: panel.compact ? 23 : 27
+                        height: panel.compact ? 25 : 34
                         padding: 0
                         leftPadding: 5
                         rightPadding: 5
@@ -250,9 +247,19 @@ Popup {
 
                         contentItem: RowLayout {
                             spacing: 6
-                            PackageLabel {
-                                text: row.marked ? "☑" : "□"
-                                color: row.marked ? panel.accent : panel.secondary
+                            Rectangle {
+                                Layout.preferredWidth: 15
+                                Layout.preferredHeight: 15
+                                color: "transparent"
+                                border.width: 1
+                                border.color: row.marked ? panel.accent : panel.secondary
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: row.marked
+                                    text: "✓"
+                                    color: panel.accent
+                                    font.pixelSize: 12
+                                }
                             }
                             PackageLabel {
                                 Layout.fillWidth: true
@@ -324,7 +331,7 @@ Popup {
                                 anchors.top: parent.top
                                 anchors.margins: 5
                                 text: panel.selection?.alternative
-                                    ? qsTr("Existe versão oficial: %1. Este pacote conflita com ela.").arg(panel.selection.alternative)
+                                    ? qsTr("⚠ Existe versão oficial: %1. Este pacote conflita com ela.").arg(panel.selection.alternative)
                                     : ""
                                 color: "#edc28b"
                                 wrapMode: Text.WordWrap
@@ -344,29 +351,35 @@ Popup {
                         }
 
                         Repeater {
-                            model: panel.recipeVisible ? [] : panel.fields
+                            model: panel.recipeVisible ? [] : panel.sections
 
-                            delegate: RowLayout {
+                            delegate: ColumnLayout {
+                                id: group
                                 required property var modelData
-
                                 Layout.fillWidth: true
                                 spacing: 6
-
-                                PackageLabel {
-                                    Layout.preferredWidth: panel.compact ? 99 : 140
-                                    text: parent.modelData[0]
-                                    elide: Text.ElideRight
-                                }
-
-                                PackageLabel {
-                                    text: ":"
-                                }
-
-                                PackageLabel {
-                                    Layout.fillWidth: true
-                                    text: parent.modelData[1]
-                                    color: panel.foreground
-                                    wrapMode: Text.Wrap
+                                Rectangle { Layout.fillWidth: true; Layout.topMargin: 6; implicitHeight: 1; color: panel.separator }
+                                PackageLabel { text: group.modelData.title; font.pixelSize: panel.compact ? 10 : 13 }
+                                Repeater {
+                                    model: group.modelData.fields
+                                    delegate: RowLayout {
+                                        id: field
+                                        required property var modelData
+                                        Layout.fillWidth: true
+                                        spacing: 8
+                                        PackageLabel {
+                                            Layout.preferredWidth: panel.compact ? 95 : 120
+                                            text: field.modelData[0]
+                                            elide: Text.ElideRight
+                                        }
+                                        PackageLabel {
+                                            Layout.fillWidth: true
+                                            text: field.modelData[1]
+                                            color: panel.foreground
+                                            font.family: "monospace"
+                                            wrapMode: Text.Wrap
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -381,6 +394,8 @@ Popup {
                 }
             }
         }
+
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: panel.separator }
 
         RowLayout {
             Layout.fillWidth: true
@@ -420,6 +435,6 @@ Popup {
     component PackageLabel: Text {
         color: panel.secondary
         font.family: panel.fontFamily
-        font.pixelSize: panel.compact ? 10 : 12
+        font.pixelSize: panel.compact ? 10 : 14
     }
 }

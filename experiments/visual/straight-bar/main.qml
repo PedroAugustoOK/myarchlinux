@@ -238,7 +238,7 @@ Window {
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
         heading: qsTr("Pacotes oficiais")
-        fontFamily: bar.terminalFamily
+        fontFamily: bar.textFamily
         iconFamily: bar.iconFamily
         catalog: PackageSamples.official
     }
@@ -257,7 +257,7 @@ Window {
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
         heading: qsTr("AUR")
-        fontFamily: bar.terminalFamily
+        fontFamily: bar.textFamily
         iconFamily: bar.iconFamily
         catalog: PackageSamples.aur
         showsRecipe: true
@@ -277,7 +277,7 @@ Window {
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
         heading: qsTr("Flatpak")
-        fontFamily: bar.terminalFamily
+        fontFamily: bar.textFamily
         iconFamily: bar.iconFamily
         catalog: PackageSamples.flatpak
     }

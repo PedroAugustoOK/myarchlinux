@@ -118,8 +118,12 @@ Popup {
                         iconFamily: panel.iconFamily
                         glyph: modelData.glyph
                         text: modelData.label
+                        selected: activeFocus
+                        textPixelSize: 15
+                        glyphPixelSize: 20
+                        glyphColor: activeFocus ? DesktopTheme.colors.accent : DesktopTheme.colors.muted
                         topPadding: index === 2 || index === 4 ? 10 : 4
-                        implicitHeight: index === 2 || index === 4 ? 38 : 32
+                        implicitHeight: index === 2 || index === 4 ? 40 : 34
 
                         Rectangle {
                             anchors.left: parent.left

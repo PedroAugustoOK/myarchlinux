@@ -16,11 +16,11 @@ Popup {
     readonly property color accent: DesktopTheme.colors.accent
     readonly property var numberLocale: Qt.locale("pt_BR")
     readonly property var processes: [
-        { name: "Chromium", pid: 2841, cpu: 8.2, ram: 1229 },
-        { name: "Hyprland", pid: 912, cpu: 3.1, ram: 180 },
-        { name: "Quickshell", pid: 1042, cpu: 1.8, ram: 96 },
-        { name: "Kitty", pid: 1620, cpu: 0.4, ram: 72 },
-        { name: "PipeWire", pid: 840, cpu: 0.2, ram: 24 }
+        { name: "Chromium", pid: 2841, cpu: 8.2, ram: 1229, glyph: "\ue80b" },
+        { name: "Hyprland", pid: 912, cpu: 3.1, ram: 180, glyph: "\ue30c" },
+        { name: "Quickshell", pid: 1042, cpu: 1.8, ram: 96, glyph: "\uea22" },
+        { name: "Kitty", pid: 1620, cpu: 0.4, ram: 72, glyph: "\uea35" },
+        { name: "PipeWire", pid: 840, cpu: 0.2, ram: 24, glyph: "\ue050" }
     ]
     readonly property var filteredProcesses: {
         const query = search.text.trim().toLowerCase()
@@ -41,7 +41,7 @@ Popup {
 
     objectName: "resourcePanel"
     width: Math.min(488, parent.width - 16)
-    height: Math.min(464, parent.height - 16)
+    height: Math.min(620, parent.height - 16)
     padding: compact ? 9 : 14
     focus: true
     closePolicy: Popup.CloseOnEscape
@@ -347,7 +347,7 @@ Popup {
                         readonly property bool selected: processList.currentIndex === index
 
                         width: processList.width
-                        height: panel.compact ? 21 : 30
+                        height: panel.compact ? 24 : 38
                         leftPadding: 8
                         rightPadding: 8
                         focusPolicy: Qt.NoFocus
@@ -365,6 +365,13 @@ Popup {
 
                         contentItem: RowLayout {
                             spacing: 6
+
+                            Text {
+                                text: processRow.modelData.glyph
+                                color: processRow.selected ? panel.accent : panel.secondary
+                                font.family: panel.iconFamily
+                                font.pixelSize: panel.compact ? 13 : 17
+                            }
 
                             MetricLabel {
                                 Layout.fillWidth: true
@@ -404,7 +411,7 @@ Popup {
     component MetricLabel: Text {
         color: panel.secondary
         font.family: panel.fontFamily
-        font.pixelSize: panel.compact ? 11 : 12
+        font.pixelSize: panel.compact ? 11 : 14
     }
 
     component ResourceMetric: ColumnLayout {
@@ -433,13 +440,13 @@ Popup {
                 text: metric.reading
                 color: panel.foreground
                 font.weight: Font.Medium
-                font.pixelSize: panel.compact ? 13 : 17
+                font.pixelSize: panel.compact ? 13 : 26
             }
         }
 
         Canvas {
             Layout.fillWidth: true
-            Layout.preferredHeight: panel.compact ? 13 : 25
+            Layout.preferredHeight: panel.compact ? 13 : 32
             visible: metric.history.length > 0
 
             onPaint: {

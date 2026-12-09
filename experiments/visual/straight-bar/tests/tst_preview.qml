@@ -816,6 +816,7 @@ TestCase {
         verify(panel.x >= 8 && panel.x + panel.width <= data.width - 8)
         verify(panel.y > bar.height && panel.y + panel.height <= data.height - 8)
         compare(panel.recentEntries.length, 5)
+        verify(findChild(panel.contentItem, "notificationProgress-download").visible)
         tryVerify(() => entry("wifi").activeFocus)
         keyClick(Qt.Key_Tab)
         tryVerify(() => entry("bluetooth").activeFocus)
@@ -1183,12 +1184,23 @@ TestCase {
         tryCompare(search, "activeFocus", true)
         compare(gallery.count, 6)
         compare(gallery.cellWidth, Math.floor(gallery.width / themes.columns))
+        const fullHeight = themes.preferredHeight
         keyClick(Qt.Key_Down)
         compare(gallery.currentIndex, themes.columns)
         search.text = "ard"
         compare(gallery.count, 1)
+        verify(themes.preferredHeight < fullHeight)
         keyClick(Qt.Key_Return)
         compare(themes.appliedKey, "slate")
+        search.text = "lav"
+        keyClick(Qt.Key_Return)
+        compare(themes.appliedKey, "lavender")
+        search.text = ""
+        gallery.forceLayout()
+        const secondTheme = gallery.itemAtIndex(1)
+        verify(secondTheme)
+        mouseClick(secondTheme)
+        compare(themes.appliedKey, "amethyst")
         search.text = "lav"
         keyClick(Qt.Key_Return)
         compare(themes.appliedKey, "lavender")
@@ -1718,6 +1730,9 @@ TestCase {
         tryVerify(() => findChild(wifi.contentItem, "wifiDetails").visible)
 
         const wifiToggle = findChild(wifi.contentItem, "wifiPanelToggle")
+        compare(wifiToggle.visible, false)
+        mouseClick(findChild(wifi.contentItem, "wifiPanelBack"))
+        tryCompare(wifiToggle, "visible", true)
         mouseClick(wifiToggle, wifiToggle.width / 2, wifiToggle.height / 2)
         tryCompare(wifi, "radioEnabled", false)
         tryVerify(() => findChild(wifi.contentItem, "wifiPanelDisabled") !== null)
@@ -1778,6 +1793,8 @@ TestCase {
         verify(!dns.visible && !linkMetrics.visible)
         connection.forceActiveFocus()
         keyClick(Qt.Key_Space)
+        verify(!dns.visible && !linkMetrics.visible)
+        keyClick(Qt.Key_D, Qt.ControlModifier)
         tryCompare(dns, "visible", true)
         tryCompare(linkMetrics, "visible", true)
         const wifiBack = findChild(wifi.contentItem, "wifiPanelBack")

@@ -499,9 +499,10 @@ ShellRoot {
                 centered: true
                 verticallyCentered: true
                 preferredWidth: 452
-                preferredHeight: 416
+                preferredHeight: themePanel.preferredHeight
                 WlrLayershell.namespace: "myarch-themes"
                 panel: ThemePicker {
+                    id: themePanel
                     parent: themes.contentItem
                     statusText: shell.themeApplyError
                     artworkDirectory: shell.appearanceArtwork

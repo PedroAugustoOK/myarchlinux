@@ -33,12 +33,12 @@ RadioPanel {
     showBack: addingNetwork || selectedNetwork !== ""
     preferredHeight: {
         if (networkStatus)
-            return 360
+            return selectedNetwork ? 520 : 390
         if (addingNetwork)
             return 192
         if (!selectedNetwork)
-            return 360
-        return featuredConnected ? 560 : 300
+            return 390
+        return featuredConnected ? (showDemoDiagnostics ? 560 : 370) : 300
     }
 
     property var networkStatus: null
@@ -46,6 +46,7 @@ RadioPanel {
     property bool addingNetwork: false
     property bool enteringPassword: false
     property bool confirmingForget: false
+    property bool showDemoDiagnostics: false
     readonly property bool liveControls: networkStatus?.writable === true
     readonly property bool busy: networkStatus?.busy ?? false
     property string selectedNetwork
@@ -84,6 +85,7 @@ RadioPanel {
             networkStatus.panelOpen = false
         enteringPassword = false
         confirmingForget = false
+        showDemoDiagnostics = false
     }
     onRadioEnabledChanged: {
         if (!radioEnabled) {
@@ -128,6 +130,7 @@ RadioPanel {
 
     function showNetwork(name: string) {
         selectedNetwork = name
+        showDemoDiagnostics = false
         enteringPassword = false
         confirmingForget = false
         if (featuredConnected)
@@ -146,13 +149,11 @@ RadioPanel {
     function networkFacts(): var {
         if (networkStatus) {
             const facts = [
-                [qsTr("Rede"), selectedNetwork],
-                [qsTr("Estado"), featuredConnected ? qsTr("Conectado") : selectedEntry?.known ? qsTr("Salva") : qsTr("Disponível")],
                 [qsTr("Segurança"), selectedEntry?.security ?? "—"],
                 [qsTr("Interface"), networkStatus.interfaceName]
             ]
             if (!featuredConnected && selectedEntry)
-                facts.splice(2, 0, [qsTr("Sinal"), selectedEntry.signal + "%"])
+                facts.push([qsTr("Sinal"), selectedEntry.signal + "%"])
             if (featuredConnected && networkStatus.details) {
                 const details = networkStatus.details
                 for (const [label, value] of [[qsTr("IPv4"), details.ip4], [qsTr("IPv6"), details.ip6],
@@ -170,9 +171,8 @@ RadioPanel {
                     [qsTr("Segurança"), selectedEntry?.security ?? "—"]]
         }
 
-        return [[qsTr("Endereço IP"), "192.0.2.42"], [qsTr("Gateway"), "192.0.2.1"],
-                [qsTr("Segurança"), selectedEntry?.security ?? "—"], [qsTr("Canal"), "36 · 5 GHz"],
-                [qsTr("Interface"), "wifi-demo"]]
+        return [[qsTr("Segurança"), selectedEntry?.security ?? "—"], [qsTr("Interface"), "wifi-demo"],
+                [qsTr("IPv4"), "192.0.2.42"], [qsTr("Gateway IPv4"), "192.0.2.1"]]
     }
 
     function submitPassword(password: string): void {
@@ -195,6 +195,12 @@ RadioPanel {
         demoNetworks = demoNetworks.concat({ name: trimmedName, detail: qsTr("Salva"), security: "—" })
         showOverview()
         notice = qsTr("Rede adicionada à prévia.")
+    }
+
+    Shortcut {
+        sequence: "Ctrl+D"
+        enabled: wifi.opened && !wifi.networkStatus && wifi.featuredConnected && wifi.showBack
+        onActivated: wifi.showDemoDiagnostics = !wifi.showDemoDiagnostics
     }
 
     body: ColumnLayout {
@@ -246,7 +252,10 @@ RadioPanel {
                     objectName: "wifiScan"
                     visible: !wifi.networkStatus || wifi.liveControls
                     enabled: !wifi.busy
-                    text: qsTr("Atualizar")
+                    text: ""
+                    Accessible.name: qsTr("Atualizar redes")
+                    Layout.preferredWidth: 40
+                    implicitHeight: 32
                     glyph: "\ue627"
                     onClicked: {
                         if (wifi.networkStatus)
@@ -296,7 +305,7 @@ RadioPanel {
                 enabled: !wifi.busy
                 text: wifi.networkStatus ? qsTr("Conectar à rede oculta") : qsTr("Adicionar rede")
                 trailing: "+"
-                fill: wifi.raised
+                fill: "transparent"
                 onClicked: {
                     networkName.clear()
                     wifi.addingNetwork = true
@@ -327,7 +336,7 @@ RadioPanel {
             visible: wifi.selectedNetwork !== ""
             spacing: 7
 
-            SectionLabel { text: qsTr("Informações da rede") }
+            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: wifi.muted; opacity: 0.35 }
 
             RadioDetails {
                 fontFamily: wifi.fontFamily
@@ -336,7 +345,7 @@ RadioPanel {
 
             RadioDetails {
                 objectName: "wifiLinkMetrics"
-                visible: !wifi.networkStatus && wifi.featuredConnected
+                visible: !wifi.networkStatus && wifi.featuredConnected && wifi.showDemoDiagnostics
                 fontFamily: wifi.fontFamily
                 entries: [
                     [qsTr("Velocidade do link"), "866 Mb/s"],
@@ -348,7 +357,7 @@ RadioPanel {
             Rectangle {
                 Layout.fillWidth: true
                 objectName: "wifiDnsOptions"
-                visible: !wifi.networkStatus && wifi.featuredConnected
+                visible: !wifi.networkStatus && wifi.featuredConnected && wifi.showDemoDiagnostics
                 implicitHeight: dns.implicitHeight + 16
                 color: "transparent"
 
@@ -393,13 +402,17 @@ RadioPanel {
             RowLayout {
                 Layout.fillWidth: true
                 visible: !wifi.networkStatus || wifi.liveControls
+                LayoutMirroring.enabled: true
+                LayoutMirroring.childrenInherit: false
 
                 PanelButton {
                     objectName: "wifiNetworkAction"
-                    Layout.fillWidth: true
+                    Layout.preferredWidth: Math.min(170, Math.round(wifi.width * 0.42))
                     enabled: !wifi.busy && (!wifi.networkStatus || wifi.featuredConnected || wifi.selectedEntry?.supported === true)
                     text: wifi.featuredConnected ? qsTr("Desconectar") : qsTr("Conectar")
-                    fill: wifi.raised
+                    fill: wifi.accent
+                    textColor: DesktopTheme.colors.frame
+                    textAlignment: Text.AlignHCenter
                     onClicked: {
                         if (!wifi.networkStatus) {
                             wifi.demoConnection = wifi.featuredConnected ? "" : wifi.selectedNetwork
@@ -419,7 +432,7 @@ RadioPanel {
                     enabled: !wifi.busy
                     text: wifi.confirmingForget ? qsTr("Confirmar remoção") : qsTr("Esquecer")
                     fill: "transparent"
-                    textColor: "#efacbe"
+                    textColor: wifi.muted
                     onClicked: {
                         if (wifi.networkStatus) {
                             if (!wifi.confirmingForget) {
@@ -436,6 +449,7 @@ RadioPanel {
                         wifi.showOverview()
                     }
                 }
+                Item { Layout.fillWidth: true }
             }
             SecondaryLabel {
                 Layout.fillWidth: true
@@ -574,13 +588,16 @@ RadioPanel {
     component PanelButton: RadioRow {
         fontFamily: wifi.fontFamily
         iconFamily: wifi.iconFamily
+        textPixelSize: wifi.width < 330 ? 15 : 18
+        glyphPixelSize: 20
+        glyphColor: selected ? wifi.accent : wifi.muted
+        implicitHeight: detail ? 56 : 46
     }
 
     component SectionLabel: Text {
-        color: wifi.foreground
+        color: wifi.muted
         font.family: wifi.fontFamily
-        font.pixelSize: 13
-        font.weight: Font.Medium
+        font.pixelSize: 16
     }
 
     component SecondaryLabel: Text {

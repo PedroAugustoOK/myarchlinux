@@ -83,7 +83,7 @@ maps the design, tests and evidence.
 - **Straight-bar design.** The [26 px top bar](experiments/visual/straight-bar/preview-26px.png),
   centered launcher and independent panels are the current Quickshell design
   track. The [December redesign](docs/visual/straight-bar/redesign-2026-12/README.md)
-  covers the owner's nine new references, including live panels and
+  was refined against the owner's nine new references, including live panels and
   separately identified fixture-only designs. Use the [MyArch visual references](docs/visual/straight-bar/README.md)
   and the [Qt preview](README.md#run-the-straight-bar-preview).
 - **Design set ready for review.** The [complete design index](docs/visual/straight-bar/completion/README.md)

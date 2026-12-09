@@ -23,6 +23,8 @@ Popup {
 
     readonly property bool compact: height < 275
     readonly property int columns: wallpaperMode || width < 340 ? 2 : 3
+    readonly property int preferredHeight: wallpaperMode ? 416
+        : 80 + Math.max(1, Math.ceil(choices.length / columns)) * (width < 340 ? 84 : 105)
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
@@ -34,7 +36,7 @@ Popup {
     readonly property var choice: choices[gallery.currentIndex] ?? null
 
     width: Math.min(452, parent.width - 16)
-    height: Math.min(416, parent.height - 16)
+    height: Math.min(preferredHeight, parent.height - 16)
     padding: compact ? 8 : 12
     closePolicy: Popup.CloseOnEscape
     focus: true
@@ -91,18 +93,53 @@ Popup {
             RowLayout { id: headerExtras }
         }
 
-        PanelSearch {
-            id: search
-
-            objectName: "appearanceSearch"
+        RowLayout {
             Layout.fillWidth: true
-            implicitHeight: panel.compact ? 26 : 32
-            textFamily: panel.fontFamily
-            iconFamily: panel.iconFamily
-            placeholderText: panel.wallpaperMode ? qsTr("Buscar papel de parede") : qsTr("Buscar tema")
-            Keys.onUpPressed: panel.moveSelection(-panel.columns)
-            Keys.onDownPressed: panel.moveSelection(panel.columns)
-            onAccepted: panel.activateSelection()
+            spacing: 8
+            PanelSearch {
+                id: search
+                objectName: "appearanceSearch"
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                implicitHeight: panel.compact ? 26 : 34
+                filled: !panel.wallpaperMode
+                textFamily: panel.fontFamily
+                iconFamily: panel.iconFamily
+                placeholderText: panel.wallpaperMode ? qsTr("Buscar papel de parede") : qsTr("Buscar tema")
+                Keys.onUpPressed: panel.moveSelection(-panel.columns)
+                Keys.onDownPressed: panel.moveSelection(panel.columns)
+                onAccepted: panel.activateSelection()
+            }
+            RowLayout {
+                visible: !panel.wallpaperMode
+                spacing: 0
+                Rectangle {
+                    Layout.preferredWidth: panel.width < 340 ? 26 : 32
+                    Layout.preferredHeight: panel.compact ? 26 : 34
+                    color: DesktopTheme.colors.tile
+                    opacity: 0.55
+                    Text { anchors.centerIn: parent; text: "☼"; color: panel.secondary; font.pixelSize: 17 }
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: qsTr("Modo claro indisponível")
+                }
+                Rectangle {
+                    Layout.preferredWidth: panel.width < 340 ? 48 : 66
+                    Layout.preferredHeight: panel.compact ? 26 : 34
+                    color: DesktopTheme.colors.selected
+                    Text { anchors.centerIn: parent; text: qsTr("☾ Escuro"); color: panel.accent; font.family: panel.fontFamily; font.pixelSize: panel.width < 340 ? 10 : 12 }
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: qsTr("Modo escuro ativo")
+                }
+                Rectangle {
+                    Layout.preferredWidth: panel.width < 340 ? 26 : 32
+                    Layout.preferredHeight: panel.compact ? 26 : 34
+                    color: DesktopTheme.colors.tile
+                    opacity: 0.55
+                    Text { anchors.centerIn: parent; text: "◷"; color: panel.secondary; font.pixelSize: 17 }
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: qsTr("Modo automático indisponível")
+                }
+            }
         }
 
         Item {
@@ -119,7 +156,7 @@ Popup {
                 cellHeight: panel.wallpaperMode
                     ? (panel.compact ? Math.max(46, Math.floor(height / 2))
                         : Math.max(64, Math.min(90, Math.floor(height / 3))))
-                    : Math.max(72, Math.floor(height / 2))
+                    : Math.max(62, Math.floor(cellWidth * 0.65) + 23)
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 visible: count > 0
@@ -161,6 +198,8 @@ Popup {
                     Accessible.selected: selected
                     onClicked: {
                         gallery.currentIndex = index
+                        if (!panel.wallpaperMode)
+                            panel.activateSelection()
                         search.forceActiveFocus()
                     }
 
@@ -269,7 +308,7 @@ Popup {
                                 width: 16
                                 height: 16
                                 color: panel.accent
-                                visible: tile.active
+                                visible: tile.active && panel.wallpaperMode
 
                                 Text {
                                     anchors.centerIn: parent
@@ -316,6 +355,7 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
+            visible: panel.wallpaperMode
 
             Text {
                 objectName: "appearanceSelection"

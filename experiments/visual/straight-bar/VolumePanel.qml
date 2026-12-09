@@ -39,7 +39,7 @@ Popup {
     objectName: "volumePanel"
     width: Math.min(384, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: 14
+    padding: width < 330 ? 14 : 22
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -56,19 +56,6 @@ Popup {
         RowLayout {
             id: header
             spacing: 10
-
-            Item {
-                implicitWidth: 26
-                implicitHeight: 34
-
-                Text {
-                    anchors.centerIn: parent
-                    text: panel.muted ? "\ue04f" : "\ue050"
-                    color: panel.accent
-                    font.family: panel.iconFamily
-                    font.pixelSize: 22
-                }
-            }
 
             ColumnLayout {
                 spacing: 1
@@ -92,7 +79,7 @@ Popup {
             revealFocus: panel.opened
 
             body: ColumnLayout {
-                spacing: 10
+                spacing: 14
 
                 Connections {
                     target: panel
@@ -200,11 +187,22 @@ Popup {
                     }
                 }
 
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 1
+                    visible: !panel.audioUnavailable
+                    color: DesktopTheme.colors.divider
+                }
+
                 AudioButton {
                     objectName: "volumeApps"
                     Layout.fillWidth: true
                     visible: !panel.audioUnavailable
                     text: qsTr("Aplicativos")
+                    textPixelSize: 17
+                    implicitHeight: 40
+                    leftPadding: 0
+                    rightPadding: 0
                     trailing: panel.showApps ? "▴" : "▾"
                     checkable: true
                     checked: panel.showApps
@@ -332,7 +330,7 @@ Popup {
         Text {
             text: section.muted ? qsTr("%1 · Mudo").arg(section.title) : section.title
             font.family: panel.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: 16
             color: panel.mutedText
         }
 
@@ -348,6 +346,8 @@ Popup {
                 leftPadding: 8
                 rightPadding: 8
                 glyph: section.glyph
+                glyphColor: section.muted ? panel.mutedText : DesktopTheme.colors.muted
+                glyphPixelSize: 20
                 Accessible.name: section.muteLabel
                 checkable: true
                 checked: section.muted
@@ -377,6 +377,7 @@ Popup {
         PanelPicker {
             Layout.leftMargin: 42
             fontFamily: panel.fontFamily
+            font.pixelSize: 16
             objectName: "volume" + section.direction + "Device"
             Accessible.name: section.deviceLabel
             model: section.devices

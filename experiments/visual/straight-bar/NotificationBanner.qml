@@ -10,13 +10,13 @@ Item {
     property string message: ""
     // Negative values mean that no progress was supplied by the application.
     property real progress: -1
-    implicitHeight: progress >= 0 ? 82 : 64
+    implicitHeight: progress >= 0 ? 94 : 82
 
     PanelFrame { anchors.fill: parent }
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 14
+        anchors.margins: 18
         spacing: 3
 
         Text {
@@ -25,7 +25,7 @@ Item {
             textFormat: Text.PlainText
             color: DesktopTheme.colors.foreground
             font.family: banner.fontFamily
-            font.pixelSize: 14
+            font.pixelSize: 18
             font.weight: Font.Medium
             elide: Text.ElideRight
         }
@@ -35,7 +35,7 @@ Item {
             textFormat: Text.PlainText
             color: DesktopTheme.colors.muted
             font.family: banner.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: 16
             elide: Text.ElideRight
         }
         Rectangle {

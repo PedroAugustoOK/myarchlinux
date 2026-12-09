@@ -19,19 +19,19 @@ Popup {
     property string feedback
     readonly property var sampleEntries: [
         { id: "wifi", title: qsTr("Wi-Fi"), message: qsTr("Conectado à rede MyArch Demo."),
-            time: qsTr("Agora"), glyph: "\ue63e", actions: [] },
+            time: qsTr("Agora"), bucket: qsTr("Agora"), glyph: "\ue63e", actions: [] },
         { id: "bluetooth", title: qsTr("Bluetooth"), message: qsTr("Fones de ouvido conectados."),
-            time: qsTr("2 min"), glyph: "\ue1a7", actions: [] },
+            time: qsTr("2 min"), bucket: qsTr("Agora"), glyph: "\ue1a7", actions: [] },
         { id: "update", title: qsTr("Atualização do sistema"), message: qsTr("3 pacotes prontos para instalar."),
-            time: qsTr("18 min"), glyph: "\ue627",
+            time: qsTr("18 min"), bucket: qsTr("Hoje"), glyph: "\ue627",
             actions: [{ label: qsTr("Atualizar"), feedback: qsTr("Atualização marcada na prévia.") }] },
-        { id: "download", title: qsTr("Download concluído"), message: qsTr("wallpaper-demo.png salvo em Downloads."),
-            time: qsTr("24 min"), glyph: "\uf090", actions: [
+        { id: "download", title: qsTr("Baixando arquivo"), message: qsTr("arquivo-exemplo.iso"), progress: 62,
+            time: qsTr("24 min"), bucket: qsTr("Hoje"), glyph: "\uf090", actions: [
                 { label: qsTr("Abrir"), feedback: qsTr("Abertura do arquivo simulada.") },
                 { label: qsTr("Mostrar na pasta"), feedback: qsTr("Abertura da pasta simulada.") }
             ] },
         { id: "calendar", title: qsTr("Calendário"), message: qsTr("Reunião de revisão em 15 minutos."),
-            time: qsTr("29 min"), glyph: "\ue878", actions: [] }
+            time: qsTr("29 min"), bucket: qsTr("Hoje"), glyph: "\ue878", actions: [] }
     ]
     property var archivedEntryIds: []
     readonly property var recentEntries: notificationSource?.recentEntries
@@ -51,7 +51,7 @@ Popup {
     objectName: "notificationsPanel"
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: 12
+    padding: width < 330 ? 14 : 22
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -154,11 +154,11 @@ Popup {
                 spacing: 6
 
                 Text {
-                    visible: panel.displayedEntries.length > 0
+                    visible: panel.displayedEntries.length > 0 && !panel.displayedEntries[0].bucket
                     text: panel.showingHistory ? qsTr("Histórico") : qsTr("Recentes")
                     color: panel.secondary
                     font.family: panel.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: 15
                 }
 
                 Repeater {
@@ -172,19 +172,34 @@ Popup {
                         readonly property bool expanded: panel.selectedEntryId === modelData.id
 
                         Layout.fillWidth: true
-                        spacing: 0
+                        spacing: 4
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.topMargin: row.index > 0 ? 10 : 0
+                            visible: !!row.modelData.bucket && (row.index === 0 ||
+                                panel.displayedEntries[row.index - 1]?.bucket !== row.modelData.bucket)
+                            text: row.modelData.bucket ?? ""
+                            color: panel.secondary
+                            font.family: panel.fontFamily
+                            font.pixelSize: 15
+                        }
 
                         NotificationButton {
                             id: entryButton
 
                             objectName: "notificationEntry-" + row.modelData.id
                             Layout.fillWidth: true
-                            implicitHeight: row.expanded ? 36 : 56
+                            implicitHeight: row.expanded ? 46 : row.modelData.progress >= 0 ? 90 : 74
+                            leftPadding: 16
+                            rightPadding: 16
+                            textPixelSize: panel.width < 330 ? 15 : 18
+                            detailPixelSize: panel.width < 330 ? 13 : 16
                             text: row.modelData.title
                             detail: row.expanded ? "" : row.modelData.message
                             trailing: row.modelData.time
                             trailingColor: panel.secondary
-                            trailingPixelSize: 11
+                            trailingPixelSize: 13
                             fill: DesktopTheme.colors.tile
                             selected: row.expanded
                             Accessible.description: qsTr("%1. %2").arg(row.modelData.message).arg(row.modelData.time)
@@ -193,6 +208,24 @@ Popup {
                             onClicked: {
                                 panel.selectedEntryId = row.expanded ? "" : row.modelData.id
                                 panel.feedback = ""
+                            }
+
+                            Rectangle {
+                                objectName: "notificationProgress-" + row.modelData.id
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.bottom: parent.bottom
+                                anchors.leftMargin: 16
+                                anchors.rightMargin: 16
+                                anchors.bottomMargin: 10
+                                height: 4
+                                visible: !row.expanded && row.modelData.progress >= 0
+                                color: DesktopTheme.colors.divider
+                                Rectangle {
+                                    width: parent.width * Math.max(0, Math.min(100, row.modelData.progress ?? 0)) / 100
+                                    height: parent.height
+                                    color: panel.accent
+                                }
                             }
 
                             Connections {
@@ -265,6 +298,17 @@ Popup {
                             }
                         }
                     }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 24
+                    visible: panel.displayedEntries.length === 0 && panel.doNotDisturb && !panel.backendDisabled
+                    text: "\ue7f6"
+                    horizontalAlignment: Text.AlignHCenter
+                    color: panel.secondary
+                    font.family: panel.iconFamily
+                    font.pixelSize: 28
                 }
 
                 Text {
