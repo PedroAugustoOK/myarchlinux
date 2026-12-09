@@ -1,0 +1,7 @@
+[terminal]
+vt = 2
+switch = false
+
+[default_session]
+command = "env QT_QPA_PLATFORM=wayland XKB_DEFAULT_LAYOUT=br XKB_DEFAULT_MODEL=abnt2 MYARCH_GREETER_HOST=$(/usr/bin/hostname) /usr/bin/cage -s -- /usr/bin/quickshell -p /usr/local/share/myarchlinux/experiments/visual/greeter/shell.qml"
+user = "greeter"

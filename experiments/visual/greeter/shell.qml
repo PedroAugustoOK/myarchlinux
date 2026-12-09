@@ -1,0 +1,129 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Greetd
+
+ShellRoot {
+    id: root
+
+    property string userName: Quickshell.env("MYARCH_GREETER_USER") ?? ""
+    property string prompt: ""
+    property string feedback: Greetd.available ? "" : qsTr("Serviço de login indisponível.")
+    property bool awaitingResponse: false
+    property bool secret: false
+    property bool retry: false
+
+    function startAuthentication(): void {
+        if (Greetd.available && userName && Greetd.state === GreetdState.Inactive)
+            Greetd.createSession(userName)
+    }
+
+    function changeUser(): void {
+        if (Greetd.state === GreetdState.Launching || Greetd.state === GreetdState.Launched)
+            return
+        retry = false
+        userName = ""
+        awaitingResponse = false
+        feedback = Greetd.available ? "" : qsTr("Serviço de login indisponível.")
+        if (Greetd.state !== GreetdState.Inactive)
+            Greetd.cancelSession()
+        login.clearInput()
+        login.focusInput()
+    }
+
+    function submit(response: string): void {
+        if (!userName && Greetd.state === GreetdState.Inactive && response.trim()) {
+            userName = response.trim()
+            feedback = ""
+            startAuthentication()
+        } else if (retry && Greetd.state === GreetdState.Inactive) {
+            retry = false
+            feedback = ""
+            startAuthentication()
+        } else if (awaitingResponse && Greetd.state === GreetdState.Authenticating) {
+            awaitingResponse = false
+            feedback = ""
+            Greetd.respond(response)
+        }
+    }
+
+    Component.onCompleted: startAuthentication()
+
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
+
+    Connections {
+        target: Greetd
+
+        function onAuthMessage(message, error, responseRequired, echoResponse) {
+            if (!responseRequired) {
+                root.feedback = message
+                return
+            }
+            if (!root.userName)
+                return
+            root.secret = !echoResponse
+            root.prompt = message.trim() || (root.secret ? qsTr("Senha") : qsTr("Resposta"))
+            root.awaitingResponse = true
+            login.focusInput()
+        }
+
+        function onAuthFailure(message) {
+            root.awaitingResponse = false
+            root.feedback = qsTr("Falha na autenticação. Tente novamente.")
+            root.retry = root.userName !== ""
+        }
+
+        function onError(message) {
+            root.awaitingResponse = false
+            root.retry = root.userName !== ""
+            root.feedback = qsTr("Não foi possível iniciar a sessão.")
+        }
+
+        function onReadyToLaunch() {
+            root.awaitingResponse = false
+            root.feedback = qsTr("Iniciando sessão…")
+            Greetd.launch(["/usr/bin/start-hyprland", "--", "-c",
+                Quickshell.shellDir + "/../hyprland/hyprland.lua"], ["XDG_SESSION_TYPE=wayland"])
+        }
+    }
+
+    Process {
+        id: powerOff
+        command: ["/usr/bin/systemctl", "--no-ask-password", "poweroff"]
+        onExited: code => {
+            if (code !== 0)
+                root.feedback = qsTr("Desligamento indisponível.")
+        }
+    }
+
+    FloatingWindow {
+        fullscreen: true
+        title: "MyArch Login"
+
+        LoginView {
+            id: login
+
+            anchors.fill: parent
+            userName: root.userName
+            hostName: Quickshell.env("MYARCH_GREETER_HOST") ?? ""
+            now: clock.date
+            prompt: root.retry ? qsTr("Enter para tentar novamente")
+                : root.userName ? root.prompt : qsTr("Usuário")
+            statusText: root.feedback
+            secret: (root.awaitingResponse || root.retry) && root.secret
+            acceptingInput: Greetd.available && (root.awaitingResponse
+                || ((!root.userName || root.retry) && Greetd.state === GreetdState.Inactive))
+            onAcceptingInputChanged: {
+                if (acceptingInput)
+                    focusInput()
+            }
+            onSubmitted: response => root.submit(response)
+            onUserChangeRequested: root.changeUser()
+            onPowerOffRequested: powerOff.running = true
+        }
+    }
+}

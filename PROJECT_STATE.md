@@ -15,8 +15,11 @@ maps the design, tests and evidence.
   console passed. The standalone session is running on `tty2` with
   `tty1` available for recovery. After reboot, the session and MyArch
   bar were started again manually. The installed Helcanium browser opened
-  a test link as a native Wayland window. The next login round starts
-  with the owner's greetd and Quickshell/Qt concept.
+  a test link as a native Wayland window.
+- **Graphical login candidate.** The owner's reference is implemented
+  in a Qt preview and a Quickshell greetd candidate. The isolated client
+  passed authentication protocol checks under Qt offscreen and Cage.
+  [Design and physical trial](docs/visual/greeter/README.md).
 - **First usable desktop configuration.** The live session has the
   application launcher, theme and wallpaper selectors, and initial
   Hyprland shortcuts. Foot is the terminal, and appearance configuration
