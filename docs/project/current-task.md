@@ -466,3 +466,17 @@
 - Next action: the owner can use Super+E and switch themes with the Nautilus
   window open to review the appearance on the physical session. The installed
   runtime files match the repository and the guide describes rollback.
+
+## Per-theme Colloid folder colors
+
+> temos como configurar para cada tema ter sua própria cor de pasta? o tema colloid tem cores diferentes para pastas, tem como implementar?
+
+- **Authorization:** associate Colloid folder colors with the MyArch themes,
+  including live updates in the open Nautilus window. Base: `b7c208d`; work on
+  `main`. Preserve the existing Colloid installation and user configuration.
+- Inspect upstream variants, licensing and current icon resolution; prepare only
+  the required variants in isolation and map the existing six palettes to
+  suitable colors. Use the established theme application flow and safe fallback.
+- Test exact theme mapping, missing variants and live folder repaint in a real
+  isolated Nautilus process; verify the installed current theme, document
+  provenance, recovery and any limits, and publish the reviewed work.
