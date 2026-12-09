@@ -267,3 +267,19 @@
   fixture [captures](../visual/straight-bar/redesign-2026-12/README.md).
   Physical screenshot and recording selection, and the separate greetd
   power-action acceptance, remain pending.
+
+## Exact implementation of the new window designs
+
+> Implemente os novos designs de forma exata nas janelas que já criamos.
+
+- **Authorization:** refine the existing windows against the owner's nine
+  extracted references, using the established sharp variant and active theme
+  colors. Comparison base: `4264bda`; work on `main`.
+- Compare each reference state with its current QML and rendered preview;
+  correct layout, proportions, typography, icons, hierarchy and interaction
+  states without replacing real values with reference samples or breaking
+  existing integrations. Preserve the distinction between fixture and live
+  surfaces.
+- Exercise keyboard navigation, existing service adapters, compact layouts
+  and theme changes. Inspect rendered comparisons and deploy the verified
+  windows to the running notebook; record remaining differences honestly.
