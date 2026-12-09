@@ -405,3 +405,24 @@
 - Verify header alignment, no geometry jump in clean and pending states,
   keyboard focus, compact fitting, feedback and live deployment. Record
   verification and recovery and publish the completed result.
+
+### Monitor panel alignment and motion result
+
+- Reviewed the owner's screenshot and aligned Apply with the right edge of
+  the display tile. Removed the pending and routine success text; scale and
+  backlight errors remain visible. The header keeps a stable height, buttons
+  fade over 140 ms, and necessary live height changes ease over 180 ms.
+- The isolated preview suite passed 48 Qt cases, covering exact alignment,
+  steady preferred height when editing, compact geometry, keyboard focus and
+  error feedback. A private nested compositor verified the same layer and
+  dimensions while staging and discarding scale; 13 panels and the launcher
+  also passed geometry checks at 100%, 125%, 150% and 200%. The nested shell
+  emitted a Quickshell build-versus-Qt version warning; no crash occurred.
+- Deployed both changed runtime files and visually checked the clean panel on
+  the notebook. The previously staged 125% draft was cleared by reload, and
+  the live scale remains 100%. Next action: the owner can stage 125% again to
+  review the transition and decide whether to apply or discard it.
+- Recovery: the root-owned temporary directory `/tmp/myarch-motion-backup.pPCF2N`
+  contains both previous runtime files until reboot or cleanup. Restore them to
+  `/usr/local/share/myarchlinux/experiments/visual/straight-bar/` with root
+  permissions and touch `shell.qml`; the tracked prior source is `3dd7e49`.

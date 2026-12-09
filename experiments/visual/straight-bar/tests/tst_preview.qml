@@ -1208,7 +1208,7 @@ TestCase {
         keyClick(Qt.Key_Space)
         compare(scale.currentText, "150%")
         compare(monitor.pending, false)
-        verify(!apply.visible && !discard.visible)
+        tryVerify(() => !apply.visible && !discard.visible)
 
         scale.forceActiveFocus()
         keyClick(Qt.Key_Up)
@@ -1219,7 +1219,14 @@ TestCase {
         keyClick(Qt.Key_Space)
         compare(scaleRequests, [["TEST-0", 1.25]])
         compare(monitor.pending, false)
-        verify(!apply.visible && !discard.visible)
+        tryVerify(() => !apply.visible && !discard.visible)
+
+        monitor.scaleMessage = "Scale failed"
+        const status = findChild(monitor.contentItem, "monitorChangeStatus")
+        tryCompare(status, "visible", true)
+        compare(status.text, "Scale failed")
+        monitor.scaleMessage = ""
+        tryCompare(status, "visible", false)
 
         monitor.selectDisplay(1)
         monitor.monitorStatus = monitor.monitorStatus.slice().reverse()
@@ -1344,6 +1351,7 @@ TestCase {
         const identify = findChild(monitor.contentItem, "monitorIdentify")
         const changeStatus = findChild(monitor.contentItem, "monitorChangeStatus")
         const title = findChild(monitor.contentItem, "monitorTitle")
+        const diagram = findChild(monitor.contentItem, "monitorDiagramBackground")
 
         tryCompare(screenOne, "activeFocus", true)
         compare(apply.enabled, false)
@@ -1353,6 +1361,8 @@ TestCase {
         compare(monitor.display.port, "HDMI-A-1")
         compare(brightness.value, 65)
         compare(refresh.currentText, "75 Hz")
+        wait(200) // Let the initial monitor diagram finish its layout.
+        const initialHeight = monitor.preferredHeight
         brightness.children[0].forceActiveFocus()
         keyClick(Qt.Key_Right)
         compare(monitor.draft.brightness, 66)
@@ -1373,9 +1383,12 @@ TestCase {
             const applyCenter = apply.mapToItem(monitor.contentItem, 0, apply.height / 2).y
             const revertCenter = revert.mapToItem(monitor.contentItem, 0, revert.height / 2).y
             const end = apply.mapToItem(monitor.contentItem, apply.width, 0).x
+            const diagramEnd = diagram.mapToItem(monitor.contentItem, diagram.width, 0).x
             return Math.abs(titleCenter - applyCenter) <= 1
-                && Math.abs(titleCenter - revertCenter) <= 1 && end <= monitor.contentItem.width
+                && Math.abs(titleCenter - revertCenter) <= 1 && Math.abs(end - diagramEnd) <= 1
         })
+        compare(monitor.preferredHeight, initialHeight)
+        verify(!changeStatus.visible)
         compare(monitor.applied[1].brightness, 65)
 
         screenOne.forceActiveFocus()
@@ -1402,10 +1415,10 @@ TestCase {
         compare(monitor.applied[1].brightness, 66)
         compare(monitor.applied[1].orientation, 1)
         compare(monitor.pending, false)
-        verify(!apply.visible && !revert.visible)
+        tryVerify(() => !apply.visible && !revert.visible)
         compare(monitor.applied[0].brightness, 75)
         compare(screenTwo.hasDraft, false)
-        compare(changeStatus.text, "Alterações aplicadas à prévia")
+        verify(!changeStatus.visible)
         tryCompare(screenTwo, "activeFocus", true)
 
         mouseClick(volIcon)
@@ -1425,7 +1438,7 @@ TestCase {
         revert.forceActiveFocus()
         keyClick(Qt.Key_Space)
         compare(monitor.draft.brightness, 66)
-        compare(changeStatus.text, "Alterações descartadas")
+        verify(!changeStatus.visible)
         tryCompare(revert, "visible", false)
         tryCompare(screenTwo, "activeFocus", true)
 

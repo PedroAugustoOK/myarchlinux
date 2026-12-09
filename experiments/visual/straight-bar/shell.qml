@@ -712,6 +712,10 @@ ShellRoot {
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight
                 preferredHeight: monitorPanel.preferredHeight
+                Behavior on preferredHeight {
+                    enabled: monitor.visible
+                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                }
                 WlrLayershell.namespace: "myarch-monitor"
                 panel: MonitorPanel {
                     id: monitorPanel

@@ -16,7 +16,7 @@ Popup {
     property string scaleMessage: ""
     signal scaleRequested(string output, real scale)
     readonly property bool isPreview: monitorStatus === null
-    readonly property int preferredHeight: Math.ceil(padding * 2 + header.implicitHeight + 12
+    readonly property int preferredHeight: Math.ceil(padding * 2 + Math.max(32, header.implicitHeight) + 12
         + (display ? scroll.bodyHeight : emptyState.implicitHeight))
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color secondary: DesktopTheme.colors.muted
@@ -76,7 +76,6 @@ Popup {
     }
     readonly property bool pending: hasChanges(selectedDisplay)
     property bool identifying: false
-    property string message: ""
     signal displayFocusRequested(int index)
 
     objectName: "monitorPanel"
@@ -94,7 +93,6 @@ Popup {
     }
     onClosed: {
         identifying = false
-        message = ""
         pendingOutput = ""
     }
     onDisplaysChanged: {
@@ -109,7 +107,6 @@ Popup {
             previewIndex = index
         else
             selectedOutput = displays[index].port
-        message = ""
         displayFocusRequested(index)
         if (!isPreview && backlightMapped)
             backlight?.refresh()
@@ -137,7 +134,6 @@ Popup {
         const updated = drafts.slice()
         updated[selectedDisplay] = Object.assign({}, draft, changes)
         drafts = updated
-        message = ""
     }
 
     function changeResolution(index: int) {
@@ -159,7 +155,6 @@ Popup {
         const updated = applied.slice()
         updated[selectedDisplay] = Object.assign({}, draft)
         applied = updated
-        message = qsTr("Alterações aplicadas à prévia")
     }
 
     function revertDraft() {
@@ -167,7 +162,6 @@ Popup {
             edit(applied[selectedDisplay])
         else
             pendingOutput = ""
-        message = qsTr("Alterações descartadas")
     }
 
     function scaleChoices(output: var): var {
@@ -184,52 +178,61 @@ Popup {
         RowLayout {
             id: header
             Layout.fillWidth: true
+            Layout.preferredHeight: 32
             spacing: 6
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 1
-
-                Text {
-                    objectName: "monitorTitle"
-                    text: qsTr("Monitores")
-                    font.family: panel.fontFamily
-                    font.weight: Font.Medium
-                    font.pixelSize: 20
-                    color: panel.foreground
-                }
+            Text {
+                objectName: "monitorTitle"
+                text: qsTr("Monitores")
+                font.family: panel.fontFamily
+                font.weight: Font.Medium
+                font.pixelSize: 20
+                color: panel.foreground
             }
 
-            MonitorButton {
-                objectName: "monitorRevert"
-                visible: panel.pending
-                Layout.preferredWidth: 82
-                text: qsTr("Descartar")
-                fill: "transparent"
-                textAlignment: Text.AlignHCenter
-                onClicked: {
-                    panel.revertDraft()
-                    panel.displayFocusRequested(panel.selectedDisplay)
-                }
-            }
+            Item { Layout.fillWidth: true }
 
-            MonitorButton {
-                id: applyButton
-                objectName: "monitorApply"
-                visible: panel.pending
-                Layout.preferredWidth: 70
-                text: qsTr("Aplicar")
-                textAlignment: Text.AlignHCenter
-                textColor: enabled ? DesktopTheme.colors.frame : panel.secondary
-                enabled: panel.pending && (panel.isPreview || (panel.liveScaleEnabled && !panel.scaleChanging))
-                background: Rectangle {
-                    color: !applyButton.enabled ? panel.tile : panel.accent
-                    border.color: panel.foreground
-                    border.width: applyButton.activeFocus ? 2 : 0
+            RowLayout {
+                id: actions
+                objectName: "monitorActions"
+                spacing: 6
+                visible: panel.pending || opacity > 0
+                enabled: panel.pending
+                opacity: panel.pending ? 1 : 0
+                Behavior on opacity {
+                    enabled: panel.opened
+                    NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
                 }
-                onClicked: {
-                    panel.applyDraft()
-                    panel.displayFocusRequested(panel.selectedDisplay)
+
+                MonitorButton {
+                    objectName: "monitorRevert"
+                    Layout.preferredWidth: 82
+                    text: qsTr("Descartar")
+                    fill: "transparent"
+                    textAlignment: Text.AlignHCenter
+                    onClicked: {
+                        panel.revertDraft()
+                        panel.displayFocusRequested(panel.selectedDisplay)
+                    }
+                }
+
+                MonitorButton {
+                    id: applyButton
+                    objectName: "monitorApply"
+                    Layout.preferredWidth: 70
+                    text: qsTr("Aplicar")
+                    textAlignment: Text.AlignHCenter
+                    textColor: enabled ? DesktopTheme.colors.frame : panel.secondary
+                    enabled: panel.pending && (panel.isPreview || (panel.liveScaleEnabled && !panel.scaleChanging))
+                    background: Rectangle {
+                        color: !applyButton.enabled ? panel.tile : panel.accent
+                        border.color: panel.foreground
+                        border.width: applyButton.activeFocus ? 2 : 0
+                    }
+                    onClicked: {
+                        panel.applyDraft()
+                        panel.displayFocusRequested(panel.selectedDisplay)
+                    }
                 }
             }
         }
@@ -261,6 +264,7 @@ Popup {
                 spacing: 9
 
                 Rectangle {
+                    objectName: "monitorDiagramBackground"
                     Layout.fillWidth: true
                     implicitHeight: Math.max(150, diagram.implicitHeight + 20)
                     color: panel.tile
@@ -467,15 +471,14 @@ Popup {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    visible: panel.pending || panel.message !== "" || panel.scaleMessage !== ""
+                    visible: panel.scaleMessage !== ""
                     spacing: 6
 
                     StatusLabel {
                         objectName: "monitorChangeStatus"
                         Layout.fillWidth: true
-                        text: panel.pending ? qsTr("Alterações pendentes neste monitor")
-                            : panel.message || panel.scaleMessage
-                        color: panel.pending ? panel.pendingColor : panel.accent
+                        text: panel.scaleMessage
+                        color: panel.accent
                         wrapMode: Text.WordWrap
                     }
                 }

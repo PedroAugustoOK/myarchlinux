@@ -130,7 +130,8 @@ maps the design, tests and evidence.
   follows the new sharp reference. The live panel controls internal brightness,
   applies session-only scale with header actions shown for pending changes,
   and shows current resolution, refresh rate and orientation as read-only
-  values. All bar panels and the
+  values. Header actions align with the display tile and fade without changing
+  panel height. All bar panels and the
   launcher were checked in isolation at four output scales; physical slider
   and multi-output visual acceptance remain pending.
 - **Volume design.** The independent [Volume panel](docs/visual/straight-bar/volume/README.md)

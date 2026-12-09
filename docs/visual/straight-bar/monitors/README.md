@@ -6,9 +6,15 @@ is kept locally in Downloads (SHA-256
 The implementation follows its sharp variant with the current theme palette,
 numbered output tiles, brightness slider and settings rows. Apply and Discard
 appear beside the title only while the selected output has pending changes.
+The actions align with the right edge of the display tile and fade in and out;
+the header retains its height and no pending-status row is added. Necessary
+height changes in the live panel use a short eased transition. Scale errors
+remain visible and brightness changes still apply immediately.
 The [earlier synthetic capture](redesign-2026-12.png) predates this header
-adjustment. The live window uses actual output names and values, which may
-differ from the reference.
+adjustment. The owner's later screenshot is retained locally (SHA-256
+`8d572b7bae0e4d5f2a37236dc035eeb236add0444f66ba21093479bf801d4133`).
+The live window uses actual output names and values, which may differ from
+the reference.
 
 | Control | Live behavior |
 | --- | --- |
@@ -42,6 +48,9 @@ and 200%, without changing the notebook's settings. The monitor panel was
 correct fractional pixel ratio; multiplying logical dimensions by output scale
 would scale them twice. The selected scale was also applied to a second,
 rotated virtual output without changing its mode, position or rotation.
+The December header refinement also verified that staging and discarding a
+scale keep the same virtual layer and dimensions; four-scale geometry was
+retested with the updated panel.
 Physical multi-output visual acceptance remains pending.
 
 The test is `python tests/wayland/straight_bar_scale_geometry.py --labwc-root

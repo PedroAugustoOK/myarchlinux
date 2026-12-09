@@ -134,8 +134,21 @@ else:
                 screenRatio: bar?.screen?.devicePixelRatio, windowRatio: bar?.devicePixelRatio,
                 surfaceRatio: surface?.devicePixelRatio, width: surface?.width, height: surface?.height,
                 panelX: panel?.x, panelY: panel?.y, panelWidth: panel?.width, panelHeight: panel?.height,
+                monitorPreferredHeight: name === "monitor" ? panel?.preferredHeight : 0,
+                monitorPending: name === "monitor" ? panel?.pending : false,
                 launcherStatus: name === "launcher" ? panel?.statusText : "" })
         }
+        function draftScale(value: real): bool {
+            const panel = shell.currentBar?.panels.monitor.panel
+            if (!panel || !panel.liveScaleEnabled || panel.scaleChanging)
+                return false
+            const index = panel.liveScales.indexOf(value)
+            if (index < 0)
+                return false
+            panel.changeScale(index)
+            return panel.pending
+        }
+        function discardScale(): void { shell.currentBar?.panels.monitor.panel.revertDraft() }
         function requestScale(output: string, value: real): bool {
             const panel = shell.currentBar?.panels.monitor.panel
             if (!panel || !panel.liveScaleEnabled || panel.scaleChanging)
@@ -254,6 +267,25 @@ else:
                     opened = wait_for("panel fractional ratio", lambda: next(
                         (item for item in [geometry(name)]
                          if abs(item.get("surfaceRatio", 0) - scale) < 0.01), None))
+                    if name == "monitor":
+                        opened = wait_for("monitor height to settle", lambda: next(
+                            (item for item in [geometry(name)]
+                             if item.get("height") == min(item.get("monitorPreferredHeight", 0), height - 42)), None))
+                        layer = layers()[namespace]
+                        if scale == 1:
+                            before = (layer["address"], layer["w"], layer["h"])
+                            assert ipc("geometryTest", "draftScale", "1.25") == "true"
+                            time.sleep(0.25)
+                            pending_layer = layers()[namespace]
+                            assert geometry(name)["monitorPending"]
+                            assert (pending_layer["address"], pending_layer["w"], pending_layer["h"]) == before
+                            ipc("geometryTest", "discardScale")
+                            time.sleep(0.25)
+                            clean_layer = layers()[namespace]
+                            assert not geometry(name)["monitorPending"]
+                            assert (clean_layer["address"], clean_layer["w"], clean_layer["h"]) == before
+                            assert monitors()["eDP-PROBE"]["scale"] == 1
+                            print("monitor draft and discard kept the same layer and size", flush=True)
                     if scale == 1:
                         baseline[name] = (layer["w"], layer["h"])
                     else:
