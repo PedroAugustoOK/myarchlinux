@@ -14,6 +14,7 @@ hl.on("hyprland.start", function()
 end)
 
 hl.bind("SUPER + Return", hl.dsp.exec_cmd(quote_shell(bar_directory .. "/myarch-foot.py")))
+hl.bind("SUPER + E", hl.dsp.exec_cmd("nautilus"))
 hl.bind("SUPER + Space", hl.dsp.exec_cmd(ipc .. "launcher toggle"))
 hl.bind("PRINT", hl.dsp.exec_cmd(quote_shell(bar_directory .. "/screenshot.sh")))
 hl.bind("ALT + PRINT", hl.dsp.exec_cmd(ipc .. "recording toggle"))

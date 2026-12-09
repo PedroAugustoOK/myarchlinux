@@ -444,3 +444,25 @@
   a real open Nautilus process without changing the user's chosen theme or
   closing their windows. Document dependencies, scope, recovery and evidence,
   deploy the verified integration and publish the result.
+
+### Nautilus installation and live theme result
+
+- Installed official Arch Nautilus 51.2-1 and nautilus-python 4.2.0-1 and
+  their dependencies. Configured the directory handler, Colloid icons and a
+  single Super+E binding. Package defaults include the xdg-user-dirs session
+  target link. The [guide](../visual/straight-bar/themes/nautilus.md) records
+  the prior settings, dependencies and recovery.
+- The inspected Omarchy helper changes GNOME mode and icons, not the complete
+  Nautilus palette. A project-owned extension watches the atomic MyArch color
+  file and updates a Nautilus-only GTK provider without a process restart;
+  unrelated user GTK stylesheets remain untouched.
+- The straight-bar suite passed 18 Python tests and 48 Qt cases. In a private
+  D-Bus and nested Wayland session, a real Nautilus window kept the same process
+  and window identity through three changes using the real theme helper.
+  Final screenshot-based observations ranged from 0.220 to 0.282 seconds
+  including test overhead. An invalid stylesheet preserved the previous colors.
+  The live window opened with the active theme; the owner's
+  selected theme was not switched for testing. Exact zero delay is not claimed.
+- Next action: the owner can use Super+E and switch themes with the Nautilus
+  window open to review the appearance on the physical session. The installed
+  runtime files match the repository and the guide describes rollback.

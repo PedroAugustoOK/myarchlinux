@@ -41,7 +41,13 @@ dark preference. The GTK portal backend supplies the standard desktop
 appearance setting to applications. On the notebook, the portal reports
 `prefer-dark`. Apps choose whether to follow it.
 
-GTK, browser and editor palette-specific color integration and a file-based
+The [Nautilus integration](nautilus.md) now updates its GTK 4/libadwaita
+colors in an already-open process. The inspected Omarchy GNOME helper sets
+the light/dark preference, Adwaita theme and Adwaita icons; it does not pass
+the complete palette to Nautilus. The MyArch extension and palette writer
+are project-owned and do not modify the user's GTK stylesheets.
+
+Browser and editor palette-specific color integration and a file-based
 user theme format remain future work. GTK 4/libadwaita and Chromium have
 distinct mechanisms and application-specific behavior. A browser management
 policy changes user-facing browser controls and requires separate validation.

@@ -33,7 +33,10 @@ maps the design, tests and evidence.
   Hyprland borders and saves wallpapers per theme. The next Hyprland
   session's Super+Enter Foot uses the selected terminal colors. A generated
   Foot include also supports direct launches, and running Foot PTYs receive
-  color updates. The GTK portal reports the dark appearance preference.
+  color updates. Nautilus is installed as the directory handler with Colloid
+  icons and Super+E. Its project-owned extension updates the active palette
+  in open windows. [Nautilus guide](docs/visual/straight-bar/themes/nautilus.md).
+  The GTK portal reports the dark appearance preference.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.
 - **Screenshot and recording.** Print opens Omasnap; Alt+Print opens the

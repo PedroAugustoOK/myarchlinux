@@ -48,8 +48,9 @@ class ThemeTest(unittest.TestCase):
                                 + ("echo ok\n" if program == "hyprctl" else ""))
                 path.chmod(0o755)
             env = {**os.environ, "XDG_CONFIG_HOME": str(root / "config"),
+                   "XDG_CACHE_HOME": str(root / "cache"),
                    "PATH": f"{fake}:/usr/bin:/bin", "THEME_TEST_OUTPUT": str(root / "output"),
-                   "MYARCH_THEME_TEST_NO_RETINT": "1"}
+                   "MYARCH_THEME_TEST_NO_RETINT": "1", "GSETTINGS_BACKEND": "memory"}
             result = subprocess.run([str(ROOT / "apply_theme.py"), json.dumps(PALETTE)],
                                     env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -58,6 +59,9 @@ class ThemeTest(unittest.TestCase):
             foot_config = root / "config/foot/foot.ini"
             self.assertIn("include=", foot_config.read_text())
             self.assertIn("background=1d1b25", (root / "config/myarchlinux/foot-colors.ini").read_text())
+            css = root / "cache/myarchlinux/nautilus/colors.css"
+            self.assertIn("--window-bg-color: #1d1b25;", css.read_text())
+            self.assertIn("--accent-bg-color: #cbb8f4;", css.read_text())
             self.assertIn("rgb(cbb8f4)", (root / "output").read_text())
             subprocess.run([str(ROOT / "myarch-foot.py")], env=env, check=True)
             output = (root / "output").read_text()
@@ -70,6 +74,11 @@ class ThemeTest(unittest.TestCase):
             self.assertNotEqual(subprocess.run([str(ROOT / "apply_theme.py"), json.dumps(invalid)],
                                                 env=env, capture_output=True).returncode, 0)
             self.assertEqual(json.loads((root / "config/myarchlinux/terminal-colors.json").read_text()), PALETTE)
+            self.assertIn("--accent-bg-color: #cbb8f4;", css.read_text())
+            invalid_tile = {**PALETTE, "tile": "red; invalid-css"}
+            self.assertNotEqual(subprocess.run([str(ROOT / "apply_theme.py"), json.dumps(invalid_tile)],
+                                                env=env, capture_output=True).returncode, 0)
+            self.assertIn("--accent-bg-color: #cbb8f4;", css.read_text())
 
 
 if __name__ == "__main__":

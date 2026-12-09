@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish MyArch terminal colors and apply the active Hyprland border."""
+"""Publish MyArch application colors and apply the active Hyprland border."""
 import json
 import os
 from pathlib import Path
@@ -44,11 +44,47 @@ def retint_foot(palette, proc_root=Path("/proc"), pts_root=Path("/dev/pts")):
             continue
 
 
+def publish_nautilus_palette(palette):
+    """Atomically publish colors consumed only by the MyArch Nautilus extension."""
+    colors = {
+        "window-bg-color": palette["frame"], "window-fg-color": palette["foreground"],
+        "view-bg-color": palette["frame"], "view-fg-color": palette["foreground"],
+        "headerbar-bg-color": palette.get("tile", palette["frame"]),
+        "headerbar-fg-color": palette["foreground"],
+        "sidebar-bg-color": palette.get("tile", palette["frame"]),
+        "sidebar-fg-color": palette["foreground"],
+        "sidebar-backdrop-color": palette.get("tile", palette["frame"]),
+        "popover-bg-color": palette.get("raised", palette["frame"]),
+        "popover-fg-color": palette["foreground"],
+        "dialog-bg-color": palette.get("tile", palette["frame"]),
+        "dialog-fg-color": palette["foreground"],
+        "card-bg-color": palette.get("raised", palette["frame"]),
+        "card-fg-color": palette["foreground"],
+        "accent-bg-color": palette["accent"], "accent-fg-color": palette["frame"],
+        "accent-color": palette["accent"],
+    }
+    if any(not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value)
+           for value in colors.values()):
+        raise ValueError("Invalid Nautilus theme color")
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "myarchlinux/nautilus"
+    cache.mkdir(parents=True, exist_ok=True)
+    css = ":root {\n" + "".join(f"  --{name}: {value};\n" for name, value in colors.items()) + "}\n"
+    with tempfile.NamedTemporaryFile(mode="w", dir=cache, delete=False, encoding="utf-8") as file:
+        file.write(css)
+        temporary = Path(file.name)
+    try:
+        temporary.replace(cache / "colors.css")
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def main():
     palette = json.loads(sys.argv[1])
     keys = ("foreground", "frame", "accent", "border")
     if any(not re.fullmatch(r"#[0-9a-fA-F]{6}", palette.get(key, "")) for key in keys):
         raise ValueError("Invalid theme color")
+
+    publish_nautilus_palette(palette)
 
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "myarchlinux"
     config.mkdir(parents=True, exist_ok=True)
