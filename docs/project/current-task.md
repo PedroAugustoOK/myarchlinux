@@ -96,3 +96,18 @@
 
 - Inspect the current Omarchy theme source and record its theme format, selection, integrations and relevant differences from MyArch.
 - Give the shared Quickshell panel frame and bar a visible theme-colored border, verify the existing surfaces and deploy the change to the running session.
+
+### Theme investigation and border result
+
+- Inspected Omarchy revision `e828d50c00739abde15ceeb8d783971447ce324f`.
+  Recorded its theme directories, generated application files, active
+  state, per-theme backgrounds and update flow, together with the current
+  MyArch differences. [Investigation](../visual/straight-bar/themes/omarchy-investigation.md).
+  Cross-application theme application remains future implementation.
+- The shared panel frame and the straight bar now draw a two-pixel
+  theme-colored border. The same component covers the launcher, status
+  panels, appearance windows and OSD. Tests check the frame, bar and
+  palette changes. The straight-bar suite passed 10 Python entries and
+  45 Qt cases.
+- Updated the root-owned live runtime files and verified the running
+  Quickshell reported a successful reload.

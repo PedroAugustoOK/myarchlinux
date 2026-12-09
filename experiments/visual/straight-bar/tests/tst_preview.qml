@@ -10,6 +10,30 @@ TestCase {
         return [ { tag: "wide", width: 1100 }, { tag: "compact", width: 320 } ]
     }
 
+    function test_shell_borders_follow_theme() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test)
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const bar = findChild(preview, "topBar")
+        const theme = findChild(preview, "themePicker")
+        compare(bar.border.width, 2)
+        preview.togglePanel("themes")
+        tryCompare(theme, "opened", true)
+        compare(theme.background.border.width, 2)
+        const before = String(theme.background.border.color)
+        const barBefore = String(bar.border.color)
+        const search = findChild(theme.contentItem, "appearanceSearch")
+        search.text = "aurora"
+        keyClick(Qt.Key_Return)
+        verify(String(theme.background.border.color) !== before)
+        verify(String(bar.border.color) !== barBefore)
+        search.text = "lavanda"
+        keyClick(Qt.Key_Return)
+    }
+
     function test_appearance_pickers() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
@@ -2075,8 +2099,8 @@ TestCase {
         tryCompare(workspaces, "count", 6)
         tryCompare(workspaces, "contentX", 0)
         const image = grabImage(preview.contentItem)
-        compare(image.pixel(0, 0), bar.color)
-        compare(image.pixel(data.width - 1, 25), bar.color)
+        compare(image.pixel(0, 0), bar.border.color)
+        compare(image.pixel(data.width - 1, 25), bar.border.color)
         compare(image.pixel(0, 26), preview.color)
     }
 }

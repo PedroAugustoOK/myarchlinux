@@ -3,5 +3,6 @@ import "appearance"
 
 Rectangle {
     color: DesktopTheme.colors.frame
-    border.color: DesktopTheme.colors.border
+    border.width: 2
+    border.color: DesktopTheme.colors.accent
 }

@@ -27,6 +27,9 @@ maps the design, tests and evidence.
   uses Colloid with fallback for missing artwork and a vertical ten-row
   viewport based on the owner's new reference. Theme and wallpaper use the
   reference galleries with live Apply actions and persist across session restart.
+  Quickshell surfaces have theme-colored borders. The
+  [Omarchy theme investigation](docs/visual/straight-bar/themes/omarchy-investigation.md)
+  records the remaining cross-application theme work.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.
 - **Notebook language.** The system and user manager default to Brazilian

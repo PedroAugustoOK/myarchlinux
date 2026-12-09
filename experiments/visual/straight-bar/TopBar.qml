@@ -41,6 +41,8 @@ Rectangle {
 
     implicitHeight: 26
     color: DesktopTheme.colors.bar
+    border.width: 2
+    border.color: DesktopTheme.colors.barAccent
 
     FontLoader {
         id: plexRegular
