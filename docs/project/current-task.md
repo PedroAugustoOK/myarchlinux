@@ -480,3 +480,30 @@
 - Test exact theme mapping, missing variants and live folder repaint in a real
   isolated Nautilus process; verify the installed current theme, document
   provenance, recovery and any limits, and publish the reviewed work.
+
+### Colloid folder colors result and review
+
+- Mapped the six palettes to five upstream color variants and the existing blue
+  Colloid. Generated the variants from pinned upstream source in isolated
+  staging and installed 15 new user icon directories without overwriting the
+  original themes. Each carries the GPLv3 license and provenance notice.
+  The [guide](../visual/straight-bar/themes/nautilus.md) lists exact colors,
+  dependencies, side effects, fallback and recovery.
+- The theme helper validates the requested icon theme and its folder asset,
+  selects it through GNOME settings and falls back safely. This setting can also
+  affect other GTK apps; the Quickshell launcher remains explicitly Colloid.
+  The live Lavender folder was verified with the same Nautilus process.
+- The straight-bar suite passed 19 Python tests and 48 Qt cases. A real private
+  Nautilus window repainted Lavender and Aurora folder pixels during three
+  theme changes without changing process or window. Observed tests took
+  0.831–0.848 seconds including screenshot processing. An invalid stylesheet
+  retained its previous palette. The owner can review all six colors physically.
+- During early test development a private D-Bus service inherited the real
+  home and changed the session icon preference temporarily. The prior `Colloid`
+  value was restored. The test now configures D-Bus activation before starting
+  any clients and verifies both the private D-Bus daemon and dconf service's
+  private home before writes; the successful repeated test left the real
+  setting unchanged.
+- The installed runtime backup is `/tmp/myarch-folder-backup.lgXxoO` until
+  reboot or cleanup. Next action: switch themes with Nautilus open and review
+  the selected folder colors. The guide records exact rollback procedures.

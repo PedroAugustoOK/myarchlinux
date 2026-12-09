@@ -35,7 +35,8 @@ maps the design, tests and evidence.
   Foot include also supports direct launches, and running Foot PTYs receive
   color updates. Nautilus is installed as the directory handler with Colloid
   icons and Super+E. Its project-owned extension updates the active palette
-  in open windows. [Nautilus guide](docs/visual/straight-bar/themes/nautilus.md).
+  in open windows, and each palette selects a corresponding Colloid folder
+  color. [Nautilus guide](docs/visual/straight-bar/themes/nautilus.md).
   The GTK portal reports the dark appearance preference.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.

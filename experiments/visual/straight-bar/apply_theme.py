@@ -9,6 +9,25 @@ import stat
 import sys
 import tempfile
 
+ICON_THEMES = frozenset({
+    "Colloid", "MyArch-Colloid-Purple-Catppuccin", "MyArch-Colloid-Purple-Dracula",
+    "MyArch-Colloid-Teal-Everforest", "MyArch-Colloid-Yellow-Nord", "MyArch-Colloid-Pink-Catppuccin",
+})
+
+
+def available_icon_theme(palette):
+    requested = palette.get("iconTheme", "Colloid")
+    if not isinstance(requested, str) or requested not in ICON_THEMES:
+        raise ValueError("Invalid icon theme")
+    data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    data_dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+    roots = [data_home, *(Path(path) for path in data_dirs.split(":") if path)]
+    for name in (requested, "Colloid"):
+        if any((root / "icons" / name / "index.theme").is_file()
+               and (root / "icons" / name / "places/scalable/folder.svg").is_file() for root in roots):
+            return name
+    return None
+
 
 def retint_foot(palette, proc_root=Path("/proc"), pts_root=Path("/dev/pts")):
     sequence = (f"\033]10;{palette['foreground']}\007"
@@ -84,6 +103,7 @@ def main():
     if any(not re.fullmatch(r"#[0-9a-fA-F]{6}", palette.get(key, "")) for key in keys):
         raise ValueError("Invalid theme color")
 
+    icon_theme = available_icon_theme(palette)
     publish_nautilus_palette(palette)
 
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "myarchlinux"
@@ -134,6 +154,13 @@ def main():
         )
         if result.returncode:
             raise RuntimeError(result.stderr.strip() or "Desktop appearance preference failed")
+        if icon_theme:
+            result = subprocess.run(
+                ["gsettings", "set", "org.gnome.desktop.interface", "icon-theme", icon_theme],
+                capture_output=True, text=True, timeout=5,
+            )
+            if result.returncode:
+                raise RuntimeError(result.stderr.strip() or "Icon theme selection failed")
 
 
 if __name__ == "__main__":

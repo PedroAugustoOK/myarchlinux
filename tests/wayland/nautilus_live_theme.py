@@ -9,6 +9,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -24,9 +25,28 @@ from gi.repository import GdkPixbuf
 ROOT = Path(__file__).resolve().parents[2]
 VISUAL = ROOT / "experiments/visual/straight-bar"
 PALETTES = [
-    {"frame": "#1d1b25", "foreground": "#e9e1f1", "accent": "#cbb8f4", "tile": "#292633", "raised": "#383045"},
-    {"frame": "#1a2f28", "foreground": "#e1f1e9", "accent": "#89d7b5", "tile": "#223d33", "raised": "#2c4a3e"},
+    {"frame": "#1d1b25", "foreground": "#e9e1f1", "accent": "#cbb8f4", "tile": "#292633",
+     "raised": "#383045", "iconTheme": "MyArch-Colloid-Purple-Catppuccin"},
+    {"frame": "#1a2f28", "foreground": "#e1f1e9", "accent": "#89d7b5", "tile": "#223d33",
+     "raised": "#2c4a3e", "iconTheme": "MyArch-Colloid-Teal-Everforest"},
 ]
+FOLDER_COLORS = ("#ca9ee6", "#83c092")
+
+
+def verify_private_bus():
+    """Refuse to update activation state on a bus belonging to the user session."""
+    parent = os.getppid()
+    if Path(f"/proc/{parent}/exe").resolve().name != "dbus-run-session":
+        raise RuntimeError("The test must be started by its private dbus-run-session")
+    identity = subprocess.check_output(
+        ["gdbus", "call", "--session", "--dest", "org.freedesktop.DBus", "--object-path",
+         "/org/freedesktop/DBus", "--method", "org.freedesktop.DBus.GetConnectionUnixProcessID",
+         "org.freedesktop.DBus"], text=True, timeout=5)
+    match = re.search(r"uint32\s+(\d+)", identity)
+    status = Path("/proc", match.group(1), "status").read_text() if match else ""
+    daemon_parent = re.search(r"^PPid:\s*(\d+)", status, re.MULTILINE)
+    if not daemon_parent or int(daemon_parent.group(1)) != parent:
+        raise RuntimeError("D-Bus daemon is not owned by the private test session")
 
 
 def wait_for(description, probe, timeout=10):
@@ -61,7 +81,8 @@ def count_color(image, color):
                for row in range(pixbuf.get_height()) for col in range(pixbuf.get_width()))
 
 
-def run(labwc_root, render_node, capture_dir):
+def run(labwc_root, render_node, capture_dir, icons_root):
+    verify_private_bus()
     if not os.environ.get("DBUS_SESSION_BUS_ADDRESS", "").startswith("unix:"):
         raise ValueError("Private D-Bus session unavailable")
     labwc = labwc_root / "usr/bin/labwc"
@@ -89,6 +110,17 @@ def run(labwc_root, render_node, capture_dir):
         extensions = base / "data/nautilus-python/extensions"
         extensions.mkdir(parents=True)
         shutil.copy2(VISUAL / "nautilus_theme.py", extensions / "myarch_theme.py")
+        (base / "home/Sample folder").mkdir()
+        if icons_root:
+            icons = base / "data/icons"
+            icons.mkdir()
+            for palette in PALETTES:
+                for suffix in ("", "-Light", "-Dark"):
+                    name = palette["iconTheme"] + suffix
+                    source = icons_root / name
+                    if not (source / "index.theme").is_file():
+                        raise ValueError(f"Missing test icon theme {name}")
+                    (icons / name).symlink_to(source, target_is_directory=True)
         env = {
             "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": str(base / "home"),
             "XDG_RUNTIME_DIR": str(base / "runtime"), "XDG_CONFIG_HOME": str(base / "config"),
@@ -98,9 +130,27 @@ def run(labwc_root, render_node, capture_dir):
             "DBUS_SESSION_BUS_ADDRESS": os.environ["DBUS_SESSION_BUS_ADDRESS"],
             "DBUS_SYSTEM_BUS_ADDRESS": f"unix:path={base}/no-system-bus",
             "HYPRLAND_NO_SD_VARS": "1", "HYPRLAND_NO_RT": "1", "GDK_BACKEND": "wayland",
-            "GSETTINGS_BACKEND": "memory", "MYARCH_THEME_TEST_NO_RETINT": "1",
+            "GSETTINGS_BACKEND": "dconf" if icons_root else "memory", "MYARCH_THEME_TEST_NO_RETINT": "1",
             "GIO_USE_VFS": "local", "GVFS_DISABLE_FUSE": "1",
         }
+        # D-Bus services can start as soon as the compositor connects. Set their
+        # environment before starting any client, including the parent compositor.
+        subprocess.run(["dbus-update-activation-environment", "--all"], env=env, check=True, timeout=5)
+        if icons_root:
+            subprocess.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.DBus",
+                            "--object-path", "/org/freedesktop/DBus", "--method",
+                            "org.freedesktop.DBus.StartServiceByName", "ca.desrt.dconf", "0"],
+                           env=env, check=True, capture_output=True, text=True, timeout=5)
+            identity = subprocess.check_output(
+                ["gdbus", "call", "--session", "--dest", "org.freedesktop.DBus", "--object-path",
+                 "/org/freedesktop/DBus", "--method", "org.freedesktop.DBus.GetConnectionUnixProcessID",
+                 "ca.desrt.dconf"], env=env, text=True, timeout=5)
+            match = re.search(r"uint32\s+(\d+)", identity)
+            if not match:
+                raise RuntimeError("Cannot identify isolated dconf service")
+            service_env = Path("/proc", match.group(1), "environ").read_bytes().split(b"\0")
+            if f"HOME={base / 'home'}".encode() not in service_env or f"XDG_CONFIG_HOME={base / 'config'}".encode() not in service_env:
+                raise RuntimeError("Dconf service is not using the isolated configuration")
 
         def start(args, name, process_env):
             with (base / f"{name}.log").open("wb") as output:
@@ -127,6 +177,9 @@ def run(labwc_root, render_node, capture_dir):
         env.update(WAYLAND_DISPLAY=child_socket.name, HYPRLAND_INSTANCE_SIGNATURE=signature)
         # Services started by this private bus must inherit the disposable home and sockets too.
         subprocess.run(["dbus-update-activation-environment", "--all"], env=env, check=True, timeout=5)
+        if icons_root:
+            subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme",
+                            PALETTES[0]["iconTheme"]], env=env, check=True, timeout=5)
         nautilus = start(["nautilus", "--new-window", str(base / "home")], "nautilus", env)
         try:
             def nautilus_window():
@@ -136,11 +189,12 @@ def run(labwc_root, render_node, capture_dir):
             window = wait_for("Nautilus window", nautilus_window)
             shot = base / "screen.png"
 
-            def image_has(color):
+            def image_has(color, folder_color=None):
                 subprocess.run(["grim", str(shot)], env=env, check=True, timeout=5)
-                return count_color(shot, color) > 1000
+                return (count_color(shot, color) > 1000
+                        and (not folder_color or count_color(shot, folder_color) > 20))
 
-            wait_for("initial palette", lambda: image_has(PALETTES[0]["frame"]))
+            wait_for("initial palette", lambda: image_has(PALETTES[0]["frame"], FOLDER_COLORS[0] if icons_root else None))
             if capture_dir:
                 capture_dir.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(shot, capture_dir / "lavender.png")
@@ -151,11 +205,13 @@ def run(labwc_root, render_node, capture_dir):
                                           json.dumps({**palette, "border": "#51485f"})],
                                          env=env, capture_output=True, text=True, timeout=5)
                 assert applied.returncode == 0, applied.stderr
-                wait_for("updated palette in the same window", lambda: image_has(palette["frame"]))
+                folder_color = FOLDER_COLORS[PALETTES.index(palette)] if icons_root else None
+                wait_for("updated palette and icons in the same window", lambda: image_has(palette["frame"], folder_color))
                 elapsed = time.monotonic() - started
                 assert nautilus.poll() is None and nautilus.pid == pid
                 assert nautilus_window()["address"] == window["address"]
-                print(f"Nautilus recolored in place in {elapsed:.3f}s; process and window unchanged", flush=True)
+                what = "palette and folder icons" if icons_root else "palette"
+                print(f"Nautilus {what} recolored in {elapsed:.3f}s; process and window unchanged", flush=True)
                 if capture_dir and palette is PALETTES[1]:
                     shutil.copy2(shot, capture_dir / "aurora.png")
             css = base / "cache/myarchlinux/nautilus/colors.css"
@@ -168,6 +224,16 @@ def run(labwc_root, render_node, capture_dir):
             theme.publish_nautilus_palette(PALETTES[1])
             print("Invalid replacement preserved the previous live palette", flush=True)
         except Exception:
+            if icons_root:
+                for probe in (["gsettings", "get", "org.gnome.desktop.interface", "icon-theme"],
+                              [sys.executable, "-c", "import gi; gi.require_version('Gtk','4.0'); "
+                               "from gi.repository import Gtk; Gtk.init(); "
+                               "print(Gtk.Settings.get_default().get_property('gtk-icon-theme-name'))"]):
+                    result = subprocess.run(probe, env=env, capture_output=True, text=True, timeout=5)
+                    print("Icon probe:", result.stdout.strip(), result.stderr.strip())
+            if capture_dir and (base / "screen.png").is_file():
+                capture_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(base / "screen.png", capture_dir / "failed.png")
             for name in ("labwc", "hyprland", "nautilus"):
                 log = base / f"{name}.log"
                 if log.exists():
@@ -180,6 +246,7 @@ if __name__ == "__main__":
     parser.add_argument("--labwc-root", type=Path, required=True)
     parser.add_argument("--render-node", type=Path, default=Path("/dev/dri/renderD128"))
     parser.add_argument("--capture-dir", type=Path, help="save synthetic screenshots")
+    parser.add_argument("--icons-root", type=Path, help="test with generated Colloid color variants")
     parser.add_argument("--private-bus", action="store_true", help=argparse.SUPPRESS)
     options = parser.parse_args()
     if not options.private_bus:
@@ -188,5 +255,8 @@ if __name__ == "__main__":
                    "--render-node", str(options.render_node.resolve()), "--private-bus"]
         if options.capture_dir:
             command.extend(["--capture-dir", str(options.capture_dir.resolve())])
+        if options.icons_root:
+            command.extend(["--icons-root", str(options.icons_root.resolve())])
         os.execvp(command[0], command)
-    run(options.labwc_root.resolve(), options.render_node.resolve(), options.capture_dir)
+    run(options.labwc_root.resolve(), options.render_node.resolve(), options.capture_dir,
+        options.icons_root.resolve() if options.icons_root else None)

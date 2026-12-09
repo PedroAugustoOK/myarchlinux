@@ -80,6 +80,36 @@ class ThemeTest(unittest.TestCase):
                                                 env=env, capture_output=True).returncode, 0)
             self.assertIn("--accent-bg-color: #cbb8f4;", css.read_text())
 
+    def test_icon_theme_selection_and_missing_fallback(self):
+        spec = importlib.util.spec_from_file_location("theme_icons", ROOT / "apply_theme.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            old_env = dict(os.environ)
+            try:
+                os.environ["XDG_DATA_HOME"] = str(root)
+                os.environ["XDG_DATA_DIRS"] = str(root / "empty")
+                base = root / "icons/Colloid"
+                (base / "places/scalable").mkdir(parents=True)
+                (base / "index.theme").touch()
+                (base / "places/scalable/folder.svg").touch()
+                palette = {**PALETTE, "iconTheme": "MyArch-Colloid-Purple-Catppuccin"}
+                self.assertEqual(module.available_icon_theme(palette), "Colloid")
+                variant = root / "icons/MyArch-Colloid-Purple-Catppuccin"
+                (variant / "places/scalable").mkdir(parents=True)
+                (variant / "index.theme").touch()
+                (variant / "places/scalable/folder.svg").touch()
+                self.assertEqual(module.available_icon_theme(palette), palette["iconTheme"])
+                with self.assertRaises(ValueError):
+                    module.available_icon_theme({**palette, "iconTheme": "../../untrusted"})
+                (base / "index.theme").unlink()
+                (variant / "index.theme").unlink()
+                self.assertIsNone(module.available_icon_theme(palette))
+            finally:
+                os.environ.clear()
+                os.environ.update(old_env)
+
 
 if __name__ == "__main__":
     unittest.main()

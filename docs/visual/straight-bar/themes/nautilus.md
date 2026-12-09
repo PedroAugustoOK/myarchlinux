@@ -2,8 +2,9 @@
 
 The notebook uses official Arch `nautilus` 51.2-1 and `nautilus-python`
 4.2.0-1, with GTK 4.24.2 and libadwaita 1.10.0. `Super+E` opens Nautilus,
-`inode/directory` resolves to its desktop entry, and the GNOME icon theme is
-Colloid. The package dependency closure includes GVfs, UDisks and Localsearch;
+`inode/directory` resolves to its desktop entry. The GNOME icon theme follows
+the active MyArch palette using Colloid folder variants. The package dependency
+closure includes GVfs, UDisks and Localsearch;
 the Arch `xdg-user-dirs` package also installs its normal user-session target
 link. These are package dependencies or package defaults, not MyArch services.
 
@@ -21,7 +22,35 @@ new file arrives. It keeps the previous provider if the replacement fails to
 parse. It adds no menu item and leaves the user's GTK 3 and GTK 4 configuration
 files alone. It is loaded when Nautilus starts; subsequent theme changes do not
 restart the process or its windows. Colors cover the main view, header,
-sidebar, dialogs, popovers, cards and accent; icon artwork remains Colloid.
+sidebar, dialogs, popovers, cards and accent.
+
+## Folder colors
+
+| MyArch theme | Colloid variant | Folder base color |
+| --- | --- | --- |
+| Lavender | `MyArch-Colloid-Purple-Catppuccin` | `#ca9ee6` |
+| Amethyst | `MyArch-Colloid-Purple-Dracula` | `#bd93f9` |
+| Aurora | `MyArch-Colloid-Teal-Everforest` | `#83c092` |
+| Sand | `MyArch-Colloid-Yellow-Nord` | `#eac985` |
+| Slate | `Colloid` | Default blue |
+| Coral | `MyArch-Colloid-Pink-Catppuccin` | `#f4b8e4` |
+
+The theme helper sets the GNOME icon theme for the session, so other GTK
+applications that follow this setting may also use the corresponding icons.
+The Quickshell launcher retains its explicitly selected Colloid icon theme.
+The helper verifies that the selected variant has an index and a readable
+folder icon, falls back to `Colloid` when available, and leaves the existing
+setting untouched if neither is installed. Invalid variant names are rejected.
+
+The five additional variants were generated in an isolated staging directory
+from [Colloid source at `ceac6608ecd0e40025cbc2ebbd32bf0e0f4ebc6a`](https://github.com/vinceliuice/Colloid-icon-theme/tree/ceac6608ecd0e40025cbc2ebbd32bf0e0f4ebc6a)
+with its installer, then copied as new user icon directories without replacing
+the existing Colloid installation. Each variant has a standard, Light and
+Dark directory with required relative symlinks; together they occupy about
+446 MiB. Every directory carries the upstream GPLv3 license and a MyArch
+provenance notice. The generated color variants replace the source folder
+color using the upstream installer; no external icon assets are stored in this
+repository. Preserve all three directories together if moving a variant.
 
 The notebook's user extension is a symlink at
 `~/.local/share/nautilus-python/extensions/myarch_theme.py` to the installed
@@ -43,6 +72,18 @@ execution, screenshot and image analysis; this is an observation, not a
 zero-latency guarantee. A DRM render node and isolated Labwc tree are required.
 The owner can review the running window and switch themes in the actual session.
 
+The folder-color test additionally uses `--icons-root PATH_TO_VARIANTS` and a
+private dconf service whose environment is checked before use. It compared
+rendered Lavender and Aurora folder pixels while retaining the same process and
+window across three theme changes; screenshots and image analysis were included
+in the observed 0.831–0.848-second test times. The existing live Nautilus window
+also showed the Lavender folder color after deployment. One early test started
+dconf before setting its private activation environment and temporarily changed
+the real session's icon setting; the original `Colloid` value was restored
+before the test was corrected and repeated. The test now also checks that its
+D-Bus daemon belongs to the private `dbus-run-session` before changing the
+activation environment.
+
 ## Recovery
 
 The previous installed `apply_theme.py` and `hyprland.lua` were saved in the
@@ -56,3 +97,16 @@ GNOME icon setting was `Adwaita`, and the previous effective directory handler
 was `kitty-open.desktop`; restore those settings explicitly if desired. A
 running Nautilus process retains its loaded provider until it exits. Preserve
 other existing GTK, MIME and extension configuration when reverting.
+
+For the folder-color round, the previous runtime `apply_theme.py` and
+`DesktopTheme.qml` are in `/tmp/myarch-folder-backup.lgXxoO` until reboot or
+cleanup; prior tracked files are at `b7c208d`. Restore them to their original
+installed locations and reload the shell to revert the mapping. The added
+`MyArch-Colloid-*` directories are independent of the original three `Colloid`
+directories; remove only those named variants if they are no longer needed.
+Restoring the GNOME `icon-theme` setting to `Colloid` restores the prior icon
+selection. The private staging build can be reproduced from the pinned source
+using `install.sh` with `--dest` pointing to an empty staging directory,
+`--name MyArch-Colloid`, and the theme/scheme pairs shown in the table; copy
+the three generated directories for each pair and its GPL license only after
+checking the destination for existing files.
