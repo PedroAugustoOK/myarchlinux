@@ -83,6 +83,7 @@ Popup {
         }
 
         Text {
+            visible: panel.confirming
             text: qsTr("Sessão")
             font.family: panel.fontFamily
             font.weight: Font.Medium
@@ -117,6 +118,17 @@ Popup {
                         iconFamily: panel.iconFamily
                         glyph: modelData.glyph
                         text: modelData.label
+                        topPadding: index === 2 || index === 4 ? 10 : 4
+                        implicitHeight: index === 2 || index === 4 ? 38 : 32
+
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            visible: index === 2 || index === 4
+                            height: 1
+                            color: DesktopTheme.colors.divider
+                        }
 
                         Keys.onUpPressed: panel.focusAction(index - 1)
                         Keys.onDownPressed: panel.focusAction(index + 1)

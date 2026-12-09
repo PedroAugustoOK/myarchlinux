@@ -22,6 +22,7 @@ Popup {
     signal activated()
 
     readonly property bool compact: height < 275
+    readonly property int columns: wallpaperMode || width < 340 ? 2 : 3
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
@@ -76,6 +77,7 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
+            visible: panel.wallpaperMode || headerExtras.children.length > 0
 
             Label {
                 Layout.fillWidth: true
@@ -98,8 +100,8 @@ Popup {
             textFamily: panel.fontFamily
             iconFamily: panel.iconFamily
             placeholderText: panel.wallpaperMode ? qsTr("Buscar papel de parede") : qsTr("Buscar tema")
-            Keys.onUpPressed: panel.moveSelection(-2)
-            Keys.onDownPressed: panel.moveSelection(2)
+            Keys.onUpPressed: panel.moveSelection(-panel.columns)
+            Keys.onDownPressed: panel.moveSelection(panel.columns)
             onAccepted: panel.activateSelection()
         }
 
@@ -113,9 +115,11 @@ Popup {
                 objectName: "appearanceGallery"
                 anchors.fill: parent
                 model: panel.choices
-                cellWidth: Math.floor(width / 2)
-                cellHeight: panel.compact ? Math.max(46, Math.floor(height / 2))
-                    : Math.max(64, Math.min(90, Math.floor(height / 3)))
+                cellWidth: Math.floor(width / panel.columns)
+                cellHeight: panel.wallpaperMode
+                    ? (panel.compact ? Math.max(46, Math.floor(height / 2))
+                        : Math.max(64, Math.min(90, Math.floor(height / 3))))
+                    : Math.max(72, Math.floor(height / 2))
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 visible: count > 0
@@ -125,8 +129,8 @@ Popup {
                 Accessible.name: panel.wallpaperMode ? qsTr("Papéis de parede") : qsTr("Temas")
                 Keys.onLeftPressed: panel.moveSelection(-1)
                 Keys.onRightPressed: panel.moveSelection(1)
-                Keys.onUpPressed: panel.moveSelection(-2)
-                Keys.onDownPressed: panel.moveSelection(2)
+                Keys.onUpPressed: panel.moveSelection(-panel.columns)
+                Keys.onDownPressed: panel.moveSelection(panel.columns)
                 Keys.onReturnPressed: panel.activateSelection()
                 Keys.onEnterPressed: panel.activateSelection()
                 ScrollBar.vertical: ScrollBar {}
@@ -172,11 +176,13 @@ Popup {
 
                             Rectangle {
                                 anchors.fill: parent
+                                anchors.bottomMargin: panel.wallpaperMode ? 0 : 23
                                 color: tile.modelData.desktop ?? DesktopTheme.colors.tile
                             }
 
                             Image {
                                 anchors.fill: parent
+                                visible: panel.wallpaperMode
                                 source: tile.modelData.directory ? "" : (tile.modelData.source ?? "")
                                 sourceSize.width: 380
                                 fillMode: Image.PreserveAspectCrop
@@ -194,29 +200,17 @@ Popup {
 
                             Item {
                                 anchors.fill: parent
+                                anchors.bottomMargin: 23
                                 visible: !panel.wallpaperMode
 
                                 Rectangle {
-                                    anchors.top: parent.top
-                                    width: parent.width
-                                    height: 8
-                                    color: tile.modelData.window ?? "transparent"
-
-                                    Rectangle {
-                                        x: 9
-                                        width: 15
-                                        height: 2
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        color: tile.modelData.accent ?? "transparent"
-                                    }
-                                }
-
-                                Rectangle {
                                     x: parent.width * 0.1
-                                    y: 16
-                                    width: parent.width * 0.46
-                                    height: Math.max(12, parent.height * 0.5)
+                                    y: parent.height * 0.2
+                                    width: parent.width * 0.47
+                                    height: parent.height * 0.6
                                     color: tile.modelData.window ?? "transparent"
+                                    border.width: 2
+                                    border.color: tile.modelData.accent ?? panel.accent
 
                                     Column {
                                         anchors.left: parent.left
@@ -237,6 +231,17 @@ Popup {
                                         }
                                     }
                                 }
+
+                                Rectangle {
+                                    x: parent.width * 0.63
+                                    y: parent.height * 0.2
+                                    width: parent.width * 0.27
+                                    height: parent.height * 0.6
+                                    color: tile.modelData.window ?? "transparent"
+                                    border.width: 2
+                                    border.color: tile.modelData.text ?? panel.secondary
+                                    opacity: 0.6
+                                }
                             }
 
                             Rectangle {
@@ -244,14 +249,14 @@ Popup {
                                 anchors.right: parent.right
                                 anchors.bottom: parent.bottom
                                 height: 21
-                                color: "#df1d1b25"
+                                color: panel.wallpaperMode ? "#df1d1b25" : "transparent"
 
                                 Text {
                                     anchors.left: parent.left
                                     anchors.leftMargin: 6
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: tile.modelData.name
-                                    color: panel.foreground
+                                    color: tile.selected ? panel.accent : panel.foreground
                                     font.family: panel.fontFamily
                                     font.pixelSize: 11
                                 }

@@ -397,17 +397,14 @@ ShellRoot {
                 WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
                 mask: Region { item: bannerContent; intersection: Intersection.Xor }
 
-                PanelFrame { anchors.fill: parent }
-
-                RadioRow {
+                NotificationBanner {
                     id: bannerContent
                     anchors.fill: parent
                     fontFamily: bar.textFamily
-                    iconFamily: bar.iconFamily
-                    glyph: "\ue7f5"
-                    text: notificationBackend.item?.banner?.summary || notificationBackend.item?.banner?.appName || ""
-                    detail: notificationBackend.item?.banner?.body ?? ""
-                    fill: "transparent"
+                    title: notificationBackend.item?.banner?.summary || notificationBackend.item?.banner?.appName || ""
+                    message: notificationBackend.item?.banner?.body ?? ""
+                    progress: typeof notificationBackend.item?.banner?.hints?.value === "number"
+                        ? notificationBackend.item.banner.hints.value : -1
                 }
             }
 

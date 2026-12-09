@@ -244,3 +244,26 @@
 - Validate relevant QML tests and inspect rendered previews for each surface;
   document coverage, intentional limitations and results. Publish checkpoints
   as work progresses and retain the pending physical acceptance checks.
+
+### Owner reference redesign result and review
+
+- Extracted all nine images and compared their states with the current QML.
+  The originals remain locally in Downloads because examples include names
+  and device identifiers. The [redesign index](../visual/straight-bar/redesign-2026-12/README.md)
+  maps every image to a synthetic capture, actual service boundary and known
+  differences.
+- Updated shared sharp controls and the represented Wi-Fi, Bluetooth,
+  volume, notification, resource, theme, energy, session and package
+  surfaces. The notification banner accepts sender-provided progress.
+  The existing light/automatic theme variants, grouped concurrent banners,
+  live system monitor, energy controls and package transactions remain
+  unimplemented; their sample UI is not presented as working integration.
+- The isolated straight-bar run passed 17 Python and 47 Qt cases, including
+  keyboard controls at compact sizes and progress rendering. Nested Hyprland
+  verified shell startup and existing theme, wallpaper and recording flows.
+  Reviewed synthetic renderings and replaced the notebook runtime files
+  atomically; the running shell IPC and theme layer responded.
+- Next action: the owner can visually review the running panels and the
+  fixture [captures](../visual/straight-bar/redesign-2026-12/README.md).
+  Physical screenshot and recording selection, and the separate greetd
+  power-action acceptance, remain pending.

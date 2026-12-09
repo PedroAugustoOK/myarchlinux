@@ -332,20 +332,8 @@ Popup {
         Text {
             text: section.muted ? qsTr("%1 · Mudo").arg(section.title) : section.title
             font.family: panel.fontFamily
-            font.weight: Font.Medium
             font.pixelSize: 13
-            color: section.muted ? "#efacbe" : panel.foreground
-        }
-
-        PanelPicker {
-            fontFamily: panel.fontFamily
-            objectName: "volume" + section.direction + "Device"
-            Accessible.name: section.deviceLabel
-            model: section.devices
-            currentIndex: section.deviceIndex
-            enabled: count > 0
-            displayText: enabled ? currentText || section.selectLabel : section.emptyLabel
-            onActivated: index => section.deviceSelected(index)
+            color: panel.mutedText
         }
 
         RowLayout {
@@ -384,6 +372,18 @@ Popup {
                 displayedValue: section.level
                 onMoved: section.levelMoved(value)
             }
+        }
+
+        PanelPicker {
+            Layout.leftMargin: 42
+            fontFamily: panel.fontFamily
+            objectName: "volume" + section.direction + "Device"
+            Accessible.name: section.deviceLabel
+            model: section.devices
+            currentIndex: section.deviceIndex
+            enabled: count > 0
+            displayText: enabled ? currentText || section.selectLabel : section.emptyLabel
+            onActivated: index => section.deviceSelected(index)
         }
     }
 }

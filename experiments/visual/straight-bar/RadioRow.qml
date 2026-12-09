@@ -12,6 +12,7 @@ Button {
     property string glyph
     property string detail
     property string trailing
+    property string trailingFamily: fontFamily
     property int trailingPixelSize: 17
     property bool selected: false
     property color detailColor: DesktopTheme.colors.muted
@@ -30,14 +31,6 @@ Button {
         border.color: DesktopTheme.colors.accent
         border.width: row.activeFocus ? 2 : 0
 
-        Rectangle {
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: 2
-            visible: row.selected
-            color: DesktopTheme.colors.accent
-        }
     }
 
     contentItem: RowLayout {
@@ -81,7 +74,7 @@ Button {
             text: row.trailing
             textFormat: Text.PlainText
             color: row.trailingColor
-            font.family: row.fontFamily
+            font.family: row.trailingFamily
             font.pixelSize: row.trailingPixelSize
         }
     }

@@ -10,8 +10,8 @@ RadioPanel {
     objectName: "wifiPanel"
     radioName: "Wi-Fi"
     title: addingNetwork ? qsTr("Adicionar rede")
-        : selectedNetwork ? qsTr("Detalhes da conexão") : radioName
-    subtitle: selectedNetwork ? "Wi-Fi / " + selectedNetwork
+        : selectedNetwork ? selectedNetwork : radioName
+    subtitle: selectedNetwork ? ""
         : (networkStatus?.wired?.length ?? 0) > 0 ? qsTr("Ethernet conectada · %1").arg(networkStatus.wired.join(", ")) : ""
     glyph: "\ue63e"
     disabledGlyph: "\ue648"
@@ -202,7 +202,7 @@ RadioPanel {
 
         ColumnLayout {
             Layout.fillWidth: true
-            visible: !wifi.addingNetwork && wifi.featuredNetwork !== ""
+            visible: !wifi.addingNetwork && !wifi.showBack && wifi.featuredNetwork !== ""
             spacing: 1
 
             PanelButton {
@@ -211,11 +211,11 @@ RadioPanel {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 49
                 text: wifi.featuredNetwork
-                detail: wifi.featuredConnected ? wifi.connectionSummary : qsTr("Rede disponível")
+                detail: ""
                 detailColor: wifi.featuredConnected ? "#b5dfbd" : wifi.muted
                 glyph: wifi.glyph
-                trailing: wifi.selectedNetwork ? "" : "›"
-                fill: wifi.raised
+                trailing: wifi.featuredConnected ? qsTr("conectado") : ""
+                selected: wifi.featuredConnected
                 enabled: wifi.selectedNetwork === ""
                 onClicked: wifi.showNetwork(wifi.featuredNetwork)
 
@@ -239,7 +239,7 @@ RadioPanel {
 
                 SectionLabel {
                     Layout.fillWidth: true
-                    text: qsTr("Redes Wi-Fi")
+                    text: qsTr("Redes")
                 }
 
                 PanelButton {
@@ -266,9 +266,11 @@ RadioPanel {
                     objectName: "wifiNetwork-" + modelData.name
                     Layout.fillWidth: true
                     text: modelData.name
-                    detail: wifi.networkDescription(modelData)
+                    detail: ""
                     glyph: wifi.glyph
-                    trailing: "›"
+                    trailing: modelData.security && modelData.security !== "Aberta" ? "\ue899" : ""
+                    trailingFamily: wifi.iconFamily
+                    Accessible.description: wifi.networkDescription(modelData)
                     onClicked: wifi.showNetwork(modelData.name)
 
                     Connections {

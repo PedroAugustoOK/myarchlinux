@@ -1,5 +1,9 @@
 # Straight-bar visual design
 
+The owner's newer design set and current implementation status are documented
+in the [December redesign index](redesign-2026-12/README.md). That index
+supersedes the earlier visual treatments where they differ.
+
 The MyArch previews supplied by the owner form the design reference set for
 our Quickshell shell. The source is `~/Downloads/MyArch`. The 19 visual files
 are preserved with their original names and contents. Two Markdown studies in

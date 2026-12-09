@@ -108,13 +108,6 @@ Popup {
             spacing: 8
 
             Text {
-                text: panel.bellGlyph
-                color: panel.accent
-                font.family: panel.iconFamily
-                font.pixelSize: 21
-            }
-
-            Text {
                 objectName: "notificationsTitle"
                 Layout.fillWidth: true
                 text: panel.showingHistory ? qsTr("Histórico") : qsTr("Notificações")
@@ -129,7 +122,10 @@ Popup {
                 id: quietButton
 
                 objectName: "notificationsQuiet"
-                text: qsTr("Não perturbe")
+                text: ""
+                glyph: panel.doNotDisturb ? "\ue7f6" : "\ue7f5"
+                Accessible.name: qsTr("Não perturbe")
+                Layout.preferredWidth: 36
                 fill: "transparent"
                 checkable: true
                 checked: panel.doNotDisturb
@@ -155,7 +151,15 @@ Popup {
             revealFocus: panel.opened
 
             body: ColumnLayout {
-                spacing: 5
+                spacing: 6
+
+                Text {
+                    visible: panel.displayedEntries.length > 0
+                    text: panel.showingHistory ? qsTr("Histórico") : qsTr("Recentes")
+                    color: panel.secondary
+                    font.family: panel.fontFamily
+                    font.pixelSize: 12
+                }
 
                 Repeater {
                     model: panel.displayedEntries
@@ -175,12 +179,13 @@ Popup {
 
                             objectName: "notificationEntry-" + row.modelData.id
                             Layout.fillWidth: true
+                            implicitHeight: row.expanded ? 36 : 56
                             text: row.modelData.title
                             detail: row.expanded ? "" : row.modelData.message
                             trailing: row.modelData.time
                             trailingColor: panel.secondary
                             trailingPixelSize: 11
-                            glyph: row.modelData.glyph
+                            fill: DesktopTheme.colors.tile
                             selected: row.expanded
                             Accessible.description: qsTr("%1. %2").arg(row.modelData.message).arg(row.modelData.time)
                             Accessible.checkable: true
@@ -270,7 +275,8 @@ Popup {
                     visible: panel.displayedEntries.length === 0
                     text: panel.backendDisabled ? qsTr("Notificações gerenciadas pela sessão")
                         : !panel.fixtureEnabled && !panel.notificationSource ? qsTr("Serviço de notificações indisponível")
-                        : panel.showingHistory ? qsTr("Histórico vazio") : qsTr("Nenhuma notificação recente")
+                        : panel.showingHistory ? qsTr("Histórico vazio")
+                        : panel.doNotDisturb ? qsTr("Tudo em silêncio") : qsTr("Nenhuma notificação recente")
                     horizontalAlignment: Text.AlignHCenter
                     color: panel.secondary
                     font.family: panel.fontFamily

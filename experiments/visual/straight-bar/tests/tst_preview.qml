@@ -55,6 +55,24 @@ TestCase {
         tryCompare(panel, "visible", false)
     }
 
+    function test_notification_banner_progress() {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test)
+        verify(preview)
+        const component = Qt.createComponent(Qt.resolvedUrl("../NotificationBanner.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const banner = createTemporaryObject(component, test,
+            { parent: preview.contentItem, width: 320, height: 82, fontFamily: "sans-serif", title: "Download", message: "File" })
+        verify(banner)
+        const progress = findChild(banner, "notificationBannerProgress")
+        verify(progress)
+        compare(progress.visible, false)
+        banner.progress = 50
+        compare(progress.visible, true)
+        tryVerify(() => Math.abs(progress.children[0].width - progress.width / 2) < 1)
+        banner.progress = 150
+        tryVerify(() => Math.abs(progress.children[0].width - progress.width) < 1)
+    }
+
     function test_appearance_pickers() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
@@ -73,7 +91,7 @@ TestCase {
         tryCompare(findChild(theme.contentItem, "appearanceSearch"), "activeFocus", true)
         keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Return)
-        compare(themes, ["aurora"])
+        compare(themes, ["sand"])
         theme.close()
 
         const wallpaper = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../WallpaperPicker.qml")), test, props)
@@ -1164,9 +1182,9 @@ TestCase {
         const gallery = findChild(themes.contentItem, "appearanceGallery")
         tryCompare(search, "activeFocus", true)
         compare(gallery.count, 6)
-        compare(gallery.cellWidth, Math.floor(gallery.width / 2))
+        compare(gallery.cellWidth, Math.floor(gallery.width / themes.columns))
         keyClick(Qt.Key_Down)
-        compare(gallery.currentIndex, 2)
+        compare(gallery.currentIndex, themes.columns)
         search.text = "ard"
         compare(gallery.count, 1)
         keyClick(Qt.Key_Return)
@@ -1485,7 +1503,7 @@ TestCase {
         const input = findChild(volume.contentItem, "volumeInput")
         const mute = findChild(volume.contentItem, "volumeMute")
         compare(volume.fixtureOutputIndex, 1)
-        keyClick(Qt.Key_Tab)
+        mute.forceActiveFocus()
         tryCompare(mute, "activeFocus", true)
         keyClick(Qt.Key_Tab)
         tryCompare(output, "sliderFocused", true)
@@ -1525,6 +1543,8 @@ TestCase {
         const music = findChild(volume.contentItem, "volumeApp-Música Demo")
         verify(!music.visible)
         if (data.height > 220) {
+            keyClick(Qt.Key_Tab)
+            tryCompare(findChild(volume.contentItem, "volumeInputDevice"), "activeFocus", true)
             keyClick(Qt.Key_Tab)
             tryCompare(apps, "activeFocus", true)
             keyClick(Qt.Key_Space)
@@ -1709,7 +1729,7 @@ TestCase {
         keyClick(Qt.Key_Return)
         tryCompare(bluetooth, "opened", true)
         compare(wifi.visible, false)
-        compare(bluetooth.deviceGroups.map(group => group.devices.length), [2, 3, 2])
+        compare(bluetooth.deviceGroups.map(group => group.devices.length), [5, 2])
         verify(bluetooth.x >= 8 && bluetooth.y > 26)
         verify(bluetooth.x + bluetooth.width <= data.width - 8 && bluetooth.y + bluetooth.height <= data.height - 8)
         if (data.height === 220) {
@@ -1754,7 +1774,7 @@ TestCase {
         const connection = findChild(wifi.contentItem, "wifiConnection")
         const dns = findChild(wifi.contentItem, "wifiDnsOptions")
         const linkMetrics = findChild(wifi.contentItem, "wifiLinkMetrics")
-        verify(connection.detail.includes("96%") && connection.detail.includes("5 GHz"))
+        verify(wifi.connectionSummary.includes("96%") && wifi.connectionSummary.includes("5 GHz"))
         verify(!dns.visible && !linkMetrics.visible)
         connection.forceActiveFocus()
         keyClick(Qt.Key_Space)
@@ -1819,7 +1839,7 @@ TestCase {
         back.forceActiveFocus()
         keyClick(Qt.Key_Space)
         tryCompare(bluetooth, "selectedName", "")
-        compare(bluetooth.deviceGroups.map(group => group.devices.length), [3, 3, 1])
+        compare(bluetooth.deviceGroups.map(group => group.devices.length), [6, 1])
         tryVerify(() => findChild(bluetooth.contentItem, "bluetoothDevice-Telefone Demo").activeFocus)
 
         const retry = findChild(bluetooth.contentItem, "bluetoothRetry-Teclado Demo")
@@ -1968,8 +1988,8 @@ TestCase {
         compare(toggle.checked, true)
         compare(toggle.enabled, false)
         compare(findChild(bluetooth.contentItem, "bluetoothScan").visible, false)
-        compare(bluetooth.deviceGroups.map(group => group.title), ["Conectados", "Conhecidos"])
-        compare(bluetooth.deviceGroups.map(group => group.devices[0].name), ["Connected test", "Known test"])
+        compare(bluetooth.deviceGroups.map(group => group.title), ["Conhecidos"])
+        compare(bluetooth.deviceGroups[0].devices.map(device => device.name), ["Connected test", "Known test"])
         compare(bluetooth.connectedCount, 1)
         mouseClick(toggle, toggle.width / 2, toggle.height / 2)
         compare(bluetooth.radioEnabled, true)

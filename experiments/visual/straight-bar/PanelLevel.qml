@@ -47,7 +47,7 @@ RowLayout {
             Rectangle {
                 width: parent.width * slider.visualPosition
                 height: parent.height
-                radius: height / 2
+                radius: level.square ? 0 : height / 2
                 color: level.muted ? "#8a7d9d" : level.accent
             }
         }
@@ -56,11 +56,11 @@ RowLayout {
             x: slider.leftPadding + (slider.availableWidth - width) * slider.visualPosition
             y: (slider.height - height) / 2
             width: 12
-            height: 14
-            radius: level.square ? 0 : 4
-            color: level.muted ? "#8a7d9d" : level.accent
-            border.color: level.square ? DesktopTheme.colors.frame : level.foreground
-            border.width: slider.activeFocus ? (level.square ? 2 : 1) : 0
+            height: 12
+            radius: level.square ? 0 : width / 2
+            color: DesktopTheme.colors.frame
+            border.color: level.muted ? DesktopTheme.colors.muted : level.accent
+            border.width: 2
 
             Rectangle {
                 anchors.fill: parent
@@ -75,7 +75,7 @@ RowLayout {
 
     Text {
         Layout.preferredWidth: 41
-        text: level.square && !level.enabled ? "—" : Math.round(level.displayedValue) + "%"
+        text: level.square && !level.enabled ? "—" : level.muted ? qsTr("mudo") : Math.round(level.displayedValue) + "%"
         horizontalAlignment: Text.AlignRight
         color: level.foreground
         font.family: level.fontFamily

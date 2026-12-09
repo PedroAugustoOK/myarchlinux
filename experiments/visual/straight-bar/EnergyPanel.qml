@@ -32,14 +32,6 @@ Popup {
     contentItem: ColumnLayout {
         spacing: panel.compact ? 3 : 6
 
-        Text {
-            text: qsTr("Energia e bateria")
-            font.family: panel.fontFamily
-            font.weight: Font.Medium
-            font.pixelSize: 18
-            color: panel.foreground
-        }
-
         RowLayout {
             Layout.fillWidth: true
             spacing: 11
@@ -48,7 +40,7 @@ Popup {
                 text: panel.desktopExample ? "\ue63c" : "\ue1a3"
                 color: DesktopTheme.colors.accent
                 font.family: panel.iconFamily
-                font.pixelSize: 28
+                font.pixelSize: 22
             }
 
             ColumnLayout {
@@ -61,7 +53,7 @@ Popup {
                     color: panel.foreground
                     font.family: panel.fontFamily
                     font.weight: Font.Medium
-                    font.pixelSize: panel.desktopExample ? 18 : panel.compact ? 23 : 26
+                    font.pixelSize: panel.desktopExample ? 18 : panel.compact ? 26 : 32
                 }
 
                 Text {
@@ -78,8 +70,15 @@ Popup {
 
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: 1
+            implicitHeight: 5
             color: DesktopTheme.colors.divider
+            visible: !panel.desktopExample
+
+            Rectangle {
+                width: parent.width * 0.72
+                height: parent.height
+                color: DesktopTheme.colors.accent
+            }
         }
 
         PanelScroll {

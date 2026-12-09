@@ -192,7 +192,7 @@ Popup {
             }
 
             ResourceMetric {
-                title: qsTr("Armazenamento")
+                title: qsTr("Disco")
                 reading: qsTr("186 / 512 GiB")
                 detail: "36%"
                 fraction: 186 / 512
@@ -361,12 +361,6 @@ Popup {
                         background: Rectangle {
                             color: processRow.selected ? DesktopTheme.colors.selected : processRow.hovered ? DesktopTheme.colors.tile : "transparent"
 
-                            Rectangle {
-                                width: 2
-                                height: parent.height
-                                color: panel.accent
-                                visible: processRow.selected
-                            }
                         }
 
                         contentItem: RowLayout {
@@ -426,7 +420,11 @@ Popup {
         Layout.preferredWidth: 1
         spacing: panel.compact ? 1 : 3
 
-        MetricLabel { text: metric.title }
+        RowLayout {
+            Layout.fillWidth: true
+            MetricLabel { Layout.fillWidth: true; text: metric.title }
+            MetricLabel { text: metric.detail }
+        }
 
         RowLayout {
             Layout.fillWidth: true
@@ -437,7 +435,6 @@ Popup {
                 font.weight: Font.Medium
                 font.pixelSize: panel.compact ? 13 : 17
             }
-            MetricLabel { text: metric.detail }
         }
 
         Canvas {
@@ -464,18 +461,13 @@ Popup {
                 context.lineWidth = 1.5
                 context.strokeStyle = panel.accent
                 context.stroke()
-                context.lineTo(width - 1, height)
-                context.lineTo(1, height)
-                context.closePath()
-                context.fillStyle = "#40354f"
-                context.fill()
             }
         }
 
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: panel.compact ? 3 : 5
-            color: "#40354f"
+            color: DesktopTheme.colors.divider
             visible: metric.history.length === 0
 
             Rectangle {

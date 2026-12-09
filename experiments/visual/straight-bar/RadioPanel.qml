@@ -126,7 +126,7 @@ Popup {
                     implicitWidth: 40
                     implicitHeight: 22
                     y: (radioSwitch.height - height) / 2
-                    color: radioSwitch.checked ? panel.accent : "#51485e"
+                    color: radioSwitch.checked ? panel.accent : panel.raised
                     border.color: radioSwitch.checked ? panel.foreground : panel.accent
                     border.width: radioSwitch.activeFocus ? 2 : 0
 
@@ -135,7 +135,7 @@ Popup {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 14
                         height: width
-                        color: radioSwitch.checked ? "#332842" : DesktopTheme.colors.muted
+                        color: radioSwitch.checked ? DesktopTheme.colors.frame : DesktopTheme.colors.muted
                     }
                 }
             }

@@ -9,8 +9,7 @@ RadioPanel {
     objectName: "bluetoothPanel"
     radioName: "Bluetooth"
     title: selectedDevice ? qsTr("Detalhes do dispositivo") : radioName
-    subtitle: selectedDevice ? selectedDevice.name : radioEnabled
-        ? qsTr("Dispositivos conectados: %1").arg(connectedCount) : ""
+    subtitle: selectedDevice ? selectedDevice.name : ""
     glyph: "\ue1a7"
     disabledGlyph: "\ue1a9"
     disabledTitle: bluetoothStatus && !bluetoothStatus.available ? qsTr("Bluetooth indisponível") : qsTr("Bluetooth desativado")
@@ -62,11 +61,10 @@ RadioPanel {
     readonly property var selectedDevice: devices.find(device => deviceKey(device) === selectedName) ?? null
     readonly property int connectedCount: devices.filter(device => device.state === "connected").length
     readonly property var deviceGroups: [
-        { title: qsTr("Conectados"), devices: devices.filter(device => device.state === "connected") },
-        { title: bluetoothStatus ? qsTr("Conhecidos") : qsTr("Pareados"),
-          devices: devices.filter(device => device.state !== "connected" && device.state !== "available") },
-        { title: qsTr("Disponíveis"), devices: devices.filter(device => device.state === "available") }
-    ].filter(group => group.devices.length > 0)
+        { title: qsTr("Conhecidos"), devices: devices.filter(device => device.state !== "available") },
+        { title: qsTr("Próximos"), devices: devices.filter(device => device.state === "available") }
+    ].filter(group => group.devices.length > 0 ||
+        (group.title === qsTr("Próximos") && bluetoothStatus?.scanning))
 
     onBackRequested: {
         if (bluetoothStatus?.pairingDevice)
@@ -210,16 +208,30 @@ RadioPanel {
                         Text {
                             Layout.fillWidth: true
                             text: group.modelData.title
-                            color: bluetooth.foreground
-                            font.family: bluetooth.fontFamily
-                            font.pixelSize: 13
-                            font.weight: Font.Medium
-                        }
-                        Text {
-                            text: group.modelData.devices.length
                             color: bluetooth.muted
                             font.family: bluetooth.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: 13
+                        }
+                    }
+
+                    Rectangle {
+                        id: scanTrack
+                        Layout.fillWidth: true
+                        implicitHeight: 2
+                        visible: group.modelData.title === qsTr("Próximos") && (bluetooth.bluetoothStatus?.scanning ?? false)
+                        color: bluetooth.raised
+
+                        Rectangle {
+                            id: scanIndicator
+                            width: parent.width / 3
+                            height: parent.height
+                            color: bluetooth.accent
+                            SequentialAnimation on x {
+                                running: scanTrack.visible
+                                loops: Animation.Infinite
+                                NumberAnimation { from: 0; to: scanTrack.width - scanIndicator.width; duration: 1100 }
+                                NumberAnimation { from: scanTrack.width - scanIndicator.width; to: 0; duration: 1100 }
+                            }
                         }
                     }
 
@@ -241,12 +253,13 @@ RadioPanel {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
                                 text: deviceRow.modelData.name
-                                detail: deviceRow.connected ? qsTr("Conectado") : bluetooth.stateLabel(deviceRow.modelData)
+                                detail: ["connecting", "failed"].includes(deviceRow.modelData.state) ? bluetooth.stateLabel(deviceRow.modelData) : ""
                                 detailColor: bluetooth.stateColor(deviceRow.modelData.state)
                                 glyph: deviceRow.modelData.glyph
                                 enabled: !bluetooth.bluetoothStatus || bluetooth.liveControls
-                                trailing: deviceRow.hasBattery ? deviceRow.modelData.battery + "%" : "›"
-                                trailingColor: deviceRow.hasBattery ? "#b5dfbd" : bluetooth.accent
+                                trailing: deviceRow.hasBattery ? deviceRow.modelData.battery + "%" : ""
+                                trailingColor: bluetooth.accent
+                                selected: deviceRow.connected
                                 Accessible.description: bluetooth.stateLabel(deviceRow.modelData)
                                 onClicked: bluetooth.showDevice(bluetooth.deviceKey(deviceRow.modelData))
 
@@ -292,7 +305,7 @@ RadioPanel {
                 objectName: "bluetoothScan"
                 Layout.fillWidth: true
                 visible: !bluetooth.bluetoothStatus || bluetooth.liveControls
-                text: bluetooth.bluetoothStatus?.scanning ? qsTr("Parar busca") : qsTr("Buscar dispositivos")
+                text: bluetooth.bluetoothStatus?.scanning ? qsTr("Parar busca") : qsTr("Buscar")
                 glyph: "\ue627"
                 fill: bluetooth.raised
                 onClicked: {

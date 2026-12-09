@@ -17,7 +17,7 @@ Popup {
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
-    readonly property color separator: "#453a51"
+    readonly property color separator: DesktopTheme.colors.divider
     readonly property var results: {
         const query = search.text.trim().toLowerCase()
         return catalog.filter(entry => [entry.name, entry.applicationId, entry.summary].join(" ").toLowerCase().includes(query))
@@ -28,9 +28,6 @@ Popup {
             return []
         return [
             [qsTr("Repositório"), selection.repository],
-            [qsTr("Nome"), selection.name],
-            [qsTr("Versão"), selection.version],
-            [qsTr("Descrição"), selection.summary],
             ["URL", selection.sourceUrl],
             [qsTr("Licenças"), selection.license],
             [qsTr("Arquitetura"), selection.architecture],
@@ -196,8 +193,8 @@ Popup {
                 Layout.fillWidth: panel.compact
                 Layout.fillHeight: true
                 Layout.preferredWidth: panel.compact ? 0 : Math.round(panel.availableWidth * 0.32)
-                color: "#211e29"
-                border.color: panel.separator
+                color: "transparent"
+                border.width: 0
                 visible: !panel.compact || !panel.showingDetails
 
                 ListView {
@@ -248,13 +245,13 @@ Popup {
                         }
 
                         background: Rectangle {
-                            color: row.selected ? "#3c304d" : row.hovered ? "#2c2635" : "transparent"
+                            color: row.selected ? DesktopTheme.colors.selected : row.hovered ? DesktopTheme.colors.tile : "transparent"
                         }
 
                         contentItem: RowLayout {
                             spacing: 6
                             PackageLabel {
-                                text: row.marked ? "[x]" : "[ ]"
+                                text: row.marked ? "☑" : "□"
                                 color: row.marked ? panel.accent : panel.secondary
                             }
                             PackageLabel {
@@ -279,8 +276,8 @@ Popup {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 visible: !panel.compact || panel.showingDetails
-                color: "#191722"
-                border.color: panel.separator
+                color: "transparent"
+                border.width: 0
 
                 PanelScroll {
                     id: details
@@ -293,12 +290,30 @@ Popup {
                     body: ColumnLayout {
                         spacing: panel.compact ? 4 : 6
 
+                        RowLayout {
+                            Layout.fillWidth: true
+                            visible: panel.selection !== null && !panel.recipeVisible
+                            PackageLabel {
+                                text: panel.selection?.name ?? ""
+                                color: panel.foreground
+                                font.pixelSize: panel.compact ? 14 : 18
+                                font.weight: Font.Medium
+                            }
+                            PackageLabel { Layout.fillWidth: true; text: panel.selection?.version ?? ""; elide: Text.ElideRight }
+                        }
+
+                        PackageLabel {
+                            Layout.fillWidth: true
+                            visible: panel.selection !== null && !panel.recipeVisible
+                            text: panel.selection?.summary ?? ""
+                            wrapMode: Text.WordWrap
+                        }
+
                         Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: warning.implicitHeight + 10
                             visible: Boolean(panel.selection?.alternative)
-                            color: "#38291e"
-                            border.color: "#785734"
+                            color: "transparent"
 
                             PackageLabel {
                                 id: warning
@@ -395,7 +410,7 @@ Popup {
                 enabled: panel.marked.length > 0
                 implicitHeight: panel.compact ? 24 : 27
                 fontFamily: panel.fontFamily
-                text: qsTr("Enter simular")
+                    text: qsTr("Simular instalação %1").arg(panel.marked.length)
                 textColor: enabled ? panel.accent : "#8a8297"
                 onClicked: panel.simulateInstall()
             }
