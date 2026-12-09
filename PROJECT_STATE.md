@@ -24,7 +24,8 @@ maps the design, tests and evidence.
   application launcher, theme and wallpaper selectors, and initial
   Hyprland shortcuts. Foot is the terminal, and appearance configuration
   uses Super+Ctrl shortcuts. The AppLauncher reads desktop-entry icons and
-  uses Colloid with fallback for missing artwork. Theme and wallpaper use the
+  uses Colloid with fallback for missing artwork and a vertical ten-row
+  viewport based on the owner's new reference. Theme and wallpaper use the
   reference galleries with live Apply actions and persist across session restart.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.

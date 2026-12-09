@@ -75,8 +75,8 @@ TestCase {
         compare(search.text, "fire")
         compare(results.count, 2)
         compare(results.currentIndex, 0)
-        compare(launcher.width, Math.min(340, data.width - 16))
-        compare(launcher.height, 139)
+        compare(launcher.width, Math.min(440, data.width - 16))
+        compare(launcher.height, 148)
         fuzzyCompare(launcher.x + launcher.width / 2, data.width / 2, 1)
         fuzzyCompare(launcher.y + launcher.height / 2, preview.height / 2, 1)
         verify(launcher.x >= 8 && launcher.x + launcher.width <= data.width - 8)
@@ -128,6 +128,33 @@ TestCase {
         mouseClick(first, first.width / 2, first.height / 2)
         tryCompare(launcher, "visible", false)
         compare(requests, ["Firejail", "Firefox"])
+    }
+
+    function test_launcher_ten_visible_rows() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 900, height: 700 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const launcher = findChild(preview, "straightBarLauncher")
+        launcher.desktopApplications = Array.from({ length: 15 }, (_, index) => ({
+            id: "app" + index, name: "App " + index
+        }))
+        keyClick(Qt.Key_F2)
+        tryCompare(launcher, "opened", true)
+        const list = findChild(launcher.contentItem, "straightLauncherResults")
+        compare(list.count, 15)
+        compare(list.height, 360)
+        compare(launcher.visibleRows, 10)
+        for (let index = 0; index < 12; index++)
+            keyClick(Qt.Key_Down)
+        compare(list.currentIndex, 12)
+        tryVerify(() => list.contentY > 0)
+        const search = findChild(launcher.contentItem, "straightLauncherInput")
+        search.text = "App 14"
+        compare(list.count, 1)
+        compare(launcher.visibleRows, 1)
     }
 
     function test_launcher_desktop_activation() {

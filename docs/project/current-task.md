@@ -74,3 +74,17 @@
 
 - Follow the supplied sharp reference and the current MyArch palette, with a search field and a vertical list showing up to ten entries.
 - Keep Colloid icons, the complete searchable catalog, keyboard navigation and application activation. Test compact layouts and the live launcher entry point.
+
+### AppLauncher result and verification
+
+- Implemented the owner's sharp reference using the current MyArch palette.
+  The vertical catalog shows up to ten rows, with Colloid-resolved icons
+  before application names. Additional results remain reachable by scrolling
+  and arrow keys. The frame contracts when fewer results match and fits
+  compact screens.
+- The straight-bar suite passed ten Python entries and 44 Qt cases, including
+  a fifteen-entry catalog, ten-row viewport, keyboard scrolling, search,
+  desktop activation and icon fallback.
+- Updated the installed root-owned runtime snapshot, reloaded Quickshell
+  and opened the launcher layer in the current Hyprland session.
+  [Owner reference](../visual/straight-bar/launcher/reference.jpg).

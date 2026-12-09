@@ -29,8 +29,10 @@ Popup {
     }
 
     objectName: "straightBarLauncher"
-    width: Math.min(340, parent.width - 16)
-    height: 139 + (statusText ? 20 : 0)
+    readonly property int rowHeight: 36
+    readonly property int visibleRows: Math.max(1, Math.min(10, results.length))
+    width: Math.min(440, parent.width - 16)
+    height: Math.min(parent.height - 16, 76 + visibleRows * rowHeight + (statusText ? 24 : 0))
     padding: 0
     focus: true
     modal: true
@@ -83,23 +85,23 @@ Popup {
             id: search
 
             objectName: "straightLauncherInput"
-            x: 22
-            y: 20
-            width: parent.width - 44
-            height: 34
-            leftPadding: 40
+            x: 16
+            y: 12
+            width: parent.width - 32
+            height: 40
+            leftPadding: 12
             rightPadding: 10
             topPadding: 0
             bottomPadding: 0
             verticalAlignment: TextInput.AlignVCenter
             selectByMouse: true
-            placeholderText: "Search apps"
+            placeholderText: qsTr("Buscar aplicativos")
             placeholderTextColor: "#c2bacf"
             color: "#e6dfef"
             selectionColor: "#5e536d"
             selectedTextColor: "#eee6f4"
             font.family: launcher.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: 16
 
             background: Item {
                 Rectangle {
@@ -108,27 +110,6 @@ Popup {
                     height: search.activeFocus ? 2 : 1
                     color: search.activeFocus ? DesktopTheme.colors.accent : DesktopTheme.colors.border
                 }
-            }
-
-            Rectangle {
-                x: 11
-                y: 9
-                width: 15
-                height: width
-                radius: width / 2
-                color: "transparent"
-                border.color: "#cbb6f0"
-                border.width: 2
-            }
-
-            Rectangle {
-                x: 23
-                y: 23
-                width: 7
-                height: 2
-                radius: 1
-                rotation: 45
-                color: "#cbb6f0"
             }
 
             onTextChanged: {
@@ -147,20 +128,21 @@ Popup {
         }
 
         Item {
-            x: 22
+            x: 16
             y: 60
-            width: parent.width - 44
-            height: 65
+            width: parent.width - 32
+            height: Math.max(0, parent.height - y - 16 - (launcher.statusText ? 24 : 0))
 
             ListView {
                 id: resultsList
 
                 objectName: "straightLauncherResults"
                 anchors.fill: parent
-                anchors.topMargin: 3
-                spacing: 3
+                spacing: 0
                 clip: true
-                interactive: false
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScrollBar { policy: resultsList.contentHeight > resultsList.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
+                onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
                 model: launcher.results
                 onCountChanged: currentIndex = count > 0 ? 0 : -1
 
@@ -171,26 +153,17 @@ Popup {
                     required property int index
                     readonly property bool selected: ListView.isCurrentItem
                     width: ListView.view.width
-                    height: 26
+                    height: launcher.rowHeight
                     color: selected ? DesktopTheme.colors.selected : "transparent"
-
-                    Rectangle {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: 2
-                        color: DesktopTheme.colors.accent
-                        visible: result.selected
-                    }
 
                     Image {
                         id: appIcon
 
                         objectName: "launcherAppIcon"
-                        x: 17 - width / 2
+                        x: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 18
-                        height: 18
+                        width: 24
+                        height: 24
                         sourceSize.width: width
                         sourceSize.height: height
                         source: launcher.iconSource(result.modelData.icon ?? "")
@@ -200,7 +173,7 @@ Popup {
 
                     Rectangle {
                         objectName: "launcherIconFallback"
-                        x: 17 - width / 2
+                        x: 12
                         anchors.verticalCenter: parent.verticalCenter
                         width: result.modelData.size ?? 14
                         height: width
@@ -210,25 +183,14 @@ Popup {
                     }
 
                     Text {
-                        x: 34
-                        width: parent.width - x - 32
+                        x: 48
+                        width: parent.width - x - 12
                         elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         text: result.modelData.name
                         color: result.selected ? "#eee6f4" : "#c2bacf"
                         font.family: launcher.fontFamily
-                        font.pixelSize: 11
-                    }
-
-                    Text {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: result.selected
-                        text: "↵"
-                        color: "#cdb9ee"
-                        font.family: launcher.fontFamily
-                        font.pixelSize: 10
+                        font.pixelSize: 14
                     }
 
                     TapHandler { onTapped: launcher.activate(result.index) }
@@ -238,7 +200,7 @@ Popup {
             Text {
                 anchors.centerIn: parent
                 visible: resultsList.count === 0 && !launcher.statusText
-                text: "No matching apps"
+                text: qsTr("Nenhum aplicativo encontrado")
                 color: "#c2bacf"
                 font.family: launcher.fontFamily
                 font.pixelSize: 11
@@ -247,9 +209,9 @@ Popup {
 
         Label {
             objectName: "straightLauncherStatus"
-            x: 22
-            y: 130
-            width: parent.width - 44
+            x: 16
+            y: parent.height - 24
+            width: parent.width - 32
             visible: launcher.statusText !== ""
             text: launcher.statusText
             elide: Text.ElideRight
