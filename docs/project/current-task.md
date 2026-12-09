@@ -152,3 +152,25 @@
 - Improve terminal theme coverage with user-owned configuration and live updates where supported, preserving existing configuration.
 - Apply the current dark appearance preference through supported desktop settings and validate what the installed portal exposes.
 - Validate theme changes, error handling and restart persistence in isolated environments. Publish findings and update the live runtime.
+
+### Research and implementation results
+
+- The Omarchy source and current Foot, GTK, desktop portal and Chromium
+  documentation were reviewed. Findings and the remaining application
+  boundaries are recorded in the [theme investigation](../visual/straight-bar/themes/omarchy-investigation.md).
+- Foot now reads a generated MyArch color include for direct and desktop
+  launches when no existing Foot configuration is present. Existing user
+  configurations are preserved. The helper retints available running Foot
+  PTYs using foreground, background and cursor OSC sequences.
+- Installed the Arch GTK portal backend. The notebook portal's Settings
+  interface reports the dark preference. Applying a MyArch theme publishes
+  that preference through GSettings. Individual applications determine
+  whether to use it.
+- The isolated Hyprland test covered theme selection and per-theme wallpaper
+  restoration. Tests verified Foot config generation, preservation of
+  existing configuration, and OSC output through a private PTY. The
+  straight-bar suite passed. The current notebook theme was applied and
+  Foot's configuration check passed.
+- Full GTK, browser and editor palette integration and external themes
+  remain pending. The current mechanism changes only the dark preference for
+  supporting applications.

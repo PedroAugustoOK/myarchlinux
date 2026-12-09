@@ -29,7 +29,22 @@ MyArch surfaces and Hyprland border colors. A MyArch Foot launcher applies
 foreground, background and selection colors while retaining other Foot
 configuration. The selected palette is restored on shell startup.
 
-The current integration covers Foot launched by the MyArch Super+Enter
-binding in a new session. Terminals already open and Foot launched directly
-do not receive these overrides. GTK, browser and editor appearance and a
-file-based user theme format remain future work.
+The theme helper writes a Foot color include and creates the user's
+Foot configuration with that include when no configuration exists. It
+preserves an existing Foot configuration. The MyArch Super+Enter launcher
+also supplies the colors as overrides. Open Foot terminals receive foreground,
+background and cursor colors through OSC sequences when their PTYs are
+available to the current user. Other ANSI colors remain Foot defaults.
+
+All current MyArch palettes are dark. The helper sets the supported GNOME
+dark preference. The GTK portal backend supplies the standard desktop
+appearance setting to applications. On the notebook, the portal reports
+`prefer-dark`. Apps choose whether to follow it.
+
+GTK, browser and editor palette-specific color integration and a file-based
+user theme format remain future work. GTK 4/libadwaita and Chromium have
+distinct mechanisms and application-specific behavior. A browser management
+policy changes user-facing browser controls and requires separate validation.
+[Portal appearance](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Settings.html) ·
+[libadwaita appearance](https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1-latest/styles-and-appearance.html) ·
+[Chromium theme policy](https://chromium.googlesource.com/chromium/src/+/376fc41e87a058f7a7b300b0ec3a4982b4ec0960/components/policy/resources/templates/policy_definitions/Miscellaneous/BrowserThemeColor.yaml).

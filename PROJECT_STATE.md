@@ -31,7 +31,9 @@ maps the design, tests and evidence.
   [Omarchy theme investigation](docs/visual/straight-bar/themes/omarchy-investigation.md)
   records cross-application theme work. Theme selection now updates
   Hyprland borders and saves wallpapers per theme. The next Hyprland
-  session's Super+Enter Foot uses the selected terminal colors.
+  session's Super+Enter Foot uses the selected terminal colors. A generated
+  Foot include also supports direct launches, and running Foot PTYs receive
+  color updates. The GTK portal reports the dark appearance preference.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.
 - **Notebook language.** The system and user manager default to Brazilian

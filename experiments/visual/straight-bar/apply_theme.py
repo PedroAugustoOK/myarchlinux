@@ -5,8 +5,43 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import stat
 import sys
 import tempfile
+
+
+def retint_foot(palette, proc_root=Path("/proc"), pts_root=Path("/dev/pts")):
+    sequence = (f"\033]10;{palette['foreground']}\007"
+                f"\033]11;{palette['frame']}\007"
+                f"\033]12;{palette['accent']}\007").encode()
+    terminals = set()
+    for process in proc_root.iterdir():
+        if not process.name.isdecimal():
+            continue
+        try:
+            if process.stat().st_uid != os.getuid() or (process / "comm").read_text().strip() != "foot":
+                continue
+            for info in (process / "fdinfo").iterdir():
+                try:
+                    match = re.search(r"^tty-index:\s*(\d+)\s*$", info.read_text(), re.MULTILINE)
+                    if match:
+                        terminals.add(pts_root / match.group(1))
+                except (OSError, UnicodeError):
+                    continue
+        except (OSError, UnicodeError):
+            continue
+    for terminal in terminals:
+        try:
+            flags = os.O_WRONLY | os.O_NONBLOCK | os.O_NOCTTY | os.O_NOFOLLOW
+            descriptor = os.open(terminal, flags)
+            try:
+                info = os.fstat(descriptor)
+                if stat.S_ISCHR(info.st_mode) and info.st_uid == os.getuid():
+                    os.write(descriptor, sequence)
+            finally:
+                os.close(descriptor)
+        except OSError:
+            continue
 
 
 def main():
@@ -24,6 +59,29 @@ def main():
         temporary = Path(file.name)
     temporary.replace(config / "terminal-colors.json")
 
+    color_file = config / "foot-colors.ini"
+    with tempfile.NamedTemporaryFile(mode="w", dir=config, delete=False) as file:
+        file.write("[colors-dark]\n")
+        for key, setting in (("foreground", "foreground"), ("frame", "background"),
+                             ("accent", "selection-background")):
+            file.write(f"{setting}={palette[key][1:]}\n")
+        file.flush()
+        os.fsync(file.fileno())
+        temporary = Path(file.name)
+    temporary.replace(color_file)
+
+    foot_config = config.parent / "foot/foot.ini"
+    if not foot_config.exists():
+        foot_config.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with foot_config.open("x") as file:
+                file.write(f"include={color_file}\n")
+        except FileExistsError:
+            pass
+
+    if os.environ.get("MYARCH_THEME_TEST_NO_RETINT") != "1":
+        retint_foot(palette)
+
     expression = (
         'hl.config({ general = { col = { active_border = "rgb('
         + palette["accent"][1:] + ')", inactive_border = "rgb('
@@ -32,6 +90,14 @@ def main():
     result = subprocess.run(["hyprctl", "eval", expression], capture_output=True, text=True, timeout=5)
     if result.returncode or result.stdout.strip() != "ok":
         raise RuntimeError(result.stderr.strip() or result.stdout.strip() or "Hyprland rejected the theme")
+
+    if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+        result = subprocess.run(
+            ["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", "prefer-dark"],
+            capture_output=True, text=True, timeout=5,
+        )
+        if result.returncode:
+            raise RuntimeError(result.stderr.strip() or "Desktop appearance preference failed")
 
 
 if __name__ == "__main__":
