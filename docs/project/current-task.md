@@ -543,3 +543,37 @@
   updates can currently override file-defined border colors until reload, and
   monitor scale remains session-only. **Next actor:** owner, review the plan;
   implementation is a separate future request.
+
+## HYP-02 — Layered defaults and replaceable applications
+
+> Vamos fazer isso.
+> As configurações que enviei são as configurações padrões do hyprland versionadas em vários arquivos. Em cima delas vamos fazer as binds do MyArch.
+> Já gostaria de deixar aqui algumas coisas:
+> Fechas janela: Super + W
+> Abrir file manager: Super + F
+> abrir navegador: Super + Shift + B
+> abrir music player: Super + Shift + M
+> abrir editor de texto: Super + Shift + N
+> janela cheia: Super + F
+> janela flutuante: Super + T
+>
+> Os aplicativos padrões tipo browser, editor de texto, aplicativo de musica, file manager, terminal  e etc deve não podem ser hardcoded, e sim facilmente substituíveis por uma janela no quickshell que ainda vamos criar.
+
+- **Authorization:** implement the supplied split Hyprland defaults, MyArch
+  bindings and replaceable application choices. Base `dffc7ba`; work on `main`.
+  **Pending owner decision:** `Super+F` was assigned to both files and fullscreen;
+  do not choose or deploy those two conflicting actions until the owner answers.
+- Inspect the supplied archive and installed versions; preserve source provenance
+  and the user's files. Normalize invalid Lua headings and module interfaces,
+  retaining the supplied settings and separating the MyArch overrides.
+- Implement a documented, user-editable application selection contract that a
+  future Quickshell surface can use. Respect existing Foot, file manager and
+  browser preferences; handle missing music/editor choices without guessing.
+- Load project defaults, MyArch integration and optional user overrides in
+  order. Keep the current greeter entry point and theme/monitor behavior,
+  resolving conflicting bindings with explicit unbinds. Test isolated startup,
+  reload, settings, bindings, launcher roles, missing/invalid user config and
+  theme integration before an atomic, reversible live deployment.
+- Record the owner's shortcut decision, evidence, recovery and next action;
+  publish and verify the remote. Do not install or select an unrequested music
+  player or editor.
