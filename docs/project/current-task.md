@@ -227,3 +227,20 @@
   now describes atomic deployment and recovery. Next action: owner acceptance
   of screenshot selection and recording remains pending, as does the
   separately tracked greetd power-action check.
+
+## Owner's new design collection
+
+> Adicionei uma pasta zipada com todos os novos designs la dentro. Extraia e reformule TODOS os designs. Leve o tempo que for.
+
+- **Authorization:** the owner requested extraction and redesign of every
+  surface represented in the supplied archive. Comparison base: `ae7b0f2`;
+  work on `main`. The archive contains nine image references covering
+  Bluetooth, Wi-Fi, volume, notifications, system resources, themes, power
+  and session actions, and package installation.
+- Inspect and preserve each supplied reference; map its depicted states to
+  the existing project-owned QML components and distinguish live features
+  from fixture-only prototypes. Update all represented designs without
+  regressing existing keyboard interaction, desktop integration or themes.
+- Validate relevant QML tests and inspect rendered previews for each surface;
+  document coverage, intentional limitations and results. Publish checkpoints
+  as work progresses and retain the pending physical acceptance checks.
