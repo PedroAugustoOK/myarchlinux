@@ -309,3 +309,22 @@
   copy. IPC and live theme, Wi-Fi, Bluetooth and volume layers opened and
   closed successfully. Next action: the owner can review the actual windows
   and the fixture captures; physical visual acceptance remains pending.
+
+## Monitor window and scale verification
+
+> Adicionei o novo design da janela de monitores. Implemente, configure, não cometa erros.
+>
+> Além disso verifique se o tamanho das janelas correspondem com a escala aplicada do monitor.
+
+- **Authorization:** implement the supplied monitor design and verify shell
+  window sizing against output scale. Comparison base: `c72dd1a`; work on
+  `main`. Keep the established sharp variant and active palette.
+- Inspect current monitor data, controls and persistence, then implement the
+  reference layout while preserving real output identification, keyboard
+  access and truthful control availability. Investigate and correct scaling
+  or fitting defects found in existing shell surfaces without altering the
+  owner's monitor settings during verification.
+- Test display selection, scale application, error and cancellation paths,
+  and geometry across integer and fractional scales in isolated sessions.
+  Validate the installed live window, document evidence and limitations,
+  deploy the reviewed changes and publish the result.
