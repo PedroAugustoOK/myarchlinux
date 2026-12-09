@@ -174,3 +174,14 @@
 - Full GTK, browser and editor palette integration and external themes
   remain pending. The current mechanism changes only the dark preference for
   supporting applications.
+
+## Screenshot and screen recording
+
+> - Prints: o Omasnap faz a captura e permite selecionar região ou janela e editar a imagem. A tecla Print Screen abre a captura. Por padrão, as imagens vão para ~/Pictures/Screenshots.
+> - Gravação de tela: o Omarchy usa o GPU Screen Recorder como backend, com o slurp para selecionar uma região. O atalho Alt + Print Screen abre as opções de gravação e também serve para pará-la. Os vídeos vão, por padrão, para ~/Videos/Screenrecordings.
+>
+> Vamos implementar isto. Pesquise, implemente, revise, não cometa erros.
+
+- Review upstream Omasnap and recorder behavior and install the required packages using their normal packaging.
+- Bind Print to the screenshot editor and Alt+Print to a MyArch recording control that selects a region or monitor and stops only its own recording.
+- Verify cancellation, failed starts, concurrency, recording finalization and paths in isolated tests. Check the live session and publish the outcome.
