@@ -388,3 +388,20 @@
   cleanup or reboot; restore it with root permissions to
   `/usr/local/share/myarchlinux/experiments/visual/straight-bar/` and touch
   `shell.qml` there. The prior tracked source is also preserved in `1137e5b`.
+
+## Monitor panel alignment and motion
+
+> Tirei uma print do resultado, veja para poder acompanhar as mudanças.
+>
+> Não precisamos do texto "Alterações pendentes neste monitor".
+> A posição dos botões de "aplicar" e "descartar" ficaram ruim, podiam ser mais para direita, alinhando com o cinza de baixo, assim como o texto "Monitores" já está alinhado.
+> Sempre que a janela muda de tamanho assim que o texto aparece, ou quando os botões aparecem ela recarrega de forma bruta. Isso soa muito invasivo, como podemos melhorar para uma maior fluidez e conforto?
+
+- **Authorization:** refine the installed monitor panel against the owner's
+  screenshot. Base: `3dd7e49`; work on `main`.
+- Remove the pending message, align the header actions to the right edge of the
+  monitor tile, and avoid unnecessary window resizing. Preserve actionable
+  error messages and use restrained transitions for necessary height changes.
+- Verify header alignment, no geometry jump in clean and pending states,
+  keyboard focus, compact fitting, feedback and live deployment. Record
+  verification and recovery and publish the completed result.
