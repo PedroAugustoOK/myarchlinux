@@ -65,3 +65,12 @@ Hyprland and Quickshell; do not replace unrelated user configuration. If
 the shell is unavailable, the installed `omasnap` command can be started
 directly, and an active MyArch recording can be finalized with
 `screenrecord.py toggle` from its installed straight-bar directory.
+
+When updating a configuration watched by the running compositor, prepare a
+readable root-owned temporary file in the destination directory, then rename
+it over the target atomically instead of installing directly over the target.
+Reload with `hyprctl reload` from the active Hyprland session and check the
+screen for errors. A prior direct installation produced a transient
+`Permission denied` error overlay; after the installed file was confirmed
+readable, a reload cleared the overlay. A read during installation is the
+likely cause, but the timing was not independently traced.

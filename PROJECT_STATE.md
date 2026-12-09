@@ -41,6 +41,9 @@ maps the design, tests and evidence.
   Intel GPU successfully encoded a test video with system audio. Region
   selection and screenshot editing still need physical-seat acceptance.
   [Usage, dependencies and evidence](docs/visual/straight-bar/capture.md).
+  A subsequent Hyprland configuration permission error was cleared by
+  reloading the verified-readable installed file; the guide records a safer
+  deployment procedure.
 - **Notebook language.** The system and user manager default to Brazilian
   Portuguese. The obsolete Breton locale and message catalogs were removed
   from active use. [Locale setup and recovery](docs/project/arch-reinstall.md#configure-the-notebook-language).

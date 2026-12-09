@@ -213,3 +213,17 @@
 - Inspect the displayed error and installed configuration permissions,
   reload the readable configuration, and verify the overlay and bindings.
   Document a safe update and recovery procedure and publish the results.
+
+### Hyprland configuration error result
+
+- The physical display showed `cannot open .../hyprland.lua: Permission
+  denied`. The installed file and all parent directories were readable or
+  traversable by the session user. A transient read during the earlier
+  direct installation is likely, but was not independently traced.
+- `hyprctl reload` returned `ok`; a fresh screen capture confirmed that the
+  error overlay disappeared. The active compositor still reports one
+  Print and one Alt+Print binding. No session restart was needed.
+- The [capture guide](../visual/straight-bar/capture.md#verification-and-recovery)
+  now describes atomic deployment and recovery. Next action: owner acceptance
+  of screenshot selection and recording remains pending, as does the
+  separately tracked greetd power-action check.
