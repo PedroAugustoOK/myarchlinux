@@ -22,9 +22,14 @@ This is a functional reference for MyArch.
 
 MyArch currently stores its six palettes in
 [DesktopTheme.qml](../../../../experiments/visual/straight-bar/appearance/DesktopTheme.qml).
-The shell persists the chosen palette and wallpaper independently in
-`desktop.ini`. The theme choice updates MyArch surfaces. It does not
-yet coordinate Hyprland, Foot, GTK, browser colors or per-theme wallpaper.
-The owner requested Omarchy-like behavior as the direction for future
-theme work. A compatible MyArch format, integration boundaries and
-migration of existing selections still need implementation and validation.
+The shell persists the chosen palette and a wallpaper for each selected
+theme in `desktop.ini`. The existing wallpaper becomes the current
+theme's saved wallpaper when first switching. Applying a theme updates the
+MyArch surfaces and Hyprland border colors. A MyArch Foot launcher applies
+foreground, background and selection colors while retaining other Foot
+configuration. The selected palette is restored on shell startup.
+
+The current integration covers Foot launched by the MyArch Super+Enter
+binding in a new session. Terminals already open and Foot launched directly
+do not receive these overrides. GTK, browser and editor appearance and a
+file-based user theme format remain future work.

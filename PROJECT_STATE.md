@@ -29,7 +29,9 @@ maps the design, tests and evidence.
   reference galleries with live Apply actions and persist across session restart.
   Quickshell surfaces have theme-colored borders. The
   [Omarchy theme investigation](docs/visual/straight-bar/themes/omarchy-investigation.md)
-  records the remaining cross-application theme work.
+  records cross-application theme work. Theme selection now updates
+  Hyprland borders and saves wallpapers per theme. The next Hyprland
+  session's Super+Enter Foot uses the selected terminal colors.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.
 - **Notebook language.** The system and user manager default to Brazilian

@@ -120,3 +120,24 @@
 - Integrate the existing six palettes with Hyprland and Foot, apply them on startup and theme selection, and preserve the existing theme and wallpaper choices.
 - Remember wallpapers per theme and keep the existing user-selected wallpaper when migrating old settings.
 - Verify selection, persistence, failure handling and the normal session entry points in isolated tests before updating the installed runtime.
+
+### Integrated theme checkpoint
+
+- The six existing palettes now update MyArch surfaces and Hyprland
+  window border colors. The shell serializes theme application and
+  reports an application failure in the theme picker.
+- The wallpaper is saved per theme. On the first switch, the old
+  wallpaper is associated with the previous theme. Returning to it
+  restores the image. Themes without a chosen image use their desktop color.
+- The Super+Enter binding starts Foot with the selected foreground,
+  background and selection colors while preserving its other configuration.
+  These options apply to newly opened terminals after the new Hyprland
+  configuration is loaded. Running terminals and other Foot entry points
+  are not retinted. GTK, browser, editor and external theme package support
+  remain pending.
+- In an isolated Labwc and Hyprland session, selected two themes, checked
+  Hyprland border values, restored a per-theme wallpaper and verified the
+  Foot arguments. The straight-bar suite passed 45 Qt cases and ten Python
+  entries. The theme helper regression test passed. The installed runtime
+  reloaded on the notebook and generated the current palette. A future
+  Hyprland session will use the new Foot binding.

@@ -21,6 +21,31 @@ ShellRoot {
     property url selectedWallpaper: ""
     readonly property url desktopWallpaper: String(selectedWallpaper).startsWith("file:") ? selectedWallpaper : ""
 
+    property bool themeApplyPending: false
+    property string themeApplyError: ""
+
+    function applyTheme(): void {
+        if (!desktopAppearance)
+            return
+        if (themeProcess.running) {
+            themeApplyPending = true
+            return
+        }
+        themeApplyPending = false
+        themeProcess.command = ["/usr/bin/python3", Quickshell.shellDir + "/apply_theme.py",
+            JSON.stringify(DesktopTheme.colors)]
+        themeProcess.running = true
+    }
+
+    Process {
+        id: themeProcess
+        onExited: (code, status) => {
+            shell.themeApplyError = code === 0 && status === 0 ? "" : qsTr("Não foi possível aplicar o tema ao sistema.")
+            if (shell.themeApplyPending)
+                shell.applyTheme()
+        }
+    }
+
     Loader {
         id: desktopSettings
         active: shell.desktopAppearance
@@ -31,6 +56,7 @@ ShellRoot {
             Component.onCompleted: {
                 DesktopTheme.current = value("theme", "lavender")
                 shell.selectedWallpaper = value("wallpaper", "")
+                Qt.callLater(shell.applyTheme)
             }
         }
     }
@@ -398,15 +424,21 @@ ShellRoot {
                 WlrLayershell.namespace: "myarch-themes"
                 panel: ThemePicker {
                     parent: themes.contentItem
+                    statusText: shell.themeApplyError
                     artworkDirectory: shell.appearanceArtwork
                     width: parent.width
                     height: parent.height
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
                     onThemeRequested: name => {
+                        const settings = desktopSettings.item
+                        settings.setValue("wallpapers/" + DesktopTheme.current, String(shell.selectedWallpaper))
                         DesktopTheme.current = name
-                        desktopSettings.item.setValue("theme", name)
-                        desktopSettings.item.sync()
+                        shell.selectedWallpaper = settings.value("wallpapers/" + name, "")
+                        settings.setValue("theme", name)
+                        settings.setValue("wallpaper", String(shell.selectedWallpaper))
+                        settings.sync()
+                        shell.applyTheme()
                     }
                 }
             }
@@ -432,6 +464,7 @@ ShellRoot {
                     onWallpaperRequested: source => {
                         shell.selectedWallpaper = source
                         desktopSettings.item.setValue("wallpaper", String(source))
+                        desktopSettings.item.setValue("wallpapers/" + DesktopTheme.current, String(source))
                         desktopSettings.item.sync()
                     }
                 }

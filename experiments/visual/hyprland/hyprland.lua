@@ -13,7 +13,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(quote_shell(bar_directory .. "/run_live.py"))
 end)
 
-hl.bind("SUPER + Return", hl.dsp.exec_cmd("foot"))
+hl.bind("SUPER + Return", hl.dsp.exec_cmd(quote_shell(bar_directory .. "/myarch-foot.py")))
 hl.bind("SUPER + Space", hl.dsp.exec_cmd(ipc .. "launcher toggle"))
 
 -- Reserve Super+Ctrl for system configuration.
