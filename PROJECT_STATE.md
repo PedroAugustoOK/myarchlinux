@@ -40,6 +40,10 @@ maps the design, tests and evidence.
   The GTK portal reports the dark appearance preference.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.
+- **Hyprland layering proposal.** [Research and isolated evidence](docs/project/hyprland-layering.md)
+  describe project-owned defaults followed by an optional user file. The live
+  configuration has not been migrated; precedence during live theme changes
+  and the existing session-only monitor scale need explicit implementation.
 - **Screenshot and recording.** Print opens Omasnap; Alt+Print opens the
   recording options or stops the current recording. The live notebook's
   Intel GPU successfully encoded a test video with system audio. Region

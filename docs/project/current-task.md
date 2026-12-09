@@ -523,3 +523,23 @@
 - Publish a proposed file layout, migration plan, ownership and precedence,
   limitations and evidence. Preserve all existing configurations and the active
   session; leave product implementation for a subsequent explicit request.
+
+### HYP-01 research result and review
+
+- Inspected Hyprland 0.57.2-4, MyArch `e1c517b`, the current greetd startup
+  path and the existing separate user Hyprland file. Inspected Omarchy source
+  at `70a1063c4f0184e467b6dc121ae8bf58cebb4a40` and the relevant Hyprland
+  documentation. The [research record](hyprland-layering.md) separates the
+  observed behavior from the proposed default and user layers.
+- The [isolated Wayland probe](../../tests/wayland/hyprland_layers_probe.py)
+  passed option ordering, duplicate bindings and unbind, automatic reload,
+  missing optional user file and runtime-versus-file precedence. The final
+  `hyprctl configerrors` was empty. It used private HOME, XDG and Wayland
+  sockets with inaccessible D-Bus addresses, signature-checked extracted
+  Labwc and the render node. No physical compositor configuration was changed.
+- **Status:** research completed and proposal ready for owner review. The
+  proposed first increment preserves the current greeter entry point and the
+  existing user `hyprland.lua`; it does not yet define all settings. Live theme
+  updates can currently override file-defined border colors until reload, and
+  monitor scale remains session-only. **Next actor:** owner, review the plan;
+  implementation is a separate future request.
