@@ -360,3 +360,14 @@
   comparison base `c72dd1a` also preserves the prior tracked sources; installed
   files can differ from tracked sources, so it is not a substitute for the
   temporary runtime backup. The added `brightnessctl` package is independent.
+
+## Monitor header actions
+
+> Vamos fazer um pequeno ajuste na janela de monitores. O botão de aplicar deve aparecer somente quando o usuário fizer alguma modificação. Além disso ele deve aparecer na mesma altura que texto "Monitores". A mesma coisa para o botão de descartar."
+
+- **Authorization:** place Apply and Discard on the monitor title row, visible
+  only while the selected monitor has pending changes. Base: `1137e5b`; work
+  on `main`. Keep existing immediate brightness behavior and scale semantics.
+- Verify clean, pending, applied and discarded states, keyboard focus and
+  compact layout in the preview and live adapter. Deploy the tested change to
+  the notebook, preserve rollback and publish the result.
