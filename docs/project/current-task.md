@@ -203,3 +203,13 @@
   owner can press Print to check selecting a region or window and editing,
   and Alt+Print to check selecting a region and stopping the video. The
   existing greetd power-action acceptance remains separately pending.
+
+## Hyprland configuration error correction
+
+> corrija o erro do hyprland na tela agora.
+
+- Authorization: correct the current on-screen error and prevent recurrence
+  within the existing installed session. Comparison base: `be87a47`.
+- Inspect the displayed error and installed configuration permissions,
+  reload the readable configuration, and verify the overlay and bindings.
+  Document a safe update and recovery procedure and publish the results.
