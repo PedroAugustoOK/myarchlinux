@@ -507,3 +507,19 @@
 - The installed runtime backup is `/tmp/myarch-folder-backup.lgXxoO` until
   reboot or cleanup. Next action: switch themes with Nautilus open and review
   the selected folder colors. The guide records exact rollback procedures.
+
+## Hyprland configuration layering research
+
+> Vamos começar a produzir nossos arquivos hyprland.
+> Vamos fazer assim como o Omarchy e criar nosso arquivo padrão de configurações, e depois o arquivo que será carregado do usuário. Em camadas.
+> Pesquise e me diga como vamos fazer isso.
+
+- **Round:** HYP-01. **Status:** Authorized research; implementation is not
+  authorized by this research request. **Next actor:** Codex, publish the
+  evidence and proposal. Comparison base: `e1c517b`; work on `main`.
+- Inspect the current MyArch session, the existing user file, the installed
+  Hyprland version, official documentation and pinned Omarchy source. Verify
+  precedence, rebinding and module reload in an isolated compositor.
+- Publish a proposed file layout, migration plan, ownership and precedence,
+  limitations and evidence. Preserve all existing configurations and the active
+  session; leave product implementation for a subsequent explicit request.
