@@ -201,7 +201,7 @@ FocusScope {
             width: Math.max(35, 48 * view.unit)
             height: width
             visible: !view.confirmingPowerOff
-            Accessible.name: qsTr("Desligar")
+            Accessible.name: qsTr("Opções de energia")
             onClicked: {
                 view.confirmingPowerOff = true
                 view.pendingPower = ""
@@ -225,10 +225,12 @@ FocusScope {
             }
         }
 
-        Row {
+        Flow {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: Math.max(9, 24 * view.unit)
+            width: Math.min(implicitWidth, parent.width - 18)
+            layoutDirection: Qt.RightToLeft
             spacing: 4
             visible: opacity > 0
             enabled: view.confirmingPowerOff
@@ -237,6 +239,7 @@ FocusScope {
 
             Button {
                 id: cancelPowerOff
+                objectName: "cancelPower"
                 text: qsTr("Cancelar")
                 onClicked: view.dismissPowerOff()
             }

@@ -9,13 +9,20 @@ Window {
     title: "MyArch — Prévia de login"
     visible: true
 
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: login.now = new Date()
+    }
+
     LoginView {
         id: login
 
         anchors.fill: parent
         userName: StandardPaths.writableLocation(StandardPaths.HomeLocation).toString().split("/").filter(part => part).pop() ?? ""
-        hostName: "myarch"
-        now: new Date(2026, 0, 1, 18, 58)
+        hostName: "MyArch"
+        now: new Date()
         prompt: qsTr("Senha")
         secret: true
         Component.onCompleted: focusInput()

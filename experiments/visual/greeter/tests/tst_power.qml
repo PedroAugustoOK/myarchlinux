@@ -44,7 +44,14 @@ TestCase {
         mouseClick(reboot)
         compare(power.count, 2)
         compare(power.signalArguments[1][0], "reboot")
+        window.width = 320
+        window.height = 220
         login.confirmingPowerOff = true
+        tryCompare(reboot, "enabled", true)
+        wait(250)
+        verify(reboot.mapToItem(window.contentItem, 0, 0).x >= 0)
+        verify(shutdown.mapToItem(window.contentItem, 0, 0).x >= 0)
+        verify(shutdown.mapToItem(window.contentItem, shutdown.width, shutdown.height).x <= window.width)
         login.pendingPower = "reboot"
         login.dismissPowerOff()
         compare(login.pendingPower, "")
