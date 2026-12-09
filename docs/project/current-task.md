@@ -577,3 +577,13 @@
 - Record the owner's shortcut decision, evidence, recovery and next action;
   publish and verify the remote. Do not install or select an unrequested music
   player or editor.
+
+### HYP-02 shortcut clarification
+
+> Sem querer colei um código de texte meu na resposta de sua pergunta. Releve.
+>
+> File Manager = Super + Shift + F
+> Tela cheia = Super + F
+
+- **Owner decision:** use Super+Shift+F for the file manager and Super+F for
+  fullscreen. No unrelated pasted test code was used. Continue HYP-02.
