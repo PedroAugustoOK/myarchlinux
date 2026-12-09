@@ -111,3 +111,12 @@
   45 Qt cases.
 - Updated the root-owned live runtime files and verified the running
   Quickshell reported a successful reload.
+
+## Integrated desktop themes
+
+> Implemente essa intefração de temas, e refine o máximo que puder.
+> Leve o tempo que for, fique de olgo na janela de cinco horas do plano.
+
+- Integrate the existing six palettes with Hyprland and Foot, apply them on startup and theme selection, and preserve the existing theme and wallpaper choices.
+- Remember wallpapers per theme and keep the existing user-selected wallpaper when migrating old settings.
+- Verify selection, persistence, failure handling and the normal session entry points in isolated tests before updating the installed runtime.
