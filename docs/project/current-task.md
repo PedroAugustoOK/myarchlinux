@@ -66,3 +66,11 @@
   that the user authenticated and opened a PAM session on tty3. The revised
   view will load when the greeter is next opened. Shutdown and restart
   authorization remains untested.
+
+## AppLauncher redesign
+
+> Deixei na pasta de Downloads um novo design no AppLauncher, bem minimalista.
+> Deixe os ícones do colloid aparecendo antes do nome. A lista deve ser vertical e mostra os primeiros 10 da lista.
+
+- Follow the supplied sharp reference and the current MyArch palette, with a search field and a vertical list showing up to ten entries.
+- Keep Colloid icons, the complete searchable catalog, keyboard navigation and application activation. Test compact layouts and the live launcher entry point.
