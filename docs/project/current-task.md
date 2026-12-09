@@ -53,3 +53,16 @@
 - Remove the light frame and fill the display with the dark background.
 - Replace the power text buttons with animated, accessible icon controls and keep confirmation and keyboard navigation.
 - Verify normal and compact layouts and deploy the revised greeter to the installed snapshot without interrupting the session.
+
+### Design correction result
+
+- Removed the light frame and filled the screen with the dark background.
+  The power icon expands horizontally into restart and shutdown icons.
+  Focus and hover states, accessible names, Escape and two-step confirmation
+  remain available. The compact and keyboard Qt tests and isolated greetd
+  protocol test passed.
+- Copied the revised view into the installed root-owned snapshot and checked
+  it against the repository. The greetd service is active. Its journal reports
+  that the user authenticated and opened a PAM session on tty3. The revised
+  view will load when the greeter is next opened. Shutdown and restart
+  authorization remains untested.

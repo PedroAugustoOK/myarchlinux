@@ -22,7 +22,12 @@ TestCase {
     function test_power_confirmation() {
         window.requestActivate()
         tryCompare(window, "active", true)
-        login.confirmingPowerOff = true
+        const toggle = findChild(login, "powerToggle")
+        wait(600)
+        toggle.forceActiveFocus()
+        tryCompare(toggle, "activeFocus", true)
+        keyClick(Qt.Key_Space)
+        compare(login.confirmingPowerOff, true)
         const reboot = findChild(login, "restartButton")
         const shutdown = findChild(login, "shutdownButton")
         tryCompare(reboot, "visible", true)
@@ -55,5 +60,6 @@ TestCase {
         login.pendingPower = "reboot"
         login.dismissPowerOff()
         compare(login.pendingPower, "")
+        compare(login.confirmingPowerOff, false)
     }
 }

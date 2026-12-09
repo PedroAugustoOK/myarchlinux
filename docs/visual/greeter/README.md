@@ -3,13 +3,13 @@
 [Owner-provided reference](reference.jpg) · [Qt preview at 1536 × 920](preview.png) ·
 [Compact preview at 360 × 240](compact.png)
 
-The screen uses the reference's dark surface and light frame, a serif clock
+The screen uses a full dark background, a serif clock
 with a coral decimal point, a hostname and a terminal-style login prompt.
 The clock and greeting use the local time. If a preferred username is
 configured, the greeter opens that account's authentication prompt.
 Otherwise the login starts by asking for a username. Click the greeting
 or press Escape to change user. Enter submits a response to the current
-authentication prompt. The power control offers restart and shutdown, with a confirmation for either action.
+authentication prompt. The power icon expands into restart and shutdown icons. Select an action twice to confirm, or close the menu to cancel.
 
 Run the shared layout in a regular window without a login service.
 

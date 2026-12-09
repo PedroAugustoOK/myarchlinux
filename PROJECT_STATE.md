@@ -17,9 +17,9 @@ maps the design, tests and evidence.
   bar were started again manually. The installed Helcanium browser opened
   a test link as a native Wayland window.
 - **Graphical login.** greetd and Cage are installed. A transient greeter
-  runs on tty3 and greetd is enabled for the graphical boot target. The
-  [active round](docs/project/current-task.md) records physical login and
-  power authorization checks still pending and console recovery.
+  is enabled for the graphical boot target. The greetd journal reports a
+  user session on tty3. The [active round](docs/project/current-task.md)
+  records the power authorization check and console recovery.
 - **First usable desktop configuration.** The live session has the
   application launcher, theme and wallpaper selectors, and initial
   Hyprland shortcuts. Foot is the terminal, and appearance configuration

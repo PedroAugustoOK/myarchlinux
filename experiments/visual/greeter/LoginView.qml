@@ -49,23 +49,9 @@ FocusScope {
     }
 
     Rectangle {
-        anchors.fill: parent
-        color: "#fcfcfc"
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        anchors.margins: Math.max(8, 32 * view.unit)
-        radius: Math.max(8, 26 * view.unit)
-        color: "#f1f1f1"
-    }
-
-    Rectangle {
         id: surface
 
         anchors.fill: parent
-        anchors.margins: Math.max(16, 64 * view.unit)
-        radius: Math.max(8, 17 * view.unit)
         color: "#161518"
 
         Text {
@@ -192,60 +178,25 @@ FocusScope {
             }
         }
 
-        AbstractButton {
-            id: powerOff
+        Item {
+            id: powerMenu
 
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.margins: Math.max(10, 32 * view.unit)
-            width: Math.max(35, 48 * view.unit)
+            anchors.margins: Math.max(12, 32 * view.unit)
+            width: Math.max(40, 48 * view.unit)
             height: width
-            visible: !view.confirmingPowerOff
-            Accessible.name: qsTr("Opções de energia")
-            onClicked: {
-                view.confirmingPowerOff = true
-                view.pendingPower = ""
-                cancelPowerOff.forceActiveFocus()
-            }
 
-            background: Rectangle {
-                radius: width / 2
-                color: "transparent"
-                border.width: powerOff.activeFocus ? 1 : 0
-                border.color: view.accent
-            }
-
-            contentItem: Text {
-                text: "\u23fb"
-                color: powerOff.activeFocus || powerOff.hovered ? "#ddd8ce" : "#aaa8b0"
-                Behavior on color { ColorAnimation { duration: 160 } }
-                font.pixelSize: Math.max(19, 27 * view.unit)
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-        }
-
-        Flow {
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.margins: Math.max(9, 24 * view.unit)
-            width: Math.min(implicitWidth, parent.width - 18)
-            layoutDirection: Qt.RightToLeft
-            spacing: 4
-            visible: opacity > 0
-            enabled: view.confirmingPowerOff
-            opacity: view.confirmingPowerOff ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-
-            Button {
-                id: cancelPowerOff
-                objectName: "cancelPower"
-                text: qsTr("Cancelar")
-                onClicked: view.dismissPowerOff()
-            }
-            Button {
+            PowerIcon {
+                id: restartButton
                 objectName: "restartButton"
-                text: view.pendingPower === "reboot" ? qsTr("Confirmar reinício") : qsTr("Reiniciar")
+                iconGlyph: "↻"
+                accessibleLabel: view.pendingPower === "reboot"
+                    ? qsTr("Confirmar reinício") : qsTr("Reiniciar")
+                enabled: view.confirmingPowerOff
+                opacity: view.confirmingPowerOff ? 1 : 0
+                x: view.confirmingPowerOff ? -width - 8 : 0
+                highlighted: view.pendingPower === "reboot"
                 onClicked: {
                     if (view.pendingPower === "reboot") {
                         view.dismissPowerOff()
@@ -254,10 +205,20 @@ FocusScope {
                         view.pendingPower = "reboot"
                     }
                 }
+                Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: 160 } }
             }
-            Button {
+
+            PowerIcon {
+                id: shutdownButton
                 objectName: "shutdownButton"
-                text: view.pendingPower === "poweroff" ? qsTr("Confirmar desligamento") : qsTr("Desligar")
+                iconGlyph: "⏻"
+                accessibleLabel: view.pendingPower === "poweroff"
+                    ? qsTr("Confirmar desligamento") : qsTr("Desligar")
+                enabled: view.confirmingPowerOff
+                opacity: view.confirmingPowerOff ? 1 : 0
+                x: view.confirmingPowerOff ? -2 * (width + 8) : 0
+                highlighted: view.pendingPower === "poweroff"
                 onClicked: {
                     if (view.pendingPower === "poweroff") {
                         view.dismissPowerOff()
@@ -266,7 +227,71 @@ FocusScope {
                         view.pendingPower = "poweroff"
                     }
                 }
+                Behavior on x { NumberAnimation { duration: 270; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: 200 } }
             }
+
+            PowerIcon {
+                id: powerToggle
+                objectName: "powerToggle"
+                iconGlyph: view.confirmingPowerOff ? "×" : "⏻"
+                accessibleLabel: view.confirmingPowerOff ? qsTr("Fechar opções de energia") : qsTr("Opções de energia")
+                onClicked: {
+                    if (view.confirmingPowerOff) {
+                        view.dismissPowerOff()
+                    } else {
+                        view.confirmingPowerOff = true
+                        view.pendingPower = ""
+                        restartButton.forceActiveFocus()
+                    }
+                }
+            }
+
+            Text {
+                anchors.right: parent.right
+                anchors.bottom: parent.top
+                anchors.bottomMargin: 8
+                width: Math.min(230, surface.width - 24)
+                horizontalAlignment: Text.AlignRight
+                text: view.pendingPower === "reboot" ? qsTr("Clique novamente para reiniciar")
+                    : view.pendingPower === "poweroff" ? qsTr("Clique novamente para desligar") : ""
+                visible: text !== ""
+                color: view.accent
+                font.family: "monospace"
+                font.pixelSize: Math.max(11, 14 * view.unit)
+                wrapMode: Text.WordWrap
+            }
+        }
+    }
+
+    component PowerIcon: AbstractButton {
+        id: button
+
+        required property string iconGlyph
+        required property string accessibleLabel
+        property bool highlighted: false
+        width: powerMenu.width
+        height: width
+        Accessible.name: accessibleLabel
+        focusPolicy: Qt.StrongFocus
+
+        background: Rectangle {
+            radius: width / 2
+            color: button.highlighted ? "#46302c"
+                : button.hovered || button.activeFocus ? "#302a2b" : "transparent"
+            border.width: button.activeFocus ? 1 : 0
+            border.color: view.accent
+            Behavior on color { ColorAnimation { duration: 160 } }
+        }
+
+        contentItem: Text {
+            text: button.iconGlyph
+            color: button.highlighted ? view.accent : button.hovered || button.activeFocus ? "#ddd8ce" : "#aaa8b0"
+            Behavior on color { ColorAnimation { duration: 160 } }
+            font.family: "DejaVu Sans"
+            font.pixelSize: Math.max(21, 27 * view.unit)
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
         }
     }
 }
