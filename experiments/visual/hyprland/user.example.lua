@@ -1,0 +1,6 @@
+-- Personal overrides for the MyArch Hyprland session.
+-- This file loads after the project defaults and is never overwritten.
+-- Example: hl.config({ general = { gaps_in = 8 } })
+-- To replace an existing shortcut, first unbind its exact key combination:
+-- hl.unbind("SUPER + W")
+-- hl.bind("SUPER + W", hl.dsp.window.close())

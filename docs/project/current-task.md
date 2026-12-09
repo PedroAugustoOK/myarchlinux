@@ -561,8 +561,7 @@
 
 - **Authorization:** implement the supplied split Hyprland defaults, MyArch
   bindings and replaceable application choices. Base `dffc7ba`; work on `main`.
-  **Pending owner decision:** `Super+F` was assigned to both files and fullscreen;
-  do not choose or deploy those two conflicting actions until the owner answers.
+  The original `Super+F` conflict is resolved by the owner's clarification below.
 - Inspect the supplied archive and installed versions; preserve source provenance
   and the user's files. Normalize invalid Lua headings and module interfaces,
   retaining the supplied settings and separating the MyArch overrides.

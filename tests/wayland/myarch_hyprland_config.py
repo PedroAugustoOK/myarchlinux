@@ -1,0 +1,152 @@
+"""Validate the layered MyArch configuration in a private nested compositor."""
+import argparse
+from contextlib import ExitStack
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import time
+
+from hyprland_layers_probe import stop, wait_for
+
+
+SOURCE = Path(__file__).resolve().parents[2] / "experiments/visual/hyprland"
+VISUAL_SOURCE = SOURCE.parent
+
+
+def run(labwc_root, render_node):
+    labwc = labwc_root / "usr/bin/labwc"
+    if not labwc.is_file() or not render_node.is_char_device():
+        raise ValueError("Provide an extracted Labwc tree and a DRM render node")
+    with tempfile.TemporaryDirectory(prefix="hc-", dir="/tmp") as temporary, ExitStack() as cleanup:
+        base = Path(temporary)
+        for name in ("runtime", "home", "config", "cache", "state"):
+            (base / name).mkdir(mode=0o700)
+        visual = base / "visual"
+        shutil.copytree(SOURCE, visual / "hyprland")
+        shutil.copytree(VISUAL_SOURCE / "straight-bar", visual / "straight-bar")
+        shutil.copytree(VISUAL_SOURCE / "preview/wallpapers", visual / "preview/wallpapers")
+        stub = visual / "straight-bar/run_live.py"
+        stub.write_text('#!/bin/sh\nprintf "start\\n" >> "$HOME/starts"\n')
+        stub.chmod(0o755)
+        theme_dir = base / "config/myarchlinux"
+        theme_dir.mkdir()
+        theme_file = theme_dir / "terminal-colors.json"
+        theme_file.write_text(json.dumps({"accent": "#cbb8f4", "border": "#51485f"}))
+        env = {
+            "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": str(base / "home"),
+            "XDG_RUNTIME_DIR": str(base / "runtime"), "XDG_CONFIG_HOME": str(base / "config"),
+            "XDG_CACHE_HOME": str(base / "cache"), "XDG_STATE_HOME": str(base / "state"),
+            "DBUS_SESSION_BUS_ADDRESS": f"unix:path={base}/no-session-bus",
+            "DBUS_SYSTEM_BUS_ADDRESS": f"unix:path={base}/no-system-bus",
+            "HYPRLAND_NO_SD_VARS": "1", "HYPRLAND_NO_RT": "1", "GSETTINGS_BACKEND": "memory",
+            "MYARCH_LAUNCHER": "session", "MYARCH_MONITORS": "hyprland",
+            "MYARCH_NOTIFICATIONS": "disabled", "MYARCH_THEME_TEST_NO_RETINT": "1",
+            "QT_QUICK_BACKEND": "software", "QS_DISABLE_FILE_WATCHER": "1",
+        }
+
+        def start(args, name, process_env):
+            with (base / f"{name}.log").open("wb") as output:
+                process = subprocess.Popen(args, env=process_env, stdout=output, stderr=subprocess.STDOUT)
+            cleanup.callback(stop, process)
+            return process
+
+        start([str(labwc)], "labwc", {**env, "LD_LIBRARY_PATH": str(labwc_root / "usr/lib"),
+              "WLR_BACKENDS": "headless", "WLR_HEADLESS_OUTPUTS": "1", "WLR_RENDERER": "gles2",
+              "WLR_RENDER_DRM_DEVICE": str(render_node)})
+        parent = wait_for("private parent socket", lambda: next(
+            (p for p in (base / "runtime").glob("wayland-*") if p.is_socket()), None))
+        config = visual / "hyprland/hyprland.lua"
+        start(["Hyprland", "-c", str(config)], "hyprland", {**env, "WAYLAND_DISPLAY": parent.name})
+        child = wait_for("private nested socket", lambda: next(
+            (p for p in (base / "runtime").glob("wayland-*") if p != parent and p.is_socket()), None))
+        signature = wait_for("private Hyprland IPC", lambda: next(
+            (p.parent.name for p in (base / "runtime").glob("hypr/*/.socket.sock") if p.is_socket()), None))
+        env.update(WAYLAND_DISPLAY=child.name, HYPRLAND_INSTANCE_SIGNATURE=signature)
+
+        def command(*args):
+            return subprocess.check_output(args, env=env, text=True, timeout=5).strip()
+
+        def option(name):
+            return json.loads(command("hyprctl", "-j", "getoption", name))
+
+        def matching(key, modifiers):
+            return [entry for entry in json.loads(command("hyprctl", "-j", "binds"))
+                    if entry.get("key", "").upper() == key and entry.get("modmask") == modifiers]
+
+        starts = base / "home/starts"
+        try:
+            wait_for("MyArch startup", lambda: starts.exists() and starts.read_text().splitlines() == ["start"])
+            shell = visual / "straight-bar/shell.qml"
+            start(["quickshell", "-n", "-p", str(shell)], "shell", env)
+
+            def namespaces():
+                outputs = json.loads(command("hyprctl", "-j", "layers"))
+                return {entry.get("namespace") for output in outputs.values()
+                        for layer in output["levels"].values() for entry in layer}
+
+            wait_for("Quickshell bar", lambda: "myarch-straight-bar" in namespaces())
+            wait_for("initial theme", lambda: "ffcbb8f4" in
+                     command("hyprctl", "getoption", "general:col:active_border"))
+            ipc = ("quickshell", "ipc", "-p", str(shell), "call")
+            wait_for("Quickshell IPC", lambda: command("quickshell", "ipc", "-p", str(shell), "show"))
+            assert command(*ipc, "panel", "toggle", "monitor") == "true"
+            wait_for("monitor panel", lambda: "myarch-monitor" in namespaces())
+            assert command(*ipc, "panel", "toggle", "monitor") == "true"
+            wait_for("monitor panel close", lambda: "myarch-monitor" not in namespaces())
+            assert command("hyprctl", "configerrors") == ""
+            assert option("general:gaps_in")["css"] == "5 5 5 5"
+            assert option("general:layout")["str"] == "dwindle"
+            assert option("decoration:rounding")["int"] == 10
+            assert "ffcbb8f4" in command("hyprctl", "getoption", "general:col:active_border")
+            for key, modifiers in (("RETURN", 64), ("W", 64), ("F", 64), ("T", 64),
+                                   ("F", 65), ("B", 65), ("M", 65), ("N", 65)):
+                assert len(matching(key, modifiers)) == 1, (key, modifiers, matching(key, modifiers))
+            print("Supplied defaults, MyArch bindings, Quickshell and saved theme loaded without errors")
+
+            # Changing theme data alone must not reload the compositor or restart the bar.
+            theme_file.write_text(json.dumps({"accent": "#89d7b5", "border": "#456d5d"}))
+            time.sleep(0.3)
+            assert "ffcbb8f4" in command("hyprctl", "getoption", "general:col:active_border")
+            assert starts.read_text().splitlines() == ["start"]
+            assert command("hyprctl", "reload") == "ok"
+            wait_for("theme restored after reload", lambda: "ff89d7b5" in
+                     command("hyprctl", "getoption", "general:col:active_border"))
+
+            user = base / "config/hypr/myarch.lua"
+            user.parent.mkdir()
+            user.write_text('hl.config({ general = { gaps_in = 9, col = { active_border = "rgb(123456)" } } })\n'
+                            'hl.unbind("SUPER + W")\nhl.bind("SUPER + W", hl.dsp.exec_cmd("true"))\n')
+            assert command("hyprctl", "reload") == "ok"
+            wait_for("user override", lambda: option("general:gaps_in")["css"] == "9 9 9 9")
+            assert "ff123456" in command("hyprctl", "getoption", "general:col:active_border")
+            assert len(matching("W", 64)) == 1
+            assert starts.read_text().splitlines() == ["start"]
+            print("User overrides and rebinding win on reload; startup did not repeat")
+
+            user.write_text('hl.config({ general = { gaps_in = 11 } })\n')
+            wait_for("user file auto-reload", lambda: option("general:gaps_in")["css"] == "11 11 11 11")
+            assert starts.read_text().splitlines() == ["start"]
+            user.write_text('this is not valid Lua !\n')
+            errors = wait_for("invalid user configuration error", lambda: command("hyprctl", "configerrors"))
+            assert "myarch.lua" in errors
+            user.write_text('-- User configuration restored.\n')
+            wait_for("configuration recovery", lambda: command("hyprctl", "configerrors") == ""
+                     and option("general:gaps_in")["css"] == "5 5 5 5")
+            assert starts.read_text().splitlines() == ["start"]
+            print("Auto-reload, syntax error reporting and recovery passed")
+        except Exception:
+            for name in ("labwc", "hyprland", "shell"):
+                path = base / f"{name}.log"
+                if path.exists():
+                    print(f"{name}:\n" + path.read_text(errors="replace")[-2500:].replace(str(base), "[private]"))
+            raise
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--labwc-root", type=Path, required=True)
+    parser.add_argument("--render-node", type=Path, default=Path("/dev/dri/renderD128"))
+    options = parser.parse_args()
+    run(options.labwc_root.resolve(), options.render_node.resolve())
