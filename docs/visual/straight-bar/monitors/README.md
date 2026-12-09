@@ -4,16 +4,18 @@ The December 2026 owner reference, `painel_monitores_minimalista_rounded_sharp.p
 is kept locally in Downloads (SHA-256
 `39b4f043779a41ff11ee40eccdea864c4681914a089920c943e87bc55d6ec789`).
 The implementation follows its sharp variant with the current theme palette,
-numbered output tiles, brightness slider, settings rows and Apply button.
-[Synthetic single-output capture](redesign-2026-12.png). The live window uses
-actual output names and values, which may differ from the reference.
+numbered output tiles, brightness slider and settings rows. Apply and Discard
+appear beside the title only while the selected output has pending changes.
+The [earlier synthetic capture](redesign-2026-12.png) predates this header
+adjustment. The live window uses actual output names and values, which may
+differ from the reference.
 
 | Control | Live behavior |
 | --- | --- |
 | Display tiles | Select an observed output. |
 | Brightness | Changes the local backlight immediately for a single internal output; external monitors are not controlled. A read or write error is displayed and the slider returns to the observed value. The control is disabled if more than one internal output is observed because the backend does not map backlight devices to outputs. |
 | Resolution, refresh rate, orientation | Show observed values and are read-only. |
-| Scale | Choose a supported value and use Apply or Discard. Changes apply to the selected output for the current session; a compositor reload restores its configured scale. |
+| Scale | Choose a supported value and use Apply or Discard in the header. Changes apply to the selected output for the current session; a compositor reload restores its configured scale. |
 
 Brightness uses `brightnessctl` and the active graphical seat's logind access.
 The package was installed on the notebook. The slider requests a fresh value on

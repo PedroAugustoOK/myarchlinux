@@ -371,3 +371,20 @@
 - Verify clean, pending, applied and discarded states, keyboard focus and
   compact layout in the preview and live adapter. Deploy the tested change to
   the notebook, preserve rollback and publish the result.
+
+### Monitor header actions result and review
+
+- Moved Apply and Discard into the title row and show them only when the
+  selected output has a pending draft. After either action, focus returns to
+  that output's tile. Immediate live brightness changes still require no Apply.
+- The isolated preview suite passed all 48 Qt cases, including clean, pending,
+  apply, discard, header alignment, keyboard focus and compact geometry. The
+  live panel was deployed and opened without pending actions; monitor settings
+  were not changed. The isolated multi-scale Wayland test was not repeated: its
+  temporary extracted Labwc dependency is no longer present after reboot.
+- Next action: the owner can choose a different scale to review the two header
+  actions and discard or apply it. For rollback, the previous installed panel
+  is in `/tmp/myarch-header-backup.3RQGcf/MonitorPanel.qml` until temporary-file
+  cleanup or reboot; restore it with root permissions to
+  `/usr/local/share/myarchlinux/experiments/visual/straight-bar/` and touch
+  `shell.qml` there. The prior tracked source is also preserved in `1137e5b`.

@@ -183,18 +183,53 @@ Popup {
 
         RowLayout {
             id: header
-            spacing: 10
+            Layout.fillWidth: true
+            spacing: 6
 
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 1
 
                 Text {
+                    objectName: "monitorTitle"
                     text: qsTr("Monitores")
                     font.family: panel.fontFamily
                     font.weight: Font.Medium
                     font.pixelSize: 20
                     color: panel.foreground
+                }
+            }
+
+            MonitorButton {
+                objectName: "monitorRevert"
+                visible: panel.pending
+                Layout.preferredWidth: 82
+                text: qsTr("Descartar")
+                fill: "transparent"
+                textAlignment: Text.AlignHCenter
+                onClicked: {
+                    panel.revertDraft()
+                    panel.displayFocusRequested(panel.selectedDisplay)
+                }
+            }
+
+            MonitorButton {
+                id: applyButton
+                objectName: "monitorApply"
+                visible: panel.pending
+                Layout.preferredWidth: 70
+                text: qsTr("Aplicar")
+                textAlignment: Text.AlignHCenter
+                textColor: enabled ? DesktopTheme.colors.frame : panel.secondary
+                enabled: panel.pending && (panel.isPreview || (panel.liveScaleEnabled && !panel.scaleChanging))
+                background: Rectangle {
+                    color: !applyButton.enabled ? panel.tile : panel.accent
+                    border.color: panel.foreground
+                    border.width: applyButton.activeFocus ? 2 : 0
+                }
+                onClicked: {
+                    panel.applyDraft()
+                    panel.displayFocusRequested(panel.selectedDisplay)
                 }
             }
         }
@@ -413,9 +448,8 @@ Popup {
 
                 RowLayout {
                     Layout.fillWidth: true
+                    visible: panel.isPreview
                     spacing: 6
-
-                    Item { Layout.fillWidth: true; visible: !panel.isPreview }
 
                     MonitorButton {
                         id: identify
@@ -429,31 +463,6 @@ Popup {
                         onClicked: panel.identifying = checked
                     }
 
-                    MonitorButton {
-                        id: applyButton
-                        objectName: "monitorApply"
-                        Layout.fillWidth: panel.isPreview
-                        Layout.preferredWidth: panel.isPreview ? -1 : 112
-                        text: qsTr("Aplicar")
-                        implicitHeight: 42
-                        textAlignment: Text.AlignHCenter
-                        textPixelSize: 16
-                        textColor: enabled ? DesktopTheme.colors.frame : panel.secondary
-                        enabled: panel.pending && (panel.isPreview || (panel.liveScaleEnabled && !panel.scaleChanging))
-
-                        background: Rectangle {
-                            color: !applyButton.enabled ? panel.tile : panel.accent
-                            border.color: panel.foreground
-                            border.width: applyButton.activeFocus ? 2 : 0
-                        }
-                        onClicked: {
-                            panel.applyDraft()
-                            if (panel.isPreview)
-                                identify.forceActiveFocus()
-                            else
-                                panel.displayFocusRequested(panel.selectedDisplay)
-                        }
-                    }
                 }
 
                 RowLayout {
@@ -468,19 +477,6 @@ Popup {
                             : panel.message || panel.scaleMessage
                         color: panel.pending ? panel.pendingColor : panel.accent
                         wrapMode: Text.WordWrap
-                    }
-                    MonitorButton {
-                        objectName: "monitorRevert"
-                        visible: panel.pending
-                        text: qsTr("Descartar")
-                        fill: "transparent"
-                        onClicked: {
-                            panel.revertDraft()
-                            if (panel.isPreview)
-                                identify.forceActiveFocus()
-                            else
-                                panel.displayFocusRequested(panel.selectedDisplay)
-                        }
                     }
                 }
             }

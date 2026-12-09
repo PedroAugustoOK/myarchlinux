@@ -1184,6 +1184,7 @@ TestCase {
         const scale = findChild(monitor.contentItem, "monitorScalePicker")
         const apply = findChild(monitor.contentItem, "monitorApply")
         const discard = findChild(monitor.contentItem, "monitorRevert")
+        verify(!apply.visible && !discard.visible)
         verify(tile && lastTile && scroll.visible)
         tryVerify(() => lastTile.y > tile.y)
         tryCompare(tile, "activeFocus", true)
@@ -1201,11 +1202,13 @@ TestCase {
         keyClick(Qt.Key_Up)
         compare(scale.currentText, "125%")
         compare(monitor.pending, true)
+        verify(apply.visible && discard.visible)
         compare(scaleRequests, [])
         discard.forceActiveFocus()
         keyClick(Qt.Key_Space)
         compare(scale.currentText, "150%")
         compare(monitor.pending, false)
+        verify(!apply.visible && !discard.visible)
 
         scale.forceActiveFocus()
         keyClick(Qt.Key_Up)
@@ -1216,6 +1219,7 @@ TestCase {
         keyClick(Qt.Key_Space)
         compare(scaleRequests, [["TEST-0", 1.25]])
         compare(monitor.pending, false)
+        verify(!apply.visible && !discard.visible)
 
         monitor.selectDisplay(1)
         monitor.monitorStatus = monitor.monitorStatus.slice().reverse()
@@ -1339,9 +1343,11 @@ TestCase {
         const revert = findChild(monitor.contentItem, "monitorRevert")
         const identify = findChild(monitor.contentItem, "monitorIdentify")
         const changeStatus = findChild(monitor.contentItem, "monitorChangeStatus")
+        const title = findChild(monitor.contentItem, "monitorTitle")
 
         tryCompare(screenOne, "activeFocus", true)
         compare(apply.enabled, false)
+        verify(!apply.visible && !revert.visible)
         keyClick(Qt.Key_Right)
         tryCompare(screenTwo, "activeFocus", true)
         compare(monitor.display.port, "HDMI-A-1")
@@ -1361,6 +1367,15 @@ TestCase {
         keyClick(Qt.Key_Down)
         compare(orientation.currentText, "Retrato")
         compare(monitor.pending, true)
+        tryVerify(() => apply.visible && revert.visible)
+        tryVerify(() => {
+            const titleCenter = title.mapToItem(monitor.contentItem, 0, title.height / 2).y
+            const applyCenter = apply.mapToItem(monitor.contentItem, 0, apply.height / 2).y
+            const revertCenter = revert.mapToItem(monitor.contentItem, 0, revert.height / 2).y
+            const end = apply.mapToItem(monitor.contentItem, apply.width, 0).x
+            return Math.abs(titleCenter - applyCenter) <= 1
+                && Math.abs(titleCenter - revertCenter) <= 1 && end <= monitor.contentItem.width
+        })
         compare(monitor.applied[1].brightness, 65)
 
         screenOne.forceActiveFocus()
@@ -1382,21 +1397,16 @@ TestCase {
         }
 
         apply.forceActiveFocus()
-        if (data.height === 220) {
-            const viewport = findChild(monitor.contentItem, "monitorScroll").contentItem
-            tryVerify(() => {
-                const position = apply.mapToItem(viewport, 0, 0).y
-                return position >= -1 && position + apply.height <= viewport.height + 1
-            })
-        }
+        tryCompare(apply, "activeFocus", true)
         keyClick(Qt.Key_Space)
         compare(monitor.applied[1].brightness, 66)
         compare(monitor.applied[1].orientation, 1)
         compare(monitor.pending, false)
+        verify(!apply.visible && !revert.visible)
         compare(monitor.applied[0].brightness, 75)
         compare(screenTwo.hasDraft, false)
         compare(changeStatus.text, "Alterações aplicadas à prévia")
-        tryCompare(identify, "activeFocus", true)
+        tryCompare(screenTwo, "activeFocus", true)
 
         mouseClick(volIcon)
         tryCompare(monitor, "visible", false)
@@ -1417,7 +1427,7 @@ TestCase {
         compare(monitor.draft.brightness, 66)
         compare(changeStatus.text, "Alterações descartadas")
         tryCompare(revert, "visible", false)
-        tryCompare(identify, "activeFocus", true)
+        tryCompare(screenTwo, "activeFocus", true)
 
         screenOne.forceActiveFocus()
         keyClick(Qt.Key_Space)
