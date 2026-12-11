@@ -53,6 +53,11 @@ maps the design, tests and evidence.
   The [earlier regression](docs/audits/2026-12-11-hyprland-bindings-regression.md)
   and recovery are recorded separately. Five application roles are read at
   launch. The future picker, music selection and physical checks remain open.
+- **Sharp window frames.** Hyprland defaults to square corners and a two-pixel
+  border. On configuration reload, the straight bar and common panel frames
+  follow the effective Hyprland border width and radius. Colors, shadows and
+  opacity remain separately managed. Rounded remains future design work.
+  [Design and precedence](docs/project/hyprland/design.md).
 - **Floating straight bar.** The live bar has 10 logical pixel top and side
   margins and reserves 36 pixels, leaving a 10 pixel gap to tiled windows.
   Scale and output replacement were checked privately; physical review remains

@@ -41,7 +41,8 @@ Rectangle {
 
     implicitHeight: 26
     color: DesktopTheme.colors.bar
-    border.width: 2
+    radius: DesktopTheme.windowRadius
+    border.width: DesktopTheme.windowBorder
     border.color: DesktopTheme.colors.barAccent
 
     FontLoader {

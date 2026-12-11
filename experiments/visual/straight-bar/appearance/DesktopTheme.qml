@@ -4,6 +4,9 @@ import "ThemeCatalog.js" as ThemeCatalog
 
 QtObject {
     id: theme
+    // Effective compositor frame geometry, refreshed by the live shell.
+    property int windowBorder: 2
+    property int windowRadius: 0
     property string current: "lavender"
     property var customThemes: []
     readonly property var allThemes: ThemeCatalog.data.themes.concat(customThemes)

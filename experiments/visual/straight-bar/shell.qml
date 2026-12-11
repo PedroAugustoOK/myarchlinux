@@ -21,6 +21,52 @@ ShellRoot {
     property url selectedWallpaper: ""
     readonly property url desktopWallpaper: String(selectedWallpaper).startsWith("file:") ? selectedWallpaper : ""
 
+    property bool designRefreshPending: false
+
+    function refreshWindowDesign(): void {
+        if (designProcess.running) {
+            designRefreshPending = true
+            return
+        }
+        designProcess.running = true
+    }
+
+    Component.onCompleted: refreshWindowDesign()
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name === "configreloaded")
+                shell.refreshWindowDesign()
+        }
+    }
+
+    Process {
+        id: designProcess
+        command: ["/usr/bin/python3", Quickshell.shellDir + "/window_design.py"]
+        stdout: StdioCollector { id: designReply }
+        onExited: (code, status) => {
+            if (code === 0 && status === 0) {
+                try {
+                    const result = JSON.parse(designReply.text)
+                    if (Number.isInteger(result.border) && result.border >= 0 && result.border <= 20
+                            && Number.isInteger(result.radius) && result.radius >= 0 && result.radius <= 100) {
+                        DesktopTheme.windowBorder = result.border
+                        DesktopTheme.windowRadius = result.radius
+                    }
+                } catch (error) {
+                    console.warn("Cannot read Hyprland window design")
+                }
+            } else {
+                console.warn("Hyprland window design unavailable")
+            }
+            if (shell.designRefreshPending) {
+                shell.designRefreshPending = false
+                shell.refreshWindowDesign()
+            }
+        }
+    }
+
     property string recordingMessage: ""
     Timer {
         id: recordingNoticeTimer

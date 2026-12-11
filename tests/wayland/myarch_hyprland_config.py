@@ -51,7 +51,7 @@ def run(labwc_root, render_node):
         qml = test_shell.read_text()
         qml = qml.replace('            id: barWindow\n',
                           '            id: barWindow\n            property int testShortcutSamples: 0\n'
-                          '            readonly property alias testShortcutProcess: shortcutProcess\n', 1)
+                          '            readonly property alias testShortcutProcess: shortcutProcess\n            readonly property alias testBar: bar\n', 1)
         qml = qml.replace('''                onExited: (code, status) => {
                     if (!shortcuts.visible)''', '''                onExited: (code, status) => {
                     barWindow.testShortcutSamples++
@@ -59,6 +59,10 @@ def run(labwc_root, render_node):
         qml = qml.replace('''    Variants {
         id: outputs''', '''    IpcHandler {
         target: "shortcutTest"
+        function design(): string { return JSON.stringify({radius: DesktopTheme.windowRadius, border: DesktopTheme.windowBorder,
+                barRadius: shell.currentBar.testBar.radius, barBorder: shell.currentBar.testBar.border.width,
+                panelRadius: shell.currentBar.panels.shortcuts.panel.background.radius,
+                panelBorder: shell.currentBar.panels.shortcuts.panel.background.border.width}) }
         function state(): string {
             const bar = shell.currentBar
             const surface = bar.panels.shortcuts
@@ -322,7 +326,7 @@ def run(labwc_root, render_node):
             assert command("hyprctl", "configerrors") == ""
             assert option("general:gaps_in")["css"] == "5 5 5 5"
             assert option("general:layout")["str"] == "dwindle"
-            assert option("decoration:rounding")["int"] == 10
+            assert option("decoration:rounding")["int"] == 0
             assert "ffcbb8f4" in command("hyprctl", "getoption", "general:col:active_border")
             for key, modifiers in (("RETURN", 64), ("W", 64), ("F", 64), ("T", 64),
                                    ("F", 65), ("B", 65), ("M", 65), ("N", 65),
@@ -426,7 +430,7 @@ def run(labwc_root, render_node):
                 'MyArch.bar_start:remove()\nassert(not MyArch.bar_start:is_active())\n')
             (personal / "looknfeel.lua").write_text('hl.config({ general = { gaps_in = 7 } })\n')
             design = personal / "design.lua"
-            design.write_text('hl.config({ decoration = { rounding = 4 }, general = { col = '
+            design.write_text('hl.config({ decoration = { rounding = 4 }, general = { border_size = 3, col = '
                               '{ active_border = "rgb(654321)" } } })\n')
             output = json.loads(command("hyprctl", "-j", "monitors"))[0]["name"]
             (personal / "monitors.lua").write_text(
@@ -436,6 +440,9 @@ def run(labwc_root, render_node):
             wait_for("user monitor", lambda: json.loads(command("hyprctl", "-j", "monitors"))[0]["scale"] == 1.25)
             assert option("general:gaps_in")["css"] == "7 7 7 7"
             assert option("decoration:rounding")["int"] == 4
+            wait_for("shell design follows override", lambda:
+                     json.loads(command(*ipc, "shortcutTest", "design")) == {"radius": 4, "border": 3, "barRadius": 4, "barBorder": 3,
+                         "panelRadius": 4, "panelBorder": 3})
             assert option("input:kb_layout")["str"] == "br"
             assert not option("animations:enabled")["bool"]
             assert option("misc:disable_hyprland_logo")["bool"]
@@ -447,6 +454,9 @@ def run(labwc_root, render_node):
             assert expected_border in command("hyprctl", "getoption", "general:col:inactive_border").lower()
             design.write_text('hl.config({ decoration = { rounding = 6 } })\n')
             wait_for("category auto-reload", lambda: option("decoration:rounding")["int"] == 6)
+            wait_for("shell design follows auto-reload", lambda:
+                     json.loads(command(*ipc, "shortcutTest", "design")) == {"radius": 6, "border": 2, "barRadius": 6, "barBorder": 2,
+                         "panelRadius": 6, "panelBorder": 2})
             (personal / "theme.lua").write_text('MyArch.keep_inactive_border = true\n')
             assert command("hyprctl", "reload") == "ok"
             assert command(*ipc, "theme", "apply", "sand") == "true"
