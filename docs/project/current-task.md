@@ -732,3 +732,25 @@
   evidence, inferred risks and pending physical acceptance.
 - Record a prioritized improvement plan with migration and compatibility
   considerations, update the handoff, and publish the reviewed findings.
+
+### Theme review result and next action
+
+- Mapped the six embedded palettes, persisted selection and wallpaper,
+  serialized shell helper, Hyprland, Foot, GTK/Nautilus, icon and Neovim
+  adapters. Compared installed source files and read the active theme state
+  without changing the owner's theme. The [review](../visual/straight-bar/themes/system-review-2026-12-11.md)
+  records source revision, observations, limitations and upstream references.
+- Reproduced partial application by failing Hyprland in a private XDG profile:
+  the helper reported failure after publishing the other files. Source review
+  found that the UI saves the requested choice before helper completion and
+  cannot directly retry the current choice. Found fixed colors in the actual
+  launcher and measured representative palette contrasts, with distinctions
+  between the palette border token and the actual panel border.
+- The theme helper's three tests and the Neovim theme test passed. The live
+  Nautilus, Foot, QML and multi-monitor behavior was not retested physically.
+  No user settings or runtime theme files were modified. No implementation
+  proposal has been approved merely by this audit.
+- **Status:** review completed. **Next action:** discuss or authorize the first
+  bounded improvement: recoverable theme application with per-adapter status,
+  direct retry and isolated failure-injection tests; retain current theme IDs
+  and visual design during that work.
