@@ -13,6 +13,7 @@ FocusScope {
     property bool acceptingInput: true
     property bool secret: false
     property bool confirmingPowerOff: false
+    property url symbolFont: Qt.resolvedUrl("../straight-bar/fonts/MaterialSymbolsRounded-Bar.ttf")
     signal submitted(string response)
     signal userChangeRequested()
     signal powerRequested(string action)
@@ -28,6 +29,8 @@ FocusScope {
     readonly property color errorColor: themeColors.error ?? "#edaa94"
     readonly property real unit: Math.min(width / 1536, height / 920)
     readonly property string time: Qt.formatTime(now, "HH.mm")
+    readonly property bool materialIconsReady: materialSymbols.status === FontLoader.Ready
+    FontLoader { id: materialSymbols; source: view.symbolFont }
     readonly property string greeting: {
         const hour = now.getHours()
         const salutation = hour < 12 ? qsTr("bom dia") : hour < 18 ? qsTr("boa tarde") : qsTr("boa noite")
@@ -73,7 +76,7 @@ FocusScope {
             Component.onCompleted: opacity = 1
             Behavior on opacity { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
             color: view.themeColors.muted ?? "#919098"
-            font.family: "monospace"
+            font.family: "IBM Plex Mono"
             font.pixelSize: Math.max(12, 22 * view.unit)
         }
 
@@ -113,7 +116,7 @@ FocusScope {
                     text: account.text
                     color: account.activeFocus || account.hovered ? view.foregroundColor : view.mutedColor
                     Behavior on color { ColorAnimation { duration: 160 } }
-                    font.family: "monospace"
+                    font.family: "IBM Plex Mono"
                     font.pixelSize: Math.max(13, 23 * view.unit)
                     elide: Text.ElideRight
                 }
@@ -131,7 +134,7 @@ FocusScope {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: ">"
-                    font.family: "monospace"
+                    font.family: "IBM Plex Mono"
                     font.pixelSize: Math.max(14, 24 * view.unit)
                     color: view.mutedColor
                 }
@@ -154,7 +157,7 @@ FocusScope {
                     placeholderText: enabled ? view.prompt : ""
                     placeholderTextColor: view.themeColors.muted ?? "#94929a"
                     color: view.foregroundColor
-                    font.family: "monospace"
+                    font.family: "IBM Plex Mono"
                     font.pixelSize: Math.max(14, 25 * view.unit)
                     font.letterSpacing: view.secret ? Math.max(2, 6 * view.unit) : 0
                     background: Item {}
@@ -178,7 +181,7 @@ FocusScope {
                 textFormat: Text.PlainText
                 text: view.statusText
                 color: view.errorColor
-                font.family: "monospace"
+                font.family: "IBM Plex Mono"
                 font.pixelSize: Math.max(11, 15 * view.unit)
                 elide: Text.ElideRight
                 Accessible.role: Accessible.StaticText
@@ -197,7 +200,7 @@ FocusScope {
             PowerIcon {
                 id: restartButton
                 objectName: "restartButton"
-                iconGlyph: "↻"
+                iconGlyph: materialSymbols.status === FontLoader.Ready ? "\uf053" : "↻"
                 accessibleLabel: view.pendingPower === "reboot"
                     ? qsTr("Confirmar reinício") : qsTr("Reiniciar")
                 enabled: view.confirmingPowerOff
@@ -219,7 +222,7 @@ FocusScope {
             PowerIcon {
                 id: shutdownButton
                 objectName: "shutdownButton"
-                iconGlyph: "⏻"
+                iconGlyph: materialSymbols.status === FontLoader.Ready ? "\uf8c7" : "⏻"
                 accessibleLabel: view.pendingPower === "poweroff"
                     ? qsTr("Confirmar desligamento") : qsTr("Desligar")
                 enabled: view.confirmingPowerOff
@@ -241,7 +244,7 @@ FocusScope {
             PowerIcon {
                 id: powerToggle
                 objectName: "powerToggle"
-                iconGlyph: view.confirmingPowerOff ? "×" : "⏻"
+                iconGlyph: view.confirmingPowerOff ? "×" : materialSymbols.status === FontLoader.Ready ? "\uf8c7" : "⏻"
                 accessibleLabel: view.confirmingPowerOff ? qsTr("Fechar opções de energia") : qsTr("Opções de energia")
                 onClicked: {
                     if (view.confirmingPowerOff) {
@@ -264,7 +267,7 @@ FocusScope {
                     : view.pendingPower === "poweroff" ? qsTr("Clique novamente para desligar") : ""
                 visible: text !== ""
                 color: view.accent
-                font.family: "monospace"
+                font.family: "IBM Plex Mono"
                 font.pixelSize: Math.max(11, 14 * view.unit)
                 wrapMode: Text.WordWrap
             }
@@ -295,7 +298,8 @@ FocusScope {
             text: button.iconGlyph
             color: button.highlighted ? view.accent : button.hovered || button.activeFocus ? view.foregroundColor : view.mutedColor
             Behavior on color { ColorAnimation { duration: 160 } }
-            font.family: "DejaVu Sans"
+            font.family: button.iconGlyph === "×" ? "IBM Plex Sans"
+                : materialSymbols.status === FontLoader.Ready ? materialSymbols.name : "DejaVu Sans"
             font.pixelSize: Math.max(21, 27 * view.unit)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

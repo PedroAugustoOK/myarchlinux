@@ -145,6 +145,8 @@ ShellRoot {
             id: login
 
             anchors.fill: parent
+            symbolFont: "file://" + Quickshell.shellDir.split("/").slice(0, -1)
+                .map(encodeURIComponent).join("/") + "/straight-bar/fonts/MaterialSymbolsRounded-Bar.ttf"
             themeColors: root.themeColors
             userName: root.userName
             hostName: Quickshell.env("MYARCH_GREETER_HOST") ?? ""

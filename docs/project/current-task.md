@@ -887,3 +887,46 @@
 - Verify font resolution, Portuguese accents, Nerd symbols and emoji, real Foot
   configuration and private Qt/Wayland rendering at multiple scales. Deploy
   reversible changes, document actual behavior and recovery, and publish.
+
+### Typography delivery and review
+
+- Installed the official IBM Plex, Nerd Symbols Mono and Noto Color Emoji
+  packages and configured the user Fontconfig aliases, desktop settings and
+  Foot font include. The original Foot colors include is preserved, along with
+  previously installed fonts. Foot's 8-point size is the previous default;
+  physical readability is still an owner decision.
+- Updated the straight-bar Arch glyph to use the standalone Nerd Symbols face
+  and the greeter's fixed-width text to use Plex Mono. The greeter's power
+  icons use the existing Material Symbols subset with a previous-symbol
+  fallback; its clock retains Liberation Serif. Colloid remains unchanged.
+- The live runtime uses atomically exchanged root-owned snapshots; the original
+  runtime is saved at
+  `/usr/local/share/myarchlinux/typography-backups/typography-20261211-t55n_1hs/`.
+  The original user Foot configuration and settings are saved at
+  `~/.local/state/myarchlinux/backups/typography-zyeyy4la/`. Installed files
+  match the reviewed sources, the live shell IPC reported all theme adapters
+  applied, and Hyprland reported no configuration errors. See the
+  [typography guide](typography.md) for scope and recovery.
+- Three isolated Fontconfig/Pango/Foot tests passed, including Portuguese text,
+  one Nerd glyph and a color emoji; the 50-case straight-bar Qt suite passed.
+  The greeter protocol passed offscreen and under a private Cage compositor;
+  the three-case greeter power test verified both Material glyphs. Twelve theme
+  helper tests and the Neovim live theme test passed. A private nested
+  Labwc/Hyprland Foot capture rendered the samples correctly at scales 1 and
+  1.5; private bar and panel geometry passed at 1, 1.25, 1.5 and 2.
+- **Review:** no source/runtime mismatch or affected-theme regression was
+  observed in these checks. Font fallback remains application-dependent; the
+  bundled Material font is a subset. Existing terminal windows retain their
+  loaded font until reopened. Physical readability, glyph alignment and the
+  real login screen remain unverified. The previously documented Quickshell/Qt
+  version warning is outside this change.
+- **Next action:** open a new Foot window using Super+Enter, inspect terminal and
+  Neovim readability on the notebook, and check the greeter at the next login;
+  adjust the font size only after that review if desired.
+- The required full repository suite ran 56 Python tests with three failures,
+  two errors and three skips. As in the prior isolated-baseline investigation,
+  three capture checks require missing ImageMagick, the historical Island
+  compact focus test fails, and its notification geometry expects Noto Sans
+  but resolves DejaVu Sans. These are separate from the passing typography,
+  greeter, theme and straight-bar checks; no system package was added just to
+  change the historical test environment.

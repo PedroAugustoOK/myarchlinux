@@ -50,6 +50,10 @@ maps the design, tests and evidence.
   active scale was restored to 100% for this session; the supplied fallback
   selects automatic scale again on reload. Music selection and physical
   keyboard acceptance remain open.
+- **Typography.** IBM Plex Sans and Mono, Material Symbols Rounded, Nerd
+  symbols and Noto Color Emoji are configured; Colloid remains the application
+  icon theme. Foot retains its previous default size. [Typography and recovery](docs/project/typography.md).
+  The owner still needs to review readability and the greeter on the notebook.
 - **Neovim IDE.** [LazyVim and Neo-tree](docs/project/neovim.md) are installed
   with Lua and Python tools, JSON/YAML and QML language servers, Python
   debugging and task execution. Super+Shift+N selects it in the default

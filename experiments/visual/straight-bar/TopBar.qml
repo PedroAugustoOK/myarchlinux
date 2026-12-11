@@ -36,7 +36,7 @@ Rectangle {
     readonly property color emptyColor: DesktopTheme.colors.muted
     readonly property string textFamily: plexRegular.name
     readonly property string iconFamily: materialSymbols.name
-    readonly property string terminalFamily: "JetBrainsMono Nerd Font Mono"
+    readonly property string terminalFamily: "Symbols Nerd Font Mono"
     readonly property bool nerdFontAvailable: Qt.fontFamilies().includes(terminalFamily)
 
     implicitHeight: 26

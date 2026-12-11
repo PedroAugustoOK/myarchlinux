@@ -22,7 +22,9 @@ TestCase {
     function test_power_confirmation() {
         window.requestActivate()
         tryCompare(window, "active", true)
+        tryCompare(login, "materialIconsReady", true)
         const toggle = findChild(login, "powerToggle")
+        compare(toggle.iconGlyph, "\uf8c7")
         wait(600)
         toggle.forceActiveFocus()
         tryCompare(toggle, "activeFocus", true)
@@ -30,6 +32,8 @@ TestCase {
         compare(login.confirmingPowerOff, true)
         const reboot = findChild(login, "restartButton")
         const shutdown = findChild(login, "shutdownButton")
+        compare(reboot.iconGlyph, "\uf053")
+        compare(shutdown.iconGlyph, "\uf8c7")
         tryCompare(reboot, "visible", true)
         tryCompare(reboot, "enabled", true)
         wait(250)

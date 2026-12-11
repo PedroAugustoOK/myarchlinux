@@ -17,7 +17,7 @@ PROBE = """    IpcHandler {
         target: "greeterTest"
         function status(): string {
             return JSON.stringify({ accepting: login.acceptingInput, secret: login.secret,
-                retry: root.retry, accent: String(login.accent) })
+                retry: root.retry, accent: String(login.accent), materialIconsReady: login.materialIconsReady })
         }
         function submit(response: string): void {
             if (login.acceptingInput)
@@ -37,10 +37,16 @@ class GreeterTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(prefix="myarch-greeter-") as directory:
             private = Path(directory)
-            shell = private / "shell.qml"
+            greeter_dir = private / "visual/greeter"
+            greeter_dir.mkdir(parents=True)
+            shell = greeter_dir / "shell.qml"
             source = (SOURCE / shell.name).read_text()
             shell.write_text(source.replace("    property string userName:", PROBE + "    property string userName:", 1))
-            shutil.copyfile(SOURCE / "LoginView.qml", private / "LoginView.qml")
+            shutil.copyfile(SOURCE / "LoginView.qml", greeter_dir / "LoginView.qml")
+            icon_dir = private / "visual/straight-bar/fonts"
+            icon_dir.mkdir(parents=True)
+            shutil.copyfile(SOURCE.parent / "straight-bar/fonts/MaterialSymbolsRounded-Bar.ttf",
+                            icon_dir / "MaterialSymbolsRounded-Bar.ttf")
             palette = private / "greeter-theme.json"
             palette.write_text(json.dumps({"version": 1, "colors": {
                 "frame": "#1d1b25", "foreground": "#e9e1f1", "accent": "#cbb8f4"}}))
@@ -103,7 +109,7 @@ class GreeterTest(unittest.TestCase):
 
                             create = {"type": "create_session", "username": "myarch-test"}
                             self.assertEqual(receive(), create)
-                            wait_status(accent="#cbb8f4")
+                            wait_status(accent="#cbb8f4", materialIconsReady=True)
                             replacement = palette.with_suffix(".tmp")
                             replacement.write_text(json.dumps({"version": 1, "colors": {
                                 "frame": "#1a2f28", "foreground": "#e1f1e9", "accent": "#89d7b5"}}))
