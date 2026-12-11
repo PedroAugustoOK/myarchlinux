@@ -48,8 +48,9 @@ the light/dark preference, Adwaita theme and Adwaita icons; it does not pass
 the complete palette to Nautilus. The MyArch extension and palette writer
 are project-owned and do not modify the user's GTK stylesheets.
 
-Browser and editor palette-specific color integration and a file-based
-user theme format remain future work. GTK 4/libadwaita and Chromium have
+The [Neovim integration](../../../project/neovim.md) reads the active palette
+and updates running editor instances. Browser palette-specific integration and a
+file-based user theme format remain future work. GTK 4/libadwaita and Chromium have
 distinct mechanisms and application-specific behavior. A browser management
 policy changes user-facing browser controls and requires separate validation.
 [Portal appearance](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Settings.html) ·

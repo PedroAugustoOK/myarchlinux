@@ -1,0 +1,1 @@
+require("myarch.theme").apply()

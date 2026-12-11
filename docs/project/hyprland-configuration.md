@@ -77,11 +77,10 @@ silently launching another application. The helper uses desktop entry APIs,
 not shell evaluation. A missing default is reported to stderr and, when
 available, through `notify-send`.
 
-On the notebook, automatic selection currently resolves to Foot, Nautilus and
-Helium. No music or text editor default is configured, so those two shortcuts
-report that the user must select an application. Installing a player or editor
-and choosing one are separate decisions. Foot's existing configuration includes
-the generated MyArch color file.
+On the notebook, automatic selection resolves to Foot, Nautilus and Helium.
+The `editor` role explicitly selects Neovim through `myarch-neovim.desktop`;
+see the [Neovim guide](neovim.md). No music player default is configured.
+Foot's existing configuration includes the generated MyArch color file.
 
 ## Monitors and recovery
 
@@ -123,4 +122,4 @@ check every automatic and explicit role, validation and missing-default errors.
 The notebook's deployed files match the tested source, `hyprctl configerrors`
 is empty, and each requested binding was observed exactly once. Application
 resolution was inspected without launching the owner's applications. Physical
-keyboard acceptance and selection of the missing music/editor apps remain open.
+keyboard acceptance and selection of a music player remain open.

@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import time
@@ -94,6 +95,18 @@ class DefaultApplicationsTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Nenhum aplicativo padrão", result.stderr)
         self.assertFalse(self.log.exists())
+
+    def test_neovim_entry_uses_the_configured_terminal(self):
+        desktop = Path(__file__).resolve().parents[1] / "config/applications/myarch-neovim.desktop"
+        shutil.copyfile(desktop, self.data / "applications/myarch-neovim.desktop")
+        terminal = self.bin / "xdg-terminal-exec"
+        terminal.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$CALL_LOG"\n')
+        path = self.config / "myarchlinux/default-apps.json"
+        path.parent.mkdir()
+        path.write_text(json.dumps({"editor": "myarch-neovim.desktop"}))
+        result = self.invoke("editor")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.wait_for_call("nvim")
 
 
 if __name__ == "__main__":

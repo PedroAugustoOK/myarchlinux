@@ -44,8 +44,12 @@ maps the design, tests and evidence.
   covers the owner's supplied default modules, MyArch bindings, user override,
   replaceable application choices, verification and rollback. The notebook's
   active scale was restored to 100% for this session; the supplied fallback
-  selects automatic scale again on reload. Music and text-editor defaults and
-  physical keyboard acceptance remain open.
+  selects automatic scale again on reload. Music selection and physical
+  keyboard acceptance remain open.
+- **Neovim IDE.** [LazyVim and Neo-tree](docs/project/neovim.md) are installed
+  with Lua LSP and formatting. Super+Shift+N selects Neovim in the default
+  terminal. Its palette follows MyArch theme changes in the running editor;
+  physical appearance and interaction remain to be checked.
 - **Screenshot and recording.** Print opens Omasnap; Alt+Print opens the
   recording options or stops the current recording. The live notebook's
   Intel GPU successfully encoded a test video with system audio. Region

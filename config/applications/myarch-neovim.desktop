@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Neovim
+Comment=Edit text and code
+Exec=xdg-terminal-exec nvim %F
+Icon=nvim
+Terminal=false
+NoDisplay=true
+Categories=Utility;TextEditor;
+MimeType=text/plain;

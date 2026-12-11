@@ -638,3 +638,32 @@
   restoration, Neo-tree, search, LSP/formatting and theme updates. Then deploy
   without overwriting existing user config, verify the actual shortcut's target,
   document dependencies, limitations and recovery, and publish the result.
+
+### Neovim result, review and next action
+
+- Chose LazyVim/lazy.nvim with the Neo-tree extra, based on the supplied
+  document and upstream documentation. Added a project-owned MyArch color
+  scheme and the starter's Apache-2.0 attribution. The versioned lockfile
+  identifies 33 plugins; the separate [guide](neovim.md) records the source
+  revisions, package versions, usage, customization and recovery.
+- Installed the official Neovim, search, parser, Lua language tools and Nerd
+  Font packages. Installed an editable configuration and pinned plugin data
+  without replacing an existing Neovim configuration. Selected a hidden MyArch
+  desktop entry as the editor, leaving unrelated application choices intact.
+  The entry launches through the selected terminal, currently Foot.
+- A private XDG profile passed `:Lazy! restore`, live atomic palette replacement,
+  invalid-palette fallback and alternate-scheme preservation. Neo-tree, the
+  search picker, completion plugin loading, Lua LSP and a real stylua format
+  were exercised. Four default-application tests and the Neovim theme test
+  passed; the installed profile loaded the Lua parser and attached the LSP.
+  All 33 installed plugin Git revisions matched the lockfile and copied parser
+  query symlinks resolved. The actual launcher resolves to the new desktop ID.
+- Review: no Omarchy machine-specific configuration or third-party assets were
+  copied. Parser and native binary downloads are additional to the plugin
+  lockfile. Physical appearance, shortcut interaction and completion candidate
+  selection have not been verified. The XDG text default resolved to the new
+  entry after desktop registration; no MIME file was explicitly edited.
+- **Status:** implemented and verified within the scopes above.
+  **Next action:** the owner can press Super+Shift+N, try Space+E and change a
+  MyArch theme while Neovim is open; review appearance and any missing language
+  support before adding language-specific tools.
