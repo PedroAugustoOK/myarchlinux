@@ -617,3 +617,24 @@
 - **Status:** implemented and reviewed; physical acceptance and music/editor
   selection remain open. **Next action:** the owner can test the shortcuts and
   choose applications; a future Quickshell window can edit the existing JSON.
+
+## Neovim IDE and MyArch themes
+
+> Vamos agora configurar nosso editor de texto/IDE, o NeoVim.
+> Qual configuração vamos usar? Quero algo compatível com os temas que estamos criando e que se comporte como IDE.
+> Deixei um documento de como o Omarchy faz na pasta de Downloads.
+
+- **Authorization:** install and configure Neovim as the user's editor/IDE,
+  informed by the supplied Omarchy document, with the active MyArch colors.
+  Base `4037540`; work on `main`. Preserve existing user data and configuration.
+- Inspect the supplied document, dependencies and current destination, and
+  use LazyVim/lazy.nvim with a small project-owned configuration, Neo-tree and
+  Lua development tools. Record upstream versions and licenses; do not run
+  Omarchy restoration scripts or copy its machine-specific links.
+- Integrate the existing MyArch palette and live theme changes without touching
+  other editors. Prepare an editor desktop entry and select it through the
+  existing configurable application interface, preserving unrelated choices.
+- First install and test in a private Neovim/XDG profile: startup, plugin
+  restoration, Neo-tree, search, LSP/formatting and theme updates. Then deploy
+  without overwriting existing user config, verify the actual shortcut's target,
+  document dependencies, limitations and recovery, and publish the result.
