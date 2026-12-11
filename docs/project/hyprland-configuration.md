@@ -97,19 +97,22 @@ Do not overwrite the user's unrelated `~/.config/hypr/hyprland.lua`.
 ## Apply the reviewed binding revision
 
 A controlled reload restored the previously missing workspace and focus keys in
-the active notebook session. A revised single-file installation restores the
-additional distinct actions; its status and verification are recorded in the
-[active round](current-task.md). The [helper](../../tools/apply-hyprland-bindings.py)
+the active notebook session. The revised single-file installation restored the
+additional distinct actions. The final reload registered all 57 combinations
+without errors or duplicates; the [active round](current-task.md) records the
+verification and physical acceptance remains pending. The [helper](../../tools/apply-hyprland-bindings.py)
 checks the exact reviewed source and installed hashes, saves both binding files
 under a new private `/var/backups/myarch-hyprland/bindings-*` directory, then
 atomically replaces the changed MyArch module. It refuses divergence and does
-not edit the user override. A final reload and live binding inventory are
-required after installation; success writing files does not prove the active
-session loaded them.
+not edit the user override. This revision is already installed; rerunning the
+one-time helper will refuse the changed baseline. A final reload and live
+binding inventory are required after future installations; success writing
+files does not prove the active session loaded them.
 
 Hyprland may reload on file replacement. A reload can restore the configured
 automatic monitor scale; preserve the active scale and keep a TTY/SSH recovery
-path available. The helper prints the backup path. Inspect `hyprctl configerrors`
+path available. The helper printed `/var/backups/myarch-hyprland/bindings-dldx_ove` for this
+installation. Inspect `hyprctl configerrors`
 and `hyprctl binds`, then physically check the shortcuts; a private nested
 compositor cannot establish physical behavior.
 
@@ -143,8 +146,7 @@ invalid Lua reporting and recovery, and verifies the bar startup is not repeated
 check every automatic and explicit role, validation and missing-default errors.
 
 The post-deployment audit found only 20 registered bindings in the notebook's
-active session. A controlled reload restored 51; the active round tracks the
-additional binding installation and final verification. Physical keyboard
-acceptance remains open. Application
-resolution was previously inspected without launching the owner's applications.
+active session. After the corrected deployment and reload, all 57 are registered;
+physical keyboard acceptance remains open. Application resolution was previously
+inspected without launching the owner's applications.
 Selection of a music player remains open.

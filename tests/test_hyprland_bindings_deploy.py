@@ -13,6 +13,24 @@ spec.loader.exec_module(deploy)
 
 
 class BindingDeploymentTest(unittest.TestCase):
+    def test_unchanged_module_is_not_replaced(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, destination, backups = (root / name for name in ("source", "destination", "backups"))
+            files = {}
+            for name, old, new in (("defaults/bindings.lua", b"same", b"same"),
+                                   ("myarch/bindings.lua", b"old", b"new")):
+                for parent, data in ((source, new), (destination, old)):
+                    path = parent / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(data)
+                files[name] = tuple(hashlib.sha256(data).hexdigest() for data in (old, new))
+            original = (destination / "defaults/bindings.lua").stat().st_ino
+            backup = deploy.apply(source, destination, backups, files)
+            self.assertEqual((destination / "defaults/bindings.lua").stat().st_ino, original)
+            self.assertEqual((backup / "myarch/bindings.lua").read_bytes(), b"old")
+            self.assertEqual((destination / "myarch/bindings.lua").read_bytes(), b"new")
+
     def test_apply_divergence_and_rollback(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

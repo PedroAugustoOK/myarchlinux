@@ -2,7 +2,7 @@
 
 - **Round** `hyprland-basic-bindings`
 - **Roadmap item** [Hyprland desktop configuration](../../ROADMAP.md#development-phases)
-- **Status** `In progress`; next actor: Codex (owner-requested audit)
+- **Status** `Completed`; next actor: owner (physical shortcut review)
 - **Comparison base** `86240c0ab527469fe18a2613fe666f8d296d1c1c`
 - **Work branch** `main`
 - **Previous round** [Published resource selection review](https://github.com/PedroAugustoOK/myarchlinux/blob/86240c0ab527469fe18a2613fe666f8d296d1c1c/docs/project/current-task.md).
@@ -158,3 +158,31 @@ Implement a minimal, auditable configuration; validate exact binding combination
   files, force and validate a final compositor reload while preserving scale,
   inspect the complete inventory and record the result. Merely installing files
   does not prove active registration.
+
+### Recovery result and review
+
+- **Status** `Completed`; the owner-authorized correction is installed. The
+  delivery is the commit that publishes this entry; `5bea509` contains the
+  implementation. Both installed binding files match the reviewed source.
+- After the owner supplied authentication, the revised helper installed the
+  MyArch module and saved the previous installed files at
+  `/var/backups/myarch-hyprland/bindings-dldx_ove`. An explicit reload and
+  read-only live inventory found **57 bindings**, all 20 workspace/move
+  combinations, all four focus keys, both mouse drag/resize bindings, all six
+  restored scratchpad/layout/wheel operations and all ten hardware controls.
+  There were no duplicate combinations or configuration errors. The active
+  monitor scale remained 1.0. The user override was not edited.
+- The nested Hyprland check exercised the real one-file deployment, backup,
+  explicit reload, complete binding inventory and user rebinding. Six targeted
+  Python tests passed, including the test that the unchanged module is not
+  replaced and the failure/rollback and mismatch checks. The complete suite
+  ran 67 Python entries in 115.839 seconds, with the same previously recorded
+  three failures, two errors and three skips; its discovery occurred before the
+  additional targeted unchanged-module test was added. `git diff --check` passed.
+- **Review and next action:** the owner tests the actual keys and reports any
+  physical or usability problems. Registration verifies compositor state, not
+  physical key delivery or that every external application and device works.
+  Existing unavailable system-menu/clipboard operations and the unselected
+  music player remain independent of this shortcut regression. Do not treat
+  them as implemented. The backup and recovery procedure are documented in
+  [the configuration guide](hyprland-configuration.md#apply-the-reviewed-binding-revision).
