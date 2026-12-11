@@ -73,8 +73,8 @@ maps the design, tests and evidence.
 - **Capture menu.** Super+Ctrl+C opens the centered capture menu with
   screenshot, recording, OCR and color selection. The
   [capture guide](docs/visual/straight-bar/capture.md) covers dependencies,
-  privacy, tests and recovery. Real pointer selection and paste remain for
-  physical acceptance.
+  privacy, tests and recovery. A stuck text selection was recovered, and OCR now
+  uses one selector with a timeout. Physical selection and paste remain open.
 - **Keyboard shortcuts window.** The [centered shortcuts window](docs/visual/straight-bar/shortcuts/README.md)
   opens from the central menu, reads the current Hyprland bindings and refreshes
   only while open. It displays descriptions without exposing or executing bind

@@ -11,9 +11,9 @@ Press **Super+Ctrl+C** to open the centered capture menu. It is also available
 under **Acionar → Captura** in the central menu. Choose **Capturar tela** for
 Omasnap or **Gravar tela** for the existing recording options.
 
-Choose **Copiar texto** and select a rectangle. MyArch freezes the display
-briefly with Hyprpicker, selects with Slurp, captures to memory with Grim and
-recognizes text with Tesseract. Successful, nonempty text is copied with
+Choose **Copiar texto** and select a rectangle. MyArch selects with Slurp,
+captures to memory with Grim and recognizes text with Tesseract. The screen
+is live while selecting, so moving content may change before it is captured. Successful, nonempty text is copied with
 wl-copy. **Selecionar cor** opens Hyprpicker and copies the selected color in
 hexadecimal. Escape cancels selection without changing the clipboard. OCR and
 color selection are serialized. The menu closes before selecting.
@@ -21,8 +21,8 @@ color selection are serialized. The menu closes before selecting.
 The default OCR languages are Portuguese and English (`por+eng`). Set
 `MYARCH_OCR_LANGS` in the graphical session environment to choose installed
 Tesseract languages. Use `tesseract --list-langs` to check them. OCR accuracy
-depends on language, resolution and layout. The 150 ms wait for the freeze
-surface is a heuristic and does not establish readiness on all hardware.
+depends on language, resolution and layout. A text selection that runs for
+more than 120 seconds is stopped so the next capture can proceed.
 The shell reports failures and successful clipboard operations without logging
 recognized text. The image is held in memory during the operation.
 
@@ -100,11 +100,11 @@ likely cause, but the timing was not independently traced.
 The owner's Downloads document, “Implementação de OCR e captura de cor no Arch
 Linux.md”, SHA-256
 `2c5e3c90f0433f1a15785443e278f931d9e62fcb6f2d9dc34d8cff373c4d6043`,
-was used as behavioral reference. MyArch invokes its own code. Its freeze
-process is scoped to the operation and is cleaned up on ordinary completion,
-cancellation and handled errors. An abruptly killed process can require manual
-inspection. Selection cancellation and Slurp errors both appear as cancellation.
-A Hyprpicker selection that exits without output is treated as cancellation.
+was used as behavioral reference. MyArch invokes its own code. After a live
+incident where the freeze picker exited while Slurp remained waiting, text OCR
+uses Slurp alone. Selection cancellation and Slurp errors both appear as
+cancellation. A Hyprpicker color selection that exits without output is treated
+as cancellation.
 
 The new packages `hyprpicker` and `tesseract-data-por` were installed from
 Arch Extra. The 55-case Qt suite and synthetic OCR/color tests passed. A
@@ -124,3 +124,18 @@ Stage and rename the binding backup to the installed
 for the shell with `names = ('straight-bar',)`. Check the watcher reload,
 `hyprctl configerrors`, shortcuts and monitor scale. Keep the added packages
 unless their other consumers have been reviewed.
+
+## Text capture lock recovery
+
+The previous OCR implementation could leave Slurp waiting after its freeze
+picker exited. The revised version uses one selection overlay, bounds the
+selection to 120 seconds and releases the lock on cancellation, failure or
+timeout. Test coverage includes consecutive text and color requests. Private
+compositor tests verified two consecutive cancellations with the real Slurp
+selector. Real pointer selection and clipboard paste remain to be checked.
+
+The previous helper is backed up at
+`/var/backups/myarch-hyprland/capture-fix-e829n8yd/capture_action.py`. Compare
+later changes before restoring it to the installed straight-bar directory. The
+old helper can reproduce the reported lockup, so use recovery only for
+diagnosis. Do not terminate unrelated Slurp or Hyprpicker processes.

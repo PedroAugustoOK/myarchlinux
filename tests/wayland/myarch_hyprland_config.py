@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import tarfile
 import tempfile
@@ -145,6 +146,26 @@ def run(labwc_root, render_node):
                         for layer in output["levels"].values() for entry in layer}
 
             wait_for("Quickshell bar", lambda: "myarch-straight-bar" in namespaces())
+
+            def cancel_capture(mode, child_name):
+                process = start(["/usr/bin/python3", str(visual / "straight-bar/capture_action.py"), mode],
+                                "capture-" + mode, env)
+                def child_pid():
+                    children = Path(f"/proc/{process.pid}/task/{process.pid}/children")
+                    if not children.exists():
+                        return None
+                    for pid in children.read_text().split():
+                        comm = Path(f"/proc/{pid}/comm")
+                        if comm.exists() and comm.read_text().strip() == child_name:
+                            return int(pid)
+                    return None
+                pid = wait_for("private capture selector", child_pid)
+                os.kill(pid, signal.SIGTERM)
+                process.wait(timeout=5)
+                assert process.returncode == 0
+            cancel_capture("text", "slurp")
+            cancel_capture("text", "slurp")
+            print("Private text selector cancels twice and releases the lock")
             wait_for("initial theme", lambda: "ffcbb8f4" in
                      command("hyprctl", "getoption", "general:col:active_border"))
             ipc = ("quickshell", "ipc", "-p", str(shell), "call")

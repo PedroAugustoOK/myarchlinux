@@ -6,7 +6,6 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-import time
 
 GEOMETRY = re.compile(r"^-?\d+,-?\d+ [1-9]\d*x[1-9]\d*$")
 COLOR = re.compile(rb"^#[0-9a-fA-F]{6}$")
@@ -37,28 +36,17 @@ def perform(action):
         return
     if action != "text":
         raise ValueError("Ação de captura desconhecida.")
-    freezer = subprocess.Popen(["hyprpicker", "-r", "-z"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        time.sleep(0.15)
-        if freezer.poll() is not None:
-            raise ValueError("Não foi possível preparar a seleção.")
-        selection = run(["slurp"], stdout=subprocess.PIPE, text=True)
-        if selection.returncode != 0 or not selection.stdout.strip():
-            return
-        geometry = selection.stdout.strip()
-        if not GEOMETRY.fullmatch(geometry):
-            raise ValueError("A área selecionada é inválida.")
-        image = run(["grim", "-g", geometry, "-"], stdout=subprocess.PIPE, timeout=15)
-        if image.returncode or not image.stdout or len(image.stdout) > 50 * 1024 * 1024:
-            raise ValueError("Não foi possível capturar a área selecionada.")
-    finally:
-        if freezer.poll() is None:
-            freezer.terminate()
-        try:
-            freezer.wait(timeout=3)
-        except subprocess.TimeoutExpired:
-            freezer.kill()
-            freezer.wait()
+    # A single selector owns input. A second full-screen picker can intercept
+    # the selection and leave Slurp waiting behind it indefinitely.
+    selection = run(["slurp"], stdout=subprocess.PIPE, text=True, timeout=120)
+    if selection.returncode != 0 or not selection.stdout.strip():
+        return
+    geometry = selection.stdout.strip()
+    if not GEOMETRY.fullmatch(geometry):
+        raise ValueError("A área selecionada é inválida.")
+    image = run(["grim", "-g", geometry, "-"], stdout=subprocess.PIPE, timeout=15)
+    if image.returncode or not image.stdout or len(image.stdout) > 50 * 1024 * 1024:
+        raise ValueError("Não foi possível capturar a área selecionada.")
     langs = os.environ.get("MYARCH_OCR_LANGS", "por+eng")
     if not re.fullmatch(r"[a-zA-Z0-9_+]+", langs) or len(langs) > 80:
         raise ValueError("Idioma de reconhecimento inválido.")
@@ -88,6 +76,9 @@ def main():
             except BlockingIOError:
                 raise ValueError("Uma captura já está em andamento.")
             perform(sys.argv[1])
+    except subprocess.TimeoutExpired:
+        print("A seleção ou captura demorou demais e foi encerrada.", file=sys.stderr)
+        return 1
     except (OSError, KeyError, ValueError, subprocess.SubprocessError) as error:
         print(str(error), file=sys.stderr)
         return 1
