@@ -2,7 +2,7 @@
 
 - **Round** `hyprland-basic-bindings`
 - **Roadmap item** [Hyprland desktop configuration](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`; next actor: Codex
+- **Status** `Blocked`; next actor: owner (authenticated deployment)
 - **Comparison base** `86240c0ab527469fe18a2613fe666f8d296d1c1c`
 - **Work branch** `main`
 - **Previous round** [Published resource selection review](https://github.com/PedroAugustoOK/myarchlinux/blob/86240c0ab527469fe18a2613fe666f8d296d1c1c/docs/project/current-task.md).
@@ -44,3 +44,22 @@ Implement a minimal, auditable configuration; validate exact binding combination
   from the repository, with TTY/SSH recovery available, and reports the result;
   Codex then checks installation and configuration. The helper prints the
   backup path. Authentication is entered only into the owner's own terminal.
+
+## Verification and review checkpoint
+
+- The final nested compositor run passed again with explicit checks of the
+  retained shell, screenshot, media, application, focus and workspace keys,
+  the removed aliases, unique combinations and user rebinding. The companion
+  deployment and application-role tests passed (five Python tests).
+- The complete `python -m unittest discover -s tests -v` run completed 67
+  entries in 116.256 seconds: 3 failures, 2 errors and 3 skips, matching the
+  previously recorded ImageMagick-dependent capture errors, historical
+  Island compact-focus and Noto Sans expectations, and missing Minflair
+  inputs. They do not establish a failure of the binding changes.
+- Reviewed the change against the comparison base and plan. The installed
+  files still differ from the new repository copies; the notebook has not yet
+  received the changes. The first pending action remains the authenticated
+  command above. After the owner reports the result, verify both installed
+  hashes and live configuration without exposing personal data; update this
+  record and the guides with actual results and keep physical acceptance
+  separate. Do not reapply or overwrite a divergent installation.

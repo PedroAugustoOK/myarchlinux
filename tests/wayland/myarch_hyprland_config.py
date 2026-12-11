@@ -234,7 +234,12 @@ def run(labwc_root, render_node):
             assert option("decoration:rounding")["int"] == 10
             assert "ffcbb8f4" in command("hyprctl", "getoption", "general:col:active_border")
             for key, modifiers in (("RETURN", 64), ("W", 64), ("F", 64), ("T", 64),
-                                   ("F", 65), ("B", 65), ("M", 65), ("N", 65), ("SPACE", 72)):
+                                   ("F", 65), ("B", 65), ("M", 65), ("N", 65),
+                                   ("SPACE", 64), ("SPACE", 72), ("T", 68), ("SPACE", 68),
+                                   ("PRINT", 0), ("PRINT", 8), ("ESCAPE", 65),
+                                   ("XF86AUDIOMICMUTE", 0), ("XF86AUDIONEXT", 0),
+                                   ("XF86AUDIOPAUSE", 0), ("XF86AUDIOPLAY", 0),
+                                   ("XF86AUDIOPREV", 0)):
                 assert len(matching(key, modifiers)) == 1, (key, modifiers, matching(key, modifiers))
             # The default example aliases must not coexist with MyArch's bindings.
             for key in ("Q", "C", "E", "V", "R", "M", "P", "J", "S", "MOUSE_UP", "MOUSE_DOWN"):
