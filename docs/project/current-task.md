@@ -1033,3 +1033,28 @@
   three failures, two errors and three skips documented in the previous round:
   missing ImageMagick capture checks and the existing Island focus and font
   expectations. The targeted straight-bar tests passed.
+
+## Central menu and system monitor
+
+> Entre na pasta dos novos design e implemente o Design do menu central(Super + alt + space) e  monitor de sistema (deve ter um ícone na bar)
+
+- **Authorization and base:** implement the two supplied December designs and
+  their requested live entry points, based on `00e2759` on `main`. References
+  are `~/Downloads/NOVOS-extraidos-2026-12-09/menu_central_rounded_sharp.png`
+  (SHA-256 `a0115c166cbfe393747974e9bb2d7913e890e9004f76ec51d424d5bf90584bc5`)
+  and `monitor_sistema_minimalista_rounded_sharp.png` (SHA-256
+  `56d6de0f450d0671cea4a2dfb43aff050357155669eb151a3ebadb51a234cec7`).
+  Retain the sharp variant, theme tokens, logical sizing and keyboard use.
+- Adapt the existing central Arch menu to the reference hierarchy and expose
+  it with Super+Alt+Space as well as its existing bar icon. Connect existing
+  launcher, appearance and configuration surfaces. Show unavailable actions
+  honestly; do not invent package management, power or lock operations.
+- Expose the existing resource design through an additional bar icon. Replace
+  fixture readings in the live session with bounded, read-only and on-demand
+  sampling of CPU, RAM, root filesystem, network and accessible processes;
+  report unavailable GPU/temperature data as unavailable rather than inventing
+  values. Do not persist personal process information or run privileged probes.
+- Verify filtering, sorting, menu navigation, visual geometry, live sampling,
+  panel lifecycle, shortcut routing, theme changes and compact/multi-scale
+  behavior in isolated tests. Deploy reviewed files with rollback and verify
+  the actual live reload and session; physical review remains separate.
