@@ -17,6 +17,9 @@ the saved theme is reapplied at shell startup. The `theme status` IPC returns
 requested/applied IDs, the current error and adapter outcomes for diagnosis.
 No automatic rollback can promise to undo every external side effect.
 
+The Hyprland adapter respects [personal border colors](../../../project/hyprland/theme.md)
+when changing a theme and when applying it again at shell startup.
+
 ## Declarative themes
 
 The [versioned catalog](../../../../experiments/visual/straight-bar/appearance/themes.json)

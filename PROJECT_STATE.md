@@ -44,19 +44,15 @@ maps the design, tests and evidence.
   The GTK portal reports the dark appearance preference.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.
-- **Hyprland layered configuration.** The [configuration guide](docs/project/hyprland-configuration.md)
-  covers the owner's supplied default modules, MyArch bindings, user override,
-  replaceable application choices, verification and rollback. The
-  consolidated [shortcut guide](docs/project/hyprland-keybindings.md) is prepared,
-  but the [post-deployment audit](docs/audits/2026-12-11-hyprland-bindings-regression.md)
-  found essential navigation bindings missing from the running session. A
-  controlled reload restored the focus and workspace bindings. The other
-  independent operations were then installed. Super+Shift+arrows now swap
-  tiled windows, and all 61 combinations are registered without errors or
-  duplicates. The original reload cause is
-  unconfirmed. The scale remains at 100%; the supplied fallback
-  selects automatic scale again on reload. Music selection and physical
-  keyboard acceptance remain open.
+- **Hyprland configuration.** The [guide and category index](docs/project/hyprland-configuration.md)
+  map the installed entry point, 12 versioned system modules, optional personal
+  files and final `myarch.lua`. The unused generated example was archived.
+  A personal monitor rule keeps the notebook at 100% on reload. Live theme
+  changes respect personal border colors. The [61 shortcuts](docs/project/hyprland-keybindings.md)
+  remain registered without duplicates or configuration errors after migration.
+  The [earlier regression](docs/audits/2026-12-11-hyprland-bindings-regression.md)
+  and recovery are recorded separately. Five application roles are read at
+  launch. The future picker, music selection and physical checks remain open.
 - **Central menu and resource monitor.** Super+Alt+Space opens the
   [central menu](docs/visual/straight-bar/central-menu.md); unimplemented actions
   are marked unavailable. The [resource monitor](docs/visual/straight-bar/resources/README.md)

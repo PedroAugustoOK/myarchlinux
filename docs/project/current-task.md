@@ -2,7 +2,7 @@
 
 - **Round** `hyprland-user-modules`
 - **Roadmap item** [Desktop integration](../../ROADMAP.md#development-phases)
-- **Status** Authorized. Codex implements, verifies and publishes the migration.
+- **Status** Completed. The owner checks the physical session at the next ordinary login.
 - **Comparison base** `f01da0fcbcf88eadd7f09230b8f880c28901c926` on `main`, also the [previous delivery](https://github.com/PedroAugustoOK/myarchlinux/blob/f01da0f/docs/project/current-task.md).
 
 > Onde nossas configurações do hyprland estão atualmente?
@@ -43,3 +43,69 @@ The running Hyprland 0.57.2 process uses the installed MyArch entry with
 is older. The only personal directory entries are the comment-only override
 and an unused upstream example differing from the packaged file by its generated
 header. The session reports 61 bindings, scale 1 and no configuration errors.
+
+## Delivery, review and next action
+
+Plan `c50b5b5` was published first. The delivery is the commit publishing
+this section on main. The [configuration index](hyprland-configuration.md)
+links each module, personal file, example, application role contract,
+upstream references and rollback. [Prior Omarchy research](hyprland-layering.md)
+covers the pinned reference. The official Hyprland overview, options, binds,
+events and monitor documentation were checked against 0.57.2 behavior.
+
+- The system entry remains at the existing greeter path. It requires 12
+  modules from one defaults folder, then matching personal files, then
+  `myarch.lua`. The previous defaults/bindings file held window rules.
+  These now have their own file. The actual MyArch bindings moved byte for
+  byte. The unused role placeholder and commented startup examples were
+  superseded by the existing role resolver and active bar startup module.
+  The license and source attribution remain. No greeter or service changes.
+- Window rule and startup handles allow explicit cancellation. The shell
+  now honors personal border changes when applying a palette, with optional
+  flags for values equal to the current theme. A personal output rule retains
+  the observed scale of 1 across reloads. Only the stock file matching the
+  packaged example plus its generated header was archived. The prior personal
+  override and application JSON were unchanged. A plain upstream launch
+  without the MyArch argument can regenerate an example.
+- Recovery snapshots are `/var/backups/myarch-hyprland/modules-8dwvtlxa` and
+  `~/.local/state/myarchlinux/hyprland-backups/user-modules-9fe9k_kx/`.
+  The initial system exchange preserved checkout mode 0600 on four new Lua
+  files under umask 0077. The running compositor reported permission errors
+  for animations, design, windows and workspaces. Corrected those system files
+  to 0644 and reloaded. Removed the empty obsolete system module directory.
+  The final installer normalizes modes before exchange. A regression test
+  covers restricted source permissions, divergence and reversal. A disposable
+  reconstruction using the base plus the installed README from `0c2ee04`
+  matched the old fingerprint and reproduced the final live fingerprint from
+  a private source tree.
+- Compared private snapshots before and after deployment. The installed
+  configuration and theme adapter match the reviewed content and modes.
+  Hyprland reported zero configuration errors, 61 unique described bindings,
+  one bar and unchanged display geometry, scale, refresh, layout, gaps, border
+  values, rounding, keyboard layout and animation state. Compared binding keys,
+  codes, modifiers, dispatchers, descriptions and flags. This comparison does
+  not inspect opaque dispatcher arguments. No personal commands were published.
+
+## Checks
+
+- `luac -p` per Lua file and `git diff --check` passed.
+- `python -m unittest tests.test_hyprland_modules tests.test_hyprland_default_apps tests.test_straight_bar_theme tests.test_hyprland_bindings_deploy tests.test_shortcut_inventory -v`
+  passed 24 checks.
+- `python tests/wayland/myarch_hyprland_config.py --labwc-root PATH_TO_EXTRACTED_LABWC`
+  passed with isolated sockets, HOME, XDG paths and unavailable D-Bus.
+  Compared the old and new trees in a private compositor. Covered category
+  files, startup once, a specific monitor scale, rule and event handles,
+  binding replacement, priority of myarch.lua, ignored unrelated files, bad Lua
+  and recovery, automatic reload, live theme changes, explicit color pinning,
+  shortcut panel refresh and two-window swap. During test development, the
+  archive path was corrected to run from the checkout root and boolean queries
+  were corrected to read Hyprland's bool field.
+- `python -m unittest discover -s tests -v` ran 73 entries before adding the
+  two new migration tests. The three failures, two errors and three skips match
+  the earlier suite results (missing ImageMagick, Island focus and notification
+  font expectation, unavailable external source and audit fixtures).
+  The existing Quickshell Qt 6.12.0 versus 6.12.1 warning remains.
+
+**Next action.** At the next normal notebook login check the scale, the
+single bar, workspace keys and window swaps physically. No logout was forced.
+The central-menu role picker is future work. No music application was chosen.

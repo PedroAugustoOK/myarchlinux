@@ -3,12 +3,13 @@ import argparse
 import ctypes
 import configparser
 from contextlib import ExitStack
+import io
 import json
-import importlib.util
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import time
 
@@ -152,7 +153,7 @@ def run(labwc_root, render_node):
                                (state := shortcut_state())["visible"] and len(state["entries"]) == 61 else None)
             assert not initial["error"]
             assert any(entry["description"] == "Abrir terminal" for entry in initial["entries"])
-            user = base / "config/hypr/myarch.lua"
+            user = base / "config/hypr/bindings.lua"
             user.parent.mkdir(exist_ok=True)
             user.write_text('hl.unbind("SUPER + W")\n'
                             'hl.bind("SUPER + W", hl.dsp.exec_cmd("true"), { description = "Alterado" })\n'
@@ -288,14 +289,12 @@ def run(labwc_root, render_node):
             wait_for("monitor panel", lambda: "myarch-monitor" in namespaces())
             assert command(*ipc, "panel", "toggle", "monitor") == "true"
             wait_for("monitor panel close", lambda: "myarch-monitor" not in namespaces())
-            # Exercise the reviewed single-file installer and final reload using
-            # the previously deployed revision, in this private compositor only.
-            old_binding = subprocess.check_output(
-                ["git", "show", "6b9718f:experiments/visual/hyprland/myarch/bindings.lua"],
-                cwd=SOURCE.parents[2])
-            (visual / "hyprland/myarch/bindings.lua").write_bytes(old_binding)
-            assert command("hyprctl", "reload") == "ok"
-            wait_for("old binding revision", lambda: len(matching("LEFT", 65)) == 1 and not matching("LEFT", 65)[0]["has_description"])
+            # Compare the previous complete system configuration with this one.
+            old = base / "previous"
+            archive = subprocess.check_output(
+                ["git", "archive", "f01da0f:experiments/visual/hyprland"], cwd=SOURCE.parents[2])
+            with tarfile.open(fileobj=io.BytesIO(archive)) as tree:
+                tree.extractall(old, filter="data")
 
             def binding_shapes():
                 entries = json.loads(command("hyprctl", "-j", "binds"))
@@ -304,18 +303,18 @@ def run(labwc_root, render_node):
                                bool(entry.get("locked")), bool(entry.get("repeat")),
                                bool(entry.get("mouse")), entry.get("submap", "")) for entry in entries)
 
+            def replace_tree():
+                subprocess.run(["mv", "--exchange", "--no-copy", "-T", str(old),
+                                str(visual / "hyprland")], check=True, env=env)
+                assert command("hyprctl", "reload") == "ok"
+                assert command("hyprctl", "configerrors") == ""
+
+            replace_tree()
             old_shapes = binding_shapes()
-            helper_path = SOURCE.parents[2] / "tools/apply-hyprland-bindings.py"
-            spec = importlib.util.spec_from_file_location("binding_deploy", helper_path)
-            deploy = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(deploy)
-            backup = deploy.apply(SOURCE, visual / "hyprland", base / "binding-backups")
-            assert (backup / "myarch/bindings.lua").read_bytes() == old_binding
-            assert command("hyprctl", "reload") == "ok"
-            wait_for("deployed binding revision", lambda: len(matching("LEFT", 65)) == 1 and matching("LEFT", 65)[0]["has_description"])
+            replace_tree()
             assert binding_shapes() == old_shapes, "binding keys, dispatchers or flags changed"
             assert all(item.get("has_description") for item in json.loads(command("hyprctl", "-j", "binds")))
-            print("One-file deployment, private backup, binding shape and final reload passed")
+            print("System tree exchange, previous binding comparison and final reload passed")
 
             assert command("hyprctl", "configerrors") == ""
             assert option("general:gaps_in")["css"] == "5 5 5 5"
@@ -388,6 +387,52 @@ def run(labwc_root, render_node):
             wait_for("theme restored after reload", lambda: "ff89d7b5" in
                      command("hyprctl", "getoption", "general:col:active_border"))
 
+            personal = base / "config/hypr"
+            # A standalone config and unrelated helpers must never be imported.
+            (personal / "hyprland.lua").write_text('error("unrelated config")\n')
+            (personal / "unused.lua").write_text('error("unrelated file")\n')
+            (personal / "envs.lua").write_text('hl.env("XCURSOR_SIZE", "32")\n')
+            (personal / "input.lua").write_text('hl.config({ input = { kb_layout = "br" } })\n')
+            (personal / "animations.lua").write_text('hl.config({ animations = { enabled = false } })\n')
+            (personal / "layers.lua").write_text('hl.config({ misc = { disable_hyprland_logo = true } })\n')
+            (personal / "workspaces.lua").write_text('hl.workspace_rule({ workspace = "2", gaps_out = 0 })\n')
+            (personal / "windows.lua").write_text(
+                'MyArch.windows.suppress_maximize:set_enabled(false)\n'
+                'assert(not MyArch.windows.suppress_maximize:is_enabled())\n')
+            (personal / "autostart.lua").write_text(
+                'MyArch.bar_start:remove()\nassert(not MyArch.bar_start:is_active())\n')
+            (personal / "looknfeel.lua").write_text('hl.config({ general = { gaps_in = 7 } })\n')
+            design = personal / "design.lua"
+            design.write_text('hl.config({ decoration = { rounding = 4 }, general = { col = '
+                              '{ active_border = "rgb(654321)" } } })\n')
+            output = json.loads(command("hyprctl", "-j", "monitors"))[0]["name"]
+            (personal / "monitors.lua").write_text(
+                'hl.monitor({output = "' + output + '", scale = 1.25})\n')
+            assert command("hyprctl", "reload") == "ok"
+            assert command("hyprctl", "configerrors") == "", command("hyprctl", "configerrors")
+            wait_for("user monitor", lambda: json.loads(command("hyprctl", "-j", "monitors"))[0]["scale"] == 1.25)
+            assert option("general:gaps_in")["css"] == "7 7 7 7"
+            assert option("decoration:rounding")["int"] == 4
+            assert option("input:kb_layout")["str"] == "br"
+            assert not option("animations:enabled")["bool"]
+            assert option("misc:disable_hyprland_logo")["bool"]
+            assert command(*ipc, "theme", "apply", "aurora") == "true"
+            wait_for("personal border theme", lambda: theme_status()["current"] == "aurora"
+                     and theme_status()["applying"] == "")
+            assert "ff654321" in command("hyprctl", "getoption", "general:col:active_border")
+            expected_border = json.loads(theme_file.read_text())["border"][1:].lower()
+            assert expected_border in command("hyprctl", "getoption", "general:col:inactive_border").lower()
+            design.write_text('hl.config({ decoration = { rounding = 6 } })\n')
+            wait_for("category auto-reload", lambda: option("decoration:rounding")["int"] == 6)
+            (personal / "theme.lua").write_text('MyArch.keep_inactive_border = true\n')
+            assert command("hyprctl", "reload") == "ok"
+            assert command(*ipc, "theme", "apply", "sand") == "true"
+            wait_for("pinned inactive border", lambda: theme_status()["current"] == "sand"
+                     and theme_status()["applying"] == "")
+            assert expected_border in command("hyprctl", "getoption", "general:col:inactive_border").lower()
+            assert json.loads(theme_file.read_text())["border"][1:].lower() != expected_border
+            print("Category overrides, rule handles, monitor scale and live border precedence passed")
+
             user = base / "config/hypr/myarch.lua"
             user.parent.mkdir(exist_ok=True)
             user.write_text('hl.config({ general = { gaps_in = 9, col = { active_border = "rgb(123456)" } } })\n'
@@ -405,6 +450,7 @@ def run(labwc_root, render_node):
             user.write_text('this is not valid Lua !\n')
             errors = wait_for("invalid user configuration error", lambda: command("hyprctl", "configerrors"))
             assert "myarch.lua" in errors
+            (personal / "looknfeel.lua").unlink()
             user.write_text('-- User configuration restored.\n')
             wait_for("configuration recovery", lambda: command("hyprctl", "configerrors") == ""
                      and option("general:gaps_in")["css"] == "5 5 5 5")

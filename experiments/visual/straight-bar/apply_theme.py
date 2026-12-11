@@ -250,9 +250,12 @@ def apply(palette):
                     pass
             stage = "Hyprland"
             expression = (
-                'hl.config({ general = { col = { active_border = "rgb('
-                + palette["accent"][1:] + ')", inactive_border = "rgb('
-                + palette["border"][1:] + ')" } } })'
+                'local style = MyArch or {} local col = {} '
+                'if not style.keep_active_border then col.active_border = "rgb('
+                + palette["accent"][1:] + ')" end '
+                'if not style.keep_inactive_border then col.inactive_border = "rgb('
+                + palette["border"][1:] + ')" end '
+                'if next(col) then hl.config({ general = { col = col } }) end'
             )
             result = subprocess.run(["hyprctl", "eval", expression], capture_output=True, text=True, timeout=5)
             if result.returncode or result.stdout.strip() != "ok":

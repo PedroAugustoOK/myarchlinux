@@ -144,7 +144,7 @@ start-hyprland -- -c "$PWD/experiments/visual/hyprland/hyprland.lua"
 ```
 
 Hyprland starts the MyArch bar when this standalone session starts. The
-supplied default modules, MyArch overrides and optional user file are described
+versioned system modules and optional personal files are described
 in the [layered configuration guide](hyprland-configuration.md). System
 configuration shortcuts use Super+Ctrl.
 

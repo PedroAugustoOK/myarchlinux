@@ -24,7 +24,7 @@ The following 31 intended bindings were absent from the active inventory:
 - Super+left/right mouse drag for moving and resizing a window.
 - Hardware microphone mute, next, previous, play and pause.
 
-These are declared in [the installed-equivalent source](../../experiments/visual/hyprland/myarch/bindings.lua#L45).
+These are declared in [the installed-equivalent source](https://github.com/PedroAugustoOK/myarchlinux/blob/f01da0f/experiments/visual/hyprland/myarch/bindings.lua#L45).
 Volume, output mute and brightness bindings were registered, as were the
 remaining 15 application, shell, screenshot and window bindings. Registration
 alone does not verify their runtime dependencies or physical operation.
@@ -115,5 +115,5 @@ account for monitor scale and avoid assuming that a reload alone explains the
 original mismatch. Separately review the five intentionally removed functions
 and the pre-existing system-menu gaps with the owner before choosing bindings
 or adding implementations. Retain the existing private backup and the
-[recovery procedure](../project/hyprland-configuration.md#apply-the-reviewed-binding-revision).
+[recovery procedure](https://github.com/PedroAugustoOK/myarchlinux/blob/f01da0f/docs/project/hyprland-configuration.md#apply-the-reviewed-binding-revision).
 This audit itself authorizes no additional deployment.

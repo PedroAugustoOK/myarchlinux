@@ -1,157 +1,131 @@
 # MyArch Hyprland configuration
 
-The installed MyArch session keeps the existing greetd entry point and loads
-[its layered Lua configuration](../../experiments/visual/hyprland/hyprland.lua):
+## Where to edit
 
-1. Eight [versioned default modules](../../experiments/visual/hyprland/defaults/)
-   derived from the owner's `MyArchHypr.zip` and the Hyprland example.
-2. [MyArch theme, bindings and startup](../../experiments/visual/hyprland/myarch/).
-3. `$XDG_CONFIG_HOME/hypr/myarch.lua`, defaulting to `~/.config/hypr/myarch.lua`,
-   if present. This file belongs to the user and loads last.
+| Location | Owner and purpose |
+| --- | --- |
+| [experiments/visual/hyprland/hyprland.lua](../../experiments/visual/hyprland/hyprland.lua) | Git tracks the load order and the [system modules](../../experiments/visual/hyprland/defaults/). |
+| `/usr/local/share/myarchlinux/experiments/visual/hyprland/` | Root-owned installed copy. The [greeter](../../experiments/visual/greeter/shell.qml#L126) passes this directory's `hyprland.lua` with `-c`. Editing the checkout does not edit the installation. |
+| `~/.config/hypr/` | Optional personal Lua files. Only create the categories you want to change. |
+| `~/.config/myarchlinux/default-apps.json` | Per-user application selections, independent of Hyprland reloads. |
 
-The archive SHA-256, license and adaptations are recorded with the defaults.
-The existing `~/.config/hypr/hyprland.lua` remains untouched and is not loaded
-by the MyArch greetd entry point. The user override was created from the
-[comment-only example](../../experiments/visual/hyprland/user.example.lua)
-without overwriting an existing file. A missing file leaves defaults usable;
-an invalid existing file reports a Hyprland configuration error.
+The paths under `~/.config` follow `$XDG_CONFIG_HOME` when set. No defaults,
+links to defaults or generated palette files are required in the personal
+Hyprland directory. To start MyArch manually from an unused console, keep
+the explicit config argument used by the greeter.
 
-The supplied defaults use Dwindle, five-pixel inner gaps, 20-pixel outer gaps,
-10-pixel rounding, an automatic monitor rule, input defaults, animations and
-the example window rules. The fictitious per-device example is commented out. MyArch's
-bar starts at compositor startup, not each configuration reload. The active
-MyArch theme's validated border colors are restored from existing theme data
-before the user layer. Changing a theme applies colors immediately at runtime;
-that runtime action can temporarily supersede a user-defined border color until
-reload. The theme data file is read as data, not loaded as a watched Lua module,
-so changing a theme does not force a compositor reload.
+```sh
+start-hyprland -- -c /usr/local/share/myarchlinux/experiments/visual/hyprland/hyprland.lua
+```
 
-## Keybindings
+A plain Hyprland launch without that argument uses the upstream personal
+`hyprland.lua` path and may generate another example. MyArch deliberately
+ignores that file. Back up a pre-existing configuration before switching.
+Review any personal files matching the following names before first login.
+Lua files are executable code.
 
-The [complete shortcut guide](hyprland-keybindings.md) lists the consolidated
-MyArch bindings, their actions and dependencies. The repository now keeps
-bindings in one MyArch module; the example window rules remain in the defaults
-module. The installed files and user override can differ from the repository;
-check the active round for the current deployment status. To replace a binding
-in the user file, call `hl.unbind` with the exact existing key combination
-before registering a new one; duplicate binds otherwise run multiple actions.
-`hyprctl binds` and `hyprctl configerrors` aid inspection.
+## Load order and individual guides
+
+The entry point loads **all system modules** in the order below, then **only
+existing personal modules** in the same order, then `~/.config/hypr/myarch.lua`
+for existing or cross-category customizations. The loader uses explicit
+`require` calls. A missing optional file is fine. Other read failures and Lua
+errors should be investigated with `hyprctl configerrors`.
+
+| Personal filename | Scope and guide |
+| --- | --- |
+| `envs.lua` | [Cursor and environment variables](hyprland/envs.md) |
+| `monitors.lua` | [Output rules, placement and scale](hyprland/monitors.md) |
+| `input.lua` | [Keyboard, mouse and touchpad](hyprland/input.md) |
+| `workspaces.lua` | [Workspace gestures and per-workspace rules](hyprland/workspaces.md) |
+| `looknfeel.lua` | [Layout, gaps, resizing and tearing](hyprland/looknfeel.md) |
+| `design.lua` | [Borders, corners, shadows, opacity and blur](hyprland/design.md) |
+| `animations.lua` | [Curves, spring and transitions](hyprland/animations.md) |
+| `layers.lua` | [Layer surfaces and background](hyprland/layers.md) |
+| `windows.lua` | [Window rules and how to disable them](hyprland/windows.md) |
+| `theme.lua` | [Saved theme and personal border colors](hyprland/theme.md) |
+| `bindings.lua` | [Replacing shortcuts](hyprland/bindings.md) and [complete list](hyprland-keybindings.md) |
+| `autostart.lua` | [Login hooks and the MyArch bar](hyprland/autostart.md) |
+
+For example, add this single line to `~/.config/hypr/looknfeel.lua` to change
+only the inner gaps.
+
+```lua
+hl.config({ general = { gaps_in = 8 } })
+```
+
+Run `hyprctl reload` when adding or removing a file. Editing an already
+loaded module normally triggers automatic reload. Check `hyprctl configerrors`
+and `hyprctl getoption general:gaps_in`. Remove the line and reload to inherit
+the system value again.
+
+## Why this order works
+
+Hyprland 0.57.2 was used for verification. The official [configuration
+overview](https://wiki.hypr.land/configuring/core/) describes the explicit
+entry point, Lua modules, reload and error handling. Later
+[hl.config calls](https://wiki.hypr.land/configuring/core/config-options/)
+replace only supplied options. [Bindings](https://wiki.hypr.land/configuring/core/binds/#unbind)
+can accumulate, so unbind the original exact combination first.
+[Event subscriptions](https://wiki.hypr.land/configuring/core/advanced-configuration/events/)
+and rules can also accumulate. MyArch exposes handles for existing window
+rules and the bar startup subscription. Monitor selection uses a
+[specific rule before the fallback](https://wiki.hypr.land/configuring/core/monitors/).
+The [Omarchy investigation](hyprland-layering.md#omarchy-and-hyprland-findings)
+records the reference and the earlier proof of concept.
 
 ## Replaceable applications
 
-The bindings invoke [launch_default.py](../../experiments/visual/hyprland/launch_default.py)
-with a role, not an application command. The editable file
-`$XDG_CONFIG_HOME/myarchlinux/default-apps.json` defaults to
-`~/.config/myarchlinux/default-apps.json` and was created without overwriting
-existing user data. The [example](../../experiments/visual/hyprland/default-apps.example.json)
-uses `null` for automatic selection. A future Quickshell settings window can
-read and update this same JSON object; it is not implemented yet.
+The [application guide](hyprland/applications.md) describes the five roles,
+automatic XDG/GIO resolution, desktop entry IDs and the data contract for
+the future central menu. The role launcher reads the user's JSON on each
+invocation. No application choice is stored in the system Lua files.
 
-| JSON key | `null` behavior |
-| --- | --- |
-| `terminal` | `xdg-terminal-exec`, respecting the user's terminal list |
-| `files` | Default `inode/directory` desktop application |
-| `browser` | Default `x-scheme-handler/https` desktop application |
-| `music` | Default `audio/mpeg` desktop application |
-| `editor` | Default `text/plain` desktop application |
+## Deployment and recovery
 
-To choose a specific application, set the role to its installed desktop entry
-ID, such as `"browser": "helium.desktop"`. Unknown keys are ignored for
-forward compatibility. Choices are read on every launch and do not require a
-Hyprland reload. Explicit invalid or missing entries report an error instead of
-silently launching another application. The helper uses desktop entry APIs,
-not shell evaluation. A missing default is reported to stderr and, when
-available, through `notify-send`.
+The [migration helper](../../tools/deploy-hyprland-modules.py) targets only
+the reviewed pre-migration installation. It checks both snapshots, normalizes
+system permissions and exchanges the theme adapter and the Hyprland directory
+one at a time on the same filesystem. It refuses a changed installation.
+The old binding-only installer and its two-path recovery instructions belong
+to [the earlier layout](https://github.com/PedroAugustoOK/myarchlinux/blob/f01da0f/docs/project/hyprland-configuration.md).
+Do not run them against the current tree.
 
-On the notebook, automatic selection resolves to Foot, Nautilus and Helium.
-The `editor` role explicitly selects Neovim through `myarch-neovim.desktop`;
-see the [Neovim guide](neovim.md). No music player default is configured.
-Foot's existing configuration includes the generated MyArch color file.
-
-## Monitors and recovery
-
-The supplied monitor fallback uses `scale = "auto"`. When first deployed it
-changed the notebook's output from 100% to 150%; the previous 100% was restored
-for the active session using `hyprctl`. This restoration is not persistent:
-Hyprland reload or a new session again applies the supplied automatic rule.
-The monitor UI also changes scale only for the current session. For a persistent
-personal scale, add a monitor rule for the intended output to the user file;
-use `hyprctl monitors all` to inspect available outputs and modes. Avoid putting
-machine identifiers in the versioned defaults.
-
-A private pre-deployment copy of the installed entry point, the prior user
-Hyprland file and monitor/binding snapshots is stored under
-`~/.local/state/myarchlinux/hyprland-backups/before-layered-2l7dzqdp/` on this
-notebook. The dumps may contain machine-specific data and must not be committed.
-To restore the prior MyArch entry point from a TTY or SSH session:
+Keep a TTY or SSH connection available and capture the current scale before
+changing watched files. To undo this migration on this notebook, compare
+the installed files against the delivered version and preserve any subsequent
+changes first. From the repository root, inspect both targets and confirm
+the backup is still the pre-migration version. The following exchanges swap
+the contents of the backup with the installed versions. Run them once.
 
 ```sh
-backup="$HOME/.local/state/myarchlinux/hyprland-backups/before-layered-2l7dzqdp"
-sudo install -m 644 "$backup/hyprland.lua" /usr/local/share/myarchlinux/experiments/visual/hyprland/hyprland.lua
+base=/usr/local/share/myarchlinux/experiments/visual
+backup=/var/backups/myarch-hyprland/modules-8dwvtlxa
+sudo mv --exchange --no-copy -T "$backup/hyprland" "$base/hyprland" &&
+sudo mv --exchange --no-copy -T "$backup/straight-bar/apply_theme.py" "$base/straight-bar/apply_theme.py"
 ```
 
-Hyprland may reload automatically when that file changes. The additional
-modules and user files remain intact; the old entry point does not load them.
-Do not overwrite the user's unrelated `~/.config/hypr/hyprland.lua`.
+If interrupted, check which exchange completed before proceeding. In the
+target session, run `hyprctl reload`, then check `hyprctl configerrors`,
+`hyprctl binds`, `hyprctl layers` and `hyprctl monitors`. The earlier loader
+reads only `myarch.lua` from the personal directory. It ignores the new
+monitor rule and may restore automatic scaling. Use the monitor panel to
+restore scale if necessary.
 
-## Apply the reviewed binding revision
-
-A controlled reload restored the previously missing workspace and focus keys in
-the active notebook session. The revised single-file installation restored the
-additional distinct actions. The current revision adds directional window swaps;
-the final reload registered all 61 combinations without errors or duplicates.
-The [active round](current-task.md) records the verification and physical
-acceptance remains pending. The [helper](../../tools/apply-hyprland-bindings.py)
-checks the exact reviewed source and installed hashes, saves both binding files
-under a new private `/var/backups/myarch-hyprland/bindings-*` directory, then
-atomically replaces the changed MyArch module. It refuses divergence and does
-not edit the user override. This revision is already installed; rerunning the
-one-time helper will refuse the changed baseline. A final reload and live
-binding inventory are required after future installations; success writing
-files does not prove the active session loaded them.
-
-Hyprland may reload on file replacement. A reload can restore the configured
-automatic monitor scale; preserve the active scale and keep a TTY/SSH recovery
-path available. The previous restoration backup is `/var/backups/myarch-hyprland/bindings-dldx_ove`;
-the directional-swap installation backup is
-`/var/backups/myarch-hyprland/bindings-vq8n331c`; and the descriptions added
-for the live shortcuts window are backed up at
-`/var/backups/myarch-hyprland/bindings-eup8er44`. Inspect `hyprctl configerrors`
-and `hyprctl binds`, then physically check the shortcuts; a private nested
-compositor cannot establish physical behavior.
-
-For recovery after an interrupted deployment or failed live verification, use
-the **printed backup directory** in place of `BACKUP` below. Restore both files
-from it, then verify the compositor configuration. Each installation is staged
-beside its target and renamed to avoid writing a partial Lua file:
-
-```sh
-backup=BACKUP
-base=/usr/local/share/myarchlinux/experiments/visual/hyprland
-sudo install -m 644 "$backup/defaults/bindings.lua" "$base/defaults/.bindings-restore.lua"
-sudo mv -f "$base/defaults/.bindings-restore.lua" "$base/defaults/bindings.lua"
-sudo install -m 644 "$backup/myarch/bindings.lua" "$base/myarch/.bindings-restore.lua"
-sudo mv -f "$base/myarch/.bindings-restore.lua" "$base/myarch/bindings.lua"
-```
-
-After a forced interruption, verify both installed files against the backup;
-a two-file update cannot be atomic as a pair. If configuration errors persist,
-use the existing TTY/SSH recovery procedure above.
+The unused stock example was archived under
+`~/.local/state/myarchlinux/hyprland-backups/user-modules-9fe9k_kx/`.
+This directory also contains a copy of the new personal monitor rule.
+To restore the old standalone example, copy its `hyprland.lua` back only
+if the destination is absent. Keep any later edits to `monitors.lua`.
+The original personal `myarch.lua` and application choices were preserved.
 
 ## Verification
 
-The isolated `tests/wayland/myarch_hyprland_config.py --labwc-root
-PATH_TO_EXTRACTED_LABWC` test uses a private nested compositor, temporary
-HOME/XDG paths, unavailable D-Bus sockets and a stubbed startup process. It
-checks supplied defaults, all requested bindings, the real Quickshell bar and
-monitor surface, theme restoration, user precedence, rebinding, auto-reload,
-invalid Lua reporting and recovery, and verifies the bar startup is not repeated.
-`tests/test_hyprland_default_apps.py` launches private stub desktop entries to
-check every automatic and explicit role, validation and missing-default errors.
-
-The post-deployment audit found only 20 registered bindings in the notebook's
-active session. After the corrected deployment and directional-swap update,
-all 61 are registered;
-physical keyboard acceptance remains open. Application resolution was previously
-inspected without launching the owner's applications.
-Selection of a music player remains open.
+Run `python -m unittest tests.test_hyprland_modules tests.test_hyprland_default_apps tests.test_straight_bar_theme`
+for the category map, deployment, application contract and theme adapter.
+The [private Wayland test](../../tests/wayland/myarch_hyprland_config.py)
+uses `--labwc-root PATH_TO_EXTRACTED_LABWC` with a render node, isolated
+HOME/XDG directories, private sockets and a stub for startup. It exercises
+the real compositor, Quickshell, both configuration trees, personal precedence,
+theme updates, shortcut refresh and error recovery. It requires Git history
+for the comparison. Physical keyboard and login checks remain separate.

@@ -55,7 +55,9 @@ replacing its backup path with
 its `names` tuple with `('straight-bar',)`. The exchange swaps what the backup
 contains; trigger and verify the watcher as shown in that procedure.
 
-The prior Hyprland module can be staged and restored after the same comparison:
+The following recovery applies only to the **older two-directory layout**.
+For the current installation, use the [Hyprland migration recovery](../../../project/hyprland-configuration.md#deployment-and-recovery)
+first. The previous procedure is preserved here for older installations.
 
 ```sh
 backup=/var/backups/myarch-hyprland/bindings-eup8er44

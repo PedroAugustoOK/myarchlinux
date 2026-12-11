@@ -1,8 +1,8 @@
 # MyArch Hyprland keybindings
 
-These are the project defaults in [bindings.lua](../../experiments/visual/hyprland/myarch/bindings.lua).
-Super is the Windows/logo key. The user-owned `~/.config/hypr/myarch.lua`
-loads last and can change these bindings. The guide describes the repository
+These are the project defaults in [bindings.lua](../../experiments/visual/hyprland/defaults/bindings.lua).
+Super is the Windows/logo key. Use [personal bindings](hyprland/bindings.md) in
+`~/.config/hypr/bindings.lua`. The optional `myarch.lua` loads last. The guide describes the repository
 version; the [active round](current-task.md) records deployment and active-session
 verification. See the [configuration guide](hyprland-configuration.md) for
 overrides and recovery. The [shortcuts window](../visual/straight-bar/shortcuts/README.md)
