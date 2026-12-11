@@ -27,3 +27,19 @@ user override precedence. Test the reversible one-file deployment and final
 reload in a private compositor. Then deploy with the established backup,
 verify active bindings and errors, preserve monitor scale and report physical
 acceptance separately. Record tests, result, review and next action.
+
+## Tested checkpoint
+
+- Super+Shift+F already resolves the configured default file-manager role and
+  was registered once in the existing session. Added four directional swap
+  bindings using Hyprland 0.57's [documented swap dispatcher](https://wiki.hypr.land/0.57.0/configuring/core/dispatchers/#window).
+- The private nested compositor deployed the revised single module, made a
+  backup and reloaded. The inventory showed each of the four swap combinations
+  once with the swap dispatcher and retained all previous keys. Two disposable
+  tiled Foot windows exchanged coordinates when the dispatcher was invoked;
+  this confirms the operation separately from key registration. The user
+  override, error recovery and reload checks passed. Six focused deployment and
+  application-role tests passed.
+- **Next action:** install the tested revision, then explicitly reload and
+  inspect the live inventory, default file-manager binding, configuration errors
+  and output scale. Physical key delivery remains an owner check.

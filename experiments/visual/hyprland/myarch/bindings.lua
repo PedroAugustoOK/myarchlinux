@@ -45,6 +45,7 @@ hl.bind("SUPER + SHIFT + Escape", hl.dsp.exit())
 -- Keyboard focus and numbered workspaces.
 for _, direction in ipairs({"left", "right", "up", "down"}) do
     hl.bind("SUPER + " .. direction, hl.dsp.focus({ direction = direction }))
+    hl.bind("SUPER + SHIFT + " .. direction, hl.dsp.window.swap({ direction = direction }))
 end
 for workspace = 1, 10 do
     local key = workspace % 10 -- Workspace 10 uses the 0 key.

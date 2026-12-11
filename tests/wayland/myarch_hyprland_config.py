@@ -232,11 +232,11 @@ def run(labwc_root, render_node):
             # Exercise the reviewed single-file installer and final reload using
             # the previously deployed revision, in this private compositor only.
             old_binding = subprocess.check_output(
-                ["git", "show", "db71ab5:experiments/visual/hyprland/myarch/bindings.lua"],
+                ["git", "show", "5bea509:experiments/visual/hyprland/myarch/bindings.lua"],
                 cwd=SOURCE.parents[2])
             (visual / "hyprland/myarch/bindings.lua").write_bytes(old_binding)
             assert command("hyprctl", "reload") == "ok"
-            wait_for("old binding revision", lambda: not matching("S", 64))
+            wait_for("old binding revision", lambda: not matching("LEFT", 65))
             helper_path = SOURCE.parents[2] / "tools/apply-hyprland-bindings.py"
             spec = importlib.util.spec_from_file_location("binding_deploy", helper_path)
             deploy = importlib.util.module_from_spec(spec)
@@ -244,7 +244,7 @@ def run(labwc_root, render_node):
             backup = deploy.apply(SOURCE, visual / "hyprland", base / "binding-backups")
             assert (backup / "myarch/bindings.lua").read_bytes() == old_binding
             assert command("hyprctl", "reload") == "ok"
-            wait_for("deployed binding revision", lambda: len(matching("S", 64)) == 1)
+            wait_for("deployed binding revision", lambda: len(matching("LEFT", 65)) == 1)
             print("One-file deployment, private backup and final compositor reload passed")
 
             assert command("hyprctl", "configerrors") == ""
@@ -268,6 +268,8 @@ def run(labwc_root, render_node):
                 assert len(matching(key, modifiers)) == 1, (key, modifiers, matching(key, modifiers))
             for key in ("LEFT", "RIGHT", "UP", "DOWN"):
                 assert len(matching(key, 64)) == 1, (key, matching(key, 64))
+                swap = matching(key, 65)
+                assert len(swap) == 1 and swap[0]["dispatcher"] == "HL.Dispatcher(swap)", (key, swap)
             for key in "1234567890":
                 for modifiers in (64, 65):
                     assert len(matching(key, modifiers)) == 1, (key, modifiers, matching(key, modifiers))
@@ -281,6 +283,31 @@ def run(labwc_root, render_node):
                 assert len(bindings) == 1 and bindings[0]["locked"] and bindings[0]["repeat"], (key, bindings)
                 assert bindings[0]["dispatcher"] == "HL.Dispatcher(exec_cmd)", (key, bindings)
             print("Supplied defaults, MyArch bindings, Quickshell and saved theme loaded without errors")
+
+            # Two disposable Wayland windows validate the swap operation itself;
+            # the inventory above separately validates all four key bindings.
+            for app_id in ("myarch-swap-a", "myarch-swap-b"):
+                start(["foot", "--app-id", app_id, "sh", "-c", "sleep 60"], app_id, env)
+
+            def swap_windows():
+                clients = json.loads(command("hyprctl", "-j", "clients"))
+                return [client for client in clients if client.get("class") in
+                        ("myarch-swap-a", "myarch-swap-b") and not client.get("floating")]
+
+            windows = wait_for("two tiled swap windows", lambda:
+                               found if len(found := swap_windows()) == 2 else None)
+            windows.sort(key=lambda client: client["at"][0])
+            left, right = windows
+            assert left["at"][0] < right["at"][0], "expected horizontally tiled windows"
+            assert command("hyprctl", "dispatch", 'hl.dsp.focus({ window = "address:' +
+                           left["address"] + '" })') == "ok"
+            original = {window["address"]: window["at"] for window in windows}
+            assert command("hyprctl", "dispatch", 'hl.dsp.window.swap({ direction = "right" })') == "ok"
+            wait_for("directional tiled swap", lambda: all(
+                item["at"] == original[right["address"] if item["address"] == left["address"]
+                                       else left["address"]] for item in swap_windows())
+                and len(swap_windows()) == 2)
+            print("Directional dispatcher swapped two private tiled windows")
 
             # Changing theme data alone must not reload the compositor or restart the bar.
             theme_file.write_text(json.dumps({"accent": "#89d7b5", "border": "#456d5d"}))

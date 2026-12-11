@@ -36,6 +36,7 @@ on their [capture tools](../visual/straight-bar/capture.md).
 | Super+F | Toggle fullscreen for the focused window. |
 | Super+T | Toggle floating for the focused window. |
 | Super+arrow keys | Move focus in the chosen direction. |
+| Super+Shift+arrow keys | Swap the focused tiled window with the window in that direction. |
 | Super+1 through Super+9 | Switch to workspace 1 through 9. |
 | Super+0 | Switch to workspace 10. |
 | Super+Shift+1 through Super+Shift+9 | Move the focused window to workspace 1 through 9. |
