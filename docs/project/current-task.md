@@ -800,3 +800,18 @@
   theme restart, rapid switches and retry, four output scales, Nautilus live
   recoloring and personal CSS precedence, and the greeter protocol and power
   UI. More review, documentation and safe deployment remain in progress.
+
+### Deployment preparation
+
+- Confirmed installed runtime files and the user Neovim theme still match the
+  prior baseline; an installed test fixture differs and will be preserved.
+  A private Hyprland run proved that exchanging staged runtime directories is
+  atomic but does not alone trigger Quickshell reload. Touching the moved old
+  `shell.qml` inode triggers reload; the same exchange and touch restored the
+  previous directory in the test. Wallpaper restoration survived failure and
+  theme changes. No real desktop configuration has been replaced yet.
+- Reviewed Chromium's documented theme policy: it controls the browser's
+  theme choice and has not been independently verified for this Helium build.
+  No managed browser policy or personal browser profile will be overwritten;
+  the supported dark preference remains available. Greeter integration exposes
+  only validated colors through a single-user, group-readable shared file.

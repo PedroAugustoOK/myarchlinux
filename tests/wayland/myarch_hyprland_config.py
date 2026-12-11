@@ -1,7 +1,10 @@
 """Validate the layered MyArch configuration in a private nested compositor."""
 import argparse
+import ctypes
+import configparser
 from contextlib import ExitStack
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -48,6 +51,11 @@ def run(labwc_root, render_node):
         theme_dir.mkdir()
         theme_file = theme_dir / "terminal-colors.json"
         theme_file.write_text(json.dumps({"accent": "#cbb8f4", "border": "#51485f"}))
+        lavender_wallpaper = (visual / "preview/wallpapers/synthetic-1.png").as_uri()
+        aurora_wallpaper = (visual / "preview/wallpapers/synthetic-2.png").as_uri()
+        desktop_settings = theme_dir / "desktop.ini"
+        desktop_settings.write_text(f"[General]\ntheme=lavender\nwallpaper={lavender_wallpaper}\n"
+                                    f"[wallpapers]\naurora={aurora_wallpaper}\n")
         catalog = json.loads((visual / "straight-bar/appearance/themes.json").read_text())
         custom = json.loads(json.dumps(catalog["themes"][0]))
         custom.update(id="private-test", name="Private test")
@@ -62,7 +70,7 @@ def run(labwc_root, render_node):
             "HYPRLAND_NO_SD_VARS": "1", "HYPRLAND_NO_RT": "1", "GSETTINGS_BACKEND": "memory",
             "MYARCH_LAUNCHER": "session", "MYARCH_MONITORS": "hyprland",
             "MYARCH_NOTIFICATIONS": "disabled", "MYARCH_THEME_TEST_NO_RETINT": "1",
-            "QT_QUICK_BACKEND": "software", "QS_DISABLE_FILE_WATCHER": "1",
+            "QT_QUICK_BACKEND": "software",
         }
 
         def start(args, name, process_env):
@@ -113,11 +121,17 @@ def run(labwc_root, render_node):
             def theme_status():
                 return json.loads(command(*ipc, "theme", "status"))
 
+            def saved_desktop():
+                parser = configparser.ConfigParser(interpolation=None)
+                parser.read(desktop_settings)
+                return parser
+
             wait_for("initial theme application", lambda: theme_status()["applying"] == ""
                      and theme_status()["adapters"].get("Hyprland") == "applied")
             assert command(*ipc, "theme", "apply", "aurora") == "true"
             wait_for("theme switch", lambda: theme_status()["current"] == "aurora"
                      and theme_status()["applying"] == "")
+            wait_for("per-theme wallpaper", lambda: saved_desktop()["General"].get("wallpaper") == aurora_wallpaper)
             assert "ff89d7b5" in command("hyprctl", "getoption", "general:col:active_border")
             before = theme_file.read_bytes()
             (base / "home/fail-theme").touch()
@@ -126,6 +140,8 @@ def run(labwc_root, render_node):
             assert theme_status()["current"] == "aurora"
             assert theme_status()["adapters"].get("Hyprland") == "failed"
             assert theme_file.read_bytes() == before
+            assert saved_desktop()["General"]["theme"] == "aurora"
+            assert saved_desktop()["General"]["wallpaper"] == aurora_wallpaper
             (base / "home/fail-theme").unlink()
             assert command(*ipc, "theme", "apply", "sand") == "true"
             wait_for("theme retry", lambda: theme_status()["current"] == "sand"
@@ -133,6 +149,7 @@ def run(labwc_root, render_node):
             assert command(*ipc, "theme", "apply", "lavender") == "true"
             wait_for("theme restoration", lambda: theme_status()["current"] == "lavender"
                      and theme_status()["applying"] == "")
+            wait_for("original wallpaper restored", lambda: saved_desktop()["General"].get("wallpaper") == lavender_wallpaper)
             assert command(*ipc, "theme", "apply", "private-test") == "true"
             wait_for("custom theme", lambda: theme_status()["current"] == "private-test"
                      and theme_status()["applying"] == "")
@@ -168,6 +185,37 @@ def run(labwc_root, render_node):
             wait_for("default theme restored after screenshots", lambda: theme_status()["current"] == "lavender"
                      and theme_status()["applying"] == "")
             print("Six theme captures, coalesced requests, failure rollback, retry and restart passed")
+
+            # Reproduce the atomic directory exchange used by deployment and
+            # verify that the running shell notices the replacement.
+            stage = visual / "straight-bar-stage"
+            shutil.copytree(visual / "straight-bar", stage)
+            staged_shell = stage / "shell.qml"
+            source = staged_shell.read_text()
+            assert 'target: "theme"' in source
+            staged_shell.write_text(source.replace('target: "theme"', 'target: "themeReloadProof"', 1))
+            libc = ctypes.CDLL(None, use_errno=True)
+            exchange = libc.renameat2
+            exchange.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+            exchange.restype = ctypes.c_int
+
+            def swap():
+                if exchange(-100, bytes(str(visual / "straight-bar"), "utf-8"),
+                            -100, bytes(str(stage), "utf-8"), 2) != 0:
+                    raise OSError(ctypes.get_errno(), "renameat2 exchange failed")
+
+            swap()
+            try:
+                # The watcher follows the old inode through the exchange.
+                os.utime(stage / "shell.qml", None)
+                wait_for("Quickshell reload after atomic exchange", lambda:
+                         "target themeReloadProof" in command("quickshell", "ipc", "-p", str(shell), "show"))
+            finally:
+                swap()
+                os.utime(stage / "shell.qml", None)
+            wait_for("Quickshell reload after exchange rollback", lambda:
+                     "target theme\n" in command("quickshell", "ipc", "-p", str(shell), "show"))
+            print("Atomic directory deployment and rollback reloaded the shell")
             assert command(*ipc, "panel", "toggle", "monitor") == "true"
             wait_for("monitor panel", lambda: "myarch-monitor" in namespaces())
             assert command(*ipc, "panel", "toggle", "monitor") == "true"

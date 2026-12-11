@@ -1,0 +1,102 @@
+# MyArch theme system
+
+## Selection and behavior
+
+The six bundled dark themes retain their existing IDs, labels, palettes and
+per-theme wallpaper settings. Super+Ctrl+T opens the theme picker and
+Super+Ctrl+Space opens wallpapers. The shell keeps the previous applied theme
+while a new choice is being applied. A failure identifies the integration,
+restores previously generated files and desktop settings where possible, and
+allows the same choice to be retried. Rapid choices are coalesced; separate
+helper processes serialize their writes with a per-user lock.
+
+These are compensating operations, not a transaction spanning Hyprland,
+D-Bus, terminals and files. A crash, external concurrent writer or a compositor
+that changes settings despite returning failure may require reconciliation;
+the saved theme is reapplied at shell startup. The `theme status` IPC returns
+requested/applied IDs, the current error and adapter outcomes for diagnosis.
+No automatic rollback can promise to undo every external side effect.
+
+## Declarative themes
+
+The [versioned catalog](../../../../experiments/visual/straight-bar/appearance/themes.json)
+is the source for the six built-in themes. `generate_theme_catalog.py`
+validates it and generates `ThemeCatalog.js`; run the generator after changing
+the catalog and use `--check` to verify the generated file. The generated file
+contains data only. The existing four-color `terminal-colors.json` remains
+available for previous consumers; `theme-colors.json` supplies validated
+semantic colors and ANSI colors to newer consumers.
+
+For personal additions, create `~/.config/myarchlinux/themes.json` with the
+same `{ "version": 1, "themes": [...] }` structure. Copy a complete theme
+entry from the built-in catalog as a starting point, give it a new lowercase
+ID containing only letters, digits and hyphens, and edit its display name and
+colors. Each entry needs all the semantic color fields, an `ansi` array of
+16 `#RRGGBB` values, an `artwork` number from 1 to 6, and one of the
+installed Colloid icon-theme names shown in the bundled catalog. Up to 64
+entries are accepted; built-in IDs cannot be replaced. The file is parsed as
+data and cannot execute scripts. Restart/reload the shell session after editing
+it. If a saved custom theme is unavailable, the shell does not overwrite its
+saved choice or generated palette; choose an available theme to recover.
+
+Wallpaper choices remain in `desktop.ini`; the catalog does not take ownership
+of local images. A generated preview is selected by `artwork`, not a downloaded
+third-party asset. Invalid catalogs are rejected and reported in the picker.
+
+## Adapters
+
+- **Quickshell and Hyprland:** the active palette drives the bar, panels,
+  launcher and borders; deliberate status and brand colors remain distinct.
+  Semantic colors include success, warning and error.
+- **Foot:** generated configuration includes foreground, background,
+  selection and the 16 ANSI colors. Open Foot PTYs receive OSC 4, 10, 11, 12,
+  17 and 19, which the installed Foot documents. A personal existing Foot
+  configuration is never replaced; new terminals only use the include if that
+  configuration includes it. Individual PTYs that cannot be accessed may not
+  update. Existing explicitly colored application cells can retain their colors.
+- **Neovim:** the MyArch colorscheme uses semantic surfaces and syntax colors
+  when `theme-colors.json` is available; otherwise it reads the compatible
+  four-color file. Open instances update via file watching and an explicitly
+  chosen non-MyArch colorscheme is respected. An already-open instance using
+  old Lua code needs to be reopened before using the richer palette.
+- **Nautilus:** the extension updates the running process with its own CSS
+  provider. The provider now uses application priority, leaving the user's GTK
+  CSS at its normal higher priority. An existing Nautilus process that loaded
+  the old extension must be closed and reopened to use the new priority.
+- **Greeter:** when explicitly enabled in the user-owned
+  `theme-integrations.json`, the helper publishes only validated colors to a
+  pre-created shared greeter file. The greeter reads that file as data,
+  validates it, and retains its original design colors if it is unavailable or
+  invalid. It never reads the user's private home directory. The shared
+  directory must be provisioned with correct owner and greeter group by the
+  administrator; the helper does not create it. The notebook configuration is
+  single-user and should be reviewed before extending it to other users.
+- **Other apps and Helium:** the supported desktop dark preference and icon
+  selection are applied, but the full palette depends on each application.
+  The Chromium `BrowserThemeColor` managed policy dynamically controls the
+  browser theme but prevents users changing that theme; Helium's own behavior
+  and policy path need independent validation. MyArch does not silently install
+  that policy or rewrite the browser profile. [Chromium policy source](https://chromium.googlesource.com/chromium/src/+/main/components/policy/resources/templates/policy_definitions/Miscellaneous/BrowserThemeColor.yaml).
+
+## Validation and recovery
+
+The theme helper tests cover validation, a real PTY, generated Foot config,
+serialized writers, symbolic-link preservation and failure injection with
+file/desktop-setting rollback. The Neovim test checks old and extended colors,
+live updates and an alternate scheme. A private nested Hyprland test covers
+selection, failure and retry, rapid changes, custom-theme restart, wallpapers,
+six screenshot color checks, and an atomic deployment/reload/rollback probe.
+The private Nautilus test checks live changes and user CSS priority. The
+separate private scale test covers four logical scales and two outputs; greeter
+protocol and power tests use disposable sessions. Physical-seat review and
+application-specific behavior remain separate from these results.
+
+On the notebook, previous root-owned shell and greeter snapshots and the
+user's prior Neovim theme are backed up before deployment. Compare any later
+changes before restoring. To stop sharing the login palette, set `"greeter"`
+to `false` in `~/.config/myarchlinux/theme-integrations.json`; retain the
+shared directory until its consumers have been reviewed. Restore the saved
+shell/greeter snapshots and user Neovim file only after comparing them to the
+current files. Close the relevant applications before replacing their code.
+Specific snapshot locations and the tested swap procedure are recorded in the
+[active round](../../../project/current-task.md).
