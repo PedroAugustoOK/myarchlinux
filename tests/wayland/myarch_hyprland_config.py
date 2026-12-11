@@ -236,6 +236,11 @@ def run(labwc_root, render_node):
             for key, modifiers in (("RETURN", 64), ("W", 64), ("F", 64), ("T", 64),
                                    ("F", 65), ("B", 65), ("M", 65), ("N", 65)):
                 assert len(matching(key, modifiers)) == 1, (key, modifiers, matching(key, modifiers))
+            for key in ("XF86AUDIORAISEVOLUME", "XF86AUDIOLOWERVOLUME", "XF86AUDIOMUTE",
+                        "XF86MONBRIGHTNESSUP", "XF86MONBRIGHTNESSDOWN"):
+                bindings = matching(key, 0)
+                assert len(bindings) == 1 and bindings[0]["locked"] and bindings[0]["repeat"], (key, bindings)
+                assert bindings[0]["dispatcher"] == "HL.Dispatcher(exec_cmd)", (key, bindings)
             print("Supplied defaults, MyArch bindings, Quickshell and saved theme loaded without errors")
 
             # Changing theme data alone must not reload the compositor or restart the bar.

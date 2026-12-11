@@ -952,3 +952,45 @@
   repeated input, fallback and logo loading in private Qt/Wayland environments.
   Apply reviewed runtime files with recovery, verify the live session without
   changing actual volume or brightness, document physical-seat checks and push.
+
+### OSD delivery and review
+
+- Implemented the sharp owner-reference OSD with themed border, foreground
+  icon, rounded level track and handle, percentage and existing accessible
+  transient/error behavior. MyArch explicitly overrides five volume/brightness
+  multimedia bindings while retaining repeat and locked flags; a helper calls
+  the shell controls and falls back to the original commands if unavailable.
+  It does not replay a timed-out action with an unknown outcome. An unavailable
+  audio or backlight device reports an error when the shell is running.
+- Explicitly loaded the installed Arch Nerd Symbols font to replace the text
+  fallback with the Arch glyph without removing the clickable menu behavior.
+  A focused live crop confirmed the glyph after a verified shell reload.
+- Isolated tests covered 0 and 100 with unchanged volume and brightness via
+  the actual helper and private shell IPC, real queue and failure/retry paths
+  with a fake backlight, muted state, styling, handle bounds, timer restart,
+  font family, 50 Qt cases, and output scales 1, 1.25, 1.5 and 2. The private
+  layered Hyprland test found one locked/repeating binding per multimedia key,
+  user overrides, theme reload and no configuration errors. Three helper tests,
+  five backlight tests and 12 theme-helper tests passed.
+- Atomically deployed and retained the prior runtime in
+  `/usr/local/share/myarchlinux/osd-backups/osd-20261211-hnns1fla/`. The live
+  Hyprland reload reported no configuration errors and the five multimedia
+  keys are registered. Running brightness-up at the actual hardware maximum
+  left the level unchanged and displayed the 100% OSD at scale 1.5. Volume
+  boundaries and physical keypresses remain to be checked by the owner.
+- **Correction to the previous typography checkpoint:** that round installed
+  its runtime files but its live Quickshell had not reloaded them, despite the
+  successful theme IPC response. This time an image of the old `Arch` label
+  exposed the problem. After directory exchanges, the running process still
+  watched `shell.qml` in the earlier typography backup, not the latest backup.
+  Notifying that actual watched inode caused logged reload and load success;
+  focused live captures verified the Arch glyph and the new OSD. Verify the
+  watcher inode and reload log during future deployments rather than assuming
+  an exchanged path is watched. The old Qt/Quickshell version warning remains.
+- **Next action:** owner tests the actual multimedia keys, 0% and 100% feedback,
+  mute, brightness and appearance on the physical notebook. The hardware's
+  minimum raw brightness remains protected.
+- The complete repository suite ran 59 tests: three failures, two errors and
+  three skips, matching the previously recorded historical Island focus and
+  Noto Sans expectations plus missing ImageMagick capture checks. The targeted
+  OSD, brightness, binding, theme and private Wayland checks passed.

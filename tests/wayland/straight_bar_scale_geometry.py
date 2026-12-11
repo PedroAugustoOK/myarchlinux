@@ -90,6 +90,8 @@ def run(labwc_root, render_node):
         visual = base / "visual"
         shutil.copytree(ROOT / "experiments/visual/straight-bar", visual / "straight-bar")
         shutil.copytree(ROOT / "experiments/visual/preview/wallpapers", visual / "preview/wallpapers")
+        (visual / "hyprland").mkdir()
+        shutil.copy2(ROOT / "experiments/visual/hyprland/level_control.py", visual / "hyprland/level_control.py")
         shell = visual / "straight-bar/shell.qml"
         launcher = visual / "straight-bar/LauncherSurface.qml"
         # Exercise the real QML queue against a private fake device, never sysfs.
@@ -101,7 +103,7 @@ time.sleep(0.12)
 if (root / "fake-brightness-fail").exists() and sys.argv[1] == "--absolute":
     print(json.dumps({"error": "write-failed"}))
 else:
-    value = int(sys.argv[2]) if sys.argv[1] == "--absolute" else max(1, min(100, value + int(sys.argv[1])))
+    value = int(sys.argv[2]) if sys.argv[1] == "--absolute" else max(0, min(100, value + int(sys.argv[1])))
     state.write_text(str(value))
     print(json.dumps({"percent": value}))
 ''')
@@ -109,9 +111,19 @@ else:
             '    id: surface\n    readonly property alias testLauncher: launcher\n', 1))
         source = shell.read_text().replace('            id: barWindow\n',
             '            id: barWindow\n            readonly property alias testLauncherSurface: launcherSurface\n', 1)
+        source = source.replace('readonly property var audio: audioBackend.item',
+                                'readonly property var audio: testAudio', 1)
         source = source.replace('                    backlight: backlightBackend.item\n',
                                 '                    backlight: testBacklight\n', 1)
         hook = '''    property int testBrightnessEvents: 0
+    QtObject {
+        id: testAudio
+        property bool outputAvailable: true
+        property real outputVolume: 0
+        property bool muted: false
+        function setOutputVolume(value: real): void { outputVolume = value }
+        function setMuted(value: bool): void { muted = value }
+    }
     Connections {
         target: backlightBackend.item
         ignoreUnknownSignals: true
@@ -126,6 +138,15 @@ else:
     }
     IpcHandler {
         target: "geometryTest"
+        function resetEvents(): void { shell.testBrightnessEvents = 0 }
+        function setAudio(value: int): void { testAudio.outputVolume = value }
+        function setAudioAvailable(value: bool): void { testAudio.outputAvailable = value }
+        function hideOsd(): void { shell.currentBar.levelDisplay.showing = false }
+        function osd(): string {
+            const item = shell.currentBar.levelDisplay
+            return JSON.stringify({ showing: item.showing, brightness: item.showingBrightness,
+                                    percentage: item.percentage, muted: item.muted, error: item.statusMessage })
+        }
         function state(name: string): string {
             const bar = shell.currentBar
             const surface = name === "launcher" ? bar?.testLauncherSurface : bar?.panels[name]
@@ -206,6 +227,29 @@ else:
 
         try:
             wait_for("bar", lambda: "myarch-straight-bar" in layers())
+            helper = visual / "hyprland/level_control.py"
+            for action, value in (("volume-up", 100), ("volume-down", 0)):
+                ipc("geometryTest", "setAudio", str(value))
+                ipc("geometryTest", "hideOsd")
+                command("python3", str(helper), action)
+                state = json.loads(ipc("geometryTest", "osd"))
+                assert state["showing"] and not state["brightness"] and state["percentage"] == value, state
+            ipc("geometryTest", "setAudioAvailable", "false")
+            ipc("geometryTest", "hideOsd")
+            command("python3", str(helper), "volume-up")
+            state = json.loads(ipc("geometryTest", "osd"))
+            assert state["showing"] and state["error"], state
+            ipc("geometryTest", "setAudioAvailable", "true")
+            for action, value in (("brightness-up", 100), ("brightness-down", 0)):
+                (base / "runtime/fake-brightness").write_text(str(value))
+                ipc("geometryTest", "hideOsd")
+                command("python3", str(helper), action)
+                wait_for("brightness OSD at boundary", lambda: next(
+                    (state for state in [json.loads(ipc("geometryTest", "osd"))]
+                     if state["showing"] and state["brightness"] and state["percentage"] == value), None))
+            (base / "runtime/fake-brightness").unlink()
+            ipc("geometryTest", "resetEvents")
+            print("shortcut IPC showed unchanged volume and brightness boundaries", flush=True)
             assert ipc("geometryTest", "brightnessRead") == "true"
             read = wait_for("brightness read", lambda: next(
                 (v for v in [json.loads(ipc("geometryTest", "brightnessState"))]

@@ -50,6 +50,10 @@ maps the design, tests and evidence.
   active scale was restored to 100% for this session; the supplied fallback
   selects automatic scale again on reload. Music selection and physical
   keyboard acceptance remain open.
+- **Level feedback.** The [volume and brightness OSD](docs/visual/straight-bar/osd/README.md)
+  follows the sharp owner reference and the multimedia shortcuts report even
+  unchanged boundary values. The live Arch mark is a glyph. Physical keyboard
+  and visual acceptance remain open.
 - **Typography.** IBM Plex Sans and Mono, Material Symbols Rounded, Nerd
   symbols and Noto Color Emoji are configured; Colloid remains the application
   icon theme. Foot retains its previous default size. [Typography and recovery](docs/project/typography.md).

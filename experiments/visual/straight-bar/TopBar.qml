@@ -37,7 +37,7 @@ Rectangle {
     readonly property string textFamily: plexRegular.name
     readonly property string iconFamily: materialSymbols.name
     readonly property string terminalFamily: "Symbols Nerd Font Mono"
-    readonly property bool nerdFontAvailable: Qt.fontFamilies().includes(terminalFamily)
+    readonly property bool nerdFontAvailable: nerdSymbols.status === FontLoader.Ready || Qt.fontFamilies().includes(terminalFamily)
 
     implicitHeight: 26
     color: DesktopTheme.colors.bar
@@ -49,6 +49,10 @@ Rectangle {
         source: "fonts/IBMPlexSans-Regular.ttf"
     }
     FontLoader { source: "fonts/IBMPlexSans-Medium.ttf" }
+    FontLoader {
+        id: nerdSymbols
+        source: "file:///usr/share/fonts/TTF/SymbolsNerdFontMono-Regular.ttf"
+    }
     FontLoader {
         id: materialSymbols
         source: "fonts/MaterialSymbolsRounded-Bar.ttf"
@@ -62,12 +66,12 @@ Rectangle {
         anchors.leftMargin: bar.horizontalInset
         width: bar.compact ? 16 : 24
         height: bar.height
-        text: bar.nerdFontAvailable ? "\uf303" : "Arch"
+        text: "\uf303"
         color: "#a4d5f2"
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        font.family: bar.nerdFontAvailable ? bar.terminalFamily : bar.textFamily
-        font.pixelSize: bar.nerdFontAvailable ? (bar.compact ? 14 : 17) : (bar.compact ? 8 : 12)
+        font.family: nerdSymbols.status === FontLoader.Ready ? nerdSymbols.name : bar.terminalFamily
+        font.pixelSize: bar.compact ? 14 : 17
         Accessible.role: bar.archMenuEnabled ? Accessible.Button : Accessible.StaticText
         Accessible.name: "Menu MyArchLinux"
         Accessible.onPressAction: {

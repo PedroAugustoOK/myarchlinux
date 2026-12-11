@@ -370,8 +370,10 @@ ShellRoot {
             }
 
             function adjustOutput(step: int): bool {
-                if (!audio?.outputAvailable)
-                    return false
+                if (!audio?.outputAvailable) {
+                    levelOsd.showVolumeError()
+                    return true
+                }
                 const level = Math.max(0, Math.min(100, audio.outputVolume + step))
                 audio.setOutputVolume(level)
                 levelOsd.showVolume(level, audio.muted)
@@ -379,8 +381,10 @@ ShellRoot {
             }
 
             function toggleOutputMute(): bool {
-                if (!audio?.outputAvailable)
-                    return false
+                if (!audio?.outputAvailable) {
+                    levelOsd.showVolumeError()
+                    return true
+                }
                 const muted = !audio.muted
                 audio.setMuted(muted)
                 levelOsd.showVolume(audio.outputVolume, muted)

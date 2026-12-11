@@ -33,6 +33,21 @@ hl.bind("PRINT", hl.dsp.exec_cmd(quote_shell(shell_dir .. "screenshot.sh")))
 hl.unbind("ALT + PRINT")
 hl.bind("ALT + PRINT", hl.dsp.exec_cmd(ipc .. "recording toggle"))
 
+-- Replace only the output and display level defaults; retain mic/media keys.
+-- The helper falls back to the original tools if the shell is unavailable.
+local level_control = quote_shell(hypr_dir .. "level_control.py")
+for key, action in pairs({
+    XF86AudioRaiseVolume = "volume-up",
+    XF86AudioLowerVolume = "volume-down",
+    XF86AudioMute = "volume-mute",
+    XF86MonBrightnessUp = "brightness-up",
+    XF86MonBrightnessDown = "brightness-down",
+}) do
+    hl.unbind(key)
+    hl.bind(key, hl.dsp.exec_cmd("/usr/bin/python3 " .. level_control .. " " .. action),
+        { locked = true, repeating = true })
+end
+
 -- Reserve Super+Ctrl for system configuration.
 hl.unbind("SUPER + CTRL + T")
 hl.bind("SUPER + CTRL + T", hl.dsp.exec_cmd(ipc .. "panel toggle themes"))

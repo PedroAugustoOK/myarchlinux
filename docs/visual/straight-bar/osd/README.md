@@ -1,6 +1,8 @@
 # Volume and brightness OSD
 
-A square, lower-center indicator shows an icon, level bar and percentage.
+The 320 × 54 logical-pixel sharp variant of the owner’s reference appears at
+the lower center with a foreground icon, rounded track, circular handle and
+percentage. The surface uses the active theme’s frame, border and accent.
 Mute uses a dimmed bar and the label **Mudo**. A new adjustment replaces the
 current reading and restarts the 1.6-second display timer. The surface
 accepts no keyboard focus and uses a click-through region in Quickshell.
@@ -23,6 +25,34 @@ the desktop preview focused and its panels closed.
 Volume uses the same sample state as the Volume panel. The brightness OSD has
 its own sample value. The Quickshell host exposes explicit IPC commands for
 the same presentation. [Experimental host commands](../runtime-pilots.md#try-the-experimental-bar-in-hyprland).
+
+## Live multimedia keys
+
+The MyArch Hyprland layer routes volume up/down/mute and brightness up/down
+through `level_control.py` and the existing Quickshell IPC handlers. Each
+successful adjustment explicitly shows the OSD, including an unchanged maximum
+or minimum. The brightness service reads the applied hardware level and keeps
+its existing minimum of one raw hardware unit; the displayed rounded percentage
+can therefore be zero even though the backlight is not switched off. A missing
+output or brightness device shows an unavailable message. The original `wpctl`
+and `brightnessctl` actions remain a fallback when the shell cannot accept a
+request; when the shell itself is unavailable no OSD can be displayed. An IPC
+timeout does not repeat the action because its result is unknown. Microphone
+mute and media playback shortcuts are untouched.
+
+The local runtime update is backed up under
+`/usr/local/share/myarchlinux/osd-backups/osd-20261211-hnns1fla/` with prior
+`straight-bar` and `hyprland` directories. Compare and preserve subsequent edits
+before recovering. The atomic directory-exchange procedure in the
+[theme recovery guide](../themes/theme-system.md#validation-and-recovery) can be
+adapted for these two directory names and this backup path, then Hyprland must be
+reloaded and checked for configuration errors. A Quickshell watcher may still
+observe an older exchanged inode: inspect its `/proc/<pid>/fdinfo` inotify
+inode against the available `shell.qml` files before notifying it and verify
+an actual `Reloading configuration` / `Configuration Loaded` log entry. Do not
+assume touching the latest backup caused a reload. The owner should review the
+physical shortcuts, actual volume and brightness levels, icon alignment and
+contrast on the notebook.
 
 [LevelOsd.qml](../../../../experiments/visual/straight-bar/LevelOsd.qml)
 contains the layout and dismissal timer. The brightness glyph adds

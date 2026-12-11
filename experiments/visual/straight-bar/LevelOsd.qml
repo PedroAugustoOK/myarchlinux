@@ -19,7 +19,8 @@ PanelFrame {
 
     objectName: "levelOsd"
     implicitWidth: 320
-    implicitHeight: 46
+    implicitHeight: 54
+    border.color: DesktopTheme.colors.border
     visible: showing
     Accessible.role: Accessible.Indicator
     Accessible.name: showingBrightness ? qsTr("Brilho") : qsTr("Volume")
@@ -39,6 +40,11 @@ PanelFrame {
             : qsTr("Controle de brilho indisponível")
     }
 
+    function showVolumeError(): void {
+        showLevel(0, false, false)
+        statusMessage = qsTr("Controle de volume indisponível")
+    }
+
     function showLevel(value: real, brightness: bool, isMuted: bool) {
         statusMessage = ""
         percentage = Math.max(0, Math.min(100, Math.round(value)))
@@ -56,25 +62,51 @@ PanelFrame {
 
     RowLayout {
         anchors.fill: parent
-        anchors.margins: 12
-        spacing: 10
+        anchors.leftMargin: 18
+        anchors.rightMargin: 18
+        anchors.topMargin: 10
+        anchors.bottomMargin: 10
+        spacing: 14
 
         Text {
+            objectName: "levelOsdIcon"
             text: osd.showingBrightness ? "\ue518" : osd.muted ? "\ue04f" : "\ue050"
-            color: osd.accent
+            color: DesktopTheme.colors.foreground
             font.family: osd.iconFamily
-            font.pixelSize: 21
+            font.pixelSize: 24
         }
 
-        Rectangle {
+        Item {
+            objectName: "levelOsdTrackArea"
             Layout.fillWidth: true
             visible: osd.statusMessage === ""
-            implicitHeight: 5
-            color: DesktopTheme.colors.border
+            implicitHeight: 16
 
             Rectangle {
-                width: parent.width * osd.percentage / 100
-                height: parent.height
+                id: track
+                objectName: "levelOsdTrack"
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: 10
+                radius: height / 2
+                color: DesktopTheme.colors.border
+
+                Rectangle {
+                    objectName: "levelOsdFill"
+                    width: parent.width * osd.percentage / 100
+                    height: parent.height
+                    radius: height / 2
+                    color: osd.muted ? DesktopTheme.colors.muted : osd.accent
+                }
+            }
+
+            Rectangle {
+                objectName: "levelOsdHandle"
+                anchors.verticalCenter: parent.verticalCenter
+                width: 16
+                height: 16
+                radius: 8
+                x: Math.max(0, Math.min(parent.width - width, parent.width * osd.percentage / 100 - width / 2))
                 color: osd.muted ? DesktopTheme.colors.muted : osd.accent
             }
         }
