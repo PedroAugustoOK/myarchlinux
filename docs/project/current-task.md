@@ -48,3 +48,13 @@ The previous shell is backed up at
 [Workspace guide](../visual/straight-bar/workspaces.md) covers behavior,
 privacy and rollback. The preceding clipboard round's automatic restoration,
 Alt+Enter and physical acceptance remain open.
+
+## Follow-up review plan
+
+> Leia o estado do projeto e continue.
+
+The owner authorizes the next bounded task within the approved scope. Review
+this completed delivery against comparison base `d0170e45e96b73af57db2ef1d892e4b1cc6f2e4b`,
+inspect the workspace implementation and tests, rerun the isolated straight-bar
+suite, and record findings and the exact next action. This review does not
+authorize live deployment or physical-seat interaction.
