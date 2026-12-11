@@ -296,6 +296,15 @@ def run(labwc_root, render_node):
             (visual / "hyprland/myarch/bindings.lua").write_bytes(old_binding)
             assert command("hyprctl", "reload") == "ok"
             wait_for("old binding revision", lambda: len(matching("LEFT", 65)) == 1 and not matching("LEFT", 65)[0]["has_description"])
+
+            def binding_shapes():
+                entries = json.loads(command("hyprctl", "-j", "binds"))
+                return sorted((entry.get("key", "").upper(), entry.get("keycode", 0),
+                               entry.get("modmask", 0), entry.get("dispatcher", ""),
+                               bool(entry.get("locked")), bool(entry.get("repeat")),
+                               bool(entry.get("mouse")), entry.get("submap", "")) for entry in entries)
+
+            old_shapes = binding_shapes()
             helper_path = SOURCE.parents[2] / "tools/apply-hyprland-bindings.py"
             spec = importlib.util.spec_from_file_location("binding_deploy", helper_path)
             deploy = importlib.util.module_from_spec(spec)
@@ -304,7 +313,9 @@ def run(labwc_root, render_node):
             assert (backup / "myarch/bindings.lua").read_bytes() == old_binding
             assert command("hyprctl", "reload") == "ok"
             wait_for("deployed binding revision", lambda: len(matching("LEFT", 65)) == 1 and matching("LEFT", 65)[0]["has_description"])
-            print("One-file deployment, private backup and final compositor reload passed")
+            assert binding_shapes() == old_shapes, "binding keys, dispatchers or flags changed"
+            assert all(item.get("has_description") for item in json.loads(command("hyprctl", "-j", "binds")))
+            print("One-file deployment, private backup, binding shape and final reload passed")
 
             assert command("hyprctl", "configerrors") == ""
             assert option("general:gaps_in")["css"] == "5 5 5 5"

@@ -2,7 +2,7 @@
 
 - **Round** `live-shortcut-window`
 - **Roadmap item** [Project-owned Quickshell and desktop integration](../../ROADMAP.md#development-phases)
-- **Status** `Authorized`; next actor: Codex
+- **Status** `Completed`; next actor: owner (physical shortcut window review)
 - **Comparison base** `8ec35cfaf4d877966b6cbcde14568a3ea0819e2b`
 - **Work branch** `main`
 - **Previous round** [Published binding delivery](https://github.com/PedroAugustoOK/myarchlinux/blob/8ec35cfaf4d877966b6cbcde14568a3ea0819e2b/docs/project/current-task.md).
@@ -59,3 +59,46 @@ separate; do not collect or publish private user commands or configuration.
   install the reviewed descriptions and staged shell with separate backups,
   verify the actual Quickshell reload and live panel, restore scale if necessary
   and document recovery and the full test result.
+
+## Delivery and review
+
+- **Status** `Completed`; the implementation checkpoint is `11b7031`. The
+  installed shell and Hyprland modules match the reviewed files. The owner can
+  open the window through **Configuração → Atalhos de teclado** in the central
+  menu. The design, reference hash, update and recovery instructions are in the
+  [shortcuts guide](../visual/straight-bar/shortcuts/README.md).
+- The actual session registered 61 bindings with 61 descriptions, zero duplicate
+  combinations and no Hyprland configuration errors. Opening the new surface
+  through IPC produced the expected layer; its live rendered window showed the
+  current shortcuts, and closing removed the layer. The installed read-only
+  adapter reported the expected 61 entries. A second observation after closure
+  found no inventory process at either end of a 3.5-second interval. The
+  private nested test established dynamic updates, an undescribed user binding,
+  no command leakage, close/reopen and no polling while closed. Physical-seat
+  keyboard and visual acceptance remain open.
+- Before changing watched files, the active monitor scale was captured at 1.0.
+  The Hyprland description installation and explicit reload completed; the
+  original scale was restored and checked. The shell was exchanged from a
+  staged copy of the installed snapshot, preserving unrelated deployed files.
+  The live Quickshell reloaded, and its recent log contained no TypeError,
+  ReferenceError or binding loop messages. The existing Qt/Quickshell version
+  warning is unchanged.
+- Recovery snapshots are `/var/backups/myarch-hyprland/bindings-eup8er44` and
+  `/usr/local/share/myarchlinux/resource-backups/shortcut-window-nlvcpnxc`.
+  The guide gives comparison, rollback, watcher and monitor-scale instructions.
+  No user override was modified and no personal bindings or command arguments
+  were saved to the repository.
+- **Verification:** the Qt straight-bar suite passed 54 cases; five targeted
+  Python checks passed for conversion, bounds, failure and snapshot exchange.
+  The private Hyprland test passed including before/after comparison of keys,
+  dispatcher types and flags (opaque dispatcher arguments cannot be compared
+  this way), live update and output lifecycle. The private scale probe passed at
+  1, 1.25, 1.5 and 2. The complete `python -m unittest discover -s tests -v`
+  run completed 73 entries in 116.053 seconds with the previously documented
+  three failures, two errors and three skips in historical Island and missing
+  ImageMagick/Minflair inputs. The final private comparison ran after that suite.
+- **Review and next action:** the owner reviews appearance, scrolling and
+  keyboard use on the physical notebook. If a user-defined binding lacks a
+  description, the panel intentionally labels it as undescribed; add a
+  description to the binding for a meaningful label. Registered Hyprland binds
+  are in scope; application-internal shortcuts are not discovered.

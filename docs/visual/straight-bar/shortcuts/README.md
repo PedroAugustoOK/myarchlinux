@@ -42,10 +42,30 @@ text, malicious or missing descriptions, keycodes, bounds, timeout and failure.
 A private nested Hyprland test exercises the actual window and a changing user
 binding and verifies polling stops when the panel closes. A separate private
 compositor checks the window bounds at scales 1, 1.25, 1.5 and 2.
-The [active round](../../../project/current-task.md) records deployment, the
-live check and the exact backup. For rollback, compare current files with the
-backup before exchanging the saved and installed shell directories; the
-[documented snapshot exchange](../themes/theme-system.md#validation-and-recovery)
-explains the watcher and the fact that an exchange swaps backup contents.
-Restore the matching Hyprland binding file only after checking for later edits;
-reload may change monitor scale. Never delete an unreconciled backup.
+The live shell was backed up at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-nlvcpnxc/straight-bar`,
+and the prior binding module at
+`/var/backups/myarch-hyprland/bindings-eup8er44/myarch/bindings.lua`.
+The [active round](../../../project/current-task.md) records deployment and the
+live check. Before rollback, compare current files to the installed revision
+and preserve subsequent changes. To reverse the shell exchange, use the tested
+[exchange procedure](../themes/theme-system.md#validation-and-recovery),
+replacing its backup path with
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-nlvcpnxc` and
+its `names` tuple with `('straight-bar',)`. The exchange swaps what the backup
+contains; trigger and verify the watcher as shown in that procedure.
+
+The prior Hyprland module can be staged and restored after the same comparison:
+
+```sh
+backup=/var/backups/myarch-hyprland/bindings-eup8er44
+base=/usr/local/share/myarchlinux/experiments/visual/hyprland/myarch
+sudo install -m 644 "$backup/myarch/bindings.lua" "$base/.bindings-restore.lua"
+sudo mv -f "$base/.bindings-restore.lua" "$base/bindings.lua"
+```
+
+Capture the current monitor scale **before** replacing watched files. Reload
+and verify both the binding inventory and the shell after recovery; restore the
+scale if needed. The previous binding module has no descriptions, so the window
+will correctly label its entries as undescribed if the shell is retained.
+Never delete an unreconciled backup.

@@ -10,7 +10,8 @@ The menu keeps a stable window height while changing submenus.
 The design's main sections are Applications, Appearance, Trigger, Settings,
 Install, Remove, Update and System. Existing launcher, themes, wallpapers,
 clipboard, calendar, notifications, wireless, volume, display and resource
-panels are connected where available. Package and system actions that have no
+panels are connected where available. **Configuração → Atalhos de teclado**
+opens the [live shortcuts window](shortcuts/README.md). Package and system actions that have no
 live implementation are marked **Em breve** and cannot be activated. The
 fixture preview can expose simulated installer surfaces; these are not live
 package management. The System submenu is a visual placeholder: no logout,

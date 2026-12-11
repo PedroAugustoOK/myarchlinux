@@ -114,7 +114,9 @@ Hyprland may reload on file replacement. A reload can restore the configured
 automatic monitor scale; preserve the active scale and keep a TTY/SSH recovery
 path available. The previous restoration backup is `/var/backups/myarch-hyprland/bindings-dldx_ove`;
 the directional-swap installation backup is
-`/var/backups/myarch-hyprland/bindings-vq8n331c`. Inspect `hyprctl configerrors`
+`/var/backups/myarch-hyprland/bindings-vq8n331c`; and the descriptions added
+for the live shortcuts window are backed up at
+`/var/backups/myarch-hyprland/bindings-eup8er44`. Inspect `hyprctl configerrors`
 and `hyprctl binds`, then physically check the shortcuts; a private nested
 compositor cannot establish physical behavior.
 

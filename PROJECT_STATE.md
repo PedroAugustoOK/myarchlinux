@@ -64,6 +64,11 @@ maps the design, tests and evidence.
   Physical keyboard and visual acceptance remain open. The repository laboratory
   also corrects process selection after empty searches and reopening; this
   refinement has not been deployed.
+- **Keyboard shortcuts window.** The [centered shortcuts window](docs/visual/straight-bar/shortcuts/README.md)
+  opens from the central menu, reads the current Hyprland bindings and refreshes
+  only while open. It displays descriptions without exposing or executing bind
+  commands. The live surface and 61 current entries were verified; physical
+  keyboard and visual acceptance remain open.
 - **Level feedback.** The [volume and brightness OSD](docs/visual/straight-bar/osd/README.md)
   uses the same square slider as the Volume and Monitors panels; shortcuts report
   unchanged boundary values. The live Arch mark is a glyph. Physical keyboard
