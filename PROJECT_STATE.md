@@ -51,7 +51,7 @@ maps the design, tests and evidence.
   selects automatic scale again on reload. Music selection and physical
   keyboard acceptance remain open.
 - **Level feedback.** The [volume and brightness OSD](docs/visual/straight-bar/osd/README.md)
-  follows the sharp owner reference and the multimedia shortcuts report even
+  uses the same square slider as the Volume and Monitors panels; shortcuts report
   unchanged boundary values. The live Arch mark is a glyph. Physical keyboard
   and visual acceptance remain open.
 - **Typography.** IBM Plex Sans and Mono, Material Symbols Rounded, Nerd

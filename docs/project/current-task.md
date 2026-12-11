@@ -1008,3 +1008,28 @@
 - Verify both OSD modes and 0/50/100 geometry, muted and theme colors in private
   Qt tests; deploy the reviewed file with a recovery copy and confirm actual
   Quickshell reload using the currently watched inode. Publish result.
+
+### Consistent OSD slider delivery
+
+- Both OSD variants now use the square six-pixel track and twelve-pixel outlined
+  handle of the existing Volume and Monitors controls. Their independent OSD
+  display, timeout, theme, muted and error behavior remain intact.
+- The straight-bar preview passed all 50 Qt cases, including both OSD modes,
+  0/50/100 geometry, muted outline and a theme switch. Three shortcut helper
+  tests and five backlight tests passed. The installed file was compared to
+  its baseline, replaced atomically and matches the reviewed source; its
+  predecessor is saved at
+  `/usr/local/share/myarchlinux/osd-backups/slider-20261211-1vo7udgv/LevelOsd.qml`.
+- The running Quickshell watched the active `shell.qml`; notifying that file
+  produced a verified reload and successful load. Hyprland reported no errors,
+  theme IPC reported no error, and focused live OSD captures confirmed both
+  the volume and brightness indicators use the square styling. Those captures
+  used read-only current-level reports and did not change volume or brightness.
+- **Next action:** owner reviews both OSD sliders and their multimedia keys on
+  the notebook. See the [OSD guide](../visual/straight-bar/osd/README.md) for
+  behavior and recovery.
+- The first complete-suite attempt was externally interrupted (exit 143)
+  during the historical preview. A repeat completed 59 tests with the same
+  three failures, two errors and three skips documented in the previous round:
+  missing ImageMagick capture checks and the existing Island focus and font
+  expectations. The targeted straight-bar tests passed.

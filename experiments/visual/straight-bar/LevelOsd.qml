@@ -80,22 +80,20 @@ PanelFrame {
             objectName: "levelOsdTrackArea"
             Layout.fillWidth: true
             visible: osd.statusMessage === ""
-            implicitHeight: 16
+            implicitHeight: 12
 
             Rectangle {
                 id: track
                 objectName: "levelOsdTrack"
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
-                height: 10
-                radius: height / 2
+                height: 6
                 color: DesktopTheme.colors.border
 
                 Rectangle {
                     objectName: "levelOsdFill"
                     width: parent.width * osd.percentage / 100
                     height: parent.height
-                    radius: height / 2
                     color: osd.muted ? DesktopTheme.colors.muted : osd.accent
                 }
             }
@@ -103,11 +101,12 @@ PanelFrame {
             Rectangle {
                 objectName: "levelOsdHandle"
                 anchors.verticalCenter: parent.verticalCenter
-                width: 16
-                height: 16
-                radius: 8
-                x: Math.max(0, Math.min(parent.width - width, parent.width * osd.percentage / 100 - width / 2))
-                color: osd.muted ? DesktopTheme.colors.muted : osd.accent
+                width: 12
+                height: 12
+                x: (parent.width - width) * osd.percentage / 100
+                color: DesktopTheme.colors.frame
+                border.color: osd.muted ? DesktopTheme.colors.muted : osd.accent
+                border.width: 2
             }
         }
 

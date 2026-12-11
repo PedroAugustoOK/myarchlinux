@@ -1,8 +1,9 @@
 # Volume and brightness OSD
 
 The 320 × 54 logical-pixel sharp variant of the owner’s reference appears at
-the lower center with a foreground icon, rounded track, circular handle and
-percentage. The surface uses the active theme’s frame, border and accent.
+the lower center with a foreground icon, percentage and the same square slider
+style as the Volume and Monitors panels: a six-pixel track and a twelve-pixel
+outlined handle. The surface uses the active theme’s frame, border and accent.
 Mute uses a dimmed bar and the label **Mudo**. A new adjustment replaces the
 current reading and restarts the 1.6-second display timer. The surface
 accepts no keyboard focus and uses a click-through region in Quickshell.
@@ -40,7 +41,11 @@ request; when the shell itself is unavailable no OSD can be displayed. An IPC
 timeout does not repeat the action because its result is unknown. Microphone
 mute and media playback shortcuts are untouched.
 
-The local runtime update is backed up under
+The previous OSD file before the slider styling update is saved at
+`/usr/local/share/myarchlinux/osd-backups/slider-20261211-1vo7udgv/LevelOsd.qml`.
+Compare current and saved files before restoring it, and preserve later edits.
+
+The earlier local runtime update is backed up under
 `/usr/local/share/myarchlinux/osd-backups/osd-20261211-hnns1fla/` with prior
 `straight-bar` and `hyprland` directories. Compare and preserve subsequent edits
 before recovering. The atomic directory-exchange procedure in the
