@@ -110,3 +110,28 @@ Implement a minimal, auditable configuration; validate exact binding combination
   validate a controlled correction for the missing active bindings and the
   desired independent functions. A reload can change monitor scale; do not
   assume it is a complete fix or perform it as part of this report.
+
+## Owner correction: restore missing shortcuts
+
+> Além dessas as binds para alternar entre workspaces também sumiram, revise e corrija tudo.
+
+- **Authorization and base:** correction of the audited binding regressions,
+  including workspace switching, based on `3fb7633327aacdab68901e999ae904e8700404bb`.
+  Resume the same round. The owner authorizes a controlled live correction.
+- Restore the existing documented workspace, focus, window-drag and hardware
+  controls in the running session and reinstate the distinct scratchpad,
+  Dwindle split and pseudo-tiling, and relative workspace wheel operations at
+  their prior shortcuts. Retain the deliberate removal of true duplicate
+  aliases from the original request and preserve the user-owned override.
+- Prepare a one-file, reversible installation for the restored bindings and an
+  explicit final compositor reload with a verified inventory, not just file
+  hashes. Check the live monitor scale before and after; preserve it if reload
+  changes it, without saving output identifiers or personal data. Verify error
+  status, all expected keys, duplicate combinations, service dependencies and
+  user override behavior. Exercise deployment, reload and rollback in a private
+  nested compositor before the live change, with meaningful failure tests.
+- Update the shortcut guide, recovery, state and evidence. Record the live and
+  physical verification separately. Existing unimplemented session-menu and
+  clipboard features, a music application choice and keyboard layout selection
+  are independent product/integration decisions; this round does not invent
+  choices or replace them with simulated behavior.
