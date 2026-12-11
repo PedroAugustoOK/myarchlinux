@@ -58,3 +58,28 @@ this completed delivery against comparison base `d0170e45e96b73af57db2ef1d892e4b
 inspect the workspace implementation and tests, rerun the isolated straight-bar
 suite, and record findings and the exact next action. This review does not
 authorize live deployment or physical-seat interaction.
+
+## Follow-up review result
+
+Reviewed delivery `d3cb8826e3dd271bb15a488872d555fb80f25d3e` against
+the comparison base. No blocking finding was identified in the workspace diff.
+The implementation selects urgent colors from Hyprland's workspace model,
+uses a non-interactive overlay with plain-text titles, and leaves existing
+workspace bindings intact. Static inspection and synthetic results do not
+establish real application urgency or physical interaction. The prior private
+compositor and live checks above were reported by the delivery; they were not
+repeated in this review.
+
+On the Arch notebook, `git diff --check` passed and
+`python -m unittest discover -s tests -p 'test_straight_bar_preview.py' -v`
+passed all 56 Qt cases (Qt 6.12.1, offscreen software). The full
+`python -m unittest discover -s tests -v` ran 84 Python tests with three
+failures, two errors and three skips. Capture checks reported missing `magick`;
+the Island compact focus and notification geometry tests also failed. These
+match the previously recorded categories, not evidence of a workspace regression.
+The two test commands briefly overlapped. No installed files were changed.
+
+**Next action:** the owner can physically check workspace hover, wheel and
+keyboard interaction and trigger real application urgency. Otherwise Codex
+should select another bounded straight-bar task within the approved scope,
+without deploying or changing the live session without applicable authorization.
