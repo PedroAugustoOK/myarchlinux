@@ -2,7 +2,7 @@
 
 - **Round** `hyprland-basic-bindings`
 - **Roadmap item** [Hyprland desktop configuration](../../ROADMAP.md#development-phases)
-- **Status** `Blocked`; next actor: owner (authenticated deployment)
+- **Status** `In progress`; next actor: Codex (owner-requested audit)
 - **Comparison base** `86240c0ab527469fe18a2613fe666f8d296d1c1c`
 - **Work branch** `main`
 - **Previous round** [Published resource selection review](https://github.com/PedroAugustoOK/myarchlinux/blob/86240c0ab527469fe18a2613fe666f8d296d1c1c/docs/project/current-task.md).
@@ -63,3 +63,20 @@ Implement a minimal, auditable configuration; validate exact binding combination
   hashes and live configuration without exposing personal data; update this
   record and the guides with actual results and keep physical acceptance
   separate. Do not reapply or overwrite a divergent installation.
+
+## Owner correction and audit plan
+
+> Apliquei e notei alguns problemas.
+> Algumas configurações básicas para uso do SO sumiram. Verifique tudo atentamente e me traga um relatório.
+
+- **Status** `In progress`; next actor: Codex. The owner confirms application and
+  requests a read-only, thorough report, not a configuration change.
+- Compare pre-consolidation and current source, installed files and, where
+  accessible read-only, the actual compositor bindings, errors and output
+  state. Separate removed aliases from lost functionality, pre-existing gaps,
+  reload side effects, declared dependencies and runtime observations. Audit
+  the limitations of the previous tests and documentation; do not assume a
+  missing binding establishes that a function is unavailable everywhere.
+- Publish the findings and evidence with practical impact, uncertainty,
+  recovery references and proposed next steps. Preserve the current installed
+  configuration and user overrides; do not deploy or reload during this audit.
