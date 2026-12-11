@@ -2416,7 +2416,7 @@ TestCase {
         const arch = findChild(preview, "archLogo")
         tryCompare(bar, "width", data.width)
         tryCompare(bar, "textFamily", "IBM Plex Sans")
-        compare(bar.height, 26)
+        compare(bar.height, 34)
         compare(bar.radius, 0)
         compare(time.text, "23:27")
         compare(date.text, "qui. 3 dez")
@@ -2485,7 +2485,7 @@ TestCase {
         tryCompare(workspaces, "contentX", 0)
         const image = grabImage(preview.contentItem)
         compare(image.pixel(0, 0), bar.border.color)
-        compare(image.pixel(data.width - 1, 25), bar.border.color)
-        compare(image.pixel(0, 26), preview.color)
+        compare(image.pixel(data.width - 1, 33), bar.border.color)
+        compare(image.pixel(0, 34), preview.color)
     }
 }

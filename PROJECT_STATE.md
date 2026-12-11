@@ -59,7 +59,7 @@ maps the design, tests and evidence.
   opacity remain separately managed. Rounded remains future design work.
   [Design and precedence](docs/project/hyprland/design.md).
 - **Floating straight bar.** The live bar has 10 logical pixel top and side
-  margins and reserves 36 pixels, leaving a 10 pixel gap to tiled windows.
+  margins, measures 34 pixels high and reserves 44 pixels, leaving a 10 pixel gap to tiled windows.
   Scale and output replacement were checked privately; physical review remains
   open. The bar margin is currently a fixed value, independent of personal
   changes to Hyprland gaps.

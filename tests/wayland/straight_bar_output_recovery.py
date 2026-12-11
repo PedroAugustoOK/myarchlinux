@@ -103,7 +103,7 @@ def run_probe(labwc, render_node):
 
         host = start(cleanup, ["quickshell", "--no-color", "-n", "-p", "/lab/shell.qml"], "quickshell")
         wait_for("bar on original output", lambda: layer_outputs(BAR) == [original])
-        assert monitors()[original]["reserved"] == [0, 36, 0, 0], "Original bar reservation"
+        assert monitors()[original]["reserved"] == [0, 44, 0, 0], "Original bar reservation"
         ipc = ["quickshell", "ipc", "--pid", str(host.pid)]
         wait_for("launcher IPC registration", lambda: "target launcher" in command(*ipc, "show"))
         assert command("hyprctl", "output", "create", "headless", SECOND_OUTPUT) == "ok"
@@ -120,7 +120,7 @@ def run_probe(labwc, render_node):
         wait_for("original output removal", lambda: set(monitors()) == {SECOND_OUTPUT})
         wait_for("bar on replacement output", lambda: layer_outputs(BAR) == [SECOND_OUTPUT])
         assert not layer_outputs(LAUNCHER), "Launcher closed on output removal"
-        assert monitors()[SECOND_OUTPUT]["reserved"] == [0, 36, 0, 0], "Replacement bar reservation"
+        assert monitors()[SECOND_OUTPUT]["reserved"] == [0, 44, 0, 0], "Replacement bar reservation"
         assert command(*ipc, "show").splitlines().count("target launcher") == 1
 
         assert command(*ipc, "call", "panel", "toggle", "archMenu") == "true"

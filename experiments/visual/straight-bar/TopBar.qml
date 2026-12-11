@@ -39,7 +39,7 @@ Rectangle {
     readonly property string terminalFamily: "Symbols Nerd Font Mono"
     readonly property bool nerdFontAvailable: nerdSymbols.status === FontLoader.Ready || Qt.fontFamilies().includes(terminalFamily)
 
-    implicitHeight: 26
+    implicitHeight: 34
     color: DesktopTheme.colors.bar
     radius: DesktopTheme.windowRadius
     border.width: DesktopTheme.windowBorder

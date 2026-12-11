@@ -252,7 +252,7 @@ def run(labwc_root, render_node):
                 pixels, stride, channels = pixbuf.get_pixels(), pixbuf.get_rowstride(), pixbuf.get_n_channels()
                 target = bytes.fromhex(entry["colors"]["bar"][1:])
                 matches = sum(pixels[y * stride + x * channels:y * stride + x * channels + 3] == target
-                              for y in range(min(26, pixbuf.get_height())) for x in range(pixbuf.get_width()))
+                              for y in range(min(44, pixbuf.get_height())) for x in range(pixbuf.get_width()))
                 assert matches > 500, (entry["id"], matches)
             assert command(*ipc, "theme", "apply", "lavender") == "true"
             wait_for("default theme restored after screenshots", lambda: theme_status()["current"] == "lavender"
@@ -388,8 +388,8 @@ def run(labwc_root, render_node):
             bar_layer = next(item for values in layers.values() for level in values["levels"].values()
                              for item in level if item["namespace"] == "myarch-straight-bar")
             assert (bar_layer["x"], bar_layer["y"], bar_layer["w"], bar_layer["h"]) == (
-                output["x"] + 10, output["y"] + 10, output["width"] / output["scale"] - 20, 26)
-            assert output["reserved"][1] == 36
+                output["x"] + 10, output["y"] + 10, output["width"] / output["scale"] - 20, 34)
+            assert output["reserved"][1] == 44
             assert left["at"][1] - border - (bar_layer["y"] + bar_layer["h"]) == 10
             assert (left_edge, between, top_edge, right_edge, bottom_edge) == (10, 10, 10, 10, 10), (
                 left_edge, between, top_edge, right_edge, bottom_edge)
