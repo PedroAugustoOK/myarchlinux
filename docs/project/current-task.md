@@ -994,3 +994,17 @@
   three skips, matching the previously recorded historical Island focus and
   Noto Sans expectations plus missing ImageMagick capture checks. The targeted
   OSD, brightness, binding, theme and private Wayland checks passed.
+
+## Consistent OSD level indicator
+
+> Arrume o slider para o mesmo do resto do SO. (Dos dois OSD)
+
+- **Authorization and base:** the owner asks to align both volume and brightness
+  OSD sliders with the other system controls. Base `496f800`, on `main`.
+- Match the existing square `PanelLevel` used by the volume and monitor panels:
+  six-pixel square track, themed progress, and a twelve-pixel square handle
+  with frame-colored interior and a two-pixel accent or muted outline. Preserve
+  the noninteractive OSD, shortcut behavior, timer, theme and error states.
+- Verify both OSD modes and 0/50/100 geometry, muted and theme colors in private
+  Qt tests; deploy the reviewed file with a recovery copy and confirm actual
+  Quickshell reload using the currently watched inode. Publish result.
