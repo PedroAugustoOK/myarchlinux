@@ -371,6 +371,19 @@ def run(labwc_root, render_node):
             windows.sort(key=lambda client: client["at"][0])
             left, right = windows
             assert left["at"][0] < right["at"][0], "expected horizontally tiled windows"
+            output = json.loads(command("hyprctl", "-j", "monitors"))[0]
+            border = option("general:border_size")["int"]
+            left_edge = left["at"][0] - border - output["x"]
+            between = right["at"][0] - (left["at"][0] + left["size"][0]) - 2 * border
+            top_edge = left["at"][1] - border - output["y"] - output["reserved"][1]
+            right_edge = output["x"] + output["width"] / output["scale"] - (
+                right["at"][0] + right["size"][0] + border)
+            bottom_edge = output["y"] + output["height"] / output["scale"] - (
+                left["at"][1] + left["size"][1] + border)
+            assert (left_edge, between, top_edge, right_edge, bottom_edge) == (10, 10, 10, 10, 10), (
+                left_edge, between, top_edge, right_edge, bottom_edge)
+            print("Tiled gaps match at 10 logical pixels around windows and bar")
+
             assert command("hyprctl", "dispatch", 'hl.dsp.focus({ window = "address:' +
                            left["address"] + '" })') == "ok"
             original = {window["address"]: window["at"] for window in windows}

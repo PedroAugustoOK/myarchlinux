@@ -47,7 +47,7 @@ maps the design, tests and evidence.
 - **Hyprland configuration.** The [guide and category index](docs/project/hyprland-configuration.md)
   map the installed entry point, 12 versioned system modules, optional personal
   files and final `myarch.lua`. The unused generated example was archived.
-  A personal monitor rule keeps the notebook at 100% on reload. Live theme
+  A personal monitor rule keeps the notebook at 100% on reload. Tiled windows use a measured 10 logical pixel gap between borders, screen edges and the reserved bar. Live theme
   changes respect personal border colors. The [61 shortcuts](docs/project/hyprland-keybindings.md)
   were preserved through migration. The new shortcuts-window binding brings the active count to 62 without duplicates or configuration errors.
   The [earlier regression](docs/audits/2026-12-11-hyprland-bindings-regression.md)

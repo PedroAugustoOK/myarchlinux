@@ -3,7 +3,7 @@ hl.config({
     general = {
         layout = "dwindle",
         gaps_in = 5,
-        gaps_out = 20,
+        gaps_out = 10,
         resize_on_border = false,
         allow_tearing = false,
     },
