@@ -930,3 +930,25 @@
   but resolves DejaVu Sans. These are separate from the passing typography,
   greeter, theme and straight-bar checks; no system package was added just to
   change the historical test environment.
+
+## Volume and brightness OSD redesign
+
+> Deixei o design do controle osd de volume e brilho na pasta de downloads.
+> Eles devem aparecer sempre que usar os atalhos, mesmo que o volume ou brilho já esteja em 100& ou 0% (para confirmação visual) Além disso substitua o texto "arch" na bar e deixe o ícone do Arch no lugar.
+
+- **Authorization and base:** the owner explicitly requests the reference
+  redesign, live shortcut behavior and Arch mark. Base `3a09e94`, on `main`.
+  The supplied image matches the already archived OSD reference byte for byte.
+- Follow its sharp variant consistently with the established straight-bar
+  design: foreground icon, rounded track and handle, percentage and themed
+  border/background. Keep the transient click-through surface and error state.
+- Route the multimedia shortcut actions through explicit MyArch bindings and
+  existing shell services, with a safe fallback if the shell is unavailable;
+  show the current result on every successful shortcut, including unchanged
+  boundary values. Preserve the existing safe hardware brightness minimum.
+- Ensure the installed Nerd Symbols Arch glyph loads even when the running Qt
+  process predates package installation; retain accessible menu behavior.
+- Test geometry, theming, timer restart, volume and brightness boundaries,
+  repeated input, fallback and logo loading in private Qt/Wayland environments.
+  Apply reviewed runtime files with recovery, verify the live session without
+  changing actual volume or brightness, document physical-seat checks and push.
