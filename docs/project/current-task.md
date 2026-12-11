@@ -715,3 +715,20 @@
   **Next action:** open a fresh Neovim instance, try a Python breakpoint with
   Space d b / Space d c and a project task with Space o o; check QML completion
   and diagnostics in the actual Quickshell sources before refining import paths.
+
+## System theme architecture review
+
+> Agora vamos revisar as formas como os temas do sistema do funcionam e como podemos melhorar ele.
+
+- **Authorization:** inspect the existing system-theme behavior, research
+  relevant interfaces and recommend improvements. Comparison base `6fecbb6`;
+  work on `main`. This is a read-only system review and documentation round;
+  proposals are not implementation decisions.
+- Trace theme definitions, selection, persistence, startup, application to
+  Quickshell, Hyprland, Foot, GTK/Nautilus and Neovim, and wallpaper behavior.
+  Inspect actual installed files and active state without changing them.
+- Review upstream interface documentation and relevant existing tests; verify
+  important hypotheses in an isolated environment where practical. Distinguish
+  evidence, inferred risks and pending physical acceptance.
+- Record a prioritized improvement plan with migration and compatibility
+  considerations, update the handoff, and publish the reviewed findings.
