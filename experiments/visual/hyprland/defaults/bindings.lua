@@ -41,6 +41,7 @@ for key, data in pairs({
         { locked = true, repeating = true })
 end
 
+bind("SUPER + CTRL + C", hl.dsp.exec_cmd(ipc .. "panel toggle capture"), "Abrir menu de captura")
 bind("SUPER + CTRL + K", hl.dsp.exec_cmd(ipc .. "panel toggle shortcuts"), "Mostrar atalhos de teclado")
 bind("SUPER + CTRL + T", hl.dsp.exec_cmd(ipc .. "panel toggle themes"), "Escolher tema")
 bind("SUPER + CTRL + Space", hl.dsp.exec_cmd(ipc .. "panel toggle wallpapers"), "Escolher papel de parede")

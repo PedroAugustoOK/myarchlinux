@@ -11,9 +11,15 @@ Popup {
     required property string iconFamily
     property var availableTargets: null
     property bool showPreviewShortcuts: true
+    property bool captureMode: false
     signal openRequested(string target)
 
-    readonly property var menuEntries: [
+    readonly property var menuEntries: captureMode ? [
+        { title: qsTr("Capturar tela"), glyph: "\ue3f4", target: "screenshot" },
+        { title: qsTr("Gravar tela"), glyph: "\ue04b", target: "record" },
+        { title: qsTr("Copiar texto"), glyph: "\ue873", target: "text" },
+        { title: qsTr("Selecionar cor"), glyph: "\ue3b7", target: "color" }
+    ] : [
         { title: qsTr("Aplicativos"), glyph: "\uf009", nerd: true, target: "launcher" },
         { title: qsTr("Aparência"), glyph: "\uf1fc", nerd: true, separator: true, children: [
             { title: qsTr("Temas"), glyph: "\ue3f4", target: "themes" },
@@ -23,7 +29,8 @@ Popup {
             { title: qsTr("Área de transferência"), glyph: "\ue873", target: "clipboard", shortcut: "F3" },
             { title: qsTr("Emojis"), glyph: "\uea22", target: "emoji", shortcut: "F6" },
             { title: qsTr("Calendário"), glyph: "\ue878", target: "calendar" },
-            { title: qsTr("Notificações"), glyph: "\ue7f5", target: "notifications" }
+            { title: qsTr("Notificações"), glyph: "\ue7f5", target: "notifications" },
+            { title: qsTr("Captura"), glyph: "\ue3f4", target: "capture" }
         ] },
         { title: qsTr("Configuração"), glyph: "\uf013", nerd: true, children: [
             { title: "Wi-Fi", glyph: "\ue63e", target: "wifi" },
@@ -58,13 +65,13 @@ Popup {
     readonly property int preferredWidth: 308
     readonly property int rowHeight: compact ? 27 : 38
     // Keep the window steady when switching between the root and submenus.
-    readonly property int preferredHeight: 52 + 8 * (rowHeight + 2) + 3 * 7
-    property bool compact: parent.height < 260
+    readonly property int preferredHeight: captureMode ? 52 + 4 * (rowHeight + 2) : 52 + 8 * (rowHeight + 2) + 3 * 7
+    property bool compact: (parent?.height ?? 600) < 260
     property int groupIndex: -1
 
     objectName: "archMenu"
-    width: Math.min(preferredWidth, parent.width - 16)
-    height: Math.min(preferredHeight, parent.height - 16)
+    width: Math.min(preferredWidth, (parent?.width ?? preferredWidth + 16) - 16)
+    height: Math.min(preferredHeight, (parent?.height ?? preferredHeight + 16) - 16)
     padding: 12
     focus: true
     closePolicy: groupIndex < 0 ? Popup.CloseOnEscape : Popup.NoAutoClose
@@ -131,7 +138,7 @@ Popup {
             Label {
                 objectName: "archMenuHeading"
                 Layout.fillWidth: true
-                text: menu.groupIndex < 0 ? qsTr("Ir…") : menu.rootEntries[menu.groupIndex].title + "…"
+                text: menu.groupIndex < 0 ? (menu.captureMode ? qsTr("Captura…") : qsTr("Ir…")) : menu.rootEntries[menu.groupIndex].title + "…"
                 color: DesktopTheme.colors.muted
                 font.family: menu.fontFamily
                 font.weight: Font.Normal

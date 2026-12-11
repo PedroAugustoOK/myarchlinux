@@ -49,7 +49,7 @@ maps the design, tests and evidence.
   files and final `myarch.lua`. The unused generated example was archived.
   A personal monitor rule keeps the notebook at 100% on reload. Tiled windows use a measured 10 logical pixel gap between borders, screen edges and the reserved bar. Live theme
   changes respect personal border colors. The [61 shortcuts](docs/project/hyprland-keybindings.md)
-  were preserved through migration. The new shortcuts-window binding brings the active count to 62 without duplicates or configuration errors.
+  were preserved through migration. The new shortcuts-window binding brings the active count to 63 without duplicates or configuration errors.
   The [earlier regression](docs/audits/2026-12-11-hyprland-bindings-regression.md)
   and recovery are recorded separately. Five application roles are read at
   launch. The future picker, music selection and physical checks remain open.
@@ -70,6 +70,11 @@ maps the design, tests and evidence.
   Physical keyboard and visual acceptance remain open. The repository laboratory
   also corrects process selection after empty searches and reopening; this
   refinement has not been deployed.
+- **Capture menu.** Super+Ctrl+C opens the centered capture menu with
+  screenshot, recording, OCR and color selection. The
+  [capture guide](docs/visual/straight-bar/capture.md) covers dependencies,
+  privacy, tests and recovery. Real pointer selection and paste remain for
+  physical acceptance.
 - **Keyboard shortcuts window.** The [centered shortcuts window](docs/visual/straight-bar/shortcuts/README.md)
   opens from the central menu, reads the current Hyprland bindings and refreshes
   only while open. It displays descriptions without exposing or executing bind

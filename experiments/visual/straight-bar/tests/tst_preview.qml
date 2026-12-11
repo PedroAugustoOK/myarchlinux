@@ -11,6 +11,35 @@ TestCase {
         return [ { tag: "wide", width: 1100 }, { tag: "compact", width: 320 } ]
     }
 
+    function test_capture_menu() {
+        const windowComponent = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(windowComponent.status, Component.Ready, windowComponent.errorString())
+        const preview = createTemporaryObject(windowComponent, test, { width: 800, height: 600 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const menuComponent = Qt.createComponent(Qt.resolvedUrl("../ArchMenu.qml"))
+        compare(menuComponent.status, Component.Ready, menuComponent.errorString())
+        const menu = createTemporaryObject(menuComponent, test, {
+            parent: preview.contentItem, fontFamily: "sans-serif", iconFamily: "sans-serif", captureMode: true
+        })
+        verify(menu)
+        compare(menu.entries.map(entry => entry.target), ["screenshot", "record", "text", "color"])
+        let selected = ""
+        menu.openRequested.connect(target => selected = target)
+        menu.open()
+        tryCompare(menu, "opened", true)
+        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Return)
+        compare(selected, "text")
+        tryCompare(menu, "visible", false)
+        menu.open()
+        tryCompare(menu, "opened", true)
+        keyClick(Qt.Key_Escape)
+        tryCompare(menu, "visible", false)
+    }
+
     function test_shell_borders_follow_theme() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

@@ -20,6 +20,7 @@ project defaults and can differ from user overrides.
 | Super+Shift+N | Open the default editor. |
 | Super+Space | Toggle the application launcher. |
 | Super+Alt+Space | Toggle the central menu. |
+| Super+Ctrl+C | Toggle the capture menu. |
 | Super+Ctrl+K | Toggle the keyboard shortcuts window. |
 | Super+Ctrl+T | Toggle the theme selector. |
 | Super+Ctrl+Space | Toggle the wallpaper selector. |

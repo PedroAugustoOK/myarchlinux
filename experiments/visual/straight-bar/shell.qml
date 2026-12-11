@@ -395,7 +395,7 @@ ShellRoot {
             readonly property alias levelDisplay: levelOsd
             readonly property var audio: audioBackend.item
             readonly property var panels: Object.assign(
-                { archMenu, record, calendar, clipboard, wifi, bluetooth, volume, monitor, resources, shortcuts,
+                { archMenu, capture, record, calendar, clipboard, wifi, bluetooth, volume, monitor, resources, shortcuts,
                     notifications, ai: agent, systemTray: tray },
                 shell.desktopAppearance ? { themes, wallpapers } : {})
             screen: modelData
@@ -479,7 +479,7 @@ ShellRoot {
                         Hyprland.dispatch(`workspace ${workspace}`)
                 }
                 onPanelRequested: name => barWindow.togglePanel(name,
-                    ["archMenu", "calendar", "notifications", "ai", "resources"].includes(name))
+                    ["archMenu", "capture", "calendar", "notifications", "ai", "resources"].includes(name))
             }
 
             PanelWindow {
@@ -595,6 +595,59 @@ ShellRoot {
                         "/usr/bin/python3", Quickshell.shellDir + "/screenrecord.py",
                         "start", mode, audio ? "audio" : "silent"
                     ])
+                }
+            }
+
+            Timer {
+                id: captureDelay
+                property string action: ""
+                interval: 220
+                onTriggered: {
+                    if (action === "screenshot") {
+                        Quickshell.execDetached([Quickshell.shellDir + "/screenshot.sh"])
+                    } else if (action === "record") {
+                        barWindow.togglePanel("record", true)
+                    } else if (!captureProcess.running) {
+                        captureProcess.command = ["/usr/bin/python3", Quickshell.shellDir + "/capture_action.py", action]
+                        captureProcess.running = true
+                    } else {
+                        shell.recordingMessage = qsTr("Uma captura já está em andamento.")
+                        recordingNoticeTimer.restart()
+                    }
+                }
+            }
+            Process {
+                id: captureProcess
+                stderr: StdioCollector { id: captureError }
+                onExited: (code, status) => {
+                    if (code !== 0 || status !== 0) {
+                        shell.recordingMessage = captureError.text.trim() || qsTr("Não foi possível concluir a captura.")
+                        recordingNoticeTimer.restart()
+                    }
+                }
+            }
+            BarPanelSurface {
+                id: capture
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight + barWindow.margins.top
+                centered: true
+                verticallyCentered: true
+                preferredWidth: capturePanel.preferredWidth
+                preferredHeight: capturePanel.preferredHeight
+                WlrLayershell.namespace: "myarch-capture"
+                panel: ArchMenu {
+                    id: capturePanel
+                    parent: capture.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
+                    captureMode: true
+                    showPreviewShortcuts: false
+                    onOpenRequested: target => {
+                        captureDelay.action = target
+                        captureDelay.restart()
+                    }
                 }
             }
 

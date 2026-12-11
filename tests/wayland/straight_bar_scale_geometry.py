@@ -16,7 +16,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 PANELS = {
-    "archMenu": "myarch-arch-menu", "record": "myarch-screenrecord",
+    "archMenu": "myarch-arch-menu", "capture": "myarch-capture", "record": "myarch-screenrecord",
     "calendar": "myarch-calendar", "clipboard": "myarch-clipboard",
     "wifi": "myarch-wifi", "bluetooth": "myarch-bluetooth",
     "volume": "myarch-volume", "monitor": "myarch-monitor", "resources": "myarch-resources",

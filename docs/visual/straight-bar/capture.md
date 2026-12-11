@@ -7,6 +7,26 @@ runtime is `/usr/local/share/myarchlinux/experiments/visual/`.
 
 ## Use
 
+Press **Super+Ctrl+C** to open the centered capture menu. It is also available
+under **Acionar → Captura** in the central menu. Choose **Capturar tela** for
+Omasnap or **Gravar tela** for the existing recording options.
+
+Choose **Copiar texto** and select a rectangle. MyArch freezes the display
+briefly with Hyprpicker, selects with Slurp, captures to memory with Grim and
+recognizes text with Tesseract. Successful, nonempty text is copied with
+wl-copy. **Selecionar cor** opens Hyprpicker and copies the selected color in
+hexadecimal. Escape cancels selection without changing the clipboard. OCR and
+color selection are serialized. The menu closes before selecting.
+
+The default OCR languages are Portuguese and English (`por+eng`). Set
+`MYARCH_OCR_LANGS` in the graphical session environment to choose installed
+Tesseract languages. Use `tesseract --list-langs` to check them. OCR accuracy
+depends on language, resolution and layout. The 150 ms wait for the freeze
+surface is a heuristic and does not establish readiness on all hardware.
+The shell reports failures and successful clipboard operations without logging
+recognized text. The image is held in memory during the operation.
+
+
 - Press **Print**, then drag a region or select a window in Omasnap. Its
   preview/editor provides annotation and editing. Screenshots default to
   `~/Pictures/Screenshots`; `OMASNAP_SCREENSHOT_DIR` overrides that location.
@@ -26,7 +46,7 @@ GPU configurations still needs hardware-specific validation.
 
 ## Dependencies and sources
 
-On the notebook, `gpu-screen-recorder` 6.2.1-1, `slurp` 1.5.0-2,
+The capture menu also uses `hyprpicker`, `tesseract`, `tesseract-data-por` and `tesseract-data-eng`. On the notebook, `gpu-screen-recorder` 6.2.1-1, `slurp` 1.5.0-2,
 `layer-shell-qt`, `wl-clipboard`, `grim` and `intel-media-driver` were
 installed from the Arch repositories. Intel's media driver supports the
 notebook's Alder Lake GPU. The built and pacman-managed Omasnap 1.27.0-3
@@ -74,3 +94,33 @@ screen for errors. A prior direct installation produced a transient
 `Permission denied` error overlay; after the installed file was confirmed
 readable, a reload cleared the overlay. A read during installation is the
 likely cause, but the timing was not independently traced.
+
+## Capture menu verification and recovery
+
+The owner's Downloads document, “Implementação de OCR e captura de cor no Arch
+Linux.md”, SHA-256
+`2c5e3c90f0433f1a15785443e278f931d9e62fcb6f2d9dc34d8cff373c4d6043`,
+was used as behavioral reference. MyArch invokes its own code. Its freeze
+process is scoped to the operation and is cleaned up on ordinary completion,
+cancellation and handled errors. An abruptly killed process can require manual
+inspection. Selection cancellation and Slurp errors both appear as cancellation.
+A Hyprpicker selection that exits without output is treated as cancellation.
+
+The new packages `hyprpicker` and `tesseract-data-por` were installed from
+Arch Extra. The 55-case Qt suite and synthetic OCR/color tests passed. A
+Portuguese text image was recognized with the installed Tesseract data.
+Private Hyprland verified the menu, keyboard binding, existing shortcuts and
+scales 1 through 2. Physical selection, clipboard paste, real applications and
+multi-monitor or fractional-scale OCR remain to be checked.
+
+For recovery, preserve later changes and compare the installed files. The
+previous binding module is
+`/var/backups/myarch-hyprland/capture-e54sp6m1/bindings.lua` and the previous
+shell snapshot is
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-lyzqm6rz/straight-bar`.
+Stage and rename the binding backup to the installed
+`hyprland/defaults/bindings.lua`, and use the
+[snapshot exchange procedure](themes/theme-system.md#validation-and-recovery)
+for the shell with `names = ('straight-bar',)`. Check the watcher reload,
+`hyprctl configerrors`, shortcuts and monitor scale. Keep the added packages
+unless their other consumers have been reviewed.
