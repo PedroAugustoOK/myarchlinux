@@ -754,3 +754,25 @@
   bounded improvement: recoverable theme application with per-adapter status,
   direct retry and isolated failure-injection tests; retain current theme IDs
   and visual design during that work.
+
+## Theme system improvements
+
+> Faça tudo, leve o tempo que for.
+
+- **Authorization:** implement the five prioritized improvements from the
+  preceding system-theme review, including their investigation and verification.
+  Comparison base `55c65fa`; work on `main`. Protect existing user settings,
+  wallpapers, applications and desktop session; retain the six existing IDs.
+- Make theme application recoverable with explicit requested/applying/applied
+  state, per-adapter results and retry, safe serialization and preservation of
+  last-known-good state; exercise partial failures and rapid changes privately.
+- Introduce a validated, versioned declarative palette contract and migrate the
+  six existing themes without losing settings; preserve the four-color legacy
+  output and avoid executing theme-supplied code or installing assets.
+- Finish theme coverage in current shell surfaces and improve terminal, Neovim
+  and Nautilus adapters while honoring user settings. Investigate feasible
+  browser, GTK/Qt and greeter integration separately before applying any change.
+- Verify unit, private Qt and real nested-session behavior, recovery, wallpaper
+  persistence, multi-scale colors and relevant failure paths. Record actual
+  coverage and limitations. Deploy tested changes safely to the notebook,
+  preserving custom configuration, provide recovery and publish the result.
