@@ -1135,3 +1135,22 @@
   recreate the profile after a verified login if it becomes stale. When ready
   to switch, finish other sessions sharing the same Codex home and run
   `cx-switch 1`. [Recovery guide](arch-reinstall.md#restore-the-codex-account-switcher).
+
+## Register additional Codex accounts
+
+> quero fazer log out nessa e login em outra para salvar no cx-witch 2 e depois outra no cx-switch 3
+
+- **Authorization and base:** prepare and save two additional ChatGPT accounts
+  as `cx-switch` profiles 2 and 3 without losing profile 1; base `de6c652` on
+  `main`. The owner must personally authenticate each account. Existing slots 2
+  and 3 were checked and are empty; profile 1 and the active session exist.
+- Provide a safe interactive local workflow that authenticates each account in
+  a private isolated Codex home, writes exactly one owner-only numbered profile,
+  refuses overwriting existing profiles, and leaves the current session intact.
+  The user enters any browser/device authorization code directly on their own
+  machine; do not capture or publish codes, tokens or account identifiers.
+- Verify the workflow with synthetic credentials and a fake Codex executable,
+  including failure, existing profiles and private permissions. Install the
+  reviewed helper, then have the owner perform each actual browser login from a
+  separate terminal. Confirm numbered files without revealing credentials and
+  record any pending owner action.
