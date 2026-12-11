@@ -96,19 +96,18 @@ Do not overwrite the user's unrelated `~/.config/hypr/hyprland.lua`.
 
 ## Apply the reviewed binding revision
 
-The binding consolidation is prepared but not yet installed on the notebook.
+The consolidated files are installed, but the running session showed an
+incomplete binding inventory. See the [regression audit](../audits/2026-12-11-hyprland-bindings-regression.md)
+before attempting recovery or another deployment.
 The [one-time helper](../../tools/apply-hyprland-bindings.py) checks the exact
 reviewed source and installed hashes before writing, saves both installed files
 under a new private `/var/backups/myarch-hyprland/bindings-*` directory, and
 replaces each file atomically. It refuses divergent input and attempts to
 restore changed files if a normal deployment error occurs. It does not modify
-the user override. Run from the repository after reviewing the files:
+the user override. It was already applied to this installation; do not run it
+again, because it requires the previous file hashes and will refuse a mismatch.
 
-```sh
-sudo python3 tools/apply-hyprland-bindings.py
-```
-
-Save the backup path printed by the helper. Hyprland may automatically reload
+The helper prints the backup path. Hyprland may automatically reload
 between the two file replacements; a reload can restore the configured automatic
 monitor scale, as described above. Do this with a TTY/SSH recovery path available.
 Afterward inspect `hyprctl configerrors` and `hyprctl binds` from the active
@@ -144,8 +143,9 @@ invalid Lua reporting and recovery, and verifies the bar startup is not repeated
 `tests/test_hyprland_default_apps.py` launches private stub desktop entries to
 check every automatic and explicit role, validation and missing-default errors.
 
-The previous deployed binding files matched the pre-consolidation source. The
-consolidated bindings were verified in a private nested compositor; deployment
-and physical keyboard acceptance are tracked in the active round. Application
+The consolidated bindings passed a private nested compositor test, but the
+post-deployment active session had only 20 registered bindings instead of the
+51 observed in a fresh private compositor. The audit records the affected keys
+and unproven cause; physical keyboard acceptance remains open. Application
 resolution was previously inspected without launching the owner's applications.
 Selection of a music player remains open.

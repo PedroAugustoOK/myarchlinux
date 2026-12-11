@@ -80,3 +80,33 @@ Implement a minimal, auditable configuration; validate exact binding combination
 - Publish the findings and evidence with practical impact, uncertainty,
   recovery references and proposed next steps. Preserve the current installed
   configuration and user overrides; do not deploy or reload during this audit.
+
+### Audit result
+
+- **Status** `Changes requested`; next actor: owner to review the report and
+  select a corrective action. Read-only audit completed. No live configuration
+  was changed. The [full report](../audits/2026-12-11-hyprland-bindings-regression.md)
+  distinguishes observed active bindings, removed features, existing gaps,
+  dependencies, hypotheses and test limits.
+- The owner applied the files; both installed binding modules match the
+  reviewed repository source. The running MyArch compositor reported only 20
+  binds and no config errors, versus 51 with the full current configuration in
+  a fresh private compositor. Focus arrows, all numbered workspace and move
+  shortcuts, pointer drag/resize, microphone mute and four playback keys are
+  absent at runtime. Physical key behavior was not tested.
+- A deliberately staged private replacement produced an equivalent
+  intermediate state, but the second replacement reloaded correctly in that
+  experiment; one independent run of the actual helper also loaded all 51.
+  Therefore the incomplete runtime matches a partial reload hypothesis, but
+  the exact cause is unproven. The helper checked disk content, not the live
+  binding inventory, and the former nested test did not exercise its two-file
+  deployment; these were gaps in the previous validation.
+- The prior review also removed the separate scratchpad, Dwindle split,
+  pseudo-tiling and relative mouse-wheel workspace operations without
+  establishing they were unneeded. The report separately identifies aliases,
+  prior system-menu limitations, actual dependency resolution and the current
+  monitor/keyboard observations. The user override remained unchanged.
+- Recommended next action: review the report with the owner, then plan and
+  validate a controlled correction for the missing active bindings and the
+  desired independent functions. A reload can change monitor scale; do not
+  assume it is a complete fix or perform it as part of this report.

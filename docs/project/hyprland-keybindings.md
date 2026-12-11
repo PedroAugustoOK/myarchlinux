@@ -3,8 +3,9 @@
 These are the project defaults in [bindings.lua](../../experiments/visual/hyprland/myarch/bindings.lua).
 Super is the Windows/logo key. The user-owned `~/.config/hypr/myarch.lua`
 loads last and can change these bindings. The guide describes the repository
-version; see the [configuration guide](hyprland-configuration.md) for the
-installed version, overrides and recovery.
+version; the [active-session audit](../audits/2026-12-11-hyprland-bindings-regression.md)
+records intended bindings currently missing from the running compositor. See
+the [configuration guide](hyprland-configuration.md) for overrides and recovery.
 
 ## Applications and shell
 
