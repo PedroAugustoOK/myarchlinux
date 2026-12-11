@@ -47,7 +47,8 @@ maps the design, tests and evidence.
   selects automatic scale again on reload. Music selection and physical
   keyboard acceptance remain open.
 - **Neovim IDE.** [LazyVim and Neo-tree](docs/project/neovim.md) are installed
-  with Lua LSP and formatting. Super+Shift+N selects Neovim in the default
+  with Lua and Python tools, JSON/YAML and QML language servers, Python
+  debugging and task execution. Super+Shift+N selects it in the default
   terminal. Its palette follows MyArch theme changes in the running editor;
   physical appearance and interaction remain to be checked.
 - **Screenshot and recording.** Print opens Omasnap; Alt+Print opens the

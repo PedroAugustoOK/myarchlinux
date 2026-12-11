@@ -687,3 +687,31 @@
   and failure handling. Deploy only tested changes to the notebook; document
   capabilities, limitations, versions and reversible recovery. Review and
   publish the result with exact next action.
+
+### IDE extras result, review and next action
+
+- Inspected the current official LazyVim extras and Qt language-server
+  documentation. Search, completion, diagnostics and Git indicators were
+  already present. Enabled Python, JSON, YAML, DAP and Overseer extras; added
+  Qt's existing QML language server and explicit Python formatting. The
+  [Neovim guide](neovim.md) records sources, commands, dependencies and limits.
+- Installed Arch's Pyright, Ruff, debugpy, JSON and YAML language servers and
+  shfmt. Their Node.js and other package dependencies were installed normally.
+  Mason is not configured to install duplicate selected servers or adapters.
+  QML uses the existing Qt 6 server with automatic CMake calls disabled.
+- In a private XDG profile, the Python, JSON, YAML and QML LSPs attached;
+  Python definition navigation and QML document-symbol requests succeeded.
+  Python and shell formatting worked. Overseer reported success and failure
+  for separate tasks; debugpy stopped at a breakpoint and continued to exit.
+  The MyArch theme remained active. The separate theme and default-application
+  tests passed. The real profile attached Python and QML servers, and all 42
+  plugin revisions matched the lockfile.
+- Preserved LazyVim's local news metadata and existing extras, saved copies of
+  the three edited configuration files, and added only absent plugin and parser
+  data. No user source files or project build settings were changed. QML module
+  resolution beyond the isolated sample, physical interaction and rendering
+  remain unverified. Schemas and parser/native components can require downloads.
+- **Status:** implemented and reviewed within the described scope.
+  **Next action:** open a fresh Neovim instance, try a Python breakpoint with
+  Space d b / Space d c and a project task with Space o o; check QML completion
+  and diagnostics in the actual Quickshell sources before refining import paths.
