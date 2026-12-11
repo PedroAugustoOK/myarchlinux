@@ -93,10 +93,9 @@ maps the design, tests and evidence.
   and a controlled Wi-Fi reconnect. A fresh authenticated SSH login from
   the workstation remains pending. The EAC boot entry has a separate
   hardware and recovery check.
-- **Codex account profiles.** The current ChatGPT authentication was saved
-  privately as `cx-switch` profile 1 without changing the active session. The
-  installed `cx-add` helper can register profiles 2 and 3 through isolated
-  device logins; the owner needs to complete those logins. The switcher uses
+- **Codex account profiles.** Profiles 1 and 2 are saved privately and were
+  verified as distinct. The installed `cx-add` helper can register profile 3
+  through an isolated device login when the owner is ready. The switcher uses
   credential snapshots; later refreshes are not saved back automatically.
   [Setup and recovery](docs/project/arch-reinstall.md#restore-the-codex-account-switcher).
 - **Quickshell MCP.** Restored the pinned server cache on the fresh Arch

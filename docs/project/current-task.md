@@ -1188,3 +1188,29 @@
   refinement, with the same previously documented three failures, two errors
   and three skips in historical Island and ImageMagick-dependent checks. The
   helper-specific tests passed again after that refinement.
+
+### Profile 2 and cross-account handoff
+
+> adicionei o cx-switch 2. Agora deixe o reposítório pronto para eu poder continuar o trabalho de outra conta.
+
+- The owner completed profile 2. A metadata-only verification found exactly one
+  private, structurally valid ChatGPT profile for each of slots 1 and 2 and
+  confirmed their identities/workspaces differ without displaying either one.
+  The profile directory is private; slot 3 is still absent and remains available
+  for the owner's later `cx-add 3` login. No credential or identifier is stored
+  in this repository. No active authentication was changed in this handoff.
+- **Status: ready for cross-account handoff.** This entry is delivered on `main`;
+  the delivering commit in Git history is the checkpoint. No work branch is
+  pending. The next session should fetch and check synchronization and local
+  changes, then read [PROJECT_STATE.md](../../PROJECT_STATE.md), this active
+  round, [ROADMAP.md](../../ROADMAP.md) and the relevant decisions as described
+  in [CHATGPT.md](CHATGPT.md#fresh-session-bootstrap). Honor the owner's next
+  instruction; if asked to continue, select the next bounded authorized roadmap
+  task and publish its plan first. Profile 3 registration remains an owner action
+  and does not block unrelated authorized project work.
+- Previous relevant state: central menu and live resource monitor are deployed;
+  physical visual/keyboard acceptance remains open. The full suite's last run
+  had the previously documented three failures, two errors and three skips;
+  the recent helper-specific tests passed. Preserve the known Quickshell/Qt
+  version warning and all documented recovery snapshots. Do not expose or
+  commit authentication files, device codes, personal process data or secrets.
