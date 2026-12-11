@@ -866,3 +866,24 @@
 
 - A further nested restart test removed the saved custom theme and confirmed
   its stored ID and last palette were preserved until a replacement was chosen.
+
+## Unified system typography
+
+> perfeito, vamos usar essa configuração.
+
+- **Authorization:** implement the agreed IBM Plex Sans UI, IBM Plex Mono
+  terminal, Material Symbols Rounded UI icons, Nerd Font symbol fallback,
+  Noto Color Emoji fallback and existing Colloid application icons. Retain the
+  greeter clock's Liberation Serif design. Comparison base `cff3003`; work on
+  `main`. Preserve user configuration and installed fonts.
+- Install the official Arch packages, configure explicit Fontconfig fallbacks,
+  GTK preferences and Foot without discarding the existing theme include or
+  unrelated settings. Keep configurable sizes and use existing baseline size
+  unless physical review supports a change.
+- Audit Quickshell and greeter fonts; keep their existing Plex/Material visual
+  design and remove any unnecessary dependency on the previously installed
+  JetBrains face without removing packages. Avoid forcing fonts on webpage
+  content or overwriting application-specific choices.
+- Verify font resolution, Portuguese accents, Nerd symbols and emoji, real Foot
+  configuration and private Qt/Wayland rendering at multiple scales. Deploy
+  reversible changes, document actual behavior and recovery, and publish.
