@@ -1058,3 +1058,47 @@
   panel lifecycle, shortcut routing, theme changes and compact/multi-scale
   behavior in isolated tests. Deploy reviewed files with rollback and verify
   the actual live reload and session; physical review remains separate.
+
+### Central menu and resource monitor delivery
+
+- Reworked the central Arch menu to the supplied sharp hierarchy with themed
+  selection, separators, submenu navigation and stable window height. The
+  existing Arch icon and the new Super+Alt+Space binding open it. Existing
+  live surfaces are connected; unsupported package operations and System
+  actions are visibly marked unavailable, with no simulated side effects.
+- Added the resource icon to the bar and a centered live resource surface.
+  Its unprivileged sampler reads supported CPU, memory, root filesystem,
+  network and process data only while the panel is open, without persisting it.
+  Process search applies to the top 500 accessible entries; a truncated count
+  is indicated. Unsupported GPU usage and temperatures display `—`, including
+  the current notebook's Intel GPU usage interface. The standalone Qt preview
+  remains explicitly fixture-based. See the [resource guide](../visual/straight-bar/resources/README.md)
+  for metric definitions and limitations.
+- Isolated tests passed: two synthetic metrics tests; 51 Qt cases including
+  menu focus, live snapshot, sorting and search; the private nested compositor
+  with synthetic metrics, sampler start/stop/reopen, and panel geometry at
+  1, 1.25, 1.5 and 2; and the layered Hyprland test for the new binding, user
+  overrides and theme behavior. One real notebook sample took 6.9 ms, a single
+  observation rather than a performance guarantee.
+- Atomically exchanged the reviewed runtime directories, preserving the prior
+  installation at `/usr/local/share/myarchlinux/resource-backups/menu-resource-20261211-i9ylcaon/`.
+  Verified the Quickshell reload log, one Super+Alt+Space binding and no
+  compositor or theme error. The actual menu and CPU/RAM metrics were visually
+  checked, as was the microchip icon. Opening and closing the real resource
+  panel started and stopped its sampler. No process details were committed.
+  [Central menu and recovery](../visual/straight-bar/central-menu.md).
+- A final review set resource labels to plain text so process names are never
+  interpreted as rich text. The 51-case Qt suite passed again afterward, the
+  updated installed file matches its source, and a second verified shell reload
+  and sampler start/stop check passed. The immediately previous version is at
+  `/usr/local/share/myarchlinux/resource-backups/resource-text-x7irsd1_/ResourcePanel.qml`.
+- The complete repository suite ran 61 tests before the final plain-text
+  adjustment and retained the prior three failures, two errors and three skips:
+  absent ImageMagick for capture checks, and historical Island compact-focus
+  and Noto Sans expectations. Targeted
+  new and straight-bar checks passed; the previously documented Quickshell/Qt
+  version mismatch warning remains outside this round.
+- **Review and next action:** owner checks Super+Alt+Space, the bar icon,
+  navigation, live metrics and their visual layout on the physical notebook.
+  GPU utilization and the disabled package/system actions require separate
+  future implementation; the physical shortcut has not been injected or tested.

@@ -381,16 +381,19 @@ TestCase {
 
         mouseClick(logo, logo.width / 2, logo.height / 2)
         tryCompare(menuList, "activeFocus", true)
+        tryVerify(() => menuList.itemAtIndex(0) !== null)
+        verify(findChild(menuList.itemAtIndex(0), "archMenuRow").selected)
         fuzzyCompare(menu.x + menu.width / 2, data.width / 2, 1)
         fuzzyCompare(menu.y + menu.height / 2, data.height / 2, 1)
-        keyClick(Qt.Key_Down)
+        for (let row = 0; row < 4; row++)
+            keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Right)
-        compare(menu.groupIndex, 1)
+        compare(menu.groupIndex, 4)
         compare(menuList.count, 3)
         compare(menu.entries.map(entry => entry.target), ["packages", "aur", "flatpak"])
         keyClick(Qt.Key_Escape)
         tryCompare(menu, "groupIndex", -1)
-        compare(menuList.currentIndex, 1)
+        compare(menuList.currentIndex, 4)
         keyClick(Qt.Key_Return)
         keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Return)
@@ -447,15 +450,28 @@ TestCase {
         menu.showPreviewShortcuts = false
         keyClick(Qt.Key_F11)
         tryCompare(menuList, "activeFocus", true)
-        compare(menuList.count, 3)
+        compare(menuList.count, 8)
+        compare(menu.rootEntries.map(entry => entry.title),
+            ["Aplicativos", "Aparência", "Acionar", "Configuração", "Instalar", "Remover", "Atualizar", "Sistema"])
+        menu.openEntry(7)
+        compare(menu.entries.length, 7)
+        verify(menu.entries.every(entry => !menu.isAvailable(entry)))
+        menu.openEntry(0)
+        compare(menu.groupIndex, 7)
+        menu.goBack()
+        menuList.currentIndex = 0
+        keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Right)
-        compare(menu.entries.map(entry => entry.target), ["clipboard"])
+        compare(menu.entries[0].target, "clipboard")
+        verify(menu.isAvailable(menu.entries[0]))
+        verify(!menu.isAvailable(menu.entries[1]))
         keyClick(Qt.Key_Escape)
         tryCompare(menu, "groupIndex", -1)
         keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Right)
-        compare(menu.entries.map(entry => entry.target), ["wifi"])
+        compare(menu.entries[0].target, "wifi")
+        verify(menu.isAvailable(menu.entries[0]))
         keyClick(Qt.Key_Return)
         tryCompare(menu, "visible", false)
         tryCompare(findChild(preview, "wifiPanel"), "opened", true)
@@ -538,6 +554,49 @@ TestCase {
         }
         keyClick(Qt.Key_Escape)
         tryCompare(panel, "visible", false)
+    }
+
+    function test_resource_live_snapshot() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 620 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const panel = findChild(preview, "resourcePanel")
+        panel.live = true
+        const statusItems = findChild(findChild(preview, "topBar"), "statusItems")
+        tryVerify(() => statusItems.children.some(item => item.objectName === "resources"))
+        const icon = statusItems.children.find(item => item.objectName === "resources")
+        mouseClick(icon, icon.width / 2, icon.height / 2)
+        tryCompare(panel, "opened", true)
+        const cpu = findChild(panel.contentItem, "resourceMetric-CPU")
+        const gpu = findChild(panel.contentItem, "resourceMetric-GPU")
+        const cpuReading = findChild(cpu, "resourceMetricReading")
+        const gpuReading = findChild(gpu, "resourceMetricReading")
+        compare(cpuReading.text, "—")
+        compare(panel.processes.length, 0)
+        panel.snapshot = { cpu: 24.1, cpuTemp: 48, gpu: null, gpuTemp: null,
+            cpuHistory: [15, 24.1], gpuHistory: [], memory: {used: 1024, total: 2048},
+            disk: {used: 1024, total: 4096}, network: {down: 2048, up: 1024},
+            processes: [{name: "example", pid: 5, cpu: 1.2, ram: 12, glyph: ""},
+                        {name: "other", pid: 8, cpu: 2, ram: 20, glyph: ""}] }
+        compare(cpuReading.text, "24%")
+        compare(gpuReading.text, "—")
+        compare(panel.filteredProcesses[0].pid, 8)
+        const list = findChild(panel.contentItem, "resourceProcessList")
+        tryVerify(() => list.itemAtIndex(0) !== null)
+        compare(findChild(list.itemAtIndex(0), "resourceProcessName").textFormat, Text.PlainText)
+        list.currentIndex = 1
+        compare(panel.selectedPid, 5)
+        panel.snapshot = Object.assign({}, panel.snapshot, {processes: [
+            {name: "example", pid: 5, cpu: 8, ram: 12, glyph: ""},
+            {name: "other", pid: 8, cpu: 2, ram: 20, glyph: ""}]})
+        compare(panel.filteredProcesses[list.currentIndex].pid, 5)
+        const search = findChild(panel.contentItem, "resourceSearch")
+        search.text = "other"
+        compare(panel.filteredProcesses.length, 1)
+        compare(panel.filteredProcesses[0].pid, 8)
     }
 
     function test_emoji(data) {
@@ -2278,9 +2337,9 @@ TestCase {
         compare(arch.x, bar.horizontalInset)
         verify(arch.x + arch.width < workspaces.x)
         const roles = statuses.children.filter(item => item.width > 0)
-        compare(roles.map(item => item.objectName), ["systemTray", "ai", "notifications", "wifi", "bluetooth", "volume", "monitor"])
+        compare(roles.map(item => item.objectName), ["systemTray", "ai", "notifications", "wifi", "bluetooth", "volume", "monitor", "resources"])
         for (const item of roles.slice(1)) {
-            tryCompare(item.font, "family", "Material Symbols Rounded")
+            tryCompare(item.font, "family", item.objectName === "resources" ? "Symbols Nerd Font Mono" : "Material Symbols Rounded")
             verify(item.implicitWidth > 0)
         }
         compare(trayGlyph.text, "<")

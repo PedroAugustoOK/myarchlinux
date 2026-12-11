@@ -349,7 +349,7 @@ ShellRoot {
             readonly property alias levelDisplay: levelOsd
             readonly property var audio: audioBackend.item
             readonly property var panels: Object.assign(
-                { archMenu, record, calendar, clipboard, wifi, bluetooth, volume, monitor,
+                { archMenu, record, calendar, clipboard, wifi, bluetooth, volume, monitor, resources,
                     notifications, ai: agent, systemTray: tray },
                 shell.desktopAppearance ? { themes, wallpapers } : {})
             screen: modelData
@@ -430,7 +430,7 @@ ShellRoot {
                         Hyprland.dispatch(`workspace ${workspace}`)
                 }
                 onPanelRequested: name => barWindow.togglePanel(name,
-                    ["archMenu", "calendar", "notifications", "ai"].includes(name))
+                    ["archMenu", "calendar", "notifications", "ai", "resources"].includes(name))
             }
 
             PanelWindow {
@@ -575,6 +575,61 @@ ShellRoot {
                             barWindow.toggleLauncher()
                         else
                             barWindow.togglePanel(target, true)
+                    }
+                }
+            }
+
+            BarPanelSurface {
+                id: resources
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight
+                centered: true
+                verticallyCentered: true
+                preferredWidth: 488
+                preferredHeight: 620
+                WlrLayershell.namespace: "myarch-resources"
+                onVisibleChanged: {
+                    if (visible) {
+                        resourcePanel.snapshot = null
+                        resourcePanel.liveError = ""
+                        resourceProcess.running = true
+                    } else {
+                        resourceProcess.running = false
+                        resourcePanel.snapshot = null
+                    }
+                }
+                panel: ResourcePanel {
+                    id: resourcePanel
+                    parent: resources.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
+                    live: true
+                }
+            }
+
+            Process {
+                id: resourceProcess
+                command: ["/usr/bin/python3", Quickshell.shellDir + "/system_metrics.py"]
+                stdout: SplitParser {
+                    onRead: line => {
+                        try {
+                            const sample = JSON.parse(line)
+                            if (resources.visible && Array.isArray(sample.processes)) {
+                                resourcePanel.snapshot = sample
+                                resourcePanel.liveError = ""
+                            }
+                        } catch (error) {
+                            resourcePanel.snapshot = null
+                            resourcePanel.liveError = qsTr("Leitura indisponível")
+                        }
+                    }
+                }
+                onExited: (code, status) => {
+                    if (resources.visible) {
+                        resourcePanel.snapshot = null
+                        resourcePanel.liveError = qsTr("Leitura indisponível")
                     }
                 }
             }

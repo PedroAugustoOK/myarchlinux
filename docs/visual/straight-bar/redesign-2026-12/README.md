@@ -16,7 +16,8 @@ The following captures use synthetic data in the isolated Qt preview:
 | Volume states | [Volume](volume.png), [expanded](volume-expanded.png) | Live PipeWire controls; output and microphone sliders, device selectors and expandable applications. |
 | Notification center | [Notifications](notifications.png), [quiet](notifications-quiet.png) | Existing notification panel and quiet state. Native notification integration is opt-in and disabled in the notebook's current session. |
 | Smart notification states | [Banner](banner.png) | The live banner shows a progress bar when the sender supplies a numeric `value` hint. The server still displays one banner at a time; grouping and music-specific state are not implemented. |
-| Minimal system monitor | [Resources](resources.png) | Read-only fixture preview; metrics and processes are not live system data. |
+| Minimal system monitor | [Resources](../resources/README.md) | Read-only live metrics when opened; the standalone preview uses fixtures and unavailable metrics remain explicit. |
+| Central menu | [Central menu](../central-menu.md) | Sharp menu and keyboard navigation; unimplemented package and system actions are marked unavailable. |
 | Central theme selector | [Themes](themes.png) | Three-column palette previews and search, immediate selection and a shrinking filtered view. Current six dark palettes remain functional; the dim light/automatic indicators are informational because those variants are not implemented. |
 | Session and energy | [Session](session.png), [energy](energy.png) | Fixture previews; actions and battery controls are simulated, not system operations. |
 | Detailed package installer | [Package installer](aur.png), [marked packages](aur-marked.png) | Fixture preview for official, AUR and Flatpak catalogs; installation is simulated. |

@@ -39,6 +39,7 @@ so changing a theme does not force a compositor reload.
 | Super+F | Toggle fullscreen |
 | Super+T | Toggle floating |
 | Super+Space | Application launcher |
+| Super+Alt+Space | Central menu |
 | Super+Ctrl+T | Theme selector |
 | Super+Ctrl+Space | Wallpaper selector |
 | Print / Alt+Print | Screenshot / screen recording |

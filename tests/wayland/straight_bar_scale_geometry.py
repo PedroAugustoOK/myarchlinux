@@ -19,7 +19,7 @@ PANELS = {
     "archMenu": "myarch-arch-menu", "record": "myarch-screenrecord",
     "calendar": "myarch-calendar", "clipboard": "myarch-clipboard",
     "wifi": "myarch-wifi", "bluetooth": "myarch-bluetooth",
-    "volume": "myarch-volume", "monitor": "myarch-monitor",
+    "volume": "myarch-volume", "monitor": "myarch-monitor", "resources": "myarch-resources",
     "notifications": "myarch-notifications", "ai": "myarch-agent",
     "systemTray": "myarch-tray", "themes": "myarch-themes",
     "wallpapers": "myarch-wallpapers",
@@ -94,6 +94,15 @@ def run(labwc_root, render_node):
         shutil.copy2(ROOT / "experiments/visual/hyprland/level_control.py", visual / "hyprland/level_control.py")
         shell = visual / "straight-bar/shell.qml"
         launcher = visual / "straight-bar/LauncherSurface.qml"
+        # The private compositor never samples the host's processes or devices.
+        (visual / "straight-bar/system_metrics.py").write_text('''import json, time
+while True:
+    print(json.dumps({"cpu": 24, "cpuTemp": 48, "gpu": None, "gpuTemp": None,
+        "cpuHistory": [20, 24], "gpuHistory": [], "memory": {"used": 50, "total": 100},
+        "disk": {"used": 10, "total": 100}, "network": {"down": 10, "up": 5},
+        "processes": [{"name": "private-fixture", "pid": 7, "cpu": 1, "ram": 1, "glyph": ""}]}), flush=True)
+    time.sleep(0.4)
+''')
         # Exercise the real QML queue against a private fake device, never sysfs.
         (visual / "straight-bar/backlight.py").write_text('''import json, os, pathlib, sys, time
 root = pathlib.Path(os.environ["XDG_RUNTIME_DIR"])
@@ -110,7 +119,7 @@ else:
         launcher.write_text(launcher.read_text().replace('    id: surface\n',
             '    id: surface\n    readonly property alias testLauncher: launcher\n', 1))
         source = shell.read_text().replace('            id: barWindow\n',
-            '            id: barWindow\n            readonly property alias testLauncherSurface: launcherSurface\n', 1)
+            '            id: barWindow\n            readonly property alias testLauncherSurface: launcherSurface\n            readonly property alias testResourceProcess: resourceProcess\n', 1)
         source = source.replace('readonly property var audio: audioBackend.item',
                                 'readonly property var audio: testAudio', 1)
         source = source.replace('                    backlight: backlightBackend.item\n',
@@ -139,7 +148,14 @@ else:
     IpcHandler {
         target: "geometryTest"
         function resetEvents(): void { shell.testBrightnessEvents = 0 }
+        function resources(): string {
+            const bar = shell.currentBar
+            const panel = bar.panels.resources.panel
+            return JSON.stringify({ visible: bar.panels.resources.visible, running: bar.testResourceProcess.running,
+                                    cpu: panel.snapshot?.cpu, processes: panel.processes.length })
+        }
         function setAudio(value: int): void { testAudio.outputVolume = value }
+        function menuSystem(): void { shell.currentBar.panels.archMenu.panel.openEntry(7) }
         function setAudioAvailable(value: bool): void { testAudio.outputAvailable = value }
         function hideOsd(): void { shell.currentBar.levelDisplay.showing = false }
         function osd(): string {
@@ -227,6 +243,17 @@ else:
 
         try:
             wait_for("bar", lambda: "myarch-straight-bar" in layers())
+            assert ipc("panel", "toggle", "resources") == "true"
+            wait_for("private resource sample", lambda: next(
+                (state for state in [json.loads(ipc("geometryTest", "resources"))]
+                 if state.get("visible") and state.get("running") and state.get("cpu") == 24
+                 and state.get("processes") == 1), None))
+            assert ipc("panel", "toggle", "resources") == "true"
+            wait_for("private sampler stopped", lambda: not json.loads(ipc("geometryTest", "resources"))["running"])
+            assert ipc("panel", "toggle", "resources") == "true"
+            wait_for("private sampler reopened", lambda: json.loads(ipc("geometryTest", "resources")).get("cpu") == 24)
+            assert ipc("panel", "toggle", "resources") == "true"
+            print("resource sampler started, stopped and reopened with synthetic data", flush=True)
             helper = visual / "hyprland/level_control.py"
             for action, value in (("volume-up", 100), ("volume-down", 0)):
                 ipc("geometryTest", "setAudio", str(value))
@@ -304,6 +331,17 @@ else:
                 for name, namespace in PANELS.items():
                     assert ipc("panel", "toggle", name) == "true", name
                     layer = wait_for(namespace, lambda: layers().get(namespace))
+                    capture_dir = os.environ.get("MYARCH_CAPTURE_DIR")
+                    if capture_dir and scale == 1.5 and name in ("archMenu", "resources"):
+                        if name == "resources":
+                            wait_for("resource fixture", lambda: json.loads(ipc("geometryTest", "resources")).get("cpu") == 24)
+                        time.sleep(0.3)
+                        region = f'{layer["x"]},{layer["y"]} {layer["w"]}x{layer["h"]}'
+                        command("grim", "-g", region, str(Path(capture_dir) / f"{name}.png"))
+                        if name == "archMenu":
+                            ipc("geometryTest", "menuSystem")
+                            time.sleep(0.2)
+                            command("grim", "-g", region, str(Path(capture_dir) / "archMenu-system.png"))
                     g = geometry(name)
                     assert 0 <= layer["x"] and 0 <= layer["y"], (scale, name, layer)
                     assert layer["x"] + layer["w"] <= width and layer["y"] + layer["h"] <= height, (scale, name, layer)

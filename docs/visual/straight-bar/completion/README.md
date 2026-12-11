@@ -13,7 +13,7 @@ and carries the Arch mark, workspaces, clock and status controls.
 | Energy and Battery | `F4` | [Charging and desktop examples](../power/README.md) |
 | Session | `F5` | [Menu and confirmation](../power/README.md) |
 | Emoji Picker | `F6` | [Emoji design](../emoji/README.md) |
-| System Resource Monitor | `F7` | [Resource Monitor design](../resources/README.md) |
+| System Resource Monitor | `F7` in preview; bar icon in the live session | [Resource Monitor design](../resources/README.md) |
 | Official packages | `F8` | [Official packages window](../installer-menu/official-packages.png) |
 | AUR | `F9` | [AUR window](../installer-menu/aur.png) |
 | Flatpak | `F10` | [Flatpak window](../installer-menu/flatpak.png) |

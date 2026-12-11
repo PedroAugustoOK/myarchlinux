@@ -18,14 +18,14 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
 ## Established direction
 
 - Build around a straight 26 px top bar with square edges and a simple,
-  keyboard-first visual style. Use IBM Plex Sans for the shell, JetBrains Mono
-  Nerd Font for the terminal, and Material Symbols Rounded for shell icons.
+  keyboard-first visual style. Use IBM Plex Sans for the shell, IBM Plex Mono
+  for the terminal, and Material Symbols Rounded with Nerd symbols for shell icons.
 - Put the Arch mark before the numbered workspaces. Keep workspaces 1–5
   visible, distinguish active, occupied and empty states, and show higher
   numbers while active or occupied.
 - Center the date before the time and retain the 12-hour AM/PM option.
-  The right-side order is tray, IA, Notifications, Wi-Fi, Bluetooth, Volume
-  and Monitors.
+  The right-side order is tray, IA, Notifications, Wi-Fi, Bluetooth, Volume,
+  Monitors and the Resource Monitor.
   The tray uses one `<` glyph that moves left on hover.
 - Keep an independent surface for each status panel. The launcher opens at
   the center, prioritizes keyboard focus and supports use with little mouse
@@ -39,6 +39,8 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
 [Before and after for the first 11 surfaces](minimal/README.md) ·
 [Current IA design and screenshots](agent/README.md) ·
 [Earlier runtime pilots](runtime-pilots.md)
+
+[Central menu](central-menu.md) · [Live resource monitor](resources/README.md)
 
 ## Reference index
 

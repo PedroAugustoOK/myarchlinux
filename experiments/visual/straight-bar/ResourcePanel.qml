@@ -15,13 +15,18 @@ Popup {
     readonly property color separator: DesktopTheme.colors.divider
     readonly property color accent: DesktopTheme.colors.accent
     readonly property var numberLocale: Qt.locale("pt_BR")
-    readonly property var processes: [
+    property bool live: false
+    property var snapshot: null
+    property string liveError: ""
+    property int selectedPid: -1
+    readonly property var fixtureProcesses: [
         { name: "Chromium", pid: 2841, cpu: 8.2, ram: 1229, glyph: "\ue80b" },
         { name: "Hyprland", pid: 912, cpu: 3.1, ram: 180, glyph: "\ue30c" },
         { name: "Quickshell", pid: 1042, cpu: 1.8, ram: 96, glyph: "\uea22" },
         { name: "Kitty", pid: 1620, cpu: 0.4, ram: 72, glyph: "\uea35" },
         { name: "PipeWire", pid: 840, cpu: 0.2, ram: 24, glyph: "\ue050" }
     ]
+    readonly property var processes: live ? (snapshot?.processes ?? []) : fixtureProcesses
     readonly property var filteredProcesses: {
         const query = search.text.trim().toLowerCase()
         const direction = descending ? -1 : 1
@@ -59,7 +64,14 @@ Popup {
         else
             search.forceActiveFocus()
     }
-    onFilteredProcessesChanged: resetSelection()
+    onFilteredProcessesChanged: {
+        if (!live) {
+            resetSelection()
+        } else {
+            const index = filteredProcesses.findIndex(entry => entry.pid === selectedPid)
+            processList.currentIndex = index >= 0 ? index : (filteredProcesses.length ? 0 : -1)
+        }
+    }
     onCompactChanged: {
         if (opened)
             showProcesses(showingProcesses)
@@ -91,6 +103,28 @@ Popup {
         if (filteredProcesses.length)
             processList.currentIndex = Math.max(0, Math.min(filteredProcesses.length - 1,
                 processList.currentIndex + offset))
+    }
+
+    function metricValue(value): string {
+        return value === null || value === undefined ? "—" : Math.round(value) + "%"
+    }
+
+    function temperature(value): string {
+        return value === null || value === undefined ? "—" : Math.round(value) + " °C"
+    }
+
+    function usage(value): string {
+        return !value?.total ? "—" : qsTr("%1 / %2 GiB")
+            .arg((value.used / 1073741824).toLocaleString(numberLocale, "f", 1))
+            .arg((value.total / 1073741824).toLocaleString(numberLocale, "f", 1))
+    }
+
+    function fraction(value): real { return value?.total ? Math.max(0, Math.min(1, value.used / value.total)) : 0 }
+
+    function rate(value): string {
+        if (value === null || value === undefined) return "—"
+        return value >= 1048576 ? qsTr("%1 MiB/s").arg((value / 1048576).toLocaleString(numberLocale, "f", 1))
+            : qsTr("%1 KiB/s").arg((value / 1024).toLocaleString(numberLocale, "f", 0))
     }
 
     function formatPercent(value: real): string {
@@ -126,7 +160,10 @@ Popup {
             }
 
             MetricLabel {
-                text: qsTr("Dados de exemplo")
+                text: panel.live ? (panel.liveError || (!panel.snapshot ? qsTr("Carregando…")
+                    : panel.snapshot.processTotal > panel.processes.length
+                        ? qsTr("%1 de %2 processos").arg(panel.processes.length).arg(panel.snapshot.processTotal) : ""))
+                    : qsTr("Dados de exemplo")
             }
         }
 
@@ -172,30 +209,32 @@ Popup {
 
             ResourceMetric {
                 title: "CPU"
-                reading: history[history.length - 1] + "%"
-                detail: "48 °C"
-                history: [23, 31, 25, 36, 29, 20, 32, 50, 29, 24, 35, 24]
+                reading: panel.live ? panel.metricValue(panel.snapshot?.cpu) : history[history.length - 1] + "%"
+                detail: panel.live ? panel.temperature(panel.snapshot?.cpuTemp) : "48 °C"
+                history: panel.live ? (panel.snapshot?.cpuHistory ?? []) : [23, 31, 25, 36, 29, 20, 32, 50, 29, 24, 35, 24]
+                graph: true
             }
 
             ResourceMetric {
                 title: "GPU"
-                reading: history[history.length - 1] + "%"
-                detail: "42 °C"
-                history: [16, 24, 19, 26, 42, 21, 27, 33, 26, 34, 23, 16]
+                reading: panel.live ? panel.metricValue(panel.snapshot?.gpu) : history[history.length - 1] + "%"
+                detail: panel.live ? panel.temperature(panel.snapshot?.gpuTemp) : "42 °C"
+                history: panel.live ? (panel.snapshot?.gpuHistory ?? []) : [16, 24, 19, 26, 42, 21, 27, 33, 26, 34, 23, 16]
+                graph: true
             }
 
             ResourceMetric {
                 title: "RAM"
-                reading: qsTr("8,4 / 32 GiB")
-                detail: "26%"
-                fraction: 8.4 / 32
+                reading: panel.live ? panel.usage(panel.snapshot?.memory) : qsTr("8,4 / 32 GiB")
+                detail: panel.live ? (panel.snapshot?.memory ? panel.metricValue(panel.fraction(panel.snapshot.memory) * 100) : "—") : "26%"
+                fraction: panel.live ? panel.fraction(panel.snapshot?.memory) : 8.4 / 32
             }
 
             ResourceMetric {
                 title: qsTr("Disco")
-                reading: qsTr("186 / 512 GiB")
-                detail: "36%"
-                fraction: 186 / 512
+                reading: panel.live ? panel.usage(panel.snapshot?.disk) : qsTr("186 / 512 GiB")
+                detail: panel.live ? (panel.snapshot?.disk ? panel.metricValue(panel.fraction(panel.snapshot.disk) * 100) : "—") : "36%"
+                fraction: panel.live ? panel.fraction(panel.snapshot?.disk) : 186 / 512
             }
         }
 
@@ -225,15 +264,15 @@ Popup {
             }
 
             MetricLabel {
-                text: qsTr("↓ 2,4 MiB/s")
-                Accessible.name: qsTr("Download: 2,4 MiB/s")
+                text: panel.live ? "↓ " + panel.rate(panel.snapshot?.network?.down) : qsTr("↓ 2,4 MiB/s")
+                Accessible.name: qsTr("Download: %1").arg(text)
                 color: panel.foreground
             }
 
             MetricLabel {
                 Layout.leftMargin: panel.compact ? 5 : 14
-                text: qsTr("↑ 320 KiB/s")
-                Accessible.name: qsTr("Upload: 320 KiB/s")
+                text: panel.live ? "↑ " + panel.rate(panel.snapshot?.network?.up) : qsTr("↑ 320 KiB/s")
+                Accessible.name: qsTr("Upload: %1").arg(text)
                 color: panel.foreground
             }
         }
@@ -328,7 +367,11 @@ Popup {
                     clip: true
                     model: panel.filteredProcesses
                     boundsBehavior: Flickable.StopAtBounds
-                    onCurrentIndexChanged: Qt.callLater(revealCurrentRow)
+                    onCurrentIndexChanged: {
+                        if (currentIndex >= 0 && currentIndex < panel.filteredProcesses.length)
+                            panel.selectedPid = panel.filteredProcesses[currentIndex].pid
+                        Qt.callLater(revealCurrentRow)
+                    }
                     onHeightChanged: Qt.callLater(revealCurrentRow)
                     ScrollBar.vertical: ScrollBar {}
 
@@ -374,6 +417,7 @@ Popup {
                             }
 
                             MetricLabel {
+                                objectName: "resourceProcessName"
                                 Layout.fillWidth: true
                                 text: processRow.modelData.name
                                 color: panel.foreground
@@ -409,6 +453,7 @@ Popup {
     }
 
     component MetricLabel: Text {
+        textFormat: Text.PlainText
         color: panel.secondary
         font.family: panel.fontFamily
         font.pixelSize: panel.compact ? 11 : 14
@@ -421,7 +466,10 @@ Popup {
         required property string reading
         required property string detail
         property var history: []
+        property bool graph: false
         property real fraction: 0
+        onHistoryChanged: chart.requestPaint()
+        objectName: "resourceMetric-" + title
 
         Layout.fillWidth: true
         Layout.preferredWidth: 1
@@ -436,6 +484,7 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             MetricLabel {
+                objectName: "resourceMetricReading"
                 Layout.fillWidth: true
                 text: metric.reading
                 color: panel.foreground
@@ -445,9 +494,14 @@ Popup {
         }
 
         Canvas {
+            id: chart
             Layout.fillWidth: true
             Layout.preferredHeight: panel.compact ? 13 : 32
-            visible: metric.history.length > 0
+            visible: metric.graph
+            Connections {
+                target: panel
+                function onAccentChanged() { chart.requestPaint() }
+            }
 
             onPaint: {
                 const context = getContext("2d")
@@ -455,7 +509,6 @@ Popup {
                 context.clearRect(0, 0, width, height)
                 if (samples.length < 2)
                     return
-
                 context.beginPath()
                 for (let index = 0; index < samples.length; index++) {
                     const x = 1 + index * (width - 2) / (samples.length - 1)
@@ -475,7 +528,7 @@ Popup {
             Layout.fillWidth: true
             Layout.preferredHeight: panel.compact ? 3 : 5
             color: DesktopTheme.colors.divider
-            visible: metric.history.length === 0
+            visible: !metric.graph
 
             Rectangle {
                 width: parent.width * metric.fraction

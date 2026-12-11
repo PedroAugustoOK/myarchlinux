@@ -28,6 +28,8 @@ hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 
 hl.unbind("SUPER + Space")
 hl.bind("SUPER + Space", hl.dsp.exec_cmd(ipc .. "launcher toggle"))
+hl.unbind("SUPER + ALT + Space")
+hl.bind("SUPER + ALT + Space", hl.dsp.exec_cmd(ipc .. "panel toggle archMenu"))
 hl.unbind("PRINT")
 hl.bind("PRINT", hl.dsp.exec_cmd(quote_shell(shell_dir .. "screenshot.sh")))
 hl.unbind("ALT + PRINT")

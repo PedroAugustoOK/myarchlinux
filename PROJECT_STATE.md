@@ -50,6 +50,11 @@ maps the design, tests and evidence.
   active scale was restored to 100% for this session; the supplied fallback
   selects automatic scale again on reload. Music selection and physical
   keyboard acceptance remain open.
+- **Central menu and resource monitor.** Super+Alt+Space opens the
+  [central menu](docs/visual/straight-bar/central-menu.md); unimplemented actions
+  are marked unavailable. The [resource monitor](docs/visual/straight-bar/resources/README.md)
+  is available from the bar and samples supported metrics only while open.
+  Physical keyboard and visual acceptance remain open.
 - **Level feedback.** The [volume and brightness OSD](docs/visual/straight-bar/osd/README.md)
   uses the same square slider as the Volume and Monitors panels; shortcuts report
   unchanged boundary values. The live Arch mark is a glyph. Physical keyboard

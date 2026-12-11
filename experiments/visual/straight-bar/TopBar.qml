@@ -241,14 +241,15 @@ Rectangle {
                 { name: "wifi", label: "Wi-Fi", glyph: "\ue63e" },
                 { name: "bluetooth", label: "Bluetooth", glyph: "\ue1a7" },
                 { name: "volume", label: "Volume", glyph: "\ue050" },
-                { name: "monitor", label: "Monitor", glyph: "\uef5b" }
+                { name: "monitor", label: "Monitor", glyph: "\uef5b" },
+                { name: "resources", label: qsTr("Monitor de recursos"), glyph: "\uf2db" }
             ]
 
             Text {
                 id: statusItem
 
                 required property var modelData
-                readonly property bool opensPanel: ["ai", "wifi", "bluetooth", "volume", "monitor", "notifications"].includes(modelData.name)
+                readonly property bool opensPanel: ["ai", "wifi", "bluetooth", "volume", "monitor", "notifications", "resources"].includes(modelData.name)
                 objectName: modelData.name
                 width: bar.statusWidth
                 height: bar.height
@@ -262,7 +263,7 @@ Rectangle {
                 color: activeFocus || bar.activePanel === modelData.name ? bar.activeColor : bar.foreground
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                font.family: materialSymbols.name
+                font.family: modelData.name === "resources" ? bar.terminalFamily : materialSymbols.name
                 font.pixelSize: bar.compact ? 14 : 17
                 activeFocusOnTab: opensPanel
                 Accessible.role: opensPanel ? Accessible.Button : Accessible.StaticText

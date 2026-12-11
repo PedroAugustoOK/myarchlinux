@@ -1,24 +1,52 @@
-# System Resource Monitor design
+# System Resource Monitor
 
-The centered panel adapts the [owner's sharp sketch](../README.md#system-resource-monitor).
-It puts CPU and GPU history, memory and storage meters, and network rates
-above a read-only process table. Fine dividers and lavender indicators
-separate the readings in the shared square frame.
+The centered, square monitor follows the owner's December resource reference
+and the active MyArch theme. Open it from the microchip icon at the right of
+the bar, or through **Configuração → Monitor de recursos** in the
+[central menu](../central-menu.md). The standalone fixture preview also opens
+with F7. Search by process name or PID, use Up and Down to select rows, and
+activate a column heading to sort or reverse its order. Escape closes it. In a
+compact window, Ctrl+Tab switches between the overview and process list.
 
-| Capture | What it shows |
-| --- | --- |
-| [Default](overview.png) | Metrics, process search, and descending CPU order |
-| [Filtered](filtered.png) | The matching process and its PID, CPU and RAM |
-| [Empty query result](empty.png) | Search with zero matching processes |
-| [Compact overview](compact-metrics.png) | All metric groups at 320 × 220 |
-| [Compact processes](compact-processes.png) | The selected last row scrolled into view at 320 × 220 |
+## Live data and limits
 
-Run `./experiments/visual/straight-bar/run.sh` and press `F7`. Search by
-process name or PID. The Up and Down keys select rows. Tab reaches the
-column headings. Enter on a heading sorts by that column, and Enter again
-reverses the order. Escape closes the monitor.
+The runtime starts the unprivileged [system metrics sampler](../../../../experiments/visual/straight-bar/system_metrics.py)
+only while the panel is visible and stops it when the panel closes. It does
+not persist the sampled data. It updates approximately every two seconds:
 
-In a compact window, **Visão geral** shows the metrics and **Processos**
-shows the search and table. Use Ctrl+Tab to switch between them.
-All readings, history samples and process rows are fixture data held by
-the [QML component](../../../../experiments/visual/straight-bar/ResourcePanel.qml).
+- CPU usage is derived from successive aggregate `/proc/stat` readings; CPU
+  temperature uses supported CPU hwmon sensors when available.
+- RAM is total minus available memory from `/proc/meminfo`. Disk space is for
+  the root filesystem as reported by `statvfs`.
+- Network rates are successive totals for all non-loopback interfaces from
+  `/proc/net/dev`. Virtual interfaces can be included, so traffic can be counted
+  more than once. Rates are not a speed test.
+- Process names, PIDs, resident RAM and CPU time deltas come from accessible
+  `/proc` entries. CPU percentage is relative to one logical CPU, so a
+  multithreaded process can exceed 100%. The table displays at most 500
+  processes sorted by CPU and RAM before interactive filtering; when truncated,
+  the panel reports the displayed and total accessible counts. Search applies
+  to that displayed set.
+- GPU usage requires a readable DRM `gpu_busy_percent`; GPU temperature
+  requires a recognized hwmon sensor. Unsupported or inaccessible metrics show
+  `—`. The current notebook's Intel GPU does not expose that usage interface,
+  so no fabricated GPU percentage is displayed. CPU and network rates also
+  show `—` until there are two samples.
+
+The standalone Qt preview deliberately retains fixture values and identifies
+them as examples. The original monitor design remains in the owner's Downloads
+folder with SHA-256
+`56d6de0f450d0671cea4a2dfb43aff050357155669eb151a3ebadb51a234cec7`.
+
+## Verification
+
+`tests/test_system_metrics.py` exercises CPU, network and process deltas,
+PID reuse, malformed process files, memory, temperatures and GPU availability
+against disposable `/proc` and `/sys` fixtures. The straight-bar preview tests
+cover live snapshots, search, sort, selection and compact layouts. The private
+nested Wayland check uses a synthetic sampler to verify lifecycle and four
+output scales without reading host process data. One observed real notebook
+sample took 6.9 ms; this single measurement is not a performance guarantee.
+The live session was checked for sampler start and stop, its system metrics,
+and successful Quickshell/Hyprland reload. Physical keyboard and visual
+acceptance remain open. [Recovery](../central-menu.md).
