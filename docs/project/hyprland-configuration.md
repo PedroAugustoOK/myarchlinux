@@ -96,23 +96,22 @@ Do not overwrite the user's unrelated `~/.config/hypr/hyprland.lua`.
 
 ## Apply the reviewed binding revision
 
-The consolidated files are installed, but the running session showed an
-incomplete binding inventory. See the [regression audit](../audits/2026-12-11-hyprland-bindings-regression.md)
-before attempting recovery or another deployment.
-The [one-time helper](../../tools/apply-hyprland-bindings.py) checks the exact
-reviewed source and installed hashes before writing, saves both installed files
-under a new private `/var/backups/myarch-hyprland/bindings-*` directory, and
-replaces each file atomically. It refuses divergent input and attempts to
-restore changed files if a normal deployment error occurs. It does not modify
-the user override. It was already applied to this installation; do not run it
-again, because it requires the previous file hashes and will refuse a mismatch.
+A controlled reload restored the previously missing workspace and focus keys in
+the active notebook session. A revised single-file installation restores the
+additional distinct actions; its status and verification are recorded in the
+[active round](current-task.md). The [helper](../../tools/apply-hyprland-bindings.py)
+checks the exact reviewed source and installed hashes, saves both binding files
+under a new private `/var/backups/myarch-hyprland/bindings-*` directory, then
+atomically replaces the changed MyArch module. It refuses divergence and does
+not edit the user override. A final reload and live binding inventory are
+required after installation; success writing files does not prove the active
+session loaded them.
 
-The helper prints the backup path. Hyprland may automatically reload
-between the two file replacements; a reload can restore the configured automatic
-monitor scale, as described above. Do this with a TTY/SSH recovery path available.
-Afterward inspect `hyprctl configerrors` and `hyprctl binds` from the active
-Hyprland session and physically check the retained shortcuts. A test in a nested
-compositor does not establish the physical result.
+Hyprland may reload on file replacement. A reload can restore the configured
+automatic monitor scale; preserve the active scale and keep a TTY/SSH recovery
+path available. The helper prints the backup path. Inspect `hyprctl configerrors`
+and `hyprctl binds`, then physically check the shortcuts; a private nested
+compositor cannot establish physical behavior.
 
 For recovery after an interrupted deployment or failed live verification, use
 the **printed backup directory** in place of `BACKUP` below. Restore both files
@@ -143,9 +142,9 @@ invalid Lua reporting and recovery, and verifies the bar startup is not repeated
 `tests/test_hyprland_default_apps.py` launches private stub desktop entries to
 check every automatic and explicit role, validation and missing-default errors.
 
-The consolidated bindings passed a private nested compositor test, but the
-post-deployment active session had only 20 registered bindings instead of the
-51 observed in a fresh private compositor. The audit records the affected keys
-and unproven cause; physical keyboard acceptance remains open. Application
+The post-deployment audit found only 20 registered bindings in the notebook's
+active session. A controlled reload restored 51; the active round tracks the
+additional binding installation and final verification. Physical keyboard
+acceptance remains open. Application
 resolution was previously inspected without launching the owner's applications.
 Selection of a music player remains open.

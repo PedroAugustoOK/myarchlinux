@@ -14,12 +14,12 @@ DESTINATION = Path("/usr/local/share/myarchlinux/experiments/visual/hyprland")
 BACKUPS = Path("/var/backups/myarch-hyprland")
 FILES = {
     "defaults/bindings.lua": (
-        "a1bde8269d17c21abc2a6d1a4540bb62a73ee23a75e83e8d36212692bff77be1",
+        "27059405c8386bcbe6ce6ead9f6dbde4d280a4828e6923359e477b3f5dbebc94",
         "27059405c8386bcbe6ce6ead9f6dbde4d280a4828e6923359e477b3f5dbebc94",
     ),
     "myarch/bindings.lua": (
-        "8342aa0e9473595e7899a09a8d8a32d69efa0ae6f44dc9c1bf94bc2b4c608ea4",
         "a2e780b87ed013e4fc40b069c444f5aab59bf722b9321b010c6f00707dbb164d",
+        "9e2c205aa91260ba8c9ad91f58398ada34b2afdb98ecb99a41bd0da2fbb54a1a",
     ),
 }
 
@@ -55,7 +55,11 @@ def apply(source, destination, backups, expected=FILES):
     print(f"Backup: {backup}", flush=True)
     changed = []
     try:
-        for name, (_, new_hash) in expected.items():
+        for name, (old_hash, new_hash) in expected.items():
+            if old_hash == new_hash:
+                continue
+            if digest(destination / name) != old_hash:
+                raise ValueError(f"Installed file changed during deployment: {name}")
             content = (source / name).read_bytes()
             if hashlib.sha256(content).hexdigest() != new_hash:
                 raise ValueError(f"Source changed during deployment: {name}")
@@ -78,7 +82,7 @@ def main():
         apply(SOURCE, DESTINATION, BACKUPS)
     except (OSError, ValueError) as error:
         sys.exit(f"Deployment failed: {error}. Check the printed backup before retrying.")
-    print("Binding files installed. Check Hyprland configerrors and the physical shortcuts.")
+    print("Binding file installed; the running compositor still needs verified reload.")
 
 
 if __name__ == "__main__":

@@ -3,9 +3,9 @@
 These are the project defaults in [bindings.lua](../../experiments/visual/hyprland/myarch/bindings.lua).
 Super is the Windows/logo key. The user-owned `~/.config/hypr/myarch.lua`
 loads last and can change these bindings. The guide describes the repository
-version; the [active-session audit](../audits/2026-12-11-hyprland-bindings-regression.md)
-records intended bindings currently missing from the running compositor. See
-the [configuration guide](hyprland-configuration.md) for overrides and recovery.
+version; the [active round](current-task.md) records deployment and active-session
+verification. See the [configuration guide](hyprland-configuration.md) for
+overrides and recovery.
 
 ## Applications and shell
 
@@ -40,6 +40,11 @@ on their [capture tools](../visual/straight-bar/capture.md).
 | Super+0 | Switch to workspace 10. |
 | Super+Shift+1 through Super+Shift+9 | Move the focused window to workspace 1 through 9. |
 | Super+Shift+0 | Move the focused window to workspace 10. |
+| Super+S | Toggle the special workspace named `magic`. |
+| Super+Shift+S | Move the focused window to the special workspace. |
+| Super+mouse wheel | Switch to the previous or next existing workspace. |
+| Super+J | Toggle the Dwindle split direction. |
+| Super+P | Toggle pseudo-tiling for the focused window. |
 | Super+left mouse drag | Move a window. |
 | Super+right mouse drag | Resize a window. |
 | Super+Shift+Escape | Exit the Hyprland session immediately. |
@@ -61,6 +66,5 @@ compatible player. Actual keys and devices vary by hardware. The volume and
 brightness helper has a documented fallback if the shell is unavailable.
 
 The example's redundant Super+Q/C/E/V/R/M aliases were removed; use the MyArch
-shortcuts above. The example scratchpad, pseudo-tiling, split toggle and mouse
-wheel workspace bindings were also removed from the basic set. They can be
-added deliberately in the user override without changing the project defaults.
+shortcuts above. The distinct scratchpad, pseudo-tiling, split toggle and mouse
+wheel actions were restored after the regression review.

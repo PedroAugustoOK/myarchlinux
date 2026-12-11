@@ -4,6 +4,7 @@ import ctypes
 import configparser
 from contextlib import ExitStack
 import json
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -228,6 +229,24 @@ def run(labwc_root, render_node):
             wait_for("monitor panel", lambda: "myarch-monitor" in namespaces())
             assert command(*ipc, "panel", "toggle", "monitor") == "true"
             wait_for("monitor panel close", lambda: "myarch-monitor" not in namespaces())
+            # Exercise the reviewed single-file installer and final reload using
+            # the previously deployed revision, in this private compositor only.
+            old_binding = subprocess.check_output(
+                ["git", "show", "db71ab5:experiments/visual/hyprland/myarch/bindings.lua"],
+                cwd=SOURCE.parents[2])
+            (visual / "hyprland/myarch/bindings.lua").write_bytes(old_binding)
+            assert command("hyprctl", "reload") == "ok"
+            wait_for("old binding revision", lambda: not matching("S", 64))
+            helper_path = SOURCE.parents[2] / "tools/apply-hyprland-bindings.py"
+            spec = importlib.util.spec_from_file_location("binding_deploy", helper_path)
+            deploy = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(deploy)
+            backup = deploy.apply(SOURCE, visual / "hyprland", base / "binding-backups")
+            assert (backup / "myarch/bindings.lua").read_bytes() == old_binding
+            assert command("hyprctl", "reload") == "ok"
+            wait_for("deployed binding revision", lambda: len(matching("S", 64)) == 1)
+            print("One-file deployment, private backup and final compositor reload passed")
+
             assert command("hyprctl", "configerrors") == ""
             assert option("general:gaps_in")["css"] == "5 5 5 5"
             assert option("general:layout")["str"] == "dwindle"
@@ -242,9 +261,11 @@ def run(labwc_root, render_node):
                                    ("XF86AUDIOPREV", 0)):
                 assert len(matching(key, modifiers)) == 1, (key, modifiers, matching(key, modifiers))
             # The default example aliases must not coexist with MyArch's bindings.
-            for key in ("Q", "C", "E", "V", "R", "M", "P", "J", "S", "MOUSE_UP", "MOUSE_DOWN"):
+            for key in ("Q", "C", "E", "V", "R", "M"):
                 assert not matching(key, 64), (key, matching(key, 64))
-            assert not matching("S", 65)
+            for key, modifiers in (("S", 64), ("S", 65), ("J", 64), ("P", 64),
+                                   ("MOUSE_UP", 64), ("MOUSE_DOWN", 64)):
+                assert len(matching(key, modifiers)) == 1, (key, modifiers, matching(key, modifiers))
             for key in ("LEFT", "RIGHT", "UP", "DOWN"):
                 assert len(matching(key, 64)) == 1, (key, matching(key, 64))
             for key in "1234567890":

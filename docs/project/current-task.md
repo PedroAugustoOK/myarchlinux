@@ -135,3 +135,26 @@ Implement a minimal, auditable configuration; validate exact binding combination
   clipboard features, a music application choice and keyboard layout selection
   are independent product/integration decisions; this round does not invent
   choices or replace them with simulated behavior.
+
+### Recovery checkpoint
+
+- Added the previously removed independent scratchpad, Dwindle split,
+  pseudo-tiling and relative workspace wheel bindings to the MyArch module.
+  True duplicate aliases remain removed. The [shortcut guide](hyprland-keybindings.md)
+  now includes all restored actions.
+- The private nested Hyprland test deployed the previous installed revision
+  through the revised one-file helper, verified its backup, explicitly reloaded
+  and checked the restored bindings and user overrides. The helper refuses
+  divergent files and preserves both originals in a private backup. The
+  disposable rollback test passed.
+- A controlled reload of the already-installed revision on the notebook
+  restored 51 registered bindings, including all 20 numbered workspace/move
+  keys and four focus arrows; `configerrors` was empty and the active output
+  scale stayed at 1.0. Physical key tests remain pending. The additional
+  independent bindings still require installing the updated MyArch file.
+- **First pending step:** because `sudo` requires the owner's terminal
+  authentication, run `sudo python3 tools/apply-hyprland-bindings.py` from the
+  repository. The helper prints the backup path. Codex must then verify both
+  files, force and validate a final compositor reload while preserving scale,
+  inspect the complete inventory and record the result. Merely installing files
+  does not prove active registration.

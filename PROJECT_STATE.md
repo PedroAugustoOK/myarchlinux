@@ -49,8 +49,9 @@ maps the design, tests and evidence.
   replaceable application choices, verification and rollback. The
   consolidated [shortcut guide](docs/project/hyprland-keybindings.md) is prepared,
   but the [post-deployment audit](docs/audits/2026-12-11-hyprland-bindings-regression.md)
-  found essential navigation bindings missing from the running session. The
-  installed files match source; the exact reload cause is unconfirmed. The scale
+  found essential navigation bindings missing from the running session. A
+  controlled reload restored the focus and workspace bindings; installation of
+  the other restored operations is pending. The exact reload cause is unconfirmed. The scale
   was restored to 100% for this session; the supplied fallback
   selects automatic scale again on reload. Music selection and physical
   keyboard acceptance remain open.
