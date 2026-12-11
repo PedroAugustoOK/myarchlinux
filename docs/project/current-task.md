@@ -667,3 +667,23 @@
   **Next action:** the owner can press Super+Shift+N, try Space+E and change a
   MyArch theme while Neovim is open; review appearance and any missing language
   support before adding language-specific tools.
+
+## Neovim IDE extras
+
+> revise na internet os extras para podermos melhorar e transformar em IDE. Se achar algo legal e adc.
+
+- **Authorization:** research and add useful Neovim/LazyVim IDE extras.
+  Comparison base `7817555`; work on `main`. Preserve local customization,
+  current theme integration, existing plugin revisions and user files.
+- Review current upstream LazyVim extras and Qt tooling against this repository's
+  QML, Python, shell, JSON and documentation workloads; distinguish features
+  already present, language servers, debuggers, optional dependencies and
+  automatic downloads. Prefer Arch-packaged tools when available.
+- Prepare a bounded selection: Python and structured-data language support,
+  Python debugging, project task execution and Qt's QML language server where
+  verifiable. Preserve the user's LazyVim-managed metadata when merging extras.
+- First install and exercise changes in a private XDG profile, including live
+  theme, real LSP, formatting, debugger or task execution where applicable,
+  and failure handling. Deploy only tested changes to the notebook; document
+  capabilities, limitations, versions and reversible recovery. Review and
+  publish the result with exact next action.
