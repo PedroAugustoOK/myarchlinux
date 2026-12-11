@@ -150,7 +150,7 @@ def run(labwc_root, render_node):
 
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             initial = wait_for("live shortcut snapshot", lambda: state if
-                               (state := shortcut_state())["visible"] and len(state["entries"]) == 61 else None)
+                               (state := shortcut_state())["visible"] and len(state["entries"]) == 62 else None)
             assert not initial["error"]
             assert any(entry["description"] == "Abrir terminal" for entry in initial["entries"])
             user = base / "config/hypr/bindings.lua"
@@ -172,7 +172,7 @@ def run(labwc_root, render_node):
             assert shortcut_state()["samples"] == closed["samples"]
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             wait_for("shortcut panel reopened", lambda: state if
-                     (state := shortcut_state())["visible"] and len(state["entries"]) == 62 else None)
+                     (state := shortcut_state())["visible"] and len(state["entries"]) == 63 else None)
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             user.unlink()
             assert command("hyprctl", "reload") == "ok"
@@ -312,7 +312,10 @@ def run(labwc_root, render_node):
             replace_tree()
             old_shapes = binding_shapes()
             replace_tree()
-            assert binding_shapes() == old_shapes, "binding keys, dispatchers or flags changed"
+            updated_shapes = binding_shapes()
+            new_shapes = [shape for shape in updated_shapes if shape[0] == "K" and shape[2] == 68]
+            assert len(new_shapes) == 1
+            assert [shape for shape in updated_shapes if shape not in new_shapes] == old_shapes, "existing bindings changed"
             assert all(item.get("has_description") for item in json.loads(command("hyprctl", "-j", "binds")))
             print("System tree exchange, previous binding comparison and final reload passed")
 
@@ -323,7 +326,7 @@ def run(labwc_root, render_node):
             assert "ffcbb8f4" in command("hyprctl", "getoption", "general:col:active_border")
             for key, modifiers in (("RETURN", 64), ("W", 64), ("F", 64), ("T", 64),
                                    ("F", 65), ("B", 65), ("M", 65), ("N", 65),
-                                   ("SPACE", 64), ("SPACE", 72), ("T", 68), ("SPACE", 68),
+                                   ("SPACE", 64), ("SPACE", 72), ("K", 68), ("T", 68), ("SPACE", 68),
                                    ("PRINT", 0), ("PRINT", 8), ("ESCAPE", 65),
                                    ("XF86AUDIOMICMUTE", 0), ("XF86AUDIONEXT", 0),
                                    ("XF86AUDIOPAUSE", 0), ("XF86AUDIOPLAY", 0),

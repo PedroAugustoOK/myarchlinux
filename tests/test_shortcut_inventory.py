@@ -22,12 +22,22 @@ class ShortcutInventoryTest(unittest.TestCase):
             {"modmask": 64, "key": "", "keycode": 42, "description": "ignored", "has_description": False},
             {"modmask": 0, "key": "XF86AudioMute", "has_description": False},
         ])
+        entries.sort(key=lambda entry: entry["keys"] != "SUPER + SHIFT + ←")
         self.assertEqual(entries[0], {"keys": "SUPER + SHIFT + ←", "description": "Trocar <b>janela</b>", "submap": "edit"})
-        self.assertEqual(entries[1]["keys"], "SUPER + CÓDIGO 42")
-        self.assertEqual(entries[1]["description"], "Atalho sem descrição")
-        self.assertEqual(entries[2]["keys"], "MUDO")
+        self.assertIn("SUPER + CÓDIGO 42", [item["keys"] for item in entries])
+        self.assertIn("MUDO", [item["keys"] for item in entries])
         self.assertNotIn("SECRET", json.dumps(entries))
         self.assertNotIn("command", json.dumps(entries))
+
+    def test_functional_order_and_workspace_numbers(self):
+        descriptions = ["Atalho pessoal", "Ir para área de trabalho 10",
+                        "Fechar janela", "Ir para área de trabalho 2",
+                        "Abrir terminal", "Aumentar volume"]
+        entries = inventory.convert([{"modmask": 64, "key": str(i), "has_description": True,
+                                      "description": d} for i, d in enumerate(descriptions)])
+        self.assertEqual([e["description"] for e in entries],
+                         ["Abrir terminal", "Fechar janela", "Ir para área de trabalho 2",
+                          "Ir para área de trabalho 10", "Aumentar volume", "Atalho pessoal"])
 
     def test_invalid_or_excessive_inventory_fails_closed(self):
         for data in ({}, [None], [{"modmask": -1}], [{"modmask": True}], [{}] * (inventory.MAX_ENTRIES + 1)):

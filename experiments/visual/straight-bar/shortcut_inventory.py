@@ -2,6 +2,7 @@
 """Read a bounded, command-free snapshot of registered Hyprland shortcuts."""
 import json
 import os
+import re
 import selectors
 import subprocess
 import sys
@@ -53,7 +54,22 @@ def convert(raw):
         description = clean(item.get("description")) if item.get("has_description") else ""
         result.append({"keys": keys, "description": description or "Atalho sem descrição",
                        "submap": submap})
-    return result
+    def order(entry):
+        description = entry["description"]
+        groups = (
+            ("Abrir terminal", "Abrir navegador", "Abrir gerenciador", "Abrir editor", "Abrir aplicativo", "Abrir menu", "Mostrar atalhos", "Escolher ", "Capturar", "Iniciar ou parar"),
+            ("Fechar janela", "Alternar janela", "Alternar tela", "Focar janela", "Trocar janela", "Arrastar janela", "Redimensionar", "Alternar divisão", "Alternar pseudo"),
+            ("Ir para área", "Mover janela para área", "Alternar área", "Próxima área", "Área de trabalho anterior"),
+            ("Aumentar volume", "Diminuir volume", "Alternar mudo", "Aumentar brilho", "Diminuir brilho", "Próxima faixa", "Faixa anterior", "Reproduzir"),
+            ("Sair da sessão",),
+        )
+        for group, prefixes in enumerate(groups):
+            for position, prefix in enumerate(prefixes):
+                if description.startswith(prefix):
+                    number = re.search(r"([0-9]+)$", description)
+                    return (group, position, int(number.group()) if number else 0, description, entry["keys"], entry["submap"])
+        return (len(groups), 0, 0, description.casefold(), entry["keys"], entry["submap"])
+    return sorted(result, key=order)
 
 
 def read_hyprctl():

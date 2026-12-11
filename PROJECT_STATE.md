@@ -49,7 +49,7 @@ maps the design, tests and evidence.
   files and final `myarch.lua`. The unused generated example was archived.
   A personal monitor rule keeps the notebook at 100% on reload. Live theme
   changes respect personal border colors. The [61 shortcuts](docs/project/hyprland-keybindings.md)
-  remain registered without duplicates or configuration errors after migration.
+  were preserved through migration. The new shortcuts-window binding brings the active count to 62 without duplicates or configuration errors.
   The [earlier regression](docs/audits/2026-12-11-hyprland-bindings-regression.md)
   and recovery are recorded separately. Five application roles are read at
   launch. The future picker, music selection and physical checks remain open.
@@ -63,7 +63,7 @@ maps the design, tests and evidence.
 - **Keyboard shortcuts window.** The [centered shortcuts window](docs/visual/straight-bar/shortcuts/README.md)
   opens from the central menu, reads the current Hyprland bindings and refreshes
   only while open. It displays descriptions without exposing or executing bind
-  commands. The live surface and 61 current entries were verified; physical
+  commands. Super+Ctrl+K opens it and the live surface has 62 entries ordered by function; physical
   keyboard and visual acceptance remain open.
 - **Level feedback.** The [volume and brightness OSD](docs/visual/straight-bar/osd/README.md)
   uses the same square slider as the Volume and Monitors panels; shortcuts report

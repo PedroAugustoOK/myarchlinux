@@ -35,6 +35,13 @@ compositor cannot be queried or the data is invalid, the panel shows
 **Atalhos indisponíveis** rather than presenting stale data. The Qt preview uses
 synthetic data and does not query a compositor.
 
+The window also opens with Super+Ctrl+K. Entries are ordered by their
+descriptions into application and shell actions, window operations, workspaces,
+hardware and media controls, session actions, and other descriptions. Workspace
+numbers sort numerically. Personal descriptions that do not match a known
+prefix remain visible at the end. The inventory comes from the active compositor,
+so user binding overrides appear after reload.
+
 ## Verification and recovery
 
 The isolated tests cover search, keyboard navigation, compact geometry, plain
@@ -71,3 +78,8 @@ and verify both the binding inventory and the shell after recovery; restore the
 scale if needed. The previous binding module has no descriptions, so the window
 will correctly label its entries as undescribed if the shell is retained.
 Never delete an unreconciled backup.
+
+The shortcut ordering and binding deployment saved the previous files at
+`/var/backups/myarch-hyprland/shortcut-order-a98ah4rc`. After comparing later
+changes, restore both files using staged copies and reload Hyprland. The monitor
+scale should be checked before and after reload.
