@@ -599,6 +599,54 @@ TestCase {
         compare(panel.filteredProcesses[0].pid, 8)
     }
 
+    function test_resource_selection_lifecycle() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 620 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const panel = findChild(preview, "resourcePanel")
+        const search = findChild(panel.contentItem, "resourceSearch")
+        const list = findChild(panel.contentItem, "resourceProcessList")
+        panel.live = true
+        const first = {name: "first", pid: 1, cpu: 5, ram: 10, glyph: ""}
+        const second = {name: "second", pid: 2, cpu: 2, ram: 20, glyph: ""}
+        panel.snapshot = {processes: [first, second]}
+        keyClick(Qt.Key_F7)
+        tryCompare(search, "activeFocus", true)
+        compare(panel.selectedPid, 1)
+        keyClick(Qt.Key_Down)
+        compare(panel.selectedPid, 2)
+        panel.snapshot = {processes: [Object.assign({}, first, {cpu: 1}), second]}
+        compare(panel.filteredProcesses[list.currentIndex].pid, 2)
+        compare(panel.selectedPid, 2)
+        const ram = findChild(panel.contentItem, "resourceSort-ram")
+        ram.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(panel.sortKey, "ram")
+        compare(panel.filteredProcesses[list.currentIndex].pid, 2)
+        compare(panel.selectedPid, 2)
+        search.forceActiveFocus()
+        search.text = "first"
+        compare(panel.filteredProcesses[list.currentIndex].pid, 1)
+        compare(panel.selectedPid, 1)
+        search.text = "none"
+        compare(list.currentIndex, -1)
+        compare(panel.selectedPid, -1)
+        search.clear()
+        compare(panel.filteredProcesses[list.currentIndex].pid, 2)
+        compare(panel.selectedPid, 2)
+        keyClick(Qt.Key_Down)
+        compare(panel.selectedPid, 1)
+        keyClick(Qt.Key_Escape)
+        tryCompare(panel, "visible", false)
+        keyClick(Qt.Key_F7)
+        tryCompare(panel, "opened", true)
+        compare(list.currentIndex, 0)
+        compare(panel.selectedPid, 2)
+    }
+
     function test_emoji(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

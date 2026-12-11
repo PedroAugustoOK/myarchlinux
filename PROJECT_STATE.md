@@ -54,7 +54,9 @@ maps the design, tests and evidence.
   [central menu](docs/visual/straight-bar/central-menu.md); unimplemented actions
   are marked unavailable. The [resource monitor](docs/visual/straight-bar/resources/README.md)
   is available from the bar and samples supported metrics only while open.
-  Physical keyboard and visual acceptance remain open.
+  Physical keyboard and visual acceptance remain open. The repository laboratory
+  also corrects process selection after empty searches and reopening; this
+  refinement has not been deployed.
 - **Level feedback.** The [volume and brightness OSD](docs/visual/straight-bar/osd/README.md)
   uses the same square slider as the Volume and Monitors panels; shortcuts report
   unchanged boundary values. The live Arch mark is a glyph. Physical keyboard

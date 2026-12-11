@@ -70,6 +70,7 @@ Popup {
         } else {
             const index = filteredProcesses.findIndex(entry => entry.pid === selectedPid)
             processList.currentIndex = index >= 0 ? index : (filteredProcesses.length ? 0 : -1)
+            syncSelectedPid()
         }
     }
     onCompactChanged: {
@@ -79,7 +80,13 @@ Popup {
 
     function resetSelection() {
         processList.currentIndex = filteredProcesses.length ? 0 : -1
+        syncSelectedPid()
         processList.positionViewAtBeginning()
+    }
+
+    function syncSelectedPid() {
+        const index = processList.currentIndex
+        selectedPid = index >= 0 && index < filteredProcesses.length ? filteredProcesses[index].pid : -1
     }
 
     function showProcesses(show: bool) {
@@ -368,8 +375,7 @@ Popup {
                     model: panel.filteredProcesses
                     boundsBehavior: Flickable.StopAtBounds
                     onCurrentIndexChanged: {
-                        if (currentIndex >= 0 && currentIndex < panel.filteredProcesses.length)
-                            panel.selectedPid = panel.filteredProcesses[currentIndex].pid
+                        panel.syncSelectedPid()
                         Qt.callLater(revealCurrentRow)
                     }
                     onHeightChanged: Qt.callLater(revealCurrentRow)

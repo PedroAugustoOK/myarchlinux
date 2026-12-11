@@ -18,3 +18,31 @@ The request to continue authorizes a bounded task within the existing design sco
 3. Run the relevant isolated straight-bar tests and the full repository suite; distinguish environmental failures and skips from passes. Review the diff and record the result, evidence and next action.
 
 Acceptance requires selection to follow the intended visible process across updates and sorting, choose a valid visible row when the prior process is absent, and reset correctly on reopen; empty results must not retain a misleading selection. Document the limits of the synthetic checks and retain physical acceptance as pending.
+
+## Result and review
+
+- **Status** `Completed`. The delivery is the commit that publishes this entry;
+  its SHA is in Git history. The plan was published as `ce0b6cd` before implementation.
+- At comparison base `ff0b37e`, a synthetic live search with no matches left
+  `selectedPid` set to the previously visible process. The added lifecycle test
+  reproduced this failure before the fix. The panel now synchronizes its PID
+  with the selected row even when the index does not change, clears it for an
+  empty result, and resets it on reopening. See [ResourcePanel.qml](../../experiments/visual/straight-bar/ResourcePanel.qml)
+  and the [resource guide](../visual/straight-bar/resources/README.md#selection-lifecycle-review).
+- Reviewed the diff against the plan: the new synthetic Qt test exercises arrow
+  navigation, a reordered snapshot, keyboard sorting, filtering, an empty
+  result and reopening. It does not establish physical keyboard or live desktop
+  behavior. No runtime deployment or service change was made.
+- **Verification:** on the notebook with Qt 6.12.1, the isolated straight-bar
+  test passed all 52 Qt cases after the final test change. The complete
+  `python -m unittest discover -s tests -v` run completed 66 Python entries in
+  116.466 seconds with 3 failures, 2 errors and 3 skips. These match the
+  previously recorded ImageMagick-dependent capture checks, Island compact
+  focus failure and Noto Sans preview expectation; missing Minflair audit inputs
+  account for the skips. The straight-bar entry passed within that run. The
+  deliberate missing-image fixture warning remains. `git diff --check` passed.
+- **Next action:** at the owner's next request to continue, select another
+  bounded task within the authorized design scope and publish its plan first.
+  Physical acceptance remains open; deploying this laboratory change requires
+  the applicable authorization and a reversible procedure. Profile 3 remains
+  an independent owner authentication action (`cx-add 3`).

@@ -50,3 +50,12 @@ sample took 6.9 ms; this single measurement is not a performance guarantee.
 The live session was checked for sampler start and stop, its system metrics,
 and successful Quickshell/Hyprland reload. Physical keyboard and visual
 acceptance remain open. [Recovery](../central-menu.md).
+
+## Selection lifecycle review
+
+In the repository laboratory, selection follows a visible PID across synthetic
+updates and sorting. Filtering out that PID selects the first remaining row;
+an empty result clears the selection, and reopening resets to the first row.
+The regression uses keyboard input and synthetic process entries. This change
+has not been deployed to the installed runtime or validated at the physical
+seat; the existing runtime and its recovery procedure remain unchanged.
