@@ -234,7 +234,11 @@ Restore the profiles from the owner's encrypted backup to
 `~/.codex/accounts/`. Existing numbered filenames work. Use one file
 per account, for example `1.json` or `1-label.json`, with mode `600`.
 The script uses `CODEX_HOME` when it is set. If the profiles are missing
-or expired, sign in again and recreate the private copies.
+or expired, sign in again and recreate the private copies. A saved profile is
+an independent snapshot: `cx-switch` does not automatically copy subsequently
+refreshed credentials back to it. When updating a snapshot, first verify which
+account is active, protect the file with mode `600`, and preserve other profiles.
+Never commit authentication files or tokens.
 
 Finish other sessions sharing the same Codex home before switching.
 Run `cx-switch 1` with `~/.local/bin` on `PATH`. The script replaces

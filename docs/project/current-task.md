@@ -1118,3 +1118,20 @@
   `cx-switch`, replace the active authentication or commit private data.
 - Verify profile integrity and permissions without disclosing tokens; record
   any limitation of a saved credential snapshot and publish the outcome.
+
+### Codex profile 1 delivery
+
+- Created the private accounts directory with mode `0700` and saved the current
+  ChatGPT authentication as profile `1.json` with mode `0600`. Verified that it
+  matches the active file and is the only profile matching slot 1. No existing
+  profile or active authentication was overwritten; credentials are not stored
+  in this repository.
+- Ran the existing switcher in a temporary Codex home with synthetic credentials
+  and a stub executable. It selected profile 1, created a mode-`0600` active
+  file and passed the expected arguments to Codex. The actual active session
+  was not switched or restarted.
+- **Limitation and next action:** profiles are snapshots. The switcher does not
+  automatically save later refreshed credentials back to them; update or
+  recreate the profile after a verified login if it becomes stale. When ready
+  to switch, finish other sessions sharing the same Codex home and run
+  `cx-switch 1`. [Recovery guide](arch-reinstall.md#restore-the-codex-account-switcher).
