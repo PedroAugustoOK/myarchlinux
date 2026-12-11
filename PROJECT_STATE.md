@@ -37,7 +37,7 @@ maps the design, tests and evidence.
   selected default terminal, currently Foot, whose configuration includes the
   generated colors; running Foot PTYs also receive color updates. Nautilus is
   the directory handler with Colloid icons and Super+Shift+F; the supplied
-  example also retains Super+E. Its project-owned extension updates the active palette
+  installed example also retains Super+E pending the binding deployment. Its project-owned extension updates the active palette
   in open windows, and each palette selects a corresponding Colloid folder
   color. The active Nautilus process needs reopening to load the revised CSS
   priority. [Nautilus guide](docs/visual/straight-bar/themes/nautilus.md).
@@ -46,8 +46,10 @@ maps the design, tests and evidence.
   Physical mouse discovery and the reported link transition are deferred.
 - **Hyprland layered configuration.** The [configuration guide](docs/project/hyprland-configuration.md)
   covers the owner's supplied default modules, MyArch bindings, user override,
-  replaceable application choices, verification and rollback. The notebook's
-  active scale was restored to 100% for this session; the supplied fallback
+  replaceable application choices, verification and rollback. The
+  consolidated [shortcut guide](docs/project/hyprland-keybindings.md) is prepared;
+  deployment awaits owner authentication for sudo. The notebook's active scale
+  was restored to 100% for this session; the supplied fallback
   selects automatic scale again on reload. Music selection and physical
   keyboard acceptance remain open.
 - **Central menu and resource monitor.** Super+Alt+Space opens the

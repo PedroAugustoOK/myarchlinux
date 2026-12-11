@@ -236,6 +236,19 @@ def run(labwc_root, render_node):
             for key, modifiers in (("RETURN", 64), ("W", 64), ("F", 64), ("T", 64),
                                    ("F", 65), ("B", 65), ("M", 65), ("N", 65), ("SPACE", 72)):
                 assert len(matching(key, modifiers)) == 1, (key, modifiers, matching(key, modifiers))
+            # The default example aliases must not coexist with MyArch's bindings.
+            for key in ("Q", "C", "E", "V", "R", "M", "P", "J", "S", "MOUSE_UP", "MOUSE_DOWN"):
+                assert not matching(key, 64), (key, matching(key, 64))
+            assert not matching("S", 65)
+            for key in ("LEFT", "RIGHT", "UP", "DOWN"):
+                assert len(matching(key, 64)) == 1, (key, matching(key, 64))
+            for key in "1234567890":
+                for modifiers in (64, 65):
+                    assert len(matching(key, modifiers)) == 1, (key, modifiers, matching(key, modifiers))
+            binds = json.loads(command("hyprctl", "-j", "binds"))
+            combinations = [(entry.get("key", "").upper(), entry.get("keycode"),
+                             entry.get("modmask")) for entry in binds]
+            assert len(combinations) == len(set(combinations)), "duplicate binding combination"
             for key in ("XF86AUDIORAISEVOLUME", "XF86AUDIOLOWERVOLUME", "XF86AUDIOMUTE",
                         "XF86MONBRIGHTNESSUP", "XF86MONBRIGHTNESSDOWN"):
                 bindings = matching(key, 0)

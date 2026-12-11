@@ -18,7 +18,7 @@ an invalid existing file reports a Hyprland configuration error.
 
 The supplied defaults use Dwindle, five-pixel inner gaps, 20-pixel outer gaps,
 10-pixel rounding, an automatic monitor rule, input defaults, animations and
-example bindings. The fictitious per-device example is commented out. MyArch's
+the example window rules. The fictitious per-device example is commented out. MyArch's
 bar starts at compositor startup, not each configuration reload. The active
 MyArch theme's validated border colors are restored from existing theme data
 before the user layer. Changing a theme applies colors immediately at runtime;
@@ -28,29 +28,14 @@ so changing a theme does not force a compositor reload.
 
 ## Keybindings
 
-| Shortcut | MyArch action |
-| --- | --- |
-| Super+Enter | Default terminal |
-| Super+W | Close the active window |
-| Super+Shift+F | Default file manager |
-| Super+Shift+B | Default browser |
-| Super+Shift+M | Default music player |
-| Super+Shift+N | Default text editor |
-| Super+F | Toggle fullscreen |
-| Super+T | Toggle floating |
-| Super+Space | Application launcher |
-| Super+Alt+Space | Central menu |
-| Super+Ctrl+T | Theme selector |
-| Super+Ctrl+Space | Wallpaper selector |
-| Print / Alt+Print | Screenshot / screen recording |
-| Super+Shift+Escape | Exit the session |
-
-The supplied Hyprland example's other bindings remain available, including its
-workspace and media-key bindings. `playerctl` 2.4.1-5 was installed for the
-example's media controls; it is a controller, not a selected music player. To
-replace a binding in the user file, call `hl.unbind` with the exact existing
-key combination before registering a new one; duplicate binds otherwise run
-multiple actions. `hyprctl binds` and `hyprctl configerrors` aid inspection.
+The [complete shortcut guide](hyprland-keybindings.md) lists the consolidated
+MyArch bindings, their actions and dependencies. The repository now keeps
+bindings in one MyArch module; the example window rules remain in the defaults
+module. The installed files and user override can differ from the repository;
+check the active round for the current deployment status. To replace a binding
+in the user file, call `hl.unbind` with the exact existing key combination
+before registering a new one; duplicate binds otherwise run multiple actions.
+`hyprctl binds` and `hyprctl configerrors` aid inspection.
 
 ## Replaceable applications
 
@@ -109,6 +94,45 @@ Hyprland may reload automatically when that file changes. The additional
 modules and user files remain intact; the old entry point does not load them.
 Do not overwrite the user's unrelated `~/.config/hypr/hyprland.lua`.
 
+## Apply the reviewed binding revision
+
+The binding consolidation is prepared but not yet installed on the notebook.
+The [one-time helper](../../tools/apply-hyprland-bindings.py) checks the exact
+reviewed source and installed hashes before writing, saves both installed files
+under a new private `/var/backups/myarch-hyprland/bindings-*` directory, and
+replaces each file atomically. It refuses divergent input and attempts to
+restore changed files if a normal deployment error occurs. It does not modify
+the user override. Run from the repository after reviewing the files:
+
+```sh
+sudo python3 tools/apply-hyprland-bindings.py
+```
+
+Save the backup path printed by the helper. Hyprland may automatically reload
+between the two file replacements; a reload can restore the configured automatic
+monitor scale, as described above. Do this with a TTY/SSH recovery path available.
+Afterward inspect `hyprctl configerrors` and `hyprctl binds` from the active
+Hyprland session and physically check the retained shortcuts. A test in a nested
+compositor does not establish the physical result.
+
+For recovery after an interrupted deployment or failed live verification, use
+the **printed backup directory** in place of `BACKUP` below. Restore both files
+from it, then verify the compositor configuration. Each installation is staged
+beside its target and renamed to avoid writing a partial Lua file:
+
+```sh
+backup=BACKUP
+base=/usr/local/share/myarchlinux/experiments/visual/hyprland
+sudo install -m 644 "$backup/defaults/bindings.lua" "$base/defaults/.bindings-restore.lua"
+sudo mv -f "$base/defaults/.bindings-restore.lua" "$base/defaults/bindings.lua"
+sudo install -m 644 "$backup/myarch/bindings.lua" "$base/myarch/.bindings-restore.lua"
+sudo mv -f "$base/myarch/.bindings-restore.lua" "$base/myarch/bindings.lua"
+```
+
+After a forced interruption, verify both installed files against the backup;
+a two-file update cannot be atomic as a pair. If configuration errors persist,
+use the existing TTY/SSH recovery procedure above.
+
 ## Verification
 
 The isolated `tests/wayland/myarch_hyprland_config.py --labwc-root
@@ -120,7 +144,8 @@ invalid Lua reporting and recovery, and verifies the bar startup is not repeated
 `tests/test_hyprland_default_apps.py` launches private stub desktop entries to
 check every automatic and explicit role, validation and missing-default errors.
 
-The notebook's deployed files match the tested source, `hyprctl configerrors`
-is empty, and each requested binding was observed exactly once. Application
-resolution was inspected without launching the owner's applications. Physical
-keyboard acceptance and selection of a music player remain open.
+The previous deployed binding files matched the pre-consolidation source. The
+consolidated bindings were verified in a private nested compositor; deployment
+and physical keyboard acceptance are tracked in the active round. Application
+resolution was previously inspected without launching the owner's applications.
+Selection of a music player remains open.

@@ -18,3 +18,29 @@
 The owner authorizes consolidation of the MyArch Hyprland shortcuts and a guide to the retained bindings. Inspect the loaded defaults, MyArch layer, installed copies and user override read-only; preserve user-owned configuration and non-binding window rules. Retain established MyArch shortcuts for overlapping actions and basic keyboard workspace, focus, window, media and capture operations. Remove redundant example aliases and nonessential examples where their function is not needed for the basic workflow; preserve distinct hardware keys and useful separate actions. Document the resulting shortcuts and their dependencies or limitations.
 
 Implement a minimal, auditable configuration; validate exact binding combinations, duplicates, overrides and rules in an isolated environment, and inspect live deployment prerequisites and rollback before any installed-file changes. Keep recovery available and do not reload the desktop if safe deployment cannot be verified. Record the result, verification, review and exact next action; publish without force.
+
+## Implementation checkpoint
+
+- The repository consolidates the bindings into the MyArch module; the
+  original example window rules remain in the defaults module. Removed
+  redundant example shortcuts for terminal, close, files, float, launcher and
+  session exit, plus example scratchpad, pseudo-tiling, split toggle and mouse
+  wheel workspace switching. Kept MyArch actions, workspace/focus keys, pointer
+  move/resize and distinct hardware keys. The [shortcut guide](hyprland-keybindings.md)
+  lists every retained binding and relevant dependencies.
+- The private nested compositor test passed using Hyprland and extracted Labwc:
+  no duplicate combinations, removed aliases absent, workspace and focus keys
+  present, user overrides and error recovery working, and existing window and
+  theme behavior intact. Five targeted Python tests passed, including a
+  disposable deployment, injected failure rollback and refusal of divergence.
+- The original installed binding files were observed matching the comparison
+  base; the user override has no binding declarations. The installed files are
+  root-owned, and noninteractive `sudo` was unavailable. No installation or
+  active-session reload has been performed. The reviewed [deployment helper](../../tools/apply-hyprland-bindings.py)
+  checks exact hashes, backs up both files and applies staged replacements; the
+  [procedure and recovery](hyprland-configuration.md#apply-the-reviewed-binding-revision)
+  document reload and monitor-scale consequences. A full suite is running.
+- **Next action:** owner runs `sudo python3 tools/apply-hyprland-bindings.py`
+  from the repository, with TTY/SSH recovery available, and reports the result;
+  Codex then checks installation and configuration. The helper prints the
+  backup path. Authentication is entered only into the owner's own terminal.
