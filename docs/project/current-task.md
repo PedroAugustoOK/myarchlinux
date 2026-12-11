@@ -1102,3 +1102,19 @@
   navigation, live metrics and their visual layout on the physical notebook.
   GPU utilization and the disabled package/system actions require separate
   future implementation; the physical shortcut has not been injected or tested.
+
+## Save the current Codex account as profile 1
+
+> Vamos preparar o cx-switch para salvar essa conta no cx-switch 1
+
+- **Authorization and base:** save the current Codex authentication as the
+  private numbered profile 1 for the already installed `cx-switch`; base
+  `522bfbc` on `main`. The installed switcher matches `tools/cx-switch`. It
+  expects exactly one readable `1.json` or `1-*.json` under the Codex accounts
+  directory and replaces the active authentication only when run.
+- Verify the current authentication is a valid ChatGPT login without printing
+  credentials. Create the missing accounts directory and profile with private
+  permissions, refusing to overwrite an existing numbered profile. Do not run
+  `cx-switch`, replace the active authentication or commit private data.
+- Verify profile integrity and permissions without disclosing tokens; record
+  any limitation of a saved credential snapshot and publish the outcome.
