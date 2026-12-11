@@ -1154,3 +1154,37 @@
   reviewed helper, then have the owner perform each actual browser login from a
   separate terminal. Confirm numbered files without revealing credentials and
   record any pending owner action.
+
+### Additional profile workflow checkpoint
+
+- Added and installed `cx-add`, which starts `codex login --device-auth` in a
+  temporary, private Codex home and saves a successfully authenticated account
+  as a private numbered profile without touching the active authentication.
+  It rejects existing profile numbers and, when comparable identity information
+  exists, an account/workspace already saved under another number. The login
+  process is isolated from the current session's D-Bus keyring. An authenticated
+  staging directory is retained if importing fails.
+- Five isolated tests with synthetic credentials and a fake Codex executable
+  passed, covering two distinct profiles, the active-session invariant, existing
+  slots, duplicate identity, failed and malformed login, private permissions and
+  invalid numbers. No real credentials or device codes were placed in tests or
+  repository files. The installed helper matches the reviewed source.
+- **Status: waiting for owner authentication.** From another SSH terminal on
+  the notebook, run `cx-add 2` and complete the second account's device login,
+  then `cx-add 3` and complete the third account's login. Use separate private
+  browser sessions and keep device codes in the terminal/browser. Device login
+  may need to be enabled for each account or workspace. The owner was asked to
+  report completion; profiles 2 and 3 must not be reported as saved until
+  checked. [Instructions and recovery](arch-reinstall.md#restore-the-codex-account-switcher).
+- The owner replied: “vou fazer isso.” At the last metadata-only check, slots
+  2 and 3 were still empty and profile 1 matched the active authentication.
+  The installed Codex CLI also accepted the isolated file-based configuration
+  and reported a disposable home as signed out. The helper was further isolated
+  from the current session's D-Bus keyring, then the five synthetic tests were
+  rerun successfully. After the owner's completion message, verify only profile
+  presence, structure, permissions and distinct identity without displaying or
+  publishing account identifiers or credentials.
+- The complete repository suite ran 66 tests before the final D-Bus isolation
+  refinement, with the same previously documented three failures, two errors
+  and three skips in historical Island and ImageMagick-dependent checks. The
+  helper-specific tests passed again after that refinement.

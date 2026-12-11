@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Sign into a numbered Codex profile without replacing the active session."""
+import argparse
+import base64
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+
+
+def identity(data):
+    """Return comparable account identifiers without displaying them."""
+    try:
+        tokens = data['tokens']
+        payload = tokens['id_token'].split('.')[1]
+        claims = json.loads(base64.urlsafe_b64decode(payload + '=' * (-len(payload) % 4)))
+        subject, account = claims.get('sub'), tokens.get('account_id')
+        return (subject, account) if isinstance(subject, str) and subject and isinstance(account, str) and account else None
+    except (KeyError, ValueError, TypeError, IndexError):
+        return None
+
+
+def read_auth(path):
+    if path.is_symlink() or not path.is_file() or path.stat().st_uid != os.getuid():
+        raise ValueError('Authentication file is unavailable or not owned by this user')
+    if path.stat().st_size > 1024 * 1024:
+        raise ValueError('Authentication file is unexpectedly large')
+    raw = path.read_bytes()
+    data = json.loads(raw)
+    tokens = data.get('tokens') if isinstance(data, dict) else None
+    if (not isinstance(data, dict) or data.get('auth_mode') != 'chatgpt' or not isinstance(tokens, dict)
+            or not all(isinstance(tokens.get(key), str) and tokens[key] for key in ('id_token', 'access_token', 'refresh_token'))):
+        raise ValueError('The login did not produce a complete ChatGPT authentication')
+    return raw, data
+
+
+def add_profile(number):
+    os.umask(0o077)
+    home = Path(os.environ.get('CODEX_HOME') or (Path.home() / '.codex')).expanduser()
+    if home.is_symlink() or not home.is_dir() or home.stat().st_uid != os.getuid():
+        raise ValueError('Codex home is missing, symlinked or not owned by this user')
+    profiles = home / 'accounts'
+    if profiles.is_symlink():
+        raise ValueError('The profile directory must not be a symbolic link')
+    profiles.mkdir(mode=0o700, exist_ok=True)
+    info = profiles.stat()
+    if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o077:
+        raise ValueError('The profile directory must be private and owned by this user')
+    codex = shutil.which('codex')
+    if not codex:
+        raise ValueError('Codex executable was not found in PATH')
+    lockfd = os.open(profiles / '.cx-add.lock', os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    staging = None
+    saved = False
+    try:
+        fcntl.flock(lockfd, fcntl.LOCK_EX)
+        destination = profiles / f'{number}.json'
+        if destination.exists() or destination.is_symlink() or any(profiles.glob(f'{number}-*.json')):
+            raise ValueError(f'Profile {number} already exists; nothing was overwritten')
+        staging = Path(tempfile.mkdtemp(prefix=f'.cx-login-{number}-', dir=home))
+        environment = {**os.environ, 'CODEX_HOME': str(staging)}
+        # A managed keyring policy must not alter the current session's keyring.
+        environment['DBUS_SESSION_BUS_ADDRESS'] = f'unix:path={staging}/no-session-bus'
+        for key in ('OPENAI_API_KEY', 'OPENAI_ACCESS_TOKEN', 'CODEX_ACCESS_TOKEN'):
+            environment.pop(key, None)
+        print(f'Entre no navegador com a conta desejada para o perfil {number}.', flush=True)
+        print('O código de acesso será exibido somente neste terminal.', flush=True)
+        result = subprocess.run([codex, 'login', '--device-auth', '-c', 'cli_auth_credentials_store="file"'],
+                                env=environment, check=False)
+        if result.returncode:
+            raise ValueError(f'Login did not complete (exit {result.returncode})')
+        raw, data = read_auth(staging / 'auth.json')
+        new_identity = identity(data)
+        if new_identity:
+            for existing in profiles.glob('*.json'):
+                try:
+                    _, previous = read_auth(existing)
+                except (OSError, ValueError):
+                    continue
+                if identity(previous) == new_identity:
+                    raise ValueError('This account and workspace are already saved in another profile')
+        # Recheck all slot variants after the interactive login.
+        if destination.exists() or destination.is_symlink() or any(profiles.glob(f'{number}-*.json')):
+            raise ValueError(f'Profile {number} appeared during login; nothing was overwritten')
+        fd = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        try:
+            with os.fdopen(fd, 'wb') as output:
+                output.write(raw)
+                output.flush()
+                os.fsync(output.fileno())
+        except Exception:
+            destination.unlink(missing_ok=True)
+            raise
+        if destination.read_bytes() != raw or stat.S_IMODE(destination.stat().st_mode) != 0o600:
+            raise ValueError('Saved profile verification failed; the isolated login was preserved')
+        saved = True
+        print(f'Perfil {number} salvo com permissões privadas. Sessão atual preservada.', flush=True)
+        return 0
+    finally:
+        if staging is not None:
+            if saved or not (staging / 'auth.json').exists():
+                shutil.rmtree(staging)
+            else:
+                print(f'Login isolado preservado em {staging}; nenhuma credencial foi exibida.', file=sys.stderr)
+        os.close(lockfd)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('profile', help='positive profile number')
+    args = parser.parse_args()
+    if not re.fullmatch(r'[1-9][0-9]*', args.profile):
+        parser.error('profile must be a positive number')
+    try:
+        return add_profile(args.profile)
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        print(f'Não foi possível salvar o perfil: {error}', file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print('\nLogin cancelado.', file=sys.stderr)
+        return 130
+
+
+if __name__ == '__main__':
+    sys.exit(main())

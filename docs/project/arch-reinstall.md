@@ -228,6 +228,7 @@ After installing Codex CLI, install the repository's
 
 ```sh
 install -D -m 755 tools/cx-switch ~/.local/bin/cx-switch
+install -D -m 755 tools/cx-add ~/.local/bin/cx-add
 ```
 
 Restore the profiles from the owner's encrypted backup to
@@ -239,6 +240,23 @@ an independent snapshot: `cx-switch` does not automatically copy subsequently
 refreshed credentials back to it. When updating a snapshot, first verify which
 account is active, protect the file with mode `600`, and preserve other profiles.
 Never commit authentication files or tokens.
+
+To register another ChatGPT account on a headless notebook, run `cx-add 2`
+from a separate SSH terminal, complete the device login in your own browser,
+then repeat with `cx-add 3` for a third account. Use a separate private browser
+session for each identity, and never paste device codes or authentication
+files into chat. The helper uses an isolated private Codex home, requests
+file-based authentication, verifies the result, refuses existing profile
+numbers and refuses a previously saved account/workspace when it can identify
+one. It does not change the active session. If login returns a credential file
+but saving fails, the helper prints the private staging directory for recovery;
+protect that directory as carefully as the final profile.
+
+Device login may need to be enabled in each account's security settings or by
+the workspace administrator. See [OpenAI's authentication guide](https://learn.chatgpt.com/docs/auth#login-on-headless-devices).
+The helper's temporary home uses file-based storage; admin-enforced restrictions
+can override that setting. No browser login is complete until the user performs
+it and the helper confirms the numbered profile was saved.
 
 Finish other sessions sharing the same Codex home before switching.
 Run `cx-switch 1` with `~/.local/bin` on `PATH`. The script replaces
