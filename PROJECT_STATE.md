@@ -59,7 +59,7 @@ maps the design, tests and evidence.
   opacity remain separately managed. Rounded remains future design work.
   [Design and precedence](docs/project/hyprland/design.md).
 - **Floating straight bar.** The live bar has 10 logical pixel top and side
-  margins, measures 34 pixels high and reserves 44 pixels, leaving a 10 pixel gap to tiled windows. The clock displays the Portuguese weekday and time in 12- or 24-hour format.
+  margins, measures 34 pixels high and reserves 44 pixels, leaving a 10 pixel gap to tiled windows. The clock displays the Portuguese weekday and time in 12- or 24-hour format, using the theme accent for focus and calendar selection.
   Scale and output replacement were checked privately; physical review remains
   open. The bar margin is currently a fixed value, independent of personal
   changes to Hyprland gaps.

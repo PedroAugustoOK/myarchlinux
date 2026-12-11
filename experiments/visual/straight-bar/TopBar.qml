@@ -146,15 +146,6 @@ Rectangle {
         }
     }
 
-    Rectangle {
-        anchors.fill: clock
-        anchors.topMargin: 2
-        anchors.bottomMargin: 2
-        color: "transparent"
-        border.color: bar.activeColor
-        visible: clock.activeFocus
-    }
-
     Row {
         id: clock
 
@@ -186,7 +177,7 @@ Rectangle {
                 const weekday = bar.clockDate.toLocaleDateString(locale, bar.compact ? "ddd" : "dddd")
                 return weekday.charAt(0).toLocaleUpperCase() + weekday.slice(1)
             }
-            color: "#afadb7"
+            color: clock.activeFocus || bar.activePanel === "calendar" ? bar.activeColor : "#afadb7"
             font.family: bar.textFamily
             font.pixelSize: bar.compact ? 11 : 12
         }
@@ -195,7 +186,7 @@ Rectangle {
             objectName: "clockTime"
             anchors.verticalCenter: parent.verticalCenter
             text: bar.formattedTime
-            color: bar.activePanel === "calendar" ? bar.activeColor : bar.foreground
+            color: clock.activeFocus || bar.activePanel === "calendar" ? bar.activeColor : bar.foreground
             font.family: bar.textFamily
             font.features: ({ tnum: 1 })
             font.pixelSize: bar.compact ? 11 : 14
