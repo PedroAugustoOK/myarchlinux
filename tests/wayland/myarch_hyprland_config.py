@@ -60,6 +60,12 @@ def run(labwc_root, render_node):
         qml = qml.replace('''    Variants {
         id: outputs''', '''    IpcHandler {
         target: "shortcutTest"
+        function clipboardState(): string {
+            const panel = shell.currentBar.panels.clipboard.panel
+            return JSON.stringify({visible: shell.currentBar.panels.clipboard.visible,
+                                   selected: panel.selectedEntry?.id ?? "", count: panel.entries.length, feedback: panel.feedback})
+        }
+        function clipboardPaste(): void { shell.currentBar.panels.clipboard.panel.copySelection(true) }
         function design(): string { return JSON.stringify({radius: DesktopTheme.windowRadius, border: DesktopTheme.windowBorder,
                 barRadius: shell.currentBar.testBar.radius, barBorder: shell.currentBar.testBar.border.width,
                 panelRadius: shell.currentBar.panels.shortcuts.panel.background.radius,
@@ -182,7 +188,7 @@ def run(labwc_root, render_node):
 
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             initial = wait_for("live shortcut snapshot", lambda: state if
-                               (state := shortcut_state())["visible"] and len(state["entries"]) == 63 else None)
+                               (state := shortcut_state())["visible"] and len(state["entries"]) == 68 else None)
             assert not initial["error"]
             assert any(entry["description"] == "Abrir terminal" for entry in initial["entries"])
             user = base / "config/hypr/bindings.lua"
@@ -204,7 +210,7 @@ def run(labwc_root, render_node):
             assert shortcut_state()["samples"] == closed["samples"]
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             wait_for("shortcut panel reopened", lambda: state if
-                     (state := shortcut_state())["visible"] and len(state["entries"]) == 64 else None)
+                     (state := shortcut_state())["visible"] and len(state["entries"]) == 69 else None)
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             user.unlink()
             assert command("hyprctl", "reload") == "ok"
@@ -349,8 +355,8 @@ def run(labwc_root, render_node):
             old_shapes = binding_shapes()
             replace_tree()
             updated_shapes = binding_shapes()
-            new_shapes = [shape for shape in updated_shapes if shape[0] in ("K", "C") and shape[2] == 68]
-            assert len(new_shapes) == 2
+            new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64)}]
+            assert len(new_shapes) == 7
             assert [shape for shape in updated_shapes if shape not in new_shapes] == old_shapes, "existing bindings changed"
             assert all(item.get("has_description") for item in json.loads(command("hyprctl", "-j", "binds")))
             print("System tree exchange, previous binding comparison and final reload passed")
@@ -369,7 +375,7 @@ def run(labwc_root, render_node):
                                    ("XF86AUDIOPREV", 0)):
                 assert len(matching(key, modifiers)) == 1, (key, modifiers, matching(key, modifiers))
             # The default example aliases must not coexist with MyArch's bindings.
-            for key in ("Q", "C", "E", "V", "R", "M"):
+            for key in ("Q", "E", "R", "M"):
                 assert not matching(key, 64), (key, matching(key, 64))
             for key, modifiers in (("S", 64), ("S", 65), ("J", 64), ("P", 64),
                                    ("MOUSE_UP", 64), ("MOUSE_DOWN", 64)):
@@ -391,6 +397,84 @@ def run(labwc_root, render_node):
                 assert len(bindings) == 1 and bindings[0]["locked"] and bindings[0]["repeat"], (key, bindings)
                 assert bindings[0]["dispatcher"] == "HL.Dispatcher(exec_cmd)", (key, bindings)
             print("Supplied defaults, MyArch bindings, Quickshell and saved theme loaded without errors")
+
+            # Inject actual Super+C into a disposable non-terminal and terminal.
+            subprocess.run(["wl-copy", "--type", "text/plain"], input=b"myarch-synthetic-paste",
+                           env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=5)
+            def clipboard_entries():
+                output = subprocess.check_output(["/usr/bin/python3",
+                    str(visual / "straight-bar/clipboard_history.py"), "list"], env=env, text=True, timeout=5)
+                return json.loads(output)
+            wait_for("clipboard watcher saves synthetic text",
+                     lambda: any("myarch-synthetic-paste" in item["title"] for item in clipboard_entries()))
+            subprocess.run(["wl-copy", "--sensitive", "--type", "text/plain"], input=b"synthetic-sensitive-test",
+                           env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=5)
+            time.sleep(0.5)
+            assert not any("synthetic-sensitive-test" in item["title"] for item in clipboard_entries())
+            png_fixture = base / "synthetic.png"
+            subprocess.run(["pango-view", "--no-display", "--text=Clipboard fixture",
+                            "--output=" + str(png_fixture)], env=env, check=True)
+            png_bytes = png_fixture.read_bytes()
+            subprocess.run(["wl-copy", "--type", "image/png"], input=png_bytes, env=env,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=5)
+            wait_for("clipboard watcher stores image",
+                lambda: next((item for item in clipboard_entries() if item["detail"] == "Imagem"), None))
+            time.sleep(0.6)
+            image_entry = next(item for item in clipboard_entries() if item["detail"] == "Imagem")
+            subprocess.run(["/usr/bin/python3", str(visual / "straight-bar/clipboard_history.py"),
+                            "copy", image_entry["id"]], env=env, check=True, timeout=5)
+            restored = subprocess.check_output(["wl-paste", "--type", "image/png", "--no-newline"], env=env, timeout=5)
+            assert restored == png_bytes
+            subprocess.run(["wl-copy", "--type", "text/plain"], input=b"myarch-synthetic-paste",
+                           env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=5)
+            wait_for("synthetic text is latest history",
+                     lambda: clipboard_entries() and "myarch-synthetic-paste" in clipboard_entries()[0]["title"])
+            print("Private clipboard watcher captures text and image and skips sensitive data")
+            keyboard = start(["wtype", "-s", "10000", "cvxa"], "virtual-keyboard", env)
+            time.sleep(0.2)
+            for app_id, destination in (("myarch-normal", "normal-keys"), ("foot", "terminal-keys")):
+                target = base / "home" / destination
+                start(["foot", "--app-id", app_id, "sh", "-c",
+                       'stty raw -echo; cat > "$HOME/' + destination + '"'], "key-" + destination, env)
+                def client():
+                    return next((item for item in json.loads(command("hyprctl", "-j", "clients"))
+                                 if item.get("class") == app_id), None)
+                found = wait_for("key test window", client)
+                command("hyprctl", "dispatch", 'hl.dsp.focus({ window = "address:' + found["address"] + '" })')
+                wait_for("key target active", lambda: json.loads(command("hyprctl", "-j", "activewindow")).get("address") == found["address"])
+                result = subprocess.run(["hyprctl", "eval", 'MyArch.universal_key("c", true)'],
+                                        env=env, capture_output=True, text=True)
+                assert result.returncode == 0, (result.stdout, result.stderr)
+                time.sleep(0.35)
+                content = target.read_bytes() if target.exists() else b""
+                if app_id == "myarch-normal":
+                    assert b"\x03" in content, ("normal application did not receive Ctrl+C", content)
+                else:
+                    assert b"\x03" not in content, ("terminal received interrupt", content)
+                result = subprocess.run(["hyprctl", "eval", 'MyArch.universal_key("v", true)'],
+                                        env=env, capture_output=True, text=True)
+                assert result.returncode == 0, (result.stdout, result.stderr)
+                if app_id == "myarch-normal":
+                    wait_for("normal app Ctrl+V", lambda: target.exists() and b"\x16" in target.read_bytes())
+                else:
+                    wait_for("terminal pastes clipboard", lambda: target.exists()
+                             and b"myarch-synthetic-paste" in target.read_bytes())
+                if app_id == "foot":
+                    assert command(*ipc, "panel", "toggle", "clipboard") == "true"
+                    wait_for("clipboard panel ready", lambda: json.loads(command(*ipc, "shortcutTest", "clipboardState"))["selected"])
+                    before_paste = target.read_bytes().count(b"myarch-synthetic-paste")
+                    command(*ipc, "shortcutTest", "clipboardPaste")
+                    try:
+                        wait_for("clipboard panel pasted to terminal", lambda: target.exists()
+                                 and target.read_bytes().count(b"myarch-synthetic-paste") > before_paste)
+                    except RuntimeError:
+                        print("clipboard diagnostic", command(*ipc, "shortcutTest", "clipboardState"),
+                              "terminal bytes", repr(target.read_bytes()), "config", command("hyprctl", "configerrors"))
+                        raise
+                    wait_for("clipboard panel closed", lambda: not json.loads(command(*ipc, "shortcutTest", "clipboardState"))["visible"])
+                command("hyprctl", "dispatch", 'hl.dsp.window.close({ window = "address:' + found["address"] + '" })')
+                wait_for("key test window closed", lambda: not client())
+            print("Copy and paste dispatchers reached the application and terminal correctly")
 
             # Two disposable Wayland windows validate the swap operation itself;
             # the inventory above separately validates all four key bindings.

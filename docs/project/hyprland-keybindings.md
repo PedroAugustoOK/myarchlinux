@@ -20,6 +20,9 @@ project defaults and can differ from user overrides.
 | Super+Shift+N | Open the default editor. |
 | Super+Space | Toggle the application launcher. |
 | Super+Alt+Space | Toggle the central menu. |
+| Super+C / Super+V | Copy / paste, using terminal-specific shortcuts where recognized. |
+| Super+X / Super+A | Cut / select all, using the application's Ctrl shortcuts. |
+| Super+Ctrl+V | Open clipboard history. |
 | Super+Ctrl+C | Toggle the capture menu. |
 | Super+Ctrl+K | Toggle the keyboard shortcuts window. |
 | Super+Ctrl+T | Toggle the theme selector. |

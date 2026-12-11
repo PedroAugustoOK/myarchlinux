@@ -1,36 +1,76 @@
-# Clipboard history design
+# Clipboard history and universal shortcuts
 
-The centered square panel has a searchable list and a preview of the
-selected image, text or link. The search starts at the top, and a thin divider
-separates the two panes. A lavender edge marks the selected entry. On a compact
-window, **Prévia** and **Voltar** switch between the list and the selected item.
-[Owner's sketch](../README.md#volume-and-brightness-osd-and-clipboard).
+The current MyArch session opens clipboard history with **Super+Ctrl+V**
+or **Acionar → Área de transferência** in the central menu. The panel lists
+recent text and PNG images, filters while typing, and supports arrow navigation.
+Enter restores and attempts to paste the selected item. Shift+Enter and the
+**Copiar** button restore it without pasting. Delete or **Remover** deletes
+one item. Shift+Delete or **Limpar**, followed by **Confirmar limpeza**,
+removes all entries. Escape closes the panel.
 
-| Preview | Details |
-| --- | --- |
-| [Image](image.png) | Sample history and the selected image |
-| [Filtered text](filtered.png) | Matching entry and simulation feedback |
-| [Compact history](compact.png) | List and buttons in a 320 × 220 window |
-| [Compact preview](compact-preview.png) | Selected text in the compact view |
+Universal shortcuts use Super+C and Super+V. The Hyprland Lua module sends
+Ctrl+Shift+C/V to known terminal window classes and Ctrl+C/V to other
+applications. Super+A and Super+X send Ctrl+A and Ctrl+X. These combinations
+retain their application's meaning, which can differ in a terminal.
+Native shortcuts remain available. Add a terminal class in the personal
+`~/.config/hypr/bindings.lua` file using its exact Hyprland class:
 
-[Compare with the first clipboard design](https://github.com/PedroAugustoOK/myarchlinux/blob/76aeb00fc86e08974095791d3b10069390fdde15/docs/visual/straight-bar/clipboard/README.md).
+```lua
+MyArch.terminal_classes["my-terminal-class"] = true
+```
 
-Run `./experiments/visual/straight-bar/run.sh` and press `F3`. Start typing
-to filter the list, use `↑` and `↓` to select, and press `Enter` for simulated
-copy. `Tab` reaches the footer actions. **Remover** deletes the selected
-entry from the in-memory sample history. `Esc` closes the panel.
+A terminal embedded in an editor has the editor's window class and may require
+its native shortcut. Focused layer surfaces, XWayland, unusual keymaps and
+physical key repeat still need acceptance checks. The automatic paste uses
+the same universal dispatcher after closing the panel. It cannot guarantee that
+the target accepted the paste. If needed, use Shift+Enter and the target's
+native paste command. Foot maps Shift+Insert to the primary selection, so the
+history does not use that shortcut.
 
-The Qt preview and the Quickshell IPC surface use fixture data. Copying
-shows feedback in the panel. System clipboard integration follows the
-design phase. [Experimental host commands](../runtime-pilots.md#try-the-experimental-bar-in-hyprland).
+## Data and privacy
 
-[ClipboardPanel.qml](../../../../experiments/visual/straight-bar/ClipboardPanel.qml)
-contains the fixtures and layout. The included sample image copies the
-project-created GPLv3 wallpaper fixture byte for byte at revision
-`88412f54d252d615029fd49f10a07681892bba4b`.
-[Original fixture](../../../../experiments/visual/preview/wallpapers/synthetic-4.png) ·
-[Asset provenance](../../visual-assets-and-licenses.md).
+Two `wl-paste --watch` listeners save text and PNG data through the
+[project adapter](../../../../experiments/visual/straight-bar/clipboard_history.py)
+and the Arch `cliphist` package. They run with the shell. The history uses
+`$XDG_STATE_HOME/myarchlinux/clipboard/history.db`, defaulting under
+`~/.local/state`. The directory is mode 0700 and the database is 0600.
+It is **not encrypted**. The maximum is 500 entries, with duplicate search
+across the last 500. The panel displays at most 50 matches. Inputs over
+20 MiB are discarded. Previews and history can contain private data. Deletion
+is logical and is not a promise of secure erasure from the database or disk.
 
-The Material Symbols Rounded subset adds `image`, `link` and
-`description` from the [pinned font](https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf).
-[Bundled Apache 2.0 license](../../../../experiments/visual/straight-bar/fonts/Apache-2.0-Material-Symbols.txt).
+The adapter rejects watcher events marked `sensitive`, `nil` or `clear`.
+The [wl-clipboard manual](https://man.archlinux.org/man/wl-paste.1.en) explains
+that sensitive detection depends on the source advertising a compatible hint.
+A password or secret that is not marked can be recorded. This does not provide
+automatic detection of confidential content. Locking coordinates concurrent
+MyArch history operations. Watcher failures are retried while the shell runs.
+
+The panel restores stored text and PNG images, not arbitrary MIME metadata.
+Rich text, file-manager cut/move semantics and other image formats are not
+guaranteed. If the original application exits, an item can be restored
+manually from the history. Automatic reoffering of the last clipboard item is
+not implemented, because replacing a newer clipboard selection or retaining
+sensitive content would be harmful. Alt+Enter opening an item is not implemented.
+The preview limits text to 100,000 characters; copying uses the full entry.
+
+## Verification and recovery
+
+The owner's reference document SHA-256 is recorded in the
+[active round](../../../project/current-task.md). The Qt preview retains fixture
+entries outside the live session. Tests use an isolated state directory and
+synthetic data. A private Hyprland test covered a text and PNG copy, sensitive
+hint, selection and paste from the panel into Foot, and Ctrl+C/V versus
+Ctrl+Shift+C/V dispatch. Physical keyboard and clipboard workflows require
+owner acceptance.
+
+The previous binding module is
+`/var/backups/myarch-hyprland/clipboard-ou3suzm5/bindings.lua` and the previous
+shell snapshot is
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-7l0blqqw/straight-bar`.
+Compare and preserve later changes first. Stage and rename the old binding
+module into the installed Hyprland defaults directory. Reverse the shell using
+the [snapshot exchange procedure](../themes/theme-system.md#validation-and-recovery)
+with `names = ('straight-bar',)`, then check the shell watcher, Hyprland
+configuration errors, bindings and monitor scale. The previous snapshot uses
+fixture clipboard data. This rollback does not delete the private history.

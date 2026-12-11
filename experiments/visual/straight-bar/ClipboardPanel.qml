@@ -16,7 +16,14 @@ Popup {
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
 
-    property var entries: [
+    property bool live: false
+    property var livePreview: ({})
+    readonly property var displayedEntry: live && livePreview.id === selectedEntry?.id ? livePreview : selectedEntry
+    signal copyRequested(string identifier, bool paste)
+    signal clearRequested()
+    property bool confirmClear: false
+    signal removeRequested(string identifier)
+    property var fixtureEntries: [
         { title: qsTr("Imagem"), detail: "480 × 270", glyph: "\ue3f4",
             image: "fixtures/clipboard-image.png" },
         { title: qsTr("Ajustes do Hyprland"), detail: qsTr("Texto"), glyph: "\ue873",
@@ -26,9 +33,11 @@ Popup {
         { title: "MyArchLinux", detail: qsTr("Texto"), glyph: "\ue873",
             text: qsTr("Design da barra reta e dos painéis independentes.") }
     ]
+    property var entries: live ? [] : fixtureEntries
     readonly property var filteredEntries: {
         const query = search.text.trim().toLowerCase()
-        return entries.filter(entry => [entry.title, entry.detail, entry.text ?? ""].join(" ").toLowerCase().includes(query))
+        const matching = entries.filter(entry => [entry.title, entry.detail, entry.text ?? ""].join(" ").toLowerCase().includes(query))
+        return live ? matching.slice(0, 50) : matching
     }
     readonly property var selectedEntry: filteredEntries[selectedIndex] ?? null
     property int selectedIndex: 0
@@ -47,6 +56,7 @@ Popup {
         selectedIndex = 0
         showingDetails = false
         feedback = ""
+        confirmClear = false
     }
     onOpened: search.forceActiveFocus()
 
@@ -55,14 +65,22 @@ Popup {
             selectedIndex = Math.max(0, Math.min(filteredEntries.length - 1, selectedIndex + offset))
     }
 
-    function copySelection() {
-        if (selectedEntry)
+    function copySelection(paste = false) {
+        if (!selectedEntry)
+            return
+        if (live)
+            copyRequested(selectedEntry.id, paste)
+        else
             feedback = qsTr("Cópia simulada")
     }
 
     function removeSelection() {
         if (!selectedEntry)
             return
+        if (live) {
+            removeRequested(selectedEntry.id)
+            return
+        }
         entries = entries.filter(entry => entry !== selectedEntry)
         selectedIndex = Math.max(0, Math.min(selectedIndex, filteredEntries.length - 1))
         showingDetails = false
@@ -97,7 +115,29 @@ Popup {
             }
             Keys.onUpPressed: panel.moveSelection(-1)
             Keys.onDownPressed: panel.moveSelection(1)
-            onAccepted: panel.copySelection()
+            Keys.onReturnPressed: event => {
+                if (panel.live) {
+                    panel.copySelection(!(event.modifiers & Qt.ShiftModifier))
+                    event.accepted = true
+                } else {
+                    panel.copySelection()
+                }
+            }
+            Keys.onEnterPressed: event => {
+                if (panel.live) {
+                    panel.copySelection(!(event.modifiers & Qt.ShiftModifier))
+                    event.accepted = true
+                } else {
+                    panel.copySelection()
+                }
+            }
+            Keys.onDeletePressed: event => {
+                if ((event.modifiers & Qt.ShiftModifier) && panel.live)
+                    panel.confirmClear = true
+                else
+                    panel.removeSelection()
+                event.accepted = true
+            }
 
             background: Item {
                 Rectangle {
@@ -194,10 +234,10 @@ Popup {
                     objectName: "clipboardImage"
                     anchors.fill: parent
                     anchors.margins: 4
-                    source: panel.selectedEntry?.image ?? ""
+                    source: panel.displayedEntry?.image ?? ""
                     visible: source.toString() !== ""
                     fillMode: Image.PreserveAspectFit
-                    Accessible.name: qsTr("Imagem de exemplo")
+                    Accessible.name: qsTr("Prévia da imagem")
                 }
 
                 ScrollView {
@@ -205,7 +245,7 @@ Popup {
 
                     anchors.fill: parent
                     anchors.margins: panel.wide ? 10 : 8
-                    visible: panel.selectedEntry?.text !== undefined
+                    visible: panel.displayedEntry?.text !== undefined
                     clip: true
                     contentWidth: availableWidth
                     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
@@ -213,7 +253,7 @@ Popup {
                     Text {
                         objectName: "clipboardPreviewText"
                         width: textPreview.availableWidth
-                        text: panel.selectedEntry?.text ?? ""
+                        text: panel.displayedEntry?.text ?? ""
                         textFormat: Text.PlainText
                         wrapMode: Text.Wrap
                         font.family: panel.selectedEntry?.code ? "monospace" : panel.fontFamily
@@ -244,6 +284,20 @@ Popup {
                 visible: !panel.wide && panel.selectedEntry !== null
                 text: panel.showingDetails ? qsTr("Voltar") : qsTr("Prévia")
                 onClicked: panel.showingDetails = !panel.showingDetails
+            }
+
+            ClipboardButton {
+                objectName: "clipboardClear"
+                visible: panel.live
+                text: panel.confirmClear ? qsTr("Confirmar limpeza") : qsTr("Limpar")
+                onClicked: {
+                    if (panel.confirmClear) {
+                        panel.confirmClear = false
+                        panel.clearRequested()
+                    } else {
+                        panel.confirmClear = true
+                    }
+                }
             }
 
             ClipboardButton {

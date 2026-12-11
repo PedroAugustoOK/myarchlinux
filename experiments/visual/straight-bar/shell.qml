@@ -67,6 +67,29 @@ ShellRoot {
         }
     }
 
+    // Keep separate listeners for the two supported clipboard types.
+    Process {
+        id: clipboardTextWatcher
+        command: ["wl-paste", "--type", "text", "--watch", "/usr/bin/python3",
+                  Quickshell.shellDir + "/clipboard_history.py", "store"]
+        running: shell.desktopAppearance
+    }
+    Process {
+        id: clipboardImageWatcher
+        command: ["wl-paste", "--type", "image/png", "--watch", "/usr/bin/python3",
+                  Quickshell.shellDir + "/clipboard_history.py", "store"]
+        running: shell.desktopAppearance
+    }
+    Timer {
+        interval: 5000
+        repeat: true
+        running: shell.desktopAppearance
+        onTriggered: {
+            if (!clipboardTextWatcher.running) clipboardTextWatcher.running = true
+            if (!clipboardImageWatcher.running) clipboardImageWatcher.running = true
+        }
+    }
+
     property string recordingMessage: ""
     Timer {
         id: recordingNoticeTimer
@@ -878,6 +901,29 @@ ShellRoot {
                 WlrLayershell.namespace: "myarch-clipboard"
                 panel: ClipboardPanel {
                     id: clipboardPanel
+                    live: shell.desktopAppearance
+                    onCopyRequested: (identifier, paste) => {
+                        if (!clipboardAction.running) {
+                            clipboardAction.pasteAfter = paste
+                            clipboardAction.command = ["/usr/bin/python3", Quickshell.shellDir + "/clipboard_history.py", "copy", identifier]
+                            clipboardAction.running = true
+                        }
+                    }
+                    onRemoveRequested: identifier => {
+                        if (!clipboardAction.running) {
+                            clipboardAction.pasteAfter = false
+                            clipboardAction.command = ["/usr/bin/python3", Quickshell.shellDir + "/clipboard_history.py", "delete", identifier]
+                            clipboardAction.running = true
+                        }
+                    }
+
+                    onClearRequested: {
+                        if (!clipboardAction.running) {
+                            clipboardAction.pasteAfter = false
+                            clipboardAction.command = ["/usr/bin/python3", Quickshell.shellDir + "/clipboard_history.py", "clear"]
+                            clipboardAction.running = true
+                        }
+                    }
 
                     parent: clipboard.contentItem
                     width: parent.width
@@ -885,6 +931,72 @@ ShellRoot {
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
                 }
+            }
+
+            Process {
+                id: clipboardAction
+                property bool pasteAfter: false
+                onExited: (code, status) => {
+                    clipboardPanel.feedback = code === 0 ? qsTr("Concluído") : qsTr("Operação indisponível")
+                    if (code === 0 && pasteAfter) {
+                        clipboard.closePanel()
+                        clipboardPasteTimer.restart()
+                    }
+                    pasteAfter = false
+                    if (!clipboardList.running) clipboardList.running = true
+                }
+            }
+            Timer {
+                id: clipboardPasteTimer
+                interval: 150
+                onTriggered: Quickshell.execDetached(["hyprctl", "eval", 'MyArch.universal_key("v", true)'])
+            }
+            Process {
+                id: clipboardPreview
+                property string requestedId: ""
+                stdout: StdioCollector { id: clipboardPreviewReply }
+                onExited: (code, status) => {
+                    if (code === 0) {
+                        try {
+                            const entry = JSON.parse(clipboardPreviewReply.text)
+                            if (clipboardPanel.selectedEntry?.id === entry.id) clipboardPanel.livePreview = entry
+                        } catch (error) { clipboardPanel.feedback = qsTr("Prévia indisponível") }
+                    }
+                }
+            }
+            Timer {
+                interval: 500
+                repeat: true
+                running: clipboard.visible && shell.desktopAppearance
+                onTriggered: {
+                    const entry = clipboardPanel.selectedEntry
+                    if (entry && entry.id !== clipboardPreview.requestedId && !clipboardPreview.running) {
+                        clipboardPreview.requestedId = entry.id
+                        clipboardPreview.command = ["/usr/bin/python3", Quickshell.shellDir + "/clipboard_history.py", "preview", entry.id]
+                        clipboardPreview.running = true
+                    }
+                    if (!entry) clipboardPreview.requestedId = ""
+                }
+            }
+            Process {
+                id: clipboardList
+                command: ["/usr/bin/python3", Quickshell.shellDir + "/clipboard_history.py", "list"]
+                stdout: StdioCollector { id: clipboardReply }
+                onExited: (code, status) => {
+                    if (code === 0) {
+                        try { clipboardPanel.entries = JSON.parse(clipboardReply.text) }
+                        catch (error) { clipboardPanel.feedback = qsTr("Histórico indisponível") }
+                    } else {
+                        clipboardPanel.feedback = qsTr("Histórico indisponível")
+                    }
+                }
+            }
+            Timer {
+                interval: 1200
+                repeat: true
+                running: clipboard.visible && shell.desktopAppearance
+                triggeredOnStart: true
+                onTriggered: if (!clipboardList.running) clipboardList.running = true
             }
 
             BarPanelSurface {

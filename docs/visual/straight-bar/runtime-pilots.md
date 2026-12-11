@@ -20,7 +20,7 @@ the foreground. Ctrl+C ends it and releases its top reservation.
 The launcher uses the current session's application catalog. The bar
 enables PipeWire, NetworkManager, BlueZ, Hyprland monitor status and the
 StatusNotifier tray. It enables display brightness if `brightnessctl`
-is installed. Clipboard and IA display fixture data.
+is installed. Clipboard history uses the live session; IA displays fixture data.
 The live pilot uses the current desktop session and can be closed
 independently of it.
 

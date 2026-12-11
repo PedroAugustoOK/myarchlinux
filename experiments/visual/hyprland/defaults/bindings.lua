@@ -72,3 +72,24 @@ bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), "Próxima faixa", { loc
 bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), "Reproduzir ou pausar", { locked = true })
 bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), "Reproduzir ou pausar", { locked = true })
 bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), "Faixa anterior", { locked = true })
+
+
+-- Applications can override this table from ~/.config/hypr/bindings.lua.
+MyArch.terminal_classes = { foot = true, ["footclient"] = true, kitty = true,
+    Alacritty = true, Ghostty = true, ["org.wezfurlong.wezterm"] = true,
+    ["com.mitchellh.ghostty"] = true }
+local function universal_key(key, terminal_shift)
+    local window = hl.get_active_window()
+    local terminal = window and MyArch.terminal_classes[window.class]
+    local mods = terminal and terminal_shift and "CTRL + SHIFT" or "CTRL"
+    hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "down" }))
+    hl.timer(function()
+        hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "up" }))
+    end, { timeout = 50, type = "oneshot" })
+end
+MyArch.universal_key = universal_key
+bind("SUPER + C", function() universal_key("c", true) end, "Copiar")
+bind("SUPER + V", function() universal_key("v", true) end, "Colar")
+bind("SUPER + X", function() universal_key("x", false) end, "Recortar")
+bind("SUPER + A", function() universal_key("a", false) end, "Selecionar tudo")
+bind("SUPER + CTRL + V", hl.dsp.exec_cmd(ipc .. "panel toggle clipboard"), "Abrir histórico da área de transferência")
