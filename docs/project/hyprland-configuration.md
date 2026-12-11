@@ -98,9 +98,10 @@ Do not overwrite the user's unrelated `~/.config/hypr/hyprland.lua`.
 
 A controlled reload restored the previously missing workspace and focus keys in
 the active notebook session. The revised single-file installation restored the
-additional distinct actions. The final reload registered all 57 combinations
-without errors or duplicates; the [active round](current-task.md) records the
-verification and physical acceptance remains pending. The [helper](../../tools/apply-hyprland-bindings.py)
+additional distinct actions. The current revision adds directional window swaps;
+the final reload registered all 61 combinations without errors or duplicates.
+The [active round](current-task.md) records the verification and physical
+acceptance remains pending. The [helper](../../tools/apply-hyprland-bindings.py)
 checks the exact reviewed source and installed hashes, saves both binding files
 under a new private `/var/backups/myarch-hyprland/bindings-*` directory, then
 atomically replaces the changed MyArch module. It refuses divergence and does
@@ -111,8 +112,9 @@ files does not prove the active session loaded them.
 
 Hyprland may reload on file replacement. A reload can restore the configured
 automatic monitor scale; preserve the active scale and keep a TTY/SSH recovery
-path available. The helper printed `/var/backups/myarch-hyprland/bindings-dldx_ove` for this
-installation. Inspect `hyprctl configerrors`
+path available. The previous restoration backup is `/var/backups/myarch-hyprland/bindings-dldx_ove`;
+the directional-swap installation backup is
+`/var/backups/myarch-hyprland/bindings-vq8n331c`. Inspect `hyprctl configerrors`
 and `hyprctl binds`, then physically check the shortcuts; a private nested
 compositor cannot establish physical behavior.
 
@@ -146,7 +148,8 @@ invalid Lua reporting and recovery, and verifies the bar startup is not repeated
 check every automatic and explicit role, validation and missing-default errors.
 
 The post-deployment audit found only 20 registered bindings in the notebook's
-active session. After the corrected deployment and reload, all 57 are registered;
+active session. After the corrected deployment and directional-swap update,
+all 61 are registered;
 physical keyboard acceptance remains open. Application resolution was previously
 inspected without launching the owner's applications.
 Selection of a music player remains open.

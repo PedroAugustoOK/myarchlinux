@@ -51,8 +51,9 @@ maps the design, tests and evidence.
   but the [post-deployment audit](docs/audits/2026-12-11-hyprland-bindings-regression.md)
   found essential navigation bindings missing from the running session. A
   controlled reload restored the focus and workspace bindings. The other
-  independent operations were then installed; all 57 intended combinations
-  are registered without errors or duplicates. The original reload cause is
+  independent operations were then installed. Super+Shift+arrows now swap
+  tiled windows, and all 61 combinations are registered without errors or
+  duplicates. The original reload cause is
   unconfirmed. The scale remains at 100%; the supplied fallback
   selects automatic scale again on reload. Music selection and physical
   keyboard acceptance remain open.
