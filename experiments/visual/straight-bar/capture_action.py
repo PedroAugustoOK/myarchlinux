@@ -12,6 +12,10 @@ COLOR = re.compile(rb"^#[0-9a-fA-F]{6}$")
 
 
 def run(args, **kwargs):
+    # Interactive Wayland selectors read optional data from stdin until EOF.
+    # Quickshell owns an open pipe, so explicitly close stdin when unused.
+    if "input" not in kwargs and "stdin" not in kwargs:
+        kwargs["stdin"] = subprocess.DEVNULL
     return subprocess.run(args, stderr=subprocess.DEVNULL, check=False, **kwargs)
 
 

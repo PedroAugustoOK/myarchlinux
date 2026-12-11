@@ -148,8 +148,10 @@ def run(labwc_root, render_node):
             wait_for("Quickshell bar", lambda: "myarch-straight-bar" in namespaces())
 
             def cancel_capture(mode, child_name):
-                process = start(["/usr/bin/python3", str(visual / "straight-bar/capture_action.py"), mode],
-                                "capture-" + mode, env)
+                process = subprocess.Popen(["/usr/bin/python3", str(visual / "straight-bar/capture_action.py"), mode],
+                                           env=env, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                                           stderr=subprocess.DEVNULL)
+                cleanup.callback(stop, process)
                 def child_pid():
                     children = Path(f"/proc/{process.pid}/task/{process.pid}/children")
                     if not children.exists():
@@ -160,12 +162,17 @@ def run(labwc_root, render_node):
                             return int(pid)
                     return None
                 pid = wait_for("private capture selector", child_pid)
+                def selector_layer():
+                    data = json.loads(command("hyprctl", "-j", "layers"))
+                    return any(item.get("pid") == pid for output in data.values()
+                               for level in output["levels"].values() for item in level)
+                wait_for("selector mapped with open parent stdin", selector_layer)
                 os.kill(pid, signal.SIGTERM)
                 process.wait(timeout=5)
                 assert process.returncode == 0
             cancel_capture("text", "slurp")
             cancel_capture("text", "slurp")
-            print("Private text selector cancels twice and releases the lock")
+            print("Private text selector maps with an open parent stdin, cancels twice and releases the lock")
             wait_for("initial theme", lambda: "ffcbb8f4" in
                      command("hyprctl", "getoption", "general:col:active_border"))
             ipc = ("quickshell", "ipc", "-p", str(shell), "call")

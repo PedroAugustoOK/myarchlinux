@@ -127,10 +127,11 @@ unless their other consumers have been reviewed.
 
 ## Text capture lock recovery
 
-The previous OCR implementation could leave Slurp waiting after its freeze
-picker exited. The revised version uses one selection overlay, bounds the
-selection to 120 seconds and releases the lock on cancellation, failure or
-timeout. Test coverage includes consecutive text and color requests. Private
+The earlier OCR implementation left Slurp waiting on the open standard-input
+pipe inherited from Quickshell. Slurp reads optional rectangle data until EOF,
+so it never displayed its selector. Commands without input now receive a
+closed standard input. Text OCR uses one selection overlay, bounds selection
+to 120 seconds and releases the lock on cancellation, failure or timeout. Test coverage includes consecutive text and color requests. Private
 compositor tests verified two consecutive cancellations with the real Slurp
 selector. Real pointer selection and clipboard paste remain to be checked.
 
@@ -139,3 +140,18 @@ The previous helper is backed up at
 later changes before restoring it to the installed straight-bar directory. The
 old helper can reproduce the reported lockup, so use recovery only for
 diagnosis. Do not terminate unrelated Slurp or Hyprpicker processes.
+
+## Selector stdin correction
+
+The first recovery removed the freeze layer but did not address the Slurp stdin
+wait. The installed helper now passes closed stdin to commands that do not
+receive explicit input. Tesseract and wl-copy still receive their image or text
+through an explicit input pipe. On the actual session, the text selector, color
+selector and a second text selector each appeared with the helper's own stdin
+kept open, then were cancelled without copying. The lock was available after
+each sequence. Physical selection and paste remain separate acceptance checks.
+
+The prior helper is
+`/var/backups/myarch-hyprland/capture-stdin-y4o79n9a/capture_action.py`.
+Restoring it can reproduce the invisible selector and is only useful for
+diagnosis. Compare any later changes before restoration.

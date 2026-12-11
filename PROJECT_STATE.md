@@ -74,7 +74,7 @@ maps the design, tests and evidence.
   screenshot, recording, OCR and color selection. The
   [capture guide](docs/visual/straight-bar/capture.md) covers dependencies,
   privacy, tests and recovery. A stuck text selection was recovered, and OCR now
-  uses one selector with a timeout. Physical selection and paste remain open.
+  uses one selector with closed stdin and a timeout. The live text and color selectors appeared and cancelled consecutively; physical selection and paste remain open.
 - **Keyboard shortcuts window.** The [centered shortcuts window](docs/visual/straight-bar/shortcuts/README.md)
   opens from the central menu, reads the current Hyprland bindings and refreshes
   only while open. It displays descriptions without exposing or executing bind

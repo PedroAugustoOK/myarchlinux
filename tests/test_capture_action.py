@@ -76,6 +76,31 @@ class CaptureTest(unittest.TestCase):
             self.assertEqual(invoke("color").returncode, 0)
             self.assertEqual(calls.read_text(), "texto teste\n#112233\n")
 
+    def test_selector_receives_eof_when_parent_stdin_remains_open(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / "bin"
+            binary.mkdir()
+            for name, body in {
+                "slurp": 'cat >/dev/null; exit 1',
+                "hyprpicker": 'cat >/dev/null; exit 1',
+            }.items():
+                program = binary / name
+                program.write_text("#!/bin/sh\n" + body + "\n")
+                program.chmod(0o755)
+            env = {**os.environ, "XDG_RUNTIME_DIR": directory, "PATH": str(binary) + ":/usr/bin"}
+            for mode in ("text", "color", "text"):
+                process = subprocess.Popen(["/usr/bin/python3", str(path), mode], env=env,
+                                           stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                                           stderr=subprocess.DEVNULL)
+                try:
+                    self.assertEqual(process.wait(timeout=3), 0)
+                finally:
+                    if process.poll() is None:
+                        process.kill()
+                        process.wait()
+                    process.stdin.close()
+
     def test_timeout_releases_lock_for_next_attempt(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {"XDG_RUNTIME_DIR": directory}), \
