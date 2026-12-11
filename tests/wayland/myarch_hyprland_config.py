@@ -380,6 +380,13 @@ def run(labwc_root, render_node):
                 right["at"][0] + right["size"][0] + border)
             bottom_edge = output["y"] + output["height"] / output["scale"] - (
                 left["at"][1] + left["size"][1] + border)
+            layers = json.loads(command("hyprctl", "-j", "layers"))
+            bar_layer = next(item for values in layers.values() for level in values["levels"].values()
+                             for item in level if item["namespace"] == "myarch-straight-bar")
+            assert (bar_layer["x"], bar_layer["y"], bar_layer["w"], bar_layer["h"]) == (
+                output["x"] + 10, output["y"] + 10, output["width"] / output["scale"] - 20, 26)
+            assert output["reserved"][1] == 36
+            assert left["at"][1] - border - (bar_layer["y"] + bar_layer["h"]) == 10
             assert (left_edge, between, top_edge, right_edge, bottom_edge) == (10, 10, 10, 10, 10), (
                 left_edge, between, top_edge, right_edge, bottom_edge)
             print("Tiled gaps match at 10 logical pixels around windows and bar")

@@ -358,6 +358,9 @@ ShellRoot {
                 left: true
                 right: true
             }
+            margins.top: 10
+            margins.left: 10
+            margins.right: 10
             implicitHeight: bar.implicitHeight
             exclusiveZone: bar.implicitHeight
             exclusionMode: ExclusionMode.Normal
@@ -474,7 +477,7 @@ ShellRoot {
                 visible: !!notificationBackend.item?.banner && !notifications.visible
                 anchors.top: true
                 anchors.right: true
-                margins.top: bar.height + 8
+                margins.top: bar.height + barWindow.margins.top + 8
                 margins.right: 8
                 implicitWidth: Math.min(352, screen.width - 16)
                 implicitHeight: bannerContent.implicitHeight
@@ -531,7 +534,7 @@ ShellRoot {
             BarPanelSurface {
                 id: record
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
                 verticallyCentered: true
                 preferredWidth: 340
@@ -553,7 +556,7 @@ ShellRoot {
                 id: archMenu
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
                 verticallyCentered: true
                 preferredWidth: archMenuPanel.preferredWidth
@@ -582,7 +585,7 @@ ShellRoot {
             BarPanelSurface {
                 id: shortcuts
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
                 verticallyCentered: true
                 preferredWidth: shortcutPanel.preferredWidth
@@ -639,7 +642,7 @@ ShellRoot {
             BarPanelSurface {
                 id: resources
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
                 verticallyCentered: true
                 preferredWidth: 488
@@ -695,7 +698,7 @@ ShellRoot {
                 id: themes
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
                 verticallyCentered: true
                 preferredWidth: 452
@@ -719,7 +722,7 @@ ShellRoot {
                 id: wallpapers
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
                 verticallyCentered: true
                 preferredWidth: 452
@@ -746,7 +749,7 @@ ShellRoot {
                 id: calendar
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
                 preferredWidth: calendarPanel.preferredWidth
                 preferredHeight: calendarPanel.preferredHeight
@@ -768,7 +771,7 @@ ShellRoot {
                 id: clipboard
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
                 verticallyCentered: true
                 preferredWidth: clipboardPanel.preferredWidth
@@ -789,7 +792,7 @@ ShellRoot {
                 id: notifications
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredWidth: notificationsPanel.preferredWidth
                 preferredHeight: notificationsPanel.preferredHeight
                 WlrLayershell.namespace: "myarch-notifications"
@@ -828,7 +831,7 @@ ShellRoot {
                 id: wifi
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredHeight: wifiPanel.panelHeight
                 WlrLayershell.namespace: "myarch-wifi"
                 panel: WifiPanel {
@@ -855,7 +858,7 @@ ShellRoot {
                 id: bluetooth
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredHeight: bluetoothPanel.panelHeight
                 WlrLayershell.namespace: "myarch-bluetooth"
                 panel: BluetoothPanel {
@@ -882,7 +885,7 @@ ShellRoot {
                 id: volume
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredHeight: volumePanel.preferredHeight
                 WlrLayershell.namespace: "myarch-volume"
                 panel: VolumePanel {
@@ -902,7 +905,7 @@ ShellRoot {
                 id: monitor
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredHeight: monitorPanel.preferredHeight
                 Behavior on preferredHeight {
                     enabled: monitor.visible
@@ -940,7 +943,7 @@ ShellRoot {
                 id: agent
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredHeight: agentPanel.preferredHeight
                 WlrLayershell.namespace: "myarch-agent"
                 panel: AgentPanel {
@@ -965,7 +968,7 @@ ShellRoot {
                 id: tray
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight
+                barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredWidth: trayPanel.preferredWidth
                 preferredHeight: trayPanel.preferredHeight
                 WlrLayershell.namespace: "myarch-tray"

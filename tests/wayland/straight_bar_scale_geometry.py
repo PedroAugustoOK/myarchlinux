@@ -329,7 +329,8 @@ else:
                      if g.get("screenWidth") == width and g.get("screenHeight") == height), None))
                 assert state["screenRatio"] > 0 and state["windowRatio"] > 0, (scale, state)
                 bar = layers()["myarch-straight-bar"]
-                assert bar["w"] == width and bar["h"] == 26, (scale, bar)
+                assert (bar["x"], bar["y"], bar["w"], bar["h"]) == (10, 10, width - 20, 26), (scale, bar)
+                assert output["reserved"][1] == 36, (scale, output)
                 assert abs(state["windowRatio"] - scale) < 0.01, (scale, state)
                 monitor_ratio = None
                 monitor_size = None
@@ -357,7 +358,7 @@ else:
                     if name == "monitor":
                         opened = wait_for("monitor height to settle", lambda: next(
                             (item for item in [geometry(name)]
-                             if item.get("height") == min(item.get("monitorPreferredHeight", 0), height - 42)), None))
+                             if item.get("height") == min(item.get("monitorPreferredHeight", 0), height - 52)), None))
                         layer = layers()[namespace]
                         if scale == 1:
                             before = (layer["address"], layer["w"], layer["h"])
@@ -378,7 +379,7 @@ else:
                     else:
                         original_width, original_height = baseline[name]
                         assert layer["w"] == min(original_width, width - 16), (scale, name, layer, baseline[name])
-                        if original_height <= height - 42:
+                        if original_height <= height - 52:
                             assert layer["h"] == original_height, (scale, name, layer, baseline[name])
                     if name == "monitor":
                         monitor_ratio = opened["surfaceRatio"]

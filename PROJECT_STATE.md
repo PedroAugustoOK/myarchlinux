@@ -53,6 +53,11 @@ maps the design, tests and evidence.
   The [earlier regression](docs/audits/2026-12-11-hyprland-bindings-regression.md)
   and recovery are recorded separately. Five application roles are read at
   launch. The future picker, music selection and physical checks remain open.
+- **Floating straight bar.** The live bar has 10 logical pixel top and side
+  margins and reserves 36 pixels, leaving a 10 pixel gap to tiled windows.
+  Scale and output replacement were checked privately; physical review remains
+  open. The bar margin is currently a fixed value, independent of personal
+  changes to Hyprland gaps.
 - **Central menu and resource monitor.** Super+Alt+Space opens the
   [central menu](docs/visual/straight-bar/central-menu.md); unimplemented actions
   are marked unavailable. The [resource monitor](docs/visual/straight-bar/resources/README.md)
