@@ -218,7 +218,7 @@ RadioPanel {
                 Layout.preferredHeight: 49
                 text: wifi.featuredNetwork
                 detail: ""
-                detailColor: wifi.featuredConnected ? "#b5dfbd" : wifi.muted
+                detailColor: wifi.featuredConnected ? DesktopTheme.colors.success : wifi.muted
                 glyph: wifi.glyph
                 trailing: wifi.featuredConnected ? qsTr("conectado") : ""
                 selected: wifi.featuredConnected

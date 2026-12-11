@@ -75,7 +75,7 @@ PanelFrame {
             Rectangle {
                 width: parent.width * osd.percentage / 100
                 height: parent.height
-                color: osd.muted ? "#8a7d9d" : osd.accent
+                color: osd.muted ? DesktopTheme.colors.muted : osd.accent
             }
         }
 

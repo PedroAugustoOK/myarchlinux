@@ -30,8 +30,9 @@ maps the design, tests and evidence.
   Quickshell surfaces have theme-colored borders. The
   [Omarchy theme investigation](docs/visual/straight-bar/themes/omarchy-investigation.md)
   records cross-application theme work. The [system theme review](docs/visual/straight-bar/themes/system-review-2026-12-11.md)
-  documents a reproduced partial-application failure and prioritized proposals.
-  Theme selection now updates
+  documents a reproduced partial-application failure. A [theme improvement round](docs/project/current-task.md#theme-system-improvements)
+  has private recovery, palette and adapter checks in progress; the notebook
+  still runs the prior installed version. Theme selection currently updates
   Hyprland borders and saves wallpapers per theme. Super+Enter resolves the
   selected default terminal, currently Foot, whose configuration includes the
   generated colors; running Foot PTYs also receive color updates. Nautilus is

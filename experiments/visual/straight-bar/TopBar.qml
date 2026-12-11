@@ -32,8 +32,8 @@ Rectangle {
     readonly property int statusWidth: compact ? 13 : 27
     readonly property color foreground: DesktopTheme.colors.barText
     readonly property color activeColor: DesktopTheme.colors.barAccent
-    readonly property color occupiedColor: "#c2bfce"
-    readonly property color emptyColor: "#858292"
+    readonly property color occupiedColor: DesktopTheme.colors.barText
+    readonly property color emptyColor: DesktopTheme.colors.muted
     readonly property string textFamily: plexRegular.name
     readonly property string iconFamily: materialSymbols.name
     readonly property string terminalFamily: "JetBrainsMono Nerd Font Mono"
@@ -109,6 +109,7 @@ Rectangle {
             text: modelData
             color: modelData === bar.activeWorkspace ? bar.activeColor
                 : bar.occupiedWorkspaces.includes(modelData) ? bar.occupiedColor : bar.emptyColor
+            opacity: modelData === bar.activeWorkspace || bar.occupiedWorkspaces.includes(modelData) ? 1 : 0.75
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             font.family: bar.textFamily

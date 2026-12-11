@@ -6,10 +6,14 @@ AppearanceGallery {
     id: picker
 
     signal themeRequested(string name)
+    property bool allowRetry: false
 
     objectName: "themePicker"
     wallpaperMode: false
     appliedKey: DesktopTheme.current
+    canApply: choice !== null && (choice.key !== appliedKey || allowRetry)
+    actionText: choice?.key === appliedKey && allowRetry ? qsTr("Tentar novamente")
+        : choice?.key === appliedKey ? qsTr("Aplicado") : qsTr("Aplicar")
     entries: DesktopTheme.names.map(entry => {
         const palette = DesktopTheme.palettes[entry.key]
         return {

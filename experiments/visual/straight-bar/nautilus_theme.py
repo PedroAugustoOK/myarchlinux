@@ -31,7 +31,12 @@ class MyArchPalette(GObject.GObject, Nautilus.MenuProvider):
             print(f"MyArch Nautilus palette monitor: {error}", flush=True)
 
     def reload_palette(self):
-        if not self.display or not self.path.is_file():
+        if not self.display:
+            return
+        if not self.path.is_file():
+            if self.provider:
+                Gtk.StyleContext.remove_provider_for_display(self.display, self.provider)
+                self.provider = None
             return
         try:
             css = self.path.read_bytes()
@@ -42,7 +47,8 @@ class MyArchPalette(GObject.GObject, Nautilus.MenuProvider):
             if errors:
                 print("MyArch Nautilus palette: " + "; ".join(errors), flush=True)
                 return
-            Gtk.StyleContext.add_provider_for_display(self.display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+            # User GTK styles must retain their documented precedence.
+            Gtk.StyleContext.add_provider_for_display(self.display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
             if self.provider:
                 Gtk.StyleContext.remove_provider_for_display(self.display, self.provider)
             self.provider = provider
@@ -51,7 +57,8 @@ class MyArchPalette(GObject.GObject, Nautilus.MenuProvider):
 
     def on_changed(self, _monitor, file, other, event):
         if event not in (Gio.FileMonitorEvent.CHANGES_DONE_HINT, Gio.FileMonitorEvent.CREATED,
-                         Gio.FileMonitorEvent.MOVED_IN, Gio.FileMonitorEvent.RENAMED):
+                         Gio.FileMonitorEvent.MOVED_IN, Gio.FileMonitorEvent.MOVED_OUT,
+                         Gio.FileMonitorEvent.DELETED, Gio.FileMonitorEvent.RENAMED):
             return
         if any(entry and entry.get_path() == str(self.path) for entry in (file, other)):
             self.reload_palette()

@@ -13,6 +13,29 @@ ShellRoot {
     property bool awaitingResponse: false
     property bool secret: false
     property bool retry: false
+    property var themeColors: ({})
+
+    function loadTheme(text: string): void {
+        try {
+            if (!text || text.length > 16384)
+                return
+            const data = JSON.parse(text)
+            if (data.version !== 1 || !data.colors)
+                return
+            const required = ["frame", "foreground", "accent"]
+            const optional = ["muted", "tile", "raised", "error"]
+            const valid = value => typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value)
+            if (!required.every(key => valid(data.colors[key]))
+                    || !optional.every(key => data.colors[key] === undefined || valid(data.colors[key])))
+                return
+            const colors = ({})
+            for (const key of required.concat(optional)) {
+                if (data.colors[key] !== undefined)
+                    colors[key] = data.colors[key]
+            }
+            themeColors = colors
+        } catch (error) {}
+    }
 
     function startAuthentication(): void {
         if (Greetd.available && userName && Greetd.state === GreetdState.Inactive)
@@ -48,7 +71,20 @@ ShellRoot {
         }
     }
 
-    Component.onCompleted: startAuthentication()
+    Component.onCompleted: {
+        loadTheme(greeterTheme.text())
+        startAuthentication()
+    }
+
+    FileView {
+        id: greeterTheme
+        path: Quickshell.env("MYARCH_GREETER_THEME_PATH") || "/var/lib/myarchlinux/greeter/theme.json"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onLoaded: root.loadTheme(text())
+        onFileChanged: reload()
+    }
 
     SystemClock {
         id: clock
@@ -109,6 +145,7 @@ ShellRoot {
             id: login
 
             anchors.fill: parent
+            themeColors: root.themeColors
             userName: root.userName
             hostName: Quickshell.env("MYARCH_GREETER_HOST") ?? ""
             now: clock.date

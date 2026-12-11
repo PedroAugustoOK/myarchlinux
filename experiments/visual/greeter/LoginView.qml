@@ -18,7 +18,14 @@ FocusScope {
     signal powerRequested(string action)
     property string pendingPower: ""
 
-    readonly property color accent: "#dc7959"
+    property var themeColors: ({})
+    readonly property color accent: themeColors.accent ?? "#dc7959"
+    readonly property color backgroundColor: themeColors.frame ?? "#161518"
+    readonly property color foregroundColor: themeColors.foreground ?? "#ddd8ce"
+    readonly property color mutedColor: themeColors.muted ?? "#aaa8b0"
+    readonly property color raisedColor: themeColors.raised ?? "#46302c"
+    readonly property color tileColor: themeColors.tile ?? "#302a2b"
+    readonly property color errorColor: themeColors.error ?? "#edaa94"
     readonly property real unit: Math.min(width / 1536, height / 920)
     readonly property string time: Qt.formatTime(now, "HH.mm")
     readonly property string greeting: {
@@ -52,7 +59,7 @@ FocusScope {
         id: surface
 
         anchors.fill: parent
-        color: "#161518"
+        color: view.backgroundColor
 
         Text {
             anchors.top: parent.top
@@ -65,7 +72,7 @@ FocusScope {
             opacity: 0
             Component.onCompleted: opacity = 1
             Behavior on opacity { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
-            color: "#919098"
+            color: view.themeColors.muted ?? "#919098"
             font.family: "monospace"
             font.pixelSize: Math.max(12, 22 * view.unit)
         }
@@ -85,7 +92,7 @@ FocusScope {
             Text {
                 textFormat: Text.StyledText
                 text: view.time.replace(".", '<font color="' + view.accent + '">.</font>')
-                color: "#ddd8ce"
+                color: view.foregroundColor
                 font.family: "Liberation Serif"
                 font.italic: true
                 font.pixelSize: Math.max(40, 148 * view.unit)
@@ -104,7 +111,7 @@ FocusScope {
                 contentItem: Text {
                     textFormat: Text.PlainText
                     text: account.text
-                    color: account.activeFocus || account.hovered ? "#ddd8ce" : "#aaa8b0"
+                    color: account.activeFocus || account.hovered ? view.foregroundColor : view.mutedColor
                     Behavior on color { ColorAnimation { duration: 160 } }
                     font.family: "monospace"
                     font.pixelSize: Math.max(13, 23 * view.unit)
@@ -126,7 +133,7 @@ FocusScope {
                     text: ">"
                     font.family: "monospace"
                     font.pixelSize: Math.max(14, 24 * view.unit)
-                    color: "#aaa8b0"
+                    color: view.mutedColor
                 }
 
                 TextField {
@@ -145,8 +152,8 @@ FocusScope {
                         ? Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText : Qt.ImhNone
                     Accessible.name: view.prompt
                     placeholderText: enabled ? view.prompt : ""
-                    placeholderTextColor: "#94929a"
-                    color: "#ddd8ce"
+                    placeholderTextColor: view.themeColors.muted ?? "#94929a"
+                    color: view.foregroundColor
                     font.family: "monospace"
                     font.pixelSize: Math.max(14, 25 * view.unit)
                     font.letterSpacing: view.secret ? Math.max(2, 6 * view.unit) : 0
@@ -170,7 +177,7 @@ FocusScope {
                 height: Math.max(16, 19 * view.unit)
                 textFormat: Text.PlainText
                 text: view.statusText
-                color: "#edaa94"
+                color: view.errorColor
                 font.family: "monospace"
                 font.pixelSize: Math.max(11, 15 * view.unit)
                 elide: Text.ElideRight
@@ -277,8 +284,8 @@ FocusScope {
 
         background: Rectangle {
             radius: width / 2
-            color: button.highlighted ? "#46302c"
-                : button.hovered || button.activeFocus ? "#302a2b" : "transparent"
+            color: button.highlighted ? view.raisedColor
+                : button.hovered || button.activeFocus ? view.tileColor : "transparent"
             border.width: button.activeFocus ? 1 : 0
             border.color: view.accent
             Behavior on color { ColorAnimation { duration: 160 } }
@@ -286,7 +293,7 @@ FocusScope {
 
         contentItem: Text {
             text: button.iconGlyph
-            color: button.highlighted ? view.accent : button.hovered || button.activeFocus ? "#ddd8ce" : "#aaa8b0"
+            color: button.highlighted ? view.accent : button.hovered || button.activeFocus ? view.foregroundColor : view.mutedColor
             Behavior on color { ColorAnimation { duration: 160 } }
             font.family: "DejaVu Sans"
             font.pixelSize: Math.max(21, 27 * view.unit)

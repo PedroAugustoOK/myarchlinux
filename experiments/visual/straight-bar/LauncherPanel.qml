@@ -96,10 +96,10 @@ Popup {
             verticalAlignment: TextInput.AlignVCenter
             selectByMouse: true
             placeholderText: qsTr("Buscar aplicativos")
-            placeholderTextColor: "#c2bacf"
-            color: "#e6dfef"
-            selectionColor: "#5e536d"
-            selectedTextColor: "#eee6f4"
+            placeholderTextColor: DesktopTheme.colors.muted
+            color: DesktopTheme.colors.foreground
+            selectionColor: DesktopTheme.colors.selected
+            selectedTextColor: DesktopTheme.colors.foreground
             font.family: launcher.fontFamily
             font.pixelSize: 16
 
@@ -178,7 +178,7 @@ Popup {
                         width: result.modelData.size ?? 14
                         height: width
                         radius: result.modelData.radius ?? 4
-                        color: result.modelData.color ?? "#77708a"
+                        color: result.modelData.color ?? DesktopTheme.colors.muted
                         visible: !appIcon.visible
                     }
 
@@ -188,7 +188,7 @@ Popup {
                         elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         text: result.modelData.name
-                        color: result.selected ? "#eee6f4" : "#c2bacf"
+                        color: result.selected ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
                         font.family: launcher.fontFamily
                         font.pixelSize: 14
                     }
@@ -201,7 +201,7 @@ Popup {
                 anchors.centerIn: parent
                 visible: resultsList.count === 0 && !launcher.statusText
                 text: qsTr("Nenhum aplicativo encontrado")
-                color: "#c2bacf"
+                color: DesktopTheme.colors.muted
                 font.family: launcher.fontFamily
                 font.pixelSize: 11
             }
@@ -215,7 +215,7 @@ Popup {
             visible: launcher.statusText !== ""
             text: launcher.statusText
             elide: Text.ElideRight
-            color: "#cdb9ee"
+            color: DesktopTheme.colors.accent
             font.family: launcher.fontFamily
             font.pixelSize: 11
         }

@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../appearance" as Appearance
 
 TestCase {
     id: test
@@ -32,6 +33,59 @@ TestCase {
         verify(String(bar.border.color) !== barBefore)
         search.text = "lavanda"
         keyClick(Qt.Key_Return)
+    }
+
+    function test_custom_theme_validation_and_retry() {
+        const original = Appearance.DesktopTheme.names.length
+        const palette = JSON.parse(JSON.stringify(Appearance.DesktopTheme.palettes.lavender))
+        const custom = { version: 1, themes: [{ id: "my-theme", name: "My theme", artwork: 1, colors: palette }] }
+        verify(Appearance.DesktopTheme.loadCustom(JSON.stringify(custom)))
+        compare(Appearance.DesktopTheme.names.length, original + 1)
+        compare(Appearance.DesktopTheme.palettes["my-theme"].frame, palette.frame)
+        custom.themes[0].id = "lavender"
+        verify(!Appearance.DesktopTheme.loadCustom(JSON.stringify(custom)))
+        compare(Appearance.DesktopTheme.names.length, original + 1)
+        custom.themes[0].id = "bad-theme"
+        custom.themes[0].colors.accent = "red; invalid"
+        verify(!Appearance.DesktopTheme.loadCustom(JSON.stringify(custom)))
+        compare(Appearance.DesktopTheme.names.length, original + 1)
+        verify(Appearance.DesktopTheme.loadCustom(""))
+        compare(Appearance.DesktopTheme.names.length, original)
+
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test)
+        verify(preview)
+        const picker = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../ThemePicker.qml")), test,
+            { parent: preview.contentItem, width: 380, height: 300, fontFamily: "sans-serif", iconFamily: "sans-serif" })
+        verify(picker)
+        picker.open()
+        tryCompare(picker, "opened", true)
+        tryCompare(picker, "appliedKey", "lavender")
+        compare(picker.choice.key, "lavender")
+        compare(picker.canApply, false)
+        picker.allowRetry = true
+        compare(picker.canApply, true)
+        const requests = []
+        picker.themeRequested.connect(name => requests.push(name))
+        picker.activateSelection()
+        compare(requests, ["lavender"])
+    }
+
+    function test_launcher_uses_each_theme_palette() {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test)
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const launcher = findChild(preview, "straightBarLauncher")
+        keyClick(Qt.Key_F2)
+        tryCompare(launcher, "opened", true)
+        const search = findChild(launcher.contentItem, "straightLauncherInput")
+        for (const entry of Appearance.DesktopTheme.names) {
+            Appearance.DesktopTheme.current = entry.key
+            compare(String(search.color), Appearance.DesktopTheme.colors.foreground)
+            compare(String(search.placeholderTextColor), Appearance.DesktopTheme.colors.muted)
+            compare(String(search.selectionColor), Appearance.DesktopTheme.colors.selected)
+        }
+        Appearance.DesktopTheme.current = "lavender"
     }
 
     function test_screenrecord_options() {

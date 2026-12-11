@@ -304,7 +304,7 @@ Popup {
                 StatusText {
                     visible: card.badge !== ""
                     text: card.badge
-                    color: "#b5dfbd"
+                    color: DesktopTheme.colors.success
                 }
             }
 

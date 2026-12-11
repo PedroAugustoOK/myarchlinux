@@ -776,3 +776,27 @@
   persistence, multi-scale colors and relevant failure paths. Record actual
   coverage and limitations. Deploy tested changes safely to the notebook,
   preserving custom configuration, provide recovery and publish the result.
+
+### Theme improvements checkpoint
+
+- Added a versioned JSON catalog, generated validated QML data, a validated
+  user catalog, and semantic terminal colors while preserving the six IDs and
+  legacy four-color JSON. User catalogs cannot replace built-in IDs or execute
+  theme code. Invalid saved themes are not written over automatically.
+- The helper validates output, locks concurrent writers, reports adapter status
+  and restores prior files and desktop settings on reported failures. The shell
+  keeps the previous selection until success, supports retry and coalesces rapid
+  requests. These are compensating actions, not a guarantee against crashes or
+  external processes changing state during a switch.
+- The launcher and several active shell controls use palette tokens, with
+  status colors separate from intentional brand colors. Foot now receives
+  selection and 16 ANSI colors; Neovim reads optional extended semantic colors
+  and retains the previous four-color fallback. Nautilus respects user GTK CSS.
+- Implemented an optional minimal shared greeter palette; the dedicated greeter
+  process validates it and falls back to its original design. The opt-in and
+  system directory have not yet been installed on the notebook.
+- Private tests passed: failure injection, serialization, Foot config and PTY,
+  Neovim live updates, Qt preview, six nested-Hyprland theme captures, custom
+  theme restart, rapid switches and retry, four output scales, Nautilus live
+  recoloring and personal CSS precedence, and the greeter protocol and power
+  UI. More review, documentation and safe deployment remain in progress.

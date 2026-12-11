@@ -184,7 +184,7 @@ Popup {
                     Layout.fillWidth: true
                     fontFamily: panel.fontFamily
                     text: qsTr("Confirmar")
-                    textColor: "#efb2b8"
+                    textColor: DesktopTheme.colors.error
                     Keys.onReturnPressed: panel.finishConfirmation(true)
                     Keys.onEnterPressed: panel.finishConfirmation(true)
                     onClicked: panel.finishConfirmation(true)

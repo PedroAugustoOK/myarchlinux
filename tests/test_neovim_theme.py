@@ -37,6 +37,16 @@ require("myarch.theme").watch()
 vim.uv.fs_rename(vim.env.MYARCH_REPLACEMENT, vim.env.MYARCH_PALETTE)
 assert(vim.wait(3000, function() return background() == tonumber("0f2528", 16) end, 20),
   "atomic palette replacement must recolor the running editor")
+local full = vim.env.MYARCH_PALETTE:gsub("terminal%-colors.json$", "theme-colors.json")
+local data = { version = 1, colors = { foreground = "#e1f1e9", frame = "#1a2f28",
+  accent = "#89d7b5", border = "#456d5d", raised = "#2c4a3e", selected = "#305648", muted = "#adcbbb" },
+  ansi = { "#1a2f28", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#89d7b5", "#94e2d5", "#e1f1e9",
+           "#adcbbb", "#ffacc4", "#c2f2bd", "#fff0c7", "#adcaff", "#89d7b5", "#b4f2e9", "#e1f1e9" } }
+local f = assert(io.open(full .. ".tmp", "w")); f:write(vim.json.encode(data)); f:close()
+assert(vim.uv.fs_rename(full .. ".tmp", full))
+assert(vim.wait(3000, function() return background() == tonumber("1a2f28", 16) end, 20),
+  "extended palette must recolor the running editor")
+assert(vim.api.nvim_get_hl(0, { name = "String" }).fg == tonumber("a6e3a1", 16), "syntax should use ANSI palette")
 vim.cmd.colorscheme("habamax")
 vim.uv.fs_unlink(vim.env.MYARCH_PALETTE)
 vim.wait(100)

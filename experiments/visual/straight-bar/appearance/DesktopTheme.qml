@@ -1,59 +1,57 @@
 pragma Singleton
 import QtQuick
+import "ThemeCatalog.js" as ThemeCatalog
 
 QtObject {
+    id: theme
     property string current: "lavender"
-    readonly property var names: [
-        { key: "lavender", label: qsTr("Lavanda"), artwork: 5 },
-        { key: "amethyst", label: qsTr("Ametista"), artwork: 3 },
-        { key: "aurora", label: qsTr("Aurora"), artwork: 1 },
-        { key: "sand", label: qsTr("Areia"), artwork: 4 },
-        { key: "slate", label: qsTr("Ardósia"), artwork: 2 },
-        { key: "coral", label: qsTr("Coral"), artwork: 6 }
-    ]
-    readonly property var palettes: ({
-        lavender: {
-            bar: "#15161a", barText: "#e4e3e8", barAccent: "#b39aff",
-            desktop: "#2c323d", frame: "#1d1b25", border: "#51485f",
-            foreground: "#e9e1f1", muted: "#b2a8bf", accent: "#cbb8f4",
-            tile: "#292633", raised: "#383045", selected: "#393047", divider: "#373140",
-            iconTheme: "MyArch-Colloid-Purple-Catppuccin"
-        },
-        amethyst: {
-            bar: "#252036", barText: "#e9d8fa", barAccent: "#d4b0f5",
-            desktop: "#393045", frame: "#241f32", border: "#614b75",
-            foreground: "#f0e2fa", muted: "#c7b3d5", accent: "#d4b0f5",
-            tile: "#31283e", raised: "#403050", selected: "#49365c", divider: "#493c57",
-            iconTheme: "MyArch-Colloid-Purple-Dracula"
-        },
-        aurora: {
-            bar: "#142822", barText: "#d0eae0", barAccent: "#89d7b5",
-            desktop: "#234339", frame: "#1a2f28", border: "#456d5d",
-            foreground: "#e1f1e9", muted: "#adcbbb", accent: "#89d7b5",
-            tile: "#223d33", raised: "#2c4a3e", selected: "#305648", divider: "#39584b",
-            iconTheme: "MyArch-Colloid-Teal-Everforest"
-        },
-        coral: {
-            bar: "#281d33", barText: "#f1dcea", barAccent: "#efa4cd",
-            desktop: "#574056", frame: "#301f30", border: "#75516d",
-            foreground: "#f5e6ef", muted: "#d3aec6", accent: "#efa4cd",
-            tile: "#3e2b3d", raised: "#4d344a", selected: "#583951", divider: "#594157",
-            iconTheme: "MyArch-Colloid-Pink-Catppuccin"
-        },
-        slate: {
-            bar: "#111a22", barText: "#e1eef8", barAccent: "#84c8ff",
-            desktop: "#253644", frame: "#17232e", border: "#486275",
-            foreground: "#e3f0fa", muted: "#a5bdcd", accent: "#9bd3ff",
-            tile: "#223341", raised: "#2e4658", selected: "#30495e", divider: "#384f60",
-            iconTheme: "Colloid"
-        },
-        sand: {
-            bar: "#211b17", barText: "#f3e9dc", barAccent: "#f2bb86",
-            desktop: "#40342b", frame: "#2a211b", border: "#6b5140",
-            foreground: "#f7eadb", muted: "#cdb69f", accent: "#f1c398",
-            tile: "#3a2d23", raised: "#49382b", selected: "#4e392b", divider: "#594435",
-            iconTheme: "MyArch-Colloid-Yellow-Nord"
-        }
-    })
+    property var customThemes: []
+    readonly property var allThemes: ThemeCatalog.data.themes.concat(customThemes)
+    readonly property var names: allThemes.map(entry => ({
+        key: entry.id, label: entry.name, artwork: entry.artwork
+    }))
+    readonly property var palettes: {
+        const result = {}
+        for (const entry of allThemes)
+            result[entry.id] = entry.colors
+        return result
+    }
     readonly property var colors: palettes[current] ?? palettes.lavender
+
+    // User catalogs are data only. Validate the complete catalog before
+    // replacing the previously accepted set; built-in IDs cannot be shadowed.
+    function loadCustom(text: string): bool {
+        if (!text) {
+            customThemes = []
+            return true
+        }
+        try {
+            if (text.length > 262144)
+                return false
+            const data = JSON.parse(text)
+            if (data.version !== 1 || !Array.isArray(data.themes) || data.themes.length > 64)
+                return false
+            const required = ["bar", "barText", "barAccent", "desktop", "frame", "border",
+                              "foreground", "muted", "accent", "tile", "raised", "selected", "divider", "success", "warning", "error"]
+            const icons = ["Colloid", "MyArch-Colloid-Purple-Catppuccin", "MyArch-Colloid-Purple-Dracula",
+                           "MyArch-Colloid-Teal-Everforest", "MyArch-Colloid-Yellow-Nord", "MyArch-Colloid-Pink-Catppuccin"]
+            const seen = new Set(ThemeCatalog.data.themes.map(entry => entry.id))
+            const color = value => typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value)
+            for (const entry of data.themes) {
+                if (!entry || typeof entry.id !== "string" || !/^[a-z0-9-]{1,64}$/.test(entry.id)
+                        || seen.has(entry.id) || typeof entry.name !== "string" || !entry.name.trim()
+                        || entry.name.length > 80 || !Number.isInteger(entry.artwork)
+                        || entry.artwork < 1 || entry.artwork > 6 || !entry.colors
+                        || !icons.includes(entry.colors.iconTheme)
+                        || !Array.isArray(entry.colors.ansi) || entry.colors.ansi.length !== 16
+                        || !entry.colors.ansi.every(color) || !required.every(key => color(entry.colors[key])))
+                    return false
+                seen.add(entry.id)
+            }
+            customThemes = data.themes
+            return true
+        } catch (error) {
+            return false
+        }
+    }
 }

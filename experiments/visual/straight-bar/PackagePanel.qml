@@ -333,7 +333,7 @@ Popup {
                                 text: panel.selection?.alternative
                                     ? qsTr("⚠ Existe versão oficial: %1. Este pacote conflita com ela.").arg(panel.selection.alternative)
                                     : ""
-                                color: "#edc28b"
+                                color: DesktopTheme.colors.warning
                                 wrapMode: Text.WordWrap
                             }
                         }
@@ -426,7 +426,7 @@ Popup {
                 implicitHeight: panel.compact ? 24 : 27
                 fontFamily: panel.fontFamily
                     text: qsTr("Simular instalação %1").arg(panel.marked.length)
-                textColor: enabled ? panel.accent : "#8a8297"
+                textColor: enabled ? panel.accent : DesktopTheme.colors.muted
                 onClicked: panel.simulateInstall()
             }
         }

@@ -17,7 +17,7 @@ PROBE = """    IpcHandler {
         target: "greeterTest"
         function status(): string {
             return JSON.stringify({ accepting: login.acceptingInput, secret: login.secret,
-                retry: root.retry })
+                retry: root.retry, accent: String(login.accent) })
         }
         function submit(response: string): void {
             if (login.acceptingInput)
@@ -41,6 +41,9 @@ class GreeterTest(unittest.TestCase):
             source = (SOURCE / shell.name).read_text()
             shell.write_text(source.replace("    property string userName:", PROBE + "    property string userName:", 1))
             shutil.copyfile(SOURCE / "LoginView.qml", private / "LoginView.qml")
+            palette = private / "greeter-theme.json"
+            palette.write_text(json.dumps({"version": 1, "colors": {
+                "frame": "#1d1b25", "foreground": "#e9e1f1", "accent": "#cbb8f4"}}))
             env = {
                 **os.environ,
                 "HOME": str(private),
@@ -53,6 +56,7 @@ class GreeterTest(unittest.TestCase):
                 "QT_QUICK_BACKEND": "software",
                 "GREETD_SOCK": str(private / "greetd.sock"),
                 "MYARCH_GREETER_USER": "myarch-test",
+                "MYARCH_GREETER_THEME_PATH": str(palette),
                 "DBUS_SESSION_BUS_ADDRESS": f"unix:path={private / 'no-session-bus'}",
             }
             command = [quickshell, "-p", str(shell)]
@@ -99,6 +103,16 @@ class GreeterTest(unittest.TestCase):
 
                             create = {"type": "create_session", "username": "myarch-test"}
                             self.assertEqual(receive(), create)
+                            wait_status(accent="#cbb8f4")
+                            replacement = palette.with_suffix(".tmp")
+                            replacement.write_text(json.dumps({"version": 1, "colors": {
+                                "frame": "#1a2f28", "foreground": "#e1f1e9", "accent": "#89d7b5"}}))
+                            replacement.replace(palette)
+                            wait_status(accent="#89d7b5")
+                            replacement.write_text('{"version":1,"colors":{"accent":"invalid"}}')
+                            replacement.replace(palette)
+                            time.sleep(0.1)
+                            wait_status(accent="#89d7b5")
                             send(type="auth_message", auth_message_type="secret", auth_message="Password:")
                             wait_status(accepting=True, secret=True)
                             call("submit", "wrong-fixture-response")

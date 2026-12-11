@@ -14,22 +14,44 @@ local function config_directory()
 end
 
 local function palette()
-  local file = io.open(config_directory() .. "/terminal-colors.json", "r")
-  if not file then
-    return fallback
-  end
-  local data = file:read("*a")
-  file:close()
-  local ok, result = pcall(vim.json.decode, data)
-  if not ok or type(result) ~= "table" then
-    return fallback
-  end
-  for key in pairs(fallback) do
-    if type(result[key]) ~= "string" or not result[key]:match("^#%x%x%x%x%x%x$") then
-      return fallback
+  for _, name in ipairs({ "theme-colors.json", "terminal-colors.json" }) do
+    local file = io.open(config_directory() .. "/" .. name, "r")
+    if file then
+      local data = file:read("*a")
+      file:close()
+      local ok, result = pcall(vim.json.decode, data)
+      if ok and type(result) == "table" then
+        local extended = name == "theme-colors.json"
+        local colors = extended and result.version == 1 and result.colors or (not extended and result)
+        if type(colors) == "table" then
+          local valid = true
+          for key in pairs(fallback) do
+            if type(colors[key]) ~= "string" or not colors[key]:match("^#%x%x%x%x%x%x$") then
+              valid = false
+            end
+          end
+          for _, key in ipairs({ "muted", "raised", "selected", "tile", "divider" }) do
+            if colors[key] ~= nil and (type(colors[key]) ~= "string" or not colors[key]:match("^#%x%x%x%x%x%x$")) then
+              valid = false
+            end
+          end
+          if valid then
+            if extended and type(result.ansi) == "table" and #result.ansi == 16 then
+              local all_valid = true
+              for _, color in ipairs(result.ansi) do
+                if type(color) ~= "string" or not color:match("^#%x%x%x%x%x%x$") then
+                  all_valid = false
+                end
+              end
+              if all_valid then colors.ansi = result.ansi end
+            end
+            return colors
+          end
+        end
+      end
     end
   end
-  return result
+  return fallback
 end
 
 local function mix(first, second, weight)
@@ -44,9 +66,10 @@ end
 
 function M.apply()
   local colors = palette()
-  local raised = mix(colors.frame, colors.foreground, 0.07)
-  local selected = mix(colors.frame, colors.accent, 0.20)
-  local muted = mix(colors.foreground, colors.frame, 0.45)
+  local raised = colors.raised or mix(colors.frame, colors.foreground, 0.07)
+  local selected = colors.selected or mix(colors.frame, colors.accent, 0.20)
+  local muted = colors.muted or mix(colors.foreground, colors.frame, 0.45)
+  local ansi = colors.ansi or {}
   vim.o.background = "dark"
   vim.cmd("highlight clear")
   if vim.g.syntax_on then
@@ -72,9 +95,9 @@ function M.apply()
     WinSeparator = { fg = colors.border, bg = colors.frame },
     Comment = { fg = muted, italic = true },
     Constant = { fg = colors.accent },
-    String = { fg = mix(colors.foreground, colors.accent, 0.32) },
+    String = { fg = ansi[3] or mix(colors.foreground, colors.accent, 0.32) },
     Identifier = { fg = colors.foreground },
-    Function = { fg = colors.accent },
+    Function = { fg = ansi[5] or colors.accent },
     Statement = { fg = colors.accent, bold = true },
     Type = { fg = mix(colors.foreground, colors.accent, 0.55) },
     Special = { fg = colors.accent },
@@ -82,8 +105,8 @@ function M.apply()
     Title = { fg = colors.accent, bold = true },
     ErrorMsg = { fg = "#ff8080" },
     WarningMsg = { fg = "#e5c89d" },
-    DiagnosticError = { fg = "#ff8080" },
-    DiagnosticWarn = { fg = "#e5c89d" },
+    DiagnosticError = { fg = ansi[2] or "#ff8080" },
+    DiagnosticWarn = { fg = ansi[4] or "#e5c89d" },
     DiagnosticInfo = { fg = colors.accent },
     DiagnosticHint = { fg = muted },
     NeoTreeNormal = { fg = colors.foreground, bg = colors.frame },
@@ -109,7 +132,8 @@ function M.watch()
     return
   end
   local ok, err = watcher:start(directory, {}, vim.schedule_wrap(function(error, filename)
-    if not error and (not filename or filename == "terminal-colors.json") and vim.g.colors_name == "myarch" then
+    if not error and (not filename or filename == "terminal-colors.json" or filename == "theme-colors.json")
+      and vim.g.colors_name == "myarch" then
       vim.cmd.colorscheme("myarch")
     end
   end))

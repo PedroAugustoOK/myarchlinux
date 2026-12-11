@@ -227,7 +227,7 @@ Popup {
                                 text: cell.day.getDate()
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
-                                color: cell.today ? panel.accent : cell.inMonth ? panel.foreground : "#91879e"
+                                color: cell.today ? panel.accent : cell.inMonth ? panel.foreground : DesktopTheme.colors.muted
                                 font.family: panel.fontFamily
                                 font.features: ({ tnum: 1 })
                                 font.pixelSize: 13

@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1] / "experiments/visual/straight-bar"
@@ -15,6 +16,20 @@ PALETTE = {"foreground": "#e9e1f1", "frame": "#1d1b25", "accent": "#cbb8f4", "bo
 
 
 class ThemeTest(unittest.TestCase):
+    def test_catalog_validates_and_generated_data_is_current(self):
+        module_path = ROOT / "appearance/generate_theme_catalog.py"
+        spec = importlib.util.spec_from_file_location("theme_catalog", module_path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        source = (ROOT / "appearance/themes.json").read_text(encoding="utf-8")
+        self.assertEqual(module.render(source), (ROOT / "appearance/ThemeCatalog.js").read_text())
+        data = json.loads(source)
+        self.assertEqual({entry["id"] for entry in data["themes"]},
+                         {"lavender", "amethyst", "aurora", "sand", "slate", "coral"})
+        data["themes"][0]["colors"]["ansi"][3] = "not a color"
+        with self.assertRaises(ValueError):
+            module.render(json.dumps(data))
+
     def test_existing_foot_receives_terminal_colors(self):
         spec = importlib.util.spec_from_file_location("theme_helper", ROOT / "apply_theme.py")
         module = importlib.util.module_from_spec(spec)
@@ -27,12 +42,16 @@ class ThemeTest(unittest.TestCase):
                 (process / "comm").write_text("foot\n")
                 number = Path(os.ttyname(slave)).name
                 (process / "fdinfo/4").write_text(f"tty-index:\t{number}\n")
-                module.retint_foot(PALETTE, proc_root=Path(directory))
+                palette = {**PALETTE, "ansi": ["#123456"] * 16}
+                module.retint_foot(palette, proc_root=Path(directory))
                 self.assertTrue(select.select([master], [], [], 1)[0])
                 sequence = os.read(master, 4096)
                 self.assertIn(b"\x1b]10;#e9e1f1\x07", sequence)
                 self.assertIn(b"\x1b]11;#1d1b25\x07", sequence)
                 self.assertIn(b"\x1b]12;#cbb8f4\x07", sequence)
+                self.assertIn(b"\x1b]17;#cbb8f4\x07", sequence)
+                self.assertIn(b"\x1b]19;#1d1b25\x07", sequence)
+                self.assertIn(b"\x1b]4;15;#123456\x07", sequence)
         finally:
             os.close(master)
             os.close(slave)
@@ -62,6 +81,9 @@ class ThemeTest(unittest.TestCase):
             css = root / "cache/myarchlinux/nautilus/colors.css"
             self.assertIn("--window-bg-color: #1d1b25;", css.read_text())
             self.assertIn("--accent-bg-color: #cbb8f4;", css.read_text())
+            full = json.loads((root / "config/myarchlinux/theme-colors.json").read_text())
+            self.assertEqual(full["version"], 1)
+            self.assertEqual(full["colors"]["frame"], PALETTE["frame"])
             self.assertIn("rgb(cbb8f4)", (root / "output").read_text())
             subprocess.run([str(ROOT / "myarch-foot.py")], env=env, check=True)
             output = (root / "output").read_text()
@@ -79,6 +101,29 @@ class ThemeTest(unittest.TestCase):
             self.assertNotEqual(subprocess.run([str(ROOT / "apply_theme.py"), json.dumps(invalid_tile)],
                                                 env=env, capture_output=True).returncode, 0)
             self.assertIn("--accent-bg-color: #cbb8f4;", css.read_text())
+
+    def test_foot_generates_and_accepts_ansi_palette(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fake = root / "bin"
+            fake.mkdir()
+            (fake / "hyprctl").write_text("#!/bin/sh\necho ok\n")
+            (fake / "hyprctl").chmod(0o755)
+            env = {"PATH": f"{fake}:/usr/bin:/bin", "HOME": str(root),
+                   "XDG_CONFIG_HOME": str(root / "config"), "XDG_CACHE_HOME": str(root / "cache"),
+                   "XDG_DATA_HOME": str(root / "data"), "XDG_DATA_DIRS": str(root / "empty"),
+                   "MYARCH_THEME_TEST_NO_RETINT": "1"}
+            palette = {**PALETTE, "ansi": ["#123456"] * 16}
+            subprocess.run([str(ROOT / "apply_theme.py"), json.dumps(palette)], env=env, check=True,
+                           capture_output=True, text=True)
+            colors = (root / "config/myarchlinux/foot-colors.ini").read_text()
+            self.assertIn("regular0=123456", colors)
+            self.assertIn("bright7=123456", colors)
+            self.assertIn("selection-foreground=1d1b25", colors)
+            if Path("/usr/bin/foot").exists():
+                result = subprocess.run(["/usr/bin/foot", "--check-config", "--config", str(root / "config/foot/foot.ini")],
+                                        env=env, capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_icon_theme_selection_and_missing_fallback(self):
         spec = importlib.util.spec_from_file_location("theme_icons", ROOT / "apply_theme.py")
@@ -109,6 +154,177 @@ class ThemeTest(unittest.TestCase):
             finally:
                 os.environ.clear()
                 os.environ.update(old_env)
+
+    def test_failed_application_restores_previous_outputs(self):
+        spec = importlib.util.spec_from_file_location("theme_recovery", ROOT / "apply_theme.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        for failing in ("Nautilus", "Palette", "Neovim", "Foot", "Hyprland"):
+            with self.subTest(failing=failing), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                config = root / "config"
+                cache = root / "cache"
+                paths = {
+                    "Nautilus": cache / "myarchlinux/nautilus/colors.css",
+                    "Palette": config / "myarchlinux/theme-colors.json",
+                    "Neovim": config / "myarchlinux/terminal-colors.json",
+                    "Foot": config / "myarchlinux/foot-colors.ini",
+                }
+                for name, path in paths.items():
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("previous " + name)
+                foot_config = config / "foot/foot.ini"
+                foot_config.parent.mkdir(parents=True)
+                foot_config.write_text("personal configuration")
+                env = {"HOME": str(root), "XDG_CONFIG_HOME": str(config), "XDG_CACHE_HOME": str(cache),
+                       "XDG_DATA_HOME": str(root / "data"), "XDG_DATA_DIRS": str(root / "empty"),
+                       "MYARCH_THEME_TEST_NO_RETINT": "1"}
+                real_write = module.atomic_write
+                failed = False
+
+                def write(path, content, mode=None):
+                    nonlocal failed
+                    if failing in paths and path == paths[failing] and not failed:
+                        failed = True
+                        raise OSError("injected write failure")
+                    return real_write(path, content, mode)
+
+                hypr = subprocess.CompletedProcess([], 1 if failing == "Hyprland" else 0,
+                                                   "" if failing == "Hyprland" else "ok\n", "rejected")
+                with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(module, "atomic_write", write), \
+                        mock.patch.object(module.subprocess, "run", return_value=hypr):
+                    result = module.apply(PALETTE)
+                self.assertFalse(result["ok"])
+                self.assertEqual(result["stage"], failing)
+                self.assertEqual(result["rollback_errors"], [])
+                for name, path in paths.items():
+                    self.assertEqual(path.read_text(), "previous " + name)
+                self.assertEqual(foot_config.read_text(), "personal configuration")
+
+    def test_failed_hyprland_removes_only_generated_new_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fake = root / "bin"
+            fake.mkdir()
+            hyprctl = fake / "hyprctl"
+            hyprctl.write_text("#!/bin/sh\nexit 1\n")
+            hyprctl.chmod(0o755)
+            env = {"PATH": f"{fake}:/usr/bin:/bin", "HOME": str(root),
+                   "XDG_CONFIG_HOME": str(root / "config"), "XDG_CACHE_HOME": str(root / "cache"),
+                   "XDG_DATA_HOME": str(root / "data"), "XDG_DATA_DIRS": str(root / "empty"),
+                   "MYARCH_THEME_TEST_NO_RETINT": "1"}
+            result = subprocess.run([str(ROOT / "apply_theme.py"), json.dumps(PALETTE)],
+                                    env=env, capture_output=True, text=True, timeout=10)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(json.loads(result.stdout)["stage"], "Hyprland")
+            for path in ("config/myarchlinux/theme-colors.json", "config/myarchlinux/terminal-colors.json", "config/myarchlinux/foot-colors.ini",
+                         "config/foot/foot.ini", "cache/myarchlinux/nautilus/colors.css"):
+                self.assertFalse((root / path).exists(), path)
+
+    def test_failed_desktop_setting_restores_previous_setting(self):
+        spec = importlib.util.spec_from_file_location("theme_desktop_recovery", ROOT / "apply_theme.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        state = {"color-scheme": "default", "icon-theme": "OldIcons"}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            env = {"HOME": str(root), "XDG_CONFIG_HOME": str(root / "config"),
+                   "XDG_CACHE_HOME": str(root / "cache"), "DBUS_SESSION_BUS_ADDRESS": "unix:path=/private",
+                   "MYARCH_THEME_TEST_NO_RETINT": "1"}
+
+            def fake_setting(command, key, value=None):
+                if command == "get":
+                    return state[key]
+                if key == "icon-theme" and value == "Colloid":
+                    raise RuntimeError("injected icon setting failure")
+                state[key] = value
+
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(module, "available_icon_theme", return_value="Colloid"), \
+                    mock.patch.object(module, "setting", side_effect=fake_setting):
+                result = module.apply(PALETTE)
+            self.assertFalse(result["ok"])
+            self.assertEqual(result["stage"], "Desktop")
+            self.assertEqual(result["rollback_errors"], [])
+            self.assertEqual(state, {"color-scheme": "default", "icon-theme": "OldIcons"})
+
+    def test_symbolic_link_output_is_preserved(self):
+        spec = importlib.util.spec_from_file_location("theme_link_recovery", ROOT / "apply_theme.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "personal"
+            target.write_text("personal data")
+            linked = root / "config/myarchlinux/theme-colors.json"
+            linked.parent.mkdir(parents=True)
+            linked.symlink_to(target)
+            env = {"HOME": str(root), "XDG_CONFIG_HOME": str(root / "config"),
+                   "XDG_CACHE_HOME": str(root / "cache"), "XDG_DATA_HOME": str(root / "data"),
+                   "XDG_DATA_DIRS": str(root / "empty"), "MYARCH_THEME_TEST_NO_RETINT": "1"}
+            with mock.patch.dict(os.environ, env, clear=True):
+                result = module.apply(PALETTE)
+            self.assertFalse(result["ok"])
+            self.assertEqual(result["stage"], "Palette")
+            self.assertTrue(linked.is_symlink())
+            self.assertEqual(target.read_text(), "personal data")
+
+    def test_opted_in_greeter_palette_is_minimal_and_rolled_back(self):
+        spec = importlib.util.spec_from_file_location("theme_greeter", ROOT / "apply_theme.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "config/myarchlinux"
+            config.mkdir(parents=True)
+            (config / "theme-integrations.json").write_text('{"greeter": true}')
+            shared = root / "shared"
+            shared.mkdir()
+            target = shared / "theme.json"
+            env = {"HOME": str(root), "XDG_CONFIG_HOME": str(root / "config"),
+                   "XDG_CACHE_HOME": str(root / "cache"), "XDG_DATA_HOME": str(root / "data"),
+                   "XDG_DATA_DIRS": str(root / "empty"), "MYARCH_THEME_TEST_NO_RETINT": "1"}
+            accepted = subprocess.CompletedProcess([], 0, "ok\n", "")
+            rejected = subprocess.CompletedProcess([], 1, "", "rejected")
+            with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(module, "GREETER_PALETTE", target), \
+                    mock.patch.object(module.subprocess, "run", return_value=accepted):
+                result = module.apply(PALETTE)
+            self.assertTrue(result["ok"])
+            public = json.loads(target.read_text())
+            self.assertEqual(public, {"version": 1, "colors": {k: PALETTE[k] for k in ("frame", "foreground", "accent")}})
+            self.assertEqual(target.stat().st_mode & 0o777, 0o640)
+            before = target.read_bytes()
+            with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(module, "GREETER_PALETTE", target), \
+                    mock.patch.object(module.subprocess, "run", return_value=rejected):
+                result = module.apply({**PALETTE, "accent": "#123456"})
+            self.assertFalse(result["ok"])
+            self.assertEqual(target.read_bytes(), before)
+
+    def test_separate_theme_processes_are_serialized(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fake = root / "bin"
+            fake.mkdir()
+            hyprctl = fake / "hyprctl"
+            hyprctl.write_text('#!/bin/sh\nprintf "start\\n" >> "$THEME_LOCK_LOG"\n'
+                               'sleep 0.15\nprintf "end\\n" >> "$THEME_LOCK_LOG"\necho ok\n')
+            hyprctl.chmod(0o755)
+            env = {"PATH": f"{fake}:/usr/bin:/bin", "HOME": str(root),
+                   "XDG_CONFIG_HOME": str(root / "config"), "XDG_CACHE_HOME": str(root / "cache"),
+                   "XDG_DATA_HOME": str(root / "data"), "XDG_DATA_DIRS": str(root / "empty"),
+                   "THEME_LOCK_LOG": str(root / "calls"), "MYARCH_THEME_TEST_NO_RETINT": "1"}
+            variants = [PALETTE, {**PALETTE, "accent": "#89d7b5"}]
+            processes = [subprocess.Popen([str(ROOT / "apply_theme.py"), json.dumps(palette)], env=env,
+                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                         for palette in variants]
+            for process in processes:
+                _, error = process.communicate(timeout=10)
+                self.assertEqual(process.returncode, 0, error)
+            self.assertEqual((root / "calls").read_text().splitlines(), ["start", "end", "start", "end"])
+            saved = json.loads((root / "config/myarchlinux/terminal-colors.json").read_text())
+            self.assertIn(saved, variants)
+            css = (root / "cache/myarchlinux/nautilus/colors.css").read_text()
+            self.assertIn("--accent-bg-color: " + saved["accent"], css)
 
 
 if __name__ == "__main__":

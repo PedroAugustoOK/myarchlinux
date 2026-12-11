@@ -26,6 +26,7 @@ Popup {
     readonly property int preferredHeight: wallpaperMode ? 416
         : 80 + Math.max(1, Math.ceil(choices.length / columns)) * (width < 340 ? 84 : 105)
     readonly property color foreground: DesktopTheme.colors.foreground
+    readonly property color frameColor: DesktopTheme.colors.frame
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
 
@@ -288,7 +289,7 @@ Popup {
                                 anchors.right: parent.right
                                 anchors.bottom: parent.bottom
                                 height: 21
-                                color: panel.wallpaperMode ? "#df1d1b25" : "transparent"
+                                color: panel.wallpaperMode ? Qt.rgba(panel.frameColor.r, panel.frameColor.g, panel.frameColor.b, 0.87) : "transparent"
 
                                 Text {
                                     anchors.left: parent.left
@@ -313,7 +314,7 @@ Popup {
                                 Text {
                                     anchors.centerIn: parent
                                     text: "✓"
-                                    color: "#1d1b25"
+                                    color: DesktopTheme.colors.frame
                                     font.family: panel.fontFamily
                                     font.pixelSize: 12
                                 }

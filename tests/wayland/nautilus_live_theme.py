@@ -223,6 +223,23 @@ def run(labwc_root, render_node, capture_dir, icons_root):
             assert image_has(PALETTES[1]["frame"]) and nautilus.poll() is None
             theme.publish_nautilus_palette(PALETTES[1])
             print("Invalid replacement preserved the previous live palette", flush=True)
+
+            # User GTK CSS should take precedence over the MyArch application provider.
+            stop(nautilus)
+            wait_for("first Nautilus window to close", lambda: nautilus_window() is None)
+            user_css = base / "config/gtk-4.0/gtk.css"
+            user_css.parent.mkdir(parents=True, exist_ok=True)
+            user_css.write_text(":root { --window-bg-color: #173b27; --view-bg-color: #173b27; }\n")
+            nautilus = start(["nautilus", "--new-window", str(base / "home")], "nautilus-user-css", env)
+            wait_for("Nautilus with user CSS", nautilus_window)
+            wait_for("user CSS precedence", lambda: image_has("#173b27"))
+            applied = subprocess.run([sys.executable, str(VISUAL / "apply_theme.py"),
+                                      json.dumps({**PALETTES[0], "border": "#51485f"})],
+                                     env=env, capture_output=True, text=True, timeout=5)
+            assert applied.returncode == 0, applied.stderr
+            wait_for("user CSS retained after theme change", lambda: image_has("#173b27"))
+            assert nautilus.poll() is None
+            print("User GTK CSS retained precedence across a live theme change", flush=True)
         except Exception:
             if icons_root:
                 for probe in (["gsettings", "get", "org.gnome.desktop.interface", "icon-theme"],

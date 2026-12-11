@@ -8,6 +8,11 @@ import subprocess
 import tempfile
 import time
 
+import gi
+
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import GdkPixbuf
+
 from hyprland_layers_probe import stop, wait_for
 
 
@@ -23,6 +28,15 @@ def run(labwc_root, render_node):
         base = Path(temporary)
         for name in ("runtime", "home", "config", "cache", "state"):
             (base / name).mkdir(mode=0o700)
+        (base / "bin").mkdir()
+        hyprctl = base / "bin/hyprctl"
+        hyprctl.write_text('#!/bin/sh\n'
+                           'if [ "$1" = eval ] && [ -f "$HOME/fail-theme" ]; then\n'
+                           '  echo "injected theme failure" >&2; exit 1\n'
+                           'fi\n'
+                           'if [ "$1" = eval ] && [ -f "$HOME/slow-theme" ]; then sleep 0.2; fi\n'
+                           'exec /usr/bin/hyprctl "$@"\n')
+        hyprctl.chmod(0o755)
         visual = base / "visual"
         shutil.copytree(SOURCE, visual / "hyprland")
         shutil.copytree(VISUAL_SOURCE / "straight-bar", visual / "straight-bar")
@@ -34,8 +48,13 @@ def run(labwc_root, render_node):
         theme_dir.mkdir()
         theme_file = theme_dir / "terminal-colors.json"
         theme_file.write_text(json.dumps({"accent": "#cbb8f4", "border": "#51485f"}))
+        catalog = json.loads((visual / "straight-bar/appearance/themes.json").read_text())
+        custom = json.loads(json.dumps(catalog["themes"][0]))
+        custom.update(id="private-test", name="Private test")
+        custom["colors"]["accent"] = "#b0d0e0"
+        (theme_dir / "themes.json").write_text(json.dumps({"version": 1, "themes": [custom]}))
         env = {
-            "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": str(base / "home"),
+            "PATH": f"{base / 'bin'}:/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": str(base / "home"),
             "XDG_RUNTIME_DIR": str(base / "runtime"), "XDG_CONFIG_HOME": str(base / "config"),
             "XDG_CACHE_HOME": str(base / "cache"), "XDG_STATE_HOME": str(base / "state"),
             "DBUS_SESSION_BUS_ADDRESS": f"unix:path={base}/no-session-bus",
@@ -79,7 +98,7 @@ def run(labwc_root, render_node):
         try:
             wait_for("MyArch startup", lambda: starts.exists() and starts.read_text().splitlines() == ["start"])
             shell = visual / "straight-bar/shell.qml"
-            start(["quickshell", "-n", "-p", str(shell)], "shell", env)
+            shell_process = start(["quickshell", "-n", "-p", str(shell)], "shell", env)
 
             def namespaces():
                 outputs = json.loads(command("hyprctl", "-j", "layers"))
@@ -91,6 +110,64 @@ def run(labwc_root, render_node):
                      command("hyprctl", "getoption", "general:col:active_border"))
             ipc = ("quickshell", "ipc", "-p", str(shell), "call")
             wait_for("Quickshell IPC", lambda: command("quickshell", "ipc", "-p", str(shell), "show"))
+            def theme_status():
+                return json.loads(command(*ipc, "theme", "status"))
+
+            wait_for("initial theme application", lambda: theme_status()["applying"] == ""
+                     and theme_status()["adapters"].get("Hyprland") == "applied")
+            assert command(*ipc, "theme", "apply", "aurora") == "true"
+            wait_for("theme switch", lambda: theme_status()["current"] == "aurora"
+                     and theme_status()["applying"] == "")
+            assert "ff89d7b5" in command("hyprctl", "getoption", "general:col:active_border")
+            before = theme_file.read_bytes()
+            (base / "home/fail-theme").touch()
+            assert command(*ipc, "theme", "apply", "sand") == "true"
+            wait_for("theme failure", lambda: theme_status()["applying"] == "" and theme_status()["error"])
+            assert theme_status()["current"] == "aurora"
+            assert theme_status()["adapters"].get("Hyprland") == "failed"
+            assert theme_file.read_bytes() == before
+            (base / "home/fail-theme").unlink()
+            assert command(*ipc, "theme", "apply", "sand") == "true"
+            wait_for("theme retry", lambda: theme_status()["current"] == "sand"
+                     and theme_status()["applying"] == "" and not theme_status()["error"])
+            assert command(*ipc, "theme", "apply", "lavender") == "true"
+            wait_for("theme restoration", lambda: theme_status()["current"] == "lavender"
+                     and theme_status()["applying"] == "")
+            assert command(*ipc, "theme", "apply", "private-test") == "true"
+            wait_for("custom theme", lambda: theme_status()["current"] == "private-test"
+                     and theme_status()["applying"] == "")
+            assert "ffb0d0e0" in command("hyprctl", "getoption", "general:col:active_border")
+            stop(shell_process)
+            start(["quickshell", "-n", "-p", str(shell)], "shell-restarted", env)
+            wait_for("custom theme restored after shell restart", lambda: theme_status()["current"] == "private-test"
+                     and theme_status()["applying"] == "" and theme_status()["adapters"].get("Hyprland") == "applied")
+            assert command(*ipc, "theme", "apply", "lavender") == "true"
+            wait_for("default theme restored", lambda: theme_status()["current"] == "lavender"
+                     and theme_status()["applying"] == "")
+            (base / "home/slow-theme").touch()
+            for name in ("sand", "coral", "aurora"):
+                assert command(*ipc, "theme", "apply", name) == "true"
+            wait_for("coalesced theme requests", lambda: theme_status()["current"] == "aurora"
+                     and theme_status()["applying"] == "" and not theme_status()["error"])
+            (base / "home/slow-theme").unlink()
+            for entry in catalog["themes"]:
+                assert command(*ipc, "theme", "apply", entry["id"]) == "true"
+                wait_for("render theme " + entry["id"], lambda: theme_status()["current"] == entry["id"]
+                         and theme_status()["applying"] == "")
+                time.sleep(0.15)
+                screenshot = base / "theme-check.png"
+                subprocess.run(["grim", str(screenshot)], env=env, check=True, timeout=5,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                pixbuf = GdkPixbuf.Pixbuf.new_from_file(str(screenshot))
+                pixels, stride, channels = pixbuf.get_pixels(), pixbuf.get_rowstride(), pixbuf.get_n_channels()
+                target = bytes.fromhex(entry["colors"]["bar"][1:])
+                matches = sum(pixels[y * stride + x * channels:y * stride + x * channels + 3] == target
+                              for y in range(min(26, pixbuf.get_height())) for x in range(pixbuf.get_width()))
+                assert matches > 500, (entry["id"], matches)
+            assert command(*ipc, "theme", "apply", "lavender") == "true"
+            wait_for("default theme restored after screenshots", lambda: theme_status()["current"] == "lavender"
+                     and theme_status()["applying"] == "")
+            print("Six theme captures, coalesced requests, failure rollback, retry and restart passed")
             assert command(*ipc, "panel", "toggle", "monitor") == "true"
             wait_for("monitor panel", lambda: "myarch-monitor" in namespaces())
             assert command(*ipc, "panel", "toggle", "monitor") == "true"

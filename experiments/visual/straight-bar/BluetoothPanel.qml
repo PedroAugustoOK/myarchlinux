@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "appearance"
 
 RadioPanel {
     id: bluetooth
@@ -137,8 +138,8 @@ RadioPanel {
 
     function stateColor(state: string): color {
         switch (state) {
-        case "connected": return "#b5dfbd"
-        case "failed": return "#efacbe"
+        case "connected": return DesktopTheme.colors.success
+        case "failed": return DesktopTheme.colors.error
         case "connecting": return accent
         default: return muted
         }
@@ -452,7 +453,7 @@ RadioPanel {
                     enabled: !bluetooth.busy
                     text: bluetooth.confirmingForget ? qsTr("Confirmar remoção") : qsTr("Esquecer")
                     fill: "transparent"
-                    textColor: "#efacbe"
+                    textColor: DesktopTheme.colors.error
                     onClicked: {
                         if (bluetooth.bluetoothStatus) {
                             if (!bluetooth.confirmingForget) {

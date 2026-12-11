@@ -48,7 +48,7 @@ RowLayout {
                 width: parent.width * slider.visualPosition
                 height: parent.height
                 radius: level.square ? 0 : height / 2
-                color: level.muted ? "#8a7d9d" : level.accent
+                color: level.muted ? DesktopTheme.colors.muted : level.accent
             }
         }
 

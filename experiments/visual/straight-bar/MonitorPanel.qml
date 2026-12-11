@@ -22,7 +22,7 @@ Popup {
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
     readonly property color tile: DesktopTheme.colors.tile
-    readonly property color pendingColor: "#e5c89d"
+    readonly property color pendingColor: DesktopTheme.colors.warning
     readonly property var sampleDisplays: [
         { name: "Monitor principal Demo", port: "DP-1", resolutions: ["2560 × 1440", "1920 × 1080"],
             rates: [["165 Hz", "120 Hz", "60 Hz"], ["120 Hz", "60 Hz"]] },

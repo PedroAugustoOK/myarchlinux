@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Publish MyArch application colors and apply the active Hyprland border."""
+import ast
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -13,6 +15,7 @@ ICON_THEMES = frozenset({
     "Colloid", "MyArch-Colloid-Purple-Catppuccin", "MyArch-Colloid-Purple-Dracula",
     "MyArch-Colloid-Teal-Everforest", "MyArch-Colloid-Yellow-Nord", "MyArch-Colloid-Pink-Catppuccin",
 })
+GREETER_PALETTE = Path("/var/lib/myarchlinux/greeter/theme.json")
 
 
 def available_icon_theme(palette):
@@ -32,7 +35,12 @@ def available_icon_theme(palette):
 def retint_foot(palette, proc_root=Path("/proc"), pts_root=Path("/dev/pts")):
     sequence = (f"\033]10;{palette['foreground']}\007"
                 f"\033]11;{palette['frame']}\007"
-                f"\033]12;{palette['accent']}\007").encode()
+                f"\033]12;{palette['accent']}\007"
+                f"\033]17;{palette['accent']}\007"
+                f"\033]19;{palette['frame']}\007")
+    for index, color in enumerate(palette.get("ansi", [])):
+        sequence += f"\033]4;{index};{color}\007"
+    sequence = sequence.encode()
     terminals = set()
     for process in proc_root.iterdir():
         if not process.name.isdecimal():
@@ -63,8 +71,8 @@ def retint_foot(palette, proc_root=Path("/proc"), pts_root=Path("/dev/pts")):
             continue
 
 
-def publish_nautilus_palette(palette):
-    """Atomically publish colors consumed only by the MyArch Nautilus extension."""
+def nautilus_css(palette):
+    """Build and validate colors for the MyArch Nautilus extension."""
     colors = {
         "window-bg-color": palette["frame"], "window-fg-color": palette["foreground"],
         "view-bg-color": palette["frame"], "view-fg-color": palette["foreground"],
@@ -85,87 +93,222 @@ def publish_nautilus_palette(palette):
     if any(not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value)
            for value in colors.values()):
         raise ValueError("Invalid Nautilus theme color")
-    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "myarchlinux/nautilus"
-    cache.mkdir(parents=True, exist_ok=True)
-    css = ":root {\n" + "".join(f"  --{name}: {value};\n" for name, value in colors.items()) + "}\n"
-    with tempfile.NamedTemporaryFile(mode="w", dir=cache, delete=False, encoding="utf-8") as file:
-        file.write(css)
-        temporary = Path(file.name)
+    return ":root {\n" + "".join(f"  --{name}: {value};\n" for name, value in colors.items()) + "}\n"
+
+
+def atomic_write(path, content, mode=None):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
     try:
-        temporary.replace(cache / "colors.css")
+        with tempfile.NamedTemporaryFile(mode="wb", dir=path.parent, delete=False) as file:
+            temporary = Path(file.name)
+            if mode is not None:
+                os.fchmod(file.fileno(), mode)
+            file.write(content)
+            file.flush()
+            os.fsync(file.fileno())
+        temporary.replace(path)
     finally:
-        temporary.unlink(missing_ok=True)
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def publish_nautilus_palette(palette):
+    """Publish a validated Nautilus palette for standalone callers and probes."""
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "myarchlinux/nautilus"
+    atomic_write(cache / "colors.css", nautilus_css(palette).encode())
+
+
+def read_snapshot(path):
+    if path.is_symlink():
+        raise OSError(f"Refusing to replace a symbolic link: {path.name}")
+    try:
+        return path.read_bytes(), stat.S_IMODE(path.stat().st_mode)
+    except FileNotFoundError:
+        return None
+
+
+def greeter_enabled(config):
+    """Read the optional user-owned opt-in without creating it."""
+    try:
+        settings = json.loads((config / "theme-integrations.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return False
+    if not isinstance(settings, dict) or not isinstance(settings.get("greeter", False), bool):
+        raise ValueError("Invalid theme integrations configuration")
+    return settings.get("greeter", False)
+
+
+def restore_snapshot(path, snapshot):
+    if snapshot is None:
+        path.unlink(missing_ok=True)
+    else:
+        atomic_write(path, snapshot[0], snapshot[1])
+
+
+def setting(command, key, value=None):
+    args = ["gsettings", command, "org.gnome.desktop.interface", key]
+    if value is not None:
+        args.append(value)
+    result = subprocess.run(args, capture_output=True, text=True, timeout=5)
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or f"Desktop setting {key} failed")
+    if command == "get":
+        result_value = ast.literal_eval(result.stdout.strip())
+        if not isinstance(result_value, str):
+            raise ValueError(f"Invalid desktop setting {key}")
+        return result_value
+    return None
+
+
+def apply(palette):
+    """Apply a palette; restore files and settings on a reported failure.
+
+    External effects are not a single transaction. A process crash or a
+    compositor that applies a command and reports failure needs reconciliation
+    on the next start. The shell persists the selected ID only after success.
+    """
+    if not isinstance(palette, dict):
+        raise ValueError("Invalid theme palette")
+    keys = ("foreground", "frame", "accent", "border")
+    if any(not isinstance(palette.get(key), str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", palette[key]) for key in keys):
+        raise ValueError("Invalid theme color")
+    ansi = palette.get("ansi", [])
+    if not isinstance(ansi, list) or (ansi and len(ansi) != 16) or any(
+            not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color) for color in ansi):
+        raise ValueError("Invalid terminal palette")
+    semantic_keys = ("bar", "barText", "barAccent", "desktop", "frame", "border", "foreground",
+                     "muted", "accent", "tile", "raised", "selected", "divider", "success", "warning", "error")
+    if any(key in palette and (not isinstance(palette[key], str)
+           or not re.fullmatch(r"#[0-9a-fA-F]{6}", palette[key])) for key in semantic_keys):
+        raise ValueError("Invalid semantic theme color")
+    icon_theme = available_icon_theme(palette)
+    css = nautilus_css(palette).encode()
+    colors = json.dumps({key: palette[key] for key in keys}).encode()
+    semantic = json.dumps({"version": 1, "colors": {key: palette[key] for key in semantic_keys if key in palette},
+                           "ansi": ansi}).encode()
+    foot = ("[colors-dark]\n" + "".join(
+        f"{setting_name}={palette[key][1:]}\n" for key, setting_name in
+        (("foreground", "foreground"), ("frame", "background"), ("accent", "selection-background"),
+         ("frame", "selection-foreground"))) + "".join(
+        f"{'regular' if index < 8 else 'bright'}{index % 8}={color[1:]}\n"
+        for index, color in enumerate(ansi))).encode()
+
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "myarchlinux"
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "myarchlinux/nautilus"
+    config.mkdir(parents=True, exist_ok=True)
+    paths = {"Nautilus": cache / "colors.css", "Palette": config / "theme-colors.json",
+             "Neovim": config / "terminal-colors.json",
+             "Foot": config / "foot-colors.ini"}
+    foot_config = config.parent / "foot/foot.ini"
+    enable_greeter = greeter_enabled(config)
+    if enable_greeter:
+        if not GREETER_PALETTE.parent.is_dir() or GREETER_PALETTE.parent.is_symlink():
+            raise ValueError("Greeter palette directory is unavailable")
+        if GREETER_PALETTE.parent.stat().st_uid != os.getuid():
+            raise ValueError("Greeter palette directory is not owned by the session user")
+        paths["Greeter"] = GREETER_PALETTE
+    statuses = {"Nautilus": "pending", "Palette": "pending", "Neovim": "pending", "Foot": "pending",
+                "Hyprland": "pending", "Desktop": "skipped", "Greeter": "pending" if enable_greeter else "skipped"}
+    stage = "Validation"
+    snapshots, written, old_settings, changed_settings = {}, [], {}, []
+    created_foot_config = False
+    with (config / ".theme.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            stage = "Desktop"
+            if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+                for key in ("color-scheme", "icon-theme") if icon_theme else ("color-scheme",):
+                    old_settings[key] = setting("get", key)
+                for key, value in (("color-scheme", "prefer-dark"), ("icon-theme", icon_theme)):
+                    if value is not None and old_settings[key] != value:
+                        changed_settings.append(key)
+                        setting("set", key, value)
+                statuses["Desktop"] = "applied"
+            outputs = [("Nautilus", css), ("Palette", semantic), ("Neovim", colors), ("Foot", foot)]
+            if enable_greeter:
+                public_colors = {key: palette[key] for key in ("frame", "foreground", "accent", "muted", "tile", "raised", "error")
+                                 if key in palette}
+                outputs.append(("Greeter", json.dumps({"version": 1, "colors": public_colors}).encode()))
+            for stage, content in outputs:
+                path = paths[stage]
+                snapshots[stage] = read_snapshot(path)
+                mode = snapshots[stage][1] if snapshots[stage] else (0o640 if stage == "Greeter" else None)
+                atomic_write(path, content, mode)
+                written.append(stage)
+                statuses[stage] = "applied"
+            # Create only a missing Foot config before the compositor change so
+            # a failed write cannot leave the compositor on the new colors.
+            stage = "Foot configuration"
+            if not foot_config.exists():
+                foot_config.parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    with foot_config.open("x") as file:
+                        file.write(f"include={paths['Foot']}\n")
+                    created_foot_config = True
+                except FileExistsError:
+                    pass
+            stage = "Hyprland"
+            expression = (
+                'hl.config({ general = { col = { active_border = "rgb('
+                + palette["accent"][1:] + ')", inactive_border = "rgb('
+                + palette["border"][1:] + ')" } } })'
+            )
+            result = subprocess.run(["hyprctl", "eval", expression], capture_output=True, text=True, timeout=5)
+            if result.returncode or result.stdout.strip() != "ok":
+                raise RuntimeError(result.stderr.strip() or result.stdout.strip() or "Hyprland rejected the theme")
+            statuses["Hyprland"] = "applied"
+            if os.environ.get("MYARCH_THEME_TEST_NO_RETINT") != "1":
+                try:
+                    retint_foot(palette)
+                except OSError:
+                    statuses["Foot live"] = "unavailable"
+            return {"ok": True, "adapters": statuses}
+        except (ValueError, OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+            statuses[stage] = "failed"
+            rollback_errors = []
+            for name in reversed(written):
+                try:
+                    restore_snapshot(paths[name], snapshots[name])
+                    statuses[name] = "restored"
+                except OSError:
+                    statuses[name] = "restore-failed"
+                    rollback_errors.append(name)
+            if created_foot_config:
+                try:
+                    if foot_config.read_text() == f"include={paths['Foot']}\n":
+                        foot_config.unlink()
+                    else:
+                        rollback_errors.append("Foot configuration changed")
+                except FileNotFoundError:
+                    pass
+                except OSError:
+                    rollback_errors.append("Foot configuration")
+            for key in reversed(changed_settings):
+                try:
+                    setting("set", key, old_settings[key])
+                except (OSError, RuntimeError, subprocess.TimeoutExpired):
+                    rollback_errors.append("Desktop " + key)
+            if changed_settings and not any(item.startswith("Desktop") for item in rollback_errors):
+                statuses["Desktop"] = "restored"
+            return {"ok": False, "stage": stage, "adapters": statuses,
+                    "rollback_errors": rollback_errors, "error": str(error)}
 
 
 def main():
     palette = json.loads(sys.argv[1])
-    keys = ("foreground", "frame", "accent", "border")
-    if any(not re.fullmatch(r"#[0-9a-fA-F]{6}", palette.get(key, "")) for key in keys):
-        raise ValueError("Invalid theme color")
-
-    icon_theme = available_icon_theme(palette)
-    publish_nautilus_palette(palette)
-
-    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "myarchlinux"
-    config.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(mode="w", dir=config, delete=False) as file:
-        json.dump({key: palette[key] for key in keys}, file)
-        file.flush()
-        os.fsync(file.fileno())
-        temporary = Path(file.name)
-    temporary.replace(config / "terminal-colors.json")
-
-    color_file = config / "foot-colors.ini"
-    with tempfile.NamedTemporaryFile(mode="w", dir=config, delete=False) as file:
-        file.write("[colors-dark]\n")
-        for key, setting in (("foreground", "foreground"), ("frame", "background"),
-                             ("accent", "selection-background")):
-            file.write(f"{setting}={palette[key][1:]}\n")
-        file.flush()
-        os.fsync(file.fileno())
-        temporary = Path(file.name)
-    temporary.replace(color_file)
-
-    foot_config = config.parent / "foot/foot.ini"
-    if not foot_config.exists():
-        foot_config.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            with foot_config.open("x") as file:
-                file.write(f"include={color_file}\n")
-        except FileExistsError:
-            pass
-
-    if os.environ.get("MYARCH_THEME_TEST_NO_RETINT") != "1":
-        retint_foot(palette)
-
-    expression = (
-        'hl.config({ general = { col = { active_border = "rgb('
-        + palette["accent"][1:] + ')", inactive_border = "rgb('
-        + palette["border"][1:] + ')" } } })'
-    )
-    result = subprocess.run(["hyprctl", "eval", expression], capture_output=True, text=True, timeout=5)
-    if result.returncode or result.stdout.strip() != "ok":
-        raise RuntimeError(result.stderr.strip() or result.stdout.strip() or "Hyprland rejected the theme")
-
-    if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
-        result = subprocess.run(
-            ["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", "prefer-dark"],
-            capture_output=True, text=True, timeout=5,
-        )
-        if result.returncode:
-            raise RuntimeError(result.stderr.strip() or "Desktop appearance preference failed")
-        if icon_theme:
-            result = subprocess.run(
-                ["gsettings", "set", "org.gnome.desktop.interface", "icon-theme", icon_theme],
-                capture_output=True, text=True, timeout=5,
-            )
-            if result.returncode:
-                raise RuntimeError(result.stderr.strip() or "Icon theme selection failed")
+    result = apply(palette)
+    print(json.dumps(result, ensure_ascii=True), flush=True)
+    if not result["ok"]:
+        print(f"Theme: {result['stage']}: {result['error']}", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except (IndexError, ValueError, OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+        print(json.dumps({"ok": False, "stage": "Validation", "error": str(error)}), flush=True)
         print(f"Theme: {error}", file=sys.stderr)
         sys.exit(1)

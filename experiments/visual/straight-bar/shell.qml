@@ -28,29 +28,85 @@ ShellRoot {
         onTriggered: shell.recordingMessage = ""
     }
 
-    property bool themeApplyPending: false
+    property string requestedTheme: ""
+    property string applyingTheme: ""
+    property string persistedTheme: ""
+    property bool themeUnavailable: false
     property string themeApplyError: ""
+    property string themeCatalogError: ""
+    property var themeAdapterStatus: ({})
 
-    function applyTheme(): void {
-        if (!desktopAppearance)
+    function applyTheme(name: string): void {
+        if (!desktopAppearance || !DesktopTheme.palettes[name])
             return
-        if (themeProcess.running) {
-            themeApplyPending = true
+        requestedTheme = name
+        if (themeProcess.running)
             return
-        }
-        themeApplyPending = false
+        themeApplyError = ""
+        applyingTheme = name
         themeProcess.command = ["/usr/bin/python3", Quickshell.shellDir + "/apply_theme.py",
-            JSON.stringify(DesktopTheme.colors)]
+            JSON.stringify(DesktopTheme.palettes[name])]
         themeProcess.running = true
+    }
+
+    function finishTheme(code: int, status: int): void {
+        const finished = applyingTheme
+        let reply = ({})
+        try {
+            reply = JSON.parse(themeReply.text)
+            themeAdapterStatus = reply.adapters ?? ({})
+        } catch (error) {
+            themeAdapterStatus = ({})
+        }
+        if (code === 0 && status === 0) {
+            if (finished !== persistedTheme) {
+                const settings = desktopSettings.item
+                if (/^[a-z0-9-]{1,64}$/.test(persistedTheme))
+                    settings.setValue("wallpapers/" + persistedTheme, String(selectedWallpaper))
+                DesktopTheme.current = finished
+                selectedWallpaper = settings.value("wallpapers/" + finished, "")
+                settings.setValue("theme", finished)
+                settings.setValue("wallpaper", String(selectedWallpaper))
+                settings.sync()
+                persistedTheme = finished
+            }
+            if (themeUnavailable)
+                themeCatalogError = ""
+            themeUnavailable = false
+            themeApplyError = ""
+        } else if (requestedTheme === finished) {
+            let stage = ""
+            let rollbackFailed = false
+            try {
+                const labels = {"Validation": qsTr("validação"), "Desktop": qsTr("aparência do sistema"),
+                    "Nautilus": "Nautilus", "Palette": qsTr("paleta"), "Neovim": "Neovim", "Foot": "Foot",
+                    "Greeter": qsTr("tela de login"), "Foot configuration": qsTr("configuração do Foot"),
+                    "Hyprland": "Hyprland"}
+                stage = labels[reply.stage] ?? ""
+                rollbackFailed = (reply.rollback_errors ?? []).length > 0
+            } catch (error) {}
+            themeApplyError = stage ? qsTr("Falha ao aplicar: %1.").arg(stage)
+                                    : qsTr("Não foi possível aplicar o tema ao sistema.")
+            if (rollbackFailed)
+                themeApplyError += " " + qsTr("Não foi possível restaurar tudo.")
+        }
+        applyingTheme = ""
+        if (requestedTheme !== finished)
+            applyTheme(requestedTheme)
     }
 
     Process {
         id: themeProcess
-        onExited: (code, status) => {
-            shell.themeApplyError = code === 0 && status === 0 ? "" : qsTr("Não foi possível aplicar o tema ao sistema.")
-            if (shell.themeApplyPending)
-                shell.applyTheme()
-        }
+        stdout: StdioCollector { id: themeReply }
+        onExited: (code, status) => shell.finishTheme(code, status)
+    }
+
+    FileView {
+        id: customThemeFile
+        path: shell.desktopAppearance ? String(QtCore.StandardPaths.writableLocation(QtCore.StandardPaths.GenericConfigLocation))
+            + "/myarchlinux/themes.json" : ""
+        blockLoading: true
+        printErrors: false
     }
 
     Loader {
@@ -61,9 +117,20 @@ ShellRoot {
             location: String(QtCore.StandardPaths.writableLocation(QtCore.StandardPaths.GenericConfigLocation))
                 + "/myarchlinux/desktop.ini"
             Component.onCompleted: {
-                DesktopTheme.current = value("theme", "lavender")
+                const userCatalog = customThemeFile.text()
+                if (userCatalog && !DesktopTheme.loadCustom(userCatalog))
+                    shell.themeCatalogError = qsTr("Não foi possível carregar os temas personalizados.")
+                const storedTheme = value("theme", "lavender")
+                shell.persistedTheme = storedTheme
+                const validTheme = !!DesktopTheme.palettes[storedTheme]
+                DesktopTheme.current = validTheme ? storedTheme : "lavender"
+                if (!validTheme) {
+                    shell.themeUnavailable = true
+                    shell.themeCatalogError = qsTr("O tema salvo não está disponível. Escolha outro tema.")
+                }
                 shell.selectedWallpaper = value("wallpaper", "")
-                Qt.callLater(shell.applyTheme)
+                if (validTheme)
+                    Qt.callLater(() => shell.applyTheme(DesktopTheme.current))
             }
         }
     }
@@ -183,6 +250,23 @@ ShellRoot {
         onExited: (code, status) => {
             if (code === 0 && recordingResult.text.trim() === "idle")
                 shell.currentBar?.togglePanel("record", true)
+        }
+    }
+
+    IpcHandler {
+        target: "theme"
+
+        function apply(name: string): bool {
+            if (!shell.desktopAppearance || !DesktopTheme.palettes[name])
+                return false
+            shell.applyTheme(name)
+            return true
+        }
+
+        function status(): string {
+            return JSON.stringify({ current: DesktopTheme.current, requested: shell.requestedTheme,
+                applying: shell.applyingTheme, error: shell.themeApplyError,
+                adapters: shell.themeAdapterStatus })
         }
     }
 
@@ -504,22 +588,14 @@ ShellRoot {
                 panel: ThemePicker {
                     id: themePanel
                     parent: themes.contentItem
-                    statusText: shell.themeApplyError
+                    statusText: shell.themeApplyError || shell.themeCatalogError
+                    allowRetry: shell.themeApplyError !== "" || shell.themeUnavailable
                     artworkDirectory: shell.appearanceArtwork
                     width: parent.width
                     height: parent.height
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
-                    onThemeRequested: name => {
-                        const settings = desktopSettings.item
-                        settings.setValue("wallpapers/" + DesktopTheme.current, String(shell.selectedWallpaper))
-                        DesktopTheme.current = name
-                        shell.selectedWallpaper = settings.value("wallpapers/" + name, "")
-                        settings.setValue("theme", name)
-                        settings.setValue("wallpaper", String(shell.selectedWallpaper))
-                        settings.sync()
-                        shell.applyTheme()
-                    }
+                    onThemeRequested: name => shell.applyTheme(name)
                 }
             }
 
