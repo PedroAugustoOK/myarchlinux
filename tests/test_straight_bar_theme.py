@@ -30,6 +30,24 @@ class ThemeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             module.render(json.dumps(data))
 
+    def test_bundled_text_pairs_have_readable_contrast(self):
+        def luminance(color):
+            values = [int(color[index:index + 2], 16) / 255 for index in (1, 3, 5)]
+            linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+                      for value in values]
+            return sum(value * weight for value, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+        data = json.loads((ROOT / "appearance/themes.json").read_text())
+        pairs = (("foreground", "frame"), ("muted", "frame"), ("foreground", "selected"),
+                 ("foreground", "tile"), ("barText", "bar"), ("accent", "frame"),
+                 ("error", "frame"), ("warning", "frame"))
+        for theme in data["themes"]:
+            for foreground, background in pairs:
+                with self.subTest(theme=theme["id"], foreground=foreground, background=background):
+                    values = sorted((luminance(theme["colors"][foreground]),
+                                     luminance(theme["colors"][background])), reverse=True)
+                    self.assertGreaterEqual((values[0] + 0.05) / (values[1] + 0.05), 4.5)
+
     def test_existing_foot_receives_terminal_colors(self):
         spec = importlib.util.spec_from_file_location("theme_helper", ROOT / "apply_theme.py")
         module = importlib.util.module_from_spec(spec)

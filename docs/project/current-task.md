@@ -815,3 +815,54 @@
   No managed browser policy or personal browser profile will be overwritten;
   the supported dark preference remains available. Greeter integration exposes
   only validated colors through a single-user, group-readable shared file.
+
+### Theme deployment and review
+
+- Deployed the tested root-owned straight-bar and greeter snapshots by atomic
+  directory exchange, preserving the previously installed files in
+  `/usr/local/share/myarchlinux/theme-backups/theme-20261211-v7xalxgn/`.
+  The user Neovim colorscheme was backed up under
+  `~/.local/state/myarchlinux/backups/theme-20261211-v7xalxgn/`; its original
+  matched the previous baseline before replacement. A differing installed test
+  fixture was preserved. The [theme guide](../visual/straight-bar/themes/theme-system.md)
+  describes exact recovery and the exchanged backup semantics.
+- Created `/var/lib/myarchlinux/greeter` as the session user with group
+  `greeter` and mode `2750`, and the user-owned opt-in file. The published
+  palette contains only colors with mode `0640`; a read test as `greeter`
+  succeeded. No private home access was granted. Greeter protocol, live
+  palette replacement, malformed palette and power UI passed privately; a
+  physical greetd login with the new colors remains to be checked.
+- The live shell reloaded without restarting Hyprland. IPC reported Lavender
+  successfully applied to all configured adapters, including the greeter;
+  the full and compatibility palettes matched, Foot configuration validation
+  passed, and Hyprland reported no configuration errors. All 22 installed
+  runtime files and the user Neovim module matched the reviewed sources.
+  The existing Nautilus process still has the old extension loaded and needs
+  one close/reopen for the new user-CSS priority; live recoloring already works.
+- Verification included 12 theme-helper tests, the Neovim theme test, 50 Qt
+  cases, a private greeter protocol and power check, six nested theme captures,
+  custom-theme restart, wallpaper restoration, rapid changes, failure/retry,
+  exchange/rollback, four output scales and private Nautilus CSS precedence.
+  Physical display and browser-specific theme integration remain unverified.
+  Chromium's managed color policy would lock browser theme choice; it was not
+  installed or written into the user's browser profile.
+- Existing Quickshell logs warn that it was built with Qt 6.12.0 while Qt
+  6.12.1 is installed. The shell loaded successfully before and after this
+  work, but that package compatibility warning is not resolved by theming.
+- **Status:** deployed and tested within the described limits. **Next action:**
+  owner can switch themes in the real session, reopen Nautilus once to use the
+  new CSS precedence, and visually check the next greeter login. Investigate
+  the separate Quickshell/Qt packaging warning without disturbing the session.
+
+- The broader repository suite ran 52 tests: three failed, two errored and
+  three skipped. The capture comparator errors and stage-40 capture failure
+  required absent ImageMagick; the three comparator tests passed with a
+  separately extracted private ImageMagick. Stage-40 hardcodes `/usr/bin` and
+  was not rerun with a system package. The historical Island compact-focus
+  test also failed against an isolated `55c65fa` baseline; the other Island
+  preview failure expected Noto Sans but resolved DejaVu Sans on this minimal
+  machine, and was also reproduced on the isolated baseline. These are separate
+  from the passing straight-bar theme tests.
+
+- A further nested restart test removed the saved custom theme and confirmed
+  its stored ID and last palette were preserved until a replacement was chosen.

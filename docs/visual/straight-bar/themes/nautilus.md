@@ -21,7 +21,9 @@ atomically publishes the selected palette to `$XDG_CACHE_HOME/myarchlinux/nautil
 monitors that directory and replaces a Nautilus-only CSS provider as soon as a
 new file arrives. It keeps the previous provider if the replacement fails to
 parse. It adds no menu item and leaves the user's GTK 3 and GTK 4 configuration
-files alone. It is loaded when Nautilus starts; subsequent theme changes do not
+files alone. Its provider now uses application priority so user GTK CSS retains
+its normal higher priority. An already-running process with the old extension
+must be closed and reopened once to load this revised priority. It is loaded when Nautilus starts; subsequent theme changes do not
 restart the process or its windows. Colors cover the main view, header,
 sidebar, dialogs, popovers, cards and accent.
 
@@ -111,3 +113,7 @@ using `install.sh` with `--dest` pointing to an empty staging directory,
 `--name MyArch-Colloid`, and the theme/scheme pairs shown in the table; copy
 the three generated directories for each pair and its GPL license only after
 checking the destination for existing files.
+
+The theme-system update verified user GTK CSS precedence across a live theme
+change in a private D-Bus and nested Wayland session. See the
+[theme system guide](theme-system.md) for current adapter behavior and recovery.

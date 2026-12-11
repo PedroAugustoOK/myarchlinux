@@ -80,11 +80,13 @@ third-party asset. Invalid catalogs are rejected and reported in the picker.
 
 ## Validation and recovery
 
-The theme helper tests cover validation, a real PTY, generated Foot config,
+The theme helper tests cover validation, representative text contrast across all
+six palettes, a real PTY, generated Foot config,
 serialized writers, symbolic-link preservation and failure injection with
 file/desktop-setting rollback. The Neovim test checks old and extended colors,
 live updates and an alternate scheme. A private nested Hyprland test covers
-selection, failure and retry, rapid changes, custom-theme restart, wallpapers,
+selection, failure and retry, rapid changes, custom-theme restart and missing-theme
+recovery, wallpapers,
 six screenshot color checks, and an atomic deployment/reload/rollback probe.
 The private Nautilus test checks live changes and user CSS priority. The
 separate private scale test covers four logical scales and two outputs; greeter
@@ -100,3 +102,50 @@ shell/greeter snapshots and user Neovim file only after comparing them to the
 current files. Close the relevant applications before replacing their code.
 Specific snapshot locations and the tested swap procedure are recorded in the
 [active round](../../../project/current-task.md).
+
+The deployed runtime backup is
+`/usr/local/share/myarchlinux/theme-backups/theme-20261211-v7xalxgn/`; the
+previous user Neovim colorscheme is in
+`~/.local/state/myarchlinux/backups/theme-20261211-v7xalxgn/nvim-theme.lua`.
+The original snapshot preserves the pre-existing installed test fixture that
+was different from the repository. For a runtime rollback, compare the backup
+with the currently installed files first. The following exchanges directories
+without deleting either version and triggers the watcher on the moved inode;
+the same operation and reload were verified in a private compositor:
+
+```sh
+sudo python3 - <<'PY'
+import ctypes, os
+from pathlib import Path
+base = Path('/usr/local/share/myarchlinux')
+visual = base / 'experiments/visual'
+backup = base / 'theme-backups/theme-20261211-v7xalxgn'
+rename = ctypes.CDLL(None, use_errno=True).renameat2
+rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+rename.restype = ctypes.c_int
+names = ('straight-bar', 'greeter')
+for name in names:
+    if not (visual / name).is_dir() or not (backup / name).is_dir():
+        raise SystemExit('A runtime or backup directory is missing')
+def exchange(name):
+    if rename(-100, os.fsencode(visual / name), -100, os.fsencode(backup / name), 2):
+        raise OSError(ctypes.get_errno(), 'snapshot exchange failed')
+completed = []
+try:
+    for name in names:
+        exchange(name)
+        completed.append(name)
+    os.utime(backup / 'straight-bar/shell.qml', None)
+except Exception:
+    for name in reversed(completed):
+        exchange(name)
+    if 'straight-bar' in completed:
+        os.utime(backup / 'straight-bar/shell.qml', None)
+    raise
+PY
+```
+
+This exchange swaps what the backup path contains; verify the resulting IPC and
+logs before making another swap. Merge the backed-up Neovim file deliberately
+if it has since been edited. Do not delete the shared greeter directory or
+palette until the greeter and remaining consumers have been reviewed.

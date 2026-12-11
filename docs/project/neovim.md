@@ -71,11 +71,11 @@ installed extras. Physical appearance and interaction still need owner acceptanc
 
 ## Palette integration
 
-`colors/myarch.lua` reads the four validated colors from
-`$XDG_CONFIG_HOME/myarchlinux/terminal-colors.json` (normally under
-`~/.config`). This is the existing palette written atomically by MyArch's theme
-helper for Foot. It derives syntax, diagnostic and interface colors and uses a
-dark Lavender fallback if the palette is absent or invalid. A directory watcher
+`colors/myarch.lua` reads the validated semantic palette from
+`$XDG_CONFIG_HOME/myarchlinux/theme-colors.json`, falling back to the existing
+four-color `terminal-colors.json` and then dark Lavender if necessary. The
+helper publishes both files atomically per file. Syntax, diagnostic and surface
+colors use the extended palette when available. A directory watcher
 reapplies the color scheme after a palette replacement, including in a running
 Neovim. If the user chooses a different Neovim color scheme, MyArch does not
 force it back. A separate visual review of each palette and plugin surface has

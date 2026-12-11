@@ -30,16 +30,17 @@ maps the design, tests and evidence.
   Quickshell surfaces have theme-colored borders. The
   [Omarchy theme investigation](docs/visual/straight-bar/themes/omarchy-investigation.md)
   records cross-application theme work. The [system theme review](docs/visual/straight-bar/themes/system-review-2026-12-11.md)
-  documents a reproduced partial-application failure. A [theme improvement round](docs/project/current-task.md#theme-system-improvements)
-  has private recovery, palette and adapter checks in progress; the notebook
-  still runs the prior installed version. Theme selection currently updates
+  documents the former partial-application failure. The [theme system guide](docs/visual/straight-bar/themes/theme-system.md)
+  covers deployed recovery, validated user themes and adapter behavior.
+  Theme selection updates
   Hyprland borders and saves wallpapers per theme. Super+Enter resolves the
   selected default terminal, currently Foot, whose configuration includes the
   generated colors; running Foot PTYs also receive color updates. Nautilus is
   the directory handler with Colloid icons and Super+Shift+F; the supplied
   example also retains Super+E. Its project-owned extension updates the active palette
   in open windows, and each palette selects a corresponding Colloid folder
-  color. [Nautilus guide](docs/visual/straight-bar/themes/nautilus.md).
+  color. The active Nautilus process needs reopening to load the revised CSS
+  priority. [Nautilus guide](docs/visual/straight-bar/themes/nautilus.md).
   The GTK portal reports the dark appearance preference.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
   Physical mouse discovery and the reported link transition are deferred.
@@ -52,7 +53,7 @@ maps the design, tests and evidence.
 - **Neovim IDE.** [LazyVim and Neo-tree](docs/project/neovim.md) are installed
   with Lua and Python tools, JSON/YAML and QML language servers, Python
   debugging and task execution. Super+Shift+N selects it in the default
-  terminal. Its palette follows MyArch theme changes in the running editor;
+  terminal. Its semantic palette follows MyArch theme changes in the running editor;
   physical appearance and interaction remain to be checked.
 - **Screenshot and recording.** Print opens Omasnap; Alt+Print opens the
   recording options or stops the current recording. The live notebook's
@@ -170,6 +171,12 @@ maps the design, tests and evidence.
   [Scope decision](docs/decisions/0003-straight-bar-design-scope.md).
 
 ## Validation and history
+
+The complete 52-test run had three failures, two errors and three skips in
+historical Island/capture checks: missing ImageMagick and Noto Sans affected
+capture and preview, while the compact-focus failure was reproduced on the
+`55c65fa` baseline. The comparator passed with privately extracted
+ImageMagick; see the [active round](docs/project/current-task.md#theme-deployment-and-review).
 
 Run the [straight-bar suite](docs/project/CHATGPT.md#validation-environments)
 with `python -m unittest discover -s tests -p 'test_straight_bar_preview.py' -v`.

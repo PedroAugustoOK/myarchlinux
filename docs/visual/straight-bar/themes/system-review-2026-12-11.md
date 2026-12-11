@@ -1,6 +1,7 @@
 # System theme architecture review — 2026-12-11
 
-This is an audit and proposal, not authorization to change the architecture.
+This is the historical audit. Subsequent owner-authorized implementation and
+current behavior are recorded in the [theme system guide](theme-system.md).
 Source inspection used repository revision `6fecbb69ca73eb6790942d58d4b14c058f81fbac`;
 the review plan was published in `743b5b9`. The installed shell, palette helper,
 Nautilus extension and theme definitions matched that revision on the notebook.

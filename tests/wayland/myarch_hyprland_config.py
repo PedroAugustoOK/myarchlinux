@@ -155,12 +155,20 @@ def run(labwc_root, render_node):
                      and theme_status()["applying"] == "")
             assert "ffb0d0e0" in command("hyprctl", "getoption", "general:col:active_border")
             stop(shell_process)
-            start(["quickshell", "-n", "-p", str(shell)], "shell-restarted", env)
+            shell_process = start(["quickshell", "-n", "-p", str(shell)], "shell-restarted", env)
             wait_for("custom theme restored after shell restart", lambda: theme_status()["current"] == "private-test"
                      and theme_status()["applying"] == "" and theme_status()["adapters"].get("Hyprland") == "applied")
+            saved_custom_palette = theme_file.read_bytes()
+            stop(shell_process)
+            (theme_dir / "themes.json").unlink()
+            start(["quickshell", "-n", "-p", str(shell)], "shell-missing-custom", env)
+            wait_for("missing theme fallback", lambda: theme_status()["current"] == "lavender"
+                     and theme_status()["applying"] == "")
+            assert saved_desktop()["General"]["theme"] == "private-test"
+            assert theme_file.read_bytes() == saved_custom_palette
             assert command(*ipc, "theme", "apply", "lavender") == "true"
             wait_for("default theme restored", lambda: theme_status()["current"] == "lavender"
-                     and theme_status()["applying"] == "")
+                     and theme_status()["applying"] == "" and saved_desktop()["General"]["theme"] == "lavender")
             (base / "home/slow-theme").touch()
             for name in ("sand", "coral", "aurora"):
                 assert command(*ipc, "theme", "apply", name) == "true"
