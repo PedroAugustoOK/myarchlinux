@@ -11,8 +11,12 @@ Rectangle {
     property bool twelveHourClock: false
     property bool notificationsMuted: false
     property bool audioMuted: false
+    readonly property string weekdayName: {
+        const weekday = clockDate.toLocaleDateString(Qt.locale("pt_BR"), "dddd")
+        return weekday.charAt(0).toLocaleUpperCase() + weekday.slice(1)
+    }
     readonly property string formattedTime: clockDate.toLocaleTimeString(Qt.locale("en_US"),
-        twelveHourClock ? "hh:mm AP" : "HH:mm")
+        twelveHourClock ? "h:mm AP" : "HH:mm")
     property string activePanel
     property bool archMenuEnabled: false
     signal panelRequested(string name)
@@ -160,7 +164,7 @@ Rectangle {
         spacing: bar.compact ? 4 : 9
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
-        Accessible.name: qsTr("Calendário, %1, %2").arg(dateText.text).arg(bar.formattedTime)
+        Accessible.name: qsTr("Calendário, %1, %2").arg(bar.weekdayName).arg(bar.formattedTime)
         Accessible.onPressAction: requestCalendar()
 
         function requestCalendar() {
@@ -179,9 +183,8 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: {
                 const locale = Qt.locale("pt_BR")
-                const weekday = bar.clockDate.toLocaleDateString(locale, "ddd").replace(/\.$/, "")
-                const dayAndMonth = bar.clockDate.toLocaleDateString(locale, "d MMM").replace(/\.$/, "")
-                return `${weekday}. ${dayAndMonth}`
+                const weekday = bar.clockDate.toLocaleDateString(locale, bar.compact ? "ddd" : "dddd")
+                return weekday.charAt(0).toLocaleUpperCase() + weekday.slice(1)
             }
             color: "#afadb7"
             font.family: bar.textFamily
