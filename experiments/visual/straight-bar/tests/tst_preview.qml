@@ -2395,6 +2395,36 @@ TestCase {
         compare(toggle.enabled, false)
     }
 
+    function test_workspace_states_and_wheel() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 500 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const bar = findChild(preview, "topBar")
+        const list = findChild(preview, "workspaces")
+        bar.activeWorkspace = 2
+        bar.occupiedWorkspaces = [2, 4, 7]
+        bar.urgentWorkspaces = [4]
+        tryVerify(() => list.itemAtIndex(3) !== null)
+        const active = list.itemAtIndex(1)
+        const urgent = list.itemAtIndex(3)
+        verify(findChild(active, "workspaceActiveBackground").visible)
+        verify(findChild(active, "workspaceOccupiedDot").visible)
+        verify(findChild(urgent, "workspaceOccupiedDot").visible)
+        verify(!findChild(list.itemAtIndex(0), "workspaceOccupiedDot").visible)
+        compare(urgent.color, Appearance.DesktopTheme.colors.error)
+        mouseWheel(list, list.width / 2, list.height / 2, 0, -120, Qt.NoButton, Qt.NoModifier)
+        tryCompare(bar, "activeWorkspace", 3)
+        mouseWheel(list, list.width / 2, list.height / 2, 0, 120, Qt.NoButton, Qt.NoModifier)
+        tryCompare(bar, "activeWorkspace", 2)
+        mouseMove(urgent, urgent.width / 2, urgent.height / 2)
+        tryCompare(bar, "hoveredWorkspace", 4)
+        mouseMove(preview.contentItem, preview.width - 2, preview.height - 2)
+        tryCompare(bar, "hoveredWorkspace", 0)
+    }
+
     function test_workspace_activation() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

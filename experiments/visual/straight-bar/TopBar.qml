@@ -7,6 +7,9 @@ Rectangle {
 
     property int activeWorkspace: 2
     property list<int> occupiedWorkspaces: [2, 4, 7]
+    property list<int> urgentWorkspaces: []
+    property int hoveredWorkspace: 0
+    property real hoveredWorkspaceX: 0
     property date clockDate: new Date(2026, 11, 3, 23, 27)
     property bool twelveHourClock: false
     property bool notificationsMuted: false
@@ -21,6 +24,14 @@ Rectangle {
     property bool archMenuEnabled: false
     signal panelRequested(string name)
     signal workspaceRequested(int workspace)
+
+    function scrollWorkspaces(delta: real): void {
+        if (!delta) return
+        const current = visibleWorkspaces.indexOf(activeWorkspace)
+        if (current < 0) return
+        const next = Math.max(0, Math.min(visibleWorkspaces.length - 1, current + (delta < 0 ? 1 : -1)))
+        if (next !== current) workspaceRequested(visibleWorkspaces[next])
+    }
     readonly property list<int> visibleWorkspaces: {
         const numbers = new Set([1, 2, 3, 4, 5])
         for (const workspace of occupiedWorkspaces) {
@@ -109,6 +120,11 @@ Rectangle {
                 positionViewAtIndex(currentIndex, ListView.Contain)
         }
 
+        WheelHandler {
+            target: null
+            onWheel: event => bar.scrollWorkspaces(event.angleDelta.y)
+        }
+
         delegate: Text {
             id: cell
 
@@ -116,7 +132,8 @@ Rectangle {
             width: workspaces.cellWidth
             height: bar.height
             text: modelData
-            color: modelData === bar.activeWorkspace ? bar.activeColor
+            color: bar.urgentWorkspaces.includes(modelData) && modelData !== bar.activeWorkspace
+                ? DesktopTheme.colors.error : modelData === bar.activeWorkspace ? bar.activeColor
                 : bar.occupiedWorkspaces.includes(modelData) ? bar.occupiedColor : bar.emptyColor
             opacity: modelData === bar.activeWorkspace || bar.occupiedWorkspaces.includes(modelData) ? 1 : 0.75
             horizontalAlignment: Text.AlignHCenter
@@ -135,6 +152,35 @@ Rectangle {
             Keys.onSpacePressed: bar.workspaceRequested(modelData)
 
             TapHandler { onTapped: bar.workspaceRequested(cell.modelData) }
+            HoverHandler {
+                id: hover
+                onHoveredChanged: {
+                    if (hover.hovered) {
+                        bar.hoveredWorkspace = cell.modelData
+                        bar.hoveredWorkspaceX = cell.mapToItem(bar, cell.width / 2, 0).x
+                    } else if (bar.hoveredWorkspace === cell.modelData) {
+                        bar.hoveredWorkspace = 0
+                    }
+                }
+            }
+            Rectangle {
+                objectName: "workspaceActiveBackground"
+                z: -1
+                anchors.fill: parent
+                anchors.margins: 3
+                color: DesktopTheme.colors.selected
+                visible: cell.modelData === bar.activeWorkspace
+            }
+            Rectangle {
+                objectName: "workspaceOccupiedDot"
+                width: 3
+                height: 3
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 3
+                color: cell.color
+                visible: bar.occupiedWorkspaces.includes(cell.modelData)
+            }
 
             Rectangle {
                 anchors.fill: parent

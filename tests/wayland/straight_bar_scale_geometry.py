@@ -124,7 +124,7 @@ else:
         launcher.write_text(launcher.read_text().replace('    id: surface\n',
             '    id: surface\n    readonly property alias testLauncher: launcher\n', 1))
         source = shell.read_text().replace('            id: barWindow\n',
-            '            id: barWindow\n            readonly property alias testLauncherSurface: launcherSurface\n            readonly property alias testResourceProcess: resourceProcess\n', 1)
+            '            id: barWindow\n            readonly property alias testLauncherSurface: launcherSurface\n            readonly property alias testResourceProcess: resourceProcess\n            readonly property alias testWorkspaceBar: bar\n', 1)
         source = source.replace('readonly property var audio: audioBackend.item',
                                 'readonly property var audio: testAudio', 1)
         source = source.replace('                    backlight: backlightBackend.item\n',
@@ -152,6 +152,10 @@ else:
     }
     IpcHandler {
         target: "geometryTest"
+        function workspaceHover(value: int): void {
+            shell.currentBar.testWorkspaceBar.hoveredWorkspaceX = 42
+            shell.currentBar.testWorkspaceBar.hoveredWorkspace = value
+        }
         function resetEvents(): void { shell.testBrightnessEvents = 0 }
         function resources(): string {
             const bar = shell.currentBar
@@ -332,6 +336,12 @@ else:
                 assert (bar["x"], bar["y"], bar["w"], bar["h"]) == (10, 10, width - 20, 34), (scale, bar)
                 assert output["reserved"][1] == 44, (scale, output)
                 assert abs(state["windowRatio"] - scale) < 0.01, (scale, state)
+                ipc("geometryTest", "workspaceHover", "1")
+                hovered = wait_for("workspace preview", lambda: layers().get("myarch-workspace-preview"))
+                assert 0 <= hovered["x"] and 0 <= hovered["y"] and hovered["x"] + hovered["w"] <= width and hovered["y"] + hovered["h"] <= height, (scale, hovered)
+                ipc("geometryTest", "workspaceHover", "0")
+                wait_for("workspace preview close", lambda: "myarch-workspace-preview" not in layers())
+
                 monitor_ratio = None
                 monitor_size = None
                 for name, namespace in PANELS.items():
