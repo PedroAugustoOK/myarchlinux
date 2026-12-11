@@ -9,7 +9,7 @@ Window {
 
     readonly property int windowGap: 8
     readonly property var panels: ({
-        archMenu, themes, wallpapers, packages, aur, flatpak, calendar, clipboard, energy, session, emoji, resources,
+        archMenu, themes, wallpapers, packages, aur, flatpak, calendar, clipboard, energy, session, emoji, resources, shortcuts,
         wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray
     })
     readonly property bool levelShortcutsEnabled: !launcher.visible && bar.activePanel === ""
@@ -43,7 +43,7 @@ Window {
 
     function togglePanel(name: string) {
         if (launcher.visible && ["archMenu", "packages", "aur", "flatpak", "calendar", "clipboard",
-                "energy", "session", "emoji", "resources", "notifications", "ai", "themes", "wallpapers"].includes(name))
+                "energy", "session", "emoji", "resources", "shortcuts", "notifications", "ai", "themes", "wallpapers"].includes(name))
             launcher.close()
         const target = panels[name]
         for (const panel of Object.values(panels)) {
@@ -222,6 +222,14 @@ Window {
         y: Math.round((parent.height - height) / 2)
         fontFamily: bar.textFamily
         iconFamily: bar.iconFamily
+    }
+
+    ShortcutPanel {
+        id: shortcuts
+        parent: preview.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        fontFamily: bar.textFamily
     }
 
     Shortcut {

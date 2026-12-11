@@ -45,6 +45,31 @@ def run(labwc_root, render_node):
         shutil.copytree(SOURCE, visual / "hyprland")
         shutil.copytree(VISUAL_SOURCE / "straight-bar", visual / "straight-bar")
         shutil.copytree(VISUAL_SOURCE / "preview/wallpapers", visual / "preview/wallpapers")
+        # Test-only IPC exposes synthetic panel state; it never enters the deployed shell.
+        test_shell = visual / "straight-bar/shell.qml"
+        qml = test_shell.read_text()
+        qml = qml.replace('            id: barWindow\n',
+                          '            id: barWindow\n            property int testShortcutSamples: 0\n'
+                          '            readonly property alias testShortcutProcess: shortcutProcess\n', 1)
+        qml = qml.replace('''                onExited: (code, status) => {
+                    if (!shortcuts.visible)''', '''                onExited: (code, status) => {
+                    barWindow.testShortcutSamples++
+                    if (!shortcuts.visible)''', 1)
+        qml = qml.replace('''    Variants {
+        id: outputs''', '''    IpcHandler {
+        target: "shortcutTest"
+        function state(): string {
+            const bar = shell.currentBar
+            const surface = bar.panels.shortcuts
+            return JSON.stringify({visible: surface.visible, entries: surface.panel.entries,
+                error: surface.panel.liveError, running: bar.testShortcutProcess.running,
+                samples: bar.testShortcutSamples})
+        }
+    }
+
+    Variants {
+        id: outputs''', 1)
+        test_shell.write_text(qml)
         stub = visual / "straight-bar/run_live.py"
         stub.write_text('#!/bin/sh\nprintf "start\\n" >> "$HOME/starts"\n')
         stub.chmod(0o755)
@@ -119,6 +144,40 @@ def run(labwc_root, render_node):
                      command("hyprctl", "getoption", "general:col:active_border"))
             ipc = ("quickshell", "ipc", "-p", str(shell), "call")
             wait_for("Quickshell IPC", lambda: command("quickshell", "ipc", "-p", str(shell), "show"))
+            def shortcut_state():
+                return json.loads(command(*ipc, "shortcutTest", "state"))
+
+            assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
+            initial = wait_for("live shortcut snapshot", lambda: state if
+                               (state := shortcut_state())["visible"] and len(state["entries"]) == 61 else None)
+            assert not initial["error"]
+            assert any(entry["description"] == "Abrir terminal" for entry in initial["entries"])
+            user = base / "config/hypr/myarch.lua"
+            user.parent.mkdir(exist_ok=True)
+            user.write_text('hl.unbind("SUPER + W")\n'
+                            'hl.bind("SUPER + W", hl.dsp.exec_cmd("true"), { description = "Alterado" })\n'
+                            'hl.bind("SUPER + U", hl.dsp.exec_cmd("echo SECRET_FAKE_COMMAND"))\n')
+            assert command("hyprctl", "reload") == "ok"
+            wait_for("live shortcut update", lambda: any(entry["description"] == "Alterado"
+                     for entry in shortcut_state()["entries"]))
+            changed = shortcut_state()["entries"]
+            assert any(entry["keys"] == "SUPER + U" and entry["description"] == "Atalho sem descrição"
+                       for entry in changed)
+            assert "SECRET_FAKE_COMMAND" not in json.dumps(changed)
+            assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
+            closed = wait_for("shortcut panel closed", lambda: state if
+                              not (state := shortcut_state())["visible"] and not state["running"] else None)
+            time.sleep(3.4)
+            assert shortcut_state()["samples"] == closed["samples"]
+            assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
+            wait_for("shortcut panel reopened", lambda: state if
+                     (state := shortcut_state())["visible"] and len(state["entries"]) == 62 else None)
+            assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
+            user.unlink()
+            assert command("hyprctl", "reload") == "ok"
+            wait_for("user shortcut removed", lambda: len(matching("W", 64)) == 1
+                     and matching("W", 64)[0].get("description") != "Alterado")
+            print("Shortcuts update while visible and stop after closing")
             def theme_status():
                 return json.loads(command(*ipc, "theme", "status"))
 
@@ -232,11 +291,11 @@ def run(labwc_root, render_node):
             # Exercise the reviewed single-file installer and final reload using
             # the previously deployed revision, in this private compositor only.
             old_binding = subprocess.check_output(
-                ["git", "show", "5bea509:experiments/visual/hyprland/myarch/bindings.lua"],
+                ["git", "show", "6b9718f:experiments/visual/hyprland/myarch/bindings.lua"],
                 cwd=SOURCE.parents[2])
             (visual / "hyprland/myarch/bindings.lua").write_bytes(old_binding)
             assert command("hyprctl", "reload") == "ok"
-            wait_for("old binding revision", lambda: not matching("LEFT", 65))
+            wait_for("old binding revision", lambda: len(matching("LEFT", 65)) == 1 and not matching("LEFT", 65)[0]["has_description"])
             helper_path = SOURCE.parents[2] / "tools/apply-hyprland-bindings.py"
             spec = importlib.util.spec_from_file_location("binding_deploy", helper_path)
             deploy = importlib.util.module_from_spec(spec)
@@ -244,7 +303,7 @@ def run(labwc_root, render_node):
             backup = deploy.apply(SOURCE, visual / "hyprland", base / "binding-backups")
             assert (backup / "myarch/bindings.lua").read_bytes() == old_binding
             assert command("hyprctl", "reload") == "ok"
-            wait_for("deployed binding revision", lambda: len(matching("LEFT", 65)) == 1)
+            wait_for("deployed binding revision", lambda: len(matching("LEFT", 65)) == 1 and matching("LEFT", 65)[0]["has_description"])
             print("One-file deployment, private backup and final compositor reload passed")
 
             assert command("hyprctl", "configerrors") == ""
@@ -319,7 +378,7 @@ def run(labwc_root, render_node):
                      command("hyprctl", "getoption", "general:col:active_border"))
 
             user = base / "config/hypr/myarch.lua"
-            user.parent.mkdir()
+            user.parent.mkdir(exist_ok=True)
             user.write_text('hl.config({ general = { gaps_in = 9, col = { active_border = "rgb(123456)" } } })\n'
                             'hl.unbind("SUPER + W")\nhl.bind("SUPER + W", hl.dsp.exec_cmd("true"))\n')
             assert command("hyprctl", "reload") == "ok"

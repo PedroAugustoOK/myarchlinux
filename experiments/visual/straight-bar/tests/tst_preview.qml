@@ -556,6 +556,48 @@ TestCase {
         tryCompare(panel, "visible", false)
     }
 
+    function test_shortcut_window_data() {
+        return [{ tag: "wide", width: 1100, height: 620 },
+                { tag: "compact", width: 320, height: 220 }]
+    }
+
+    function test_shortcut_window(data) {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test,
+                                              { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const panel = findChild(preview, "shortcutPanel")
+        const search = findChild(panel.contentItem, "shortcutSearch")
+        const list = findChild(panel.contentItem, "shortcutList")
+        preview.togglePanel("archMenu")
+        const menu = findChild(preview, "archMenu")
+        tryCompare(menu, "opened", true)
+        menu.openEntry(3)
+        compare(menu.entries[5].target, "shortcuts")
+        menu.openEntry(5)
+        tryCompare(panel, "opened", true)
+        tryCompare(search, "activeFocus", true)
+        verify(panel.width <= data.width - 16)
+        verify(panel.height <= data.height - 16)
+        compare(list.count, 3)
+        keyClick(Qt.Key_Down)
+        compare(list.currentIndex, 1)
+        search.text = "arquivos"
+        tryCompare(list, "count", 1)
+        compare(panel.filteredEntries[0].keys, "SUPER + SHIFT + F")
+        panel.entries = [{ keys: "SUPER + X", description: "<b>não é HTML</b>", submap: "" }]
+        tryCompare(list, "count", 0)
+        search.clear()
+        tryCompare(list, "count", 1)
+        tryVerify(() => list.itemAtIndex(0) !== null)
+        compare(findChild(list.itemAtIndex(0), "shortcutDescription").textFormat, Text.PlainText)
+        search.text = "não existe"
+        compare(list.count, 0)
+        keyClick(Qt.Key_Escape)
+        tryCompare(panel, "visible", false)
+    }
+
     function test_resource_live_snapshot() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

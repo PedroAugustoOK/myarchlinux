@@ -35,3 +35,27 @@ including reload and current descriptions. Deploy with private backups, inspect
 automatic reload and actual window and live data, preserve monitor scale, and
 record review and rollback. Keep physical-seat visual/keyboard acceptance
 separate; do not collect or publish private user commands or configuration.
+
+## Tested checkpoint
+
+- Implemented the [shortcuts window](../visual/straight-bar/shortcuts/README.md)
+  and read-only bounded inventory; the owner's reference SHA-256 is recorded
+  there. MyArch binds now carry their own descriptions. Undescribed bindings
+  remain visible without revealing or guessing command arguments.
+- The isolated Qt suite passed 54 cases, including wide/compact menu routing,
+  search, keyboard navigation, empty results and plain-text rendering. Five
+  targeted Python cases passed for filtering, keycodes, hostile descriptions,
+  timeout, size limit, query failure and disposable snapshot deployment.
+  The private Hyprland test verified live changes, unknown user descriptions,
+  no command leak, closing and reopening, and no polling while closed. A private
+  scale probe checked all surfaces, including this one, at 1, 1.25, 1.5 and 2;
+  its synthetic screenshot is in the guide. No personal shortcuts were saved.
+- The installed shell and binding files match the recorded comparison base;
+  new targets do not exist. The reviewed shell deployment stages from the
+  installed snapshot, exchanges directories atomically and preserves its old
+  contents. The binding helper backs up and replaces only the binding module.
+  The complete repository suite is still running.
+- **Next action:** capture current output scale before changing watched files,
+  install the reviewed descriptions and staged shell with separate backups,
+  verify the actual Quickshell reload and live panel, restore scale if necessary
+  and document recovery and the full test result.

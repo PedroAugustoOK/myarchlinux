@@ -18,8 +18,8 @@ FILES = {
         "27059405c8386bcbe6ce6ead9f6dbde4d280a4828e6923359e477b3f5dbebc94",
     ),
     "myarch/bindings.lua": (
-        "9e2c205aa91260ba8c9ad91f58398ada34b2afdb98ecb99a41bd0da2fbb54a1a",
         "c131f35d68c6b0c39184f5392b3fb2ae5e171650a129410b2236815ab62c8710",
+        "b382cdf12eed94306cdcc002818db51b3ba62250ec50d508d47a79e278f13ee9",
     ),
 }
 

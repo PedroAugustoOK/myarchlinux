@@ -349,7 +349,7 @@ ShellRoot {
             readonly property alias levelDisplay: levelOsd
             readonly property var audio: audioBackend.item
             readonly property var panels: Object.assign(
-                { archMenu, record, calendar, clipboard, wifi, bluetooth, volume, monitor, resources,
+                { archMenu, record, calendar, clipboard, wifi, bluetooth, volume, monitor, resources, shortcuts,
                     notifications, ai: agent, systemTray: tray },
                 shell.desktopAppearance ? { themes, wallpapers } : {})
             screen: modelData
@@ -575,6 +575,63 @@ ShellRoot {
                             barWindow.toggleLauncher()
                         else
                             barWindow.togglePanel(target, true)
+                    }
+                }
+            }
+
+            BarPanelSurface {
+                id: shortcuts
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight
+                centered: true
+                verticallyCentered: true
+                preferredWidth: shortcutPanel.preferredWidth
+                preferredHeight: shortcutPanel.preferredHeight
+                WlrLayershell.namespace: "myarch-shortcuts"
+                onVisibleChanged: {
+                    if (visible) {
+                        shortcutPanel.entries = []
+                        shortcutPanel.liveError = qsTr("Carregando…")
+                        shortcutProcess.running = true
+                    } else {
+                        shortcutProcess.running = false
+                        shortcutPanel.entries = []
+                        shortcutPanel.liveError = ""
+                    }
+                }
+                panel: ShortcutPanel {
+                    id: shortcutPanel
+                    parent: shortcuts.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
+                }
+            }
+
+            Timer {
+                interval: 3000
+                repeat: true
+                running: shortcuts.visible
+                onTriggered: if (!shortcutProcess.running) shortcutProcess.running = true
+            }
+
+            Process {
+                id: shortcutProcess
+                command: ["/usr/bin/python3", Quickshell.shellDir + "/shortcut_inventory.py"]
+                stdout: StdioCollector { id: shortcutReply }
+                onExited: (code, status) => {
+                    if (!shortcuts.visible)
+                        return
+                    try {
+                        const result = JSON.parse(shortcutReply.text)
+                        if (code !== 0 || status !== 0 || !Array.isArray(result.entries))
+                            throw new Error("inventory unavailable")
+                        if (JSON.stringify(shortcutPanel.entries) !== JSON.stringify(result.entries))
+                            shortcutPanel.entries = result.entries
+                        shortcutPanel.liveError = ""
+                    } catch (error) {
+                        shortcutPanel.entries = []
+                        shortcutPanel.liveError = qsTr("Atalhos indisponíveis")
                     }
                 }
             }

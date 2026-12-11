@@ -5,7 +5,9 @@ Super is the Windows/logo key. The user-owned `~/.config/hypr/myarch.lua`
 loads last and can change these bindings. The guide describes the repository
 version; the [active round](current-task.md) records deployment and active-session
 verification. See the [configuration guide](hyprland-configuration.md) for
-overrides and recovery.
+overrides and recovery. The [shortcuts window](../visual/straight-bar/shortcuts/README.md)
+reads the running compositor and updates while open; this guide describes the
+project defaults and can differ from user overrides.
 
 ## Applications and shell
 

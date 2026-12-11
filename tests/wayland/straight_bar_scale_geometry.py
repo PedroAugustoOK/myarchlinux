@@ -20,6 +20,7 @@ PANELS = {
     "calendar": "myarch-calendar", "clipboard": "myarch-clipboard",
     "wifi": "myarch-wifi", "bluetooth": "myarch-bluetooth",
     "volume": "myarch-volume", "monitor": "myarch-monitor", "resources": "myarch-resources",
+    "shortcuts": "myarch-shortcuts",
     "notifications": "myarch-notifications", "ai": "myarch-agent",
     "systemTray": "myarch-tray", "themes": "myarch-themes",
     "wallpapers": "myarch-wallpapers",
@@ -102,6 +103,10 @@ while True:
         "disk": {"used": 10, "total": 100}, "network": {"down": 10, "up": 5},
         "processes": [{"name": "private-fixture", "pid": 7, "cpu": 1, "ram": 1, "glyph": ""}]}), flush=True)
     time.sleep(0.4)
+''')
+        (visual / "straight-bar/shortcut_inventory.py").write_text('''import json
+print(json.dumps({"entries": [{"keys": "SUPER + " + str(i),
+    "description": "Área de trabalho " + str(i), "submap": ""} for i in range(1, 10)]}))
 ''')
         # Exercise the real QML queue against a private fake device, never sysfs.
         (visual / "straight-bar/backlight.py").write_text('''import json, os, pathlib, sys, time
@@ -332,7 +337,7 @@ else:
                     assert ipc("panel", "toggle", name) == "true", name
                     layer = wait_for(namespace, lambda: layers().get(namespace))
                     capture_dir = os.environ.get("MYARCH_CAPTURE_DIR")
-                    if capture_dir and scale == 1.5 and name in ("archMenu", "resources"):
+                    if capture_dir and scale == 1.5 and name in ("archMenu", "resources", "shortcuts"):
                         if name == "resources":
                             wait_for("resource fixture", lambda: json.loads(ipc("geometryTest", "resources")).get("cpu") == 24)
                         time.sleep(0.3)

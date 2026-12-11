@@ -30,7 +30,8 @@ Popup {
             { title: "Bluetooth", glyph: "\ue1a7", target: "bluetooth" },
             { title: qsTr("Volume"), glyph: "\ue050", target: "volume" },
             { title: qsTr("Monitores"), glyph: "\uef5b", target: "monitor" },
-            { title: qsTr("Monitor de recursos"), glyph: "\uf2db", nerd: true, target: "resources" }
+            { title: qsTr("Monitor de recursos"), glyph: "\uf2db", nerd: true, target: "resources" },
+            { title: qsTr("Atalhos de teclado"), glyph: "\ue312", target: "shortcuts" }
         ] },
         { title: qsTr("Instalar"), glyph: "\uf090", separator: true, children: [
             { title: qsTr("Pacotes oficiais"), glyph: "\uf090", target: "packages", shortcut: "F8" },

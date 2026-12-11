@@ -40,7 +40,7 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
 [Current IA design and screenshots](agent/README.md) ·
 [Earlier runtime pilots](runtime-pilots.md)
 
-[Central menu](central-menu.md) · [Live resource monitor](resources/README.md)
+[Central menu](central-menu.md) · [Keyboard shortcuts](shortcuts/README.md) · [Live resource monitor](resources/README.md)
 
 ## Reference index
 
