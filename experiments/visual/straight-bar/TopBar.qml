@@ -466,7 +466,7 @@ Rectangle {
                 }
                 HoverHandler {
                     id: statusHover
-                    enabled: ["wifi", "bluetooth", "volume", "notifications"].includes(statusItem.modelData.name)
+                    enabled: ["wifi", "bluetooth", "volume"].includes(statusItem.modelData.name)
                     onHoveredChanged: {
                         if (hovered) bar.hoveredStatusItem = statusItem
                         else if (bar.hoveredStatusItem === statusItem) bar.hoveredStatusItem = null

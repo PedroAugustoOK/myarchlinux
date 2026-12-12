@@ -2497,6 +2497,35 @@ TestCase {
         compare(toggle.enabled, false)
     }
 
+    function test_status_tooltip_text_fits() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../StatusTooltip.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        for (const message of ["50%", "Synthetic_5G", "Rede de exemplo 12345678901234567"]) {
+            const hint = createTemporaryObject(component, test, { fontFamily: "IBM Plex Sans", message: message, maximumWidth: 280 })
+            verify(hint)
+            // PanelWindow allocates integer logical pixels; model its rounding.
+            hint.width = Qt.binding(() => Math.floor(hint.implicitWidth))
+            hint.height = Qt.binding(() => Math.floor(hint.implicitHeight))
+            const label = findChild(hint, "statusTooltipText")
+            tryCompare(label, "lineCount", 1)
+            verify(label.paintedWidth <= label.width + 0.01, message)
+            verify(label.paintedHeight <= hint.height - 16 + 0.01, message)
+            compare(label.truncated, false)
+        }
+        const longHint = createTemporaryObject(component, test, {
+            fontFamily: "IBM Plex Sans", message: "Uma rede de exemplo com um nome longo ".repeat(5), maximumWidth: 160
+        })
+        verify(longHint)
+        longHint.width = Qt.binding(() => Math.floor(longHint.implicitWidth))
+        longHint.height = Qt.binding(() => Math.floor(longHint.implicitHeight))
+        const longLabel = findChild(longHint, "statusTooltipText")
+        tryVerify(() => longLabel.lineCount > 3)
+        verify(longHint.width <= 160)
+        verify(longLabel.paintedWidth <= longLabel.width + 0.01)
+        verify(longLabel.paintedHeight <= longHint.height - 16 + 0.01)
+        compare(longLabel.truncated, false)
+    }
+
     function test_status_tooltip_hover() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
@@ -2549,8 +2578,16 @@ TestCase {
         mouseMove(tray, tray.width / 2, tray.height / 2)
         tryCompare(bar, "hoveredStatusItem", tray)
         compare(bar.hoveredStatusText, tray.Accessible.description)
-        mouseMove(preview.contentItem, 10, preview.height - 10)
+        const bell = statuses.children.find(item => item.objectName === "notifications")
+        mouseMove(bell, bell.width / 2, bell.height / 2)
         tryCompare(bar, "hoveredStatusItem", null)
+        wait(650)
+        compare(hint.visible, false)
+        mouseClick(bell, bell.width / 2, bell.height / 2)
+        const notifications = findChild(preview, "notificationsPanel")
+        tryCompare(notifications, "opened", true)
+        notifications.close()
+        mouseMove(preview.contentItem, 10, preview.height - 10)
         compare(hint.visible, false)
     }
 

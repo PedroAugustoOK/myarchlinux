@@ -7,8 +7,10 @@ PanelFrame {
     required property string fontFamily
     property string message: ""
     property real maximumWidth: 280
-    implicitWidth: Math.max(1, Math.min(maximumWidth, label.implicitWidth + 20))
-    implicitHeight: label.implicitHeight + 16
+    // Layer-shell surfaces use whole logical pixels; round up before allocating
+    // their size so fractional glyph advances never force an extra line.
+    implicitWidth: Math.max(1, Math.min(maximumWidth, Math.ceil(label.implicitWidth + 20) + 2))
+    implicitHeight: Math.ceil(label.implicitHeight + 16)
     clip: true
 
     Text {
@@ -25,7 +27,5 @@ PanelFrame {
         font.family: hint.fontFamily
         font.pixelSize: 12
         wrapMode: Text.Wrap
-        maximumLineCount: 3
-        elide: Text.ElideRight
     }
 }

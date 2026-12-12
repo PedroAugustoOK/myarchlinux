@@ -6,7 +6,9 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Minimal bar hover.** Wi-Fi and volume hints show the network name and output percentage when available; workspace hover previews were removed. Fixture verification passed and physical review remains open.
+- **Hint text fitting.** [Bar hover hints](docs/visual/straight-bar/status-icons.md#hover-hints) round dimensions upward and wrap long text; the notification center hover hint was removed. Fixture checks passed; physical review remains pending.
+
+- **Minimal bar hover.** Wi-Fi and volume hints show the network name and output percentage when available; workspace and notification-center hover previews were removed. Fixture verification passed and physical review remains open.
 
 - **Bar hover hints.** The [themed status hints](docs/visual/straight-bar/status-icons.md#hover-hints) are deployed with placement below the bar. Fixture tests passed; actual pointer and edge placement remain for physical review.
 

@@ -35,8 +35,9 @@ reload. Check the bar, IPC, panel interactions and service states afterwards.
 
 ## Hover hints
 
-The tray, notifications, Wi-Fi, Bluetooth and audio hints use the active
-MyArch theme's frame, accent border and typography. After 600 ms over an icon,
+The tray, Wi-Fi, Bluetooth and audio hints use the active MyArch theme's frame,
+accent border and typography. The notification center has no hover hint; its
+icon, accessible description and click action remain available. After 600 ms over an icon,
 the hint appears below the bar and is clamped to the current output width. It
 uses a non-interactive layer with no keyboard focus and hides when the pointer
 leaves or a bar panel opens. Status text updates while the pointer remains over
@@ -44,7 +45,10 @@ an icon. Wi-Fi shows only the connected network name when available; volume
 shows only the current output percentage, including when muted. If the name or
 reading is unavailable, the hint falls back to the appropriate status message.
 Other hints and the richer accessible descriptions are unchanged. The network
-name is displayed as plain text and is not stored by this feature.
+name is displayed as plain text and is not stored by this feature. Hint width is
+rounded upward before layer-shell allocation, with a small margin for fractional
+font advances. Long text wraps without a line-count limit; the available screen
+height still bounds the surface.
 
 The offscreen preview checks the delay, transitions, text updates, focus,
 clamping and panel-open behavior. An isolated headless Cage attempt could not
