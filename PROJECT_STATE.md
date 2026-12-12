@@ -6,7 +6,9 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Launcher responsiveness.** The [active round](docs/project/current-task.md) records the deployed resident catalog, expanded application coverage, metadata search and verification.
+- **Clipboard responsiveness.** The [active round](docs/project/current-task.md) adapts resident snapshots and change-driven refresh to clipboard history.
+
+- **Launcher responsiveness.** The [catalog round](https://github.com/PedroAugustoOK/myarchlinux/blob/080a1c1/docs/project/current-task.md) records the deployed resident catalog, expanded application coverage, metadata search and verification.
 
 - **Portable charge control.** The [active round](docs/project/current-task.md) records the deployed Samsung slider, UPower switch and desktop fallback. A temporary 91% setting was verified and the original 100% restored.
 
