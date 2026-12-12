@@ -6,8 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Resource and power surfaces.** The resource monitor icon sits just right of
+  the clock with its panel below. The battery is the rightmost status icon and
+  its panel follows the owner's square reference. The [active round](docs/project/current-task.md)
+  records deployment, checks and recovery. Physical review remains open.
+
 - **Stay awake indicator.** A coffee icon appears to the left of the clock
-  while the explicit stay-awake setting is active. The [active round](docs/project/current-task.md)
+  while the explicit stay-awake setting is active. The [previous round](https://github.com/PedroAugustoOK/myarchlinux/blob/6394e2d/docs/project/current-task.md)
   records deployment and verification. Physical appearance review remains open.
 
 - **Notebook power and session protection.** The [energy panel and idle controls](docs/project/notebook-power.md)

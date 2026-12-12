@@ -24,8 +24,8 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
   visible, distinguish active, occupied and empty states, and show higher
   numbers while active or occupied.
 - Center the date before the time and retain the 12-hour AM/PM option.
-  The right-side order is tray, IA, Notifications, Wi-Fi, Bluetooth, Volume,
-  Monitors and the Resource Monitor.
+  The Resource Monitor sits to the right of the clock. The right-side order
+  is tray, IA, Notifications, Wi-Fi, Bluetooth, Volume, Monitors and battery.
   The tray uses one `<` glyph that moves left on hover.
 - Keep an independent surface for each status panel. The launcher opens at
   the center, prioritizes keyboard focus and supports use with little mouse

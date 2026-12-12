@@ -828,8 +828,7 @@ ShellRoot {
                 id: resources
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
-                centered: true
-                verticallyCentered: true
+                anchorCenterX: barWindow.margins.left + bar.resourceCenterX
                 preferredWidth: 488
                 preferredHeight: 620
                 WlrLayershell.namespace: "myarch-resources"
@@ -1162,10 +1161,10 @@ ShellRoot {
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredWidth: 384
-                preferredHeight: (powerService.info.percent === undefined ? 166 : 240)
-                    + (powerService.info.limit !== undefined ? 38 : 0)
-                    + (powerService.info.limit && powerService.info.source === "ac" && powerService.info.percent < 100 ? 38 : 0)
-                    + (powerService.info.error ? 38 : 0)
+                preferredHeight: (powerService.info.percent === undefined ? 215 : 292)
+                    + (powerService.info.limit !== undefined ? 50 : 0)
+                    + (powerService.info.limit && powerService.info.source === "ac" && powerService.info.percent < 100 ? 32 : 0)
+                    + (powerService.info.error ? 32 : 0)
                 WlrLayershell.namespace: "myarch-energy"
                 panel: PowerPanel {
                     parent: energy.contentItem

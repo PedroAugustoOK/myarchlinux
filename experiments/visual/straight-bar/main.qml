@@ -240,8 +240,8 @@ Window {
         id: resources
 
         parent: preview.contentItem
-        x: Math.round((parent.width - width) / 2)
-        y: Math.round((parent.height - height) / 2)
+        x: Math.round(Math.max(8, Math.min(parent.width - width - 8, bar.resourceCenterX - width / 2)))
+        y: Math.min(parent.height - height - 8, bar.height + 8)
         fontFamily: bar.textFamily
         iconFamily: bar.iconFamily
     }

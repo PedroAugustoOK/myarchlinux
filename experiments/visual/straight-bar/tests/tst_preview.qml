@@ -630,6 +630,31 @@ TestCase {
         tryCompare(panel, "visible", false)
     }
 
+    function test_live_power_controls() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../PowerPanel.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const panel = createTemporaryObject(component, test, { parent: test.contentItem,
+            width: 384, height: 374, fontFamily: "sans", iconFamily: "sans",
+            dataSource: {percent: 72, state: 1, source: "ac", limit: true, end: 80,
+                profile: "balanced", profiles: ["power-saver", "balanced", "performance"]} })
+        verify(panel !== null)
+        let action = ""
+        panel.requested.connect(value => action = value)
+        panel.open()
+        tryCompare(panel, "opened", true)
+        compare(findChild(panel.contentItem, "powerPercentage").text, "72%")
+        const profile = findChild(panel.contentItem, "powerProfile-power-saver")
+        mouseClick(profile, profile.width / 2, profile.height / 2)
+        compare(action, "power-saver")
+        const limit = findChild(panel.contentItem, "powerChargeLimit")
+        mouseClick(limit, limit.width / 2, limit.height / 2)
+        compare(action, "limit")
+        const awake = findChild(panel.contentItem, "powerStayAwake")
+        mouseClick(awake, awake.width / 2, awake.height / 2)
+        compare(action, "awake")
+        panel.close()
+    }
+
     function test_resource_live_snapshot() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
@@ -639,9 +664,8 @@ TestCase {
         tryCompare(preview, "active", true)
         const panel = findChild(preview, "resourcePanel")
         panel.live = true
-        const statusItems = findChild(findChild(preview, "topBar"), "statusItems")
-        tryVerify(() => statusItems.children.some(item => item.objectName === "resources"))
-        const icon = statusItems.children.find(item => item.objectName === "resources")
+        const icon = findChild(findChild(preview, "topBar"), "resources")
+        verify(icon !== null)
         mouseClick(icon, icon.width / 2, icon.height / 2)
         tryCompare(panel, "opened", true)
         const cpu = findChild(panel.contentItem, "resourceMetric-CPU")
@@ -2758,11 +2782,20 @@ TestCase {
         compare(arch.x, bar.horizontalInset)
         verify(arch.x + arch.width < workspaces.x)
         const roles = statuses.children.filter(item => item.width > 0)
-        compare(roles.map(item => item.objectName), ["systemTray", "ai", "notifications", "wifi", "bluetooth", "volume", "monitor", "resources"])
+        compare(roles.map(item => item.objectName), ["systemTray", "ai", "notifications", "wifi", "bluetooth", "volume", "monitor"])
         for (const item of roles.slice(1)) {
             tryCompare(item.font, "family", item.objectName === "resources" ? "Symbols Nerd Font Mono" : "Material Symbols Rounded")
             verify(item.implicitWidth > 0 || (item.objectName === "wifi" && findChild(item, "wifiSignal").visible))
         }
+        const resourceIcon = findChild(preview, "resources")
+        verify(resourceIcon.x >= clock.x + clock.width)
+        verify(resourceIcon.x + resourceIcon.width <= statuses.x)
+        bar.powerInfo = { awake: false, percent: 72 }
+        const batteryIcon = statuses.children.find(item => item.objectName === "energy")
+        tryCompare(batteryIcon, "visible", true)
+        compare(statuses.children.filter(item => item.width > 0).slice(-1)[0].objectName, "energy")
+        bar.powerInfo = { awake: false }
+        tryCompare(batteryIcon, "visible", false)
         compare(trayGlyph.text, "<")
         tryCompare(workspaces, "count", 6)
         compare(Array.from(bar.visibleWorkspaces), [1, 2, 3, 4, 5, 7])

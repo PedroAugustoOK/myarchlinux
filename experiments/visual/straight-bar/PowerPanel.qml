@@ -12,13 +12,14 @@ Popup {
     signal requested(string action)
     readonly property var info: dataSource
     readonly property bool battery: info.percent !== undefined
+    readonly property var names: ({"power-saver": qsTr("Economia"), "balanced": qsTr("Equilibrado"), "performance": qsTr("Desempenho")})
     readonly property string statusText: {
-        const states = ["", "Carregando", "Em uso", "Vazia", "Carga completa", "Carga pausada", "Em espera"]
+        const states = ["", qsTr("Carregando"), qsTr("Em uso"), qsTr("Vazia"), qsTr("Carga completa"), qsTr("Carga pausada"), qsTr("Em espera")]
         const minutes = Math.ceil((info.seconds || 0) / 60)
-        return [states[info.state], minutes ? Math.floor(minutes / 60) + " h " + minutes % 60 + " min" : "",
-                info.watts > 0 ? info.watts + " W" : ""].filter(Boolean).join("  ·  ")
+        const time = minutes ? Math.floor(minutes / 60) + " h " + minutes % 60 + " min" : ""
+        return [states[info.state], time, info.watts > 0 ? info.watts + " W" : ""].filter(Boolean).join("  ·  ")
     }
-    padding: 14
+    padding: 16
     focus: true
     closePolicy: Popup.CloseOnEscape
     background: PanelFrame {}
@@ -31,80 +32,116 @@ Popup {
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         ColumnLayout {
             width: view.availableWidth
-            spacing: 6
+            spacing: 8
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 14
-                BatteryIcon {
-                    visible: panel.battery
-                    Layout.preferredWidth: 40
-                    Layout.preferredHeight: 40
-                    percent: panel.info.percent ?? 0
-                    charging: panel.info.state === 1
-                    ink: DesktopTheme.colors.accent
+                spacing: 6
+                Text {
+                    objectName: "powerPercentage"
+                    text: panel.battery ? panel.info.percent + "%" : panel.info.source ? qsTr("Alimentação CA") : qsTr("Energia indisponível")
+                    font.family: panel.fontFamily
+                    font.pixelSize: panel.battery ? 30 : 18
+                    font.bold: true
+                    color: DesktopTheme.colors.foreground
                 }
-                ColumnLayout {
-                    spacing: 1
-                    Text {
-                        text: panel.battery ? panel.info.percent + "%" : panel.info.source ? "Alimentação CA" : "Energia indisponível"
-                        font.family: panel.fontFamily
-                        font.pixelSize: 23
-                        font.bold: true
-                        color: DesktopTheme.colors.foreground
-                    }
-                    Text {
-                        visible: text !== ""
-                        text: panel.statusText
-                        font.family: panel.fontFamily
-                        font.pixelSize: 13
-                        color: DesktopTheme.colors.muted
-                    }
+                Text {
+                    visible: panel.info.state === 1
+                    text: "ϟ"
+                    font.family: panel.fontFamily
+                    font.pixelSize: 22
+                    color: DesktopTheme.colors.accent
+                }
+                Item { Layout.fillWidth: true }
+            }
+            Text {
+                objectName: "powerStatus"
+                Layout.fillWidth: true
+                visible: text !== ""
+                text: panel.statusText
+                elide: Text.ElideRight
+                font.family: panel.fontFamily
+                font.pixelSize: 12
+                color: DesktopTheme.colors.muted
+            }
+            Rectangle {
+                objectName: "powerChargeTrack"
+                visible: panel.battery
+                Layout.fillWidth: true
+                Layout.preferredHeight: 5
+                color: DesktopTheme.colors.divider
+                Rectangle {
+                    height: parent.height
+                    width: parent.width * Math.max(0, Math.min(100, panel.info.percent ?? 0)) / 100
+                    color: DesktopTheme.colors.accent
                 }
             }
             RowLayout {
                 Layout.fillWidth: true
+                Layout.topMargin: 4
+                Text { text: qsTr("Modo"); color: DesktopTheme.colors.muted; font.family: panel.fontFamily; font.pixelSize: 13 }
+                Item { Layout.fillWidth: true }
                 Text {
-                    Layout.fillWidth: true
-                    text: panel.info.source === "battery" ? "Na bateria" : "Na tomada"
-                    visible: !!panel.info.source
+                    text: panel.names[panel.info.profile] || qsTr("Indisponível")
+                    color: DesktopTheme.colors.accent
                     font.family: panel.fontFamily
-                    font.pixelSize: 13
-                    color: DesktopTheme.colors.foreground
+                    font.pixelSize: 12
                 }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 0
                 Repeater {
                     model: panel.info.profiles || []
                     ActionRow {
                         required property string modelData
-                        text: ({"power-saver":"Economia", balanced:"Equilibrado", performance:"Desempenho"})[modelData]
+                        objectName: "powerProfile-" + modelData
+                        text: ({"power-saver": "\uf06c", "balanced": "\uf24e", "performance": "\uf135"})[modelData] || ""
+                        fontFamily: "Symbols Nerd Font Mono"
                         textAlignment: Text.AlignHCenter
-                        textPixelSize: 12
-                        Accessible.name: text
+                        textPixelSize: 17
+                        Accessible.name: panel.names[modelData] || modelData
                         selected: panel.info.profile === modelData
-                        Layout.preferredWidth: 86
                         onClicked: panel.requested(modelData)
                     }
                 }
             }
-            ActionRow {
+            ColumnLayout {
+                Layout.fillWidth: true
                 visible: panel.info.limit !== undefined
-                text: "Limite de carga"
-                trailing: panel.info.once ? "Carga completa única" : panel.info.limit ? panel.info.end + "%" : "Desativado"
-                onClicked: panel.requested("limit")
+                spacing: 2
+                ActionRow {
+                    objectName: "powerChargeLimit"
+                    text: qsTr("Limite de carga")
+                    trailing: panel.info.once ? qsTr("Carga completa única") : panel.info.limit ? panel.info.end + "%" : qsTr("Desativado")
+                    Accessible.description: qsTr("Ativar ou desativar o limite suportado")
+                    onClicked: panel.requested("limit")
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 5
+                    color: DesktopTheme.colors.divider
+                    Rectangle {
+                        height: parent.height
+                        width: panel.info.limit ? parent.width * Math.max(0, Math.min(100, panel.info.end ?? 0)) / 100 : 0
+                        color: DesktopTheme.colors.accent
+                    }
+                }
             }
             ActionRow {
                 visible: !!panel.info.limit && panel.info.source === "ac" && panel.info.percent < 100
-                text: "Carregar até 100% uma vez"
+                text: qsTr("Carregar até 100% uma vez")
                 onClicked: panel.requested("once")
             }
             ActionRow {
                 id: awake
-                text: "Manter acordado"
-                trailing: panel.info.awake ? "Ativado" : panel.info.inhibited ? "Aplicativo" : "Desativado"
+                objectName: "powerStayAwake"
+                text: qsTr("Manter acordado")
+                trailing: panel.info.awake ? qsTr("Ativado") : panel.info.inhibited ? qsTr("Aplicativo") : qsTr("Desativado")
                 onClicked: panel.requested("awake")
             }
             Text {
                 visible: panel.battery
-                text: "Últimas 24 h" + (panel.info.health > 0 ? "   ·   Saúde " + panel.info.health + "%" : "")
+                text: qsTr("Últimas 24 h") + (panel.info.health > 0 ? qsTr("   ·   Saúde %1%").arg(panel.info.health) : "")
                 font.family: panel.fontFamily
                 font.pixelSize: 12
                 color: DesktopTheme.colors.muted
@@ -113,7 +150,7 @@ Popup {
                 id: chart
                 visible: panel.battery
                 Layout.fillWidth: true
-                Layout.preferredHeight: 32
+                Layout.preferredHeight: 25
                 property var samples: panel.info.history || []
                 property color ink: DesktopTheme.colors.accent
                 onSamplesChanged: requestPaint()

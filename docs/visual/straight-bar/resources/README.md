@@ -1,8 +1,8 @@
 # System Resource Monitor
 
-The centered, square monitor follows the owner's December resource reference
-and the active MyArch theme. Open it from the microchip icon at the right of
-the bar, or through **Configuração → Monitor de recursos** in the
+The square monitor follows the owner's December resource reference and the
+active MyArch theme. Open it from the microchip icon to the right of the clock.
+The panel appears below the icon, constrained to the screen, or through **Configuração → Monitor de recursos** in the
 [central menu](../central-menu.md). The standalone fixture preview also opens
 with F7. Search by process name or PID, use Up and Down to select rows, and
 activate a column heading to sort or reverse its order. Escape closes it. In a

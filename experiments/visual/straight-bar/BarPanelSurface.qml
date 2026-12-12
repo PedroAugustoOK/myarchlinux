@@ -12,6 +12,7 @@ PanelWindow {
     property int preferredWidth: 384
     required property int preferredHeight
     property bool centered: false
+    property real anchorCenterX: -1
     property bool verticallyCentered: false
     property bool keyboardRequested: false
 
@@ -19,10 +20,12 @@ PanelWindow {
     color: "transparent"
     anchors {
         top: !surface.verticallyCentered
-        right: !surface.centered
+        left: surface.anchorCenterX >= 0
+        right: !surface.centered && surface.anchorCenterX < 0
     }
     margins {
         top: surface.verticallyCentered ? 0 : surface.barHeight + 8
+        left: surface.anchorCenterX < 0 ? 0 : Math.round(Math.max(8, Math.min(surface.screen.width - surface.implicitWidth - 8, surface.anchorCenterX - surface.implicitWidth / 2)))
         right: 8
     }
     implicitWidth: Math.min(preferredWidth, screen.width - 16)

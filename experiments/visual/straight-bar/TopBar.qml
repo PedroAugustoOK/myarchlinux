@@ -71,6 +71,7 @@ Rectangle {
             numbers.add(activeWorkspace)
         return Array.from(numbers).sort((a, b) => a - b)
     }
+    readonly property real resourceCenterX: resourceIcon.x + resourceIcon.width / 2
     readonly property bool compact: width < 560
     readonly property int horizontalInset: compact ? 6 : 12
     readonly property int statusWidth: compact ? 13 : 27
@@ -258,6 +259,29 @@ Rectangle {
         }
     }
 
+    Text {
+        id: resourceIcon
+        objectName: "resources"
+        anchors.left: clock.right
+        anchors.leftMargin: bar.compact ? 4 : 8
+        height: bar.height
+        width: bar.statusWidth
+        text: "\uf2db"
+        color: activeFocus || bar.activePanel === "resources" ? bar.activeColor : bar.foreground
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        font.family: bar.terminalFamily
+        font.pixelSize: bar.compact ? 14 : 17
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Monitor de recursos")
+        Accessible.onPressAction: bar.panelRequested("resources")
+        Keys.onReturnPressed: bar.panelRequested("resources")
+        Keys.onEnterPressed: bar.panelRequested("resources")
+        Keys.onSpacePressed: bar.panelRequested("resources")
+        TapHandler { onTapped: bar.panelRequested("resources") }
+    }
+
     Canvas {
         id: awakeIndicator
         objectName: "stayAwakeIndicator"
@@ -358,9 +382,8 @@ Rectangle {
                 { name: "wifi", label: "Wi-Fi", glyph: "\ue63e" },
                 { name: "bluetooth", label: "Bluetooth", glyph: "\ue1a7" },
                 { name: "volume", label: "Volume", glyph: "\ue050" },
-                { name: "energy", label: qsTr("Energia e bateria"), glyph: "" },
                 { name: "monitor", label: "Monitor", glyph: "\uef5b" },
-                { name: "resources", label: qsTr("Monitor de recursos"), glyph: "\uf2db" }
+                { name: "energy", label: qsTr("Energia e bateria"), glyph: "" }
             ]
 
             Text {

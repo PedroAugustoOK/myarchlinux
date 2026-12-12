@@ -127,7 +127,7 @@ else:
         launcher.write_text(launcher.read_text().replace('    id: surface\n',
             '    id: surface\n    readonly property alias testLauncher: launcher\n', 1))
         source = shell.read_text().replace('            id: barWindow\n',
-            '            id: barWindow\n            readonly property alias testLauncherSurface: launcherSurface\n            readonly property alias testResourceProcess: resourceProcess\n', 1)
+            '            id: barWindow\n            readonly property real testResourceCenterX: bar.resourceCenterX\n            readonly property alias testLauncherSurface: launcherSurface\n            readonly property alias testResourceProcess: resourceProcess\n', 1)
         source = source.replace('readonly property var audio: audioBackend.item',
                                 'readonly property var audio: testAudio', 1)
         source = source.replace('                    backlight: backlightBackend.item\n',
@@ -186,6 +186,7 @@ else:
             const panel = name === "launcher" ? surface?.testLauncher : surface?.panel
             return JSON.stringify({ screenWidth: bar?.screen?.width, screenHeight: bar?.screen?.height,
                 screenRatio: bar?.screen?.devicePixelRatio, windowRatio: bar?.devicePixelRatio,
+                resourceCenterX: bar?.margins?.left + bar?.testResourceCenterX,
                 surfaceRatio: surface?.devicePixelRatio, width: surface?.width, height: surface?.height,
                 panelX: panel?.x, panelY: panel?.y, panelWidth: panel?.width, panelHeight: panel?.height,
                 monitorPreferredHeight: name === "monitor" ? panel?.preferredHeight : 0,
@@ -374,7 +375,10 @@ else:
                         (item for item in [geometry(name)]
                          if abs(item.get("surfaceRatio", 0) - scale) < 0.01), None))
                     if name == "energy":
-                        assert (layer["w"], layer["h"]) == (384, 316), (scale, layer)
+                        assert (layer["w"], layer["h"]) == (384, 374), (scale, layer)
+                    if name == "resources":
+                        assert layer["y"] == 52, (scale, layer)
+                        assert abs(layer["x"] + layer["w"] / 2 - g["resourceCenterX"]) <= 2, (scale, layer, g)
                     if name == "clipboard":
                         assert (layer["w"], layer["h"]) == (min(768, width - 16), min(500, height - 16)), (scale, layer)
                         assert abs(layer["x"] + layer["w"] / 2 - width / 2) <= 1, (scale, layer)

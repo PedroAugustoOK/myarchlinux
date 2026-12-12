@@ -1,5 +1,9 @@
 # Energy, battery and session designs
 
+The live battery panel follows the square variant of the [December 12 owner reference](owner-energy-reference-2026-12.png). Its charging bar and mode selector show actual UPower and TuneD values. The charge limit row toggles the supported threshold rather than setting arbitrary percentages. Stay awake and one-time full charge remain available. See the [live power guide](../../../project/notebook-power.md).
+
+The following captures describe the older fixture preview.
+
 Run `./experiments/visual/straight-bar/run.sh`. Press `F4` for Energy and
 Battery or `F5` for Session. The surfaces are separate and centered.
 The controls use sample data and simulate session actions in the preview.
