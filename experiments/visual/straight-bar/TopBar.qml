@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Window
-import QtQuick.Controls
 import "appearance"
 
 Rectangle {
@@ -16,6 +15,11 @@ Rectangle {
     property bool twelveHourClock: false
     property bool notificationsMuted: false
     property bool audioMuted: false
+    property var hoveredStatusItem: null
+    readonly property string hoveredStatusText: hoveredStatusItem?.tooltipText ?? ""
+    readonly property real hoveredStatusX: hoveredStatusItem
+        ? hoveredStatusItem.mapToItem(bar, hoveredStatusItem.width / 2, 0).x : 0
+    readonly property bool statusTooltipReady: statusHoverDelay.ready
     // Unknown means that the optional live adapter has not supplied data.
     property string wifiState: "unknown"
     property int wifiStrength: -1
@@ -36,6 +40,18 @@ Rectangle {
     property bool archMenuEnabled: false
     signal panelRequested(string name)
     signal workspaceRequested(int workspace)
+
+    Timer {
+        id: statusHoverDelay
+        property bool ready: false
+        interval: 600
+        onTriggered: ready = bar.hoveredStatusItem !== null
+    }
+    onHoveredStatusItemChanged: {
+        statusHoverDelay.ready = false
+        if (hoveredStatusItem) statusHoverDelay.restart()
+        else statusHoverDelay.stop()
+    }
 
     function scrollWorkspaces(delta: real): void {
         if (!delta) return
@@ -278,15 +294,19 @@ Rectangle {
             Accessible.name: qsTr("Bandeja do sistema")
             Accessible.description: bar.trayCount < 0 ? qsTr("Estado da bandeja desconhecido")
                 : qsTr("%1 itens na bandeja").arg(bar.trayCount)
-            ToolTip.visible: trayHover.hovered
-            ToolTip.delay: 600
-            ToolTip.text: Accessible.description
+            readonly property string tooltipText: Accessible.description
             Accessible.onPressAction: bar.panelRequested("systemTray")
             Keys.onReturnPressed: bar.panelRequested("systemTray")
             Keys.onEnterPressed: bar.panelRequested("systemTray")
             Keys.onSpacePressed: bar.panelRequested("systemTray")
 
-            HoverHandler { id: trayHover }
+            HoverHandler {
+                id: trayHover
+                onHoveredChanged: {
+                    if (hovered) bar.hoveredStatusItem = trayButton
+                    else if (bar.hoveredStatusItem === trayButton) bar.hoveredStatusItem = null
+                }
+            }
             TapHandler { onTapped: bar.panelRequested("systemTray") }
 
             Text {
@@ -448,10 +468,15 @@ Rectangle {
                         }
                     }
                 }
-                ToolTip.visible: statusHover.hovered && ["wifi", "bluetooth", "volume", "notifications"].includes(statusItem.modelData.name)
-                ToolTip.delay: 600
-                ToolTip.text: statusItem.Accessible.description
-                HoverHandler { id: statusHover }
+                readonly property string tooltipText: Accessible.description
+                HoverHandler {
+                    id: statusHover
+                    enabled: ["wifi", "bluetooth", "volume", "notifications"].includes(statusItem.modelData.name)
+                    onHoveredChanged: {
+                        if (hovered) bar.hoveredStatusItem = statusItem
+                        else if (bar.hoveredStatusItem === statusItem) bar.hoveredStatusItem = null
+                    }
+                }
                 TapHandler {
                     enabled: statusItem.opensPanel
                     onTapped: bar.panelRequested(statusItem.modelData.name)

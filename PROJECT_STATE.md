@@ -6,13 +6,15 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Clock and launcher feedback.** The [active round](docs/project/current-task.md) records the deployed clock highlight and launcher feedback corrections. Fixture tests passed; physical review remains pending.
+- **Bar hover hints.** The [themed status hints](docs/visual/straight-bar/status-icons.md#hover-hints) are deployed with placement below the bar. Fixture tests passed; actual pointer and edge placement remain for physical review.
+
+- **Clock and launcher feedback.** The [clock and launcher round](https://github.com/PedroAugustoOK/myarchlinux/blob/56569b1/docs/project/current-task.md) records the deployed feedback corrections. Fixture tests passed; physical review remains pending.
 
 - **Bar status icons.** [Wi-Fi, Bluetooth, audio, notifications and tray states](docs/visual/straight-bar/status-icons.md) use existing adapters and are deployed. IA and Monitors remain unchanged. Fixture checks passed; physical and real-transition acceptance remain open.
 
 - **Wi-Fi detail states.** The [compact password and retry flow](docs/visual/straight-bar/wireless/README.md#wi-fi-detail-and-password-states) is deployed with a verified previous-file backup. Fixture tests passed; real network and physical review remain pending.
 
-- **Bar window proportions.** The [active round](docs/project/current-task.md) records density adjustments, a verified live reload and the previous shell snapshot. Owner physical acceptance remains pending.
+- **Bar window proportions.** The [bar proportions round](https://github.com/PedroAugustoOK/myarchlinux/blob/03c745a/docs/project/current-task.md) records density adjustments, a verified live reload and the previous shell snapshot. Owner physical acceptance remains pending.
 
 - **Compact wireless panels.** The owner authorized deployment of the [compact proposal](docs/visual/straight-bar/wireless/README.md#compact-implementation-and-recovery). The original installed files were backed up, the compact files match the installed shell and the owner reported that the appearance looked good. Comprehensive interaction and multi-output checks remain open.
 

@@ -2497,6 +2497,49 @@ TestCase {
         compare(toggle.enabled, false)
     }
 
+    function test_status_tooltip_hover() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 500 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const bar = findChild(preview, "topBar")
+        const statuses = findChild(preview, "statusItems")
+        const wifi = statuses.children.find(item => item.objectName === "wifi")
+        const bluetooth = statuses.children.find(item => item.objectName === "bluetooth")
+        const hint = findChild(preview, "statusTooltip")
+        const label = findChild(hint, "statusTooltipText")
+        mouseMove(wifi, wifi.width / 2, wifi.height / 2)
+        tryCompare(bar, "hoveredStatusItem", wifi)
+        compare(hint.visible, false)
+        tryCompare(hint, "visible", true, 1500)
+        compare(label.text, wifi.Accessible.description)
+        verify(hint.y >= bar.height && hint.x >= 8 && hint.x + hint.width <= preview.width - 8)
+        const focusBefore = preview.activeFocusItem
+        bar.wifiState = "off"
+        tryCompare(label, "text", "Wi-Fi desligado")
+        compare(preview.activeFocusItem, focusBefore)
+        mouseMove(bluetooth, bluetooth.width / 2, bluetooth.height / 2)
+        tryCompare(bar, "hoveredStatusItem", bluetooth)
+        compare(hint.visible, false)
+        tryCompare(hint, "visible", true, 1500)
+        compare(label.text, bluetooth.Accessible.description)
+        preview.width = 320
+        tryCompare(bar, "width", 320)
+        verify(hint.x >= 8 && hint.x + hint.width <= preview.width - 8)
+        preview.togglePanel("bluetooth")
+        tryCompare(hint, "visible", false)
+        preview.togglePanel("bluetooth")
+        const tray = findChild(preview, "systemTray")
+        mouseMove(tray, tray.width / 2, tray.height / 2)
+        tryCompare(bar, "hoveredStatusItem", tray)
+        compare(bar.hoveredStatusText, tray.Accessible.description)
+        mouseMove(preview.contentItem, 10, preview.height - 10)
+        tryCompare(bar, "hoveredStatusItem", null)
+        compare(hint.visible, false)
+    }
+
     function test_bar_status_states() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

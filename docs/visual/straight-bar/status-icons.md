@@ -32,3 +32,26 @@ with their copies in `~/.local/state/myarchlinux/backups/bar-icons-before-pZIcIi
 For recovery, compare current files and preserve later changes, then restore both
 files with administrative access and touch installed `shell.qml` to trigger a
 reload. Check the bar, IPC, panel interactions and service states afterwards.
+
+## Hover hints
+
+The tray, notifications, Wi-Fi, Bluetooth and audio hints use the active
+MyArch theme's frame, accent border and typography. After 600 ms over an icon,
+the hint appears below the bar and is clamped to the current output width. It
+uses a non-interactive layer with no keyboard focus and hides when the pointer
+leaves or a bar panel opens. Status text updates while the pointer remains over
+an icon. Existing accessible descriptions are unchanged.
+
+The offscreen preview checks the delay, transitions, text updates, focus,
+clamping and panel-open behavior. An isolated headless Cage attempt could not
+initialize Quickshell's layer-shell integration, so it did not establish
+compositor placement. The live shell loaded the new surface, but the actual
+pointer interaction and visual result remain for physical review.
+
+Before installation, the prior `TopBar.qml` and `shell.qml` were byte-compared
+with the copies at
+`~/.local/state/myarchlinux/backups/status-tooltip-before-lfJSbwhW/`.
+For recovery, compare the current files and preserve any later edits, restore
+those two files with administrative access, and touch the installed `shell.qml`
+to reload. The added `StatusTooltip.qml` is unused by the restored versions and
+can be retained; verify the bar and IPC afterward.

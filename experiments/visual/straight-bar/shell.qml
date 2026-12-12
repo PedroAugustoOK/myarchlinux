@@ -523,6 +523,33 @@ ShellRoot {
             }
 
             PanelWindow {
+                id: statusTooltipWindow
+                screen: barWindow.screen
+                visible: bar.statusTooltipReady && bar.hoveredStatusText !== "" && bar.activePanel === ""
+                color: "transparent"
+                anchors.top: true
+                anchors.left: true
+                margins.top: barWindow.margins.top + bar.height + 8
+                margins.left: Math.max(8, Math.min(screen.width - implicitWidth - 8,
+                              Math.round(barWindow.margins.left + bar.hoveredStatusX - implicitWidth / 2)))
+                implicitWidth: statusTooltip.implicitWidth
+                implicitHeight: Math.min(statusTooltip.implicitHeight, Math.max(1, screen.height - margins.top - 8))
+                exclusionMode: ExclusionMode.Ignore
+                WlrLayershell.namespace: "myarch-status-tooltip"
+                WlrLayershell.layer: WlrLayer.Overlay
+                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                mask: Region {}
+
+                StatusTooltip {
+                    id: statusTooltip
+                    anchors.fill: parent
+                    maximumWidth: Math.max(1, Math.min(280, statusTooltipWindow.screen.width - 16))
+                    fontFamily: bar.textFamily
+                    message: bar.hoveredStatusText
+                }
+            }
+
+            PanelWindow {
                 id: workspacePreview
                 screen: barWindow.screen
                 visible: previewDelay.ready && bar.hoveredWorkspace > 0
