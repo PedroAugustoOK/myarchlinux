@@ -6,10 +6,14 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Stay awake indicator.** A coffee icon appears to the left of the clock
+  while the explicit stay-awake setting is active. The [active round](docs/project/current-task.md)
+  records deployment and verification. Physical appearance review remains open.
+
 - **Notebook power and session protection.** The [energy panel and idle controls](docs/project/notebook-power.md)
   are deployed with TuneD, UPower, swayidle and swaylock. Physical unlock,
   sleep and dock acceptance remain open. Disk hibernation is deferred by
-  owner choice. See the [active round](docs/project/current-task.md).
+  owner choice. See the [power round](https://github.com/PedroAugustoOK/myarchlinux/blob/edfcc5e/docs/project/current-task.md).
 
 - **Clipboard window size.** The deployed clipboard window is 768 × 500
   logical pixels when space permits, with a taller history list. It remains

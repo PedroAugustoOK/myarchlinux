@@ -21,7 +21,7 @@ charge percentage. Power and time estimates appear only for positive values.
 ## Session
 
 - **Super+Ctrl+L** requests a PAM lock with swaylock.
-- **Super+Ctrl+I** toggles stay awake. Manual actions remain available.
+- **Super+Ctrl+I** toggles stay awake. Manual actions remain available. A coffee icon appears to the left of the clock while stay awake is active.
 - **Sistema** provides screen saver, lock and supported sleep actions.
   Moving the pointer or pressing a key dismisses the clock overlay. Only
   swaylock authenticates. Idle deadlines start at the last activity.

@@ -2733,6 +2733,13 @@ TestCase {
         const workspaces = findChild(preview, "workspaces")
         const clock = findChild(preview, "dateTime")
         const time = findChild(preview, "clockTime")
+        const awake = findChild(preview, "stayAwakeIndicator")
+        verify(!awake.visible)
+        bar.powerInfo = { awake: true }
+        tryCompare(awake, "visible", true)
+        verify(awake.x + awake.width < findChild(preview, "dateTime").x)
+        bar.powerInfo = { awake: false }
+        tryCompare(awake, "visible", false)
         const date = findChild(preview, "clockDate")
         const statuses = findChild(preview, "statusItems")
         const tray = findChild(preview, "systemTray")

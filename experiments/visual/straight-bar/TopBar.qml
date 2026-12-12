@@ -258,6 +258,38 @@ Rectangle {
         }
     }
 
+    Canvas {
+        id: awakeIndicator
+        objectName: "stayAwakeIndicator"
+        anchors.right: clock.left
+        anchors.rightMargin: bar.compact ? 5 : 8
+        anchors.verticalCenter: clock.verticalCenter
+        width: 16
+        height: 16
+        visible: bar.powerInfo.awake === true
+        Accessible.role: Accessible.StaticText
+        Accessible.name: qsTr("Manter acordado ativo")
+        onVisibleChanged: if (visible) requestPaint()
+        Connections {
+            target: bar
+            function onActiveColorChanged() { awakeIndicator.requestPaint() }
+        }
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            ctx.strokeStyle = bar.activeColor
+            ctx.lineWidth = 1.3
+            ctx.lineCap = "round"
+            ctx.beginPath()
+            ctx.moveTo(3, 6); ctx.lineTo(3, 10); ctx.quadraticCurveTo(3, 12, 5, 12)
+            ctx.lineTo(10, 12); ctx.quadraticCurveTo(12, 12, 12, 10); ctx.lineTo(12, 6)
+            ctx.closePath(); ctx.moveTo(12, 7); ctx.quadraticCurveTo(15, 7, 14, 10); ctx.lineTo(12, 10)
+            ctx.moveTo(2, 14); ctx.lineTo(13, 14)
+            ctx.moveTo(6, 4); ctx.lineTo(6, 2); ctx.moveTo(9, 4); ctx.lineTo(9, 2)
+            ctx.stroke()
+        }
+    }
+
     Rectangle {
         objectName: "clockFocusOutline"
         anchors.fill: clock

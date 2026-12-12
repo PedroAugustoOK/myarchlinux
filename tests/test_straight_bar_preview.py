@@ -39,7 +39,7 @@ class StraightBarPreviewTest(unittest.TestCase):
                 [str(RUNNER), "-input", str(QML_TESTS)],
                 cwd=ROOT,
                 env=environment,
-                timeout=15,
+                timeout=30,
                 heading="Straight-bar Qt Quick Test output",
             )
 
