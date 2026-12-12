@@ -25,6 +25,9 @@ hl = {
 dofile(arg[1])
 local previous = callbacks["SUPER + Page_Up"]
 local next = callbacks["SUPER + Page_Down"]
+local keypad_previous = callbacks["SUPER + code:81"]
+local keypad_next = callbacks["SUPER + code:89"]
+assert(type(keypad_previous) == "function" and type(keypad_next) == "function")
 assert(type(previous) == "function" and type(next) == "function")
 previous(); assert(target == nil)
 monitor = {}; next(); assert(target == nil)
@@ -33,6 +36,8 @@ monitor.active_workspace.id = 10; next(); assert(target == "1")
 monitor.active_workspace.id = 5; previous(); assert(target == "4")
 monitor.active_workspace.id = 5; next(); assert(target == "6")
 monitor.active_workspace.id = 11; next(); assert(target == "2")
+monitor.active_workspace.id = 1; keypad_previous(); assert(target == "10")
+monitor.active_workspace.id = 10; keypad_next(); assert(target == "1")
 '''
         result = subprocess.run(["lua", "-", str(BINDINGS)], input=code,
                                 capture_output=True, text=True, timeout=5)

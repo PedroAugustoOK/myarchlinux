@@ -72,6 +72,9 @@ end
 MyArch.cycle_workspace = cycle_workspace
 bind("SUPER + Page_Up", function() cycle_workspace(-1) end, "Área de trabalho anterior (1–10)")
 bind("SUPER + Page_Down", function() cycle_workspace(1) end, "Próxima área de trabalho (1–10)")
+-- XKB keypad 9/3 positions work with Num Lock either on or off.
+bind("SUPER + code:81", function() cycle_workspace(-1) end, "Área anterior (Page Up numérico)")
+bind("SUPER + code:89", function() cycle_workspace(1) end, "Próxima área (Page Down numérico)")
 
 bind("SUPER + S", hl.dsp.workspace.toggle_special("magic"), "Alternar área de trabalho especial")
 bind("SUPER + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), "Mover janela para área especial")

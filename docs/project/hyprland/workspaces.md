@@ -6,8 +6,10 @@ A three-finger horizontal gesture switches workspaces. The
 [shortcut guide](../hyprland-keybindings.md#windows-and-workspaces) covers
 the numbered workspaces, wheel navigation and the special workspace `magic`.
 Super+Page Up and Super+Page Down cycle backward and forward through numbers
-1–10, including 1 → 10 and 10 → 1. They use the active monitor's regular
-workspace and the supplied modulo rule even if its number is outside 1–10;
+1–10, including 1 → 10 and 10 → 1. Both dedicated Page keys and keypad
+Page Up/9 and Page Down/3 are bound; the keypad bindings use XKB physical
+keycodes 81 and 89 and work regardless of Num Lock. They use the active
+monitor's regular workspace and the supplied modulo rule even if its number is outside 1–10;
 if no active monitor or workspace is available they do nothing. The existing
 Super+mouse wheel navigation is unchanged.
 
