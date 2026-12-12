@@ -188,7 +188,7 @@ def run(labwc_root, render_node):
 
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             initial = wait_for("live shortcut snapshot", lambda: state if
-                               (state := shortcut_state())["visible"] and len(state["entries"]) == 69 else None)
+                               (state := shortcut_state())["visible"] and len(state["entries"]) == 71 else None)
             assert not initial["error"]
             assert any(entry["description"] == "Abrir terminal" for entry in initial["entries"])
             user = base / "config/hypr/bindings.lua"
@@ -210,7 +210,7 @@ def run(labwc_root, render_node):
             assert shortcut_state()["samples"] == closed["samples"]
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             wait_for("shortcut panel reopened", lambda: state if
-                     (state := shortcut_state())["visible"] and len(state["entries"]) == 70 else None)
+                     (state := shortcut_state())["visible"] and len(state["entries"]) == 72 else None)
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             user.unlink()
             assert command("hyprctl", "reload") == "ok"
@@ -355,8 +355,8 @@ def run(labwc_root, render_node):
             old_shapes = binding_shapes()
             replace_tree()
             updated_shapes = binding_shapes()
-            new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64), ("O", 64)}]
-            assert len(new_shapes) == 8
+            new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64), ("O", 64), ("PAGE_UP", 64), ("PAGE_DOWN", 64)}]
+            assert len(new_shapes) == 10
             assert [shape for shape in updated_shapes if shape not in new_shapes] == old_shapes, "existing bindings changed"
             assert all(item.get("has_description") for item in json.loads(command("hyprctl", "-j", "binds")))
             print("System tree exchange, previous binding comparison and final reload passed")
@@ -366,7 +366,7 @@ def run(labwc_root, render_node):
             assert option("general:layout")["str"] == "dwindle"
             assert option("decoration:rounding")["int"] == 0
             assert "ffcbb8f4" in command("hyprctl", "getoption", "general:col:active_border")
-            for key, modifiers in (("RETURN", 64), ("W", 64), ("F", 64), ("T", 64), ("O", 64),
+            for key, modifiers in (("RETURN", 64), ("W", 64), ("F", 64), ("T", 64), ("O", 64), ("PAGE_UP", 64), ("PAGE_DOWN", 64),
                                    ("F", 65), ("B", 65), ("M", 65), ("N", 65),
                                    ("SPACE", 64), ("SPACE", 72), ("K", 68), ("C", 68), ("T", 68), ("SPACE", 68),
                                    ("PRINT", 0), ("PRINT", 8), ("ESCAPE", 65),
@@ -396,6 +396,16 @@ def run(labwc_root, render_node):
                 bindings = matching(key, 0)
                 assert len(bindings) == 1 and bindings[0]["locked"] and bindings[0]["repeat"], (key, bindings)
                 assert bindings[0]["dispatcher"] == "HL.Dispatcher(exec_cmd)", (key, bindings)
+            # Exercise the exact callback in the isolated compositor, including wrap.
+            def active_workspace():
+                return json.loads(command("hyprctl", "-j", "activeworkspace"))["id"]
+            assert command("hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "1" })') == "ok"
+            wait_for("workspace 1", lambda: active_workspace() == 1)
+            for direction, expected in ((-1, 10), (1, 1), (1, 2), (-1, 1)):
+                assert command("hyprctl", "eval", f"MyArch.cycle_workspace({direction})") == "ok"
+                wait_for("circular workspace transition", lambda: active_workspace() == expected)
+            print("Circular workspace callback passed 1→10→1→2→1")
+
             print("Supplied defaults, MyArch bindings, Quickshell and saved theme loaded without errors")
 
             # Inject actual Super+C into a disposable non-terminal and terminal.

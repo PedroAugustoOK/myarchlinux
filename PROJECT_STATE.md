@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Circular workspace shortcuts.** Super+Page Up and Super+Page Down cycle
+  through workspaces 1–10 with wraparound. The [active round](docs/project/current-task.md)
+  records isolated compositor and live registration checks; physical input
+  remains to be tested.
+
 - **File manager and pop shortcut.** Super+Shift+F requests a new window when
   the chosen file manager provides a matching desktop action; two additional
   Nautilus windows were verified in an isolated session. Super+O runs the
@@ -72,7 +77,7 @@ maps the design, tests and evidence.
   files and final `myarch.lua`. The unused generated example was archived.
   A personal monitor rule keeps the notebook at 100% on reload. Tiled windows use a measured 10 logical pixel gap between borders, screen edges and the reserved bar. Live theme
   changes respect personal border colors. The [61 shortcuts](docs/project/hyprland-keybindings.md)
-  were preserved through migration. The new shortcuts-window binding brings the count to 68 before the new Super+O binding; 69 are now registered without duplicate key combinations or configuration errors.
+  were preserved through migration. The new shortcuts-window binding brings the count to 68 before the new Super+O binding; 71 are now registered without duplicate key combinations or configuration errors.
   The [earlier regression](docs/audits/2026-12-11-hyprland-bindings-regression.md)
   and recovery are recorded separately. Five application roles are read at
   launch. The future picker, music selection and physical checks remain open.
@@ -100,7 +105,7 @@ maps the design, tests and evidence.
   refinement has not been deployed.
 - **Clipboard.** The [clipboard guide](docs/visual/straight-bar/clipboard/README.md)
   covers universal shortcuts, the live private text/PNG history, deletion,
-  sensitive hints and limitations. The panel and 69 bindings are deployed.
+  sensitive hints and limitations. The panel and 71 bindings are deployed.
   Physical workflow acceptance and automatic clipboard restoration are open.
 - **Capture menu.** Super+Ctrl+C opens the centered capture menu with
   screenshot, recording, OCR and color selection. The

@@ -51,6 +51,7 @@ on their [capture tools](../visual/straight-bar/capture.md).
 | Super+Shift+0 | Move the focused window to workspace 10. |
 | Super+S | Toggle the special workspace named `magic`. |
 | Super+Shift+S | Move the focused window to the special workspace. |
+| Super+Page Up / Page Down | Cycle backward / forward through numbered workspaces 1–10, wrapping at the ends. |
 | Super+mouse wheel | Switch to the previous or next existing workspace. |
 | Super+J | Toggle the Dwindle split direction. |
 | Super+P | Toggle pseudo-tiling for the focused window. |

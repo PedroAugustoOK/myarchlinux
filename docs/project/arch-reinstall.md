@@ -156,6 +156,7 @@ configuration shortcuts use Super+Ctrl.
 | Super+Ctrl+T | Open the theme selector |
 | Super+Ctrl+Space | Open the wallpaper selector |
 | Super+1 through Super+9 | Switch workspace |
+| Super+Page Up / Page Down | Cycle workspaces 1–10 with wraparound |
 | Super+Shift+1 through Super+Shift+9 | Move the focused window to a workspace |
 | Super+arrow | Focus in that direction |
 | Super+W / Super+F / Super+T | Close, fullscreen, or float the focused window |

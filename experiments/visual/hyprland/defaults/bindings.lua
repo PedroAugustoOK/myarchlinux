@@ -59,6 +59,20 @@ for workspace = 1, 10 do
     bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = workspace }), "Mover janela para área de trabalho " .. workspace)
 end
 
+-- Cycle the active monitor's numbered workspaces, including the 10→1 wrap.
+local function cycle_workspace(direction)
+    local monitor = hl.get_active_monitor()
+    if not monitor or not monitor.active_workspace then
+        return
+    end
+    local current = monitor.active_workspace.id
+    local target = ((current - 1 + direction) % 10) + 1
+    hl.dispatch(hl.dsp.focus({ workspace = tostring(target) }))
+end
+MyArch.cycle_workspace = cycle_workspace
+bind("SUPER + Page_Up", function() cycle_workspace(-1) end, "Área de trabalho anterior (1–10)")
+bind("SUPER + Page_Down", function() cycle_workspace(1) end, "Próxima área de trabalho (1–10)")
+
 bind("SUPER + S", hl.dsp.workspace.toggle_special("magic"), "Alternar área de trabalho especial")
 bind("SUPER + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), "Mover janela para área especial")
 bind("SUPER + J", hl.dsp.layout("togglesplit"), "Alternar divisão das janelas")
