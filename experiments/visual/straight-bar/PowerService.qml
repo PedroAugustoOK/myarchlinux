@@ -72,6 +72,7 @@ Scope {
         function status(): string {
             return JSON.stringify({monitoring: service.monitoring, source: service.info.source,
                 percent: service.info.percent, profile: service.info.profile, limit: service.info.limit,
+                end: service.info.end, chargeMinimum: service.info.chargeMinimum, once: service.info.once,
                 awake: service.info.awake, saver: service.info.saver, lock: service.info.lock,
                 inhibited: service.info.inhibited, actions: service.actions, error: service.info.error})
         }

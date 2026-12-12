@@ -704,6 +704,48 @@ TestCase {
         panel.close()
     }
 
+    function test_live_power_percentage() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../PowerPanel.qml"))
+        const state = {percent: 62, source: "ac", state: 1, end: 80, limit: true, chargeMinimum: 30,
+            profile: "balanced", profiles: ["balanced"]}
+        const panel = createTemporaryObject(component, test, { parent: test.contentItem,
+            width: 384, height: 326, fontFamily: "sans", iconFamily: "sans", dataSource: state })
+        const actions = []
+        panel.requested.connect(value => actions.push(value))
+        panel.open()
+        tryCompare(panel, "opened", true)
+        const slider = findChild(panel.contentItem, "powerThreshold")
+        const label = findChild(panel.contentItem, "powerLimitValue")
+        verify(slider.visible)
+        compare(slider.value, 80)
+        slider.forceActiveFocus()
+        keyClick(Qt.Key_Left)
+        keyClick(Qt.Key_Left)
+        compare(label.text, "78%")
+        tryVerify(() => actions.length === 1)
+        compare(actions[0], "charge:78")
+        panel.dataSource = Object.assign({}, state, {error: "denied"})
+        tryCompare(slider, "value", 80)
+        mousePress(slider, slider.width / 2, 12)
+        mouseMove(slider, slider.width - 1, 12)
+        wait(250)
+        compare(actions.length, 1)
+        mouseRelease(slider, slider.width - 1, 12)
+        tryVerify(() => actions.length === 2)
+        compare(actions[1], "charge:100")
+        panel.dataSource = Object.assign({}, state, {end: 100, limit: false})
+        compare(label.text, "100%")
+        mouseClick(slider, 1, 12)
+        tryVerify(() => actions.length === 3)
+        compare(actions[2], "charge:30")
+        panel.dataSource = {source: "ac", limit: true, end: 80}
+        verify(!slider.visible)
+        panel.dataSource = {source: "ac", profiles: ["balanced"], profile: "balanced"}
+        verify(!findChild(panel.contentItem, "powerChargeLimit").visible)
+        verify(findChild(panel.contentItem, "powerProfileGroup").visible)
+        panel.close()
+    }
+
     function test_live_power_compact() {
         const component = Qt.createComponent(Qt.resolvedUrl("../PowerPanel.qml"))
         compare(component.status, Component.Ready, component.errorString())

@@ -11,6 +11,7 @@ Popup {
     required property string iconFamily
     signal requested(string action)
     readonly property var info: dataSource
+    readonly property bool adjustable: info.chargeMinimum !== undefined
     readonly property bool battery: info.percent !== undefined
     readonly property var names: ({"power-saver": qsTr("economia"), "balanced": qsTr("equilibrado"), "performance": qsTr("desempenho")})
     readonly property string statusText: {
@@ -91,9 +92,9 @@ Popup {
                 ActionButton {
                     id: once
                     objectName: "powerOnce"
-                    visible: !!panel.info.limit && panel.info.source === "ac" && panel.info.percent < 100
-                    text: qsTr("Carregar até 100% uma vez")
-                    onClicked: { extraMenu.close(); panel.requested("once") }
+                    visible: panel.info.once || (!!panel.info.limit && panel.info.source === "ac" && panel.info.percent < 100)
+                    text: panel.info.once ? qsTr("Restaurar limite de carga") : qsTr("Carregar até 100% uma vez")
+                    onClicked: { extraMenu.close(); panel.requested(panel.info.once ? "limit" : "once") }
                     KeyNavigation.up: awake
                 }
                 Text {
@@ -272,19 +273,22 @@ Popup {
                 Layout.fillWidth: true
                 Layout.topMargin: 25
                 Layout.preferredHeight: limitLabels.implicitHeight + 33
-                activeFocusOnTab: true
+                activeFocusOnTab: !panel.adjustable
                 onActiveFocusChanged: if (activeFocus && view.contentItem)
                     view.contentItem.contentY = Math.max(0, y + height - view.availableHeight)
+                Accessible.ignored: panel.adjustable
                 Accessible.role: Accessible.CheckBox
                 Accessible.name: qsTr("Limite de carga")
                 Accessible.description: qsTr("Ativar ou desativar o limite suportado")
                 Accessible.checked: panel.info.limit === true
                 Accessible.onPressAction: panel.requested("limit")
+                Keys.enabled: !panel.adjustable
                 Keys.onSpacePressed: panel.requested("limit")
                 Keys.onReturnPressed: panel.requested("limit")
                 Keys.onEnterPressed: panel.requested("limit")
                 MouseArea {
                     anchors.fill: parent
+                    enabled: !panel.adjustable
                     cursorShape: Qt.PointingHandCursor
                     hoverEnabled: true
                     ToolTip.visible: containsMouse && !extraMenu.visible
@@ -308,14 +312,79 @@ Popup {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                         wrapMode: Text.Wrap
-                        text: panel.info.once ? qsTr("Carga única") : panel.info.limit ?
+                        text: panel.adjustable && (threshold.pressed || applyDelay.running) ? Math.round(threshold.value) + "%" :
+                            panel.info.once ? qsTr("Carga única") : panel.adjustable ? Math.round(threshold.value) + "%" : panel.info.limit ?
                             (panel.info.end ? panel.info.end + "%" : qsTr("Ativado")) : qsTr("Desativado")
                         color: DesktopTheme.colors.accent
                         font.family: "monospace"
                         font.pixelSize: 13
                     }
                 }
+                Slider {
+                    id: threshold
+                    objectName: "powerThreshold"
+                    visible: panel.adjustable
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: -9
+                    height: 24
+                    padding: 0
+                    from: panel.info.chargeMinimum ?? 30
+                    to: 100
+                    stepSize: 1
+                    snapMode: Slider.SnapAlways
+                    value: panel.info.end ?? 100
+                    Connections {
+                        target: panel
+                        function onDataSourceChanged() {
+                            if (!threshold.pressed && !applyDelay.running)
+                                threshold.value = panel.dataSource.end ?? 100
+                        }
+                    }
+                    Accessible.name: qsTr("Limite de carga em porcentagem")
+                    hoverEnabled: true
+                    ToolTip.visible: hovered && !pressed && !extraMenu.visible
+                    ToolTip.delay: 500
+                    ToolTip.text: qsTr("%1% a 100% · 100% desativa o limite").arg(from)
+                    onActiveFocusChanged: if (activeFocus)
+                        view.contentItem.contentY = Math.max(0, limitSection.y + limitSection.height + 10 - view.availableHeight)
+                    onMoved: applyDelay.restart()
+                    onPressedChanged: if (!pressed && applyDelay.running) applyDelay.restart()
+                    Timer {
+                        id: applyDelay
+                        interval: 200
+                        onTriggered: {
+                            if (threshold.pressed) { restart(); return }
+                            const target = Math.round(threshold.value)
+                            if (panel.adjustable && target !== panel.info.end)
+                                panel.requested("charge:" + target)
+                        }
+                    }
+                    background: Rectangle {
+                        x: 0
+                        y: (threshold.height - height) / 2
+                        width: threshold.width
+                        height: 5
+                        color: DesktopTheme.colors.divider
+                        Rectangle {
+                            width: threshold.handle.x + threshold.handle.width / 2
+                            height: parent.height
+                            color: DesktopTheme.colors.accent
+                        }
+                    }
+                    handle: Rectangle {
+                        width: 12
+                        height: 12
+                        x: threshold.visualPosition * (threshold.availableWidth - width)
+                        y: (threshold.height - height) / 2
+                        color: threshold.pressed ? DesktopTheme.colors.accent : DesktopTheme.colors.frame
+                        border.width: 2
+                        border.color: DesktopTheme.colors.accent
+                    }
+                }
                 Rectangle {
+                    visible: !panel.adjustable
                     anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
                     height: 5; color: DesktopTheme.colors.divider
                     Rectangle { height: parent.height; width: panel.info.limit ? parent.width * Math.max(0, Math.min(100, panel.info.end ?? 0)) / 100 : 0; color: DesktopTheme.colors.accent }
@@ -326,7 +395,7 @@ Popup {
                         color: DesktopTheme.colors.frame; border.width: 2; border.color: DesktopTheme.colors.accent
                     }
                 }
-                Rectangle { anchors.fill: parent; color: "transparent"; visible: limitSection.activeFocus; border.color: DesktopTheme.colors.accent; border.width: 1 }
+                Rectangle { anchors.fill: parent; color: "transparent"; visible: limitSection.activeFocus || threshold.visualFocus; border.color: DesktopTheme.colors.accent; border.width: 1 }
             }
             Text {
                 Layout.fillWidth: true

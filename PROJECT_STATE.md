@@ -6,9 +6,9 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Portable charge control.** The [active round](docs/project/current-task.md) adds capability-based charge selection.
+- **Portable charge control.** The [active round](docs/project/current-task.md) records the deployed Samsung slider, UPower switch and desktop fallback. A temporary 91% setting was verified and the original 100% restored.
 
-- **Power menu review.** The [active round](docs/project/current-task.md) records deployed keyboard navigation, bounded extra actions and charge-limit reporting. Hardware changes remain untested.
+- **Power menu review.** The [menu repair](https://github.com/PedroAugustoOK/myarchlinux/blob/6b5eb31/docs/project/current-task.md) records keyboard navigation, bounded extra actions and charge-limit reporting.
 
 - **Resource and power surfaces.** The resource monitor icon sits just right of
   the clock with its panel below. The battery is the rightmost status icon and

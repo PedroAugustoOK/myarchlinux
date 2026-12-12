@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""MyArch session power adapter. Only explicit actions change charge settings."""
+"""MyArch session power adapter. Restore only confirmed charge preferences."""
 import json
 import os
 from pathlib import Path
@@ -18,6 +18,9 @@ UP = "org.freedesktop.UPower"
 PP = "net.hadess.PowerProfiles"
 LOGIN = "org.freedesktop.login1"
 SAVER = "org.freedesktop.ScreenSaver"
+SUPPLIES = Path("/sys/class/power_supply")
+CHARGE_HELPER = Path("/usr/local/libexec/myarch-charge")
+CHARGE_POLICY = Path("/usr/share/polkit-1/actions/org.myarchlinux.charge.policy")
 KNOWN = ("power-saver", "balanced", "performance")
 LOCK = ["swaylock", "-f", "-e", "-k", "-c", "191721", "--ring-color", "cbb8f4"]
 STATE = Path(os.getenv("XDG_STATE_HOME") or Path.home()/".local/state") / "myarchlinux/power.json"
@@ -34,6 +37,31 @@ def read(path):
 
 def properties(obj, interface):
     return obj.GetAll(interface, dbus_interface=dbus.PROPERTIES_IFACE, timeout=3)
+
+
+def adjustable_threshold(native):
+    """Recognize documented interfaces without writing a test value."""
+    if not re.fullmatch(r"BAT[0-9]+", native):
+        return None
+    supply = SUPPLIES / native
+    if not ((supply / "extensions/samsung-galaxybook").is_symlink()
+            and os.access(CHARGE_HELPER, os.X_OK) and CHARGE_POLICY.is_file()
+            and os.access("/usr/bin/pkexec", os.X_OK)):
+        return None
+    try:
+        end = int((supply / "charge_control_end_threshold").read_text())
+        return end if 30 <= end <= 100 else None
+    except (OSError, ValueError):
+        return None
+
+
+def set_threshold(native, target):
+    if type(target) is not int or not 30 <= target <= 100:
+        raise ValueError("Invalid charge limit")
+    subprocess.run(["/usr/bin/pkexec", "--disable-internal-agent", str(CHARGE_HELPER), native, str(target)],
+                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, timeout=5, check=True)
+    if adjustable_threshold(native) != target:
+        raise ValueError("Charge limit not confirmed")
 
 
 def battery(bus):
@@ -56,15 +84,20 @@ def battery(bus):
     result.update(percent=round(item["Percentage"]), state=int(item["State"]),
                   watts=round(item["EnergyRate"], 1), health=round(item["Capacity"]),
                   seconds=int(item["TimeToFull"] if item["State"] == 1 else item["TimeToEmpty"]))
-    if obj and item.get("ChargeThresholdSupported"):
+    native = str(item.get("NativePath", ""))
+    end = adjustable_threshold(native) if obj else None
+    if end is not None:
+        result.update(chargeDevice=native, chargeMinimum=30, limit=end < 100, end=end)
+    elif obj and item.get("ChargeThresholdSupported"):
         result["limit"] = bool(item["ChargeThresholdEnabled"])
         end = int(item.get("ChargeEndThreshold", 0))
         if 0 < end <= 100:
             result["end"] = end
-            # Some firmware keeps reporting Charging at zero rate on AC.
-            result["atLimit"] = (result["limit"] and source == "ac" and end < 100
-                                 and item["Percentage"] >= end and item["EnergyRate"] == 0
-                                 and item["State"] in (1, 4, 5))
+    if "end" in result:
+        # Some firmware keeps reporting Charging at zero rate on AC.
+        result["atLimit"] = (result["limit"] and source == "ac" and end < 100
+                             and item["Percentage"] >= end and item["EnergyRate"] == 0
+                             and item["State"] in (1, 4, 5))
     return result, obj
 
 
@@ -120,6 +153,7 @@ class Service:
         self.login = dbus.Interface(self.bus.get_object(LOGIN, "/org/freedesktop/login1"), LOGIN + ".Manager")
         self.state = read(STATE)
         self.previous = None
+        self.charge_device = None
         self.last_lid = None
         self.inhibitors = None
         self.error = ""
@@ -155,6 +189,41 @@ class Service:
             sys.exit(0)
         self.refresh(line.strip())
         return True
+
+    def percentage(self, data, action, restore):
+        native = data["chargeDevice"]
+        initial = self.charge_device != native
+        self.charge_device = native
+        preferences = self.state.get("charge")
+        if not isinstance(preferences, dict):
+            preferences = {}
+        saved = preferences.get(native)
+        if type(saved) is not int or not 30 <= saved <= 100:
+            saved = None
+        if action.startswith("charge:"):
+            target = int(action.removeprefix("charge:"))
+        elif action == "once":
+            if not data["limit"] or data["source"] != "ac" or data["percent"] >= 100:
+                raise ValueError()
+            saved, target = data["end"], 100
+        elif restore or action == "limit":
+            resume = saved if saved and saved < 100 else 80
+            target = resume if restore or not data["limit"] else 100
+        elif initial and saved is not None:
+            target = 100 if self.state.get("once") else saved
+        else:
+            return
+        if target != data["end"]:
+            set_threshold(native, target)
+            confirmed, _ = battery(self.bus)
+            if confirmed.get("chargeDevice") != native or confirmed.get("end") != target:
+                raise ValueError()
+            data.update(confirmed)
+        if action == "once" or action.startswith("charge:") or action == "limit":
+            preferences[native] = saved if action == "once" else target
+            self.state["charge"] = preferences
+        if restore or action in ("limit", "once") or action.startswith("charge:"):
+            self.state["once"] = action == "once"
 
     def refresh(self, action=""):
         self.error = ""
@@ -209,7 +278,11 @@ class Service:
                 self.state["history"] = [h for h in history if h[0] >= now - 86400][-288:]
                 data["history"] = [dict(age=(now - stamp) // 300, value=value)
                                    for stamp, value, _ in self.state["history"]]
-            if "limit" in data and (restore or action in ("limit", "once")):
+            if "chargeDevice" in data:
+                self.percentage(data, action, restore)
+            elif action.startswith("charge:"):
+                raise ValueError()
+            elif "limit" in data and (restore or action in ("limit", "once")):
                 if action == "once" and data["percent"] == 100:
                     raise ValueError()
                 if action == "once" and (not data["limit"] or data["source"] != "ac"):
@@ -221,7 +294,7 @@ class Service:
                     raise ValueError()
                 data.update(confirmed)
                 self.state["once"] = not enable and action == "once"
-        except (dbus.DBusException, KeyError, ValueError, OSError):
+        except (dbus.DBusException, KeyError, ValueError, OSError, subprocess.SubprocessError):
             self.error = "Confira a bateria e a permissão de carga"
         data["once"] = bool(self.state.get("once"))
         try:

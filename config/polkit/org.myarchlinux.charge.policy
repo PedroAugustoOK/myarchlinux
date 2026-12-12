@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policyconfig>
+  <vendor>MyArch</vendor>
+  <action id="org.myarchlinux.charge.set">
+    <description>Set the notebook battery charge limit</description>
+    <message>Only an active local session can change the battery charge limit.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/libexec/myarch-charge</annotate>
+  </action>
+</policyconfig>

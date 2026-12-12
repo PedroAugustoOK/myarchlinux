@@ -1,6 +1,8 @@
 """Power policy checks with no live D-Bus connection or session changes."""
 import importlib.util
 from pathlib import Path
+import runpy
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
@@ -63,7 +65,6 @@ class NotebookPower(unittest.TestCase):
             self.assertNotIn("limit", power.battery(bus)[0])
 
     def test_profiles_follow_source_and_one_time_charge_restores(self):
-        import tempfile
         from types import SimpleNamespace
 
         status = dict(source="ac", lid=False, percent=85, state=1, limit=True, end=80)
@@ -117,3 +118,85 @@ class NotebookPower(unittest.TestCase):
             self.assertFalse(status["limit"])
             service.refresh()
             self.assertEqual(service.error, "")
+
+    def test_adjustable_requires_supported_extension_and_helper(self):
+        apply = runpy.run_path(str(module.parents[3] / "tools/myarch-charge"))["apply"]
+        with tempfile.TemporaryDirectory() as folder, patch.object(power, "SUPPLIES", Path(folder)), \
+                patch.object(power, "CHARGE_HELPER", Path("/usr/bin/true")), \
+                patch.object(power, "CHARGE_POLICY", Path(__file__)), patch.object(power.os, "access", return_value=True):
+            apply.__globals__["SUPPLIES"] = Path(folder)
+            supply = Path(folder) / "BAT0"
+            (supply / "extensions").mkdir(parents=True)
+            (supply / "type").write_text("Battery")
+            (supply / "present").write_text("1")
+            end = supply / "charge_control_end_threshold"
+            end.write_text("100")
+            self.assertIsNone(power.adjustable_threshold("BAT0"))
+            with self.assertRaises(ValueError):
+                apply(["BAT0", "75"])
+            (supply / "extensions/samsung-galaxybook").symlink_to(supply)
+            for args in (["BAT0", "29"], ["BAT0", "101"], ["../BAT0", "80"], ["BAT0", "-1"], ["BAT0"]):
+                with self.assertRaises(ValueError):
+                    apply(args)
+            self.assertEqual(end.read_text(), "100")
+            apply(["BAT0", "73"])
+            self.assertEqual(power.adjustable_threshold("BAT0"), 73)
+            with patch.object(power, "CHARGE_POLICY", Path(folder) / "missing"):
+                self.assertIsNone(power.adjustable_threshold("BAT0"))
+
+    def test_adjustable_restart_once_and_readback(self):
+        service = power.Service.__new__(power.Service)
+        service.state = {}
+        service.bus = Mock()
+        service.charge_device = None
+        data = dict(chargeDevice="BAT0", source="ac", percent=64, end=100, limit=False)
+        hardware = dict(data)
+
+        def write(native, target):
+            hardware.update(end=target, limit=target < 100)
+
+        with patch.object(power, "battery", return_value=(hardware, None)), \
+                patch.object(power, "set_threshold", side_effect=write) as setter:
+            service.percentage(data, "", False)
+            setter.assert_not_called()
+            service.percentage(data, "charge:77", False)
+            self.assertEqual(service.state["charge"]["BAT0"], 77)
+            data.update(end=100, limit=False)
+            service.charge_device = None
+            service.percentage(data, "", False)
+            self.assertEqual(data["end"], 77)
+            service.percentage(data, "once", False)
+            self.assertEqual(data["end"], 100)
+            self.assertTrue(service.state["once"])
+            service.charge_device = None
+            service.percentage(data, "", False)
+            self.assertEqual(data["end"], 100)
+            service.percentage(data, "", True)
+            self.assertEqual(data["end"], 77)
+            self.assertFalse(service.state["once"])
+            setter.side_effect = None
+            with self.assertRaises(ValueError):
+                service.percentage(data, "charge:91", False)
+            self.assertEqual(service.state["charge"]["BAT0"], 77)
+            self.assertEqual(data["end"], 77)
+
+    def test_desktop_and_multiple_batteries_never_offer_slider(self):
+        bus = Mock()
+        root = bus.get_object.return_value
+        item = dict(Type=2, PowerSupply=True, IsPresent=True, Percentage=72, State=2,
+                    EnergyRate=5, Capacity=95, TimeToEmpty=100, NativePath="BAT0",
+                    ChargeThresholdSupported=True, ChargeThresholdEnabled=True, ChargeEndThreshold=80)
+        with patch.object(power, "properties", side_effect=lambda obj, iface:
+                          item if iface.endswith(".Device") else {"OnBattery": False}), \
+                patch.object(power, "adjustable_threshold", return_value=77) as detect:
+            for paths in ([], ["one", "two"]):
+                root.EnumerateDevices.return_value = paths
+                data, device = power.battery(bus)
+                self.assertIsNone(device)
+                self.assertNotIn("limit", data)
+                self.assertNotIn("chargeDevice", data)
+            detect.assert_not_called()
+            root.EnumerateDevices.return_value = ["one"]
+            self.assertEqual(power.battery(bus)[0]["end"], 77)
+            detect.return_value = None
+            self.assertEqual(power.battery(bus)[0]["end"], 80)

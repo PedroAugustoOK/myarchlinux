@@ -6,14 +6,20 @@ notebook uses TuneD with tuned-ppd. Use one profile provider. MyArch keeps the
 current profile until a choice is saved for the current source. It uses
 UPower OnBattery for power source and the battery state for charging status.
 With several system batteries it uses the aggregate and omits charge controls.
-If the backend supports a limit, the switch uses its advertised threshold.
+A desktop without a battery keeps available profiles in the keyboard and menu panel.
+Use Left and Right to focus an available profile and Enter or Space to apply it.
+
+## Charge controls
+
+- On an adjustable battery, drag the slider or press Tab and use the arrow keys. Changes settle for 200 ms after input. At 100% the cap is off. The shell reads back the driver value and stores confirmed choices per battery slot in the power state file. The adapter restores the choice on startup. It does not continuously override other power tools.
+- The first adjustable backend recognizes the [Samsung Galaxy Book battery extension](https://docs.kernel.org/admin-guide/laptops/samsung-galaxybook.html#battery-charge-control-end-threshold) on a single BAT-numbered system battery. MyArch uses 30–100% in one-point steps because some devices disable the threshold below 30%. The kernel documents 50, 60, 70, 80, 90 and 100 for Windows Samsung Settings compatibility. Firmware acceptance varies.
+- Other drivers or missing optional components fall back to the advertised UPower switch. Click the row or focus it with Tab and press Space. Without reported support the panel omits the control. A writable-looking sysfs attribute alone does not establish a valid range.
+
 The one-time full charge requests restoration on full or unplug, including on
 the next adapter start if the condition is still present. Restoration requires
 the adapter and a working UPower service. Check the actual hardware after any
-change. The inspected driver reported 80 while UPower reported disabled.
+change. Use the three-dot menu to restore the previous limit early.
 
-Use Left and Right to focus an available profile and Enter or Space to apply it.
-Click the limit row or focus it with Tab and press Space to toggle the hardware limit.
 The panel reports the limit reached when AC is connected, the enabled threshold
 below 100% is reached, the rate is zero and the battery reports charging, full
 or pending charge. A brief USB-C interruption must persist for two seconds
@@ -27,6 +33,18 @@ The bar samples on changes and every 30 seconds. A 10-second banner warns
 once at or below 10% during discharge. Charging, full or above 12% rearms it.
 The local state file `$XDG_STATE_HOME/myarchlinux/power.json` stores preferences,
 alert status and up to 288 five-minute samples over 24 hours. The secondary menu shows recent percentages. Power and time estimates appear only for positive values.
+
+### Optional adjustable backend installation
+
+Install only reviewed, root-owned copies from the repository root. Check for existing local changes before replacing either file. The [pkexec policy](https://polkit.pages.freedesktop.org/polkit/pkexec.1.html) allows processes in the active local session to invoke this specific isolated Python helper without an administrator prompt. The helper validates the device, extension and range again. It accepts no arbitrary paths. It changes a machine-wide firmware setting.
+
+```sh
+sudo install -D -m 0755 tools/myarch-charge /usr/local/libexec/myarch-charge
+sudo install -m 0644 config/polkit/org.myarchlinux.charge.policy /usr/share/polkit-1/actions/
+pkaction -a org.myarchlinux.charge.set --verbose
+```
+
+Start the live bar from the graphical seat. Check `power status` for `chargeMinimum` and `end`. To retire this integration, restore the intended hardware threshold before removing the policy and helper, preserve the power state backup and restart the bar. UPower may report a different configured preset when a driver value was set directly.
 
 ## Session
 

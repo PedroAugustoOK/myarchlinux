@@ -1,0 +1,37 @@
+#!/usr/bin/python3 -IS
+"""Set only the documented end threshold of a supported system battery."""
+from pathlib import Path
+import re
+import sys
+
+SUPPLIES = Path("/sys/class/power_supply")
+
+
+def apply(args):
+    if len(args) != 2 or not re.fullmatch(r"BAT[0-9]+", args[0]):
+        raise ValueError("Invalid battery")
+    if not re.fullmatch(r"[3-9][0-9]|100", args[1]):
+        raise ValueError("Invalid threshold")
+    battery = SUPPLIES / args[0]
+    if ((battery / "type").read_text().strip() != "Battery"
+            or (battery / "present").read_text().strip() != "1"
+            or not (battery / "extensions/samsung-galaxybook").is_symlink()):
+        raise ValueError("Unsupported battery")
+    threshold = battery / "charge_control_end_threshold"
+    previous = int(threshold.read_text())
+    target = int(args[1])
+    if previous == target:
+        return
+    if not 30 <= previous <= 100:
+        raise ValueError("Unknown initial threshold")
+    threshold.write_text(f"{target}\n")
+    if int(threshold.read_text()) != target:
+        threshold.write_text(f"{previous}\n")
+        raise ValueError("Threshold rejected")
+
+
+if __name__ == "__main__":
+    try:
+        apply(sys.argv[1:])
+    except (ValueError, OSError) as error:
+        sys.exit(str(error))

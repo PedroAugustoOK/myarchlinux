@@ -156,7 +156,7 @@ else:
     IpcHandler {
         target: "geometryTest"
         function setPower(): void {
-            powerService.info = {saver: 1, lock: 0, percent: 72, source: "ac", state: 1, limit: true, end: 80,
+            powerService.info = {saver: 1, lock: 0, percent: 72, source: "ac", state: 1, limit: true, end: 80, chargeMinimum: 30,
                 profile: "balanced", profiles: ["power-saver", "balanced", "performance"],
                 history: [{age:2, value:70}, {age:1, value:71}, {age:0, value:72}], seconds: 8040, health: 97}
         }
