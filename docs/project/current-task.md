@@ -50,3 +50,18 @@ The script checks the original hashes and stops if the installed files changed;
 it prints a complete snapshot path for the documented recovery procedure.
 
 - **Status** Blocked on local administrative authentication and subsequent live verification.
+
+## Installed follow-up
+
+The owner subsequently reported: > ficou bom
+
+At the start of the next round, all five installed QML files matched delivery
+`45f972c6ed2cf32f57cbe8fde309e0e0f633101f`; the installed shell process
+responded to IPC. A snapshot directory exists at
+`/usr/local/share/myarchlinux/wireless-backups/compact-ruluxkx8/` (its contents
+are root-protected and were not independently inspected). The owner's report
+is visual feedback, not a comprehensive interaction or compositor-scale test.
+No new private service data was inspected.
+
+- **Status** Completed with owner visual feedback; comprehensive physical and
+  multi-output acceptance remains open. Follow-up is recorded in the next round.
