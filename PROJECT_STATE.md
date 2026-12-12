@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Launcher responsiveness.** The [measurement round](docs/project/current-task.md) identified repeated catalog process startup as the main measured cost and reviews the owner-provided Omarchy study. Optimization remains a proposal.
+- **Launcher responsiveness.** The [active round](docs/project/current-task.md) repairs catalog coverage, refresh and responsiveness using the previous measurements and the owner study.
 
 - **Portable charge control.** The [active round](docs/project/current-task.md) records the deployed Samsung slider, UPower switch and desktop fallback. A temporary 91% setting was verified and the original 100% restored.
 
