@@ -489,6 +489,20 @@ ShellRoot {
                 archMenuEnabled: true
                 notificationsMuted: notificationsPanel.doNotDisturb
                 audioMuted: barWindow.audio?.muted ?? false
+                audioState: !audioBackend.item ? "unknown" : barWindow.audio.outputAvailable ? "available" : "unavailable"
+                audioLevel: barWindow.audio?.outputAvailable ? barWindow.audio.outputVolume : -1
+                wifiState: !wifiBackend.item ? "unknown" : !wifiBackend.item.available ? "unavailable"
+                    : !wifiBackend.item.enabled ? "off" : wifiBackend.item.device?.connected ? "connected" : "disconnected"
+                wifiStrength: {
+                    if (wifiState !== "connected") return -1
+                    const signal = wifiBackend.item.entries.find(entry => entry.connected)?.signal
+                    return Number.isFinite(signal) ? Math.max(0, Math.min(100, signal)) : -1
+                }
+                bluetoothState: !bluetoothBackend.item ? "unknown" : !bluetoothBackend.item.available ? "unavailable"
+                    : !bluetoothBackend.item.enabled ? "off"
+                    : bluetoothBackend.item.entries.some(entry => entry.connected) ? "connected" : "disconnected"
+                notificationCount: notificationBackend.item ? notificationBackend.item.recentEntries.length : -1
+                trayCount: trayBackend.item ? trayBackend.item.items.length : -1
                 activeWorkspace: Hyprland.focusedWorkspace?.id ?? 0
                 urgentWorkspaces: Hyprland.workspaces.values
                     .filter(workspace => workspace.id > 0 && workspace.urgent)

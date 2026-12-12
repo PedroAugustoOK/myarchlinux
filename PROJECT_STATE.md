@@ -6,6 +6,8 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Bar status icons.** [Wi-Fi, Bluetooth, audio, notifications and tray states](docs/visual/straight-bar/status-icons.md) use existing adapters and are deployed. IA and Monitors remain unchanged. Fixture checks passed; physical and real-transition acceptance remain open.
+
 - **Wi-Fi detail states.** The [compact password and retry flow](docs/visual/straight-bar/wireless/README.md#wi-fi-detail-and-password-states) is deployed with a verified previous-file backup. Fixture tests passed; real network and physical review remain pending.
 
 - **Bar window proportions.** The [active round](docs/project/current-task.md) records density adjustments, a verified live reload and the previous shell snapshot. Owner physical acceptance remains pending.

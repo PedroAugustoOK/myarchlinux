@@ -2494,6 +2494,73 @@ TestCase {
         compare(toggle.enabled, false)
     }
 
+    function test_bar_status_states() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 700 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const bar = findChild(preview, "topBar")
+        const statuses = findChild(preview, "statusItems")
+        const byName = name => statuses.children.find(item => item.objectName === name)
+        const wifi = byName("wifi"), bluetooth = byName("bluetooth"), volume = byName("volume")
+        const notifications = byName("notifications"), monitor = byName("monitor"), ai = byName("ai")
+        const originalMonitor = monitor.text, originalAi = ai.text
+        bar.wifiState = "connected"
+        for (const [strength, bars] of [[0, 1], [25, 1], [26, 2], [50, 2], [51, 3], [75, 3], [76, 4], [100, 4]]) {
+            bar.wifiStrength = strength
+            compare(bar.wifiBars, bars)
+            verify(findChild(wifi, "wifiSignal").visible)
+            verify(wifi.Accessible.description.includes(String(strength)))
+        }
+        bar.wifiStrength = -1
+        verify(!findChild(wifi, "wifiSignal").visible)
+        verify(wifi.Accessible.description.includes("desconhecido"))
+        bar.wifiState = "disconnected"
+        compare(findChild(wifi, "statusMarker").text, "!")
+        verify(findChild(wifi, "statusMarker").visible)
+        bar.wifiState = "off"
+        compare(wifi.text, "\ue648")
+        bar.wifiState = "unavailable"
+        compare(findChild(wifi, "statusMarker").text, "?")
+        bar.bluetoothState = "connected"
+        verify(findChild(bluetooth, "statusDot").visible)
+        bar.bluetoothState = "disconnected"
+        verify(!findChild(bluetooth, "statusDot").visible)
+        bar.bluetoothState = "off"
+        compare(bluetooth.text, "\ue1a9")
+        bar.audioState = "available"
+        bar.audioMuted = false
+        for (const [level, bars] of [[0, 0], [1, 1], [33, 1], [34, 2], [66, 2], [67, 3], [100, 3]]) {
+            bar.audioLevel = level
+            compare(bar.volumeBars, bars)
+            compare(findChild(volume, "volumeLevels").visible, bars > 0)
+        }
+        bar.audioMuted = true
+        compare(volume.text, "\ue04f")
+        verify(!findChild(volume, "volumeLevels").visible)
+        bar.notificationCount = 1
+        verify(findChild(notifications, "statusDot").visible)
+        verify(notifications.Accessible.description.includes("ativas"))
+        bar.notificationsMuted = true
+        compare(notifications.text, "\ue7f6")
+        bar.notificationCount = 0
+        verify(!findChild(notifications, "statusDot").visible)
+        bar.trayCount = 1
+        verify(findChild(preview, "trayStateDot").visible)
+        bar.trayCount = 0
+        verify(!findChild(preview, "trayStateDot").visible)
+        compare(monitor.text, originalMonitor)
+        compare(ai.text, originalAi)
+        preview.width = 500
+        tryCompare(bar, "compact", true)
+        bar.wifiState = "connected"
+        bar.wifiStrength = 72
+        const signal = findChild(wifi, "wifiSignal")
+        verify(signal.visible && signal.width <= wifi.width)
+    }
+
     function test_workspace_states_and_wheel() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
@@ -2588,7 +2655,7 @@ TestCase {
         compare(roles.map(item => item.objectName), ["systemTray", "ai", "notifications", "wifi", "bluetooth", "volume", "monitor", "resources"])
         for (const item of roles.slice(1)) {
             tryCompare(item.font, "family", item.objectName === "resources" ? "Symbols Nerd Font Mono" : "Material Symbols Rounded")
-            verify(item.implicitWidth > 0)
+            verify(item.implicitWidth > 0 || (item.objectName === "wifi" && findChild(item, "wifiSignal").visible))
         }
         compare(trayGlyph.text, "<")
         tryCompare(workspaces, "count", 6)

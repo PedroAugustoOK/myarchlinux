@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import "appearance"
 
 Rectangle {
@@ -14,6 +15,16 @@ Rectangle {
     property bool twelveHourClock: false
     property bool notificationsMuted: false
     property bool audioMuted: false
+    // Unknown means that the optional live adapter has not supplied data.
+    property string wifiState: "unknown"
+    property int wifiStrength: -1
+    property string bluetoothState: "unknown"
+    property string audioState: "unknown"
+    property real audioLevel: -1
+    property int notificationCount: -1
+    property int trayCount: -1
+    readonly property int wifiBars: wifiStrength < 0 ? -1 : wifiStrength <= 25 ? 1 : wifiStrength <= 50 ? 2 : wifiStrength <= 75 ? 3 : 4
+    readonly property int volumeBars: audioLevel < 0 ? -1 : audioLevel <= 0 ? 0 : audioLevel <= 33 ? 1 : audioLevel <= 66 ? 2 : 3
     readonly property string weekdayName: {
         const weekday = clockDate.toLocaleDateString(Qt.locale("pt_BR"), "dddd")
         return weekday.charAt(0).toLocaleUpperCase() + weekday.slice(1)
@@ -255,6 +266,11 @@ Rectangle {
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Bandeja do sistema")
+            Accessible.description: bar.trayCount < 0 ? qsTr("Estado da bandeja desconhecido")
+                : qsTr("%1 itens na bandeja").arg(bar.trayCount)
+            ToolTip.visible: trayHover.hovered
+            ToolTip.delay: 600
+            ToolTip.text: Accessible.description
             Accessible.onPressAction: bar.panelRequested("systemTray")
             Keys.onReturnPressed: bar.panelRequested("systemTray")
             Keys.onEnterPressed: bar.panelRequested("systemTray")
@@ -272,6 +288,14 @@ Rectangle {
                 font.family: bar.textFamily
                 font.pixelSize: 15
                 Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: 120 } }
+            }
+            Rectangle {
+                objectName: "trayStateDot"
+                width: 4; height: 4; radius: 2
+                anchors.right: parent.right; anchors.rightMargin: 3
+                anchors.bottom: parent.bottom; anchors.bottomMargin: 6
+                color: bar.activeColor
+                visible: bar.trayCount > 0
             }
         }
 
@@ -297,8 +321,14 @@ Rectangle {
                 text: {
                     if (modelData.name === "notifications" && bar.notificationsMuted)
                         return "\ue7f6"
-                    if (modelData.name === "volume" && bar.audioMuted)
+                    if (modelData.name === "volume" && (bar.audioMuted || (bar.audioState === "available" && bar.volumeBars === 0)))
                         return "\ue04f"
+                    if (modelData.name === "wifi" && bar.wifiState === "off")
+                        return "\ue648"
+                    if (modelData.name === "wifi" && bar.wifiState === "connected" && bar.wifiBars >= 0)
+                        return ""
+                    if (modelData.name === "bluetooth" && bar.bluetoothState === "off")
+                        return "\ue1a9"
                     return modelData.glyph
                 }
                 color: activeFocus || bar.activePanel === modelData.name ? bar.activeColor : bar.foreground
@@ -309,8 +339,35 @@ Rectangle {
                 activeFocusOnTab: opensPanel
                 Accessible.role: opensPanel ? Accessible.Button : Accessible.StaticText
                 Accessible.name: modelData.label
-                Accessible.description: modelData.name === "notifications" && bar.notificationsMuted
-                    ? qsTr("Não perturbe ativo") : ""
+                Accessible.description: {
+                    if (modelData.name === "wifi") {
+                        if (bar.wifiState === "off") return qsTr("Wi-Fi desligado")
+                        if (bar.wifiState === "unavailable") return qsTr("Wi-Fi indisponível")
+                        if (bar.wifiState === "disconnected") return qsTr("Wi-Fi desconectado")
+                        if (bar.wifiState === "connected") return bar.wifiStrength >= 0
+                            ? qsTr("Wi-Fi conectado, sinal %1%").arg(bar.wifiStrength) : qsTr("Wi-Fi conectado, sinal desconhecido")
+                        return qsTr("Estado do Wi-Fi desconhecido")
+                    }
+                    if (modelData.name === "bluetooth") {
+                        if (bar.bluetoothState === "off") return qsTr("Bluetooth desligado")
+                        if (bar.bluetoothState === "unavailable") return qsTr("Bluetooth indisponível")
+                        if (bar.bluetoothState === "connected") return qsTr("Bluetooth conectado")
+                        if (bar.bluetoothState === "disconnected") return qsTr("Bluetooth ligado, sem dispositivo conectado")
+                        return qsTr("Estado do Bluetooth desconhecido")
+                    }
+                    if (modelData.name === "volume") {
+                        if (bar.audioState === "unavailable") return qsTr("Saída de áudio indisponível")
+                        if (bar.audioState === "unknown") return qsTr("Estado de áudio desconhecido")
+                        if (bar.audioMuted) return qsTr("Saída de áudio silenciada")
+                        return qsTr("Volume da saída %1%").arg(Math.round(bar.audioLevel))
+                    }
+                    if (modelData.name === "notifications") {
+                        const state = bar.notificationsMuted ? qsTr("Não perturbe ativo") : qsTr("Não perturbe desativado")
+                        return bar.notificationCount < 0 ? state + "; " + qsTr("estado das notificações desconhecido")
+                            : state + "; " + qsTr("%1 notificações ativas").arg(bar.notificationCount)
+                    }
+                    return ""
+                }
                 Accessible.onPressAction: {
                     if (opensPanel)
                         bar.panelRequested(modelData.name)
@@ -318,6 +375,73 @@ Rectangle {
                 Keys.onReturnPressed: bar.panelRequested(modelData.name)
                 Keys.onEnterPressed: bar.panelRequested(modelData.name)
                 Keys.onSpacePressed: bar.panelRequested(modelData.name)
+                // Wi-Fi arcs show signal strength without relying on optional glyphs.
+                Canvas {
+                    id: wifiSignal
+                    objectName: "wifiSignal"
+                    anchors.centerIn: parent
+                    width: bar.compact ? 13 : 18; height: width
+                    visible: statusItem.modelData.name === "wifi" && bar.wifiState === "connected" && bar.wifiBars >= 0
+                    onPaint: {
+                        const ctx = getContext("2d")
+                        ctx.reset()
+                        const x = width / 2, y = height - 3
+                        for (let i = 0; i < 3; ++i) {
+                            ctx.strokeStyle = i < bar.wifiBars - 1 ? statusItem.color : DesktopTheme.colors.muted
+                            ctx.globalAlpha = i < bar.wifiBars - 1 ? 1 : 0.35
+                            ctx.lineWidth = 1.7
+                            ctx.beginPath(); ctx.arc(x, y, width * (0.19 + i * 0.15), Math.PI * 1.25, Math.PI * 1.75); ctx.stroke()
+                        }
+                        ctx.globalAlpha = 1
+                        ctx.fillStyle = statusItem.color
+                        ctx.beginPath(); ctx.arc(x, y, 1.4, 0, Math.PI * 2); ctx.fill()
+                    }
+                    Connections { target: bar; function onWifiBarsChanged() { wifiSignal.requestPaint() } }
+                    Connections { target: statusItem; function onColorChanged() { wifiSignal.requestPaint() } }
+                }
+                Rectangle {
+                    objectName: "statusDot"
+                    width: 4; height: 4; radius: 2
+                    anchors.right: parent.right; anchors.rightMargin: 2
+                    anchors.bottom: parent.bottom; anchors.bottomMargin: 6
+                    color: bar.activeColor
+                    visible: (statusItem.modelData.name === "bluetooth" && bar.bluetoothState === "connected")
+                        || (statusItem.modelData.name === "notifications" && bar.notificationCount > 0)
+                }
+                Text {
+                    objectName: "statusMarker"
+                    anchors.right: parent.right; anchors.rightMargin: 1
+                    anchors.bottom: parent.bottom; anchors.bottomMargin: 5
+                    font.family: bar.textFamily; font.pixelSize: 10; font.weight: Font.DemiBold
+                    color: bar.foreground
+                    text: statusItem.modelData.name === "wifi" && bar.wifiState === "disconnected" ? "!" : "?"
+                    visible: (statusItem.modelData.name === "wifi" && ["unknown", "unavailable", "disconnected"].includes(bar.wifiState))
+                        || (statusItem.modelData.name === "bluetooth" && ["unknown", "unavailable"].includes(bar.bluetoothState))
+                        || (statusItem.modelData.name === "volume" && ["unknown", "unavailable"].includes(bar.audioState))
+                        || (statusItem.modelData.name === "notifications" && bar.notificationCount < 0)
+                }
+                Row {
+                    objectName: "volumeLevels"
+                    anchors.right: parent.right; anchors.rightMargin: 1
+                    anchors.bottom: parent.bottom; anchors.bottomMargin: 6
+                    spacing: 1
+                    visible: statusItem.modelData.name === "volume" && bar.audioState === "available"
+                        && !bar.audioMuted && bar.volumeBars > 0
+                    Repeater {
+                        model: 3
+                        Rectangle {
+                            required property int index
+                            width: 2; height: 3 + index * 2
+                            anchors.bottom: parent.bottom
+                            color: index < bar.volumeBars ? bar.activeColor : DesktopTheme.colors.muted
+                            opacity: index < bar.volumeBars ? 1 : 0.35
+                        }
+                    }
+                }
+                ToolTip.visible: statusHover.hovered && ["wifi", "bluetooth", "volume", "notifications"].includes(statusItem.modelData.name)
+                ToolTip.delay: 600
+                ToolTip.text: statusItem.Accessible.description
+                HoverHandler { id: statusHover }
                 TapHandler {
                     enabled: statusItem.opensPanel
                     onTapped: bar.panelRequested(statusItem.modelData.name)

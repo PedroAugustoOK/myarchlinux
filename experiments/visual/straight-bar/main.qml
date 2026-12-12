@@ -71,6 +71,13 @@ Window {
         activePanel: Object.keys(preview.panels).find(name => preview.panels[name].visible) ?? ""
         notificationsMuted: notifications.doNotDisturb
         audioMuted: volume.fixtureMuted
+        audioState: "available"
+        audioLevel: volume.fixtureOutputLevel
+        wifiState: "connected"
+        wifiStrength: 72
+        bluetoothState: "connected"
+        notificationCount: notifications.recentEntries.length
+        trayCount: tray.itemCount
         onWorkspaceRequested: workspace => bar.activeWorkspace = workspace
         archMenuEnabled: true
         onPanelRequested: name => preview.togglePanel(name)
