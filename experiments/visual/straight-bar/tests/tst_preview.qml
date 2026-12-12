@@ -393,6 +393,51 @@ TestCase {
         return [ { tag: "wide", width: 1100, height: 620 }, { tag: "compact", width: 320, height: 220 } ]
     }
 
+    function test_clipboard_preview_controller() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../ClipboardPreviewController.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const control = createTemporaryObject(component, test)
+        const requests = [], shown = []
+        control.requested.connect(id => requests.push(id))
+        control.ready.connect(entry => shown.push(entry.id))
+        control.selectedId = "1"
+        compare(requests.length, 0)
+        control.active = true
+        compare(requests, ["1"])
+        control.selectedId = "2"
+        control.complete("1", {id: "1", image: "data:image/png;base64,AAAA"})
+        compare(requests, ["1", "2"])
+        compare(shown.length, 0)
+        control.complete("2", {id: "2", image: "data:image/png;base64,BBBB"})
+        compare(shown, ["2"])
+        control.selectedId = "1"
+        compare(shown, ["2", "1"])
+        compare(requests.length, 2)
+        control.invalidate()
+        tryCompare(control, "pendingId", "1")
+        compare(requests.length, 3)
+        control.invalidate()
+        control.complete("1", {id: "1", image: "data:image/png;base64,AAAA"})
+        tryVerify(() => requests.length === 4)
+        compare(shown.length, 2)
+        control.active = false
+        control.complete("1", {id: "1", image: "data:image/png;base64,AAAA"})
+        compare(control.order.length, 0)
+        compare(shown.length, 2)
+        control.active = true
+        compare(requests.length, 5)
+        control.complete("1", {id: "1", image: "data:image/png;base64,AAAA"})
+        for (let n = 2; n <= 5; n++) {
+            control.selectedId = String(n)
+            control.complete(String(n), {id: String(n), image: "data:image/png;base64,AAAA"})
+        }
+        compare(control.order.length, 4)
+        verify(control.cache["1"] === undefined)
+        verify(control.cache["5"] !== undefined)
+        control.active = false
+        compare(control.order.length, 0)
+    }
+
     function test_clipboard_data() {
         return test_wireless_data()
     }

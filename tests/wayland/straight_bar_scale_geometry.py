@@ -93,6 +93,9 @@ def run(labwc_root, render_node):
         shutil.copytree(ROOT / "experiments/visual/preview/wallpapers", visual / "preview/wallpapers")
         (visual / "hyprland").mkdir()
         shutil.copy2(ROOT / "experiments/visual/hyprland/level_control.py", visual / "hyprland/level_control.py")
+        subprocess.run(["/usr/bin/python3", str(visual / "straight-bar/clipboard_history.py"), "store"],
+                       input=(visual / "straight-bar/fixtures/clipboard-image.png").read_bytes(),
+                       env=env, check=True, timeout=10)
         shell = visual / "straight-bar/shell.qml"
         launcher = visual / "straight-bar/LauncherSurface.qml"
         # Exercise the real Wayland idle monitor without enabling any system adapter.
@@ -170,6 +173,11 @@ else:
             const panel = bar.panels.resources.panel
             return JSON.stringify({ visible: bar.panels.resources.visible, running: bar.testResourceProcess.running,
                                     cpu: panel.snapshot?.cpu, processes: panel.processes.length })
+        }
+        function clipboardPreview(): bool {
+            const panel = shell.currentBar.panels.clipboard.panel
+            return panel.livePreview.id === panel.selectedEntry?.id &&
+                   (panel.livePreview.image ?? "").startsWith("data:image/png;base64,")
         }
         function setAudio(value: int): void { testAudio.outputVolume = value }
         function menuSystem(): void { shell.currentBar.panels.archMenu.panel.openEntry(7) }
@@ -333,6 +341,10 @@ else:
             wait_for("bar on isolated output", lambda: set(monitors()) == {"eDP-PROBE"}
                      and "myarch-straight-bar" in layers())
             initial = monitors()["eDP-PROBE"]
+            assert ipc("panel", "toggle", "clipboard") == "true"
+            wait_for("private image preview", lambda: ipc("geometryTest", "clipboardPreview") == "true")
+            assert ipc("panel", "toggle", "clipboard") == "true"
+            print("private clipboard PNG preview loaded", flush=True)
             baseline = {}
             for scale in (1, 1.25, 1.5, 2):
                 wait_for("monitor scale control", lambda: ipc("geometryTest", "requestScale", "eDP-PROBE", str(scale)) == "true")

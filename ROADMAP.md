@@ -13,7 +13,7 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
-The [clipboard responsiveness round](docs/project/current-task.md) is deployed. Physical copy, paste and update verification remains open.
+The [clipboard image preview repair](docs/project/current-task.md) is deployed. Physical image, copy, paste and update verification remains open.
 
 The [launcher catalog repair](docs/project/current-task.md) is deployed. Physical terminal and D-Bus application acceptance and real-session end-to-end timing remain open.
 

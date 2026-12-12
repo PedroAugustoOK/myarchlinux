@@ -58,6 +58,10 @@ manually from the history. Automatic reoffering of the last clipboard item is
 not implemented, because replacing a newer clipboard selection or retaining
 sensitive content would be harmful. Alt+Enter opening an item is not implemented.
 The preview limits text to 100,000 characters; copying uses the full entry.
+Preview requests begin when selection changes. Up to four recent image previews
+with a combined encoded size of 8 MiB are retained by the controller while the
+panel is open. The controller releases its references on close or history change;
+Qt may retain its own image cache. Larger previews are loaded without this cache.
 
 ## Verification and recovery
 

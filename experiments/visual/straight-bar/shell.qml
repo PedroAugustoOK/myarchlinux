@@ -961,9 +961,14 @@ ShellRoot {
                 preferredWidth: clipboardPanel.preferredWidth
                 preferredHeight: clipboardPanel.preferredHeight
                 WlrLayershell.namespace: "myarch-clipboard"
+                onVisibleChanged: if (!visible) clipboardPanel.livePreview = ({})
                 panel: ClipboardPanel {
                     id: clipboardPanel
                     live: shell.desktopAppearance
+                    onEntriesChanged: {
+                        livePreview = ({})
+                        clipboardPreviews.invalidate()
+                    }
                     onCopyRequested: (identifier, paste) => {
                         if (!clipboardAction.running) {
                             clipboardAction.pasteAfter = paste
@@ -1013,31 +1018,29 @@ ShellRoot {
                 interval: 150
                 onTriggered: Quickshell.execDetached(["hyprctl", "eval", 'MyArch.universal_key("v", true)'])
             }
+            ClipboardPreviewController {
+                id: clipboardPreviews
+                active: clipboard.visible && shell.desktopAppearance
+                selectedId: clipboardPanel.selectedEntry?.id ?? ""
+                onRequested: identifier => {
+                    clipboardPreview.requestedId = identifier
+                    clipboardPreview.command = ["/usr/bin/python3", Quickshell.shellDir + "/clipboard_history.py", "preview", identifier]
+                    clipboardPreview.running = true
+                }
+                onReady: entry => clipboardPanel.livePreview = entry
+                onFailed: clipboardPanel.feedback = qsTr("Prévia indisponível")
+            }
             Process {
                 id: clipboardPreview
                 property string requestedId: ""
                 stdout: StdioCollector { id: clipboardPreviewReply }
                 onExited: (code, status) => {
-                    if (code === 0) {
-                        try {
-                            const entry = JSON.parse(clipboardPreviewReply.text)
-                            if (clipboardPanel.selectedEntry?.id === entry.id) clipboardPanel.livePreview = entry
-                        } catch (error) { clipboardPanel.feedback = qsTr("Prévia indisponível") }
+                    let entry = null
+                    if (code === 0 && status === 0) {
+                        try { entry = JSON.parse(clipboardPreviewReply.text) }
+                        catch (error) { /* Invalid output is reported by the controller. */ }
                     }
-                }
-            }
-            Timer {
-                interval: 500
-                repeat: true
-                running: clipboard.visible && shell.desktopAppearance
-                onTriggered: {
-                    const entry = clipboardPanel.selectedEntry
-                    if (entry && entry.id !== clipboardPreview.requestedId && !clipboardPreview.running) {
-                        clipboardPreview.requestedId = entry.id
-                        clipboardPreview.command = ["/usr/bin/python3", Quickshell.shellDir + "/clipboard_history.py", "preview", entry.id]
-                        clipboardPreview.running = true
-                    }
-                    if (!entry) clipboardPreview.requestedId = ""
+                    clipboardPreviews.complete(requestedId, entry)
                 }
             }
             Process {
