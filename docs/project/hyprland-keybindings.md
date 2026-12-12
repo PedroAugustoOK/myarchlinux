@@ -22,6 +22,9 @@ project defaults and can differ from user overrides.
 | Super+Alt+Space | Toggle the central menu. |
 | Super+C / Super+V | Copy / paste, using terminal-specific shortcuts where recognized. |
 | Super+X / Super+A | Cut / select all, using the application's Ctrl shortcuts. |
+| Super+Ctrl+P | Open [notebook power controls](notebook-power.md). |
+| Super+Ctrl+L | Lock the session with swaylock. |
+| Super+Ctrl+I | Toggle stay awake for the automatic saver and lock. |
 | Super+Ctrl+V | Open clipboard history. |
 | Super+Ctrl+C | Toggle the capture menu. |
 | Super+Ctrl+K | Toggle the keyboard shortcuts window. |

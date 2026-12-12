@@ -1,0 +1,75 @@
+# Notebook power and session protection
+
+Open **Super+Ctrl+P**, the battery icon or **Configuração → Energia e bateria**.
+The panel reads UPower and the PowerProfiles D-Bus interface. The inspected
+notebook uses TuneD with tuned-ppd. Use one profile provider. MyArch keeps the
+current profile until a choice is saved for the current source. It uses
+UPower OnBattery for power source and the battery state for charging status.
+With several system batteries it uses the aggregate and omits charge controls.
+If the backend supports a limit, the switch uses its advertised threshold.
+The one-time full charge requests restoration on full or unplug, including on
+the next adapter start if the condition is still present. Restoration requires
+the adapter and a working UPower service. Check the actual hardware after any
+change. The inspected driver reported 80 while UPower reported disabled.
+
+The bar samples on changes and every 30 seconds. A 10-second banner warns
+once at or below 10% during discharge. Charging, full or above 12% rearms it.
+The local state file `$XDG_STATE_HOME/myarchlinux/power.json` stores preferences,
+alert status and up to 288 five-minute samples over 24 hours. The chart shows
+charge percentage. Power and time estimates appear only for positive values.
+
+## Session
+
+- **Super+Ctrl+L** requests a PAM lock with swaylock.
+- **Super+Ctrl+I** toggles stay awake. Manual actions remain available.
+- **Sistema** provides screen saver, lock and supported sleep actions.
+  Moving the pointer or pressing a key dismisses the clock overlay. Only
+  swaylock authenticates. Idle deadlines start at the last activity.
+- The optional `~/.config/myarchlinux/idle.json` accepts
+  `{"saver":150,"lock":300}` in seconds. Zero disables that timer.
+  Changes are read at the next adapter refresh. The Wayland monitors respect
+  inhibitors. The adapter handles ScreenSaver Inhibit and UnInhibit when its
+  D-Bus name is free and releases cookies when clients disappear.
+- Application dependencies include python-dbus, python-gobject, UPower,
+  swayidle, swaylock, PAM, logind, libnotify and the existing shell and
+  brightness controls. Keyboard illumination uses UPower where available.
+  The live process starts the sleep guard and adapter. Isolated test launches
+  must set `MYARCH_POWER=disabled` to suppress both.
+- [Swayidle](https://man.archlinux.org/man/swayidle.1.en) waits for
+  [swaylock](https://man.archlinux.org/man/swaylock.1.en) before sleep and
+  handles logind lock requests. The menu checks lock acquisition before
+  requesting sleep. The delay inhibitor for external requests has a finite
+  deadline and cannot guarantee protection after a locker failure.
+  Logind retains lid sleep policy. On lid closure with a physical external
+  display active, the adapter withdraws the internal panel. Reopening or
+  undocking reloads the saved monitor configuration if MyArch withdrew it.
+  This can reset unsaved compositor settings.
+
+## Deferred hibernation
+
+The owner chose to leave disk hibernation off. The inspected system has only
+zram, unencrypted Btrfs, Limine and a udev mkinitcpio configuration without
+resume. Kernel disk support alone is insufficient. The UI and helper require
+explicit opt-in, persistent swap and a configured resume device. The menu also
+checks logind. Do not enable the flag on this installation.
+
+For a future authorized round, review encryption and recovery media, verify
+the actual boot entry, reserve sufficient disk space, validate the Btrfs
+swapfile mapping and resume offset, retain a known working initramfs and boot
+entry, and validate a cold boot before attempting a saved-session resume.
+Recheck the [Arch sleep guide](https://wiki.archlinux.org/title/Power_management/Suspend_and_hibernate)
+against the installed versions. Verify authentication, the original session,
+displays, network and audio after wake.
+
+## Recovery
+
+The pre-deployment copies are in
+`~/.local/state/myarchlinux/backups/power-before-46n2rf_s/`. Preserve later
+edits first. If a one-time charge is active, restore the desired charge limit.
+Open the lid and restore any desired profile. Restore the saved TopBar,
+ArchMenu and shell QML and Hyprland bindings under the matching paths in
+`/usr/local/share/myarchlinux/experiments/visual/` using staged mode 0644
+files and atomic renames. Reload Hyprland and verify the panel IPC, monitor
+configuration and binding inventory. Reverting the shell also removes its
+sleep guard and idle lock. Keep another lock available for recovery. The new
+helper and components can remain unused. No startup unit or boot file changed.

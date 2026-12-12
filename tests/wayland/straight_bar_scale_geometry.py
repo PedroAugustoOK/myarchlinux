@@ -17,7 +17,7 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 PANELS = {
     "archMenu": "myarch-arch-menu", "capture": "myarch-capture", "record": "myarch-screenrecord",
-    "calendar": "myarch-calendar", "clipboard": "myarch-clipboard",
+    "energy": "myarch-energy", "calendar": "myarch-calendar", "clipboard": "myarch-clipboard",
     "wifi": "myarch-wifi", "bluetooth": "myarch-bluetooth",
     "volume": "myarch-volume", "monitor": "myarch-monitor", "resources": "myarch-resources",
     "shortcuts": "myarch-shortcuts",
@@ -69,7 +69,7 @@ def run(labwc_root, render_node):
             "QT_QPA_PLATFORM": "wayland", "QT_QUICK_BACKEND": "software",
             "HYPRLAND_NO_SD_VARS": "1", "HYPRLAND_NO_RT": "1",
             "MYARCH_THEME_TEST_NO_RETINT": "1", "GSETTINGS_BACKEND": "memory",
-            "MYARCH_LAUNCHER": "session", "MYARCH_MONITORS": "hyprland",
+            "MYARCH_POWER": "disabled", "MYARCH_LAUNCHER": "session", "MYARCH_MONITORS": "hyprland",
             "MYARCH_NOTIFICATIONS": "disabled", "QS_DISABLE_FILE_WATCHER": "1",
         }
 
@@ -95,6 +95,9 @@ def run(labwc_root, render_node):
         shutil.copy2(ROOT / "experiments/visual/hyprland/level_control.py", visual / "hyprland/level_control.py")
         shell = visual / "straight-bar/shell.qml"
         launcher = visual / "straight-bar/LauncherSurface.qml"
+        # Exercise the real Wayland idle monitor without enabling any system adapter.
+        power = visual / "straight-bar/PowerService.qml"
+        power.write_text(power.read_text().replace("automatic: live &&", "automatic: true &&"))
         # The private compositor never samples the host's processes or devices.
         (visual / "straight-bar/system_metrics.py").write_text('''import json, time
 while True:
@@ -152,6 +155,15 @@ else:
     }
     IpcHandler {
         target: "geometryTest"
+        function setPower(): void {
+            powerService.info = {saver: 1, lock: 0, percent: 72, source: "ac", state: 1, limit: true, end: 80,
+                profile: "balanced", profiles: ["power-saver", "balanced", "performance"],
+                history: [{age:2, value:70}, {age:1, value:71}, {age:0, value:72}], seconds: 8040, health: 97}
+        }
+        function stopSaver(): void {
+            powerService.info = Object.assign({}, powerService.info, {awake: true})
+            powerService.showing = false
+        }
         function resetEvents(): void { shell.testBrightnessEvents = 0 }
         function resources(): string {
             const bar = shell.currentBar
@@ -248,6 +260,10 @@ else:
 
         try:
             wait_for("bar", lambda: "myarch-straight-bar" in layers())
+            ipc("geometryTest", "setPower")
+            wait_for("screen saver", lambda: "myarch-saver" in layers())
+            ipc("geometryTest", "stopSaver")
+            wait_for("screen saver close", lambda: "myarch-saver" not in layers())
             assert ipc("panel", "toggle", "resources") == "true"
             wait_for("private resource sample", lambda: next(
                 (state for state in [json.loads(ipc("geometryTest", "resources"))]
@@ -340,7 +356,7 @@ else:
                     assert ipc("panel", "toggle", name) == "true", name
                     layer = wait_for(namespace, lambda: layers().get(namespace))
                     capture_dir = os.environ.get("MYARCH_CAPTURE_DIR")
-                    if capture_dir and scale == 1.5 and name in ("archMenu", "resources", "shortcuts"):
+                    if capture_dir and scale == 1.5 and name in ("archMenu", "resources", "shortcuts", "energy"):
                         if name == "resources":
                             wait_for("resource fixture", lambda: json.loads(ipc("geometryTest", "resources")).get("cpu") == 24)
                         time.sleep(0.3)
@@ -357,6 +373,8 @@ else:
                     opened = wait_for("panel fractional ratio", lambda: next(
                         (item for item in [geometry(name)]
                          if abs(item.get("surfaceRatio", 0) - scale) < 0.01), None))
+                    if name == "energy":
+                        assert (layer["w"], layer["h"]) == (384, 316), (scale, layer)
                     if name == "clipboard":
                         assert (layer["w"], layer["h"]) == (min(768, width - 16), min(500, height - 16)), (scale, layer)
                         assert abs(layer["x"] + layer["w"] / 2 - width / 2) <= 1, (scale, layer)
@@ -421,6 +439,13 @@ else:
             fields = ("width", "height", "x", "y", "transform")
             assert tuple(before[key] for key in fields) == tuple(after[key] for key in fields), (before, after)
             print("scale change preserved mode, position and rotation on second output", flush=True)
+            if shutil.which("swaylock"):
+                # This is the disposable compositor's last operation. Never use the host socket.
+                assert (base / "runtime" / env["WAYLAND_DISPLAY"]).is_socket()
+                assert not Path(env["WAYLAND_DISPLAY"]).is_absolute()
+                subprocess.run(["/usr/bin/python3", str(visual / "straight-bar/power.py"), "lock"],
+                               env=env, check=True, timeout=6, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                print("Private Wayland lock acquired on two outputs", flush=True)
         except Exception:
             for name in ("labwc", "hyprland", "shell"):
                 log = base / f"{name}.log"

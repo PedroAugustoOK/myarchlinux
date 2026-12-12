@@ -905,7 +905,7 @@ TestCase {
         compare(clipboard.width, Math.min(768, data.width - 16))
         compare(clipboard.height, Math.min(500, data.height - 16))
         if (data.width > 320)
-            verify(findChild(clipboard.contentItem, "clipboardHistory").height >= 350)
+            tryVerify(() => findChild(clipboard.contentItem, "clipboardHistory").height >= 350)
         fuzzyCompare(clipboard.x + clipboard.width / 2, data.width / 2, 1)
         fuzzyCompare(clipboard.y + clipboard.height / 2, data.height / 2, 1)
         compare(clipboard.filteredEntries.length, 4)

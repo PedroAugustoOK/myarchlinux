@@ -6,6 +6,8 @@ import "appearance"
 Rectangle {
     id: bar
 
+    property var powerInfo: ({})
+    readonly property bool hasBattery: powerInfo.percent !== undefined
     property int activeWorkspace: 2
     property list<int> occupiedWorkspaces: [2, 4, 7]
     property list<int> urgentWorkspaces: []
@@ -324,6 +326,7 @@ Rectangle {
                 { name: "wifi", label: "Wi-Fi", glyph: "\ue63e" },
                 { name: "bluetooth", label: "Bluetooth", glyph: "\ue1a7" },
                 { name: "volume", label: "Volume", glyph: "\ue050" },
+                { name: "energy", label: qsTr("Energia e bateria"), glyph: "" },
                 { name: "monitor", label: "Monitor", glyph: "\uef5b" },
                 { name: "resources", label: qsTr("Monitor de recursos"), glyph: "\uf2db" }
             ]
@@ -332,11 +335,13 @@ Rectangle {
                 id: statusItem
 
                 required property var modelData
-                readonly property bool opensPanel: ["ai", "wifi", "bluetooth", "volume", "monitor", "notifications", "resources"].includes(modelData.name)
+                readonly property bool opensPanel: ["ai", "wifi", "bluetooth", "volume", "energy", "monitor", "notifications", "resources"].includes(modelData.name)
                 objectName: modelData.name
-                width: bar.statusWidth
+                visible: modelData.name !== "energy" || bar.hasBattery
+                width: modelData.name === "energy" && !bar.hasBattery ? 0 : bar.statusWidth
                 height: bar.height
                 text: {
+                    if (modelData.name === "energy") return ""
                     if (modelData.name === "notifications" && bar.notificationsMuted)
                         return "\ue7f6"
                     if (modelData.name === "volume" && (bar.audioMuted || (bar.audioState === "available" && bar.volumeBars === 0)))
@@ -393,6 +398,15 @@ Rectangle {
                 Keys.onReturnPressed: bar.panelRequested(modelData.name)
                 Keys.onEnterPressed: bar.panelRequested(modelData.name)
                 Keys.onSpacePressed: bar.panelRequested(modelData.name)
+                BatteryIcon {
+                    anchors.centerIn: parent
+                    width: bar.compact ? 15 : 19
+                    height: width
+                    visible: statusItem.modelData.name === "energy"
+                    percent: bar.powerInfo.percent ?? 0
+                    charging: bar.powerInfo.state === 1
+                    ink: statusItem.color
+                }
                 // Wi-Fi arcs show signal strength without relying on optional glyphs.
                 Canvas {
                     id: wifiSignal
@@ -450,13 +464,14 @@ Rectangle {
                         Rectangle {
                             required property int index
                             width: 2; height: 3 + index * 2
-                            anchors.bottom: parent.bottom
+                            anchors.bottom: parent ? parent.bottom : undefined
                             color: index < bar.volumeBars ? bar.activeColor : DesktopTheme.colors.muted
                             opacity: index < bar.volumeBars ? 1 : 0.35
                         }
                     }
                 }
                 readonly property string tooltipText: {
+                    if (modelData.name === "energy") return bar.powerInfo.percent + "%"
                     if (modelData.name === "wifi" && bar.wifiState === "connected" && bar.wifiNetworkName !== "")
                         return bar.wifiNetworkName
                     if (modelData.name === "volume" && bar.audioState === "available"
@@ -466,7 +481,7 @@ Rectangle {
                 }
                 HoverHandler {
                     id: statusHover
-                    enabled: ["wifi", "bluetooth", "volume"].includes(statusItem.modelData.name)
+                    enabled: ["wifi", "bluetooth", "volume", "energy"].includes(statusItem.modelData.name)
                     onHoveredChanged: {
                         if (hovered) bar.hoveredStatusItem = statusItem
                         else if (bar.hoveredStatusItem === statusItem) bar.hoveredStatusItem = null

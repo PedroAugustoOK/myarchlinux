@@ -43,6 +43,12 @@ for key, data in pairs({
 end
 
 bind("SUPER + CTRL + C", hl.dsp.exec_cmd(ipc .. "panel toggle capture"), "Abrir menu de captura")
+bind("XF86KbdBrightnessUp", hl.dsp.exec_cmd(ipc .. "power run kbd-up"), "Aumentar luz do teclado", { locked = true, repeating = true })
+bind("XF86KbdBrightnessDown", hl.dsp.exec_cmd(ipc .. "power run kbd-down"), "Reduzir luz do teclado", { locked = true, repeating = true })
+bind("XF86KbdLightOnOff", hl.dsp.exec_cmd(ipc .. "power run kbd-toggle"), "Alternar luz do teclado", { locked = true })
+bind("SUPER + CTRL + P", hl.dsp.exec_cmd(ipc .. "panel toggle energy"), "Energia e bateria")
+bind("SUPER + CTRL + L", hl.dsp.exec_cmd("python3 " .. quote_shell(shell_dir .. "power.py") .. " lock"), "Bloquear sessão")
+bind("SUPER + CTRL + I", hl.dsp.exec_cmd(ipc .. "power run awake"), "Alternar manter acordado")
 bind("SUPER + CTRL + K", hl.dsp.exec_cmd(ipc .. "panel toggle shortcuts"), "Mostrar atalhos de teclado")
 bind("SUPER + CTRL + T", hl.dsp.exec_cmd(ipc .. "panel toggle themes"), "Escolher tema")
 bind("SUPER + CTRL + Space", hl.dsp.exec_cmd(ipc .. "panel toggle wallpapers"), "Escolher papel de parede")

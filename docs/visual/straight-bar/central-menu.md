@@ -14,8 +14,9 @@ panels are connected where available. **Configuração → Atalhos de teclado**
 opens the [live shortcuts window](shortcuts/README.md). Package and system actions that have no
 live implementation are marked **Em breve** and cannot be activated. The
 fixture preview can expose simulated installer surfaces; these are not live
-package management. The System submenu is a visual placeholder: no logout,
-lock, suspend, hibernate, restart or poweroff operation is triggered by it.
+package management. The System submenu now opens the saver, requests a lock and
+offers sleep according to [session capabilities](../../project/notebook-power.md).
+Disk hibernation remains disabled. Logout, restart and poweroff remain placeholders.
 
 The source image remains in the owner's Downloads directory as
 `NOVOS-extraidos-2026-12-09/menu_central_rounded_sharp.png` (SHA-256

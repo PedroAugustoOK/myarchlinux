@@ -106,7 +106,7 @@ def run(labwc_root, render_node):
             "DBUS_SESSION_BUS_ADDRESS": f"unix:path={base}/no-session-bus",
             "DBUS_SYSTEM_BUS_ADDRESS": f"unix:path={base}/no-system-bus",
             "HYPRLAND_NO_SD_VARS": "1", "HYPRLAND_NO_RT": "1", "GSETTINGS_BACKEND": "memory",
-            "MYARCH_LAUNCHER": "session", "MYARCH_MONITORS": "hyprland",
+            "MYARCH_POWER": "disabled", "MYARCH_LAUNCHER": "session", "MYARCH_MONITORS": "hyprland",
             "MYARCH_NOTIFICATIONS": "disabled", "MYARCH_THEME_TEST_NO_RETINT": "1",
             "QT_QUICK_BACKEND": "software",
         }
@@ -188,7 +188,7 @@ def run(labwc_root, render_node):
 
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             initial = wait_for("live shortcut snapshot", lambda: state if
-                               (state := shortcut_state())["visible"] and len(state["entries"]) == 73 else None)
+                               (state := shortcut_state())["visible"] and len(state["entries"]) == 79 else None)
             assert not initial["error"]
             assert any(entry["description"] == "Abrir terminal" for entry in initial["entries"])
             user = base / "config/hypr/bindings.lua"
@@ -210,7 +210,7 @@ def run(labwc_root, render_node):
             assert shortcut_state()["samples"] == closed["samples"]
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             wait_for("shortcut panel reopened", lambda: state if
-                     (state := shortcut_state())["visible"] and len(state["entries"]) == 74 else None)
+                     (state := shortcut_state())["visible"] and len(state["entries"]) == 80 else None)
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             user.unlink()
             assert command("hyprctl", "reload") == "ok"
@@ -355,8 +355,8 @@ def run(labwc_root, render_node):
             old_shapes = binding_shapes()
             replace_tree()
             updated_shapes = binding_shapes()
-            new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64), ("O", 64), ("PAGE_UP", 64), ("PAGE_DOWN", 64)} or (shape[1] in (81, 89) and shape[2] == 64)]
-            assert len(new_shapes) == 12
+            new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("XF86KBDBRIGHTNESSUP", 0), ("XF86KBDBRIGHTNESSDOWN", 0), ("XF86KBDLIGHTONOFF", 0), ("P", 68), ("L", 68), ("I", 68), ("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64), ("O", 64), ("PAGE_UP", 64), ("PAGE_DOWN", 64)} or (shape[1] in (81, 89) and shape[2] == 64)]
+            assert len(new_shapes) == 18
             assert [shape for shape in updated_shapes if shape not in new_shapes] == old_shapes, "existing bindings changed"
             assert all(item.get("has_description") for item in json.loads(command("hyprctl", "-j", "binds")))
             print("System tree exchange, previous binding comparison and final reload passed")

@@ -38,7 +38,8 @@ Popup {
             { title: qsTr("Volume"), glyph: "\ue050", target: "volume" },
             { title: qsTr("Monitores"), glyph: "\uef5b", target: "monitor" },
             { title: qsTr("Monitor de recursos"), glyph: "\uf2db", nerd: true, target: "resources" },
-            { title: qsTr("Atalhos de teclado"), glyph: "\ue312", target: "shortcuts" }
+            { title: qsTr("Atalhos de teclado"), glyph: "\ue312", target: "shortcuts" },
+            { title: qsTr("Energia e bateria"), glyph: "\ue1a3", target: "energy" }
         ] },
         { title: qsTr("Instalar"), glyph: "\uf090", separator: true, children: [
             { title: qsTr("Pacotes oficiais"), glyph: "\uf090", target: "packages", shortcut: "F8" },
@@ -48,10 +49,10 @@ Popup {
         { title: qsTr("Remover"), glyph: "\uf1f8", nerd: true, unavailable: true },
         { title: qsTr("Atualizar"), glyph: "\uf053", unavailable: true },
         { title: qsTr("Sistema"), glyph: "\uf8c7", separator: true, children: [
-            { title: qsTr("Proteção de tela"), glyph: "\uef5b", unavailable: true },
-            { title: qsTr("Bloquear"), glyph: "\ue899", unavailable: true },
-            { title: qsTr("Suspender"), glyph: "\ue1a3", separator: true, unavailable: true },
-            { title: qsTr("Hibernar"), glyph: "\ue1a3", unavailable: true },
+            { title: qsTr("Proteção de tela"), glyph: "\uef5b", target: "screensaver", unavailable: menu.availableTargets === null },
+            { title: qsTr("Bloquear"), glyph: "\ue899", target: "lock", unavailable: menu.availableTargets === null },
+            { title: qsTr("Suspender"), glyph: "\ue1a3", separator: true, target: "suspend", unavailable: menu.availableTargets === null },
+            { title: menu.availableTargets && !menu.availableTargets.includes("hibernate") ? qsTr("Hibernar · sem retomada") : qsTr("Hibernar"), glyph: "\ue1a3", target: "hibernate", unavailable: menu.availableTargets === null },
             { title: qsTr("Sair"), glyph: "\ue9ba", separator: true, unavailable: true },
             { title: qsTr("Reiniciar"), glyph: "\uf053", unavailable: true },
             { title: qsTr("Desligar"), glyph: "\uf8c7", unavailable: true }

@@ -6,9 +6,14 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Notebook power and session protection.** The [energy panel and idle controls](docs/project/notebook-power.md)
+  are deployed with TuneD, UPower, swayidle and swaylock. Physical unlock,
+  sleep and dock acceptance remain open. Disk hibernation is deferred by
+  owner choice. See the [active round](docs/project/current-task.md).
+
 - **Clipboard window size.** The deployed clipboard window is 768 × 500
   logical pixels when space permits, with a taller history list. It remains
-  centered and bounded by the output; [verification and recovery](docs/project/current-task.md)
+  centered and bounded by the output; [verification and recovery](https://github.com/PedroAugustoOK/myarchlinux/blob/6eb5c3e/docs/project/current-task.md)
   are recorded for the active round. Physical review remains open.
 
 - **Circular workspace shortcuts.** Super+Page Up and Super+Page Down cycle
@@ -83,7 +88,7 @@ maps the design, tests and evidence.
   files and final `myarch.lua`. The unused generated example was archived.
   A personal monitor rule keeps the notebook at 100% on reload. Tiled windows use a measured 10 logical pixel gap between borders, screen edges and the reserved bar. Live theme
   changes respect personal border colors. The [61 shortcuts](docs/project/hyprland-keybindings.md)
-  were preserved through migration. The new shortcuts-window binding brings the count to 68 before the new Super+O binding; 73 are now registered without duplicate key combinations or configuration errors.
+  were preserved through migration. The new shortcuts-window binding brings the count to 68 before the new Super+O binding; 79 are now registered without duplicate key combinations or configuration errors.
   The [earlier regression](docs/audits/2026-12-11-hyprland-bindings-regression.md)
   and recovery are recorded separately. Five application roles are read at
   launch. The future picker, music selection and physical checks remain open.
@@ -111,7 +116,7 @@ maps the design, tests and evidence.
   refinement has not been deployed.
 - **Clipboard.** The [clipboard guide](docs/visual/straight-bar/clipboard/README.md)
   covers universal shortcuts, the live private text/PNG history, deletion,
-  sensitive hints and limitations. The panel and 73 bindings are deployed.
+  sensitive hints and limitations. The panel and 79 bindings are deployed.
   Physical workflow acceptance and automatic clipboard restoration are open.
 - **Capture menu.** Super+Ctrl+C opens the centered capture menu with
   screenshot, recording, OCR and color selection. The

@@ -21,6 +21,19 @@ ShellRoot {
     property url selectedWallpaper: ""
     readonly property url desktopWallpaper: String(selectedWallpaper).startsWith("file:") ? selectedWallpaper : ""
 
+    PowerService {
+        id: powerService
+        onInfoChanged: {
+            if (info.lowAlert) lowBattery.restart()
+            if (info.keyboard >= 0) shell.currentBar?.levelDisplay.showBrightness(info.keyboard)
+            if (info.keyboard === -1) shell.currentBar?.levelDisplay.showBrightnessError("Teclado indisponível")
+        }
+        live: shell.desktopAppearance && Quickshell.env("MYARCH_POWER") !== "disabled"
+    }
+
+    Timer { id: lowBattery; interval: 10000 }
+    Timer { id: outputsChangedTimer; interval: 500; onTriggered: powerService.request("outputs") }
+
     property bool designRefreshPending: false
 
     function refreshWindowDesign(): void {
@@ -36,6 +49,7 @@ ShellRoot {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
+            if (["monitoradded", "monitorremoved"].includes(event.name)) outputsChangedTimer.restart()
             if (event.name === "configreloaded")
                 shell.refreshWindowDesign()
         }
@@ -420,7 +434,7 @@ ShellRoot {
             readonly property var panels: Object.assign(
                 { archMenu, capture, record, calendar, clipboard, wifi, bluetooth, volume, monitor, resources, shortcuts,
                     notifications, ai: agent, systemTray: tray },
-                shell.desktopAppearance ? { themes, wallpapers } : {})
+                shell.desktopAppearance ? { themes, wallpapers, energy } : {})
             screen: modelData
             anchors {
                 top: true
@@ -486,6 +500,7 @@ ShellRoot {
                 anchors.fill: parent
                 clockDate: systemClock.date
                 activePanel: Object.keys(barWindow.panels).find(name => barWindow.panels[name].visible) ?? ""
+                powerInfo: powerService.info
                 archMenuEnabled: true
                 notificationsMuted: notificationsPanel.doNotDisturb
                 audioMuted: barWindow.audio?.muted ?? false
@@ -521,7 +536,7 @@ ShellRoot {
                         Hyprland.dispatch(`workspace ${workspace}`)
                 }
                 onPanelRequested: name => barWindow.togglePanel(name,
-                    ["archMenu", "capture", "calendar", "notifications", "ai", "resources"].includes(name))
+                    ["archMenu", "capture", "calendar", "notifications", "ai", "resources", "energy"].includes(name))
             }
 
             PanelWindow {
@@ -589,7 +604,7 @@ ShellRoot {
 
             PanelWindow {
                 screen: barWindow.screen
-                visible: !!notificationBackend.item?.banner && !notifications.visible
+                visible: lowBattery.running || (!!notificationBackend.item?.banner && !notifications.visible)
                 anchors.top: true
                 anchors.right: true
                 margins.top: bar.height + barWindow.margins.top + 8
@@ -607,9 +622,9 @@ ShellRoot {
                     id: bannerContent
                     anchors.fill: parent
                     fontFamily: bar.textFamily
-                    title: notificationBackend.item?.banner?.summary || notificationBackend.item?.banner?.appName || ""
-                    message: notificationBackend.item?.banner?.body ?? ""
-                    progress: typeof notificationBackend.item?.banner?.hints?.value === "number"
+                    title: lowBattery.running ? qsTr("Bateria baixa") : notificationBackend.item?.banner?.summary || notificationBackend.item?.banner?.appName || ""
+                    message: lowBattery.running ? qsTr("%1% · Conecte o carregador").arg(powerService.info.percent) : (notificationBackend.item?.banner?.body ?? "")
+                    progress: lowBattery.running ? powerService.info.percent : typeof notificationBackend.item?.banner?.hints?.value === "number"
                         ? notificationBackend.item.banner.hints.value : -1
                 }
             }
@@ -739,10 +754,12 @@ ShellRoot {
                     compact: archMenu.screen.height < 260
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
-                    availableTargets: Object.keys(barWindow.panels).concat(["launcher"])
+                    availableTargets: Object.keys(barWindow.panels).concat(["launcher"], powerService.actions)
                     showPreviewShortcuts: false
                     onOpenRequested: target => {
-                        if (target === "launcher")
+                        if (powerService.actions.includes(target))
+                            powerService.request(target)
+                        else if (target === "launcher")
                             barWindow.toggleLauncher()
                         else
                             barWindow.togglePanel(target, true)
@@ -1138,6 +1155,27 @@ ShellRoot {
 
                 active: Quickshell.env("MYARCH_AUDIO") === "pipewire"
                 source: "PipeWireAudio.qml"
+            }
+
+            BarPanelSurface {
+                id: energy
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight + barWindow.margins.top
+                preferredWidth: 384
+                preferredHeight: (powerService.info.percent === undefined ? 166 : 240)
+                    + (powerService.info.limit !== undefined ? 38 : 0)
+                    + (powerService.info.limit && powerService.info.source === "ac" && powerService.info.percent < 100 ? 38 : 0)
+                    + (powerService.info.error ? 38 : 0)
+                WlrLayershell.namespace: "myarch-energy"
+                panel: PowerPanel {
+                    parent: energy.contentItem
+                    width: parent.width
+                    height: parent.height
+                    dataSource: powerService.info
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
+                    onRequested: action => powerService.request(action)
+                }
             }
 
             BarPanelSurface {
