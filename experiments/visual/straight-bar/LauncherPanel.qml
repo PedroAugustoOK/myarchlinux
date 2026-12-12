@@ -16,7 +16,7 @@ Popup {
     property string activationError: ""
     property string activatingName: ""
     readonly property bool activating: activatingName !== ""
-    readonly property string statusText: activationError || (activating ? qsTr("Starting app…") : catalogStatus)
+    readonly property string statusText: activationError || (activating ? "" : catalogStatus)
 
     readonly property var fixtureApplications: [
         { name: "Firefox", color: "#eb9a72", size: 16, radius: 8 },
