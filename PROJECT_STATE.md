@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Compact wireless proposal.** A [static Wi-Fi and Bluetooth preview](docs/visual/straight-bar/wireless/README.md#compact-proposal-for-review) awaits owner visual feedback. It uses fictitious data and is not deployed.
+- **Compact wireless panels.** The owner authorized deployment of the [compact proposal](docs/visual/straight-bar/wireless/README.md#compact-implementation-and-recovery). The original installed files were backed up and the implementation passed isolated Qt checks; deployment is blocked on administrative authentication and live verification.
 
 - **Clean Arch setup.** GitHub publication works. The
   [initial configuration round](https://github.com/PedroAugustoOK/myarchlinux/blob/2d574f6/docs/project/current-task.md) records the

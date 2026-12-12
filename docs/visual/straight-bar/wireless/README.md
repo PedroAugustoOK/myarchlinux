@@ -55,3 +55,26 @@ repository root. It uses Qt Quick Test with offscreen software rendering and
 isolated HOME, XDG and D-Bus paths. The image is rendered at scale 1. Actual
 font readability, long content, dynamic sizing, all states, input behavior and
 physical display acceptance remain to be checked if the proposal is adopted.
+
+## Compact implementation and recovery
+
+The repository now contains a compact implementation for owner testing: 320 px
+surfaces, 17 px headings, 14 px primary rows and content-dependent height
+bounded at 560 px, with scrolling. The Qt fixture suite verifies selection,
+keyboard flows and synthetic short and long lists. The live installation has
+not yet been updated: administrative authentication is unavailable to Codex.
+The private compositor test also remains pending because its Labwc prerequisite
+is unavailable on this machine.
+
+Before the attempted deployment, the five installed files were copied and
+byte-compared at
+`~/.local/state/myarchlinux/backups/wireless-before-compact-igVlUfXM/`.
+The prepared `scripts/deploy-compact-wireless.py` checks the original installed
+file hashes, makes a complete snapshot, exchanges directories atomically and
+triggers the previous shell watcher. It was tested only with an isolated
+filesystem fixture. After deployment it prints the full snapshot path. For
+recovery, compare current files and preserve subsequent changes, then follow
+the [snapshot exchange procedure](../themes/theme-system.md#validation-and-recovery)
+with the printed backup directory and `names = ('straight-bar',)`. The
+exchange swaps the backup and current directory; verify the shell and the
+wireless panels afterward. Do not overwrite later work blindly.

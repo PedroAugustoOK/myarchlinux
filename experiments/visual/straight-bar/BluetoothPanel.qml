@@ -26,8 +26,6 @@ RadioPanel {
             radioEnabled = value
     }
     showBack: selectedDevice !== null
-    preferredHeight: showBack ? 360 : Math.min(560, Math.max(190,
-        132 + devices.length * 46 + (deviceGroups.length > 1 ? 36 : 0)))
 
     property var bluetoothStatus: null
     property string selectedName
@@ -352,7 +350,7 @@ RadioPanel {
 
             PanelButton {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 49
+                Layout.preferredHeight: 40
                 text: bluetooth.selectedDevice?.name ?? ""
                 detail: bluetooth.selectedDevice?.state === "connected" ? qsTr("Conectado")
                     : bluetooth.selectedDevice ? bluetooth.stateLabel(bluetooth.selectedDevice) : ""
@@ -475,9 +473,9 @@ RadioPanel {
     component PanelButton: RadioRow {
         fontFamily: bluetooth.fontFamily
         iconFamily: bluetooth.iconFamily
-        textPixelSize: bluetooth.width < 330 ? 15 : 18
-        glyphPixelSize: 20
+        textPixelSize: 14
+        glyphPixelSize: 19
         glyphColor: selected ? bluetooth.accent : bluetooth.muted
-        implicitHeight: detail ? 56 : 46
+        implicitHeight: detail ? 46 : 38
     }
 }

@@ -21,7 +21,7 @@ ColumnLayout {
             required property var modelData
 
             Layout.fillWidth: true
-            implicitHeight: 44
+            implicitHeight: 36
 
             RowLayout {
                 anchors.fill: parent
@@ -34,7 +34,7 @@ ColumnLayout {
                     text: line.modelData[0]
                     color: DesktopTheme.colors.muted
                     font.family: details.fontFamily
-                    font.pixelSize: 17
+                    font.pixelSize: 13
                     elide: Text.ElideRight
                 }
                 Text {
@@ -42,7 +42,7 @@ ColumnLayout {
                     text: line.modelData[1]
                     color: DesktopTheme.colors.foreground
                     font.family: "monospace"
-                    font.pixelSize: 14
+                    font.pixelSize: 12
                     horizontalAlignment: Text.AlignRight
                     elide: Text.ElideRight
                 }

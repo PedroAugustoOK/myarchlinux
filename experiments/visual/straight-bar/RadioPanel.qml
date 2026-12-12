@@ -23,9 +23,10 @@ Popup {
     signal backRequested()
     signal powerRequested(bool enabled)
     property string disabledTitle: title + " desativado"
-    property int preferredHeight: 520
-    readonly property int preferredWidth: 384
-    readonly property int panelHeight: radioEnabled ? preferredHeight : 172
+    readonly property int preferredWidth: 320
+    readonly property int panelHeight: Math.min(560, Math.max(172,
+        Math.ceil(padding * 2 + header.implicitHeight + 12 + scroll.bodyHeight
+                  + (status.visible ? status.implicitHeight + 12 : 0))))
     readonly property color raised: DesktopTheme.colors.raised
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color muted: DesktopTheme.colors.muted
@@ -33,7 +34,7 @@ Popup {
 
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(panelHeight, parent.height - y - 8)
-    padding: width < 330 ? 14 : 22
+    padding: width < 300 ? 12 : 16
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -56,7 +57,8 @@ Popup {
         spacing: 12
 
         RowLayout {
-            spacing: 10
+            id: header
+            spacing: 8
 
             RadioRow {
                 id: backButton
@@ -72,15 +74,15 @@ Popup {
 
             Item {
                 visible: !panel.showBack
-                implicitWidth: 26
-                implicitHeight: 34
+                implicitWidth: 22
+                implicitHeight: 28
 
                 Text {
                     anchors.centerIn: parent
                     text: panel.glyph
                     color: panel.accent
                     font.family: panel.iconFamily
-                    font.pixelSize: 22
+                    font.pixelSize: 19
                 }
             }
 
@@ -93,7 +95,7 @@ Popup {
                     text: panel.title
                     color: panel.foreground
                     font.family: panel.fontFamily
-                    font.pixelSize: 20
+                    font.pixelSize: 17
                     font.weight: Font.Medium
                     elide: Text.ElideRight
                 }
@@ -124,8 +126,8 @@ Popup {
                 }
 
                 indicator: Rectangle {
-                    implicitWidth: 46
-                    implicitHeight: 24
+                    implicitWidth: 38
+                    implicitHeight: 20
                     y: (radioSwitch.height - height) / 2
                     color: radioSwitch.checked ? panel.accent : panel.raised
                     border.color: radioSwitch.checked ? panel.foreground : panel.accent
@@ -134,7 +136,7 @@ Popup {
                     Rectangle {
                         x: radioSwitch.checked ? parent.width - width - 4 : 4
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 16
+                        width: 12
                         height: width
                         color: radioSwitch.checked ? DesktopTheme.colors.frame : DesktopTheme.colors.muted
                     }
@@ -153,6 +155,7 @@ Popup {
         }
 
         Text {
+            id: status
             Layout.fillWidth: true
             visible: panel.statusMessage !== ""
             text: panel.statusMessage

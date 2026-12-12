@@ -2077,7 +2077,7 @@ TestCase {
 
         const connection = findChild(wifi.contentItem, "wifiConnection")
         verify(connection)
-        tryCompare(connection, "height", 49)
+        tryCompare(connection, "height", 40)
         grabImage(preview.contentItem)
         mouseClick(connection, connection.width / 2, connection.height / 2)
         tryCompare(wifi, "selectedNetwork", wifi.connectedNetwork)
@@ -2254,6 +2254,33 @@ TestCase {
                 requestedPassword = password
             }
         }
+    }
+
+    function test_wireless_compact_dynamic_height() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 800 })
+        verify(preview)
+        const backend = createTemporaryObject(wifiStatusFixture, test)
+        backend.writable = true
+        backend.entries = [backend.entries[0]]
+        const wifi = findChild(preview, "wifiPanel")
+        wifi.networkStatus = backend
+        wifi.open()
+        tryCompare(wifi, "opened", true)
+        tryCompare(wifi, "width", 320)
+        tryVerify(() => wifi.panelHeight > 172 && wifi.panelHeight < 300)
+        const shortHeight = wifi.panelHeight
+        const entries = [backend.entries[0]]
+        for (let index = 0; index < 20; index++)
+            entries.push({ name: "Test " + index, connected: false, security: "Aberta" })
+        backend.entries = entries
+        tryCompare(wifi, "panelHeight", 560)
+        verify(wifi.panelHeight > shortHeight)
+        const viewport = findChild(wifi.contentItem, "wifiPanelScroll").contentItem
+        tryVerify(() => viewport.contentHeight > viewport.height)
+        backend.entries = [entries[0]]
+        tryCompare(wifi, "panelHeight", shortHeight)
     }
 
     function test_wifi_networkmanager_state() {

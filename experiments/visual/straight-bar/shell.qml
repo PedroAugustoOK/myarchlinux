@@ -1132,6 +1132,7 @@ ShellRoot {
             BarPanelSurface {
                 id: wifi
 
+                preferredWidth: wifiPanel.preferredWidth
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredHeight: wifiPanel.panelHeight
@@ -1159,6 +1160,7 @@ ShellRoot {
             BarPanelSurface {
                 id: bluetooth
 
+                preferredWidth: bluetoothPanel.preferredWidth
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredHeight: bluetoothPanel.panelHeight

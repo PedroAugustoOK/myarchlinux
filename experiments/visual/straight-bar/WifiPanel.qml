@@ -31,15 +31,6 @@ RadioPanel {
             radioEnabled = value
     }
     showBack: addingNetwork || selectedNetwork !== ""
-    preferredHeight: {
-        if (networkStatus)
-            return selectedNetwork ? 520 : 390
-        if (addingNetwork)
-            return 192
-        if (!selectedNetwork)
-            return 390
-        return featuredConnected ? (showDemoDiagnostics ? 560 : 370) : 300
-    }
 
     property var networkStatus: null
     property bool backendLoadFailed: false
@@ -215,7 +206,7 @@ RadioPanel {
                 id: connectedRow
                 objectName: "wifiConnection"
                 Layout.fillWidth: true
-                Layout.preferredHeight: 49
+                Layout.preferredHeight: 40
                 text: wifi.featuredNetwork
                 detail: ""
                 detailColor: wifi.featuredConnected ? DesktopTheme.colors.success : wifi.muted
@@ -588,16 +579,16 @@ RadioPanel {
     component PanelButton: RadioRow {
         fontFamily: wifi.fontFamily
         iconFamily: wifi.iconFamily
-        textPixelSize: wifi.width < 330 ? 15 : 18
-        glyphPixelSize: 20
+        textPixelSize: 14
+        glyphPixelSize: 19
         glyphColor: selected ? wifi.accent : wifi.muted
-        implicitHeight: detail ? 56 : 46
+        implicitHeight: detail ? 46 : 38
     }
 
     component SectionLabel: Text {
         color: wifi.muted
         font.family: wifi.fontFamily
-        font.pixelSize: 16
+        font.pixelSize: 12
     }
 
     component SecondaryLabel: Text {

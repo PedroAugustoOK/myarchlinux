@@ -20,3 +20,33 @@ content height with scrolling. Preserve detail, disabled, pairing and keyboard
 flows. Run isolated Qt and relevant compositor checks, review the diff, deploy
 only the reviewed files, verify reload and report physical acceptance as pending.
 Do not publish private network or device information.
+
+## Checkpoint: administrative authentication required
+
+The five original installed files (`shell.qml`, `WifiPanel.qml`,
+`BluetoothPanel.qml`, `RadioPanel.qml`, `RadioDetails.qml`) were copied to
+`~/.local/state/myarchlinux/backups/wireless-before-compact-igVlUfXM/` and each
+was byte-compared with the installed original. No live files were changed.
+The compact implementation is ready in the repository: 320 px surfaces,
+smaller header and rows, and height derived from content with a 560 px cap.
+Existing back, toggle, detail and scroll behavior is retained in the code.
+
+`python -m unittest discover -s tests -p 'test_straight_bar_preview.py' -v`
+passed 57 Qt cases on Qt 6.12.1 in the isolated offscreen runner, including
+short and long Wi-Fi lists and existing wireless keyboard and synthetic backend
+flows. The deployment script was exercised on a disposable installation:
+exchange, retained backup and rejection of a changed original passed. Review
+of the implementation and `git diff --check` found no blocking static issue.
+The Labwc-based private compositor check was not run: the required Labwc tree
+is absent. Real services, compositor geometry, reload and physical interaction
+remain unverified.
+
+`sudo -n true` reports that a password is required. The owner already authorized
+deployment; this is an authentication blocker, not a request for another product
+decision. Next, the owner can run `sudo python3
+/home/dev/myarchlinux/scripts/deploy-compact-wireless.py` on the notebook,
+then Codex should verify the reload and live shell before claiming deployment.
+The script checks the original hashes and stops if the installed files changed;
+it prints a complete snapshot path for the documented recovery procedure.
+
+- **Status** Blocked on local administrative authentication and subsequent live verification.
