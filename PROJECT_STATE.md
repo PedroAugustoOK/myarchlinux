@@ -6,6 +6,8 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Portable charge control.** The [active round](docs/project/current-task.md) adds capability-based charge selection.
+
 - **Power menu review.** The [active round](docs/project/current-task.md) records deployed keyboard navigation, bounded extra actions and charge-limit reporting. Hardware changes remain untested.
 
 - **Resource and power surfaces.** The resource monitor icon sits just right of
