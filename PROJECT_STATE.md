@@ -6,6 +6,8 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Power menu review.** The [active round](docs/project/current-task.md) checks the reported interaction defects against the notebook study and square design.
+
 - **Resource and power surfaces.** The resource monitor icon sits just right of
   the clock with its panel below. The battery is the rightmost status icon and
   its panel follows the owner's square reference with its extra actions in a secondary menu. The [active round](docs/project/current-task.md)
