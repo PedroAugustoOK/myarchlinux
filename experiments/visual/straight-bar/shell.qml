@@ -1161,9 +1161,7 @@ ShellRoot {
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredWidth: 384
-                preferredHeight: (powerService.info.percent === undefined ? 215 : 292)
-                    + (powerService.info.limit !== undefined ? 50 : 0)
-                    + (powerService.info.limit && powerService.info.source === "ac" && powerService.info.percent < 100 ? 32 : 0)
+                preferredHeight: (powerService.info.percent === undefined ? 210 : 326)
                     + (powerService.info.error ? 32 : 0)
                 WlrLayershell.namespace: "myarch-energy"
                 panel: PowerPanel {

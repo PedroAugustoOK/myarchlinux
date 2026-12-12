@@ -12,6 +12,10 @@ the next adapter start if the condition is still present. Restoration requires
 the adapter and a working UPower service. Check the actual hardware after any
 change. The inspected driver reported 80 while UPower reported disabled.
 
+The panel keeps the reference layout. Right-click the panel or use Shift+F10
+to open additional actions for stay awake and one-time full charge. The menu
+shows battery health and up to the eight most recent history samples.
+
 The bar samples on changes and every 30 seconds. A 10-second banner warns
 once at or below 10% during discharge. Charging, full or above 12% rearms it.
 The local state file `$XDG_STATE_HOME/myarchlinux/power.json` stores preferences,

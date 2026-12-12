@@ -84,3 +84,51 @@ colors. Preserve supported actions without implying arbitrary charge thresholds.
 Keep supplemental controls accessible outside the main layout. Verify states,
 keyboard and compact geometry, capture and inspect an isolated preview, back
 up and deploy the corrected panel, then record the physical review limit.
+
+
+## Reference fidelity correction
+
+The corrected panel uses the square reference's compact composition: large
+percentage and outline lightning, monospace charging status, charge bar with
+threshold marker, mode label and framed three-icon selector, then the charge
+limit row and square marker. Colors remain bound to the active theme. Unlike
+an arbitrary slider, the charge limit toggles the UPower-supported threshold;
+its value and marker are shown only when the backend reports them active.
+
+Stay awake, one-time full charge, battery health and up to eight recent history
+samples are available in a secondary menu via right-click or Shift+F10. The
+existing Super+Ctrl+I shortcut remains available. The stored 24-hour sample
+history remains unchanged. A synthetic screenshot was compared visually with
+the owner reference. The focused Qt test passed profile selection, charge
+limit mouse and keyboard actions, right-click menu, stay-awake action and
+Shift+F10. A compact 304 × 204 fixture verified the focused limit scrolls into
+view. Four power policy tests passed. The isolated Wayland suite passed at four scales.
+
+The installed original files matched the comparison base and were copied to
+`~/.local/state/myarchlinux/backups/power-reference-before-u3nuu3zs/`. The
+old installed directory is retained at
+`/usr/local/share/myarchlinux/experiments/visual/.power-reference-nqno8753/`.
+The two installed files match source. The live power window measured 384 × 326
+at (1528, 52), power IPC stayed responsive, and Hyprland reported no config
+errors. No hardware setting was changed.
+
+To recover, preserve later changes, compare the saved directory and use the
+[documented snapshot exchange](../visual/straight-bar/themes/theme-system.md#validation-and-recovery)
+for the straight-bar directory. Trigger the shell reload and verify IPC and
+power state. The separate private backup contains the two original files.
+
+The full Python suite ran 96 tests in 149.725 seconds with four failures,
+two errors and three skips. It reproduced the previous missing `magick`,
+Island focus and geometry, and Wi-Fi state failures. The straight-bar run
+reported 62 Qt passes and the known Wi-Fi failure. The final compact and power
+control tests also passed separately after correcting the limit mouse handler.
+
+**Review:** The visual proportions and element order were compared with the
+owner's square image in an isolated capture. The active theme determines colors.
+The charge control continues to toggle the threshold supported by UPower.
+Visual acceptance on the physical display and actual hardware transitions remain
+open. The supplemental history menu shows recent samples rather than the former
+graph, while the stored history is retained.
+
+**Next action:** The owner reviews the corrected live panel, including the
+secondary actions, and identifies any remaining difference from the reference.

@@ -647,11 +647,42 @@ TestCase {
         mouseClick(profile, profile.width / 2, profile.height / 2)
         compare(action, "power-saver")
         const limit = findChild(panel.contentItem, "powerChargeLimit")
+        tryVerify(() => limit.width > 0 && limit.height > 0)
+        limit.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(action, "limit")
+        action = ""
         mouseClick(limit, limit.width / 2, limit.height / 2)
         compare(action, "limit")
-        const awake = findChild(panel.contentItem, "powerStayAwake")
+        const extra = findChild(panel, "powerExtraMenu")
+        mouseClick(panel.contentItem, 4, 4, Qt.RightButton)
+        tryCompare(extra, "opened", true)
+        const awake = findChild(extra.contentItem, "powerStayAwake")
         mouseClick(awake, awake.width / 2, awake.height / 2)
         compare(action, "awake")
+        limit.forceActiveFocus()
+        keyClick(Qt.Key_F10, Qt.ShiftModifier)
+        tryCompare(extra, "opened", true)
+        extra.close()
+        panel.close()
+    }
+
+    function test_live_power_compact() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../PowerPanel.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const panel = createTemporaryObject(component, test, { parent: test.contentItem,
+            width: 304, height: 204, fontFamily: "sans", iconFamily: "sans",
+            dataSource: {percent: 72, state: 1, source: "ac", limit: true, end: 80,
+                profile: "balanced", profiles: ["power-saver", "balanced", "performance"]} })
+        panel.open()
+        tryCompare(panel, "opened", true)
+        const limit = findChild(panel.contentItem, "powerChargeLimit")
+        limit.forceActiveFocus()
+        tryVerify(() => panel.contentItem.contentItem.contentY > 0)
+        let action = ""
+        panel.requested.connect(value => action = value)
+        keyClick(Qt.Key_Return)
+        compare(action, "limit")
         panel.close()
     }
 

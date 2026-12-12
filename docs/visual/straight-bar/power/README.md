@@ -1,6 +1,6 @@
 # Energy, battery and session designs
 
-The live battery panel follows the square variant of the [December 12 owner reference](owner-energy-reference-2026-12.png). Its charging bar and mode selector show actual UPower and TuneD values. The charge limit row toggles the supported threshold rather than setting arbitrary percentages. Stay awake and one-time full charge remain available. See the [live power guide](../../../project/notebook-power.md).
+The live battery panel follows the square variant of the [December 12 owner reference](owner-energy-reference-2026-12.png). Its charging bar and mode selector show actual UPower and TuneD values. The charge limit row toggles the supported threshold rather than setting arbitrary percentages. Stay awake, one-time full charge and recent history are in the secondary menu, opened with right-click or Shift+F10. See the [live power guide](../../../project/notebook-power.md).
 
 The following captures describe the older fixture preview.
 
