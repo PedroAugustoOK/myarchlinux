@@ -1,46 +1,16 @@
 # Active development round
 
-- **Round** `stay-awake-indicator`
-- **Status** Deployed, physical review pending
-- **Comparison base** `edfcc5e18dce57107246f858f7204044809b9145`
-- **Previous round** [Notebook power](https://github.com/PedroAugustoOK/myarchlinux/blob/edfcc5e/docs/project/current-task.md)
+- **Round** `resource-anchor-power-redesign`
+- **Status** Authorized, implementation pending
+- **Comparison base** `6394e2d9f875bbfeafcd75cd2c10cf015ab200fe`
+- **Previous round** [Stay awake indicator](https://github.com/PedroAugustoOK/myarchlinux/blob/6394e2d/docs/project/current-task.md)
 
-> Vamos adicionar uma confirmação visual para mostrar quando o manter acordado está ativo. Vamos adicionar um simbolo de café do lado esquerdo do relógio.
+> Faça o ícone de monitor do sistema aparecer do lado direito do relógio, também faça o a janela aparecer em baixo dele, assim como as outras janelas (Wifi, bluetooth etc). 
+> Faça o ícone da bateria ser o a mais a direita da bar.
+> Refaça o design na janela de bateria com base no exemplo que deixei na pasta de downloads
 
-The owner authorizes adding and deploying a coffee indicator on the bar. Show it only while the explicit stay-awake setting is active, to the left of the clock. Preserve the clock layout and use existing visual resources. Test both states and compact geometry, back up the installed file, apply directly, verify live behavior and document recovery.
+The owner authorizes moving the resource monitor beside the clock and anchoring its panel below the icon, placing the battery last on the right, and redesigning the energy panel using the supplied sharp reference while preserving functional controls. Previous physical acceptance stays open.
 
-## Delivery and verification
+## Plan and acceptance
 
-Added a small accent-colored coffee cup drawn in QML immediately to the left
-of the centered clock. It is visible only when `powerInfo.awake` is true, not
-when an application independently inhibits idle. It does not intercept pointer
-or keyboard events and has an accessible name. The clock stays centered.
-
-The isolated Qt preview test passed wide and compact cases and verified the
-indicator's visibility and placement for both states. The complete straight-bar
-suite twice exceeded its existing 15-second timeout after passing the wide
-case. The installed file matched the comparison base and was byte-copied to
-`~/.local/state/myarchlinux/backups/awake-indicator-before-6azod87i/TopBar.qml`.
-The reviewed file was installed and matches the source. Live power IPC toggled
-stay awake and restored the prior state. The rendered icon in the live session
-has not been visually inspected.
-
-To recover, preserve later edits and stage the backup as mode 0644 in the
-installed straight-bar directory, rename it over `TopBar.qml`, and verify the
-shell reload and power IPC.
-
-The full Python suite ran 96 tests in 144.280 seconds with four failures,
-two errors and three skips. It reproduced the previously recorded missing
-`magick` and Island visual failures, plus the straight-bar suite's 15-second
-timeout. The straight-bar deadline was increased to 30 seconds after two
-15-second and one 20-second timeout. A separate run finished in 21.633 seconds
-with 60 Qt passes and one failure in `test_wifi_networkmanager_state`; the
-indicator's wide and compact checks passed. This Wi-Fi test failure remains
-unresolved and is outside the indicator change.
-
-**Review:** The indicator uses the existing stay-awake property and leaves the
-clock centered. Live IPC and the installed file were checked. Visual acceptance
-on the physical display remains open.
-
-**Next action:** Check the coffee icon on the physical display while toggling
-stay awake, and investigate any visual discrepancy. Retain the backup.
+Use the new Downloads reference, preserve the current theme and live power behavior, and keep controls usable on small screens. Validate icon order, anchored panel geometry, keyboard interaction and power states in isolated Qt and private Wayland tests. Compare installed files with the base, create a verified backup, deploy the reviewed files directly and check live shell IPC and surface placement. Record verification, limitations and recovery.
