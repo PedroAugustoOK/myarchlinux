@@ -70,3 +70,17 @@ and hardware charge transitions remain for owner review.
 
 **Next action:** Review the live positions and energy panel on the physical
 display and investigate any discrepancy without discarding the snapshots.
+
+## Owner correction and plan
+
+> o design NÃO segue 100% da imagem.
+
+The owner requests closer visual fidelity. The previous delivery added extra
+rows and history to the main surface, omitted the mode group background and
+selected outline, and did not reproduce the charge bars and marker. This
+corrective work remains in the same authorized round. Match the sharp reference
+in layout, proportions, typographic hierarchy and controls, using active theme
+colors. Preserve supported actions without implying arbitrary charge thresholds.
+Keep supplemental controls accessible outside the main layout. Verify states,
+keyboard and compact geometry, capture and inspect an isolated preview, back
+up and deploy the corrected panel, then record the physical review limit.
