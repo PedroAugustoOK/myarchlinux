@@ -77,3 +77,32 @@ the [snapshot exchange procedure](../themes/theme-system.md#validation-and-recov
 with the printed backup directory and `names = ('straight-bar',)`. The
 exchange swaps the backup and current directory; verify the shell and the
 wireless panels afterward. Do not overwrite later work blindly.
+
+## Wi-Fi detail and password states
+
+The Wi-Fi detail panel shows a password field immediately for a new supported
+secured network; saved networks keep their connect and forget actions. The
+connection action and field are disabled while connecting, with progress in the
+divider. On a retryable authentication failure, the empty masked field contains
+**Confira a senha. Tente novamente.** in the error color instead of a separate
+status row. The field height is unchanged between entering and retrying; typing
+clears the inline indication. The eye control can temporarily reveal input and
+returns to masking when the field is cleared. Passwords are cleared after
+submission and when the field closes. NetworkManager's retry reasons include a
+missing secret and authentication timeout, so the message asks the user to check
+the password rather than asserting a particular cause. Other backend messages
+remain separate. The hidden-network workflow remains available.
+
+The owner's local visual reference was inspected read-only; its SHA-256 is
+`d2ff4837f8572e107d9d2ef1bf98b407b4781ea56443359ea448d36ac67160c6`.
+It includes a personal network identifier and is not published here. The
+reference depicts known, new, failed and connecting states; the owner explicitly
+requested the failure message inside the field. The text-entry and retry flow is
+verified with synthetic backends; real network authentication and physical
+review remain pending.
+
+The previous installed `WifiPanel.qml` is saved at
+`~/.local/state/myarchlinux/backups/wifi-detail-before-Vf5GjwlH/WifiPanel.qml`.
+Before recovery compare the installed file and preserve later changes. Restore
+only that file with administrative access, then touch the installed `shell.qml`
+to trigger a reload and verify the shell and Wi-Fi panel.

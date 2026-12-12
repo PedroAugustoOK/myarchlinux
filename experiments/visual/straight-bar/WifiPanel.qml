@@ -23,7 +23,8 @@ RadioPanel {
         : qsTr("O rádio está desligado.")
     radioEnabled: networkStatus ? networkStatus.enabled : true
     radioWritable: !networkStatus || (liveControls && !busy)
-    statusMessage: networkStatus?.message ?? ""
+    statusMessage: networkStatus?.retryPassword && passwordAttemptNetwork === selectedNetwork && enteringPassword
+        ? "" : networkStatus?.message ?? ""
     onPowerRequested: value => {
         if (networkStatus)
             networkStatus.setPower(value)
@@ -36,6 +37,10 @@ RadioPanel {
     property bool backendLoadFailed: false
     property bool addingNetwork: false
     property bool enteringPassword: false
+    property string passwordAttemptNetwork: ""
+    property bool passwordErrorAcknowledged: false
+    readonly property bool passwordError: !!networkStatus?.retryPassword && enteringPassword
+        && passwordAttemptNetwork === selectedNetwork && !passwordErrorAcknowledged
     property bool confirmingForget: false
     property bool showDemoDiagnostics: false
     readonly property bool liveControls: networkStatus?.writable === true
@@ -45,6 +50,8 @@ RadioPanel {
     property string dnsProvider: "DHCP"
     property string notice
     signal overviewFocusRequested(string networkName, bool fromAddForm)
+    signal passwordFocusRequested()
+    signal passwordClearRequested()
     property var demoNetworks: [
         { name: "Rede Demo 5G", detail: "Salva", security: "WPA3-Personal" },
         { name: "Rede Demo 2,4G", detail: "Salva", security: "WPA2-Personal" },
@@ -92,13 +99,22 @@ RadioPanel {
         ignoreUnknownSignals: true
         function onHiddenConnected() { wifi.showOverview() }
         function onRetryPasswordChanged() {
-            if (wifi.selectedEntry?.password && wifi.networkStatus.retryPassword) {
+            if (wifi.selectedEntry?.password && wifi.networkStatus.retryPassword
+                    && wifi.passwordAttemptNetwork === wifi.selectedNetwork) {
+                wifi.passwordErrorAcknowledged = false
                 wifi.enteringPassword = true
+                wifi.passwordClearRequested()
+                Qt.callLater(() => wifi.passwordFocusRequested())
             }
         }
         function onEntriesChanged() {
             if (wifi.selectedNetwork && !wifi.networkStatus.entries.some(entry => entry.name === wifi.selectedNetwork))
                 wifi.showOverview()
+            else if (wifi.enteringPassword && wifi.networkStatus.entries.some(
+                    entry => entry.name === wifi.selectedNetwork && entry.connected)) {
+                wifi.enteringPassword = false
+                wifi.passwordAttemptNetwork = ""
+            }
         }
     }
 
@@ -108,6 +124,8 @@ RadioPanel {
         selectedNetwork = ""
         addingNetwork = false
         enteringPassword = false
+        passwordAttemptNetwork = ""
+        passwordErrorAcknowledged = false
         confirmingForget = false
         resetScroll()
         // Let the overview rows become visible before restoring focus.
@@ -122,13 +140,18 @@ RadioPanel {
     function showNetwork(name: string) {
         selectedNetwork = name
         showDemoDiagnostics = false
-        enteringPassword = false
+        enteringPassword = !!networkStatus && !!selectedEntry?.password && !selectedEntry?.known
+        passwordAttemptNetwork = ""
+        passwordErrorAcknowledged = false
         confirmingForget = false
         if (featuredConnected)
             networkStatus?.refreshDetails?.()
         notice = ""
         resetScroll()
-        focusHeader()
+        if (enteringPassword)
+            Qt.callLater(() => wifi.passwordFocusRequested())
+        else
+            focusHeader()
     }
 
     function networkDescription(entry: var): string {
@@ -168,8 +191,10 @@ RadioPanel {
 
     function submitPassword(password: string): void {
         if (!busy && password.length >= 8) {
+            passwordAttemptNetwork = selectedNetwork
+            passwordErrorAcknowledged = false
             networkStatus.connectNetwork(selectedNetwork, password)
-            enteringPassword = false
+            passwordClearRequested()
         }
     }
 
@@ -327,7 +352,24 @@ RadioPanel {
             visible: wifi.selectedNetwork !== ""
             spacing: 7
 
-            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: wifi.muted; opacity: 0.35 }
+            Rectangle {
+                id: detailDivider
+                Layout.fillWidth: true
+                implicitHeight: wifi.busy ? 2 : 1
+                color: DesktopTheme.colors.divider
+                clip: true
+                Rectangle {
+                    width: detailDivider.width * 0.24
+                    height: parent.height
+                    color: wifi.accent
+                    visible: wifi.busy
+                    NumberAnimation on x {
+                        from: -detailDivider.width * 0.24; to: detailDivider.width
+                        duration: 1200; loops: Animation.Infinite
+                        running: wifi.busy && wifi.visible
+                    }
+                }
+            }
 
             RadioDetails {
                 fontFamily: wifi.fontFamily
@@ -390,6 +432,36 @@ RadioPanel {
                 }
             }
 
+            SecondaryLabel {
+                Layout.fillWidth: true
+                visible: !!wifi.networkStatus && !!wifi.selectedEntry && !wifi.selectedEntry.supported
+                text: qsTr("Use um perfil configurado no NetworkManager para esta segurança.")
+                wrapMode: Text.Wrap
+            }
+
+            PasswordField {
+                id: passwordField
+                objectName: "wifiPassword"
+                visible: wifi.enteringPassword
+                enabled: !wifi.busy
+                error: wifi.passwordError
+                placeholderText: error ? qsTr("Confira a senha. Tente novamente.")
+                    : wifi.busy ? qsTr("Conectando…") : qsTr("Senha da rede")
+                onTextEdited: wifi.passwordErrorAcknowledged = true
+                Connections {
+                    target: wifi
+                    function onPasswordFocusRequested() { if (passwordField.visible && passwordField.enabled) passwordField.focusInput() }
+                    function onPasswordClearRequested() { passwordField.clearSecret() }
+                }
+                onAccepted: wifi.submitPassword(secret)
+                onVisibleChanged: {
+                    if (visible && !wifi.busy)
+                        focusInput()
+                    else if (!visible)
+                        clearSecret()
+                }
+            }
+
             RowLayout {
                 Layout.fillWidth: true
                 visible: !wifi.networkStatus || wifi.liveControls
@@ -399,8 +471,9 @@ RadioPanel {
                 PanelButton {
                     objectName: "wifiNetworkAction"
                     Layout.preferredWidth: Math.min(170, Math.round(wifi.width * 0.42))
-                    enabled: !wifi.busy && (!wifi.networkStatus || wifi.featuredConnected || wifi.selectedEntry?.supported === true)
-                    text: wifi.featuredConnected ? qsTr("Desconectar") : qsTr("Conectar")
+                    enabled: !wifi.busy && (!wifi.networkStatus || wifi.featuredConnected
+                        || (wifi.selectedEntry?.supported === true && (!wifi.enteringPassword || passwordField.acceptable)))
+                    text: wifi.busy ? qsTr("Conectando…") : wifi.featuredConnected ? qsTr("Desconectar") : qsTr("Conectar")
                     fill: wifi.accent
                     textColor: DesktopTheme.colors.frame
                     textAlignment: Text.AlignHCenter
@@ -409,17 +482,18 @@ RadioPanel {
                             wifi.demoConnection = wifi.featuredConnected ? "" : wifi.selectedNetwork
                         } else if (wifi.featuredConnected) {
                             wifi.networkStatus.disconnectNetwork(wifi.selectedNetwork)
-                        } else if (wifi.selectedEntry?.password && !wifi.selectedEntry.known) {
-                            wifi.enteringPassword = true
-                            passwordField.focusInput()
+                        } else if (wifi.enteringPassword) {
+                            wifi.submitPassword(passwordField.secret)
                         } else {
+                            wifi.passwordAttemptNetwork = wifi.selectedNetwork
+                            wifi.passwordErrorAcknowledged = false
                             wifi.networkStatus.connectNetwork(wifi.selectedNetwork, "")
                         }
                     }
                 }
                 PanelButton {
                     objectName: "wifiForget"
-                    visible: !wifi.networkStatus || wifi.selectedEntry?.known === true
+                    visible: !wifi.enteringPassword && (!wifi.networkStatus || wifi.selectedEntry?.known === true)
                     enabled: !wifi.busy
                     text: wifi.confirmingForget ? qsTr("Confirmar remoção") : qsTr("Esquecer")
                     fill: "transparent"
@@ -441,32 +515,6 @@ RadioPanel {
                     }
                 }
                 Item { Layout.fillWidth: true }
-            }
-            SecondaryLabel {
-                Layout.fillWidth: true
-                visible: !!wifi.networkStatus && !!wifi.selectedEntry && !wifi.selectedEntry.supported
-                text: qsTr("Use um perfil configurado no NetworkManager para esta segurança.")
-                wrapMode: Text.Wrap
-            }
-
-            PasswordField {
-                id: passwordField
-                objectName: "wifiPassword"
-                visible: wifi.enteringPassword
-                onAccepted: wifi.submitPassword(secret)
-                onVisibleChanged: {
-                    if (visible)
-                        focusInput()
-                    else
-                        clearSecret()
-                }
-            }
-
-            PanelButton {
-                visible: wifi.enteringPassword
-                enabled: passwordField.acceptable && !wifi.busy
-                text: qsTr("Conectar com senha")
-                onClicked: wifi.submitPassword(passwordField.secret)
             }
         }
 
@@ -556,23 +604,68 @@ RadioPanel {
     }
 
     component PasswordField: TextField {
+        id: input
+        property bool error: false
+        property bool revealSecret: false
         readonly property string secret: text
         readonly property bool acceptable: text.length >= 8
         Layout.fillWidth: true
-        echoMode: TextInput.Password
+        echoMode: revealSecret ? TextInput.Normal : TextInput.Password
         inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
         Accessible.name: qsTr("Senha da rede")
+        Accessible.description: error ? qsTr("Falha de autenticação. Confira a senha.") : ""
         placeholderText: qsTr("Senha da rede")
         color: wifi.foreground
-        placeholderTextColor: wifi.muted
+        placeholderTextColor: error ? DesktopTheme.colors.error : wifi.muted
         font.family: wifi.fontFamily
+        font.pixelSize: 13
+        implicitHeight: 38
+        leftPadding: 10
         maximumLength: 64
+        rightPadding: 42
+        background: Rectangle {
+            color: DesktopTheme.colors.raised
+            border.color: input.error ? DesktopTheme.colors.error : input.activeFocus ? wifi.accent : DesktopTheme.colors.border
+            border.width: input.error || input.activeFocus ? 2 : 1
+        }
+        ToolButton {
+            objectName: input.objectName + "Reveal"
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: 36; height: parent.height
+            enabled: input.enabled
+            Accessible.name: input.revealSecret ? qsTr("Ocultar senha") : qsTr("Mostrar senha")
+            contentItem: Canvas {
+                id: eye
+                implicitWidth: 20; implicitHeight: 20
+                onPaint: {
+                    const ctx = getContext("2d")
+                    ctx.reset()
+                    const x = width / 2, y = height / 2
+                    ctx.strokeStyle = wifi.muted
+                    ctx.lineWidth = 1.5
+                    ctx.beginPath()
+                    ctx.moveTo(x - 8, y)
+                    ctx.quadraticCurveTo(x, y - 8, x + 8, y)
+                    ctx.quadraticCurveTo(x, y + 8, x - 8, y)
+                    ctx.stroke()
+                    ctx.beginPath()
+                    ctx.arc(x, y, 2.5, 0, Math.PI * 2)
+                    ctx.stroke()
+                    if (input.revealSecret) {
+                        ctx.beginPath(); ctx.moveTo(x - 7, y + 7); ctx.lineTo(x + 7, y - 7); ctx.stroke()
+                    }
+                }
+                Connections { target: input; function onRevealSecretChanged() { eye.requestPaint() } }
+            }
+            onClicked: { input.revealSecret = !input.revealSecret; input.forceActiveFocus() }
+        }
         onVisibleChanged: {
             if (!visible)
-                clear()
+                clearSecret()
         }
 
-        function clearSecret() { clear() }
+        function clearSecret() { clear(); revealSecret = false }
         function focusInput() { forceActiveFocus() }
     }
 

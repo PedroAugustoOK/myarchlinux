@@ -2242,6 +2242,7 @@ TestCase {
             property string message
             property string requestedPassword
             property string requestedNetwork
+            property bool retryPassword: false
             property string interfaceName: "test-wifi"
             property var entries: [
                 { name: "Connected test", connected: true, known: true, signal: 78, security: "Wpa2Psk" },
@@ -2252,6 +2253,9 @@ TestCase {
             function connectNetwork(name, password) {
                 requestedNetwork = name
                 requestedPassword = password
+                retryPassword = false
+                message = ""
+                busy = true
             }
         }
     }
@@ -2325,26 +2329,76 @@ TestCase {
 
         backend.writable = true
         tryCompare(toggle, "enabled", true)
+        wait(50)
         toggle.forceActiveFocus()
+        tryCompare(toggle, "activeFocus", true)
         keyClick(Qt.Key_Space)
         tryCompare(toggle, "checked", false)
         keyClick(Qt.Key_Space)
         tryCompare(toggle, "checked", true)
 
+        backend.entries = backend.entries.concat({ name: "Known test", password: true, known: true,
+            supported: true, signal: 60, security: "Wpa2Psk" })
+        wifi.showNetwork("Known test")
+        compare(wifi.enteringPassword, false)
+        const knownAction = findChild(wifi.contentItem, "wifiNetworkAction")
+        knownAction.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(backend.requestedNetwork, "Known test")
+        compare(backend.requestedPassword, "")
+        compare(backend.busy, true)
+        backend.message = "Authentication failed"
+        backend.retryPassword = true
+        backend.busy = false
+        tryCompare(wifi, "enteringPassword", true)
+        tryCompare(findChild(wifi.contentItem, "wifiPassword"), "error", true)
+        wifi.showOverview()
+        backend.retryPassword = false
+        backend.message = ""
+        backend.entries = backend.entries.filter(entry => entry.name !== "Known test")
+
         backend.entries = backend.entries.concat({ name: "Secured test", password: true,
             supported: true, signal: 55, security: "Wpa2Psk" })
         wifi.showNetwork("Secured test")
         const action = findChild(wifi.contentItem, "wifiNetworkAction")
-        action.forceActiveFocus()
-        keyClick(Qt.Key_Space)
         const password = findChild(wifi.contentItem, "wifiPassword")
         tryCompare(password, "activeFocus", true)
         compare(password.echoMode, TextInput.Password)
+        compare(action.enabled, false)
         password.text = "fixture-password"
+        tryCompare(action, "enabled", true)
+        const heightBefore = wifi.panelHeight
         keyClick(Qt.Key_Return)
         compare(backend.requestedNetwork, "Secured test")
         compare(backend.requestedPassword, "fixture-password")
         compare(password.text, "")
+        compare(password.visible, true)
+        compare(password.enabled, false)
+        compare(action.text, "Conectando…")
+        backend.message = "Authentication failed"
+        backend.retryPassword = true
+        backend.busy = false
+        tryCompare(password, "enabled", true)
+        tryCompare(password, "activeFocus", true)
+        compare(password.error, true)
+        compare(wifi.statusMessage, "")
+        compare(wifi.panelHeight, heightBefore)
+        verify(password.placeholderText.includes("senha"))
+        keyClick(Qt.Key_N)
+        compare(password.error, false)
+        password.text = "new-password"
+        compare(wifi.statusMessage, "")
+        const reveal = findChild(password, "wifiPasswordReveal")
+        mouseClick(reveal, reveal.width / 2, reveal.height / 2)
+        compare(password.echoMode, TextInput.Normal)
+        keyClick(Qt.Key_Return)
+        compare(backend.requestedPassword, "new-password")
+        compare(password.text, "")
+        compare(password.echoMode, TextInput.Password)
+        backend.busy = false
+        backend.entries = backend.entries.map(entry => entry.name === "Secured test"
+            ? Object.assign({}, entry, { connected: true }) : Object.assign({}, entry, { connected: false }))
+        tryCompare(wifi, "enteringPassword", false)
 
         backend.enabled = false
         backend.available = false

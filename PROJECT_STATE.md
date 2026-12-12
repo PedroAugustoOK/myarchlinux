@@ -6,6 +6,8 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Wi-Fi detail states.** The [compact password and retry flow](docs/visual/straight-bar/wireless/README.md#wi-fi-detail-and-password-states) is deployed with a verified previous-file backup. Fixture tests passed; real network and physical review remain pending.
+
 - **Bar window proportions.** The [active round](docs/project/current-task.md) records density adjustments, a verified live reload and the previous shell snapshot. Owner physical acceptance remains pending.
 
 - **Compact wireless panels.** The owner authorized deployment of the [compact proposal](docs/visual/straight-bar/wireless/README.md#compact-implementation-and-recovery). The original installed files were backed up, the compact files match the installed shell and the owner reported that the appearance looked good. Comprehensive interaction and multi-output checks remain open.
