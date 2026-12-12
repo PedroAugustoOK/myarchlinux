@@ -459,7 +459,7 @@ Rectangle {
                     height: width
                     visible: statusItem.modelData.name === "energy"
                     percent: bar.powerInfo.percent ?? 0
-                    charging: bar.powerInfo.state === 1
+                    charging: bar.powerInfo.state === 1 && !bar.powerInfo.atLimit
                     ink: statusItem.color
                 }
                 // Wi-Fi arcs show signal strength without relying on optional glyphs.

@@ -2,7 +2,7 @@
 import importlib.util
 from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 module = Path(__file__).resolve().parents[1] / "experiments/visual/straight-bar/power.py"
 spec = importlib.util.spec_from_file_location("power", module)
@@ -46,10 +46,25 @@ class NotebookPower(unittest.TestCase):
             lock.assert_not_called()
             sleep.assert_not_called()
 
+    def test_limit_reading_distinguishes_zero_rate_from_charging(self):
+        bus = Mock()
+        bus.get_object.return_value.EnumerateDevices.return_value = ["battery"]
+        item = dict(Type=2, PowerSupply=True, IsPresent=True, Percentage=80, State=1,
+                    EnergyRate=0, Capacity=96, TimeToFull=0, ChargeThresholdSupported=True,
+                    ChargeThresholdEnabled=True, ChargeEndThreshold=80)
+        with patch.object(power, "properties", side_effect=lambda obj, iface:
+                          item if iface.endswith(".Device") else {"OnBattery": False}):
+            self.assertTrue(power.battery(bus)[0]["atLimit"])
+            item["EnergyRate"] = 1
+            self.assertFalse(power.battery(bus)[0]["atLimit"])
+            item["ChargeEndThreshold"] = 255
+            self.assertNotIn("end", power.battery(bus)[0])
+            item["ChargeThresholdSupported"] = False
+            self.assertNotIn("limit", power.battery(bus)[0])
+
     def test_profiles_follow_source_and_one_time_charge_restores(self):
         import tempfile
         from types import SimpleNamespace
-        from unittest.mock import Mock
 
         status = dict(source="ac", lid=False, percent=85, state=1, limit=True, end=80)
         device = Mock()
@@ -62,6 +77,7 @@ class NotebookPower(unittest.TestCase):
         service.login = SimpleNamespace(CanSuspend=lambda **kw: "no", CanHibernate=lambda **kw: "no")
         service.previous = service.inhibitors = None
         service.last_lid = False
+        service.unplugged_at = None
         service.state = {"battery": "power-saver"}
         service.error = ""
         with tempfile.TemporaryDirectory() as folder, patch.object(power, "STATE", Path(folder)/"power.json"), \
@@ -73,12 +89,31 @@ class NotebookPower(unittest.TestCase):
             service.refresh("once")
             self.assertFalse(status["limit"])
             self.assertTrue(service.state["once"])
-            status.update(source="battery", state=2)
-            service.refresh()
+            with patch.object(power.GLib, "timeout_add"), patch.object(power.time, "monotonic") as clock:
+                clock.return_value = 0
+                status.update(source="battery", state=2)
+                service.refresh()
+                self.assertFalse(status["limit"])
+                status.update(source="ac", state=1)
+                service.refresh()
+                service.recheck_source()
+                self.assertTrue(service.state["once"])
+                status.update(source="battery", state=2)
+                service.refresh()
+                clock.return_value = 2.1
+                self.assertFalse(service.recheck_source())
             self.assertTrue(status["limit"])
             self.assertFalse(service.state["once"])
             self.assertEqual(props["ActiveProfile"], "power-saver")
             status.update(source="ac", state=2)
             service.refresh()
             self.assertEqual(props["ActiveProfile"], "performance")
+            self.assertEqual(service.error, "")
+            service.refresh("limit")
+            self.assertFalse(status["limit"])
+            device.EnableChargeThreshold.side_effect = power.dbus.DBusException("denied")
+            service.refresh("limit")
+            self.assertTrue(service.error)
+            self.assertFalse(status["limit"])
+            service.refresh()
             self.assertEqual(service.error, "")

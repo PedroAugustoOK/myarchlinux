@@ -13,6 +13,8 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [energy menu repair](docs/project/current-task.md) is deployed. Keyboard navigation, compact actions and AC threshold reporting passed targeted checks. Physical profile switching and charge-limit acceptance remain open.
+
 Statuses incorporate later updates to the historical audit; resolved means only the documented scope. The quality gate still contains a Stage 32-era V23-02 OPEN statement; the later Stage 35 compact-geometry update supersedes it. Evidence links describe the original observations and any subsequent updates.
 
 | ID | Area and status | Priority | Dependency and next action |

@@ -634,7 +634,7 @@ TestCase {
         const component = Qt.createComponent(Qt.resolvedUrl("../PowerPanel.qml"))
         compare(component.status, Component.Ready, component.errorString())
         const panel = createTemporaryObject(component, test, { parent: test.contentItem,
-            width: 384, height: 374, fontFamily: "sans", iconFamily: "sans",
+            width: 384, height: 326, fontFamily: "sans", iconFamily: "sans",
             dataSource: {percent: 72, state: 1, source: "ac", limit: true, end: 80,
                 profile: "balanced", profiles: ["power-saver", "balanced", "performance"]} })
         verify(panel !== null)
@@ -664,6 +664,43 @@ TestCase {
         keyClick(Qt.Key_F10, Qt.ShiftModifier)
         tryCompare(extra, "opened", true)
         extra.close()
+        panel.close()
+    }
+
+    function test_live_power_states() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../PowerPanel.qml"))
+        const snapshot = {percent: 80, state: 1, source: "ac", limit: true, end: 80, atLimit: true,
+            history: Array(8).fill({value: 100}), profile: "balanced", profiles: ["power-saver", "balanced"]}
+        const panel = createTemporaryObject(component, test, { parent: test.contentItem,
+            width: 304, height: 204, fontFamily: "sans", iconFamily: "sans", dataSource: snapshot })
+        let action = ""
+        panel.requested.connect(value => action = value)
+        panel.open()
+        tryCompare(panel, "opened", true)
+        compare(panel.statusText, "limite de carga atingido")
+        const saver = findChild(panel.contentItem, "powerProfile-power-saver")
+        keyClick(Qt.Key_Right)
+        tryCompare(saver, "activeFocus", true)
+        panel.dataSource = JSON.parse(JSON.stringify(snapshot))
+        verify(saver.activeFocus)
+        keyClick(Qt.Key_Return)
+        compare(action, "power-saver")
+        const more = findChild(panel.contentItem, "powerMore")
+        more.forceActiveFocus()
+        tryCompare(panel.contentItem.contentItem, "contentY", 0)
+        mouseClick(more)
+        const extra = findChild(panel, "powerExtraMenu")
+        tryCompare(extra, "opened", true)
+        verify(extra.width <= panel.availableWidth && extra.height <= panel.availableHeight)
+        const history = findChild(extra.contentItem, "powerHistory")
+        verify(history.lineCount > 1 && history.width <= extra.availableWidth)
+        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Return)
+        compare(action, "once")
+        tryCompare(extra, "opened", false)
+        panel.dataSource = {source: "ac", profiles: []}
+        verify(!findChild(panel.contentItem, "powerChargeLimit").visible)
+        verify(!findChild(panel.contentItem, "powerProfileGroup").visible)
         panel.close()
     }
 

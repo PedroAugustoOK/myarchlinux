@@ -6,11 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Power menu review.** The [active round](docs/project/current-task.md) checks the reported interaction defects against the notebook study and square design.
+- **Power menu review.** The [active round](docs/project/current-task.md) records deployed keyboard navigation, bounded extra actions and charge-limit reporting. Hardware changes remain untested.
 
 - **Resource and power surfaces.** The resource monitor icon sits just right of
   the clock with its panel below. The battery is the rightmost status icon and
-  its panel follows the owner's square reference with its extra actions in a secondary menu. The [active round](docs/project/current-task.md)
+  its panel follows the owner's square reference with its extra actions in a secondary menu. The [design round](https://github.com/PedroAugustoOK/myarchlinux/blob/93df3b7/docs/project/current-task.md)
   records deployment, checks and recovery. Physical review remains open.
 
 - **Stay awake indicator.** A coffee icon appears to the left of the clock

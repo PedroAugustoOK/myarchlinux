@@ -57,7 +57,14 @@ def battery(bus):
                   watts=round(item["EnergyRate"], 1), health=round(item["Capacity"]),
                   seconds=int(item["TimeToFull"] if item["State"] == 1 else item["TimeToEmpty"]))
     if obj and item.get("ChargeThresholdSupported"):
-        result.update(limit=bool(item["ChargeThresholdEnabled"]), end=int(item["ChargeEndThreshold"]))
+        result["limit"] = bool(item["ChargeThresholdEnabled"])
+        end = int(item.get("ChargeEndThreshold", 0))
+        if 0 < end <= 100:
+            result["end"] = end
+            # Some firmware keeps reporting Charging at zero rate on AC.
+            result["atLimit"] = (result["limit"] and source == "ac" and end < 100
+                                 and item["Percentage"] >= end and item["EnergyRate"] == 0
+                                 and item["State"] in (1, 4, 5))
     return result, obj
 
 
@@ -117,6 +124,7 @@ class Service:
         self.inhibitors = None
         self.error = ""
         self.pending = False
+        self.unplugged_at = None
         session = dbus.SessionBus()
         if session.request_name(SAVER, dbus.bus.NAME_FLAG_DO_NOT_QUEUE) == dbus.bus.REQUEST_NAME_REPLY_PRIMARY_OWNER:
             self.inhibitors = Inhibitors(session, self.schedule)
@@ -136,15 +144,20 @@ class Service:
         self.refresh()
         return False
 
+    def recheck_source(self):
+        if self.unplugged_at is not None:
+            self.refresh()
+        return False
+
     def command(self, stream, condition):
         line = stream.readline()
         if not line:
             sys.exit(0)
-        self.error = ""
         self.refresh(line.strip())
         return True
 
     def refresh(self, action=""):
+        self.error = ""
         before = json.dumps(self.state)
         config = read(CONFIG)
         data = dict(awake=bool(self.state.get("awake")), inhibited=bool(self.inhibitors and self.inhibitors.clients))
@@ -177,6 +190,14 @@ class Service:
             data.update(status)
             alert, restore = automatic(self.state, data)
             data["lowAlert"] = alert
+            # USB-C renegotiation can briefly look like an unplug.
+            if restore and data["source"] == "battery" and data.get("percent", 0) < 100 and data.get("state") != 4:
+                if self.unplugged_at is None:
+                    self.unplugged_at = time.monotonic()
+                    GLib.timeout_add(2050, self.recheck_source)
+                restore = time.monotonic() - self.unplugged_at >= 2
+            else:
+                self.unplugged_at = None
             if self.last_lid != data["lid"] or action == "outputs":
                 self.last_lid = data["lid"]
                 update_lid(data["lid"])
@@ -195,9 +216,10 @@ class Service:
                     raise ValueError()
                 enable = bool(restore or (action == "limit" and not data["limit"]))
                 device.EnableChargeThreshold(enable, dbus_interface=UP + ".Device", timeout=5)
-                data.update(battery(self.bus)[0])
-                if data["limit"] != enable:
+                confirmed, _ = battery(self.bus)
+                if confirmed.get("limit") != enable:
                     raise ValueError()
+                data.update(confirmed)
                 self.state["once"] = not enable and action == "once"
         except (dbus.DBusException, KeyError, ValueError, OSError):
             self.error = "Confira a bateria e a permissão de carga"
@@ -211,6 +233,8 @@ class Service:
                 desired = action if action in KNOWN else None
                 if not desired and self.previous != data["source"]:
                     desired = self.state.get(data["source"])
+                if desired and desired not in data["profiles"]:
+                    raise ValueError()
                 if desired in data["profiles"]:
                     obj.Set(PP, "ActiveProfile", dbus.String(desired), dbus_interface=dbus.PROPERTIES_IFACE, timeout=4)
                     data["profile"] = properties(obj, PP)["ActiveProfile"]
@@ -219,7 +243,7 @@ class Service:
                     self.state[data["source"]] = desired
                 self.previous = data["source"]
         except (dbus.DBusException, KeyError, ValueError):
-            self.error = "Perfil de energia indisponível"
+            self.error = self.error or "Perfil de energia indisponível"
         if before != json.dumps(self.state):
             try:
                 STATE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)

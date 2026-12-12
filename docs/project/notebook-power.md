@@ -12,15 +12,21 @@ the next adapter start if the condition is still present. Restoration requires
 the adapter and a working UPower service. Check the actual hardware after any
 change. The inspected driver reported 80 while UPower reported disabled.
 
-The panel keeps the reference layout. Right-click the panel or use Shift+F10
+Use Left and Right to focus an available profile and Enter or Space to apply it.
+Click the limit row or focus it with Tab and press Space to toggle the hardware limit.
+The panel reports the limit reached when AC is connected, the enabled threshold
+below 100% is reached, the rate is zero and the battery reports charging, full
+or pending charge. A brief USB-C interruption must persist for two seconds
+before the one-time charge is cancelled on unplug.
+
+Use the three dots, right-click the panel or press Shift+F10
 to open additional actions for stay awake and one-time full charge. The menu
 shows battery health and up to the eight most recent history samples.
 
 The bar samples on changes and every 30 seconds. A 10-second banner warns
 once at or below 10% during discharge. Charging, full or above 12% rearms it.
 The local state file `$XDG_STATE_HOME/myarchlinux/power.json` stores preferences,
-alert status and up to 288 five-minute samples over 24 hours. The chart shows
-charge percentage. Power and time estimates appear only for positive values.
+alert status and up to 288 five-minute samples over 24 hours. The secondary menu shows recent percentages. Power and time estimates appear only for positive values.
 
 ## Session
 

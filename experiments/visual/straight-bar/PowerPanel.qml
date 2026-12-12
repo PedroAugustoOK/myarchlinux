@@ -14,6 +14,7 @@ Popup {
     readonly property bool battery: info.percent !== undefined
     readonly property var names: ({"power-saver": qsTr("economia"), "balanced": qsTr("equilibrado"), "performance": qsTr("desempenho")})
     readonly property string statusText: {
+        if (info.atLimit) return qsTr("limite de carga atingido")
         const states = ["", qsTr("carregando"), qsTr("em uso"), qsTr("vazia"), qsTr("carga completa"), qsTr("carga pausada"), qsTr("em espera")]
         const minutes = Math.ceil((info.seconds || 0) / 60)
         const duration = minutes ? Math.floor(minutes / 60) + "h" + String(minutes % 60).padStart(2, "0") : ""
@@ -23,31 +24,91 @@ Popup {
     focus: true
     closePolicy: Popup.CloseOnEscape
     background: PanelFrame {}
-    onOpened: profileGroup.forceActiveFocus()
+    function focusProfile() {
+        for (let i = 0; i < profiles.count; ++i) {
+            const button = profiles.itemAt(i)
+            if (button?.visible && button.modelData === info.profile) {
+                button.forceActiveFocus()
+                return
+            }
+        }
+        more.forceActiveFocus()
+    }
+    onOpened: focusProfile()
+    onAboutToHide: extraMenu.close()
     TapHandler { acceptedButtons: Qt.RightButton; onTapped: extraMenu.open() }
-    Menu {
+
+    component ActionButton: Button {
+        id: actionButton
+        Layout.fillWidth: true
+        implicitHeight: Math.max(36, implicitContentHeight + 12)
+        background: Rectangle {
+            color: actionButton.hovered || actionButton.activeFocus ? DesktopTheme.colors.selected : DesktopTheme.colors.tile
+        }
+        contentItem: Text {
+            text: actionButton.text
+            font.family: panel.fontFamily
+            font.pixelSize: 14
+            color: DesktopTheme.colors.foreground
+            verticalAlignment: Text.AlignVCenter
+            wrapMode: Text.Wrap
+        }
+        Keys.onReturnPressed: click()
+        Keys.onEnterPressed: click()
+    }
+
+    Popup {
         id: extraMenu
         objectName: "powerExtraMenu"
-        MenuItem {
-            objectName: "powerStayAwake"
-            text: panel.info.awake ? qsTr("Desativar manter acordado") : qsTr("Manter acordado")
-            onTriggered: panel.requested("awake")
+        parent: panel.contentItem
+        width: parent.width
+        height: Math.min(parent.height, details.implicitHeight + 2 * padding)
+        y: (parent.height - height) / 2
+        padding: 12
+        focus: true
+        modal: true
+        background: PanelFrame {}
+        onOpened: {
+            detailView.contentItem.contentY = 0
+            awake.forceActiveFocus()
         }
-        MenuItem {
-            visible: !!panel.info.limit && panel.info.source === "ac" && panel.info.percent < 100
-            text: qsTr("Carregar até 100% uma vez")
-            onTriggered: panel.requested("once")
-        }
-        MenuItem {
-            enabled: false
-            visible: panel.battery
-            text: qsTr("Saúde da bateria: %1%").arg(panel.info.health ?? "—")
-        }
-        MenuItem {
-            enabled: false
-            visible: panel.battery
-            text: qsTr("Histórico de carga (até 24 h): %1").arg(
-                (panel.info.history || []).slice(-8).map(sample => sample.value + "%").join(" · ") || "—")
+        contentItem: ScrollView {
+            id: detailView
+            clip: true
+            contentWidth: availableWidth
+            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+            ColumnLayout {
+                id: details
+                width: detailView.availableWidth
+                spacing: 6
+                ActionButton {
+                    id: awake
+                    objectName: "powerStayAwake"
+                    text: panel.info.awake ? qsTr("Desativar manter acordado") : qsTr("Manter acordado")
+                    onClicked: { extraMenu.close(); panel.requested("awake") }
+                    KeyNavigation.down: once.visible ? once : awake
+                }
+                ActionButton {
+                    id: once
+                    objectName: "powerOnce"
+                    visible: !!panel.info.limit && panel.info.source === "ac" && panel.info.percent < 100
+                    text: qsTr("Carregar até 100% uma vez")
+                    onClicked: { extraMenu.close(); panel.requested("once") }
+                    KeyNavigation.up: awake
+                }
+                Text {
+                    objectName: "powerHistory"
+                    Layout.fillWidth: true
+                    visible: panel.battery
+                    font.family: panel.fontFamily
+                    font.pixelSize: 13
+                    color: DesktopTheme.colors.muted
+                    wrapMode: Text.Wrap
+                    text: qsTr("Saúde da bateria: %1%").arg(panel.info.health ?? "—")
+                        + "\n" + qsTr("Últimas leituras: %1").arg(
+                            (panel.info.history || []).slice(-8).map(sample => sample.value + "%").join(" · ") || "—")
+                }
+            }
         }
     }
 
@@ -78,7 +139,7 @@ Popup {
                     color: DesktopTheme.colors.foreground
                 }
                 Canvas {
-                    visible: panel.info.state === 1
+                    visible: panel.info.state === 1 && !panel.info.atLimit
                     Layout.preferredWidth: 18
                     Layout.preferredHeight: 22
                     property color ink: DesktopTheme.colors.accent
@@ -93,6 +154,27 @@ Popup {
                     }
                 }
                 Item { Layout.fillWidth: true }
+                ToolButton {
+                    id: more
+                    onActiveFocusChanged: if (activeFocus) view.contentItem.contentY = 0
+                    objectName: "powerMore"
+                    Layout.preferredWidth: 32
+                    Layout.preferredHeight: 32
+                    Accessible.name: qsTr("Mais opções de energia")
+                    onClicked: extraMenu.open()
+                    Keys.onReturnPressed: click()
+                    Keys.onEnterPressed: click()
+                    background: Rectangle {
+                        color: more.hovered || more.activeFocus ? DesktopTheme.colors.tile : "transparent"
+                    }
+                    contentItem: Text {
+                        text: "•••"
+                        font.pixelSize: 12
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        color: DesktopTheme.colors.muted
+                    }
+                }
             }
             Text {
                 objectName: "powerStatus"
@@ -100,7 +182,7 @@ Popup {
                 Layout.topMargin: 3
                 visible: text !== ""
                 text: panel.statusText
-                elide: Text.ElideRight
+                wrapMode: Text.Wrap
                 font.family: "monospace"
                 font.pixelSize: 13
                 color: DesktopTheme.colors.muted
@@ -114,7 +196,7 @@ Popup {
                 color: DesktopTheme.colors.divider
                 Rectangle { height: parent.height; width: parent.width * Math.max(0, Math.min(100, panel.info.percent ?? 0)) / 100; color: DesktopTheme.colors.accent }
                 Rectangle {
-                    visible: panel.info.limit === true
+                    visible: panel.info.limit === true && !!panel.info.end
                     x: Math.max(0, Math.min(parent.width - width, parent.width * (panel.info.end ?? 0) / 100))
                     y: -4; width: 1; height: 13; color: DesktopTheme.colors.muted
                 }
@@ -133,7 +215,7 @@ Popup {
                 Layout.topMargin: 10
                 Layout.preferredHeight: 48
                 color: DesktopTheme.colors.tile
-                focus: true
+                visible: (panel.info.profiles || []).length > 0
                 Accessible.role: Accessible.Grouping
                 Accessible.name: qsTr("Modo de energia")
                 RowLayout {
@@ -141,9 +223,26 @@ Popup {
                     anchors.margins: 4
                     spacing: 0
                     Repeater {
-                        model: panel.info.profiles || []
+                        id: profiles
+                        // Keep focus when the adapter refreshes its JSON snapshot.
+                        model: ["power-saver", "balanced", "performance"]
                         Button {
                             required property string modelData
+                            required property int index
+                            visible: (panel.info.profiles || []).includes(modelData)
+                            onActiveFocusChanged: if (activeFocus) view.contentItem.contentY = Math.max(0, profileGroup.y + profileGroup.height - view.availableHeight)
+                            function move(step) {
+                                for (let n = 1; n <= profiles.count; ++n) {
+                                    const next = profiles.itemAt((index + step * n + profiles.count) % profiles.count)
+                                    if (next.visible) { next.forceActiveFocus(); return }
+                                }
+                            }
+                            Keys.onLeftPressed: move(-1)
+                            Keys.onRightPressed: move(1)
+                            Keys.onReturnPressed: click()
+                            Keys.onEnterPressed: click()
+                            Accessible.checkable: true
+                            Accessible.checked: modelData === panel.info.profile
                             objectName: "powerProfile-" + modelData
                             Layout.fillWidth: true
                             Layout.fillHeight: true
@@ -151,8 +250,8 @@ Popup {
                             onClicked: panel.requested(modelData)
                             background: Rectangle {
                                 color: parent.modelData === panel.info.profile ? DesktopTheme.colors.frame : "transparent"
-                                border.color: parent.activeFocus ? DesktopTheme.colors.accent : DesktopTheme.colors.border
-                                border.width: parent.modelData === panel.info.profile || parent.activeFocus ? 1 : 0
+                                border.color: parent.visualFocus ? DesktopTheme.colors.accent : DesktopTheme.colors.border
+                                border.width: parent.modelData === panel.info.profile || parent.visualFocus || parent.hovered ? 1 : 0
                             }
                             contentItem: Text {
                                 text: ({"power-saver": "\uf06c", "balanced": "\uf24e", "performance": "\uf135"})[parent.modelData] || ""
@@ -172,7 +271,7 @@ Popup {
                 visible: panel.info.limit !== undefined
                 Layout.fillWidth: true
                 Layout.topMargin: 25
-                Layout.preferredHeight: 50
+                Layout.preferredHeight: limitLabels.implicitHeight + 33
                 activeFocusOnTab: true
                 onActiveFocusChanged: if (activeFocus && view.contentItem)
                     view.contentItem.contentY = Math.max(0, y + height - view.availableHeight)
@@ -186,17 +285,42 @@ Popup {
                 Keys.onEnterPressed: panel.requested("limit")
                 MouseArea {
                     anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    hoverEnabled: true
+                    ToolTip.visible: containsMouse && !extraMenu.visible
+                    ToolTip.delay: 450
+                    ToolTip.text: panel.info.limit ? qsTr("Desativar limite") : qsTr("Ativar limite")
                     acceptedButtons: Qt.LeftButton
                     onClicked: panel.requested("limit")
                 }
-                Text { anchors.left: parent.left; anchors.top: parent.top; text: qsTr("Limite de carga"); color: DesktopTheme.colors.muted; font.family: panel.fontFamily; font.pixelSize: 13 }
-                Text { anchors.right: parent.right; anchors.top: parent.top; text: panel.info.once ? qsTr("Carga completa única") : panel.info.limit ? panel.info.end + "%" : qsTr("Desativado"); color: DesktopTheme.colors.accent; font.family: "monospace"; font.pixelSize: 13 }
+                RowLayout {
+                    id: limitLabels
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    Text {
+                        text: qsTr("Limite de carga")
+                        color: DesktopTheme.colors.muted
+                        font.family: panel.fontFamily
+                        font.pixelSize: 13
+                    }
+                    Text {
+                        objectName: "powerLimitValue"
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                        wrapMode: Text.Wrap
+                        text: panel.info.once ? qsTr("Carga única") : panel.info.limit ?
+                            (panel.info.end ? panel.info.end + "%" : qsTr("Ativado")) : qsTr("Desativado")
+                        color: DesktopTheme.colors.accent
+                        font.family: "monospace"
+                        font.pixelSize: 13
+                    }
+                }
                 Rectangle {
                     anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
                     height: 5; color: DesktopTheme.colors.divider
                     Rectangle { height: parent.height; width: panel.info.limit ? parent.width * Math.max(0, Math.min(100, panel.info.end ?? 0)) / 100 : 0; color: DesktopTheme.colors.accent }
                     Rectangle {
-                        visible: panel.info.limit === true
+                        visible: panel.info.limit === true && !!panel.info.end
                         width: 12; height: 12; y: -3.5
                         x: Math.max(0, Math.min(parent.width - width, parent.width * (panel.info.end ?? 0) / 100 - width / 2))
                         color: DesktopTheme.colors.frame; border.width: 2; border.color: DesktopTheme.colors.accent
