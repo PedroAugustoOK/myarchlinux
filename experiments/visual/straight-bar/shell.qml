@@ -1005,7 +1005,7 @@ ShellRoot {
                         clipboardPasteTimer.restart()
                     }
                     pasteAfter = false
-                    if (!clipboardList.running) clipboardList.running = true
+                    if (clipboardList.running) clipboardList.write("refresh\n")
                 }
             }
             Timer {
@@ -1042,23 +1042,29 @@ ShellRoot {
             }
             Process {
                 id: clipboardList
-                command: ["/usr/bin/python3", Quickshell.shellDir + "/clipboard_history.py", "list"]
-                stdout: StdioCollector { id: clipboardReply }
-                onExited: (code, status) => {
-                    if (code === 0) {
-                        try { clipboardPanel.entries = JSON.parse(clipboardReply.text) }
-                        catch (error) { clipboardPanel.feedback = qsTr("Histórico indisponível") }
-                    } else {
-                        clipboardPanel.feedback = qsTr("Histórico indisponível")
+                command: ["/usr/bin/python3", Quickshell.shellDir + "/clipboard_history.py", "watch"]
+                stdinEnabled: true
+                running: shell.desktopAppearance
+                stdout: SplitParser {
+                    onRead: line => {
+                        try {
+                            const snapshot = JSON.parse(line)
+                            if (!Array.isArray(snapshot)) throw new Error("Invalid clipboard history")
+                            clipboardPanel.entries = snapshot
+                            if (clipboardPanel.feedback === qsTr("Histórico indisponível"))
+                                clipboardPanel.feedback = ""
+                        } catch (error) { clipboardPanel.feedback = qsTr("Histórico indisponível") }
                     }
+                }
+                onExited: {
+                    clipboardPanel.feedback = qsTr("Histórico indisponível")
+                    clipboardRetry.restart()
                 }
             }
             Timer {
-                interval: 1200
-                repeat: true
-                running: clipboard.visible && shell.desktopAppearance
-                triggeredOnStart: true
-                onTriggered: if (!clipboardList.running) clipboardList.running = true
+                id: clipboardRetry
+                interval: 2000
+                onTriggered: if (shell.desktopAppearance) clipboardList.running = true
             }
 
             BarPanelSurface {

@@ -33,6 +33,69 @@ def command(*args, data=None):
                               timeout=10, check=True).stdout
 
 
+def history():
+    try:
+        result = command("list").decode("utf-8", "replace")
+    except subprocess.CalledProcessError:
+        if not (root() / "history.db").exists():
+            return []
+        raise
+    items = []
+    for line in result.splitlines()[:500]:
+        identifier, separator, preview = line.partition("\t")
+        if separator and identifier.isdecimal():
+            image = preview.startswith("[[ binary data ")
+            items.append({"id": identifier, "title": "Imagem" if image else preview[:180],
+                          "detail": "Imagem" if image else "Texto",
+                          "glyph": "\ue3f4" if image else "\ue873",
+                          "text": "" if image else preview})
+    return items
+
+
+def watch():
+    import gi
+    from gi.repository import Gio, GLib
+
+    directory = Gio.File.new_for_path(str(root()))
+    monitor = directory.monitor_directory(Gio.FileMonitorFlags.NONE, None)
+    loop = GLib.MainLoop()
+    pending = None
+
+    def publish():
+        nonlocal pending
+        pending = None
+        try:
+            print(json.dumps(history(), ensure_ascii=False), flush=True)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            print(json.dumps({"error": True}), flush=True)
+        return False
+
+    def schedule(*_):
+        nonlocal pending
+        if pending:
+            GLib.source_remove(pending)
+        pending = GLib.timeout_add(150, publish)
+
+    def changed(_monitor, item, other, _event):
+        if item.get_basename() == "history.db" or (other and other.get_basename() == "history.db"):
+            schedule()
+
+    def request(stream, condition):
+        if condition & GLib.IO_HUP:
+            loop.quit()
+            return False
+        if stream.readline():
+            schedule()
+            return True
+        loop.quit()
+        return False
+
+    monitor.connect("changed", changed)
+    GLib.io_add_watch(sys.stdin, GLib.IO_IN | GLib.IO_HUP, request)
+    publish()
+    loop.run()
+
+
 def main():
     try:
         action = sys.argv[1]
@@ -43,23 +106,9 @@ def main():
             if data and len(data) <= LIMIT:
                 command("store", data=data)
         elif action == "list":
-            try:
-                result = command("list").decode("utf-8", "replace")
-            except subprocess.CalledProcessError:
-                if not (root() / "history.db").exists():
-                    print("[]")
-                    return 0
-                raise
-            items = []
-            for line in result.splitlines()[:500]:
-                identifier, separator, preview = line.partition("\t")
-                if separator and identifier.isdecimal():
-                    image = preview.startswith("[[ binary data ")
-                    items.append({"id": identifier, "title": "Imagem" if image else preview[:180],
-                                  "detail": "Imagem" if image else "Texto",
-                                  "glyph": "\ue3f4" if image else "\ue873",
-                                  "text": "" if image else preview})
-            print(json.dumps(items, ensure_ascii=False))
+            print(json.dumps(history(), ensure_ascii=False))
+        elif action == "watch":
+            watch()
         elif action == "clear":
             if (root() / "history.db").exists():
                 command("wipe")
@@ -85,7 +134,7 @@ def main():
                                    stderr=subprocess.DEVNULL, timeout=5, check=True)
         else:
             raise ValueError("Ação desconhecida.")
-    except (OSError, IndexError, ValueError, subprocess.SubprocessError):
+    except (OSError, IndexError, ImportError, ValueError, subprocess.SubprocessError):
         print("Histórico da área de transferência indisponível.", file=sys.stderr)
         return 1
     return 0

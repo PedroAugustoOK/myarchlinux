@@ -1,6 +1,8 @@
 """Clipboard history tests with synthetic data and an isolated XDG directory."""
 import json
 import os
+import selectors
+import time
 from pathlib import Path
 import subprocess
 import tempfile
@@ -44,3 +46,34 @@ class HistoryTest(unittest.TestCase):
             self.assertEqual(json.loads(call("list")), [])
             self.assertEqual((root / "myarchlinux/clipboard").stat().st_mode & 0o777, 0o700)
             self.assertEqual((root / "myarchlinux/clipboard/history.db").stat().st_mode & 0o777, 0o600)
+
+    def test_watcher_tracks_history_and_idles(self):
+        with tempfile.TemporaryDirectory() as temp:
+            env = {**os.environ, "PATH": "/usr/bin:/bin", "XDG_STATE_HOME": temp}
+            with subprocess.Popen(["/usr/bin/python3", str(SCRIPT), "watch"], env=env,
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  bufsize=0) as process:
+                selector = selectors.DefaultSelector()
+                selector.register(process.stdout, selectors.EVENT_READ)
+                def read_snapshot():
+                    self.assertTrue(selector.select(timeout=8), "history update timed out")
+                    return json.loads(process.stdout.readline())
+                def call(action, data=None, identifier=None):
+                    subprocess.run(["/usr/bin/python3", str(SCRIPT), action] + ([identifier] if identifier else []),
+                                   input=data, env=env, capture_output=True, check=True, timeout=10)
+                self.assertEqual(read_snapshot(), [])
+                self.assertFalse(selector.select(timeout=.5), "watcher should stay idle")
+                call("store", b"fixture only")
+                entries = read_snapshot()
+                self.assertEqual(entries[0]["title"], "fixture only")
+                time.sleep(.4)
+                while selector.select(timeout=.05):
+                    entries = read_snapshot()
+                call("delete", identifier=entries[0]["id"])
+                self.assertEqual(read_snapshot(), [])
+                process.stdin.write(b"refresh\n")
+                self.assertEqual(read_snapshot(), [])
+                process.stdin.close()
+                process.wait(timeout=5)
+                selector.close()
+                self.assertEqual(process.returncode, 0)

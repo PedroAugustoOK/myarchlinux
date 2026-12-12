@@ -37,7 +37,10 @@ and the Arch `cliphist` package. They run with the shell. The history uses
 `$XDG_STATE_HOME/myarchlinux/clipboard/history.db`, defaulting under
 `~/.local/state`. The directory is mode 0700 and the database is 0600.
 It is **not encrypted**. The maximum is 500 entries, with duplicate search
-across the last 500. The panel displays at most 50 matches. Inputs over
+across the last 500. The panel displays at most 50 matches. A resident helper
+watches the history database and refreshes the in-memory list after changes;
+it retains the last valid snapshot during recovery. The list can contain private
+clipboard data in memory while the panel is closed. Inputs over
 20 MiB are discarded. Previews and history can contain private data. Deletion
 is logical and is not a promise of secure erasure from the database or disk.
 
