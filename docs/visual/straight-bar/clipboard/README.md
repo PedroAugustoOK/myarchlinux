@@ -3,6 +3,8 @@
 The current MyArch session opens clipboard history with **Super+Ctrl+V**
 or **Acionar → Área de transferência** in the central menu. The panel lists
 recent text and PNG images, filters while typing, and supports arrow navigation.
+The centered window prefers 768 × 500 logical pixels and fits smaller screens;
+the history list scrolls when its contents exceed the available height.
 Enter restores and attempts to paste the selected item. Shift+Enter and the
 **Copiar** button restore it without pasting. Delete or **Remover** deletes
 one item. Shift+Delete or **Limpar**, followed by **Confirmar limpeza**,
@@ -57,7 +59,7 @@ The preview limits text to 100,000 characters; copying uses the full entry.
 ## Verification and recovery
 
 The owner's reference document SHA-256 is recorded in the
-[active round](../../../project/current-task.md). The Qt preview retains fixture
+[clipboard integration round](https://github.com/PedroAugustoOK/myarchlinux/blob/d0170e4/docs/project/current-task.md). The Qt preview retains fixture
 entries outside the live session. Tests use an isolated state directory and
 synthetic data. A private Hyprland test covered a text and PNG copy, sensitive
 hint, selection and paste from the panel into Foot, and Ctrl+C/V versus

@@ -357,6 +357,10 @@ else:
                     opened = wait_for("panel fractional ratio", lambda: next(
                         (item for item in [geometry(name)]
                          if abs(item.get("surfaceRatio", 0) - scale) < 0.01), None))
+                    if name == "clipboard":
+                        assert (layer["w"], layer["h"]) == (min(768, width - 16), min(500, height - 16)), (scale, layer)
+                        assert abs(layer["x"] + layer["w"] / 2 - width / 2) <= 1, (scale, layer)
+                        assert abs(layer["y"] + layer["h"] / 2 - height / 2) <= 1, (scale, layer)
                     if name == "monitor":
                         opened = wait_for("monitor height to settle", lambda: next(
                             (item for item in [geometry(name)]

@@ -6,8 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Clipboard window size.** The deployed clipboard window is 768 × 500
+  logical pixels when space permits, with a taller history list. It remains
+  centered and bounded by the output; [verification and recovery](docs/project/current-task.md)
+  are recorded for the active round. Physical review remains open.
+
 - **Circular workspace shortcuts.** Super+Page Up and Super+Page Down cycle
-  through workspaces 1–10 with wraparound. The [active round](docs/project/current-task.md)
+  through workspaces 1–10 with wraparound. The [workspace round](https://github.com/PedroAugustoOK/myarchlinux/blob/68ecd93/docs/project/current-task.md)
   records isolated compositor and live registration checks. Dedicated keys and
   keypad 9/3 are registered, including either Num Lock state; physical input
   remains to be tested.

@@ -9,8 +9,8 @@ Popup {
 
     required property string fontFamily
     required property string iconFamily
-    readonly property int preferredWidth: 704
-    readonly property int preferredHeight: 306
+    readonly property int preferredWidth: 768
+    readonly property int preferredHeight: 500
     readonly property bool wide: width >= 540
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color secondary: DesktopTheme.colors.muted
