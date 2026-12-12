@@ -24,3 +24,40 @@ the diff, save and verify a restorable installed snapshot, deploy reviewed files
 and verify the live shell. Record physical testing, evidence and recovery. If
 administrative authentication is unavailable, publish the ready checkpoint and
 provide a tested installation procedure without claiming deployment.
+
+## Checkpoint and review
+
+The installed wireless files matched the reviewed delivery, and the owner
+reported that it looked good. The bar's Volume, Monitors, Notifications and IA
+panels now use 320 px wide surfaces and more compact text. Tray, resource,
+appearance-gallery and recording headings or oversized text were reduced. Colors,
+content, panel composition and actions remain in place. Calendar, the launcher,
+central menu, clipboard, shortcuts and other already compact or specialized
+surfaces were assessed without forcing their widths to 320 px.
+
+The installed ResourcePanel differed from the repository because its selection
+lifecycle refinement had not been deployed. The deployment procedure checks its
+installed digest and applies only the reviewed font substitutions to the installed
+file, preserving the installed selection behavior; the repository retains the
+previous refinement. A byte-verified copy of all nine original affected files is
+at `~/.local/state/myarchlinux/backups/bar-before-density-96pt7gj1/`.
+
+The offscreen Qt suite `python -m unittest discover -s tests -p
+ test_straight_bar_preview.py -v` passed 58 cases on Qt 6.12.1, including the
+new width check and existing compact, keyboard, audio and monitor fixtures.
+Four synthetic panel captures were visually reviewed in isolation. The deployment
+script passed a disposable filesystem exchange and retained the originals; it
+checks installed hashes before swapping. The Labwc private compositor was not
+available, so runtime layer geometry, reload and physical interaction are not yet
+verified. Diff review and `git diff --check` passed.
+
+Administrative authentication is still required (`sudo -n true` failed). No live
+files were changed in this round. The owner already authorized the change; the
+next action is to run `sudo python3 /home/dev/myarchlinux/scripts/deploy-bar-density.py`
+on the notebook, then Codex should check the live shell and record physical
+feedback. The script prints the complete prior snapshot path. For recovery,
+compare and preserve later work, then use the [snapshot exchange procedure](../visual/straight-bar/themes/theme-system.md#validation-and-recovery)
+with that snapshot directory and `names = ('straight-bar',)`; the exchange swaps
+current and backup directories.
+
+- **Status** Blocked on administrative authentication and live verification.

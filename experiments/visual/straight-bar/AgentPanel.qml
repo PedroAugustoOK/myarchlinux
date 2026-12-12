@@ -23,7 +23,7 @@ Popup {
     ]
 
     objectName: "agentPanel"
-    width: Math.min(384, parent.width - 16)
+    width: Math.min(320, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
     padding: 12
     focus: true
@@ -48,7 +48,7 @@ Popup {
                 text: "\ue65f"
                 color: panel.accent
                 font.family: panel.iconFamily
-                font.pixelSize: 21
+                font.pixelSize: 19
             }
 
             Text {
@@ -57,7 +57,7 @@ Popup {
                 color: panel.foreground
                 font.family: panel.fontFamily
                 font.weight: Font.Medium
-                font.pixelSize: 19
+                font.pixelSize: 17
             }
 
             AgentAction {

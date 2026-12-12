@@ -32,7 +32,7 @@ Popup {
             color: DesktopTheme.colors.foreground
             font.family: panel.fontFamily
             font.weight: Font.Medium
-            font.pixelSize: 18
+            font.pixelSize: 17
         }
         Label {
             objectName: "trayEmpty"

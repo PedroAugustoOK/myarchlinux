@@ -6,7 +6,9 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Compact wireless panels.** The owner authorized deployment of the [compact proposal](docs/visual/straight-bar/wireless/README.md#compact-implementation-and-recovery). The original installed files were backed up and the implementation passed isolated Qt checks; deployment is blocked on administrative authentication and live verification.
+- **Bar window proportions.** The [active round](docs/project/current-task.md) records density adjustments and an isolated, tested deployment procedure. Installation is awaiting local administrative authentication; physical acceptance remains pending.
+
+- **Compact wireless panels.** The owner authorized deployment of the [compact proposal](docs/visual/straight-bar/wireless/README.md#compact-implementation-and-recovery). The original installed files were backed up, the compact files match the installed shell and the owner reported that the appearance looked good. Comprehensive interaction and multi-output checks remain open.
 
 - **Clean Arch setup.** GitHub publication works. The
   [initial configuration round](https://github.com/PedroAugustoOK/myarchlinux/blob/2d574f6/docs/project/current-task.md) records the

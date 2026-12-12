@@ -61,10 +61,9 @@ physical display acceptance remain to be checked if the proposal is adopted.
 The repository now contains a compact implementation for owner testing: 320 px
 surfaces, 17 px headings, 14 px primary rows and content-dependent height
 bounded at 560 px, with scrolling. The Qt fixture suite verifies selection,
-keyboard flows and synthetic short and long lists. The live installation has
-not yet been updated: administrative authentication is unavailable to Codex.
-The private compositor test also remains pending because its Labwc prerequisite
-is unavailable on this machine.
+keyboard flows and synthetic short and long lists. The installed QML files matched the implementation when checked after the
+owner reported the result looked good. IPC was responsive; comprehensive
+physical interaction and private compositor testing remain open.
 
 Before the attempted deployment, the five installed files were copied and
 byte-compared at

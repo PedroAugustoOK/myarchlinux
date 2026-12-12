@@ -40,7 +40,7 @@ Popup {
         ?? (fixtureEnabled ? sampleEntries.filter(entry => archivedEntryIds.includes(entry.id)) : [])
     readonly property var displayedEntries: showingHistory ? historyEntries : recentEntries
     readonly property string bellGlyph: doNotDisturb ? "\ue7f6" : "\ue7f5"
-    readonly property int preferredWidth: 384
+    readonly property int preferredWidth: 320
     readonly property int preferredHeight: Math.ceil(contentItem.implicitHeight + padding * 2)
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color secondary: DesktopTheme.colors.muted
@@ -51,7 +51,7 @@ Popup {
     objectName: "notificationsPanel"
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: width < 330 ? 14 : 22
+    padding: width < 300 ? 12 : 16
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -113,7 +113,7 @@ Popup {
                 text: panel.showingHistory ? qsTr("Histórico") : qsTr("Notificações")
                 color: panel.foreground
                 font.family: panel.fontFamily
-                font.pixelSize: 19
+                font.pixelSize: 17
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }
@@ -158,7 +158,7 @@ Popup {
                     text: panel.showingHistory ? qsTr("Histórico") : qsTr("Recentes")
                     color: panel.secondary
                     font.family: panel.fontFamily
-                    font.pixelSize: 15
+                    font.pixelSize: 13
                 }
 
                 Repeater {
@@ -182,7 +182,7 @@ Popup {
                             text: row.modelData.bucket ?? ""
                             color: panel.secondary
                             font.family: panel.fontFamily
-                            font.pixelSize: 15
+                            font.pixelSize: 13
                         }
 
                         NotificationButton {
@@ -193,8 +193,8 @@ Popup {
                             implicitHeight: row.expanded ? 46 : row.modelData.progress >= 0 ? 90 : 74
                             leftPadding: 16
                             rightPadding: 16
-                            textPixelSize: panel.width < 330 ? 15 : 18
-                            detailPixelSize: panel.width < 330 ? 13 : 16
+                            textPixelSize: 14
+                            detailPixelSize: 12
                             text: row.modelData.title
                             detail: row.expanded ? "" : row.modelData.message
                             trailing: row.modelData.time

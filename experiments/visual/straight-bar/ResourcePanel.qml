@@ -163,7 +163,7 @@ Popup {
                 color: panel.foreground
                 font.family: panel.fontFamily
                 font.weight: Font.Medium
-                font.pixelSize: panel.compact ? 16 : 19
+                font.pixelSize: panel.compact ? 16 : 17
             }
 
             MetricLabel {
@@ -261,7 +261,7 @@ Popup {
             Text {
                 text: "\ue63e"
                 font.family: panel.iconFamily
-                font.pixelSize: 17
+                font.pixelSize: 15
                 color: panel.accent
             }
 
@@ -318,7 +318,7 @@ Popup {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "\uef7a"
                         font.family: panel.iconFamily
-                        font.pixelSize: 17
+                        font.pixelSize: 15
                         color: panel.accent
                     }
 
@@ -419,7 +419,7 @@ Popup {
                                 text: processRow.modelData.glyph
                                 color: processRow.selected ? panel.accent : panel.secondary
                                 font.family: panel.iconFamily
-                                font.pixelSize: panel.compact ? 13 : 17
+                                font.pixelSize: panel.compact ? 13 : 14
                             }
 
                             MetricLabel {
@@ -495,7 +495,7 @@ Popup {
                 text: metric.reading
                 color: panel.foreground
                 font.weight: Font.Medium
-                font.pixelSize: panel.compact ? 13 : 26
+                font.pixelSize: panel.compact ? 13 : 22
             }
         }
 

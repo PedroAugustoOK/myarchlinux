@@ -88,7 +88,7 @@ Popup {
                 color: panel.foreground
                 font.family: panel.fontFamily
                 font.weight: Font.Medium
-                font.pixelSize: panel.compact ? 16 : 19
+                font.pixelSize: panel.compact ? 16 : 17
             }
 
             RowLayout { id: headerExtras }

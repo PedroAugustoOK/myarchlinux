@@ -2256,6 +2256,24 @@ TestCase {
         }
     }
 
+    function test_status_panel_compact_widths() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 700 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        grabImage(preview.contentItem)
+        for (const name of ["volumePanel", "monitorPanel", "notificationsPanel", "agentPanel"]) {
+            const panel = findChild(preview, name)
+            verify(panel, name)
+            panel.open()
+            tryCompare(panel, "opened", true)
+            tryCompare(panel, "width", 320)
+            panel.close()
+        }
+    }
+
     function test_wireless_compact_dynamic_height() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

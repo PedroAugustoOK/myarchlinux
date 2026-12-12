@@ -20,7 +20,7 @@ Popup {
             text: qsTr("Gravação de tela")
             color: DesktopTheme.colors.foreground
             font.family: panel.fontFamily
-            font.pixelSize: 19
+            font.pixelSize: 17
         }
         CheckBox {
             id: sound

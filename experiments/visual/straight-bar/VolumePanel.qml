@@ -37,9 +37,9 @@ Popup {
     signal initialFocusRequested()
 
     objectName: "volumePanel"
-    width: Math.min(384, parent.width - 16)
+    width: Math.min(320, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: width < 330 ? 14 : 22
+    padding: width < 300 ? 12 : 16
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -64,7 +64,7 @@ Popup {
                     text: qsTr("Volume")
                     font.family: panel.fontFamily
                     font.weight: Font.Medium
-                    font.pixelSize: 20
+                    font.pixelSize: 17
                     color: panel.foreground
                 }
             }
@@ -79,7 +79,7 @@ Popup {
             revealFocus: panel.opened
 
             body: ColumnLayout {
-                spacing: 14
+                spacing: 10
 
                 Connections {
                     target: panel
@@ -199,7 +199,7 @@ Popup {
                     Layout.fillWidth: true
                     visible: !panel.audioUnavailable
                     text: qsTr("Aplicativos")
-                    textPixelSize: 17
+                    textPixelSize: 14
                     implicitHeight: 40
                     leftPadding: 0
                     rightPadding: 0
@@ -330,7 +330,7 @@ Popup {
         Text {
             text: section.muted ? qsTr("%1 · Mudo").arg(section.title) : section.title
             font.family: panel.fontFamily
-            font.pixelSize: 16
+            font.pixelSize: 14
             color: panel.mutedText
         }
 
@@ -347,7 +347,7 @@ Popup {
                 rightPadding: 8
                 glyph: section.glyph
                 glyphColor: section.muted ? panel.mutedText : DesktopTheme.colors.muted
-                glyphPixelSize: 20
+                glyphPixelSize: 19
                 Accessible.name: section.muteLabel
                 checkable: true
                 checked: section.muted
@@ -377,7 +377,7 @@ Popup {
         PanelPicker {
             Layout.leftMargin: 42
             fontFamily: panel.fontFamily
-            font.pixelSize: 16
+            font.pixelSize: 14
             objectName: "volume" + section.direction + "Device"
             Accessible.name: section.deviceLabel
             model: section.devices

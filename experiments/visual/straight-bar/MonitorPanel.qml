@@ -79,9 +79,9 @@ Popup {
     signal displayFocusRequested(int index)
 
     objectName: "monitorPanel"
-    width: Math.min(384, parent.width - 16)
+    width: Math.min(320, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: width < 330 ? 14 : 22
+    padding: width < 300 ? 12 : 16
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -186,7 +186,7 @@ Popup {
                 text: qsTr("Monitores")
                 font.family: panel.fontFamily
                 font.weight: Font.Medium
-                font.pixelSize: 20
+                font.pixelSize: 17
                 color: panel.foreground
             }
 
@@ -366,7 +366,7 @@ Popup {
                     Text {
                         text: "\ue518"
                         font.family: panel.iconFamily
-                        font.pixelSize: 20
+                        font.pixelSize: 17
                         color: panel.secondary
                     }
                     PanelLevel {

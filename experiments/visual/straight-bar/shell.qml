@@ -1188,6 +1188,7 @@ ShellRoot {
             BarPanelSurface {
                 id: volume
 
+                preferredWidth: 320
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredHeight: volumePanel.preferredHeight
@@ -1208,6 +1209,7 @@ ShellRoot {
             BarPanelSurface {
                 id: monitor
 
+                preferredWidth: 320
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredHeight: monitorPanel.preferredHeight
@@ -1246,6 +1248,7 @@ ShellRoot {
             BarPanelSurface {
                 id: agent
 
+                preferredWidth: 320
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredHeight: agentPanel.preferredHeight
