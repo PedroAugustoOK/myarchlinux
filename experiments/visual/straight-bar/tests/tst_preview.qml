@@ -2514,12 +2514,26 @@ TestCase {
         tryCompare(bar, "hoveredStatusItem", wifi)
         compare(hint.visible, false)
         tryCompare(hint, "visible", true, 1500)
-        compare(label.text, wifi.Accessible.description)
+        compare(label.text, "Rede Demo 5G")
+        compare(label.textFormat, Text.PlainText)
         verify(hint.y >= bar.height && hint.x >= 8 && hint.x + hint.width <= preview.width - 8)
         const focusBefore = preview.activeFocusItem
         bar.wifiState = "off"
         tryCompare(label, "text", "Wi-Fi desligado")
         compare(preview.activeFocusItem, focusBefore)
+        bar.wifiState = "connected"
+        bar.wifiNetworkName = "<b>Rede Demo</b>"
+        tryCompare(label, "text", "<b>Rede Demo</b>")
+        bar.wifiNetworkName = ""
+        tryCompare(label, "text", wifi.Accessible.description)
+        const volume = statuses.children.find(item => item.objectName === "volume")
+        bar.audioState = "available"
+        bar.audioLevel = 67.6
+        compare(volume.tooltipText, "68%")
+        bar.audioMuted = true
+        compare(volume.tooltipText, "68%")
+        bar.audioState = "unavailable"
+        compare(volume.tooltipText, volume.Accessible.description)
         mouseMove(bluetooth, bluetooth.width / 2, bluetooth.height / 2)
         tryCompare(bar, "hoveredStatusItem", bluetooth)
         compare(hint.visible, false)
@@ -2632,9 +2646,7 @@ TestCase {
         mouseWheel(list, list.width / 2, list.height / 2, 0, 120, Qt.NoButton, Qt.NoModifier)
         tryCompare(bar, "activeWorkspace", 2)
         mouseMove(urgent, urgent.width / 2, urgent.height / 2)
-        tryCompare(bar, "hoveredWorkspace", 4)
-        mouseMove(preview.contentItem, preview.width - 2, preview.height - 2)
-        tryCompare(bar, "hoveredWorkspace", 0)
+        compare(bar.hoveredStatusItem, null)
     }
 
     function test_workspace_activation() {

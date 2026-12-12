@@ -493,6 +493,8 @@ ShellRoot {
                 audioLevel: barWindow.audio?.outputAvailable ? barWindow.audio.outputVolume : -1
                 wifiState: !wifiBackend.item ? "unknown" : !wifiBackend.item.available ? "unavailable"
                     : !wifiBackend.item.enabled ? "off" : wifiBackend.item.device?.connected ? "connected" : "disconnected"
+                wifiNetworkName: wifiState === "connected"
+                    ? (wifiBackend.item.entries.find(entry => entry.connected)?.name ?? "") : ""
                 wifiStrength: {
                     if (wifiState !== "connected") return -1
                     const signal = wifiBackend.item.entries.find(entry => entry.connected)?.signal
@@ -546,94 +548,6 @@ ShellRoot {
                     maximumWidth: Math.max(1, Math.min(280, statusTooltipWindow.screen.width - 16))
                     fontFamily: bar.textFamily
                     message: bar.hoveredStatusText
-                }
-            }
-
-            PanelWindow {
-                id: workspacePreview
-                screen: barWindow.screen
-                visible: previewDelay.ready && bar.hoveredWorkspace > 0
-                color: "transparent"
-                anchors.top: true
-                anchors.left: true
-                margins.top: barWindow.margins.top + bar.height + 8
-                margins.left: Math.max(8, Math.min(screen.width - implicitWidth - 8,
-                              Math.round(barWindow.margins.left + bar.hoveredWorkspaceX - implicitWidth / 2)))
-                implicitWidth: Math.min(300, screen.width - 16)
-                implicitHeight: Math.min(previewContent.implicitHeight + 20,
-                                         Math.max(1, screen.height - margins.top - 8))
-                exclusionMode: ExclusionMode.Ignore
-                WlrLayershell.namespace: "myarch-workspace-preview"
-                WlrLayershell.layer: WlrLayer.Overlay
-                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-                mask: Region {}
-
-                PanelFrame {
-                    anchors.fill: parent
-                    clip: true
-                    Column {
-                        id: previewContent
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.margins: 10
-                        spacing: 5
-                        property var workspace: Hyprland.workspaces.values.find(w => w.id === bar.hoveredWorkspace) ?? null
-                        property var windows: workspace?.toplevels.values ?? []
-                        Text {
-                            width: parent.width
-                            text: qsTr("Área de trabalho %1").arg(bar.hoveredWorkspace)
-                            textFormat: Text.PlainText
-                            color: DesktopTheme.colors.accent
-                            font.family: bar.textFamily
-                            font.pixelSize: 12
-                            elide: Text.ElideRight
-                        }
-                        Text {
-                            width: parent.width
-                            visible: previewContent.windows.length === 0
-                            text: qsTr("Nenhuma janela aberta")
-                            textFormat: Text.PlainText
-                            color: DesktopTheme.colors.muted
-                            font.family: bar.textFamily
-                            font.pixelSize: 12
-                        }
-                        Repeater {
-                            model: previewContent.windows.slice(0, 6)
-                            Text {
-                                required property var modelData
-                                width: previewContent.width
-                                text: modelData.title || modelData.lastIpcObject?.class || qsTr("Janela")
-                                textFormat: Text.PlainText
-                                color: DesktopTheme.colors.foreground
-                                font.family: bar.textFamily
-                                font.pixelSize: 12
-                                elide: Text.ElideRight
-                            }
-                        }
-                        Text {
-                            width: parent.width
-                            visible: previewContent.windows.length > 6
-                            text: qsTr("Mais %1 janela(s)").arg(previewContent.windows.length - 6)
-                            color: DesktopTheme.colors.muted
-                            font.family: bar.textFamily
-                            font.pixelSize: 11
-                        }
-                    }
-                }
-            }
-            Timer {
-                id: previewDelay
-                property bool ready: false
-                interval: 350
-                onTriggered: ready = bar.hoveredWorkspace > 0
-            }
-            Connections {
-                target: bar
-                function onHoveredWorkspaceChanged() {
-                    previewDelay.ready = false
-                    if (bar.hoveredWorkspace > 0) previewDelay.restart()
-                    else previewDelay.stop()
                 }
             }
 

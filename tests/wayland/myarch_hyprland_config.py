@@ -52,7 +52,7 @@ def run(labwc_root, render_node):
         qml = test_shell.read_text()
         qml = qml.replace('            id: barWindow\n',
                           '            id: barWindow\n            property int testShortcutSamples: 0\n'
-                          '            readonly property alias testShortcutProcess: shortcutProcess\n            readonly property alias testBar: bar\n            readonly property alias testWorkspacePreview: workspacePreview\n            readonly property alias testWorkspaceContents: previewContent\n', 1)
+                          '            readonly property alias testShortcutProcess: shortcutProcess\n            readonly property alias testBar: bar\n', 1)
         qml = qml.replace('''                onExited: (code, status) => {
                     if (!shortcuts.visible)''', '''                onExited: (code, status) => {
                     barWindow.testShortcutSamples++
@@ -60,15 +60,6 @@ def run(labwc_root, render_node):
         qml = qml.replace('''    Variants {
         id: outputs''', '''    IpcHandler {
         target: "shortcutTest"
-        function hoverWorkspace(value: int): void {
-            shell.currentBar.testBar.hoveredWorkspaceX = 42
-            shell.currentBar.testBar.hoveredWorkspace = value
-        }
-        function workspacePreview(): string {
-            const bar = shell.currentBar
-            return JSON.stringify({visible: bar.testWorkspacePreview.visible,
-                titles: bar.testWorkspaceContents.windows.map(item => item.title)})
-        }
         function clipboardState(): string {
             const panel = shell.currentBar.panels.clipboard.panel
             return JSON.stringify({visible: shell.currentBar.panels.clipboard.visible,
@@ -497,15 +488,7 @@ def run(labwc_root, render_node):
 
             windows = wait_for("two tiled swap windows", lambda:
                                found if len(found := swap_windows()) == 2 else None)
-            workspace_id = windows[0]["workspace"]["id"]
-            command(*ipc, "shortcutTest", "hoverWorkspace", str(workspace_id))
-            preview = wait_for("workspace preview for real windows", lambda:
-                state if (state := json.loads(command(*ipc, "shortcutTest", "workspacePreview")))["visible"]
-                and len(state["titles"]) >= 2 else None)
-            assert "myarch-workspace-preview" in namespaces()
-            command(*ipc, "shortcutTest", "hoverWorkspace", "0")
-            wait_for("workspace preview closes", lambda: "myarch-workspace-preview" not in namespaces())
-            print("Workspace hover preview tracks private windows and closes")
+            assert "myarch-workspace-preview" not in namespaces()
 
             windows.sort(key=lambda client: client["at"][0])
             left, right = windows

@@ -11,20 +11,16 @@ the displayed numbers, stopping at either end. Keyboard workspace shortcuts
 remain unchanged. On a narrow bar the list can scroll to keep the active
 workspace visible.
 
-Hover for 350 ms to see a temporary panel with the workspace number and up to
-six window titles, followed by a count of additional windows. Empty workspaces
-show an empty message. The panel uses plain text, does not take keyboard or
-pointer focus, and disappears when the pointer leaves. Titles are read from
-the current Hyprland toplevel model and are not saved by this feature. Titles
-can contain private information visible to anyone looking at the screen.
+Workspace hover previews have been removed at the owner's request. Hovering a
+workspace does not show window titles or a preview; click, keyboard and wheel
+navigation remain available. The [previous round](https://github.com/PedroAugustoOK/myarchlinux/blob/5d17f99/docs/visual/straight-bar/workspaces.md)
+preserves the earlier preview behavior and its evidence.
 
 ## Verification and recovery
 
 The Qt fixture test covers active, empty, occupied and urgent states, wheel
-navigation, hover transitions and existing click/keyboard activation. The
-private Hyprland integration checks a preview containing two temporary
-windows and verifies it closes. A separate private compositor checks the
-preview and other surfaces fit on outputs at scales 1, 1.25, 1.5 and 2.
+navigation and click/keyboard activation. Current workspace cells have no hover
+handler or preview layer; obsolete private compositor preview hooks were removed.
 Urgency propagation from a real application and physical pointer/keyboard
 interaction remain for acceptance.
 

@@ -74,6 +74,7 @@ Window {
         audioState: "available"
         audioLevel: volume.fixtureOutputLevel
         wifiState: "connected"
+        wifiNetworkName: "Rede Demo 5G"
         wifiStrength: 72
         bluetoothState: "connected"
         notificationCount: notifications.recentEntries.length

@@ -6,6 +6,8 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Minimal bar hover.** Wi-Fi and volume hints show the network name and output percentage when available; workspace hover previews were removed. Fixture verification passed and physical review remains open.
+
 - **Bar hover hints.** The [themed status hints](docs/visual/straight-bar/status-icons.md#hover-hints) are deployed with placement below the bar. Fixture tests passed; actual pointer and edge placement remain for physical review.
 
 - **Clock and launcher feedback.** The [clock and launcher round](https://github.com/PedroAugustoOK/myarchlinux/blob/56569b1/docs/project/current-task.md) records the deployed feedback corrections. Fixture tests passed; physical review remains pending.
@@ -71,8 +73,8 @@ maps the design, tests and evidence.
   opacity remain separately managed. Rounded remains future design work.
   [Design and precedence](docs/project/hyprland/design.md).
 - **Workspace indicators.** The [bar guide](docs/visual/straight-bar/workspaces.md)
-  covers active, occupied and urgent states, hover window titles and wheel
-  navigation. The delivery review found no blocking issue and reran the
+  covers active, occupied and urgent states and wheel navigation. Workspace
+  hover previews were removed at the owner's request. The delivery review found no blocking issue and reran the
   isolated Qt suite. Live bar deployment and isolated geometry were previously
   verified. Real urgency and physical interaction remain open.
 - **Floating straight bar.** The live bar has 10 logical pixel top and side

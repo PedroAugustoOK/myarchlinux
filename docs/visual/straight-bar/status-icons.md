@@ -40,7 +40,11 @@ MyArch theme's frame, accent border and typography. After 600 ms over an icon,
 the hint appears below the bar and is clamped to the current output width. It
 uses a non-interactive layer with no keyboard focus and hides when the pointer
 leaves or a bar panel opens. Status text updates while the pointer remains over
-an icon. Existing accessible descriptions are unchanged.
+an icon. Wi-Fi shows only the connected network name when available; volume
+shows only the current output percentage, including when muted. If the name or
+reading is unavailable, the hint falls back to the appropriate status message.
+Other hints and the richer accessible descriptions are unchanged. The network
+name is displayed as plain text and is not stored by this feature.
 
 The offscreen preview checks the delay, transitions, text updates, focus,
 clamping and panel-open behavior. An isolated headless Cage attempt could not

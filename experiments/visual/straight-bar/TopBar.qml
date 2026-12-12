@@ -9,8 +9,6 @@ Rectangle {
     property int activeWorkspace: 2
     property list<int> occupiedWorkspaces: [2, 4, 7]
     property list<int> urgentWorkspaces: []
-    property int hoveredWorkspace: 0
-    property real hoveredWorkspaceX: 0
     property date clockDate: new Date(2026, 11, 3, 23, 27)
     property bool twelveHourClock: false
     property bool notificationsMuted: false
@@ -23,6 +21,7 @@ Rectangle {
     // Unknown means that the optional live adapter has not supplied data.
     property string wifiState: "unknown"
     property int wifiStrength: -1
+    property string wifiNetworkName: ""
     property string bluetoothState: "unknown"
     property string audioState: "unknown"
     property real audioLevel: -1
@@ -180,17 +179,6 @@ Rectangle {
             Keys.onSpacePressed: bar.workspaceRequested(modelData)
 
             TapHandler { onTapped: bar.workspaceRequested(cell.modelData) }
-            HoverHandler {
-                id: hover
-                onHoveredChanged: {
-                    if (hover.hovered) {
-                        bar.hoveredWorkspace = cell.modelData
-                        bar.hoveredWorkspaceX = cell.mapToItem(bar, cell.width / 2, 0).x
-                    } else if (bar.hoveredWorkspace === cell.modelData) {
-                        bar.hoveredWorkspace = 0
-                    }
-                }
-            }
             Rectangle {
                 objectName: "workspaceActiveBackground"
                 z: -1
@@ -468,7 +456,14 @@ Rectangle {
                         }
                     }
                 }
-                readonly property string tooltipText: Accessible.description
+                readonly property string tooltipText: {
+                    if (modelData.name === "wifi" && bar.wifiState === "connected" && bar.wifiNetworkName !== "")
+                        return bar.wifiNetworkName
+                    if (modelData.name === "volume" && bar.audioState === "available"
+                            && Number.isFinite(bar.audioLevel) && bar.audioLevel >= 0)
+                        return qsTr("%1%").arg(Math.round(bar.audioLevel))
+                    return Accessible.description
+                }
                 HoverHandler {
                     id: statusHover
                     enabled: ["wifi", "bluetooth", "volume", "notifications"].includes(statusItem.modelData.name)
