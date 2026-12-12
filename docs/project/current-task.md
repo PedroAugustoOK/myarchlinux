@@ -61,3 +61,22 @@ with that snapshot directory and `names = ('straight-bar',)`; the exchange swaps
 current and backup directories.
 
 - **Status** Blocked on administrative authentication and live verification.
+
+## Live deployment
+
+The owner provided administrative authentication and requested direct execution.
+Codex ran the reviewed deployment procedure. It created the complete previous
+shell snapshot at
+`/usr/local/share/myarchlinux/bar-density-backups/density-rr5v35jo/straight-bar`.
+The eight directly replaced QML files match the reviewed repository source;
+ResourcePanel received only the reviewed substitutions on its installed base.
+The script checked the resulting file. At 20:20 local time the existing
+Quickshell process logged `Reloading configuration...` followed by
+`Configuration Loaded`, and its IPC targets remained responsive. No new QML
+error appeared in that short log. These checks do not establish physical
+readability, interaction or multi-output behavior. The startup log also contains
+a pre-existing Quickshell/Qt patch-version mismatch warning from 19:44.
+
+**Status:** Deployed; owner physical acceptance pending. **Next action:** owner
+checks each bar window; Codex investigates any reported visual or interaction
+issue, preserving the snapshot and later changes.
