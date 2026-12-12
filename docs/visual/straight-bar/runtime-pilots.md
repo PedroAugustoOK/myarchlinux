@@ -17,7 +17,13 @@ the foreground. Ctrl+C ends it and releases its top reservation.
 ./experiments/visual/straight-bar/run_live.py
 ```
 
-The launcher uses the current session's application catalog. The bar
+The launcher keeps the Gio application catalog in a resident helper and updates
+it when desktop entries change. Existing results remain available during refresh
+and helper recovery. Search includes display name, desktop ID, generic name,
+comment and keywords. Gio launches eligible applications, including terminal
+and D-Bus activated entries. Terminal entries depend on a working terminal
+launcher in the session. The launcher uses the current session's XDG paths.
+The bar
 enables PipeWire, NetworkManager, BlueZ, Hyprland monitor status and the
 StatusNotifier tray. It enables display brightness if `brightnessctl`
 is installed. Clipboard history uses the live session; IA displays fixture data.
@@ -239,7 +245,7 @@ quickshell -n -d -p "$launcher"
 quickshell ipc -p "$launcher" call launcher toggle
 ```
 
-Type to search graphical apps from your session's XDG catalog. Use the arrow
+Type to search applications from your session's XDG catalog. Use the arrow
 keys and Enter to open an app, or Escape to close the launcher. To stop this
 instance, run `quickshell kill -p "$launcher"`.
 [Notebook validation and current catalog scope](../../audits/2026-12-04-straight-bar-wayland-host.md#launcher-only-pilot-on-the-notebook).

@@ -25,7 +25,12 @@ Popup {
     readonly property var results: {
         const query = search.text.trim().toLowerCase()
         const applications = desktopMode ? desktopApplications : fixtureApplications
-        return applications.filter(app => app.name.toLowerCase().includes(query))
+        const terms = query.split(/\s+/).filter(Boolean)
+        return applications.filter(app => {
+            const fields = [app.name, app.id, app.genericname, app.comment, app.keywords]
+                .filter(Boolean).join(" ").toLowerCase()
+            return terms.every(term => fields.includes(term))
+        })
     }
 
     objectName: "straightBarLauncher"

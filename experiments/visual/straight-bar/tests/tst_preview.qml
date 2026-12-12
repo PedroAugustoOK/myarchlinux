@@ -303,6 +303,26 @@ TestCase {
         compare(launcher.visibleRows, 1)
     }
 
+    function test_launcher_metadata_search() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../LauncherPanel.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const launcher = createTemporaryObject(component, test, {parent: test.contentItem, fontFamily: "sans",
+            desktopApplications: [{id:"org.example.Editor.desktop", name:"Escritor", genericname:"Editor de texto",
+                comment:"Criar documentos", keywords:"notas escrita"}, {id:"second.desktop", name:"Outro"}]})
+        launcher.open()
+        tryCompare(launcher, "opened", true)
+        const search = findChild(launcher.contentItem, "straightLauncherInput")
+        const results = findChild(launcher.contentItem, "straightLauncherResults")
+        for (const phrase of ["editor texto", "documentos", "notas", "org.example.editor"]) {
+            search.text = phrase
+            compare(results.count, 1)
+            compare(launcher.results[0].name, "Escritor")
+        }
+        search.text = "notas ausente"
+        compare(results.count, 0)
+        launcher.close()
+    }
+
     function test_launcher_desktop_activation() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

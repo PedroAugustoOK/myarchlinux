@@ -14,6 +14,7 @@ PanelWindow {
         .concat(sessionCatalog ? ["--session"] : ["--profile", desktopProfile])
     property var desktopApps: []
     property string catalogError: ""
+    property bool catalogReady: false
 
     visible: false
     color: "transparent"
@@ -41,15 +42,8 @@ PanelWindow {
                 return name
             return Quickshell.iconPath(name, true)
         }
-        catalogStatus: catalog.running ? qsTr("Loading apps…") : surface.catalogError
+        catalogStatus: surface.catalogError || (!surface.catalogReady ? qsTr("Loading apps…") : "")
         onClosed: surface.visible = false
-        onAboutToShow: {
-            if (desktopMode && !catalog.running) {
-                surface.catalogError = ""
-                surface.desktopApps = []
-                catalog.running = true
-            }
-        }
         onActivationRequested: app => {
             if (!desktopMode)
                 return
@@ -64,20 +58,30 @@ PanelWindow {
 
     Process {
         id: catalog
-
-        command: surface.helper.concat(["list"])
-        stdout: StdioCollector { id: catalogOutput }
-        onExited: (code, status) => {
-            if (code !== 0 || status !== 0) {
-                surface.catalogError = qsTr("Could not load apps")
-                return
-            }
-            try {
-                surface.desktopApps = JSON.parse(catalogOutput.text)
-            } catch (error) {
-                surface.catalogError = qsTr("Could not load apps")
+        command: surface.helper.concat(["watch"])
+        running: surface.sessionCatalog || !!surface.desktopProfile
+        stdout: SplitParser {
+            onRead: line => {
+                try {
+                    const apps = JSON.parse(line)
+                    if (!Array.isArray(apps)) throw new Error("Invalid catalog")
+                    surface.desktopApps = apps
+                    surface.catalogReady = true
+                    surface.catalogError = ""
+                } catch (error) {
+                    surface.catalogError = qsTr("Could not load apps")
+                }
             }
         }
+        onExited: {
+            surface.catalogError = qsTr("Could not load apps")
+            retryCatalog.restart()
+        }
+    }
+    Timer {
+        id: retryCatalog
+        interval: 2000
+        onTriggered: if (surface.sessionCatalog || surface.desktopProfile) catalog.running = true
     }
 
     Process {

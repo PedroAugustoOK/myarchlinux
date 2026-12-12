@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Launcher responsiveness.** The [active round](docs/project/current-task.md) repairs catalog coverage, refresh and responsiveness using the previous measurements and the owner study.
+- **Launcher responsiveness.** The [active round](docs/project/current-task.md) records the deployed resident catalog, expanded application coverage, metadata search and verification.
 
 - **Portable charge control.** The [active round](docs/project/current-task.md) records the deployed Samsung slider, UPower switch and desktop fallback. A temporary 91% setting was verified and the original 100% restored.
 

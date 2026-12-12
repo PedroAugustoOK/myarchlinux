@@ -59,8 +59,91 @@ class StraightBarDesktopEntries(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(json.loads(run.stdout), [
             {"id": "available.desktop", "name": "Available app"},
+            {"id": "dbus.desktop", "name": "D-Bus app"},
+            {"id": "terminal.desktop", "name": "Terminal app"},
             {"id": "repeat.desktop", "name": "User override", "icon": "terminal"},
         ])
+
+    def test_watch_updates_on_create_modify_and_remove(self):
+        import selectors
+        self.desktop("user", "first.desktop", "First")
+        with subprocess.Popen(self.helper_command("watch"), env=self.env,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1) as watcher:
+            selector = selectors.DefaultSelector()
+            selector.register(watcher.stdout, selectors.EVENT_READ)
+            def snapshot():
+                self.assertTrue(selector.select(timeout=8), "catalog update timed out")
+                return json.loads(watcher.stdout.readline())
+            self.assertEqual([a["name"] for a in snapshot()], ["First"])
+            self.desktop("user", "second.desktop", "Second", GenericName="Editor", Keywords="write;notes;")
+            data = snapshot()
+            self.assertEqual([a["name"] for a in data], ["First", "Second"])
+            self.assertEqual(data[1]["genericname"], "Editor")
+            self.assertEqual(data[1]["keywords"].strip(), "write notes")
+            (self.profile / "user/applications/first.desktop").unlink()
+            self.assertEqual([a["name"] for a in snapshot()], ["Second"])
+            watcher.terminate()
+            watcher.wait(timeout=5)
+            selector.close()
+
+    def test_terminal_entry_uses_terminal_launcher(self):
+        wrapper = self.profile / "xdg-terminal-exec"
+        output = self.profile / "terminal-args"
+        wrapper.write_text("#!/usr/bin/python3\nimport sys\nfrom pathlib import Path\n" +
+                           f"Path({str(output)!r}).write_text('\\n'.join(sys.argv[1:]))\n")
+        wrapper.chmod(0o755)
+        self.env["PATH"] = str(self.profile) + ":/usr/bin:/bin"
+        self.desktop("user", "terminal.desktop", "Terminal app", Terminal="true", Exec="/usr/bin/true --example")
+        result = self.helper("launch", "terminal.desktop")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        deadline = time.monotonic() + 3
+        while not output.exists() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertIn("--example", output.read_text())
+
+    def test_dbus_activatable_application_receives_activation(self):
+        import shutil
+        if not shutil.which("dbus-run-session"):
+            self.skipTest("dbus-run-session unavailable")
+        destination = self.profile / "activated"
+        service = self.profile / "service.py"
+        service.write_text("""import dbus, dbus.service
+from dbus.mainloop.glib import DBusGMainLoop
+from gi.repository import GLib
+from pathlib import Path
+DBusGMainLoop(set_as_default=True)
+bus = dbus.SessionBus()
+name = dbus.service.BusName('org.example.CatalogTest', bus)
+class Application(dbus.service.Object):
+    @dbus.service.method('org.freedesktop.Application', in_signature='a{sv}', out_signature='')
+    def Activate(self, platform):
+        Path(DESTINATION).touch()
+        GLib.timeout_add(50, loop.quit)
+app = Application(bus, '/org/example/CatalogTest')
+loop = GLib.MainLoop()
+Path(READY).touch()
+loop.run()
+""".replace("DESTINATION", repr(str(destination))).replace("READY", repr(str(self.profile / "ready"))))
+        self.desktop("user", "org.example.CatalogTest.desktop", "D-Bus app", DBusActivatable="true")
+        orchestrator = self.profile / "orchestrate.py"
+        orchestrator.write_text("""import os, subprocess, sys, time
+service = subprocess.Popen([sys.executable, SERVICE])
+try:
+    for _ in range(300):
+        if os.path.exists(READY): break
+        time.sleep(.01)
+    else: sys.exit(2)
+    result = subprocess.run(HELPER, timeout=5)
+    if result.returncode: sys.exit(result.returncode)
+    service.wait(timeout=5)
+finally:
+    service.kill() if service.poll() is None else None
+""".replace("SERVICE", repr(str(service))).replace("READY", repr(str(self.profile / "ready")))
+        .replace("HELPER", repr(self.helper_command("launch", "org.example.CatalogTest.desktop"))))
+        result = subprocess.run(["dbus-run-session", "--", sys.executable, str(orchestrator)],
+                                env=self.env, capture_output=True, text=True, timeout=12)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(destination.exists())
 
     def test_session_catalog_uses_inherited_xdg_paths(self):
         icon = self.profile / "App icon #1.png"

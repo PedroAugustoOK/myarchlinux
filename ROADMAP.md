@@ -13,6 +13,8 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [launcher catalog repair](docs/project/current-task.md) is deployed. Physical terminal and D-Bus application acceptance and real-session end-to-end timing remain open.
+
 The [portable charge control](docs/project/current-task.md) is deployed. Samsung threshold readback passed. Additional adjustable drivers need documented ranges and hardware evidence. Physical profile switching and full-cycle battery acceptance remain open.
 
 Statuses incorporate later updates to the historical audit; resolved means only the documented scope. The quality gate still contains a Stage 32-era V23-02 OPEN statement; the later Stage 35 compact-geometry update supersedes it. Evidence links describe the original observations and any subsequent updates.
