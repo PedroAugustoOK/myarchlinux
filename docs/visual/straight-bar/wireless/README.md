@@ -37,3 +37,21 @@ service adapters display read-only status.
   owns header, switch and scrolling behavior. [RadioRow.qml](../../../../experiments/visual/straight-bar/RadioRow.qml)
   defines the selectable list rows, and [RadioDetails.qml](../../../../experiments/visual/straight-bar/RadioDetails.qml)
   defines the label and value layout used in details.
+
+## Compact proposal for review
+
+The [compact Wi-Fi and Bluetooth proposal](compact-proposal.png) is a static,
+synthetic visual mockup based on the owner's latest screenshot. Its panels are
+320 px wide, with 17 px headings, 14 px primary text, 16 px interior margins
+and example-dependent heights. Wi-Fi illustrates an empty available-network
+list; Bluetooth shows two fictitious devices. The preview has no live data,
+interaction, scrolling or keyboard behavior. It is a design proposal, not the
+installed shell; its colors illustrate the screenshot's palette rather than
+following the active theme.
+
+Recreate the image with
+`experiments/visual/straight-bar/compact-wireless-preview/render.sh` from the
+repository root. It uses Qt Quick Test with offscreen software rendering and
+isolated HOME, XDG and D-Bus paths. The image is rendered at scale 1. Actual
+font readability, long content, dynamic sizing, all states, input behavior and
+physical display acceptance remain to be checked if the proposal is adopted.

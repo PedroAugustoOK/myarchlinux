@@ -6,6 +6,8 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Compact wireless proposal.** A [static Wi-Fi and Bluetooth preview](docs/visual/straight-bar/wireless/README.md#compact-proposal-for-review) awaits owner visual feedback. It uses fictitious data and is not deployed.
+
 - **Clean Arch setup.** GitHub publication works. The
   [initial configuration round](https://github.com/PedroAugustoOK/myarchlinux/blob/2d574f6/docs/project/current-task.md) records the
   live DNS transition, audio checks and isolated foreground bar test.
