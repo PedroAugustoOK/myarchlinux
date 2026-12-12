@@ -29,6 +29,13 @@ The `editor` role explicitly selects Neovim through `myarch-neovim.desktop`;
 see the [Neovim guide](../neovim.md). No music player default is configured.
 Foot's existing configuration includes the generated MyArch color file.
 
+For the `files` role, the launcher uses a desktop entry's `new-window` or
+`NewWindow` action when offered. This requests a new window even if a
+D-Bus-activated Nautilus is already running. If the selected file manager has
+no matching action, normal desktop activation is retained and a new window is
+not guaranteed. Desktop actions do not report window creation synchronously.
+The private Nautilus test opened two additional windows through two requests.
+
 The future menu should preserve other keys, write the user JSON atomically and
 store desktop entry IDs or null. Changing a role here affects MyArch launches.
 The underlying MIME associations remain separate.

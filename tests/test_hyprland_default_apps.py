@@ -96,6 +96,24 @@ class DefaultApplicationsTest(unittest.TestCase):
         self.assertIn("Nenhum aplicativo padrão", result.stderr)
         self.assertFalse(self.log.exists())
 
+    def test_file_manager_new_window_action_is_repeated(self):
+        app = self.bin / "files-new-window"
+        app.write_text('#!/bin/sh\nprintf "new-window\\n" >> "$CALL_LOG"\n')
+        app.chmod(0o755)
+        (self.data / "applications/files.desktop").write_text(
+            "[Desktop Entry]\nType=Application\nName=Test Files\n"
+            f"Exec={self.bin / 'files'}\nActions=new-window;\n"
+            f"[Desktop Action new-window]\nName=New Window\nExec={app}\n"
+        )
+        for _ in range(2):
+            result = self.invoke("files")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.wait_for_call("new-window")
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline and self.log.read_text().splitlines().count("new-window") < 2:
+            time.sleep(0.02)
+        self.assertEqual(self.log.read_text().splitlines(), ["new-window", "new-window"])
+
     def test_neovim_entry_uses_the_configured_terminal(self):
         desktop = Path(__file__).resolve().parents[1] / "config/applications/myarch-neovim.desktop"
         shutil.copyfile(desktop, self.data / "applications/myarch-neovim.desktop")

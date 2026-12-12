@@ -65,6 +65,14 @@ def launch(role):
         if not terminal:
             raise ValueError("Nenhum lançador de terminal padrão está instalado.")
         subprocess.Popen([terminal], close_fds=True)
+    elif role == "files" and isinstance(app, GioUnix.DesktopAppInfo):
+        # Desktop actions can request a fresh window even for D-Bus-activated apps.
+        action = next((name for name in app.list_actions()
+                       if name.casefold().replace("-", "") == "newwindow"), None)
+        if action:
+            app.launch_action(action, None)
+        elif not app.launch([], None):
+            raise RuntimeError(f"Não foi possível abrir o aplicativo de {LABELS[role]}.")
     elif not app.launch([], None):
         raise RuntimeError(f"Não foi possível abrir o aplicativo de {LABELS[role]}.")
 

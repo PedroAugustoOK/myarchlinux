@@ -240,6 +240,22 @@ def run(labwc_root, render_node, capture_dir, icons_root):
             wait_for("user CSS retained after theme change", lambda: image_has("#173b27"))
             assert nautilus.poll() is None
             print("User GTK CSS retained precedence across a live theme change", flush=True)
+
+            # Exercise the real desktop action twice in the same isolated session.
+            apps_config = base / "config/myarchlinux/default-apps.json"
+            apps_config.parent.mkdir(parents=True, exist_ok=True)
+            apps_config.write_text(json.dumps({"files": "org.gnome.Nautilus.desktop"}))
+            def nautilus_count():
+                return sum("Nautilus" in client.get("class", "")
+                           for client in json.loads(command("hyprctl", "-j", "clients")))
+            initial = nautilus_count()
+            launcher = ROOT / "experiments/visual/hyprland/launch_default.py"
+            for expected in (initial + 1, initial + 2):
+                result = subprocess.run([str(launcher), "files"], env=env,
+                                        capture_output=True, text=True, timeout=5)
+                assert result.returncode == 0, result.stderr
+                wait_for("new Nautilus window", lambda: nautilus_count() >= expected)
+            print("Two repeated file-manager activations opened two new Nautilus windows", flush=True)
         except Exception:
             if icons_root:
                 for probe in (["gsettings", "get", "org.gnome.desktop.interface", "icon-theme"],

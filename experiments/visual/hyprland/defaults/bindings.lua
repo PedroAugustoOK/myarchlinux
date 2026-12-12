@@ -23,6 +23,7 @@ bind("SUPER + SHIFT + B", hl.dsp.exec_cmd(application .. " browser"), "Abrir nav
 bind("SUPER + SHIFT + M", hl.dsp.exec_cmd(application .. " music"), "Abrir aplicativo de música")
 bind("SUPER + SHIFT + N", hl.dsp.exec_cmd(application .. " editor"), "Abrir editor de texto")
 bind("SUPER + SHIFT + F", hl.dsp.exec_cmd(application .. " files"), "Abrir gerenciador de arquivos")
+bind("SUPER + O", hl.dsp.exec_cmd(quote_shell(hypr_dir .. "window-pop.sh")), "Destacar e fixar janela")
 bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }), "Alternar tela cheia")
 bind("SUPER + Space", hl.dsp.exec_cmd(ipc .. "launcher toggle"), "Abrir aplicativos")
 bind("SUPER + ALT + Space", hl.dsp.exec_cmd(ipc .. "panel toggle archMenu"), "Abrir menu central")

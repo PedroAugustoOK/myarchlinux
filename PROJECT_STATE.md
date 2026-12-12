@@ -6,6 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **File manager and pop shortcut.** Super+Shift+F requests a new window when
+  the chosen file manager provides a matching desktop action; two additional
+  Nautilus windows were verified in an isolated session. Super+O runs the
+  [pop/pin behavior](docs/project/hyprland/window-pop.md). The live binding and
+  event handler are installed; physical input and cross-monitor acceptance remain
+  open.
+
 - **Hint text fitting.** [Bar hover hints](docs/visual/straight-bar/status-icons.md#hover-hints) round dimensions upward and wrap long text; the notification center hover hint was removed. Fixture checks passed; physical review remains pending.
 
 - **Minimal bar hover.** Wi-Fi and volume hints show the network name and output percentage when available; workspace and notification-center hover previews were removed. Fixture verification passed and physical review remains open.
@@ -65,7 +72,7 @@ maps the design, tests and evidence.
   files and final `myarch.lua`. The unused generated example was archived.
   A personal monitor rule keeps the notebook at 100% on reload. Tiled windows use a measured 10 logical pixel gap between borders, screen edges and the reserved bar. Live theme
   changes respect personal border colors. The [61 shortcuts](docs/project/hyprland-keybindings.md)
-  were preserved through migration. The new shortcuts-window binding brings the active count to 68 without duplicates or configuration errors.
+  were preserved through migration. The new shortcuts-window binding brings the count to 68 before the new Super+O binding; 69 are now registered without duplicate key combinations or configuration errors.
   The [earlier regression](docs/audits/2026-12-11-hyprland-bindings-regression.md)
   and recovery are recorded separately. Five application roles are read at
   launch. The future picker, music selection and physical checks remain open.
@@ -93,7 +100,7 @@ maps the design, tests and evidence.
   refinement has not been deployed.
 - **Clipboard.** The [clipboard guide](docs/visual/straight-bar/clipboard/README.md)
   covers universal shortcuts, the live private text/PNG history, deletion,
-  sensitive hints and limitations. The panel and 68 bindings are deployed.
+  sensitive hints and limitations. The panel and 69 bindings are deployed.
   Physical workflow acceptance and automatic clipboard restoration are open.
 - **Capture menu.** Super+Ctrl+C opens the centered capture menu with
   screenshot, recording, OCR and color selection. The
@@ -103,7 +110,7 @@ maps the design, tests and evidence.
 - **Keyboard shortcuts window.** The [centered shortcuts window](docs/visual/straight-bar/shortcuts/README.md)
   opens from the central menu, reads the current Hyprland bindings and refreshes
   only while open. It displays descriptions without exposing or executing bind
-  commands. Super+Ctrl+K opens it and the live surface has 62 entries ordered by function; physical
+  commands. Super+Ctrl+K opens it; physical
   keyboard and visual acceptance remain open.
 - **Level feedback.** The [volume and brightness OSD](docs/visual/straight-bar/osd/README.md)
   uses the same square slider as the Volume and Monitors panels; shortcuts report

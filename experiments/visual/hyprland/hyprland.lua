@@ -12,6 +12,8 @@ MyArch = {}
 for _, name in ipairs(categories) do
     require(config_dir .. "defaults/" .. name)
 end
+-- The pop handler is a system module, not a new personal configuration category.
+require(config_dir .. "window-pop")
 
 -- Record the theme colors before applying personal changes. The running shell
 -- must also respect a personal border when it reapplies a palette after login.

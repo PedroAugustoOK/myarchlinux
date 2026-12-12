@@ -28,8 +28,9 @@ Lua files are executable code.
 
 The entry point loads **all system modules** in the order below, then **only
 existing personal modules** in the same order, then `~/.config/hypr/myarch.lua`
-for existing or cross-category customizations. The loader uses explicit
-`require` calls. A missing optional file is fine. Other read failures and Lua
+for existing or cross-category customizations. The system also loads the
+[window pop event handler](hyprland/window-pop.md) independently of personal
+categories. The loader uses explicit `require` calls. A missing optional file is fine. Other read failures and Lua
 errors should be investigated with `hyprctl configerrors`.
 
 | Personal filename | Scope and guide |

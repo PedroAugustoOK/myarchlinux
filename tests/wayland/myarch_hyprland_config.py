@@ -188,7 +188,7 @@ def run(labwc_root, render_node):
 
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             initial = wait_for("live shortcut snapshot", lambda: state if
-                               (state := shortcut_state())["visible"] and len(state["entries"]) == 68 else None)
+                               (state := shortcut_state())["visible"] and len(state["entries"]) == 69 else None)
             assert not initial["error"]
             assert any(entry["description"] == "Abrir terminal" for entry in initial["entries"])
             user = base / "config/hypr/bindings.lua"
@@ -210,7 +210,7 @@ def run(labwc_root, render_node):
             assert shortcut_state()["samples"] == closed["samples"]
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             wait_for("shortcut panel reopened", lambda: state if
-                     (state := shortcut_state())["visible"] and len(state["entries"]) == 69 else None)
+                     (state := shortcut_state())["visible"] and len(state["entries"]) == 70 else None)
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             user.unlink()
             assert command("hyprctl", "reload") == "ok"
@@ -355,8 +355,8 @@ def run(labwc_root, render_node):
             old_shapes = binding_shapes()
             replace_tree()
             updated_shapes = binding_shapes()
-            new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64)}]
-            assert len(new_shapes) == 7
+            new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64), ("O", 64)}]
+            assert len(new_shapes) == 8
             assert [shape for shape in updated_shapes if shape not in new_shapes] == old_shapes, "existing bindings changed"
             assert all(item.get("has_description") for item in json.loads(command("hyprctl", "-j", "binds")))
             print("System tree exchange, previous binding comparison and final reload passed")
@@ -366,7 +366,7 @@ def run(labwc_root, render_node):
             assert option("general:layout")["str"] == "dwindle"
             assert option("decoration:rounding")["int"] == 0
             assert "ffcbb8f4" in command("hyprctl", "getoption", "general:col:active_border")
-            for key, modifiers in (("RETURN", 64), ("W", 64), ("F", 64), ("T", 64),
+            for key, modifiers in (("RETURN", 64), ("W", 64), ("F", 64), ("T", 64), ("O", 64),
                                    ("F", 65), ("B", 65), ("M", 65), ("N", 65),
                                    ("SPACE", 64), ("SPACE", 72), ("K", 68), ("C", 68), ("T", 68), ("SPACE", 68),
                                    ("PRINT", 0), ("PRINT", 8), ("ESCAPE", 65),
@@ -522,6 +522,27 @@ def run(labwc_root, render_node):
                                        else left["address"]] for item in swap_windows())
                 and len(swap_windows()) == 2)
             print("Directional dispatcher swapped two private tiled windows")
+
+            # Exercise the new command only against this disposable compositor.
+            target = left["address"]
+            assert command("hyprctl", "dispatch", 'hl.dsp.focus({ window = "address:' + target + '" })') == "ok"
+            wait_for("private pop target focus", lambda:
+                     json.loads(command("hyprctl", "-j", "activewindow")).get("address") == target)
+            pop = visual / "hyprland/window-pop.sh"
+            subprocess.run([str(pop)], env=env, check=True, timeout=5)
+            popped = wait_for("private window pop", lambda: next((item for item in json.loads(command("hyprctl", "-j", "clients"))
+                if item["address"] == target and item.get("floating") and item.get("pinned")
+                and "pop" in item.get("tags", [])), None))
+            pop_monitor = next(item for item in json.loads(command("hyprctl", "-j", "monitors"))
+                               if item["id"] == popped["monitor"])
+            delta_x = popped["at"][0] + popped["size"][0] / 2 - (pop_monitor["x"] + pop_monitor["width"] / pop_monitor["scale"] / 2)
+            delta_y = popped["at"][1] + popped["size"][1] / 2 - (pop_monitor["y"] + pop_monitor["height"] / pop_monitor["scale"] / 2)
+            print("Private command popped the tiled window:", popped["size"], "center offset:", (delta_x, delta_y))
+            subprocess.run([str(pop)], env=env, check=True, timeout=5)
+            wait_for("private window unpop", lambda: next((item for item in swap_windows()
+                if item["address"] == target and not item.get("floating") and not item.get("pinned")
+                and "pop" not in item.get("tags", [])), None))
+            print("Private window unpinned and returned to tiling")
 
             # Changing theme data alone must not reload the compositor or restart the bar.
             theme_file.write_text(json.dumps({"accent": "#89d7b5", "border": "#456d5d"}))

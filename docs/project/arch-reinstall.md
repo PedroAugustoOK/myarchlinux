@@ -159,6 +159,7 @@ configuration shortcuts use Super+Ctrl.
 | Super+Shift+1 through Super+Shift+9 | Move the focused window to a workspace |
 | Super+arrow | Focus in that direction |
 | Super+W / Super+F / Super+T | Close, fullscreen, or float the focused window |
+| Super+O | Toggle the [pop/pin state](hyprland/window-pop.md) of the focused window |
 | Super+left drag / Super+right drag | Move or resize a window |
 | Super+Shift+Esc | Exit Hyprland |
 

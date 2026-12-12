@@ -14,7 +14,7 @@ project defaults and can differ from user overrides.
 | Shortcut | Action |
 | --- | --- |
 | Super+Enter | Open the default terminal. |
-| Super+Shift+F | Open the default file manager. |
+| Super+Shift+F | Open a new window of the selected file manager when its desktop entry supports it. |
 | Super+Shift+B | Open the default browser. |
 | Super+Shift+M | Open the default music application. |
 | Super+Shift+N | Open the default editor. |
@@ -39,6 +39,7 @@ on their [capture tools](../visual/straight-bar/capture.md).
 
 | Shortcut | Action |
 | --- | --- |
+| Super+O | Toggle the focused window’s pop/pin state. |
 | Super+W | Close the focused window. |
 | Super+F | Toggle fullscreen for the focused window. |
 | Super+T | Toggle floating for the focused window. |
