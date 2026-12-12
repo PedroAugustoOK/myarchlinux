@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Clipboard responsiveness.** The [active round](docs/project/current-task.md) records the deployed resident snapshot and change-driven history refresh.
+- **Clipboard responsiveness.** The [active round](docs/project/current-task.md) addresses the remaining image preview delay after the resident history update.
 
 - **Launcher responsiveness.** The [catalog round](https://github.com/PedroAugustoOK/myarchlinux/blob/080a1c1/docs/project/current-task.md) records the deployed resident catalog, expanded application coverage, metadata search and verification.
 
