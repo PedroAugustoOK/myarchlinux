@@ -96,3 +96,32 @@ frame-by-frame verification, actual timed interpolation and broader compatibilit
 tests. The proposed mechanism is
 not benchmarked. Then evaluate how to package and update the modified Foot
 alongside Arch.
+
+
+## Timed preview follow-up
+
+The [timed prototype](../../experiments/foot-animation/README.md#timed-preview)
+adds elapsed-time scroll frames and a whole-frame text crossfade. It is installed
+as a separate user preview, not as the Arch Foot package. The standard terminal
+selection remains unchanged. It temporarily stops transitions for rapid bursts,
+keeps the alternate screen and active selection unanimated, and still quantizes
+touchpad input to whole rows. It does not cover all requested cases.
+
+Against an unmodified Foot built from the same source with identical non-PGO
+options, three alternating trials each used 400 synthetic lines at 3 ms
+intervals in a private headless compositor. CPU time including the child was
+362–395 ms for the baseline and 386–394 ms for the optimized preview. Wall
+time was 1,900–1,924 ms and 1,910–1,917 ms respectively. These are narrow tests,
+not battery or input-latency measurements. Before burst suppression, three
+preview trials used 678–689 ms CPU, compared with 364–379 ms baseline. A
+repeat using the checked-in benchmark measured 362–378 ms baseline and
+390–407 ms preview.
+
+A separate 500 ms test observed distinct intermediate and final screenshots
+for text and scroll. A private nested Hyprland kept the preview running while
+scales changed through 1, 1.25, 1.5 and 2. A virtual mouse selected synthetic
+text and drove a history scroll. Synthetic Neovim edit/save, Unicode/control
+output, alternate screens, scroll regions, sustained output and a sixel request
+completed. These are smoke checks, not comprehensive validation of pixel
+accuracy, IME, physical touchpad, long sessions or power use. The preview's
+final-frame test matched the same-options baseline in one run.

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Animated Foot Preview
+Name[pt_BR]=Foot animado (prévia)
+Comment=Experimental Foot with text and scrolling transitions
+Comment[pt_BR]=Foot experimental com transições de texto e rolagem
+Exec=@BINARY@ --app-id=foot
+TryExec=@BINARY@
+Icon=utilities-terminal
+Terminal=false
+Categories=System;TerminalEmulator;

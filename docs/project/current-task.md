@@ -2,7 +2,7 @@
 
 - **Round** `foot-line-animation-investigation`
 - **Comparison base** `29fe2d3`
-- **Status** Prompt animation deployed, isolated Foot animation prototype under review
+- **Status** Separate timed Foot preview deployed, physical and compatibility review pending
 
 > vamos colocar linha decorativa do prompt, saída dos comandos e rolagem do conteúdo. Não precisa de contorno da janela.
 
@@ -45,3 +45,18 @@ Repeated the final-frame probe with optional synthetic screenshot artifacts. Cap
 > faça tudo.
 
 Continue the full requested work: build a timed and configurable Foot animation for output and history navigation, broaden supported cases and cover rendering, interactive apps, selection, resize and scaling in isolated tests. Measure against a comparable baseline and prepare a reversible side-by-side trial. Preserve the system Foot and current default while validating. Record exact outcomes and any unverified behavior. Publish the plan before implementation.
+
+
+## Timed preview delivery
+
+Owner continuation plan published as `f9d3ba1`. The [timed prototype](../../experiments/foot-animation/README.md#timed-preview) adds 90 ms text and scroll transitions with environment-variable controls. It suppresses animation during rapid output, avoids effects on the alternate screen and active selections, and retains row-quantized touchpad input. It is an experimental preview with assertions, not a replacement for the Arch package. Rebuilding from the documented tag and patch is required after upgrades.
+
+The `foot_timed_*.py` tests used private Labwc or nested Hyprland sessions and synthetic output. Captures at 500 ms duration differed at intermediate and final frames for text and history scroll; a final screenshot matched an identically built unmodified Foot. Neovim successfully edited and saved a disposable file. Unicode and escape sequences, alternate screens, partial scroll regions, 50,000 lines, repeated screen switches and sixel requests exited successfully. A pinned MIT-licensed wlr protocol fixture drove virtual pointer selection and mouse-wheel history navigation. Four scale changes kept the preview alive. These checks do not prove correct pixels for all cases or physical touchpad, IME, long-running apps, selection during motion or real monitor behavior.
+
+For 400 synthetic lines at 3 ms intervals in an isolated compositor, three baseline CPU samples including the child were 377, 395 and 362 ms; three preview samples were 386, 387 and 394 ms. Wall times were approximately 1.9 seconds. A repeated run using the repository benchmark measured 362–378 ms CPU for the baseline and 390–407 ms for the preview. Prior to burst suppression, the preview used 678–689 ms CPU against 364–379 ms baseline. Debug and non-PGO builds were compared on the same machine; no conclusions about battery, live input latency or every workload follow. Upstream Meson configuration tests passed.
+
+Installed the tested preview as `~/.local/share/myarchlinux/foot-animated-preview/foot` with SHA-256 `78943284377bfd1ea2b5f00dde33c2761357bc5bb846899c888d74fada40a5c1`, plus a new `~/.local/share/applications/myarch-foot-animated-preview.desktop`. The executable matched the isolated tested build, `desktop-file-validate` passed and the preview appeared in a catalog query using the live shell environment. A synthetic preview window appeared in the active Hyprland session and was closed. `xdg-terminal-exec --print-id` still returned `foot.desktop` and `pacman -Q foot` remained `1.28.0-2`.
+
+## Review, recovery and exact next action
+
+The preview is available as **Foot animado (prévia)** in the app launcher. The normal Foot and Super+Enter remain unchanged. Compare the two newly created paths against the recorded binary hash and local edits before retiring them; no removal of the Arch package or terminal configuration is needed. The [experiment guide](../../experiments/foot-animation/README.md#timed-preview) records the source license, options, tests and limitations. Next perform physical visual review using the preview, then resolve alternate-screen, mouse/touchpad, selection during movement, IME, partial-region rendering and latency/battery measurements before considering the default terminal.
