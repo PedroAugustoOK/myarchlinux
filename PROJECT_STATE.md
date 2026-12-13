@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Omarchy performance study.** The [MyArch audit](docs/audits/2026-12-13-omarchy-performance-study.md)
+  maps the effective process groups and records the passive sample and private
+  CPU contention comparison. The next step is verifying graphical session
+  and app placement in a disposable login.
+
 - **Notebook responsiveness.** TuneD Balanced is saved for AC after the
   [private comparison](docs/audits/2026-12-13-notebook-responsiveness.md).
   Quickshell 0.3.2 was rebuilt against Qt 6.12.1 and verified live. The

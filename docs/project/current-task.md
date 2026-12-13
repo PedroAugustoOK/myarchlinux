@@ -1,9 +1,11 @@
 # Current task — Omarchy performance study applied to MyArch
 
 - **Round** `omarchy-performance-study`
-- **Status** Authorized for source review and bounded measurement
+- **Status** Completed
 - **Comparison base** `11c04c4b240e61d8f3f298df5263f0849b4d7b67` on `main`
-- **Next action** Publish the plan, record the target baseline and test the first applicable hypothesis.
+- **Published plan** `25a50c5132adb3cfa1687f2e0e39d368006fa6d9` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** Codex prototypes graphical session and app placement in a disposable login, then verifies startup, restart and activation before considering resource weights for the live session.
 
 ## Owner instruction
 
@@ -17,7 +19,37 @@ method. If supported, measure a single CPU-contention hypothesis using two
 bounded sibling groups in a private compositor, comparing equal CPU weights
 against a larger shell-group weight. Leave persistence and broad resource
 changes for cases backed by target evidence. Record tests, limitations and
-recovery in an audit and update the roadmap.
+recovery in an audit and update the roadmap. The
+[standing authorization](CHATGPT.md#standing-owner-authorization) covers the
+read-only inspection and isolated measurements.
+
+## Result and review
+
+The [performance audit](../audits/2026-12-13-omarchy-performance-study.md)
+records the supplied study and pinned sources, the notebook baseline, and the
+private CPU-contention comparison. Hyprland and the running Quickshell
+occupied separate login scopes. A user `session.slice` drop-in would miss
+those processes. The passive sample recorded stable proportional memory and
+zero major faults for both over 60 seconds. The CPU-weight comparison
+measured 240 panel requests in nested Hyprland. Under load the median fell
+from 163.7 to 85.2 ms for Wi-Fi and from 133.5 to 78.9 ms for Bluetooth.
+Wi-Fi's P95 changed by about 3%, and Bluetooth's P95 increased in one of
+the three pairs. Test scopes and private mounts were cleared. This round's
+configuration changes were limited to the isolated probe.
+
+`python -m py_compile tests/wayland/desktop_response_probe.py` and
+`git diff --check` passed. `python -m unittest discover -s tests -v` ran 140
+tests, with three failures, two errors and three skips. Missing `magick`
+accounted for the capture safety failure and two image comparison errors.
+The Qt failures were compact notification focus on resize and notification
+geometry. The skips required the pinned source or audit fixtures. The
+changed Wayland probe was exercised separately in the private comparison.
+
+The next prototype should verify one shell owner after login and restart,
+and follow a newly launched application, a desktop-entry activation and a
+reused browser window through their actual scopes. Check keyboard focus,
+pointer handoffs and audio under load before proposing any live resource
+policy. The audit keeps memory pressure and frame pacing as separate tests.
 
 ## Previous round — Notebook responsiveness and Qt runtime
 

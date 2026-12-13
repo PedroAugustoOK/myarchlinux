@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def run(labwc_root, profile, trials, recorder=None, capture=None,
-        quickshell=Path("/usr/bin/quickshell"), require_matched_qt=False):
+        quickshell=Path("/usr/bin/quickshell"), require_matched_qt=False, panels_only=False):
     with tempfile.TemporaryDirectory(prefix="dr-", dir="/tmp") as temporary, ExitStack() as cleanup:
         base = Path(temporary)
         dirs = {key: base / name for key, name in {
@@ -65,8 +65,11 @@ def run(labwc_root, profile, trials, recorder=None, capture=None,
         def event_path(excluding=None):
             return next((p for p in runtime.glob("wayland-*") if p.is_socket() and p != excluding), None)
 
-        start(["dbus-daemon", "--session", "--nofork",
-               f"--address={env['DBUS_SESSION_BUS_ADDRESS']}"], "dbus", env)
+        if not panels_only:
+            # App launches may activate session services. The IPC-only workload
+            # uses no bus services and can avoid activating private portal mounts.
+            start(["dbus-daemon", "--session", "--nofork",
+                   f"--address={env['DBUS_SESSION_BUS_ADDRESS']}"], "dbus", env)
         start([str(labwc_root / "usr/bin/labwc")], "parent", {
             **env, "LD_LIBRARY_PATH": str(labwc_root / "usr/lib"), "WLR_BACKENDS": "headless",
             "WLR_HEADLESS_OUTPUTS": "1", "WLR_RENDERER": "gles2",
@@ -115,6 +118,16 @@ def run(labwc_root, profile, trials, recorder=None, capture=None,
                        "--no-default-browser-check", "--disable-background-networking", "about:blank"],
         }
         command("hyprctl", "eval", 'hl.dispatch(hl.dsp.focus({ workspace = "1" }))')
+        if panels_only:
+            # Start with one warmup per panel. Alternate directly through the same
+            # IPC route used by global shortcuts and let each transition settle.
+            for trial in range(trials + 2):
+                name = "wifi" if trial % 2 == 0 else "bluetooth"
+                ms, _ = measure(f"openlayer>>myarch-{name}".encode(), lambda: command(
+                    *ipc, "panel", "toggle", name))
+                print(json.dumps({"profile": profile, "trial": trial - 2, "ms": {name: ms}}), flush=True)
+                time.sleep(0.22)
+            return
         if recorder:
             _, browser = measure(b"openwindow>>", lambda: start(apps["helium"], "helium", env))
             capture_process = start([str(recorder), "-c", "libx264", "-p", "preset=ultrafast",
@@ -170,8 +183,11 @@ if __name__ == "__main__":
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--quickshell", type=Path, default=Path("/usr/bin/quickshell"))
     parser.add_argument("--require-matched-qt", action="store_true")
+    parser.add_argument("--panels-only", action="store_true", help="alternate Wi-Fi and Bluetooth instead of launching apps")
     args = parser.parse_args()
     if bool(args.recorder) != bool(args.capture) or (args.capture and args.capture.exists()):
         parser.error("--recorder and a new --capture file must be specified together")
+    if args.panels_only and args.recorder:
+        parser.error("--panels-only cannot be combined with --recorder")
     run(args.labwc_root, args.profile, args.trials, args.recorder, args.capture,
-        args.quickshell.resolve(), args.require_matched_qt)
+        args.quickshell.resolve(), args.require_matched_qt, args.panels_only)

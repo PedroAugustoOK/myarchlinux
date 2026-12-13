@@ -13,6 +13,13 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [Omarchy performance study](docs/audits/2026-12-13-omarchy-performance-study.md)
+found shorter median panel mapping times under controlled CPU contention
+with a heavier graphical group. Tail latency varied. Prototype session and
+application ownership in a disposable login, then measure first useful
+response under contention.
+Memory, renderer and allocator experiments remain separate hypotheses.
+
 The [responsiveness audit](docs/audits/2026-12-13-notebook-responsiveness.md)
 measured a shorter time to map applications and panels with the deployed
 Balanced AC profile. The local Quickshell rebuild cleared the Qt mismatch.
