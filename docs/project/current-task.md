@@ -1,4 +1,34 @@
-# Current task — Picker arrow navigation correction
+# Current task — Minimal desktop motion
+
+- **Round** `minimal-desktop-motion`
+- **Status** Authorized for repository implementation and isolated validation
+- **Comparison base** `ae792dddcdef9462668802b4763837c9a6bd33fe` on `main`
+- **Next actor** Codex, publish the plan and implement the first motion pass.
+
+## Owner instruction
+
+> Agora vamos trabalhar em todas as animações do sistema. Desde as janelas do hyprland as configurações do quickshell.
+>
+> As animações devem ser fluidas e minimalistas. Essa será nossa filosofia.
+>
+> Quero animações para trocar de workspaces (hyprland e quickshell na bar).
+> Animações abrir uma janela do quickshell.
+> Animação com transição para uma janela do quickshell virar outra.
+
+## Plan and authorization
+
+Use restrained, short motion with no bounce across Hyprland application windows,
+workspace changes and Quickshell surfaces. Animate the active workspace marker
+without delaying selection. Use synchronized surface fades and a persistent
+dismissal backdrop for a Quickshell panel handoff, including the launcher.
+Keep current panel routing and immediate input ownership, and reuse existing
+window geometry and dismissal behavior. Verify the animation configuration,
+workspace changes, panel opening and replacement, rapid input and teardown in
+isolated Qt and Hyprland tests. Record the motion philosophy, review the result,
+publish and prepare a reversible live installation. The earlier picker-only
+installation approval did not cover changing the live Hyprland configuration.
+
+## Previous round — Picker arrow navigation correction
 
 ## Authorized correction — vertical arrow behavior
 
