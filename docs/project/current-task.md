@@ -1,4 +1,27 @@
-# Current task — Minimal desktop motion
+# Current task — Direct panel switching by pointer
+
+- **Round** `panel-pointer-handoff`
+- **Status** Authorized
+- **Comparison base** `80f579678536961f78cc20d76211cc58de175396` on `main`
+- **Next action** Publish the plan, implement, validate pointer routing and deploy reversibly.
+
+## Owner instruction
+
+> Atualmente ao clicar fora de uma janela ela fecha. Isso é bom mas pode ser melhor.
+> Gostaria que tivesse como identificar quando estou clicando para abrir outra janela.
+>
+> EX: Ao clicar no wifi para abrir sua janela não posso clicar no bluetooth. Preciso clicar duas vezes, uma para fechar o wifi e outra para abrir  bluetooth.
+
+The shared backdrop currently covers the bar and handles button clicks as
+outside clicks. Reserve the real hit areas of panel buttons on the bar's
+output and let their normal actions replace or toggle the existing panel.
+Keep ordinary dismissal, Escape, the shared backdrop and its transitions.
+Cover the integrated launcher and preserve its standalone route. Validate
+with Wayland pointer events in isolation and publish the result. Use the
+[standing authorization](CHATGPT.md#standing-owner-authorization) for a
+reversible installation.
+
+## Previous round — Minimal desktop motion
 
 - **Round** `minimal-desktop-motion`
 - **Status** Deployed and verified. Physical motion review remains open.
