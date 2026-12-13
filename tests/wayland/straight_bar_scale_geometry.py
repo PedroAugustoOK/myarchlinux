@@ -97,6 +97,10 @@ def run(labwc_root, render_node, notification_fixture=False):
         start([str(labwc)], "labwc", parent_env)
         parent_socket = wait_for("private parent socket", lambda: next(
             (entry for entry in (base / "runtime").glob("wayland-*") if entry.is_socket()), None))
+        start(["wtype", "-s", "120000"], "parent-keyboard", {**env, "WAYLAND_DISPLAY": parent_socket.name})
+        if os.environ.get("MYARCH_TEST_POINTER"):
+            start([os.environ["MYARCH_TEST_POINTER"], "hold"], "parent-pointer",
+                  {**env, "WAYLAND_DISPLAY": parent_socket.name})
         visual = base / "visual"
         shutil.copytree(ROOT / "experiments/visual/straight-bar", visual / "straight-bar")
         shutil.copytree(ROOT / "experiments/visual/preview/wallpapers", visual / "preview/wallpapers")
@@ -210,6 +214,7 @@ else:
                 screenRatio: bar?.screen?.devicePixelRatio, windowRatio: bar?.devicePixelRatio,
                 resourceCenterX: bar?.margins?.left + bar?.testResourceCenterX,
                 surfaceRatio: surface?.devicePixelRatio, width: surface?.width, height: surface?.height,
+                opened: panel?.opened ?? false,
                 panelX: panel?.x, panelY: panel?.y, panelWidth: panel?.width, panelHeight: panel?.height,
                 monitorPreferredHeight: name === "monitor" ? panel?.preferredHeight : 0,
                 monitorPending: name === "monitor" ? panel?.pending : false,
@@ -283,6 +288,34 @@ else:
 
         try:
             wait_for("bar", lambda: "myarch-straight-bar" in layers())
+            for name, namespace in PANELS.items():
+                assert ipc("panel", "toggle", name) == "true", name
+                wait_for("panel and outside dismiss surface", lambda: namespace in layers()
+                         and "myarch-panel-dismiss" in layers() and geometry(name).get("opened"))
+                time.sleep(0.3)
+                command("wtype", "-k", "Escape", "-s", "500")
+                wait_for("Escape closes " + name, lambda: namespace not in layers()
+                         and "myarch-panel-dismiss" not in layers())
+            ipc("launcher", "toggle")
+            wait_for("launcher for Escape", lambda: "myarch-launcher" in layers())
+            command("wtype", "-k", "Escape", "-s", "500")
+            wait_for("Escape closes launcher", lambda: "myarch-launcher" not in layers())
+            print("Escape and dismiss surfaces verified for every panel and launcher", flush=True)
+            pointer_probe = os.environ.get("MYARCH_TEST_POINTER")
+            if pointer_probe:
+                for name, namespace in PANELS.items():
+                    assert ipc("panel", "toggle", name) == "true", name
+                    wait_for("panel for outside click", lambda: namespace in layers()
+                             and "myarch-panel-dismiss" in layers() and geometry(name).get("opened"))
+                    command(pointer_probe)
+                    wait_for("outside click closes " + name, lambda: namespace not in layers()
+                             and "myarch-panel-dismiss" not in layers())
+                ipc("launcher", "toggle")
+                wait_for("launcher for outside click", lambda: "myarch-launcher" in layers())
+                time.sleep(0.3)
+                command(pointer_probe)
+                wait_for("outside click closes launcher", lambda: "myarch-launcher" not in layers())
+                print("Outside clicks closed every panel and launcher", flush=True)
             if notification_fixture:
                 assert not json.loads(ipc("notifications", "status"))["enabled"]
                 assert ipc("notifications", "enable") == "true"

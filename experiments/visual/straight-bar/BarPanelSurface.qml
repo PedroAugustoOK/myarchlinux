@@ -15,6 +15,7 @@ PanelWindow {
     property real anchorCenterX: -1
     property bool verticallyCentered: false
     property bool keyboardRequested: false
+    property bool dimBackground: false
 
     visible: false
     color: "transparent"
@@ -32,7 +33,26 @@ PanelWindow {
     implicitHeight: Math.min(preferredHeight, screen.height - (verticallyCentered ? 0 : barHeight) - 16)
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: keyboardRequested ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+
+    Variants {
+        model: Quickshell.screens
+        PanelWindow {
+            required property ShellScreen modelData
+            screen: modelData
+            visible: surface.visible
+            anchors { top: true; bottom: true; left: true; right: true }
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.namespace: "myarch-panel-dismiss"
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            color: surface.dimBackground ? "#55000000" : "transparent"
+            MouseArea {
+                anchors.fill: parent
+                onPressed: surface.closePanel()
+            }
+        }
+    }
 
     function openPanel(requestKeyboard: bool): void {
         keyboardRequested = requestKeyboard

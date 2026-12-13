@@ -75,7 +75,7 @@ Popup {
     height: Math.min(preferredHeight, (parent?.height ?? preferredHeight + 16) - 16)
     padding: 12
     focus: true
-    closePolicy: groupIndex < 0 ? Popup.CloseOnEscape : Popup.NoAutoClose
+    closePolicy: Popup.CloseOnEscape
 
     onAboutToShow: {
         groupIndex = -1
@@ -114,12 +114,7 @@ Popup {
     contentItem: ColumnLayout {
         spacing: 7
 
-        Keys.onEscapePressed: {
-            if (menu.groupIndex >= 0)
-                menu.goBack()
-            else
-                menu.close()
-        }
+        Keys.onEscapePressed: menu.close()
 
         RowLayout {
             Layout.fillWidth: true

@@ -42,7 +42,7 @@ Popup {
     focus: true
     modal: true
     dim: false
-    closePolicy: Popup.CloseOnEscape
+    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     onAboutToShow: {
         activationError = ""

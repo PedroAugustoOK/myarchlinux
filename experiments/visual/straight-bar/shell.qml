@@ -844,6 +844,7 @@ ShellRoot {
             }
             BarPanelSurface {
                 id: capture
+                dimBackground: true
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true

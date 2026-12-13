@@ -29,6 +29,31 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
+    Variants {
+        model: Quickshell.screens.filter(output => output !== surface.screen)
+        PanelWindow {
+            required property ShellScreen modelData
+            screen: modelData
+            visible: surface.visible
+            anchors { top: true; bottom: true; left: true; right: true }
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.namespace: "myarch-launcher-dismiss"
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            color: "#55000000"
+            MouseArea { anchors.fill: parent; onPressed: launcher.close() }
+        }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: "#55000000"
+        MouseArea {
+            anchors.fill: parent
+            onPressed: launcher.close()
+        }
+    }
+
     LauncherPanel {
         id: launcher
 
