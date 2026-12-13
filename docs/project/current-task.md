@@ -27,3 +27,12 @@ Omarchy code or third-party assets. Publish this plan before implementation.
 
 The [previous round](https://github.com/PedroAugustoOK/myarchlinux/blob/a277f38/docs/project/current-task.md)
 records the deployed recording feature and its remaining physical checks.
+
+## Fullscreen behavior within the owner reference
+
+The study also describes suppressing ordinary banners during true fullscreen.
+Include a bounded Hyprland context adapter that distinguishes internal
+fullscreen from maximization on the focused monitor, with critical notices
+still visible. Treat unavailable context as unknown rather than modifying
+compositor state. Verify the policy using disposable JSON fixtures and the
+private D-Bus/Wayland environment before deployment.
