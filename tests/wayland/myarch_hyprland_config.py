@@ -254,7 +254,7 @@ def run(labwc_root, render_node):
                 cells = {cell["id"]: cell for cell in state["cells"]}
                 if (state["active"] == 2 and 1 in state["occupied"] and 2 not in state["occupied"]
                         and state["activeLine"]["visible"] and state["activeLine"]["height"] == 3
-                        and cells.get(1, {}).get("visible") and cells[1]["height"] == 1
+                        and cells.get(1, {}).get("visible") and cells[1]["height"] == 2
                         and state.get("markerX") is not None and cells.get(2, {}).get("x") is not None
                         and abs(state["markerX"] - cells[2]["x"]) < 0.5):
                     return state

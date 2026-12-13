@@ -3103,7 +3103,7 @@ TestCase {
         compare(String(activeLine.color), String(bar.activeColor))
         verify(!activeOccupiedLine.visible)
         verify(urgentLine.visible)
-        compare(urgentLine.height, 1)
+        compare(urgentLine.height, 2)
         compare(urgentLine.width, urgent.width)
         compare(String(urgentLine.color), String(urgent.color))
         verify(!findChild(list.itemAtIndex(0), "workspaceOccupiedLine").visible)
@@ -3120,7 +3120,7 @@ TestCase {
         tryCompare(marker, "x", list.itemAtIndex(2).x)
         verify(activeLine.visible) // The selected workspace is empty.
         verify(activeOccupiedLine.visible)
-        compare(activeOccupiedLine.height, 1)
+        compare(activeOccupiedLine.height, 2)
         compare(firstLine.mapToItem(list.contentItem, firstLine.width, 0).x,
                 activeOccupiedLine.mapToItem(list.contentItem, 0, 0).x)
         verify(!findChild(list.itemAtIndex(2), "workspaceOccupiedLine").visible)
@@ -3167,7 +3167,7 @@ TestCase {
         compare(compactSelected.width, empty.width)
         const compactOccupied = findChild(workspaces.itemAtIndex(1), "workspaceOccupiedLine")
         verify(compactOccupied.visible)
-        compare(compactOccupied.height, 1)
+        compare(compactOccupied.height, 2)
         compare(compactOccupied.width, workspaces.itemAtIndex(1).width)
         verify(!findChild(empty, "workspaceOccupiedLine").visible)
         compare(bar.occupiedWorkspaces, [2, 4, 7])

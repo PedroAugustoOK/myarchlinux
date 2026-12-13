@@ -1,9 +1,11 @@
 # Current task — Thicker occupied workspace underline
 
 - **Round** `workspace-occupied-underline-thickness`
-- **Status** Authorized
+- **Status** Deployed and verified; physical acceptance pending
 - **Comparison base** `a8eef6c84cc5616dafb0d33d19719e9bc315497a` on `main`
-- **Next action** Publish this plan, then increase and verify the occupied underline.
+- **Published plan** `7abccaa` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner reviews the line thickness on the physical display.
 
 ## Owner instruction
 
@@ -16,6 +18,33 @@ colors, positioning and interaction. Update the existing geometry checks and
 documentation, run the focused Qt tests and verify the reversible live reload.
 Record the results and recovery, and publish the delivery. Physical appearance
 remains for the owner to review.
+
+## Result, verification and recovery
+
+The occupied, unselected underline is now two logical pixels tall, including
+its urgent state. The selected underline remains three pixels tall, and the
+background, colors, alignment and workspace interactions are unchanged.
+
+The isolated offscreen straight-bar suite reported 81 passing cases and one
+failure: the unrelated `test_wifi_networkmanager_state` expected a height of
+227 and observed 285. Both workspace interaction and geometry tests passed,
+as did the six-theme contrast test. The private Hyprland test's expected
+height was updated, but that integration was not rerun in this round. Python
+compilation and `git diff --check` passed.
+
+The installed component matched the reviewed source after the atomic shell
+exchange. The watched TopBar inode was notified, and Quickshell logged
+`Reloading configuration` followed by `Configuration Loaded` at 17:11:52;
+Hyprland reported no configuration errors. A bar-only live capture showed the
+thicker occupied line next to the selected line. Physical appearance remains
+for the owner to review.
+
+The previous installed shell is retained at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-lnfz3rps/straight-bar`.
+Before restoring, compare and preserve later changes. Atomically exchange the
+installed tree with its snapshot, notify the `TopBar.qml` inode watched by the
+running Quickshell, and verify the reload log and bar. Keep both trees and
+personal settings.
 
 ## Previous round — Workspace underline indicators
 

@@ -3,7 +3,7 @@
 The floating bar shows workspaces 1–5, adding any higher numbered workspaces
 that are occupied or active. The selected workspace has a filled background
 and a three-logical-pixel underline, even when it has no windows. Other
-workspaces with windows have a one-logical-pixel muted underline; adjacent
+workspaces with windows have a two-logical-pixel muted underline; adjacent
 occupied lines meet. Empty, unselected workspaces have no underline and use
 muted numbers. A different workspace marked urgent by Hyprland uses a readable
 adaptation of the theme's error color for its number and occupied line. The selected workspace
@@ -31,15 +31,18 @@ preserves the earlier preview behavior and its evidence.
 
 The Qt fixture checks selected-empty, occupied, adjacent, urgent and workspace
 10 states, line geometry, all six theme colors, wheel navigation and
-click/keyboard activation. A private Hyprland test created a real window on one
+click/keyboard activation. Following the adjustment to two pixels, these
+workspace and theme cases passed; the wider Qt run had an unrelated Wi-Fi
+height failure. Before that adjustment, a private Hyprland test created a real window on one
 workspace and selected an empty neighboring workspace; it checked both line
-thicknesses and the highlight position. A capture of the live bar showed the
+thicknesses and the highlight position. Its updated expectation was not rerun
+in this round. A capture of the live bar showed the
 selected and occupied lines. Current workspace cells have no hover handler or
 preview layer. Urgency propagation from a real application and physical
 pointer/keyboard interaction remain for acceptance.
 
 The prior deployed shell is saved at
-`/usr/local/share/myarchlinux/resource-backups/shortcut-window-fm8atrqb/straight-bar`.
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-lnfz3rps/straight-bar`.
 Compare and preserve later changes before recovery. Use the
 [snapshot exchange procedure](themes/theme-system.md#validation-and-recovery)
 with that backup and `names = ('straight-bar',)`. Trigger the old TopBar.qml

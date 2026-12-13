@@ -6,10 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Workspace underlines.** Occupied workspaces have thin joined lines and the
+- **Workspace underlines.** Occupied workspaces have two-pixel joined lines and the
   selected workspace has a thicker moving line, including when empty. The
-  colored background remains. Qt, private Hyprland and live bar checks passed;
-  physical interaction review remains open. See the
+  colored background remains. Focused Qt and live bar checks passed after the
+  thickness adjustment; the earlier private Hyprland check used the previous
+  thickness. Physical interaction review remains open. See the
   [active round](docs/project/current-task.md).
 
 - **Theme-colored folders.** Colloid folder artwork follows each palette's

@@ -241,7 +241,7 @@ Rectangle {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 3
-                height: 1
+                height: 2
                 color: bar.urgentWorkspaces.includes(cell.modelData) ? cell.color : bar.emptyColor
                 visible: bar.occupiedWorkspaces.includes(cell.modelData) && cell.modelData !== bar.activeWorkspace
             }
