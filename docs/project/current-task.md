@@ -1,9 +1,10 @@
 # Current task — Direct panel switching by pointer
 
 - **Round** `panel-pointer-handoff`
-- **Status** Implemented. Validation and live installation in progress.
+- **Status** Deployed and verified. Physical pointer review remains open.
 - **Comparison base** `80f579678536961f78cc20d76211cc58de175396` on `main`
-- **Next action** Finish private compositor checks and apply the published update.
+- **Delivery** `02286a44d464737bc61e565ab073bcb9273d8813` on `main`
+- **Next action** Review physical pointer feel along with the panel motion.
 
 ## Owner instruction
 
@@ -41,6 +42,28 @@ height and placement adjustment corrected. The test is in the private geometry
 probe. For coordinate checks, set `MYARCH_TEST_POINTER_COORDS=1` and use a
 `MYARCH_TEST_POINTER` helper accepting four absolute coordinates
 (`x y width height`) in addition to its usual no-argument and `hold` modes.
+
+The full private geometry probe passed with that helper. Escape and outside
+clicks dismissed every panel and the launcher. The probe also passed four
+scale checks, second-output geometry and the two-output private lock.
+The full unittest run again reported 140 tests, four failures, two errors and
+three skips. The results matched the recorded Wi-Fi, notification and compact
+focus failures, the missing `magick` executable and the missing audit inputs.
+
+## Installation and recovery
+
+The live base matched the four files being replaced. They were staged in a
+copy of the installed shell before atomic exchange. The previous tree remains
+at `/usr/local/share/myarchlinux/experiments/visual/.straight-bar-pointer-_18t7rje`.
+Quickshell logged `Configuration Loaded` at 14:39:21. Live IPC replaced Wi-Fi
+with Bluetooth and then the launcher on the same backdrop and closed it.
+The installed files matched the delivery and the desktop settings digest and
+active theme matched their preflight values. Pointer events were exercised
+only in the private compositor.
+
+To revert, compare any subsequent edits, exchange the installed
+`straight-bar` tree with the snapshot, notify the changed QML files in the
+exchanged-out tree and verify the shell log and IPC. Keep both trees.
 
 ## Previous round — Minimal desktop motion
 

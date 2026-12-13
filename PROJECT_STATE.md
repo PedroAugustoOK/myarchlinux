@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Direct panel switching.** Clicking another panel button on the bar replaces
+  the open panel in one click. Outside dismissal remains available. The
+  [active round](docs/project/current-task.md) records verification and rollback.
+
 - **Minimal desktop motion.** Application window, workspace, bar indicator and
   Quickshell panel animations are deployed. The [active round](docs/project/current-task.md)
   records runtime verification, recovery and pending physical motion review.
