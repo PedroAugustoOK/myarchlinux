@@ -40,6 +40,12 @@ The controller owns a single recorder process and asks it to finish with
 SIGINT, allowing the MP4 to be finalized. It does not stop unrelated
 recorder processes. State and the private control socket live under
 `$XDG_RUNTIME_DIR/myarchlinux`; recording continues if Quickshell reloads.
+A fixed red dot to the left of the clock indicates an active MyArch recording.
+It appears after the recorder creates its output and disappears after it stops;
+region selection does not activate it. The controller status is polled by a
+persistent lightweight watcher, including after a shell reload. It does not
+detect recordings started by unrelated applications.
+
 Hardware encoding is preferred with CPU fallback. Audio uses the default
 system output, not the microphone. A selection crossing outputs or unusual
 GPU configurations still needs hardware-specific validation.

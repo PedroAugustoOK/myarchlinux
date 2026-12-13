@@ -2933,10 +2933,27 @@ TestCase {
         const clock = findChild(preview, "dateTime")
         const time = findChild(preview, "clockTime")
         const awake = findChild(preview, "stayAwakeIndicator")
+        const recording = findChild(preview, "recordingIndicator")
+        const activity = findChild(preview, "activityIndicators")
         verify(!awake.visible)
+        verify(!recording.visible)
         bar.powerInfo = { awake: true }
         tryCompare(awake, "visible", true)
-        verify(awake.x + awake.width < findChild(preview, "dateTime").x)
+        verify(activity.x + activity.width < clock.x)
+        bar.recordingActive = true
+        tryCompare(recording, "visible", true)
+        verify(activity.x + activity.width < clock.x)
+        tryVerify(() => awake.x + awake.width <= recording.x)
+        verify(workspaces.x + workspaces.width <= activity.x)
+        compare(String(awake.indicatorColor), "#e8b86d")
+        compare(String(findChild(preview, "recordingIndicatorDot").color), "#f05c65")
+        const originalTheme = Appearance.DesktopTheme.current
+        Appearance.DesktopTheme.current = originalTheme === "aurora" ? "lavender" : "aurora"
+        compare(String(awake.indicatorColor), "#e8b86d")
+        compare(String(findChild(preview, "recordingIndicatorDot").color), "#f05c65")
+        Appearance.DesktopTheme.current = originalTheme
+        bar.recordingActive = false
+        tryCompare(recording, "visible", false)
         bar.powerInfo = { awake: false }
         tryCompare(awake, "visible", false)
         const date = findChild(preview, "clockDate")

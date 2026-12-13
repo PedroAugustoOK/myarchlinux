@@ -8,7 +8,7 @@ The [font include](../../config/foot/myarch-fonts.ini) selects IBM Plex Mono at
 same size. The [settings include](../../config/foot/myarch-settings.ini)
 sets a 13.5-point line height, minimum padding of 14 pixels on each edge,
 scrollback to 10,000 lines,
-mouse scroll multiplier to 7 and a nonblinking block cursor. Foot applies
+mouse scroll multiplier to 7, a nonblinking block cursor and a disabled system bell. Foot applies
 output scaling to padding and may add padding to fit the character grid.
 Applications can override cursor appearance. Existing terminal windows must
 be reopened to load the settings.

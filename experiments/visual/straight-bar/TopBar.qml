@@ -14,6 +14,7 @@ Rectangle {
     property date clockDate: new Date(2026, 11, 3, 23, 27)
     property bool twelveHourClock: false
     property bool notificationsMuted: false
+    property bool recordingActive: false
     property bool audioMuted: false
     property var hoveredStatusItem: null
     readonly property string hoveredStatusText: hoveredStatusItem?.tooltipText ?? ""
@@ -139,7 +140,7 @@ Rectangle {
         anchors.left: archLogo.right
         anchors.leftMargin: bar.compact ? 3 : 6
         height: bar.height
-        width: Math.min(count * cellWidth, Math.max(0, clock.x - x - 4))
+        width: Math.min(count * cellWidth, Math.max(0, (activityIndicators.visible ? activityIndicators.x : clock.x) - x - 4))
         orientation: ListView.Horizontal
         boundsBehavior: Flickable.StopAtBounds
         clip: true
@@ -282,35 +283,56 @@ Rectangle {
         TapHandler { onTapped: bar.panelRequested("resources") }
     }
 
-    Canvas {
-        id: awakeIndicator
-        objectName: "stayAwakeIndicator"
+    Row {
+        id: activityIndicators
+        objectName: "activityIndicators"
         anchors.right: clock.left
         anchors.rightMargin: bar.compact ? 5 : 8
         anchors.verticalCenter: clock.verticalCenter
-        width: 16
-        height: 16
-        visible: bar.powerInfo.awake === true
-        Accessible.role: Accessible.StaticText
-        Accessible.name: qsTr("Manter acordado ativo")
-        onVisibleChanged: if (visible) requestPaint()
-        Connections {
-            target: bar
-            function onActiveColorChanged() { awakeIndicator.requestPaint() }
+        spacing: 5
+        visible: bar.powerInfo.awake === true || bar.recordingActive
+
+        Canvas {
+            id: awakeIndicator
+            objectName: "stayAwakeIndicator"
+            readonly property color indicatorColor: "#e8b86d"
+            width: 16
+            height: 16
+            visible: bar.powerInfo.awake === true
+            Accessible.role: Accessible.StaticText
+            Accessible.name: qsTr("Manter acordado ativo")
+            onVisibleChanged: if (visible) requestPaint()
+            onPaint: {
+                const ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = awakeIndicator.indicatorColor
+                ctx.lineWidth = 1.3
+                ctx.lineCap = "round"
+                ctx.beginPath()
+                ctx.moveTo(3, 6); ctx.lineTo(3, 10); ctx.quadraticCurveTo(3, 12, 5, 12)
+                ctx.lineTo(10, 12); ctx.quadraticCurveTo(12, 12, 12, 10); ctx.lineTo(12, 6)
+                ctx.closePath(); ctx.moveTo(12, 7); ctx.quadraticCurveTo(15, 7, 14, 10); ctx.lineTo(12, 10)
+                ctx.moveTo(2, 14); ctx.lineTo(13, 14)
+                ctx.moveTo(6, 4); ctx.lineTo(6, 2); ctx.moveTo(9, 4); ctx.lineTo(9, 2)
+                ctx.stroke()
+            }
         }
-        onPaint: {
-            const ctx = getContext("2d")
-            ctx.reset()
-            ctx.strokeStyle = bar.activeColor
-            ctx.lineWidth = 1.3
-            ctx.lineCap = "round"
-            ctx.beginPath()
-            ctx.moveTo(3, 6); ctx.lineTo(3, 10); ctx.quadraticCurveTo(3, 12, 5, 12)
-            ctx.lineTo(10, 12); ctx.quadraticCurveTo(12, 12, 12, 10); ctx.lineTo(12, 6)
-            ctx.closePath(); ctx.moveTo(12, 7); ctx.quadraticCurveTo(15, 7, 14, 10); ctx.lineTo(12, 10)
-            ctx.moveTo(2, 14); ctx.lineTo(13, 14)
-            ctx.moveTo(6, 4); ctx.lineTo(6, 2); ctx.moveTo(9, 4); ctx.lineTo(9, 2)
-            ctx.stroke()
+
+        Item {
+            objectName: "recordingIndicator"
+            width: 16
+            height: 16
+            visible: bar.recordingActive
+            Accessible.role: Accessible.StaticText
+            Accessible.name: qsTr("Gravação de tela ativa")
+            Rectangle {
+                objectName: "recordingIndicatorDot"
+                anchors.centerIn: parent
+                width: 9
+                height: 9
+                radius: width / 2
+                color: "#f05c65"
+            }
         }
     }
 

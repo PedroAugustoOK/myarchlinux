@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Foot terminal settings.** The [active round](docs/project/current-task.md) records the deployed two-line prompt and subtle line-height adjustment alongside the existing font, padding, scrollback and cursor settings. Physical review remains open.
+- **Foot and activity confirmations.** The [active round](docs/project/current-task.md) records the disabled Foot system bell and fixed-color stay-awake and MyArch recording indicators to the left of the clock. Physical review remains open.
 
 - **Clipboard responsiveness.** The [clipboard preview round](https://github.com/PedroAugustoOK/myarchlinux/blob/69e7641/docs/project/current-task.md) records immediate image preview requests and a bounded open-panel cache, deployed and awaiting physical review.
 
@@ -22,8 +22,7 @@ maps the design, tests and evidence.
   records deployment, checks and recovery. Physical review remains open.
 
 - **Stay awake indicator.** A coffee icon appears to the left of the clock
-  while the explicit stay-awake setting is active. The [previous round](https://github.com/PedroAugustoOK/myarchlinux/blob/6394e2d/docs/project/current-task.md)
-  records deployment and verification. Physical appearance review remains open.
+  while the explicit stay-awake setting is active. The [active round](docs/project/current-task.md) records its fixed color and the recording indicator. Physical appearance review remains open.
 
 - **Notebook power and session protection.** The [energy panel and idle controls](docs/project/notebook-power.md)
   are deployed with TuneD, UPower, swayidle and swaylock. Physical unlock,

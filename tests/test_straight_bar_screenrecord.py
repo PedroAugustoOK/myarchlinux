@@ -1,6 +1,7 @@
 """Test recording selection, cancellation and graceful stop with fake tools."""
 import os
 from pathlib import Path
+import select
 import subprocess
 import tempfile
 import time
@@ -46,6 +47,16 @@ printf '%s\\n' "$OMASNAP_SCREENSHOT_DIR" "$@"
                 path.chmod(0o755)
             env = {**os.environ, "PATH": str(tools) + ":/usr/bin:/bin",
                    "HOME": str(root), "XDG_RUNTIME_DIR": str(root)}
+            watcher = subprocess.Popen([str(SCRIPT), "status", "--watch"], env=env,
+                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            def expect_state(expected):
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline:
+                    ready, _, _ = select.select([watcher.stdout], [], [], .2)
+                    if ready and watcher.stdout.readline().decode().strip() == expected:
+                        return
+                self.fail(f"Watcher did not report {expected}")
+            expect_state("idle")
             process = subprocess.Popen([str(SCRIPT), "start", "region", "silent"], env=env,
                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             try:
@@ -55,6 +66,9 @@ printf '%s\\n' "$OMASNAP_SCREENSHOT_DIR" "$@"
                         break
                     time.sleep(.05)
                 self.assertEqual(len(list(output.glob("*.mp4"))), 1)
+                result = subprocess.run([str(SCRIPT), "status"], env=env, capture_output=True, text=True, timeout=3)
+                self.assertEqual(result.stdout.strip(), "recording")
+                expect_state("recording")
                 second = subprocess.run([str(SCRIPT), "start", "region", "silent"], env=env, timeout=3)
                 self.assertEqual(second.returncode, 0)
                 result = subprocess.run([str(SCRIPT), "toggle"], env=env, capture_output=True, text=True, timeout=3)
@@ -64,10 +78,15 @@ printf '%s\\n' "$OMASNAP_SCREENSHOT_DIR" "$@"
                 self.assertEqual(list(output.glob("*.mp4"))[0].read_bytes(), b"video")
                 result = subprocess.run([str(SCRIPT), "toggle"], env=env, capture_output=True, text=True, timeout=3)
                 self.assertEqual(result.stdout.strip(), "idle")
+                result = subprocess.run([str(SCRIPT), "status"], env=env, capture_output=True, text=True, timeout=3)
+                self.assertEqual(result.stdout.strip(), "idle")
+                expect_state("idle")
             finally:
                 if process.poll() is None:
                     process.kill()
                     process.wait()
+                watcher.terminate()
+                watcher.communicate(timeout=3)
 
     def test_stop_during_selection(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -86,12 +105,18 @@ printf '%s\\n' "$OMASNAP_SCREENSHOT_DIR" "$@"
                         break
                     time.sleep(.02)
                 time.sleep(.1)
+                status = subprocess.run([str(SCRIPT), "status"], env=env,
+                                        capture_output=True, text=True, timeout=3)
+                self.assertEqual(status.stdout.strip(), "selecting")
                 result = subprocess.run([str(SCRIPT), "toggle"], env=env,
                                         capture_output=True, text=True, timeout=3)
                 self.assertEqual(result.stdout.strip(), "stopping")
                 process.communicate(timeout=5)
                 self.assertEqual(process.returncode, 0)
                 self.assertFalse((root / "Videos").exists())
+                status = subprocess.run([str(SCRIPT), "status"], env=env,
+                                        capture_output=True, text=True, timeout=3)
+                self.assertEqual(status.stdout.strip(), "idle")
             finally:
                 if process.poll() is None:
                     process.kill()

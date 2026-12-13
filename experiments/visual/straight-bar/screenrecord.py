@@ -27,16 +27,35 @@ def paths():
     return runtime / "screenrecord.sock", runtime / "screenrecord.lock"
 
 
-def stop():
+def request(command):
     socket_path, _ = paths()
     with socket.socket(socket.AF_UNIX) as client:
         client.settimeout(1)
         try:
             client.connect(str(socket_path))
-            client.sendall(b"stop")
-            return client.recv(16) == b"ok"
+            client.sendall(command)
+            return client.recv(16)
         except (OSError, TimeoutError):
-            return False
+            return b""
+
+
+def stop():
+    return request(b"stop") == b"ok"
+
+
+def status():
+    result = request(b"status")
+    return result.decode("ascii") if result in (b"recording", b"selecting") else "idle"
+
+
+def watch_status():
+    previous = None
+    while True:
+        current = status()
+        if current != previous:
+            print(current, flush=True)
+            previous = current
+        time.sleep(1)
 
 
 def run(mode, audio):
@@ -78,9 +97,13 @@ def run(mode, audio):
                     if readable:
                         with server.accept()[0] as client:
                             client.settimeout(1)
-                            if client.recv(16) == b"stop":
+                            command = client.recv(16)
+                            if command == b"stop":
                                 request_stop()
                                 client.sendall(b"ok")
+                            elif command == b"status":
+                                active = output is not None and output.exists() and not cancelled
+                                client.sendall(b"recording" if active else b"selecting")
                 return child.wait()
 
             try:
@@ -122,6 +145,10 @@ if __name__ == "__main__":
     try:
         if sys.argv[1:] == ["toggle"]:
             print("stopping" if stop() else "idle")
+        elif sys.argv[1:] == ["status"]:
+            print(status())
+        elif sys.argv[1:] == ["status", "--watch"]:
+            watch_status()
         elif len(sys.argv) == 4 and sys.argv[1] == "start" and sys.argv[2] in ("region", "monitor") and sys.argv[3] in ("audio", "silent"):
             run(sys.argv[2], sys.argv[3] == "audio")
         else:

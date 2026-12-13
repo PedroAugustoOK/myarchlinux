@@ -105,6 +105,22 @@ ShellRoot {
     }
 
     property string recordingMessage: ""
+    property bool recordingActive: false
+    Process {
+        id: recordingStatus
+        command: ["/usr/bin/python3", Quickshell.shellDir + "/screenrecord.py", "status", "--watch"]
+        running: shell.desktopAppearance
+        stdout: SplitParser {
+            onRead: line => shell.recordingActive = line.trim() === "recording"
+        }
+        onExited: (code, status) => shell.recordingActive = false
+    }
+    Timer {
+        interval: 5000
+        repeat: true
+        running: shell.desktopAppearance
+        onTriggered: if (!recordingStatus.running) recordingStatus.running = true
+    }
     Timer {
         id: recordingNoticeTimer
         interval: 5000
@@ -355,6 +371,7 @@ ShellRoot {
 
     IpcHandler {
         target: "recording"
+        function status(): bool { return shell.recordingActive }
         function feedback(message: string): void {
             shell.recordingMessage = message
             recordingNoticeTimer.restart()
@@ -501,6 +518,7 @@ ShellRoot {
                 clockDate: systemClock.date
                 activePanel: Object.keys(barWindow.panels).find(name => barWindow.panels[name].visible) ?? ""
                 powerInfo: powerService.info
+                recordingActive: shell.recordingActive
                 archMenuEnabled: true
                 notificationsMuted: notificationsPanel.doNotDisturb
                 audioMuted: barWindow.audio?.muted ?? false
