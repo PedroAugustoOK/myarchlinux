@@ -1,9 +1,11 @@
 # Current task — ImageMagick for capture verification
 
 - **Round** `imagemagick-capture-verification`
-- **Status** Authorized
+- **Status** Completed
 - **Comparison base** `7e2ddb91cda763a7884f18863f78112e05ef5851` on `main`
-- **Next action** Codex installs the official `imagemagick` package and verifies the affected capture tests.
+- **Published plan** `285af9f` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** Codex resumes the disposable graphical session and app placement prototype from the performance study round when requested.
 
 ## Owner instruction
 
@@ -13,6 +15,26 @@ The owner requests installation of ImageMagick on the development notebook.
 Install it from Arch's configured repositories with its required dependencies.
 Verify `magick` on the shell path, then run the capture comparison and export
 tests affected by its absence. Record the package transaction and test results.
+
+## Installation and verification
+
+`pacman -S --needed --noconfirm imagemagick` installed the official `extra` package
+`imagemagick 7.1.2.37-1` together with `liblqr 0.4.3-1` and
+`libraqm 0.11.0-1`. The transaction added 22.98 MiB. `/usr/bin/magick`
+reported ImageMagick 7.1.2-37 and identified a synthetic 3 × 2 RGBA image.
+`pacman -Qkk imagemagick` reported 802 files and zero altered files.
+`python -m unittest discover -s tests -p 'test_capture*.py' -v` passed all
+11 tests, including the two comparison tests and the export test affected
+by the missing command in the previous round.
+
+`python -m unittest discover -s tests -v` ran 140 tests. The capture checks
+passed, with two remaining failures in compact notification focus on resize
+and notification geometry, three fixture-related skips, and zero errors.
+`git diff --check` passed.
+
+For rollback, `sudo pacman -Rs imagemagick` prompts with a list of packages
+to remove. Review the list against any dependencies added since installation
+before confirming the transaction.
 
 ## Previous round — Omarchy performance study applied to MyArch
 

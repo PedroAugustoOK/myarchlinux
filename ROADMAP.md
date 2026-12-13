@@ -13,6 +13,10 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The capture comparison and export checks that required `magick` pass on the
+development notebook. The [installation round](docs/project/current-task.md)
+records the official package and capture verification.
+
 The [Omarchy performance study](docs/audits/2026-12-13-omarchy-performance-study.md)
 found shorter median panel mapping times under controlled CPU contention
 with a heavier graphical group. Tail latency varied. Prototype session and

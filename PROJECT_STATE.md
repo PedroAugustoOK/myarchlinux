@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **ImageMagick capture verification.** The official ImageMagick package
+  is installed on the development notebook. All 11 capture tests passed.
+  The [active round](docs/project/current-task.md) records verification and
+  package recovery.
+
 - **Omarchy performance study.** The [MyArch audit](docs/audits/2026-12-13-omarchy-performance-study.md)
   maps the effective process groups and records the passive sample and private
   CPU contention comparison. The next step is verifying graphical session
