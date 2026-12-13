@@ -36,3 +36,13 @@ fullscreen from maximization on the focused monitor, with critical notices
 still visible. Treat unavailable context as unknown rather than modifying
 compositor state. Verify the policy using disposable JSON fixtures and the
 private D-Bus/Wayland environment before deployment.
+
+## Keyboard controls from the owner reference
+
+The supplied study describes notification shortcuts and keyboard interaction.
+The live binding registry showed no existing comma-key bindings. Add the six
+reference combinations for latest action, dismiss visible notices, open the
+keyboard-accessible center, dismiss the latest, open history and toggle quiet.
+Preserve application actions and do not run arbitrary shell commands from
+notification text. Test the IPC and bindings in a private compositor and
+check the live configuration and user overrides before reversible deployment.
