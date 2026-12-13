@@ -1,4 +1,33 @@
-# Current task — System session menu
+# Current task — Menu visual and keyboard review
+
+- **Round** `menu-coherence-navigation`
+- **Status** Authorized
+- **Comparison base** `5c617084b24a1a176c769a7cb06ace2b1d12b861` on `main`
+- **Next action** Refine and validate the central and session menus, including their submenus and confirmation states.
+
+## Owner instruction
+
+> observe na pasta de print as duas últimas.
+>
+> Os menus parecem poucos lapidados, eles precisam estar mais coerentes. Além disso precisam melhorar a nevegação por seta assim como o menu de tema e wallapaper melhoraram.
+> Faça com que seja possível avançar com a tecla direita e retroceder com esquerda.
+> Revise 100% do menu.
+
+The owner authorizes a complete review of the two pictured menus: the central
+menu and the system session menu. The two latest local screenshots show
+different selection outlines, typography, spacing and excess empty session
+footer space. Review root, all submenus, disabled items, capture mode, session
+actions and confirmation, pointer and keyboard behavior, narrow geometry,
+focus, dismissal and transitions. Harmonize the existing theme and visual
+language without changing action meanings or bypassing confirmation. Right
+advances or activates, Left returns, and confirmation uses Left/Right to move
+between Cancel and Confirm; Escape returns or cancels before closing the root.
+Keep unavailable actions identifiable and inert. Test every branch with
+fixtures and private Wayland, including safe session-action stubs. Deploy the
+reviewed changes reversibly, record evidence and physical-review limitations,
+and publish. Publish this plan before implementation.
+
+## Previous round — System session menu
 
 - **Round** `system-session-menu`
 - **Status** Deployed and verified; physical acceptance pending
