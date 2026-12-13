@@ -6,7 +6,9 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Clipboard responsiveness.** The [active round](docs/project/current-task.md) records immediate image preview requests and a bounded open-panel cache, deployed and awaiting physical review.
+- **Foot visual design.** The [active round](docs/project/current-task.md) prepares a minimal theme-compatible appearance for the selected terminal.
+
+- **Clipboard responsiveness.** The [clipboard preview round](https://github.com/PedroAugustoOK/myarchlinux/blob/69e7641/docs/project/current-task.md) records immediate image preview requests and a bounded open-panel cache, deployed and awaiting physical review.
 
 - **Launcher responsiveness.** The [catalog round](https://github.com/PedroAugustoOK/myarchlinux/blob/080a1c1/docs/project/current-task.md) records the deployed resident catalog, expanded application coverage, metadata search and verification.
 
