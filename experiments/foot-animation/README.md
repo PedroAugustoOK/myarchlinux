@@ -18,10 +18,10 @@ No performance or power claims follow from this experiment.
 
 The patch has not been reviewed for production. It does not address rapid
 updates, accessibility, IME, all selection and sixel cases, frame timing,
-resize or multi-output correctness. The final-frame test covers one synthetic case only. In repeated runs,
-one comparison reported 2,553 differing RGB bytes out of 2,764,800; six
-other runs produced identical frames. The cause remains unconfirmed and the
-test intentionally fails on any pixel difference. Never apply it to the installed system Foot as part of these tests.
+resize or multi-output correctness. The final-frame test covers one synthetic case only. Earlier comparisons
+sometimes captured different scroll positions after a virtual key failed to
+reach the first window. The revised test waits for the scrollback indicator
+before comparing and still fails on any pixel difference. Never apply it to the installed system Foot as part of these tests.
 
 For an isolated clone of the exact upstream tag, inspect the patch and its MIT
 license. Run `patch --dry-run -p1 < path/to/scroll-prototype.patch`, then apply

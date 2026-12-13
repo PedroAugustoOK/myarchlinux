@@ -62,11 +62,15 @@ frames and one history frame, and the upstream configuration test passed. The
 reusable private Wayland probes and original MIT notice are kept with the
 experiment. The installed Foot remains unchanged.
 
-A final screenshot comparison against the system Foot was identical in six
-runs, while one run differed in 2,553 RGB bytes out of 2,764,800. The cause of
-that difference remains unknown. The prototype has not been validated visually
-at the physical seat and its intermediate frame has not been compared against a
-pixel-accurate expected result. It animates neither text that appears without
+An initial final screenshot comparison against the system Foot sometimes
+differed by 2,553 RGB bytes. Saved synthetic captures showed that the baseline
+window had not scrolled while the prototype had, indicating the virtual key
+was missed in the baseline run. The revised test checks the scrollback indicator
+before comparison. Five consecutive runs then matched all 2,764,800 RGB bytes.
+This resolves the observed comparison setup issue, not every possible rendering
+defect. The prototype has not been validated visually at the physical seat and
+its intermediate frame has not been compared against a pixel-accurate expected
+result. It animates neither text that appears without
 scrolling nor all scroll cases. It is not suitable for deployment.
 
 ## Candidate design and remaining work
@@ -88,7 +92,7 @@ Animations must stop scheduling frames when idle. Measure frame time, input
 latency, memory and battery/CPU under sustained output and interactive programs.
 Provide configuration and a fast recovery path before any production deployment.
 The one-frame experiment demonstrates a possible insertion point and needs
-frame-by-frame verification, investigation of the differing final image, actual
-timed interpolation and broader compatibility tests. The proposed mechanism is
+frame-by-frame verification, actual timed interpolation and broader compatibility
+tests. The proposed mechanism is
 not benchmarked. Then evaluate how to package and update the modified Foot
 alongside Arch.

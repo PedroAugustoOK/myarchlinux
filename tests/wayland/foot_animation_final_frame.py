@@ -1,5 +1,6 @@
 import argparse
 import os
+import shutil
 import subprocess
 import tempfile
 import time
@@ -9,6 +10,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--foot-baseline", default="/usr/bin/foot")
 parser.add_argument("--foot-prototype", required=True)
 parser.add_argument("--labwc-root", required=True)
+parser.add_argument("--artifacts", type=Path)
 args = parser.parse_args()
 
 with tempfile.TemporaryDirectory(prefix="myarch-foot-frames-") as tmp:
@@ -62,42 +64,51 @@ with tempfile.TemporaryDirectory(prefix="myarch-foot-frames-") as tmp:
             )
             try:
                 time.sleep(1.3)
-                subprocess.run(
-                    [
-                        "wtype",
-                        "-M",
-                        "ctrl",
-                        "-M",
-                        "shift",
-                        "-k",
-                        "Up",
-                        "-m",
-                        "shift",
-                        "-m",
-                        "ctrl",
-                    ],
-                    env=env,
-                    check=True,
-                    timeout=5,
-                    stderr=subprocess.PIPE,
-                )
-                time.sleep(0.8)
                 image = base / f"{i}.png"
-                subprocess.run(["grim", str(image)], env=env, check=True)
-                raw = subprocess.check_output(
-                    [
-                        "ffmpeg",
-                        "-loglevel",
-                        "error",
-                        "-i",
-                        str(image),
-                        "-f",
-                        "rawvideo",
-                        "-pix_fmt",
-                        "rgb24",
-                        "-",
-                    ]
-                )
+                # Wait until the scrollback indicator proves the virtual key
+                # reached the focused terminal. Its default foreground is bright4.
+                for _ in range(5):
+                    subprocess.run(
+                        [
+                            "wtype",
+                            "-M",
+                            "ctrl",
+                            "-M",
+                            "shift",
+                            "-k",
+                            "Up",
+                            "-m",
+                            "shift",
+                            "-m",
+                            "ctrl",
+                        ],
+                        env=env,
+                        check=True,
+                        timeout=5,
+                        stderr=subprocess.PIPE,
+                    )
+                    time.sleep(0.4)
+                    subprocess.run(["grim", str(image)], env=env, check=True)
+                    raw = subprocess.check_output(
+                        [
+                            "ffmpeg",
+                            "-loglevel",
+                            "error",
+                            "-i",
+                            str(image),
+                            "-f",
+                            "rawvideo",
+                            "-pix_fmt",
+                            "rgb24",
+                            "-",
+                        ]
+                    )
+                    if raw.count(bytes.fromhex("5dc5f8")) >= 10:
+                        break
+                else:
+                    raise RuntimeError(
+                        "No scrollback indicator after virtual key events"
+                    )
                 shots.append(raw)
             finally:
                 if terminal.poll() is None:
@@ -107,6 +118,10 @@ with tempfile.TemporaryDirectory(prefix="myarch-foot-frames-") as tmp:
         assert len(shots[0]) == len(shots[1])
         changed = sum(a != b for a, b in zip(*shots))
         print("Final rendered image byte differences", changed, "of", len(shots[0]))
+        if changed and args.artifacts:
+            args.artifacts.mkdir(parents=True, exist_ok=True)
+            for index in range(2):
+                shutil.copy(base / f"{index}.png", args.artifacts / f"{index}.png")
         assert changed == 0
     finally:
         compositor.terminate()
