@@ -344,6 +344,7 @@ Window {
         fontFamily: bar.textFamily
         iconFamily: bar.iconFamily
         onThemeRequested: name => DesktopTheme.current = name
+        onModeRequested: mode => DesktopTheme.current = DesktopTheme.family + "-" + mode
     }
 
     WallpaperPicker {

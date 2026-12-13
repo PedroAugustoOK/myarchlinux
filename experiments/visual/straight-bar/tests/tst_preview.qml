@@ -62,28 +62,28 @@ TestCase {
         const before = String(theme.background.border.color)
         const barBefore = String(bar.border.color)
         const search = findChild(theme.contentItem, "appearanceSearch")
-        search.text = "aurora"
+        search.text = "lula"
         keyClick(Qt.Key_Return)
         verify(String(theme.background.border.color) !== before)
         verify(String(bar.border.color) !== barBefore)
-        search.text = "lavanda"
+        search.text = "oráculo"
         keyClick(Qt.Key_Return)
     }
 
     function test_custom_theme_validation_and_retry() {
         const original = Appearance.DesktopTheme.names.length
-        const palette = JSON.parse(JSON.stringify(Appearance.DesktopTheme.palettes.lavender))
+        const palette = JSON.parse(JSON.stringify(Appearance.DesktopTheme.palettes["oraculo-dark"]))
         const custom = { version: 1, themes: [{ id: "my-theme", name: "My theme", artwork: 1, colors: palette }] }
         verify(Appearance.DesktopTheme.loadCustom(JSON.stringify(custom)))
-        compare(Appearance.DesktopTheme.names.length, original + 1)
-        compare(Appearance.DesktopTheme.palettes["my-theme"].frame, palette.frame)
-        custom.themes[0].id = "lavender"
+        compare(Appearance.DesktopTheme.names.length, original)
+        verify(!Appearance.DesktopTheme.palettes["my-theme"])
+        custom.themes[0].id = "oraculo-dark"
         verify(!Appearance.DesktopTheme.loadCustom(JSON.stringify(custom)))
-        compare(Appearance.DesktopTheme.names.length, original + 1)
+        compare(Appearance.DesktopTheme.names.length, original)
         custom.themes[0].id = "bad-theme"
         custom.themes[0].colors.accent = "red; invalid"
         verify(!Appearance.DesktopTheme.loadCustom(JSON.stringify(custom)))
-        compare(Appearance.DesktopTheme.names.length, original + 1)
+        compare(Appearance.DesktopTheme.names.length, original)
         verify(Appearance.DesktopTheme.loadCustom(""))
         compare(Appearance.DesktopTheme.names.length, original)
 
@@ -94,15 +94,15 @@ TestCase {
         verify(picker)
         picker.open()
         tryCompare(picker, "opened", true)
-        tryCompare(picker, "appliedKey", "lavender")
-        compare(picker.choice.key, "lavender")
+        tryCompare(picker, "appliedKey", "oraculo-dark")
+        compare(picker.choice.key, "oraculo-dark")
         compare(picker.canApply, false)
         picker.allowRetry = true
         compare(picker.canApply, true)
         const requests = []
         picker.themeRequested.connect(name => requests.push(name))
         picker.activateSelection()
-        compare(requests, ["lavender"])
+        compare(requests, ["oraculo-dark"])
     }
 
     function test_launcher_uses_each_theme_palette() {
@@ -120,7 +120,7 @@ TestCase {
             compare(String(search.placeholderTextColor), Appearance.DesktopTheme.colors.muted)
             compare(String(search.selectionColor), Appearance.DesktopTheme.colors.selected)
         }
-        Appearance.DesktopTheme.current = "lavender"
+        Appearance.DesktopTheme.current = "oraculo-dark"
     }
 
     function test_screenrecord_options() {
@@ -215,7 +215,7 @@ TestCase {
         tryCompare(findChild(theme.contentItem, "appearanceSearch"), "activeFocus", true)
         keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Return)
-        compare(themes, ["sand"])
+        compare(themes, ["veredas-dark"])
         theme.close()
 
         const wallpaper = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../WallpaperPicker.qml")), test, props)
@@ -1288,7 +1288,7 @@ TestCase {
         fuzzyCompare(handle.x, (track.width - handle.width) / 2, 0.1)
         fuzzyCompare(fill.width, track.width / 2, 0.1)
         const originalTheme = Appearance.DesktopTheme.current
-        Appearance.DesktopTheme.current = originalTheme === "aurora" ? "lavender" : "aurora"
+        Appearance.DesktopTheme.current = originalTheme === "lula-dark" ? "oraculo-dark" : "lula-dark"
         compare(String(handle.color), String(Appearance.DesktopTheme.colors.frame))
         compare(String(handle.border.color), String(Appearance.DesktopTheme.colors.accent))
         compare(String(track.color), String(Appearance.DesktopTheme.colors.border))
@@ -1807,28 +1807,15 @@ TestCase {
         const search = findChild(themes.contentItem, "appearanceSearch")
         const gallery = findChild(themes.contentItem, "appearanceGallery")
         tryCompare(search, "activeFocus", true)
-        compare(gallery.count, 6)
+        compare(gallery.count, 3)
         compare(gallery.cellWidth, Math.floor(gallery.width / themes.columns))
-        const fullHeight = themes.preferredHeight
-        keyClick(Qt.Key_Down)
-        compare(gallery.currentIndex, themes.columns)
-        search.text = "ard"
+        search.text = "lula"
         compare(gallery.count, 1)
-        verify(themes.preferredHeight < fullHeight)
         keyClick(Qt.Key_Return)
-        compare(themes.appliedKey, "slate")
-        search.text = "lav"
+        compare(themes.appliedKey, "lula-dark")
+        search.text = "oráculo"
         keyClick(Qt.Key_Return)
-        compare(themes.appliedKey, "lavender")
-        search.text = ""
-        gallery.forceLayout()
-        const secondTheme = gallery.itemAtIndex(1)
-        verify(secondTheme)
-        mouseClick(secondTheme)
-        compare(themes.appliedKey, "amethyst")
-        search.text = "lav"
-        keyClick(Qt.Key_Return)
-        compare(themes.appliedKey, "lavender")
+        compare(themes.appliedKey, "oraculo-dark")
 
         preview.togglePanel("wallpapers")
         const wallpapers = findChild(preview, "wallpaperPicker")
@@ -1868,17 +1855,17 @@ TestCase {
     }
 
     function test_directory_theme_catalog() {
-        const palette = JSON.parse(JSON.stringify(Appearance.DesktopTheme.palettes.lavender))
+        const palette = JSON.parse(JSON.stringify(Appearance.DesktopTheme.palettes["oraculo-dark"]))
         palette.iconTheme = "Colloid"
         const entries = [{id: "test_theme+1", name: "Theme", artwork: 1, colors: palette,
             preview: "file:///tmp/preview.png", backgroundDir: "file:///tmp/backgrounds", compatibility: []}]
         verify(Appearance.DesktopTheme.loadDirectories(entries))
-        compare(Appearance.DesktopTheme.names.find(entry => entry.key === "test_theme+1").preview, "file:///tmp/preview.png")
-        compare(Appearance.DesktopTheme.palettes["test_theme+1"].foreground, palette.foreground)
+        compare(Appearance.DesktopTheme.directoryThemes.find(entry => entry.id === "test_theme+1").preview, "file:///tmp/preview.png")
+        verify(!Appearance.DesktopTheme.palettes["test_theme+1"])
         const foreground = palette.foreground
         entries[0].colors.foreground = "invalid"
         verify(!Appearance.DesktopTheme.loadDirectories(entries))
-        compare(Appearance.DesktopTheme.palettes["test_theme+1"].foreground, foreground)
+        compare(Appearance.DesktopTheme.directoryThemes[0].colors.foreground, foreground)
         verify(Appearance.DesktopTheme.loadDirectories([]))
     }
 
@@ -3067,7 +3054,7 @@ TestCase {
         compare(String(awake.indicatorColor), "#e4e3e8")
         compare(String(findChild(preview, "recordingIndicatorDot").color), "#e4e3e8")
         const originalTheme = Appearance.DesktopTheme.current
-        Appearance.DesktopTheme.current = originalTheme === "aurora" ? "lavender" : "aurora"
+        Appearance.DesktopTheme.current = originalTheme === "lula-dark" ? "oraculo-dark" : "lula-dark"
         compare(String(awake.indicatorColor), "#e4e3e8")
         compare(String(findChild(preview, "recordingIndicatorDot").color), "#e4e3e8")
         Appearance.DesktopTheme.current = originalTheme

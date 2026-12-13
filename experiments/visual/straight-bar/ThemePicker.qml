@@ -6,6 +6,7 @@ AppearanceGallery {
     id: picker
 
     signal themeRequested(string name)
+    signal modeRequested(string mode)
     property bool allowRetry: false
 
     objectName: "themePicker"
@@ -14,7 +15,7 @@ AppearanceGallery {
     canApply: choice !== null && (choice.key !== appliedKey || allowRetry)
     actionText: choice?.key === appliedKey && allowRetry ? qsTr("Tentar novamente")
         : choice?.key === appliedKey ? qsTr("Aplicado") : qsTr("Aplicar")
-    entries: DesktopTheme.names.map(entry => {
+    entries: DesktopTheme.names.filter(entry => entry.key.endsWith("-" + DesktopTheme.mode)).map(entry => {
         const palette = DesktopTheme.palettes[entry.key]
         return {
             key: entry.key, name: entry.label,
@@ -25,4 +26,5 @@ AppearanceGallery {
         }
     })
     onActivated: themeRequested(choice.key)
+    onAppearanceModeRequested: mode => modeRequested(mode)
 }

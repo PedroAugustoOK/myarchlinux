@@ -28,3 +28,10 @@ The owner selected the base `Colloid` icon theme for all MyArch themes. Icon
 generation and per-theme icon variants are excluded from this work. Existing
 legacy metadata and installed variants are retained for compatibility and
 recovery, but do not control the applied icon theme.
+
+## Paired owner themes
+
+The owner selected Lula, Oráculo and Veredas as the only currently selectable
+theme families, each with a light and dark variant chosen by the existing mode
+control. Preserve other personal data for recovery. The source revisions and
+artwork provenance are recorded in the [paired theme guide](../visual/straight-bar/themes/paired-owner-themes.md).

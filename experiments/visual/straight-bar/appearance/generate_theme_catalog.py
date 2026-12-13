@@ -33,8 +33,11 @@ def render(source):
                 not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color) for color in ansi):
             raise ValueError("Invalid terminal palette")
         seen.add(identity)
-    if "lavender" not in seen:
-        raise ValueError("Missing fallback theme")
+    expected = {f"{family}-{mode}" for family in ("lula", "oraculo", "veredas")
+                for mode in ("light", "dark")}
+    if seen != expected or any(entry["colors"].get("mode") != entry["id"].rsplit("-", 1)[1]
+                               for entry in data["themes"]):
+        raise ValueError("Incomplete or inconsistent paired theme catalog")
     return (".pragma library\n// Generated from themes.json by generate_theme_catalog.py; do not edit.\n"
             "var data = " + json.dumps(data, ensure_ascii=True, indent=2) + ";\n")
 

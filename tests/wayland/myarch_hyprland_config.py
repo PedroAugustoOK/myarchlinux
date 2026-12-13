@@ -92,8 +92,8 @@ def run(labwc_root, render_node):
         lavender_wallpaper = (visual / "preview/wallpapers/synthetic-1.png").as_uri()
         aurora_wallpaper = (visual / "preview/wallpapers/synthetic-2.png").as_uri()
         desktop_settings = theme_dir / "desktop.ini"
-        desktop_settings.write_text(f"[General]\ntheme=lavender\nwallpaper={lavender_wallpaper}\n"
-                                    f"[wallpapers]\naurora={aurora_wallpaper}\n")
+        desktop_settings.write_text(f"[General]\ntheme=aurora\nwallpaper={lavender_wallpaper}\n"
+                                    f"[wallpapers]\noraculo-light={aurora_wallpaper}\n")
         catalog = json.loads((visual / "straight-bar/appearance/themes.json").read_text())
         custom = json.loads(json.dumps(catalog["themes"][0]))
         custom.update(id="private-test", name="Private test")
@@ -189,7 +189,7 @@ def run(labwc_root, render_node):
             cancel_capture("text", "slurp")
             cancel_capture("text", "slurp")
             print("Private text selector maps with an open parent stdin, cancels twice and releases the lock")
-            wait_for("initial theme", lambda: "ffcbb8f4" in
+            wait_for("initial theme", lambda: "5fa8d3" in
                      command("hyprctl", "getoption", "general:col:active_border"))
             ipc = ("quickshell", "ipc", "-p", str(shell), "call")
             wait_for("Quickshell IPC", lambda: command("quickshell", "ipc", "-p", str(shell), "show"))
@@ -237,79 +237,38 @@ def run(labwc_root, render_node):
 
             wait_for("initial theme application", lambda: theme_status()["applying"] == ""
                      and theme_status()["adapters"].get("Hyprland") == "applied")
-            later_theme = theme_dir / "themes/new-theme"
-            later_theme.mkdir()
-            (later_theme / "colors.toml").write_text('background="#121212"\nforeground="#eeeeee"\n')
-            assert command(*ipc, "panel", "toggle", "themes") == "true"
-            wait_for("new directory discovered on reopening picker", lambda:
-                     command(*ipc, "theme", "apply", "new-theme") == "true")
-            wait_for("new theme applied", lambda: theme_status()["current"] == "new-theme"
+            wait_for("legacy theme migrated", lambda: saved_desktop()["General"].get("theme") == "oraculo-dark")
+            assert command(*ipc, "theme", "apply", "omarchy_test") == "false"
+            assert command(*ipc, "theme", "apply", "private-test") == "false"
+            assert command(*ipc, "theme", "apply", "oraculo-light") == "true"
+            wait_for("light theme switch", lambda: theme_status()["current"] == "oraculo-light"
                      and theme_status()["applying"] == "")
-            assert command(*ipc, "panel", "toggle", "themes") == "true"
-            assert command(*ipc, "theme", "apply", "aurora") == "true"
-            wait_for("theme switch", lambda: theme_status()["current"] == "aurora"
-                     and theme_status()["applying"] == "")
-            wait_for("per-theme wallpaper", lambda: saved_desktop()["General"].get("wallpaper") == aurora_wallpaper)
-            assert "ff89d7b5" in command("hyprctl", "getoption", "general:col:active_border")
+            wait_for("per-variant wallpaper", lambda: saved_desktop()["General"].get("wallpaper") == aurora_wallpaper)
             before = theme_file.read_bytes()
             (base / "home/fail-theme").touch()
-            assert command(*ipc, "theme", "apply", "sand") == "true"
+            assert command(*ipc, "theme", "apply", "lula-dark") == "true"
             wait_for("theme failure", lambda: theme_status()["applying"] == "" and theme_status()["error"])
-            assert theme_status()["current"] == "aurora"
+            assert theme_status()["current"] == "oraculo-light"
             assert theme_status()["adapters"].get("Hyprland") == "failed"
             assert theme_file.read_bytes() == before
-            assert saved_desktop()["General"]["theme"] == "aurora"
+            assert saved_desktop()["General"]["theme"] == "oraculo-light"
             assert saved_desktop()["General"]["wallpaper"] == aurora_wallpaper
             (base / "home/fail-theme").unlink()
-            assert command(*ipc, "theme", "apply", "sand") == "true"
-            wait_for("theme retry", lambda: theme_status()["current"] == "sand"
+            assert command(*ipc, "theme", "apply", "lula-dark") == "true"
+            wait_for("theme retry", lambda: theme_status()["current"] == "lula-dark"
                      and theme_status()["applying"] == "" and not theme_status()["error"])
-            assert command(*ipc, "theme", "apply", "lavender") == "true"
-            wait_for("theme restoration", lambda: theme_status()["current"] == "lavender"
+            assert command(*ipc, "theme", "apply", "oraculo-light") == "true"
+            wait_for("light theme restored", lambda: theme_status()["current"] == "oraculo-light"
                      and theme_status()["applying"] == "")
-            wait_for("original wallpaper restored", lambda: saved_desktop()["General"].get("wallpaper") == lavender_wallpaper)
-            assert command(*ipc, "theme", "apply", "omarchy_test") == "true"
-            wait_for("directory theme", lambda: theme_status()["current"] == "omarchy_test"
-                     and theme_status()["applying"] == "")
-            assert saved_desktop()["General"]["theme"] == "omarchy_test"
-            foot_colors = (theme_dir / "foot-colors.ini").read_text()
-            assert "foreground=112233" in foot_colors and "background=abcdef" in foot_colors
-            assert "regular1=334455" in foot_colors
-            assert json.loads((theme_dir / "theme-colors.json").read_text())["colors"]["bar"] == "#112244"
-            gradient = command("hyprctl", "getoption", "general:col:active_border")
-            assert "ff112233" in gradient and "ff445566" in gradient, gradient
-            wait_for("directory theme default wallpaper", lambda: saved_desktop()["General"].get("wallpaper") == directory_wallpaper.as_uri())
+            wait_for("light wallpaper restored", lambda: saved_desktop()["General"].get("wallpaper") == aurora_wallpaper)
             stop(shell_process)
-            shell_process = start(["quickshell", "-n", "-p", str(shell)], "shell-restarted-directory", env)
-            wait_for("directory theme restored after restart", lambda: theme_status()["current"] == "omarchy_test"
+            shell_process = start(["quickshell", "-n", "-p", str(shell)], "shell-restarted-pair", env)
+            wait_for("light theme restored after restart", lambda: theme_status()["current"] == "oraculo-light"
                      and theme_status()["applying"] == "" and theme_status()["adapters"].get("Hyprland") == "applied")
-            assert command(*ipc, "theme", "apply", "lavender") == "true"
-            wait_for("original theme after directory theme", lambda: theme_status()["current"] == "lavender"
-                     and theme_status()["applying"] == "")
-            wait_for("original wallpaper after directory theme", lambda: saved_desktop()["General"].get("wallpaper") == lavender_wallpaper)
-            assert command(*ipc, "theme", "apply", "private-test") == "true"
-            wait_for("custom theme", lambda: theme_status()["current"] == "private-test"
-                     and theme_status()["applying"] == "")
-            assert "ffb0d0e0" in command("hyprctl", "getoption", "general:col:active_border")
-            stop(shell_process)
-            shell_process = start(["quickshell", "-n", "-p", str(shell)], "shell-restarted", env)
-            wait_for("custom theme restored after shell restart", lambda: theme_status()["current"] == "private-test"
-                     and theme_status()["applying"] == "" and theme_status()["adapters"].get("Hyprland") == "applied")
-            saved_custom_palette = theme_file.read_bytes()
-            stop(shell_process)
-            (theme_dir / "themes.json").unlink()
-            start(["quickshell", "-n", "-p", str(shell)], "shell-missing-custom", env)
-            wait_for("missing theme fallback", lambda: theme_status()["current"] == "lavender"
-                     and theme_status()["applying"] == "")
-            assert saved_desktop()["General"]["theme"] == "private-test"
-            assert theme_file.read_bytes() == saved_custom_palette
-            assert command(*ipc, "theme", "apply", "lavender") == "true"
-            wait_for("default theme restored", lambda: theme_status()["current"] == "lavender"
-                     and theme_status()["applying"] == "" and saved_desktop()["General"]["theme"] == "lavender")
             (base / "home/slow-theme").touch()
-            for name in ("sand", "coral", "aurora"):
+            for name in ("veredas-light", "lula-light", "oraculo-dark"):
                 assert command(*ipc, "theme", "apply", name) == "true"
-            wait_for("coalesced theme requests", lambda: theme_status()["current"] == "aurora"
+            wait_for("coalesced theme requests", lambda: theme_status()["current"] == "oraculo-dark"
                      and theme_status()["applying"] == "" and not theme_status()["error"])
             (base / "home/slow-theme").unlink()
             for entry in catalog["themes"]:
@@ -326,10 +285,10 @@ def run(labwc_root, render_node):
                 matches = sum(pixels[y * stride + x * channels:y * stride + x * channels + 3] == target
                               for y in range(min(44, pixbuf.get_height())) for x in range(pixbuf.get_width()))
                 assert matches > 500, (entry["id"], matches)
-            assert command(*ipc, "theme", "apply", "lavender") == "true"
-            wait_for("default theme restored after screenshots", lambda: theme_status()["current"] == "lavender"
+            assert command(*ipc, "theme", "apply", "oraculo-dark") == "true"
+            wait_for("default theme restored after screenshots", lambda: theme_status()["current"] == "oraculo-dark"
                      and theme_status()["applying"] == "")
-            print("Six theme captures, coalesced requests, failure rollback, retry and restart passed")
+            print("Six paired themes, migration, per-variant wallpaper, rollback and restart passed")
 
             # Reproduce the atomic directory exchange used by deployment and
             # verify that the running shell notices the replacement.
@@ -403,7 +362,7 @@ def run(labwc_root, render_node):
             assert option("general:gaps_in")["css"] == "5 5 5 5"
             assert option("general:layout")["str"] == "dwindle"
             assert option("decoration:rounding")["int"] == 0
-            assert "ffcbb8f4" in command("hyprctl", "getoption", "general:col:active_border")
+            assert "5fa8d3" in command("hyprctl", "getoption", "general:col:active_border")
             for key, modifiers in (("RETURN", 64), ("W", 64), ("F", 64), ("T", 64), ("O", 64), ("PAGE_UP", 64), ("PAGE_DOWN", 64),
                                    ("F", 65), ("B", 65), ("M", 65), ("N", 65),
                                    ("SPACE", 64), ("SPACE", 72), ("K", 68), ("C", 68), ("T", 68), ("SPACE", 68),
@@ -600,7 +559,7 @@ def run(labwc_root, render_node):
             # Changing theme data alone must not reload the compositor or restart the bar.
             theme_file.write_text(json.dumps({"accent": "#89d7b5", "border": "#456d5d"}))
             time.sleep(0.3)
-            assert "ffcbb8f4" in command("hyprctl", "getoption", "general:col:active_border")
+            assert "5fa8d3" in command("hyprctl", "getoption", "general:col:active_border")
             assert starts.read_text().splitlines() == ["start"]
             assert command("hyprctl", "reload") == "ok"
             wait_for("theme restored after reload", lambda: "ff89d7b5" in
@@ -638,11 +597,11 @@ def run(labwc_root, render_node):
             assert option("input:kb_layout")["str"] == "br"
             assert not option("animations:enabled")["bool"]
             assert option("misc:disable_hyprland_logo")["bool"]
-            assert command(*ipc, "theme", "apply", "aurora") == "true"
-            wait_for("personal border theme", lambda: theme_status()["current"] == "aurora"
+            assert command(*ipc, "theme", "apply", "oraculo-dark") == "true"
+            wait_for("personal border theme", lambda: theme_status()["current"] == "oraculo-dark"
                      and theme_status()["applying"] == "")
             assert "ff654321" in command("hyprctl", "getoption", "general:col:active_border")
-            expected_border = json.loads(theme_file.read_text())["border"][1:].lower()
+            expected_border = next(entry for entry in catalog["themes"] if entry["id"] == "oraculo-dark")["colors"]["hyprInactiveBorder"][5:11].lower()
             assert expected_border in command("hyprctl", "getoption", "general:col:inactive_border").lower()
             design.write_text('hl.config({ decoration = { rounding = 6 } })\n')
             wait_for("category auto-reload", lambda: option("decoration:rounding")["int"] == 6)
@@ -651,10 +610,11 @@ def run(labwc_root, render_node):
                          "panelRadius": 6, "panelBorder": 2})
             (personal / "theme.lua").write_text('MyArch.keep_inactive_border = true\n')
             assert command("hyprctl", "reload") == "ok"
-            assert command(*ipc, "theme", "apply", "sand") == "true"
-            wait_for("pinned inactive border", lambda: theme_status()["current"] == "sand"
+            held_border = command("hyprctl", "getoption", "general:col:inactive_border").lower()
+            assert command(*ipc, "theme", "apply", "lula-dark") == "true"
+            wait_for("pinned inactive border", lambda: theme_status()["current"] == "lula-dark"
                      and theme_status()["applying"] == "")
-            assert expected_border in command("hyprctl", "getoption", "general:col:inactive_border").lower()
+            assert held_border == command("hyprctl", "getoption", "general:col:inactive_border").lower()
             assert json.loads(theme_file.read_text())["border"][1:].lower() != expected_border
             print("Category overrides, rule handles, monitor scale and live border precedence passed")
 

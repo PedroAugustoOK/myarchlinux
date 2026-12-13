@@ -1,0 +1,35 @@
+# Veredas Dark: quiet green-tinted surfaces and soft natural accents.
+mode = "dark"
+
+accent = "#91B77D"
+selection = "#3A5039"
+muted = "#A3B29A"
+
+background = "#171C18"
+dark_background = "#101411"
+darker_background = "#0B0F0C"
+lighter_background = "#242C25"
+
+foreground = "#DCE6D8"
+dark_foreground = "#A3B29A"
+light_foreground = "#E4ECE0"
+bright_foreground = "#F1F6EE"
+
+red = "#D68183"
+yellow = "#C9B77A"
+orange = "#CC9872"
+green = "#91B77D"
+cyan = "#80B5AD"
+blue = "#89AAC3"
+magenta = "#C093B4"
+brown = "#AC8B71"
+
+bright_red = "#E9A09F"
+bright_yellow = "#DFCE98"
+bright_green = "#AFD09B"
+bright_cyan = "#A0D0C7"
+bright_blue = "#A9C6DC"
+bright_magenta = "#DAB2CF"
+
+hyprland_active_border = "rgba(91b77dee) rgba(5a8645ee) 45deg"
+hyprland_inactive_border = "rgba(536451aa)"

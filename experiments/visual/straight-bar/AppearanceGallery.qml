@@ -20,6 +20,7 @@ Popup {
     property alias headerAction: headerExtras.data
     property alias footerAction: footerExtras.data
     signal activated()
+    signal appearanceModeRequested(string mode)
 
     readonly property bool compact: height < 275
     readonly property int columns: wallpaperMode || width < 340 ? 2 : 3
@@ -49,7 +50,8 @@ Popup {
     }
     onOpened: search.forceActiveFocus()
     onChoicesChanged: {
-        gallery.currentIndex = choices.length ? 0 : -1
+        const appliedIndex = choices.findIndex(choice => choice.key === appliedKey)
+        gallery.currentIndex = choices.length ? Math.max(0, appliedIndex) : -1
         gallery.positionViewAtBeginning()
     }
 
@@ -114,31 +116,37 @@ Popup {
             RowLayout {
                 visible: !panel.wallpaperMode
                 spacing: 0
-                Rectangle {
+                Button {
+                    objectName: "appearanceLightMode"
                     Layout.preferredWidth: panel.width < 340 ? 26 : 32
                     Layout.preferredHeight: panel.compact ? 26 : 34
-                    color: DesktopTheme.colors.tile
-                    opacity: 0.55
-                    Text { anchors.centerIn: parent; text: "☼"; color: panel.secondary; font.pixelSize: 17 }
-                    Accessible.role: Accessible.StaticText
-                    Accessible.name: qsTr("Modo claro indisponível")
+                    focusPolicy: Qt.StrongFocus
+                    Accessible.name: qsTr("Modo claro")
+                    Accessible.checkable: true
+                    Accessible.checked: DesktopTheme.mode === "light"
+                    onClicked: panel.appearanceModeRequested("light")
+                    background: Rectangle { color: DesktopTheme.mode === "light" ? DesktopTheme.colors.selected : DesktopTheme.colors.tile }
+                    contentItem: Text { text: "☼"; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; color: DesktopTheme.mode === "light" ? panel.accent : panel.secondary; font.pixelSize: 17 }
                 }
                 Rectangle {
                     Layout.preferredWidth: panel.width < 340 ? 48 : 66
                     Layout.preferredHeight: panel.compact ? 26 : 34
                     color: DesktopTheme.colors.selected
-                    Text { anchors.centerIn: parent; text: qsTr("☾ Escuro"); color: panel.accent; font.family: panel.fontFamily; font.pixelSize: panel.width < 340 ? 10 : 12 }
+                    Text { anchors.centerIn: parent; text: DesktopTheme.mode === "light" ? qsTr("☼ Claro") : qsTr("☾ Escuro"); color: panel.accent; font.family: panel.fontFamily; font.pixelSize: panel.width < 340 ? 10 : 12 }
                     Accessible.role: Accessible.StaticText
-                    Accessible.name: qsTr("Modo escuro ativo")
+                    Accessible.name: DesktopTheme.mode === "light" ? qsTr("Modo claro ativo") : qsTr("Modo escuro ativo")
                 }
-                Rectangle {
+                Button {
+                    objectName: "appearanceDarkMode"
                     Layout.preferredWidth: panel.width < 340 ? 26 : 32
                     Layout.preferredHeight: panel.compact ? 26 : 34
-                    color: DesktopTheme.colors.tile
-                    opacity: 0.55
-                    Text { anchors.centerIn: parent; text: "◷"; color: panel.secondary; font.pixelSize: 17 }
-                    Accessible.role: Accessible.StaticText
-                    Accessible.name: qsTr("Modo automático indisponível")
+                    focusPolicy: Qt.StrongFocus
+                    Accessible.name: qsTr("Modo escuro")
+                    Accessible.checkable: true
+                    Accessible.checked: DesktopTheme.mode === "dark"
+                    onClicked: panel.appearanceModeRequested("dark")
+                    background: Rectangle { color: DesktopTheme.mode === "dark" ? DesktopTheme.colors.selected : DesktopTheme.colors.tile }
+                    contentItem: Text { text: "☾"; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; color: DesktopTheme.mode === "dark" ? panel.accent : panel.secondary; font.pixelSize: 17 }
                 }
             }
         }

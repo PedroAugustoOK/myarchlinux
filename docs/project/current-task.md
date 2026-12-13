@@ -1,9 +1,9 @@
 # Current task — Omarchy-compatible theme format
 
 - **Round** `omarchy-theme-format`
-- **Status** Owner redirected the catalog to three paired themes; plan prepared
+- **Status** Three paired themes deployed; physical review pending
 - **Comparison base** `3d38023` on `main`
-- **Next actor** Codex: implement and verify the paired theme catalog
+- **Next actor** Owner: review the six variants and their wallpapers in the real session
 
 ## Owner instruction and authorization
 
@@ -269,3 +269,47 @@ variants, display names, mode switching and persistence, wallpaper behavior,
 missing assets, theme application and rollback in isolated tests before a
 reversible deployment. Publish this authorization and plan before code changes.
 Record observations, limitations, review and recovery at delivery.
+
+### Paired themes: result, review and recovery
+
+The plan was published as `d865af6`. The catalog now exposes Lula, Oráculo
+and Veredas, with a light and dark variant for each. The formerly decorative
+mode control now selects the corresponding variant, and changing theme family
+keeps the chosen mode. The persisted theme ID includes the mode, and wallpaper
+choices are stored separately for each variant. A saved legacy theme migrates
+to Oráculo dark, retaining the old wallpaper under its previous ID. Other user
+catalogs and files remain on disk but are not selectable in this catalog.
+Colloid remains the system icon theme.
+
+The owner-supplied palettes and qualified artwork provenance, exact source
+revisions, MIT notices, and local-only artwork instructions are in the
+[paired theme guide](../visual/straight-bar/themes/paired-owner-themes.md).
+The two repositories that warn about separate wallpaper rights are not
+redistributed here; their supplied images are available in the local user data
+directory. No upstream installer was run.
+
+Twenty-four theme-focused tests passed. An isolated Qt test confirmed the three
+names, both buttons and mode preservation when switching family. The private
+Hyprland test passed all six theme captures, legacy migration, per-variant
+wallpaper, application failure and retry, restart, and atomic deployment
+recovery. The wider offscreen suite reported 72 passes and one pre-existing
+Wi-Fi fixture height failure; it is not a clean full-suite result. The installed
+Quickshell package warns that it was built against Qt 6.12.0 while the installed
+runtime is 6.12.1. A physical visual and keyboard review is still required.
+
+The deployed tree is `/usr/local/share/myarchlinux/experiments/visual/straight-bar/`.
+The previous tree is retained beside it as `.straight-bar-paired-bSS3FJvJ`;
+an additional snapshot and private settings copies are in
+`~/.local/state/myarchlinux/backups/paired-themes-bSS3FJvJ/`. The live catalog
+reported six valid variants with all six previews and background collections
+available; IPC reported Oráculo dark applied without errors, Colloid remained
+active, the old wallpaper was retained under its old ID, and Foot's config
+check passed. To restore the previous installation, first compare and preserve
+subsequent changes, restore the saved settings if appropriate, then atomically
+exchange the two installed directories and touch the old watched `shell.qml`
+in the exchanged-out directory to trigger the reload. Do not delete either
+snapshot or unrelated personal themes without a separate review.
+
+Next: the owner can use the theme window to inspect both modes and the
+corresponding wallpaper collections. Remaining general Omarchy compatibility
+gaps documented earlier remain separate from this catalog change.

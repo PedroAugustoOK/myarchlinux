@@ -2,8 +2,12 @@
 
 ## Selection and behavior
 
-The six bundled dark themes retain their existing IDs, labels, palettes and
-per-theme wallpaper settings. Super+Ctrl+T opens the theme picker and
+The picker displays Lula, Oráculo and Veredas, each with a light and a dark
+variant. The mode buttons select the corresponding palette while preserving
+the theme family; selecting another family retains the current mode. The
+selected variant and each variant's wallpaper are saved across restarts.
+An old or unavailable selection migrates to Oráculo dark on startup, with the
+old wallpaper choice retained under its original ID. Super+Ctrl+T opens the theme picker and
 Super+Ctrl+Space opens wallpapers. The shell keeps the previous applied theme
 while a new choice is being applied. A failure identifies the integration,
 restores previously generated files and desktop settings where possible, and
@@ -22,16 +26,13 @@ when changing a theme and when applying it again at shell startup.
 
 ## Directory themes and Omarchy compatibility
 
-MyArch discovers theme folders containing `colors.toml`, optional
-`preview.png` and optional `backgrounds/`. It reads folders in this order:
-`${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/themes/`, the installed shell's
-`appearance/themes/`, `${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/themes/`, and
-`/usr/share/omarchy/themes/`. The six packaged directory themes replace their matching built-in JSON data at
-runtime with exactly the same IDs and colors; the generated JSON catalog stays
-as a fallback and for the standalone preview. User JSON IDs retain precedence
-over external directories, followed by the first directory with a given ID. The picker rescans
-when opened; the currently active directory palette stays stable during a
-rescan. Reload the shell to apply edits to the active directory theme.
+The selectable catalog currently consists exclusively of the six owner-supplied
+variants in the installed shell's `appearance/themes/`. Their names, source
+revisions and artwork provenance are recorded in [the paired theme guide](paired-owner-themes.md).
+The picker rescans these directories when opened. Other legacy and personal
+catalog files are preserved but are not selectable under the current owner
+instruction. The generated JSON catalog provides palette fallback and preview
+data; a restart is needed to apply edits to the active directory palette.
 
 The scanner parses TOML as data and accepts modern semantic colors and ANSI
 colors, plus legacy `alacritty.toml` palettes with eight normal colors. It
@@ -94,32 +95,23 @@ contains data only. The existing four-color `terminal-colors.json` remains
 available for previous consumers; `theme-colors.json` supplies validated
 semantic colors and ANSI colors to newer consumers.
 
-For personal additions, create `~/.config/myarchlinux/themes.json` with the
-same `{ "version": 1, "themes": [...] }` structure. Copy a complete theme
-entry from the built-in catalog as a starting point, give it a new lowercase
-ID containing only letters, digits and hyphens, and edit its display name and
-colors. Each entry needs all the semantic color fields, an `ansi` array of
-16 `#RRGGBB` values, an `artwork` number from 1 to 6, and a validated legacy
-`iconTheme` value from the bundled catalog. The icon setting is always the base
-`Colloid` when available, regardless of that value. Up to 64
-entries are accepted; built-in IDs cannot be replaced. The file is parsed as
-data and cannot execute scripts. Restart/reload the shell session after editing
-it. If a saved custom theme is unavailable, the shell does not overwrite its
-saved choice or generated palette; choose an available theme to recover.
+Personal JSON catalogs remain on disk but are not loaded into the current
+three-theme picker. Legacy theme metadata and old per-theme wallpaper choices
+are preserved for recovery.
 
 Wallpaper choices remain in `desktop.ini`; the catalog does not take ownership
-of local images. A generated preview is selected by `artwork`, not a downloaded
-third-party asset. Invalid catalogs are rejected and reported in the picker.
+of local images. If a theme preview is unavailable, the picker uses a synthetic
+preview. Invalid directory palettes are rejected and reported in the picker.
 
 ## Per-theme wallpaper collections
 
-The live wallpaper gallery lists images in the active theme's directories:
-`appearance/backgrounds/<theme-id>/` alongside the installed shell for
-packaged images and `${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/backgrounds/<theme-id>/`
-for personal images. IDs are the validated catalog IDs, including custom
-ones. For example, create `~/.config/myarchlinux/backgrounds/lavender/` and
-place PNG, JPEG, WebP or BMP images or supported videos there; open the wallpaper picker for
-Lavanda to see them. The shell does not create directories or copy, download or
+The live wallpaper gallery lists images in the active variant's source directory,
+`appearance/backgrounds/<theme-id>/` alongside the installed shell and
+`${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/backgrounds/<theme-id>/`
+for personal images. For example, create
+`~/.config/myarchlinux/backgrounds/oraculo-dark/` and place PNG, JPEG, WebP or
+BMP images or supported videos there; open the wallpaper picker for Oráculo
+in dark mode to see them. The shell does not create directories or copy, download or
 generate images. Reopen the picker after creating a previously absent folder.
 The **Pastas** browser still selects an image outside these collections.
 

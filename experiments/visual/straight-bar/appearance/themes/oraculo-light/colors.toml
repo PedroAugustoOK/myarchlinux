@@ -1,0 +1,38 @@
+# Oráculo Light — the bright sibling of the Oráculo Omarchy theme.
+# Cool paper surfaces tinted sky, deep steel-blue ink, darkened steel accent.
+
+mode = "light"
+
+accent = "#2B6A96"
+selection = "#D7E5F1"
+muted = "#5C6772"
+
+background = "#F3F7FA"
+dark_background = "#E8EFF5"
+darker_background = "#DCE6EF"
+lighter_background = "#FBFDFF"
+
+foreground = "#1C2B3A"
+dark_foreground = "#55677B"
+light_foreground = "#334A60"
+bright_foreground = "#1C2B3A"
+
+red = "#B03A48"
+yellow = "#7A6214"
+orange = "#9A522A"
+green = "#2F6B47"
+cyan = "#177076"
+blue = "#2B6A96"
+magenta = "#9A3F86"
+brown = "#6B4630"
+
+bright_red = "#C24550"
+bright_yellow = "#876F1B"
+bright_green = "#387A52"
+bright_cyan = "#1C7C82"
+bright_blue = "#2F76A8"
+bright_magenta = "#A94D95"
+
+# Steel-blue gradient window borders, soft slate inactive borders.
+hyprland_active_border = "rgba(2B6A96ee) rgba(174A6Dee) 45deg"
+hyprland_inactive_border = "rgba(9FB2C4aa)"

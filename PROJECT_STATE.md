@@ -6,6 +6,8 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Paired owner themes.** Lula, Oráculo and Veredas are deployed as light/dark pairs; the [active round](docs/project/current-task.md) records tests, recovery and pending physical review.
+
 - **Omarchy theme compatibility.** The [active round](docs/project/current-task.md) deploys directory-based palette, preview and still-wallpaper discovery alongside JSON themes. The 24 official palettes at the pinned revision parse; looping video with primary-output audio and fullscreen pause, existing theme migration, Foot color overrides, selected shell roles and Hyprland gradients are deployed. The icon theme is fixed to Colloid; other application overrides and advanced transitions remain open; physical review is pending.
 
 - **Theme wallpaper collections.** The [theme guide](docs/visual/straight-bar/themes/theme-system.md#per-theme-wallpaper-collections) describes per-theme packaged and user image folders, deployed without adding images; saved wallpaper selections are preserved. Isolated checks passed and physical review remains open.

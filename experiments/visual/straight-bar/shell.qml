@@ -315,14 +315,6 @@ ShellRoot {
         onExited: (code, status) => shell.finishTheme(code, status)
     }
 
-    FileView {
-        id: customThemeFile
-        path: shell.desktopAppearance ? String(QtCore.StandardPaths.writableLocation(QtCore.StandardPaths.GenericConfigLocation))
-            + "/myarchlinux/themes.json" : ""
-        blockLoading: true
-        printErrors: false
-    }
-
     Process {
         id: directoryThemeCatalog
         command: ["/usr/bin/python3", Quickshell.shellDir + "/theme_catalog.py"]
@@ -348,17 +340,16 @@ ShellRoot {
             }
             if (initializing) {
                 initializing = false
-                const storedTheme = desktopSettings.item.value("theme", "lavender")
+                const storedTheme = desktopSettings.item.value("theme", "oraculo-dark")
                 shell.persistedTheme = storedTheme
                 const validTheme = !!DesktopTheme.palettes[storedTheme]
-                DesktopTheme.current = validTheme ? storedTheme : "lavender"
+                DesktopTheme.current = validTheme ? storedTheme : "oraculo-dark"
                 if (!validTheme) {
-                    shell.themeUnavailable = true
-                    shell.themeCatalogError = qsTr("O tema salvo não está disponível. Escolha outro tema.")
+                    shell.themeCatalogError = ""
                 }
                 shell.selectedWallpaper = desktopSettings.item.value("wallpaper", "")
                 shell.wallpaperInitialLoading = false
-                if (validTheme) Qt.callLater(() => shell.applyTheme(DesktopTheme.current))
+                Qt.callLater(() => shell.applyTheme(DesktopTheme.current))
             }
         }
     }
@@ -373,9 +364,6 @@ ShellRoot {
             Component.onCompleted: {
                 if (Quickshell.env("MYARCH_NOTIFICATIONS") === "disabled" && value("nativeNotifications", false))
                     notificationGate.running = true
-                const userCatalog = customThemeFile.text()
-                if (userCatalog && !DesktopTheme.loadCustom(userCatalog))
-                    shell.themeCatalogError = qsTr("Não foi possível carregar os temas personalizados.")
                 shell.selectedWallpaper = value("wallpaper", "")
                 directoryThemeCatalog.initializing = true
                 directoryThemeCatalog.running = true
@@ -1202,6 +1190,7 @@ ShellRoot {
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
                     onThemeRequested: name => shell.applyTheme(name)
+                    onModeRequested: mode => shell.applyTheme(DesktopTheme.family + "-" + mode)
                 }
             }
 

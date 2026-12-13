@@ -25,7 +25,7 @@ class ThemeTest(unittest.TestCase):
         self.assertEqual(module.render(source), (ROOT / "appearance/ThemeCatalog.js").read_text())
         data = json.loads(source)
         self.assertEqual({entry["id"] for entry in data["themes"]},
-                         {"lavender", "amethyst", "aurora", "sand", "slate", "coral"})
+                         {"lula-light", "lula-dark", "oraculo-light", "oraculo-dark", "veredas-light", "veredas-dark"})
         data["themes"][0]["colors"]["ansi"][3] = "not a color"
         with self.assertRaises(ValueError):
             module.render(json.dumps(data))

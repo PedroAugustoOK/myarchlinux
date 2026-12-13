@@ -2,8 +2,10 @@
 import importlib.util
 import tempfile
 import json
+import os
 from pathlib import Path
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1] / "experiments/visual/straight-bar/theme_catalog.py"
 spec = importlib.util.spec_from_file_location("directory_themes", ROOT)
@@ -12,6 +14,25 @@ spec.loader.exec_module(module)
 
 
 class DirectoryThemeTest(unittest.TestCase):
+    def test_owned_pairs_keep_modes_and_local_artwork(self):
+        root = ROOT.parent / "appearance"
+        source = json.loads((root / "themes.json").read_text())["themes"]
+        with tempfile.TemporaryDirectory() as temporary, mock.patch.dict(os.environ, {"XDG_DATA_HOME": temporary}):
+            local = Path(temporary) / "myarchlinux/theme-assets/oraculo-dark"
+            (local / "backgrounds").mkdir(parents=True)
+            (local / "preview.png").write_bytes(b"fixture")
+            (local / "backgrounds/one.png").write_bytes(b"fixture")
+            result = module.discover([root / "themes"], [entry["id"] for entry in source], root / "themes")
+            pairs = {entry["id"]: entry for entry in result["themes"]}
+            self.assertEqual(len(pairs), 6)
+            for family in ("lula", "oraculo", "veredas"):
+                for mode in ("light", "dark"):
+                    entry = pairs[f"{family}-{mode}"]
+                    self.assertEqual(entry["colors"]["mode"], mode)
+                    self.assertEqual(entry["colors"]["iconTheme"], "Colloid")
+            self.assertEqual(pairs["oraculo-dark"]["firstBackground"], (local / "backgrounds/one.png").as_uri())
+            self.assertIn("missing-artwork", pairs["veredas-dark"]["compatibility"])
+
     def test_bundled_directory_migration_preserves_palettes(self):
         root = ROOT.parent / "appearance"
         source = json.loads((root / "themes.json").read_text())["themes"]

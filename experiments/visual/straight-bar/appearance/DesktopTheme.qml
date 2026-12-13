@@ -7,12 +7,13 @@ QtObject {
     // Effective compositor frame geometry, refreshed by the live shell.
     property int windowBorder: 2
     property int windowRadius: 0
-    property string current: "lavender"
+    property string current: "oraculo-dark"
     property var customThemes: []
     property var directoryThemes: []
     readonly property var allThemes: ThemeCatalog.data.themes.map(entry =>
         directoryThemes.find(item => item.bundled && item.id === entry.id) ?? entry)
-        .concat(customThemes, directoryThemes.filter(entry => !entry.bundled))
+    readonly property string mode: current.endsWith("-light") ? "light" : "dark"
+    readonly property string family: current.replace(/-(light|dark)$/, "")
     readonly property var names: allThemes.map(entry => ({
         key: entry.id, label: entry.name, artwork: entry.artwork, preview: entry.preview ?? "",
         backgroundDir: entry.backgroundDir ?? "", compatibility: entry.compatibility ?? []
@@ -23,7 +24,7 @@ QtObject {
             result[entry.id] = entry.colors
         return result
     }
-    readonly property var colors: palettes[current] ?? palettes.lavender
+    readonly property var colors: palettes[current] ?? palettes["oraculo-dark"]
 
     function loadDirectories(entries: var): bool {
         if (!Array.isArray(entries) || entries.length > 512) return false

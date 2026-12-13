@@ -15,6 +15,9 @@ ID = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._+-]{0,63}\Z")
 HEX = re.compile(r"#?[0-9a-fA-F]{6}\Z")
 NAMES = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
 DEFAULTS = ("#1d2021", "#cc6666", "#b5bd68", "#f0c674", "#81a2be", "#b294bb", "#8abeb7", "#c5c8c6")
+PAIRED_THEMES = {f"{name}-{mode}": label for name, label in
+                 (("lula", "Lula"), ("oraculo", "Oráculo"), ("veredas", "Veredas"))
+                 for mode in ("light", "dark")}
 
 
 def color(value):
@@ -233,7 +236,9 @@ def discover(roots, reserved=(), bundled_root=None, template_roots=()):
                         except ValueError:
                             pass
                 metadata = palette.get("myarch", {}) if bundled else {}
-                if bundled:
+                if bundled and name in PAIRED_THEMES:
+                    metadata = {"name": PAIRED_THEMES[name], "artwork": 1}
+                elif bundled:
                     required = ("bar", "barText", "barAccent", "desktop", "frame", "border", "foreground",
                                 "muted", "accent", "tile", "raised", "selected", "divider", "success", "warning", "error")
                     icons = {"Colloid", "MyArch-Colloid-Purple-Catppuccin", "MyArch-Colloid-Purple-Dracula",
@@ -245,8 +250,11 @@ def discover(roots, reserved=(), bundled_root=None, template_roots=()):
                     translated.update({key: color(metadata[key]) for key in required})
                     translated["iconTheme"] = metadata["iconTheme"]
                     translated.pop("mode", None)
-                preview = directory / "preview.png"
-                background = directory / "backgrounds"
+                data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+                local_assets = data_home / "myarchlinux/theme-assets" / name
+                assets = local_assets if bundled and local_assets.is_dir() and not local_assets.is_symlink() else directory
+                preview = assets / "preview.png"
+                background = assets / "backgrounds"
                 stills = []
                 videos = []
                 if background.is_dir() and not background.is_symlink():
@@ -257,6 +265,8 @@ def discover(roots, reserved=(), bundled_root=None, template_roots=()):
                                      and item.is_file() and item.suffix.lower() in (".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi")),
                                     key=lambda item: item.name.casefold())
                 warnings = []
+                if bundled and name in ("oraculo-dark", "veredas-dark") and not preview.is_file():
+                    warnings.append("missing-artwork")
                 if any(isinstance(palette.get(key), str) and " " in palette[key]
                        for key in ("hyprland_active_border", "hyprland_inactive_border")):
                     warnings.append("shell-gradient")
@@ -305,8 +315,7 @@ def main():
     shell = Path(__file__).resolve().parent
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
     bundled_root = shell / "appearance/themes"
-    roots = [config / "myarchlinux/themes", bundled_root,
-             config / "omarchy/themes", Path("/usr/share/omarchy/themes")]
+    roots = [bundled_root]
     reserved = json.loads((shell / "appearance/themes.json").read_text())["themes"]
     templates = [config / "myarchlinux/themed", config / "omarchy/themed"]
     print(json.dumps(discover(roots, [entry["id"] for entry in reserved], bundled_root, templates), ensure_ascii=True))
