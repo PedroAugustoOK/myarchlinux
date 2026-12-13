@@ -1,4 +1,34 @@
-# Current task — Theme and wallpaper picker refinement
+# Current task — Picker sizing and arrow navigation
+
+## Authorized round — picker sizing and navigation
+
+- **Round** `picker-sizing-navigation`
+- **Status** Authorized; plan publication pending
+- **Comparison base** `72528bc24bf7426a251b12facc24575375e08e93` on `main`
+- **Next actor** Codex: publish this plan, then implement and verify.
+
+### Owner instruction
+
+> Aumente o tamanho do seletor de temas.
+> Faça o seletor de wallpapers seguir um tamanho parecido do seletor de temas.
+> Observe na ultima print que tirei (na pasta de prints) que tem um espaço sobrando no seltor de temas.
+> Corrija a navegação por setas do seltor de temas e wallpapers.
+
+### Plan and authorization
+
+Inspect the owner's latest screenshots and compare their timestamps with the
+deployed state. Increase the theme picker and give the wallpaper picker similar
+proportions, while sizing both to their content and screen, avoiding unused
+space, and keeping scrolling for larger collections. Repair intuitive arrow
+navigation in both pickers, including theme search focus, and preserve typing,
+mode selection, mouse activation and wallpaper validation. Verify geometry,
+single- and multi-row selection, empty and filtered lists, keyboard activation,
+scrolling and compact screens with isolated tests; record the evidence and
+review. Publish the plan before implementation and commit and push the result.
+Live changes require the explicit deployment authorization specified by the
+repository workflow; prepare a reversible deployment before requesting it.
+
+## Previous round — Theme and wallpaper picker refinement
 
 ## Authorized round — picker refinement
 
