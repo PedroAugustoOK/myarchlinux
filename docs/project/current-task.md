@@ -17,3 +17,10 @@ The plan was published as `7d00c24`. The decorative line now draws in four frame
 Three isolated PTY tests passed for the animation, command output, other terminal behavior and noninteractive Bash. One synthetic isolated PTY measured about 92 ms to the first Foot prompt including Bash startup and the intentional animation. An isolated compositor rendered the final state with an actual interactive Bash prompt. `foot --check-config` passed. Physical review and interrupted shell startup remain open.
 
 The installed Foot 1.28 configuration exposes scrollback speed controls and cursor blinking but no documented setting for animating arbitrary command output or pixel-smooth scrolling. Output can contain terminal control sequences and applications such as Neovim require interactive terminal behavior. The owner was asked whether to animate selected commands or investigate all output, and whether scrolling means navigation, incoming lines or both. No approach was applied to those two parts pending the answer. Next resume with the owner's response, investigate and test the selected scope without replacing Foot or modifying existing shell semantics silently.
+
+## Owner direction and continuation
+
+> - Em toda saída possível, aceitando estudar uma alteração no Foot.
+> - Nos dois casos
+
+Investigate Foot's renderer and scroll implementation for output and history navigation, using an isolated build and synthetic content. The owner authorizes studying a Foot modification. Keep the installed Arch package and existing configuration intact during the investigation. Verify sources and license, document implementation options and risks, and publish the findings and exact next action.
