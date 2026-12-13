@@ -1,4 +1,24 @@
-# Current task — ImageMagick for capture verification
+# Current task — Brazilian ABNT2 keyboard
+
+- **Round** `personal-brazilian-keyboard`
+- **Status** Authorized
+- **Comparison base** `7110b8d43ed4de7c43985140a9edfecddfef8d51` on `main`
+- **Next action** Create the personal Hyprland input override, reload and verify the effective layout and configuration errors.
+
+## Owner instruction
+
+> na pasta hypr, troque meu teclado para br abnt2. seguindo as recomendacoes de nosso sistema.
+
+The owner authorizes changing the personal Hyprland keyboard layout. Follow the
+project's category layering: create `~/.config/hypr/input.lua` with only
+`kb_layout = "br"`, leaving shared defaults and other input settings intact.
+The installed XKB symbols identify the default `br` layout as ABNT2. Inspect
+existing personal overrides and the active session, reload the configuration,
+and verify the effective option, keyboard layouts and configuration errors.
+Record recovery and physical-keyboard acceptance separately. Publish this plan
+before changing the personal configuration.
+
+## Previous round — ImageMagick for capture verification
 
 - **Round** `imagemagick-capture-verification`
 - **Status** Completed
