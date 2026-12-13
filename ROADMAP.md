@@ -13,6 +13,10 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [session menu](docs/project/current-task.md) now connects logout, reboot
+and poweroff with confirmation and Super+Escape. Physical keyboard and real
+power-cycle acceptance remain open.
+
 The capture comparison and export checks that required `magick` pass on the
 development notebook. The [installation round](docs/project/current-task.md)
 records the official package and capture verification.

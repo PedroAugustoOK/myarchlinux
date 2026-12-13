@@ -9,15 +9,19 @@ Popup {
 
     required property string fontFamily
     required property string iconFamily
+    property bool live: false
+    property var availableActions: null
+    property string requestedAction: ""
+    signal actionRequested(string action)
 
     readonly property var actions: [
-        { label: qsTr("Proteção de tela"), glyph: "\ue30c", prompt: "" },
-        { label: qsTr("Bloquear"), glyph: "\ue899", prompt: "" },
-        { label: qsTr("Suspender"), glyph: "\uf159", prompt: "" },
-        { label: qsTr("Hibernar"), glyph: "\uf037", prompt: "" },
-        { label: qsTr("Sair"), glyph: "\ue9ba", prompt: qsTr("Sair da sessão?") },
-        { label: qsTr("Reiniciar"), glyph: "\uf053", prompt: qsTr("Reiniciar o computador?") },
-        { label: qsTr("Desligar"), glyph: "\uf8c7", prompt: qsTr("Desligar o computador?") }
+        { action: "screensaver", label: qsTr("Proteção de tela"), glyph: "\ue30c", prompt: "" },
+        { action: "lock", label: qsTr("Bloquear"), glyph: "\ue899", prompt: "" },
+        { action: "suspend", label: qsTr("Suspender"), glyph: "\uf159", prompt: "" },
+        { action: "hibernate", label: qsTr("Hibernar"), glyph: "\uf037", prompt: "" },
+        { action: "logout", label: qsTr("Sair"), glyph: "\ue9ba", prompt: qsTr("Sair da sessão?") },
+        { action: "reboot", label: qsTr("Reiniciar"), glyph: "\uf053", prompt: qsTr("Reiniciar o computador?") },
+        { action: "poweroff", label: qsTr("Desligar"), glyph: "\uf8c7", prompt: qsTr("Desligar o computador?") }
     ]
     property int pendingIndex: -1
     property string feedback: ""
@@ -37,9 +41,14 @@ Popup {
         pendingIndex = -1
         feedback = ""
     }
+    onClosed: requestedAction = ""
     onOpened: {
         scroll.resetScroll()
         focusAction(0)
+        const index = actions.findIndex(entry => entry.action === requestedAction)
+        requestedAction = ""
+        if (index >= 0)
+            activateAction(index)
     }
 
     function focusAction(index: int) {
@@ -48,6 +57,8 @@ Popup {
     }
 
     function activateAction(index: int) {
+        if (!actions[index] || (availableActions !== null && !availableActions.includes(actions[index].action)))
+            return
         if (actions[index].prompt !== "") {
             pendingIndex = index
             cancelButton.forceActiveFocus()
@@ -57,7 +68,10 @@ Popup {
     }
 
     function showResult(index: int) {
-        feedback = qsTr("Simulação · %1").arg(actions[index].label)
+        if (live)
+            actionRequested(actions[index].action)
+        else
+            feedback = qsTr("Simulação · %1").arg(actions[index].label)
     }
 
     function finishConfirmation(confirmed: bool) {
@@ -118,6 +132,8 @@ Popup {
                         iconFamily: panel.iconFamily
                         glyph: modelData.glyph
                         text: modelData.label
+                        opacity: panel.availableActions === null || panel.availableActions.includes(modelData.action) ? 1 : 0.5
+                        trailing: panel.availableActions !== null && !panel.availableActions.includes(modelData.action) ? qsTr("Indisponível") : ""
                         selected: activeFocus
                         textPixelSize: 15
                         glyphPixelSize: 20
@@ -203,7 +219,7 @@ Popup {
         Text {
             objectName: "sessionFeedback"
             Layout.fillWidth: true
-            text: panel.feedback || qsTr("Prévia · ações simuladas")
+            text: panel.feedback || (panel.live ? "" : qsTr("Prévia · ações simuladas"))
             color: DesktopTheme.colors.muted
             font.family: panel.fontFamily
             font.pixelSize: 11

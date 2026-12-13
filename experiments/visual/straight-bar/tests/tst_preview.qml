@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../appearance" as Appearance
+import "../SessionCommands.js" as SessionCommands
 
 TestCase {
     id: test
@@ -1048,6 +1049,50 @@ TestCase {
 
     function test_energy_session_data() {
         return test_wireless_data()
+    }
+
+    function test_session_actions_require_confirmation() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 800, height: 600 })
+        verify(preview)
+        const session = findChild(preview, "sessionPanel")
+        let requests = []
+        session.live = true
+        session.availableActions = ["lock", "logout", "reboot", "poweroff"]
+        session.actionRequested.connect(action => requests.push(action))
+        preview.togglePanel("session")
+        tryCompare(session, "opened", true)
+        session.activateAction(2) // Unsupported suspend does nothing.
+        compare(requests.length, 0)
+        session.activateAction(1)
+        compare(requests, ["lock"])
+        for (const [index, action] of [[4, "logout"], [5, "reboot"], [6, "poweroff"]]) {
+            session.activateAction(index)
+            compare(session.confirming, true)
+            compare(requests.length, index - 3)
+            session.finishConfirmation(false)
+            compare(requests.length, index - 3)
+            session.activateAction(index)
+            session.finishConfirmation(true)
+            compare(requests[requests.length - 1], action)
+        }
+        compare(SessionCommands.command("logout"), ["/usr/bin/hyprctl", "dispatch", "hl.dsp.exit()"])
+        compare(SessionCommands.command("reboot"), ["/usr/bin/systemctl", "reboot"])
+        compare(SessionCommands.command("poweroff"), ["/usr/bin/systemctl", "poweroff"])
+        compare(SessionCommands.command("poweroff; true"), [])
+        session.close()
+        tryCompare(session, "visible", false)
+        session.requestedAction = "poweroff"
+        preview.togglePanel("session")
+        tryCompare(session, "confirming", true)
+        compare(session.pendingIndex, 6)
+        session.finishConfirmation(false)
+        const menu = findChild(preview, "archMenu")
+        menu.availableTargets = ["logout", "reboot", "poweroff"]
+        menu.groupIndex = 7
+        compare(menu.entries.slice(4).map(entry => entry.target), ["logout", "reboot", "poweroff"])
+        verify(menu.entries.slice(4).every(entry => menu.isAvailable(entry)))
     }
 
     function test_energy_session(data) {

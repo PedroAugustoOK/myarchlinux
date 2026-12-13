@@ -1,9 +1,11 @@
 # Current task — System session menu
 
 - **Round** `system-session-menu`
-- **Status** Authorized
+- **Status** Deployed and verified; physical acceptance pending
 - **Comparison base** `6c43f801257c0fcc9750be5fdbbca6df4f8f81dd` on `main`
-- **Next action** Implement and validate the session menu and its Super+Escape binding.
+- **Published plan** `0b3da6d` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner checks Super+Escape, the confirmation controls and real session and power operations when convenient.
 
 ## Owner instruction
 
@@ -22,6 +24,59 @@ real logout or power operations during verification. Test behavior and command
 selection with isolated fixtures, verify the binding and shell reload live,
 preserve the previous installed files and record rollback. Publish this plan
 before implementation.
+
+## Result, verification and review
+
+The existing session preview is now available in the live shell. Super+Escape
+toggles it. Saver and lock use the existing power service; suspend and
+hibernate remain capability-gated. Logout, reboot and poweroff require a
+confirmation with Cancel initially focused. Escape cancels. The central
+System menu opens the corresponding confirmation. Logout requests
+`hyprctl dispatch 'hl.dsp.exit()'`; reboot and poweroff use systemctl with
+fixed argument lists. A nonzero exit or a rejected compositor reply is shown
+in the menu. Existing Super+Shift+Escape still exits immediately.
+
+The straight-bar offscreen suite passed 79 Qt cases, including action
+selection, cancellation, confirmation, requested-action routing and fixed
+command mapping. The two Hyprland module tests passed, and `luac -p` accepted
+the binding module. A nested private compositor exercised the new surface,
+Escape and backdrop at scales 1, 1.25, 1.5 and 2. Its copied shell replaced
+the three commands with `/usr/bin/false`: confirmation, cancellation, failure
+reporting and all three central-menu handoffs worked without invoking a real
+system action. The first private run completed successfully. The follow-up
+reached all checks, including the three menu handoffs, but exited with a
+temporary-directory cleanup error after the checks: empty runtime directories
+appeared during removal. No matching private compositor process remained;
+the remaining empty directories were removed separately. A separate private Hyprland
+accepted the actual logout dispatcher, replied `ok` and exited normally.
+No real reboot, shutdown or live session exit was requested during testing.
+
+The full `python -m unittest discover -s tests -v` run reported 140 tests,
+two failures and three skips. The failures were the previously recorded
+compact notification focus on resize and notification geometry cases.
+
+The live installed shell and binding matched the reviewed files after
+deployment. Hyprland reload returned `ok`, configuration errors were empty,
+and the binding inventory showed one Super+Escape menu binding and the
+existing Super+Shift+Escape exit binding. The personal `br` layout remained
+effective. Shell IPC opened the `myarch-session` layer with the dismissal
+backdrop and closed it. Physical input, real power policy authorization and
+actual shutdown, restart and logout remain for owner acceptance.
+Read-only logind `CanPowerOff` and `CanReboot` calls returned `yes` from the
+inspection process; that does not replace an action from the graphical session.
+
+## Recovery
+
+The prior shell tree is at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-2jfzf27z/straight-bar`.
+The prior binding is at
+`/var/backups/myarch-hyprland/bindings-si9a7ck6/defaults/bindings.lua`.
+Before restoring, compare and preserve subsequent changes. Atomically exchange
+the installed shell tree with its snapshot and notify the watched old
+`shell.qml` inode as described in the [central menu recovery guide](../visual/straight-bar/central-menu.md).
+Restore the saved binding with a staged mode-0644 atomic rename, reload
+Hyprland, check `hyprctl configerrors` and verify shell IPC and bindings. Keep
+both snapshots; reverting the shell removes the new session menu.
 
 ## Previous round — Brazilian ABNT2 keyboard
 

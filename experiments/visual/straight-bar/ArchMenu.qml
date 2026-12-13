@@ -53,9 +53,9 @@ Popup {
             { title: qsTr("Bloquear"), glyph: "\ue899", target: "lock", unavailable: menu.availableTargets === null },
             { title: qsTr("Suspender"), glyph: "\ue1a3", separator: true, target: "suspend", unavailable: menu.availableTargets === null },
             { title: menu.availableTargets && !menu.availableTargets.includes("hibernate") ? qsTr("Hibernar · sem retomada") : qsTr("Hibernar"), glyph: "\ue1a3", target: "hibernate", unavailable: menu.availableTargets === null },
-            { title: qsTr("Sair"), glyph: "\ue9ba", separator: true, unavailable: true },
-            { title: qsTr("Reiniciar"), glyph: "\uf053", unavailable: true },
-            { title: qsTr("Desligar"), glyph: "\uf8c7", unavailable: true }
+            { title: qsTr("Sair"), glyph: "\ue9ba", separator: true, target: "logout", unavailable: menu.availableTargets === null },
+            { title: qsTr("Reiniciar"), glyph: "\uf053", target: "reboot", unavailable: menu.availableTargets === null },
+            { title: qsTr("Desligar"), glyph: "\uf8c7", target: "poweroff", unavailable: menu.availableTargets === null }
         ] }
     ]
     readonly property var rootEntries: menuEntries

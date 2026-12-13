@@ -17,7 +17,7 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 PANELS = {
     "archMenu": "myarch-arch-menu", "capture": "myarch-capture", "record": "myarch-screenrecord",
-    "energy": "myarch-energy", "calendar": "myarch-calendar", "clipboard": "myarch-clipboard",
+    "energy": "myarch-energy", "session": "myarch-session", "calendar": "myarch-calendar", "clipboard": "myarch-clipboard",
     "wifi": "myarch-wifi", "bluetooth": "myarch-bluetooth",
     "volume": "myarch-volume", "monitor": "myarch-monitor", "resources": "myarch-resources",
     "shortcuts": "myarch-shortcuts",
@@ -108,6 +108,9 @@ def run(labwc_root, render_node, notification_fixture=False):
                   {**env, "WAYLAND_DISPLAY": parent_socket.name})
         visual = base / "visual"
         shutil.copytree(ROOT / "experiments/visual/straight-bar", visual / "straight-bar")
+        # Never allow power or logout commands in the private compositor.
+        (visual / "straight-bar/SessionCommands.js").write_text(
+            '.pragma library\nfunction command(action) { return ["/usr/bin/false"] }\n')
         shutil.copytree(ROOT / "experiments/visual/preview/wallpapers", visual / "preview/wallpapers")
         (visual / "hyprland").mkdir()
         shutil.copy2(ROOT / "experiments/visual/hyprland/level_control.py", visual / "hyprland/level_control.py")
@@ -217,6 +220,27 @@ else:
         }
         function setAudio(value: int): void { testAudio.outputVolume = value }
         function menuSystem(): void { shell.currentBar.panels.archMenu.panel.openEntry(7) }
+        function sessionEnable(): void {
+            const panel = shell.currentBar.panels.session.panel
+            panel.live = true
+            panel.availableActions = ["logout", "reboot", "poweroff"]
+        }
+        function sessionSelect(index: int): void {
+            const panel = shell.currentBar.panels.session.panel
+            panel.feedback = ""
+            panel.activateAction(index)
+        }
+        function sessionConfirm(confirmed: bool): void { shell.currentBar.panels.session.panel.finishConfirmation(confirmed) }
+        function sessionFromMenu(index: int): void {
+            const menu = shell.currentBar.panels.archMenu.panel
+            menu.availableTargets = ["logout", "reboot", "poweroff"]
+            menu.openEntry(7)
+            menu.openEntry(index)
+        }
+        function sessionState(): string {
+            const panel = shell.currentBar.panels.session.panel
+            return JSON.stringify({confirming: panel.confirming, index: panel.pendingIndex, feedback: panel.feedback})
+        }
         function panelButton(name: string): string {
             const window = shell.currentBar
             const bar = window.testBar
@@ -372,7 +396,7 @@ else:
                 assert ipc("panel", "toggle", name) == "true", name
                 wait_for("panel and outside dismiss surface", lambda: namespace in layers()
                          and "myarch-panel-dismiss" in layers() and geometry(name).get("opened"))
-                assert geometry(name)["dimmed"] == (name in {"archMenu", "capture", "record", "shortcuts", "themes", "wallpapers", "clipboard"}), name
+                assert geometry(name)["dimmed"] == (name in {"archMenu", "capture", "record", "shortcuts", "themes", "wallpapers", "clipboard", "session"}), name
                 time.sleep(0.3)
                 command("wtype", "-k", "Escape", "-s", "500")
                 wait_for("Escape closes " + name, lambda: namespace not in layers()
@@ -382,6 +406,29 @@ else:
             command("wtype", "-k", "Escape", "-s", "500")
             wait_for("Escape closes launcher", lambda: "myarch-launcher" not in layers())
             print("Escape and dismiss surfaces verified for every panel and launcher", flush=True)
+            ipc("panel", "toggle", "session")
+            wait_for("session menu", lambda: geometry("session").get("opened"))
+            ipc("geometryTest", "sessionEnable")
+            for index in (4, 5, 6):
+                ipc("geometryTest", "sessionSelect", str(index))
+                assert json.loads(ipc("geometryTest", "sessionState"))["confirming"]
+                ipc("geometryTest", "sessionConfirm", "false")
+                assert not json.loads(ipc("geometryTest", "sessionState"))["confirming"]
+                ipc("geometryTest", "sessionSelect", str(index))
+                ipc("geometryTest", "sessionConfirm", "true")
+                wait_for("safe session action failure", lambda: "Não foi possível" in
+                         json.loads(ipc("geometryTest", "sessionState"))["feedback"])
+            ipc("panel", "toggle", "session")
+            print("Session confirmation and command failure reporting passed with a private false command", flush=True)
+            for index in (4, 5, 6):
+                ipc("panel", "toggle", "archMenu")
+                wait_for("central menu", lambda: geometry("archMenu").get("opened"))
+                ipc("geometryTest", "sessionFromMenu", str(index))
+                wait_for("central menu action confirmation", lambda: geometry("session").get("opened")
+                         and json.loads(ipc("geometryTest", "sessionState"))["index"] == index)
+                ipc("geometryTest", "sessionConfirm", "false")
+                ipc("panel", "toggle", "session")
+            print("Central menu routes all three actions to the matching confirmation", flush=True)
             pointer_probe = os.environ.get("MYARCH_TEST_POINTER")
             if pointer_probe:
                 for name, namespace in PANELS.items():

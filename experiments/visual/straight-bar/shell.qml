@@ -8,6 +8,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import "appearance"
+import "SessionCommands.js" as SessionCommands
 
 ShellRoot {
     id: shell
@@ -108,6 +109,20 @@ ShellRoot {
 
     Timer { id: lowBattery; interval: 10000 }
     Timer { id: outputsChangedTimer; interval: 500; onTriggered: powerService.request("outputs") }
+
+    Process {
+        id: sessionOperation
+        property var sourcePanel: null
+        stdout: StdioCollector { id: sessionOperationOutput }
+        onExited: (code, status) => {
+            if (!sourcePanel) return
+            if (code !== 0 || (command[1] === "dispatch" && sessionOperationOutput.text.trim() !== "ok"))
+                sourcePanel.feedback = qsTr("Não foi possível concluir a ação.")
+            else
+                sourcePanel.close()
+            sourcePanel = null
+        }
+    }
 
     property bool designRefreshPending: false
 
@@ -718,7 +733,7 @@ ShellRoot {
             readonly property var panels: Object.assign(
                 { archMenu, capture, record, calendar, clipboard, wifi, bluetooth, volume, monitor, resources, shortcuts,
                     notifications, ai: agent, systemTray: tray },
-                shell.desktopAppearance ? { themes, wallpapers, energy } : {})
+                shell.desktopAppearance ? { themes, wallpapers, energy, session } : {})
             readonly property var activeSurface: launcherSurface.visible ? launcherSurface
                 : Object.values(panels).find(surface => surface.visible) ?? null
             screen: modelData
@@ -1095,15 +1110,57 @@ ShellRoot {
                     compact: archMenu.screen.height < 260
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
-                    availableTargets: Object.keys(barWindow.panels).concat(["launcher"], powerService.actions)
+                    availableTargets: Object.keys(barWindow.panels).concat(["launcher"], powerService.actions,
+                        powerService.live ? ["logout", "reboot", "poweroff"] : [])
                     showPreviewShortcuts: false
                     onOpenRequested: target => {
-                        if (powerService.actions.includes(target))
+                        if (["logout", "reboot", "poweroff"].includes(target)) {
+                            sessionPanel.requestedAction = target
+                            barWindow.togglePanel("session", true)
+                        } else if (powerService.actions.includes(target))
                             powerService.request(target)
                         else if (target === "launcher")
                             barWindow.toggleLauncher()
                         else
                             barWindow.togglePanel(target, true)
+                    }
+                }
+            }
+
+            BarPanelSurface {
+                id: session
+                dimBackground: true
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight + barWindow.margins.top
+                centered: true
+                verticallyCentered: true
+                preferredWidth: 292
+                preferredHeight: 324
+                WlrLayershell.namespace: "myarch-session"
+                panel: SessionPanel {
+                    id: sessionPanel
+                    parent: session.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
+                    live: powerService.live
+                    availableActions: powerService.live ? powerService.actions.concat(["logout", "reboot", "poweroff"]) : []
+                    onActionRequested: action => {
+                        if (powerService.actions.includes(action)) {
+                            session.closePanel()
+                            powerService.request(action)
+                            return
+                        }
+                        const args = SessionCommands.command(action)
+                        if (args.length === 0 || sessionOperation.running) {
+                            feedback = qsTr("Ação indisponível.")
+                            return
+                        }
+                        feedback = qsTr("Enviando solicitação…")
+                        sessionOperation.sourcePanel = sessionPanel
+                        sessionOperation.command = args
+                        sessionOperation.running = true
                     }
                 }
             }

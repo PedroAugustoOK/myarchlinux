@@ -20,6 +20,7 @@ project defaults and can differ from user overrides.
 | Super+Shift+N | Open the default editor. |
 | Super+Space | Toggle the application launcher. |
 | Super+Alt+Space | Toggle the central menu. |
+| Super+Escape | Toggle the system session menu. |
 | Super+C / Super+V | Copy / paste, using terminal-specific shortcuts where recognized. |
 | Super+X / Super+A | Cut / select all, using the application's Ctrl shortcuts. |
 | Super+Ctrl+P | Open [notebook power controls](notebook-power.md). |

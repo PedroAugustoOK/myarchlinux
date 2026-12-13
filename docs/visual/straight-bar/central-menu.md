@@ -16,7 +16,15 @@ live implementation are marked **Em breve** and cannot be activated. The
 fixture preview can expose simulated installer surfaces; these are not live
 package management. The System submenu now opens the saver, requests a lock and
 offers sleep according to [session capabilities](../../project/notebook-power.md).
-Disk hibernation remains disabled. Logout, restart and poweroff remain placeholders.
+Disk hibernation remains disabled. Logout, restart and poweroff open the
+session menu with the requested action selected for confirmation.
+
+**Super+Escape** opens the session menu directly. Arrow keys select an action;
+Enter opens confirmation for logout, restart and poweroff. Confirmation starts
+on Cancel; Escape cancels it. The menu sends logout to the current Hyprland
+compositor and asks systemd to reboot or power off. The active session's
+authorization and inhibitors still apply, and a failed request is reported in
+the menu. Saver, lock and supported sleep use the existing power service.
 
 The source image remains in the owner's Downloads directory as
 `NOVOS-extraidos-2026-12-09/menu_central_rounded_sharp.png` (SHA-256

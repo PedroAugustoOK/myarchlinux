@@ -50,7 +50,9 @@ Start the live bar from the graphical seat. Check `power status` for `chargeMini
 
 - **Super+Ctrl+L** requests a PAM lock with swaylock.
 - **Super+Ctrl+I** toggles stay awake. Manual actions remain available. A coffee icon appears to the left of the clock while stay awake is active.
-- **Sistema** provides screen saver, lock and supported sleep actions.
+- **Sistema** provides screen saver, lock and supported sleep actions. The
+  session menu opens with **Super+Escape** and confirms logout, restart and
+  poweroff; see the [menu guide](../visual/straight-bar/central-menu.md).
   Moving the pointer or pressing a key dismisses the clock overlay. Only
   swaylock authenticates. Idle deadlines start at the last activity.
 - The optional `~/.config/myarchlinux/idle.json` accepts

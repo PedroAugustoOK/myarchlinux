@@ -27,6 +27,7 @@ bind("SUPER + O", hl.dsp.exec_cmd(quote_shell(hypr_dir .. "window-pop.sh")), "De
 bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }), "Alternar tela cheia")
 bind("SUPER + Space", hl.dsp.exec_cmd(ipc .. "launcher toggle"), "Abrir aplicativos")
 bind("SUPER + ALT + Space", hl.dsp.exec_cmd(ipc .. "panel toggle archMenu"), "Abrir menu central")
+bind("SUPER + Escape", hl.dsp.exec_cmd(ipc .. "panel toggle session"), "Abrir menu do sistema")
 bind("PRINT", hl.dsp.exec_cmd(quote_shell(shell_dir .. "screenshot.sh")), "Capturar tela")
 bind("ALT + PRINT", hl.dsp.exec_cmd(ipc .. "recording toggle"), "Iniciar ou parar gravação")
 bind("SUPER + comma", hl.dsp.exec_cmd(ipc .. "notifications act"), "Agir na última notificação")

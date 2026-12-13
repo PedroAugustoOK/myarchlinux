@@ -6,6 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **System session menu.** Super+Escape opens the live session menu. Logout,
+  restart and poweroff ask for confirmation; the central System menu reaches
+  the same confirmations. Isolated checks and live menu IPC passed; physical
+  input and real power-cycle acceptance remain open. See the
+  [active round](docs/project/current-task.md) for evidence and recovery.
+
 - **Brazilian keyboard.** The notebook's personal Hyprland input override uses
   the default Brazilian ABNT2 layout. Hyprland reports it on all five keyboard
   devices without configuration errors; physical key and shortcut review is
