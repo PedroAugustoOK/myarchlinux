@@ -2,39 +2,63 @@
 
 On the installed MyArch desktop, open the central menu with
 **Super+Alt+Space** and choose **Instalar → Pacotes oficiais** or **Instalar → AUR**.
-Use Up and Down to select, Tab or Ctrl+Space to mark, and Enter to review the
-marked packages. Enter again opens the configured terminal for confirmation.
-Escape goes back from the review and closes the window from search.
-Alt+J and Alt+K scroll metadata. Alt+B loads the selected AUR recipe as text.
-Ctrl+D toggles the compact results and details views.
+F8 and F9 open the two installers directly while the central menu is open.
+The central menu skips unavailable entries, accepts initial letters, and
+uses Home and End to jump to the first and last available entries.
+
+Use Up and Down to select and Tab or Ctrl+Space to mark several packages.
+Enter reviews the marked packages or the highlighted package. Enter again
+starts installation. Escape goes back from the review or recipe and closes
+the window from search. Alt+J and Alt+K scroll metadata. Alt+B or the
+**PKGBUILD** button reads the selected AUR recipe. Ctrl+D toggles the compact
+results and details views.
 
 The layout follows the owner's sharp and rounded comparison. Frame and
 control geometry adapt to the compositor's effective radius, and colors
-come from the current MyArch theme. The window shows up to 250 matches at
-once. Refine broad searches to find other entries.
+come from the current MyArch theme. The detail pane shows package identity,
+installed version, metadata and dependencies. The review labels selected
+packages and resolved dependencies and displays the binary download estimate.
+The window displays up to 250 matches. Official results prioritize exact
+names and prefixes. AUR search cancels obsolete requests as the query changes.
 
 ### Live sources and installation
 
-- **Official packages.** The shell queries the configured local pacman
-  indexes, including their repository order and installed versions. Each
-  selected target retains its `repository/name` identity. The preview lists
-  the packages resolved by pacman in print mode. The terminal recalculates
-  that list before handing over to interactive pacman. Actual provider and
-  conflict questions, file checks and hooks belong to the native transaction.
-  The installer uses the existing indexes and normal authentication.
+- **Official packages.** The shell consults the configured local pacman
+  indexes and keeps each target's `repository/name` identity. The terminal
+  recalculates the reviewed list before running pacman with
+  `--needed --noconfirm`. Pacman owns resolution, file checks and hooks.
+  The installer uses the existing indexes and normal signature policy.
   [pacman manual](https://man.archlinux.org/man/pacman.8.en)
 - **AUR.** Search sends queries of two or more characters to the official
-  AUR RPC. Selecting a result loads its dependencies and community metadata.
-  The warning checks declared conflicts against installed ALPM capabilities.
-  Alt+B reads the official PKGBUILD as plain text. The review lists the
-  selected source packages. Interactive yay resolves build dependencies,
-  presents recipe changes and handles installation. AUR search and recipe
-  inspection need network access, and installation needs yay.
-  [AUR RPC reference](https://wiki.archlinux.org/title/Aurweb_RPC_interface)
-- The terminal opens via `xdg-terminal-exec` and remains available to read the
-  result. Reopen the panel to refresh installed versions. The terminal owns
-  the operation independently of the shell and verifies requested names in
-  pacman's installed database afterward.
+  RPC. Selecting a result loads its dependencies and community metadata.
+  Alt+B reads the official PKGBUILD as text. The review lists the selected
+  source packages. Yay resolves and builds them under the desktop user with
+  `--noconfirm`. A detected installed conflict involving a selected
+  package blocks the automated operation on either route. AUR search and
+  recipe inspection need network access, and installation needs yay.
+  [AUR RPC](https://wiki.archlinux.org/title/Aurweb_RPC_interface) · [yay manual](https://jguer.github.io/yay/man.html)
+- **Terminal.** A dedicated Foot window opens centered and floating with the
+  installer dimensions on its output. The GUI confirmation precedes the
+  terminal. Sudo authenticates once when needed. Yay's later sudo calls
+  validate or use the credential without prompting. The terminal checks
+  requested names in the installed database and closes after two seconds
+  on success or seven on error. Reopen the installer to refresh installed
+  versions. Transaction output is in `$XDG_STATE_HOME/myarchlinux/packages/`
+  under `official.log` or `aur.log`. The default state directory is
+  `~/.local/state`. [Hyprland dispatch rules](https://wiki.hypr.land/configuring/core/dispatchers/#executing-with-rules)
+
+### Omarchy reference
+
+The v4.6.1 menu routes both package selectors to terminals with a dedicated
+app ID. The selectors use fzf to choose names and preview package information.
+After selection they authenticate using `sudo -v` with a periodic refresh,
+then call pacman or yay with `--noconfirm`. The AUR command qualifies its
+targets with `aur/`. MyArch provides its own QML picker, review and launch
+rules, and puts native transaction output in a temporary terminal.
+[Menu](https://github.com/omacom/omarchy/blob/v4.6.1/default/omarchy/omarchy-menu.jsonc#L255) ·
+[Official packages](https://github.com/omacom/omarchy/blob/v4.6.1/bin/omarchy-pkg-install#L15-L23) ·
+[AUR](https://github.com/omacom/omarchy/blob/v4.6.1/bin/omarchy-pkg-aur-install#L16-L25) ·
+[Sudo refresh](https://github.com/omacom/omarchy/blob/v4.6.1/bin/omarchy-sudo-keepalive#L5-L9)
 
 ### Fixture preview
 
@@ -54,8 +78,8 @@ installation effects.
 ## Arch menu
 
 The centered window uses a short list of icon-led categories. **Instalar**
-opens the three installer routes. **Ferramentas**, **Conexões e dispositivos**
-and **Sistema** group the existing preview windows. Use Up and Down to
+opens the package routes. **Acionar**, **Configuração** and **Sistema**
+group the other surfaces. Use Up and Down to
 select, Right or Enter to enter a category, and Left or Escape to go back.
 Escape from the root closes the window.
 

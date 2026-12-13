@@ -7,6 +7,7 @@ PackagePanel {
     id: installer
 
     required property string source
+    required property string outputName
     live: true
     remoteSearch: source === "aur"
     showsRecipe: remoteSearch
@@ -18,24 +19,26 @@ PackagePanel {
     detailsBusy: detailQuery.busy
     detailsError: detailQuery.error
     recipeText: recipeQuery.value ?? ""
-    recipeError: recipeQuery.error
-    recipeBusy: recipeQuery.busy
+    recipeError: recipeQuery.error || detailsError
+    recipeBusy: recipeQuery.busy || (recipeVisible && detailsBusy)
     transactionBusy: transactionQuery.busy
 
     onReviewRequested: transactionQuery.request = ["plan", source, ...marked]
-    onLaunchRequested: transactionQuery.request = ["launch", source, review.review, ...marked]
+    onLaunchRequested: transactionQuery.request = ["launch", "--width", String(Math.round(width)),
+        "--height", String(Math.round(height)), "--monitor", outputName, source, review.review, ...marked]
     onClosed: transactionQuery.request = []
 
     Query {
         id: catalogQuery
+        keepValue: !installer.remoteSearch
         request: !installer.visible ? [] : !installer.remoteSearch ? ["catalog"]
             : installer.query.length >= 2 ? ["search", "--", installer.query] : []
-        interval: installer.remoteSearch ? 240 : 0
+        interval: installer.remoteSearch ? 180 : 0
     }
 
     Query {
         id: detailQuery
-        interval: 90
+        interval: installer.remoteSearch ? 75 : 0
         request: installer.visible && installer.selection
             ? ["details", installer.entryKey(installer.selection)] : []
     }
@@ -48,6 +51,7 @@ PackagePanel {
 
     Query {
         id: transactionQuery
+        cancelStale: false
         onCompleted: {
             if (error) {
                 installer.feedback = error
@@ -64,6 +68,8 @@ PackagePanel {
         id: query
 
         property int interval: 0
+        property bool keepValue: false
+        property bool cancelStale: true
         property var request: []
         property var value: null
         property string error: ""
@@ -74,8 +80,11 @@ PackagePanel {
 
         onRequestChanged: {
             revision += 1
-            value = null
+            if (!keepValue)
+                value = null
             error = ""
+            if (cancelStale && worker.running)
+                worker.signal(15)
             if (request.length)
                 delay.restart()
             else

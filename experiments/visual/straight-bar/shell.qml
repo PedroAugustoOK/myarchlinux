@@ -1143,6 +1143,7 @@ ShellRoot {
                     width: parent.width
                     height: parent.height
                     source: "official"
+                    outputName: packages.screen.name
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
                 }
@@ -1164,6 +1165,7 @@ ShellRoot {
                     width: parent.width
                     height: parent.height
                     source: "aur"
+                    outputName: aur.screen.name
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
                 }

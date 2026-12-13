@@ -90,12 +90,33 @@ Popup {
             return
         if (entry.children) {
             groupIndex = index
-            list.currentIndex = 0
+            list.moveAvailable(-1, 1)
             list.positionViewAtBeginning()
         } else {
             openRequested(entry.target)
             close()
         }
+    }
+
+    function openPackageRoute(target: string) {
+        if (availableTargets?.includes(target)) {
+            openRequested(target)
+            close()
+        }
+    }
+
+    Shortcut {
+        sequence: "F8"
+        enabled: menu.opened && !menu.captureMode && !menu.showPreviewShortcuts
+            && menu.availableTargets?.includes("packages") === true
+        onActivated: menu.openPackageRoute("packages")
+    }
+
+    Shortcut {
+        sequence: "F9"
+        enabled: menu.opened && !menu.captureMode && !menu.showPreviewShortcuts
+            && menu.availableTargets?.includes("aur") === true
+        onActivated: menu.openPackageRoute("aur")
     }
 
     function goBack() {
@@ -158,11 +179,37 @@ Popup {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             highlightMoveDuration: 0
+            keyNavigationEnabled: false
             Accessible.role: Accessible.List
             Accessible.name: qsTr("Menu MyArchLinux")
             Keys.onReturnPressed: menu.openEntry(currentIndex)
             Keys.onEnterPressed: menu.openEntry(currentIndex)
             Keys.onRightPressed: menu.openEntry(currentIndex)
+            Keys.onUpPressed: moveAvailable(currentIndex, -1)
+            Keys.onDownPressed: moveAvailable(currentIndex, 1)
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Home || event.key === Qt.Key_End) {
+                    if (event.key === Qt.Key_Home)
+                        moveAvailable(-1, 1)
+                    else
+                        moveAvailable(0, -1)
+                    event.accepted = true
+                    return
+                }
+                if (event.text.length !== 1 || event.text.toUpperCase() === event.text.toLowerCase()
+                        || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+                    return
+                const initial = event.text.toLocaleLowerCase()
+                for (let step = 1; step <= count; ++step) {
+                    const index = (currentIndex + step + count) % count
+                    const entry = menu.entries[index]
+                    if (menu.isAvailable(entry) && entry.title.toLocaleLowerCase().startsWith(initial)) {
+                        currentIndex = index
+                        event.accepted = true
+                        return
+                    }
+                }
+            }
             Keys.onLeftPressed: {
                 if (menu.groupIndex >= 0)
                     menu.goBack()
@@ -173,9 +220,18 @@ Popup {
             onCurrentIndexChanged: Qt.callLater(revealSelection)
             onHeightChanged: Qt.callLater(revealSelection)
 
+            function moveAvailable(from: int, step: int) {
+                for (let offset = 1; offset <= count; ++offset) {
+                    const candidate = (from + step * offset + count * 2) % count
+                    if (menu.isAvailable(menu.entries[candidate])) {
+                        currentIndex = candidate
+                        return
+                    }
+                }
+            }
+
             function revealSelection() {
                 if (currentIndex >= 0 && visible) {
-                    forceLayout()
                     positionViewAtIndex(currentIndex, ListView.Contain)
                 }
             }
@@ -210,7 +266,9 @@ Popup {
                     glyphPixelSize: 19
                     showFocusOutline: false
                     trailing: !menu.isAvailable(entryRow.modelData) ? (entryRow.modelData.unavailable ? qsTr("Em breve") : qsTr("Indisponível"))
-                        : entryRow.modelData.children ? "›" : menu.showPreviewShortcuts ? entryRow.modelData.shortcut ?? "" : ""
+                        : entryRow.modelData.children ? "›"
+                        : menu.showPreviewShortcuts || ["packages", "aur"].includes(entryRow.modelData.target)
+                        ? entryRow.modelData.shortcut ?? "" : ""
                     trailingPixelSize: entryRow.modelData.children ? 17 : 11
                     selected: entryRow.ListView.isCurrentItem
                     opacity: menu.isAvailable(entryRow.modelData) ? 1 : 0.5

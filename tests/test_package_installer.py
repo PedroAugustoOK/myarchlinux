@@ -45,10 +45,10 @@ class PackageInstallerTest(unittest.TestCase):
     def test_aur_selection_is_exact_and_invalid_targets_never_launch(self):
         for source, target in (("aur", "extra/widget"), ("official", "aur/widget"),
                                ("official", "extra/--noconfirm"), ("aur", "aur/../widget")):
-            with self.subTest(source=source, target=target), patch.object(installer.subprocess, "Popen") as popen:
+            with self.subTest(source=source, target=target), patch.object(installer.subprocess, "run") as run:
                 with self.assertRaises(installer.RequestError):
-                    installer.launch(source, "a" * 64, [target])
-                popen.assert_not_called()
+                    installer.launch(source, "a" * 64, [target], 900, 740, "eDP-1")
+                run.assert_not_called()
         rows = {"widget-git": {"Version": "1-1", "LastModified": 11}}
         with patch.object(installer, "aur_info", return_value=rows):
             first = installer.installation_plan("aur", ["aur/widget-git"])
@@ -58,7 +58,28 @@ class PackageInstallerTest(unittest.TestCase):
             with self.assertRaises(installer.RequestError):
                 installer.installation_plan("aur", ["aur/unlisted"])
 
-    def test_terminal_rechecks_review_and_uses_an_interactive_command_for_each_source(self):
+    def test_detected_aur_conflict_blocks_automatic_installation(self):
+        rows = {"widget-git": {"Version": "1-1", "LastModified": 11, "Conflicts": ["widget"]}}
+        with (patch.object(installer, "aur_info", return_value=rows),
+              patch.object(installer, "installed_conflicts", return_value=["widget"])):
+            plan = installer.installation_plan("aur", ["aur/widget-git"])
+        self.assertFalse(plan["canLaunch"])
+        self.assertEqual(plan["conflicts"], ["widget-git · widget"])
+
+    def test_terminal_requests_launch_scoped_rules_and_passes_only_qualified_targets(self):
+        with (patch.object(installer.shutil, "which", return_value=installer.TERMINAL),
+              patch.object(installer.subprocess, "run", return_value=subprocess.CompletedProcess(
+                  [], 0, "ok\n", "")) as run):
+            self.assertEqual(installer.launch("official", "a" * 64, ["extra/widget"], 900, 740, "eDP-1"),
+                             {"started": True})
+        broker, dispatch, expression = run.call_args.args[0]
+        self.assertEqual((broker, dispatch), (installer.HYPRCTL, "dispatch"))
+        self.assertIn("float = true, center = true, size = {900, 740}", expression)
+        self.assertIn('monitor = "eDP-1"', expression)
+        self.assertIn("extra/widget", expression)
+        self.assertNotIn("--hold", expression)
+
+    def test_terminal_rechecks_review_and_authenticates_before_running_without_prompts(self):
         for source, target, first in (("official", "extra/widget", installer.SUDO),
                                       ("aur", "aur/widget", installer.YAY)):
             with (self.subTest(source=source), tempfile.TemporaryDirectory() as runtime,
@@ -68,16 +89,24 @@ class PackageInstallerTest(unittest.TestCase):
                   patch.object(installer, "installation_plan", return_value={"review": "new", "canLaunch": True}),
                   patch.object(installer, "installed_versions", return_value={"widget": "2-1"}),
                   patch.object(installer.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run,
+                  patch.object(installer, "run_transaction") as transaction,
                   patch("builtins.print")):
                 with self.assertRaises(installer.RequestError):
-                    installer.install_interactively(source, "old", [target])
+                    installer.install(source, "old", [target])
                 run.assert_not_called()
-                installer.install_interactively(source, "new", [target])
-                command = run.call_args.args[0]
+                transaction.assert_not_called()
+                installer.install(source, "new", [target])
+                run.assert_called_once_with([installer.SUDO, "-v"], check=False)
+                command, transaction_source = transaction.call_args.args
+                self.assertEqual(transaction_source, source)
                 self.assertEqual(command[0], first)
                 self.assertEqual(command[-2:], ["--", target])
-                self.assertNotIn("--noconfirm", command)
+                self.assertIn("--noconfirm", command)
                 self.assertNotIn("-Sy", command)
                 self.assertNotIn("-y", command)
                 if source == "aur":
-                    self.assertIn("--diffmenu", command)
+                    self.assertIn("--sudoflags=-n", command)
+                    self.assertEqual(command[command.index("--sudo") + 1], installer.SUDO_WITHOUT_PROMPT)
+                    self.assertNotIn("--useask", command)
+                else:
+                    self.assertEqual(command[1:4], ["-n", "--", installer.PACMAN])

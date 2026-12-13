@@ -1,4 +1,4 @@
-"""Query Arch packages and hand confirmed requests to an interactive terminal."""
+"""Query Arch packages and run confirmed requests in a temporary terminal."""
 
 import argparse
 import fcntl
@@ -6,10 +6,11 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
-import tempfile
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.error import URLError
@@ -19,7 +20,9 @@ from urllib.request import Request, urlopen
 PACMAN = "/usr/bin/pacman"
 YAY = "/usr/bin/yay"
 SUDO = "/usr/bin/sudo"
-TERMINAL = "/usr/bin/xdg-terminal-exec"
+SUDO_WITHOUT_PROMPT = str(Path(__file__).resolve().with_name("package_sudo.sh"))
+TERMINAL = "/usr/bin/foot"
+HYPRCTL = "/usr/bin/hyprctl"
 AUR = "https://aur.archlinux.org"
 IDENTIFIER = re.compile(r"[a-zA-Z0-9_@+.][a-zA-Z0-9_@+.-]*\Z")
 DEPENDENCY_NAME = re.compile(r"^[^<>=]+")
@@ -190,20 +193,24 @@ def recipe(base):
 
 def installation_plan(source, targets):
     targets_for(source, targets)
+    conflicts = []
     if source == "aur":
         names = [target.split("/")[1] for target in targets]
         available = aur_info(names)
         if any(name not in available for name in names):
             raise RequestError("A seleção contém pacotes que saíram do AUR.")
+        for name in names:
+            conflicts.extend(f"{name} · {item}" for item in
+                             installed_conflicts(name, available[name].get("Conflicts", [])))
         rows = [{"repository": "aur", "name": name, "version": available[name]["Version"],
                  "modified": available[name]["LastModified"]} for name in names]
         notes = ""
     else:
         # Reject group names and implicit providers as direct user selections.
         info, _ = pacman("-Si", "--", *targets)
-        selected = {f"{fields.get('Repository')}/{fields.get('Name')}"
+        selected = {f"{fields.get('Repository')}/{fields.get('Name')}": fields
                     for block in info.strip().split("\n\n") if (fields := info_fields(block))}
-        if selected != set(targets):
+        if selected.keys() != set(targets):
             raise RequestError("O catálogo mudou. Reabra o instalador e revise a seleção.")
         output, notes = pacman("-Sp", "--needed", "--noconfirm",
                                "--print-format", "%r %n %v %s", "--", *targets)
@@ -211,13 +218,35 @@ def installation_plan(source, targets):
         for line in output.splitlines():
             repo, name, version, size = line.split()
             rows.append({"repository": repo, "name": name, "version": version, "download": int(size)})
+            fields = selected.get(f"{repo}/{name}", {})
+            conflicts.extend(f"{name} · {item}" for item in
+                             installed_conflicts(name, fields.get("Conflicts With", "").split()))
     signature = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
-    return {"rows": rows, "notes": notes.strip(), "review": signature,
-            "canLaunch": bool(rows) and bool(shutil.which(TERMINAL))
-            and bool(shutil.which(YAY if source == "aur" else SUDO))}
+    tools = [TERMINAL, HYPRCTL, SUDO] + ([YAY, SUDO_WITHOUT_PROMPT] if source == "aur" else [])
+    tools_ready = all(shutil.which(tool) for tool in tools)
+    return {"rows": rows, "notes": notes.strip(), "review": signature, "conflicts": conflicts,
+            "toolsReady": tools_ready, "canLaunch": bool(rows) and tools_ready and not conflicts}
 
 
-def install_interactively(source, review, targets):
+def run_transaction(command, source):
+    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    directory = state / "myarchlinux/packages"
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    log_path = directory / f"{source}.log"
+    fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb", buffering=0) as log, subprocess.Popen(
+            command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT) as child:
+        while chunk := child.stdout.read1(8192):
+            log.write(chunk)
+            sys.stdout.buffer.write(chunk)
+            sys.stdout.buffer.flush()
+        status = child.wait()
+    if status:
+        raise RequestError(f"A instalação terminou com erro ({status}). Registro: {log_path}")
+
+
+def install(source, review, targets):
     if os.geteuid() == 0 or not sys.stdin.isatty():
         raise RequestError("Abra a instalação em um terminal na sua conta de usuário.")
     lock = Path(os.environ["XDG_RUNTIME_DIR"]) / "myarch-package-installer.lock"
@@ -230,43 +259,51 @@ def install_interactively(source, review, targets):
         plan = installation_plan(source, targets)
         if plan["review"] != review or not plan["canLaunch"]:
             raise RequestError("O plano mudou ou ficou indisponível. Revise a seleção no MyArch.")
+        title = "AUR" if source == "aur" else "Pacotes oficiais"
+        print(f"MyArch · {title}\n\n" + "\n".join(f"  {name}" for name in targets), flush=True)
+        if subprocess.run([SUDO, "-v"], check=False).returncode:
+            raise RequestError("A autenticação sudo não foi concluída.")
+        print("\nInstalando…\n", flush=True)
         if source == "aur":
-            print("Revise os PKGBUILDs, as dependências e os conflitos no yay antes de confirmar.", flush=True)
-            command = [YAY, "-S", "--needed", "--confirm", "--diffmenu", "--noanswerdiff",
-                       "--editmenu", "--noansweredit",
+            command = [YAY, "-S", "--needed", "--noconfirm", "--noremovemake",
+                       "--answerclean", "None", "--answerdiff", "None", "--answeredit", "None",
+                       "--sudoloop", "--sudo", SUDO_WITHOUT_PROMPT, "--sudoflags=-n",
                        "--aururl", AUR, "--aurrpcurl", AUR + "/rpc", "--", *targets]
         else:
-            command = [SUDO, "--", PACMAN, "-S", "--needed", "--", *targets]
-        result = subprocess.run(command, check=False)
-        if result.returncode:
-            raise RequestError(f"A instalação foi interrompida ou falhou (status {result.returncode}).")
+            command = [SUDO, "-n", "--", PACMAN, "-S", "--needed", "--noconfirm", "--", *targets]
+        run_transaction(command, source)
         versions = installed_versions()
         missing = [target for target in targets if target.split("/")[1] not in versions]
         if missing:
             raise RequestError("Pacotes não encontrados após a instalação: " + ", ".join(missing))
-        print("Pacotes presentes após a operação:", flush=True)
+        print("\nInstalação concluída", flush=True)
         for target in targets:
             name = target.split("/")[1]
             print(f"  {name} {versions[name]}", flush=True)
 
 
-def launch(source, review, targets):
+def launch(source, review, targets, width, height, monitor):
     targets_for(source, targets)
     if not re.fullmatch(r"[a-f0-9]{64}", review):
         raise RequestError("Revise o plano antes de instalar.")
-    command = [TERMINAL, "/usr/bin/python3", str(Path(__file__).resolve()), "install",
-               source, review, *targets]
-    with tempfile.TemporaryFile() as errors:
-        terminal = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                    stderr=errors, start_new_session=True)
-        try:
-            result = terminal.wait(timeout=0.25)
-        except subprocess.TimeoutExpired:
-            return {"started": True}
-        if result:
-            errors.seek(0)
-            message = errors.read(4096).decode(errors="replace").strip()
-            raise RequestError(message or "Não foi possível abrir o terminal.")
+    if min(width, height) < 80 or max(width, height) > 8192:
+        raise RequestError("Dimensões inválidas para o terminal de instalação.")
+    if not shutil.which(TERMINAL):
+        raise RequestError("O terminal Foot não está disponível.")
+    command = ["exec", TERMINAL, "--app-id=org.myarch.packages", "--title=Instalador MyArch",
+               "/usr/bin/python3", str(Path(__file__).resolve()), "install", source, review, *targets]
+    shell_command = shlex.join(command)
+    if any(ord(char) < 32 for char in shell_command + monitor):
+        raise RequestError("Argumentos inválidos para abrir o terminal.")
+    rules = f"float = true, center = true, size = {{{width}, {height}}}"
+    if monitor:
+        rules += ", monitor = " + json.dumps(monitor, ensure_ascii=False)
+    expression = f"hl.dsp.exec_cmd({json.dumps(shell_command, ensure_ascii=False)}, {{{rules}}})"
+    result = subprocess.run([HYPRCTL, "dispatch", expression], check=False, capture_output=True,
+                            text=True, timeout=5)
+    if result.returncode or result.stdout.strip() != "ok":
+        raise RequestError(result.stderr.strip() or result.stdout.strip()
+                           or "Não foi possível abrir o terminal de instalação.")
     return {"started": True}
 
 
@@ -283,9 +320,9 @@ def dispatch(args):
         case "plan":
             return installation_plan(args.source, args.targets)
         case "launch":
-            return launch(args.source, args.review, args.targets)
+            return launch(args.source, args.review, args.targets, args.width, args.height, args.monitor)
         case "install":
-            return install_interactively(args.source, args.review, args.targets)
+            return install(args.source, args.review, args.targets)
 
 
 def main():
@@ -296,27 +333,28 @@ def main():
         commands.add_parser(action).add_argument("value")
     for action in ("plan", "launch", "install"):
         subparser = commands.add_parser(action)
+        if action == "launch":
+            subparser.add_argument("--width", type=int, required=True)
+            subparser.add_argument("--height", type=int, required=True)
+            subparser.add_argument("--monitor", default="")
         subparser.add_argument("source", choices=["official", "aur"])
         if action != "plan":
             subparser.add_argument("review")
         subparser.add_argument("targets", nargs="+")
     args = parser.parse_args()
+    status = 0
     try:
         data = dispatch(args)
         if args.action != "install":
             print(json.dumps(data, ensure_ascii=False))
-        return 0
     except (RequestError, OSError, URLError, KeyError, ValueError, subprocess.SubprocessError) as error:
-        print(str(error) or type(error).__name__, file=sys.stderr)
-        return 1
+        print(str(error) or type(error).__name__, file=sys.stderr, flush=True)
+        status = 1
     except KeyboardInterrupt:
         return 130
-    finally:
-        if args.action == "install" and sys.stdin.isatty() and os.geteuid() != 0:
-            try:
-                input("\nPressione Enter para fechar. ")
-            except (EOFError, KeyboardInterrupt):
-                pass
+    if args.action == "install" and sys.stdin.isatty() and os.geteuid() != 0:
+        time.sleep(7 if status else 2)
+    return status
 
 
 if __name__ == "__main__":

@@ -6,11 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Package installer.** The central Install menu opens the official package
-  and AUR surfaces. The shell shows repository identity, package details,
-  marked targets and a preview before handing execution to a terminal.
-  See the [installer guide](docs/visual/straight-bar/installer-menu/README.md)
-  and [active round](docs/project/current-task.md) for verification and recovery.
+- **Package installer.** The owner verified official fastfetch installation.
+  The refined official and AUR views deploy a package review and a matching
+  floating terminal. Package manager prompts are automated after sudo
+  authentication. Both native managers passed disposable installation tests.
+  Physical review of the revision is open. See the
+  [installer guide](docs/visual/straight-bar/installer-menu/README.md) and
+  [active round](docs/project/current-task.md) for verification and recovery.
 
 - **Workspace underlines.** Occupied workspaces have two-pixel joined lines and the
   selected workspace has a thicker moving line, including when empty. The

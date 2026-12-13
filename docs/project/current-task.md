@@ -1,9 +1,12 @@
 # Current task — Package installer refinement
 
 - **Round** `package-installer-refinement`
-- **Status** Prepared
+- **Status** Deployed and verified. Owner review of the revised flow is pending.
 - **Comparison base** `7585bfee646aa14471ebe66cb6062ad1e51d9ced` on `main`
-- **Next action** Refine the package screens and verify the scoped terminal handoff in isolation.
+- **Published plan** `ce02e04` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner reviews the new details and confirms an official
+  package or a conflict-free AUR package through the temporary terminal.
 
 ## Owner instruction
 
@@ -33,6 +36,75 @@ keyboard and visual behavior, floating/temporary geometry and automated
 native arguments in a private session and test pacman in a disposable
 root. Back up the installed shell, verify both live routes and publish the
 review and recovery.
+
+## Result, verification and review
+
+The [installer guide](../visual/straight-bar/installer-menu/README.md)
+records the inspected Omarchy 4.6.1 menu, native installation commands and
+sudo refresh helper. Both of its selectors call their package manager with
+`--noconfirm` after the user picks targets. MyArch keeps that approval in the
+GUI, revalidates the review and opens a dedicated Foot instance with
+one-shot Hyprland rules. The ordinary terminal and compositor configuration
+were not changed. Sudo validates once if authentication is required.
+Native execution consumes no interactive answers. The sudo adapter forces
+yay's credential refresh and package commands to be noninteractive,
+including its direct validation calls that bypass `--sudoflags`.
+
+The detail pane uses the selected package as its heading and surfaces
+installed state, source, dependencies and conflicts. The AUR recipe has
+a visible action as well as Alt+B. The review labels explicitly selected
+packages and resolved binary dependencies. Enter can review the highlighted
+package without marking it first. F8 and F9 open the routes from the central
+menu. Up and Down skip unavailable menu entries, and the central menu
+accepts initial letters and Home and End. AUR searches and details cancel
+obsolete processes. A private test replaced a deliberate five-second query
+in 1.23 seconds, including the replacement network query and test IPC.
+
+The installed `fastfetch` from the owner's acceptance test remains at
+`2.72.0-1`. Public AUR metadata for `fastfetch-git` declared the conflict
+with `fastfetch` and the review blocked automatic installation. The
+[installer guide](../visual/straight-bar/installer-menu/README.md) lists the
+transaction logs and terminal lifetimes. No host package transaction was
+performed by Codex during this refinement.
+
+A disposable native pacman transaction installed a target and its automatic
+dependency without input. A separate native yay run used a local RPC and Git
+fixture and compiled and installed its harmless package in a disposable
+pacman root. The sudo fixture recorded one interactive validation call and
+only noninteractive calls afterward. No responses were sent to either
+manager. An earlier version of the test exposed additional bare yay
+validation calls. The final noninteractive sudo adapter covered those calls.
+
+Seven Python installer checks and all 82 focused Qt cases passed. Ruff,
+Python compilation and `git diff --check` passed. The complete Python
+suite during the round reported 154 tests, two previously recorded Island
+notification failures and three skips. The final focused tests were rerun
+after the hot-reload adjustment.
+
+The private compositor test started the previous release, atomically exchanged
+the shell tree, reloaded it and exercised both menu shortcuts, the marked
+and highlighted review paths, recipe display and the installed conflict.
+Both Foot windows were floating at 900 × 704, matching the bounded
+installer dimensions on that output. Both closed on success. Sharp and
+rounded themes were checked in private sessions. In the live session the
+first reload rejected the new inline metadata components and retained the
+previous shell. Moving those components into regular QML files corrected
+both the private and live reload. The live IPC routes mapped at 900 × 740
+and dismissed normally. The installed files matched the reviewed source,
+the sudo adapter was executable, and Hyprland returned no configuration
+error text. A live stale-review probe opened a floating 900 × 740 Foot
+window and then closed automatically without authentication or installation.
+
+## Recovery
+
+The pre-refinement shell is retained at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-9tj4q0bg/straight-bar`.
+A separate snapshot contains the first reload attempt. Use the
+pre-refinement snapshot for rollback. Compare and preserve subsequent changes
+before atomically exchanging the tree using the
+[deployment helper](../../tools/deploy-shortcut-window.py). Touch the
+watched `shell.qml` in the exchanged-out tree, verify the reload and
+retain both trees and personal settings.
 
 # Previous round — Live package installer
 

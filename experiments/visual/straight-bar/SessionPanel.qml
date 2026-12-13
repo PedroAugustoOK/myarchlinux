@@ -46,16 +46,24 @@ Popup {
     onClosed: requestedAction = ""
     onOpened: {
         scroll.resetScroll()
-        focusAction(0)
+        focusAction(0, 1)
         const index = actions.findIndex(entry => entry.action === requestedAction)
         requestedAction = ""
         if (index >= 0)
             activateAction(index)
     }
 
-    function focusAction(index: int) {
-        if (actionRows)
-            actionRows.itemAt(Math.max(0, Math.min(index, actionRows.count - 1)))?.row.forceActiveFocus()
+    function focusAction(index: int, step: int) {
+        if (!actionRows?.count)
+            return
+        const count = actionRows.count
+        for (let offset = 0; offset < count; ++offset) {
+            const candidate = (index + offset * step + count * 2) % count
+            if (availableActions === null || availableActions.includes(actions[candidate].action)) {
+                actionRows.itemAt(candidate)?.row.forceActiveFocus()
+                return
+            }
+        }
     }
 
     function activateAction(index: int) {
@@ -83,7 +91,7 @@ Popup {
         pendingIndex = -1
         if (confirmed)
             showResult(index)
-        focusAction(index)
+        focusAction(index, 1)
     }
 
     background: PanelFrame {}
@@ -159,13 +167,14 @@ Popup {
                             showFocusOutline: false
                             textPixelSize: 14
                             glyphPixelSize: 19
-                            Keys.onUpPressed: panel.focusAction(entry.index - 1)
-                            Keys.onDownPressed: panel.focusAction(entry.index + 1)
+                            Keys.onUpPressed: panel.focusAction(entry.index - 1, -1)
+                            Keys.onDownPressed: panel.focusAction(entry.index + 1, 1)
                             Keys.onRightPressed: panel.activateAction(entry.index)
                             Keys.onLeftPressed: panel.close()
                             Keys.onPressed: event => {
                                 if (event.key === Qt.Key_Home || event.key === Qt.Key_End) {
-                                    panel.focusAction(event.key === Qt.Key_Home ? 0 : rows.count - 1)
+                                    panel.focusAction(event.key === Qt.Key_Home ? 0 : rows.count - 1,
+                                        event.key === Qt.Key_Home ? 1 : -1)
                                     event.accepted = true
                                 }
                             }
