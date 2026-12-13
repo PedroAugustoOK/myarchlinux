@@ -13,6 +13,10 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [menu review](docs/project/current-task.md) aligns the central and session
+menus and adds consistent horizontal keyboard navigation. Physical appearance
+and keyboard acceptance remain open.
+
 The [session menu](docs/project/current-task.md) now connects logout, reboot
 and poweroff with confirmation and Super+Escape. Physical keyboard and real
 power-cycle acceptance remain open.

@@ -6,6 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Menu coherence and navigation.** The central and session menus share row
+  typography, selection and icon treatment. Right advances, Left returns, and
+  logout, restart and poweroff still require confirmation. Fixture and private Wayland
+  checks passed; physical visual and keyboard review remain open. See the
+  [active round](docs/project/current-task.md) for evidence and recovery.
+
 - **System session menu.** Super+Escape opens the live session menu. Logout,
   restart and poweroff ask for confirmation; the central System menu reaches
   the same confirmations. Isolated checks and live menu IPC passed; physical

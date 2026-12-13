@@ -1134,8 +1134,8 @@ ShellRoot {
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
                 verticallyCentered: true
-                preferredWidth: 292
-                preferredHeight: 324
+                preferredWidth: sessionPanel.preferredWidth
+                preferredHeight: sessionPanel.preferredHeight
                 WlrLayershell.namespace: "myarch-session"
                 panel: SessionPanel {
                     id: sessionPanel

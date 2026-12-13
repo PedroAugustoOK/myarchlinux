@@ -114,7 +114,12 @@ Popup {
     contentItem: ColumnLayout {
         spacing: 7
 
-        Keys.onEscapePressed: menu.close()
+        Keys.onEscapePressed: {
+            if (menu.groupIndex >= 0)
+                menu.goBack()
+            else
+                menu.close()
+        }
 
         RowLayout {
             Layout.fillWidth: true
@@ -157,13 +162,12 @@ Popup {
             Accessible.name: qsTr("Menu MyArchLinux")
             Keys.onReturnPressed: menu.openEntry(currentIndex)
             Keys.onEnterPressed: menu.openEntry(currentIndex)
-            Keys.onRightPressed: {
-                if (menu.entries[currentIndex]?.children)
-                    menu.openEntry(currentIndex)
-            }
+            Keys.onRightPressed: menu.openEntry(currentIndex)
             Keys.onLeftPressed: {
                 if (menu.groupIndex >= 0)
                     menu.goBack()
+                else
+                    menu.close()
             }
             ScrollBar.vertical: ScrollBar {}
             onCurrentIndexChanged: Qt.callLater(revealSelection)
@@ -202,7 +206,10 @@ Popup {
                     iconFamily: entryRow.modelData.nerd ? (nerdSymbols.name || "Symbols Nerd Font Mono") : menu.iconFamily
                     text: entryRow.modelData.title
                     glyph: entryRow.modelData.glyph
-                    trailing: !menu.isAvailable(entryRow.modelData) ? qsTr("Em breve")
+                    textPixelSize: 14
+                    glyphPixelSize: 19
+                    showFocusOutline: false
+                    trailing: !menu.isAvailable(entryRow.modelData) ? (entryRow.modelData.unavailable ? qsTr("Em breve") : qsTr("Indisponível"))
                         : entryRow.modelData.children ? "›" : menu.showPreviewShortcuts ? entryRow.modelData.shortcut ?? "" : ""
                     trailingPixelSize: entryRow.modelData.children ? 17 : 11
                     selected: entryRow.ListView.isCurrentItem

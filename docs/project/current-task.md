@@ -1,9 +1,11 @@
 # Current task — Menu visual and keyboard review
 
 - **Round** `menu-coherence-navigation`
-- **Status** Authorized
+- **Status** Deployed and verified; physical acceptance pending
 - **Comparison base** `5c617084b24a1a176c769a7cb06ace2b1d12b861` on `main`
-- **Next action** Refine and validate the central and session menus, including their submenus and confirmation states.
+- **Published plan** `ce09a61` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner reviews both menus, keyboard navigation and confirmation appearance on the physical display.
 
 ## Owner instruction
 
@@ -26,6 +28,56 @@ Keep unavailable actions identifiable and inert. Test every branch with
 fixtures and private Wayland, including safe session-action stubs. Deploy the
 reviewed changes reversibly, record evidence and physical-review limitations,
 and publish. Publish this plan before implementation.
+
+## Result, verification and review
+
+The two most recent local screenshots, from 16:14:36 and 16:14:47 on
+December 13, showed the session and central menus respectively. They used
+different focus outlines, type sizes, icon colors and spacing; the session
+menu also reserved an empty footer. The revised menus use matching 14-pixel
+row text, 19-pixel icons, filled selection and corresponding action glyphs.
+The session menu gains the same restrained heading and removes the empty live
+footer. Its confirmation has a smaller centered surface. Additional height is
+reserved when simulation or an error needs a footer, and short displays scroll.
+
+Up and Down move through rows; Right or Enter activates an available row.
+Left and Escape return from central submenus, and close a root action list.
+Unavailable entries remain visible and inert. Session confirmation starts on
+Cancel: Right moves to Confirm, Left returns to Cancel or the action list,
+and Escape cancels. Confirm still requires Enter or a pointer click. All
+existing action routes and system policy remain in place.
+
+Ten targeted Qt test cases passed, covering central root and every submenu,
+capture mode, session actions, confirmation, keyboard return, unavailable
+entries and compact and wide windows. The geometry check caught a partially
+clipped final row in preview; increasing the session height corrected it, and
+an offscreen bounds assertion and a later private capture confirmed the fix.
+A private confirmation capture exposed excess vertical space; the shorter
+confirmation was then captured and its buttons checked for clipping.
+Private Wayland checks exercised 18 surfaces at scales 1, 1.25, 1.5 and 2,
+plus all three central-to-confirmation routes and error reporting using
+`/usr/bin/false` in the disposable shell. No real session or power action was
+invoked. The full 140-test Python run had two previously recorded notification
+failures and three skips; its straight-bar Qt suite reported 81 passes. A
+separate straight-bar run reported the previously documented intermittent
+Wi-Fi fixture-height failure (285 versus 227); menu cases passed.
+
+After deployment, the three installed QML files matched the reviewed files.
+Live IPC opened and closed both session and central layers; Hyprland reported
+no configuration errors. The reference screenshots were inspected locally and
+were not copied to the repository. Physical appearance, pointer and keyboard
+acceptance remain open.
+
+## Recovery
+
+The previous installed shell is retained at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-m8ib3tlz/straight-bar`.
+An intermediate version before the confirmation-height refinement is retained
+at `/usr/local/share/myarchlinux/resource-backups/shortcut-window-8kw3l9bm/straight-bar`.
+Before restoring it, compare and preserve any later changes, then exchange the
+installed tree and snapshot atomically and notify the watched old `shell.qml`
+inode as described in the [central menu guide](../visual/straight-bar/central-menu.md).
+Verify the shell log and menu IPC after recovery. Keep both trees.
 
 ## Previous round — System session menu
 

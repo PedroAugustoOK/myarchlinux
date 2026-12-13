@@ -409,6 +409,16 @@ else:
             ipc("panel", "toggle", "session")
             wait_for("session menu", lambda: geometry("session").get("opened"))
             ipc("geometryTest", "sessionEnable")
+            capture_dir = os.environ.get("MYARCH_CAPTURE_DIR")
+            if capture_dir:
+                ipc("geometryTest", "sessionSelect", "6")
+                wait_for("session confirmation", lambda: json.loads(ipc("geometryTest", "sessionState"))["confirming"])
+                wait_for("session confirmation geometry", lambda: layers()["myarch-session"]["h"] <= 176)
+                time.sleep(0.2)
+                layer = layers()["myarch-session"]
+                region = f'{layer["x"]},{layer["y"]} {layer["w"]}x{layer["h"]}'
+                command("grim", "-g", region, str(Path(capture_dir) / "session-confirm.png"))
+                ipc("geometryTest", "sessionConfirm", "false")
             for index in (4, 5, 6):
                 ipc("geometryTest", "sessionSelect", str(index))
                 assert json.loads(ipc("geometryTest", "sessionState"))["confirming"]
@@ -626,7 +636,7 @@ else:
                     assert ipc("panel", "toggle", name) == "true", name
                     layer = wait_for(namespace, lambda: layers().get(namespace))
                     capture_dir = os.environ.get("MYARCH_CAPTURE_DIR")
-                    if capture_dir and scale == 1.5 and name in ("archMenu", "resources", "shortcuts", "energy"):
+                    if capture_dir and scale == 1.5 and name in ("archMenu", "session", "resources", "shortcuts", "energy"):
                         if name == "resources":
                             wait_for("resource fixture", lambda: json.loads(ipc("geometryTest", "resources")).get("cpu") == 24)
                         time.sleep(0.3)

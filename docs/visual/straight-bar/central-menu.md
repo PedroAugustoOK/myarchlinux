@@ -3,8 +3,8 @@
 The [central menu](../../../experiments/visual/straight-bar/ArchMenu.qml)
 follows the sharp variant of the owner's December reference, using the active
 MyArch palette and square border. Open it with **Super+Alt+Space** or the Arch
-icon in the bar. The arrow keys choose a row; Enter or Right opens an entry,
-Left or Escape returns from a submenu, and Escape at the root closes it.
+icon in the bar. Up and Down choose a row; Enter or Right opens the selected
+entry. Left or Escape returns from a submenu or closes the root menu.
 The menu keeps a stable window height while changing submenus.
 
 The design's main sections are Applications, Appearance, Trigger, Settings,
@@ -19,9 +19,11 @@ offers sleep according to [session capabilities](../../project/notebook-power.md
 Disk hibernation remains disabled. Logout, restart and poweroff open the
 session menu with the requested action selected for confirmation.
 
-**Super+Escape** opens the session menu directly. Arrow keys select an action;
-Enter opens confirmation for logout, restart and poweroff. Confirmation starts
-on Cancel; Escape cancels it. The menu sends logout to the current Hyprland
+**Super+Escape** opens the session menu directly. Up and Down select an action;
+Enter or Right activates it, opening confirmation for logout, restart and
+poweroff. Left closes the action list. Confirmation starts on Cancel; Right
+moves focus to Confirm, Left returns to Cancel or the action list, and Escape
+cancels. Enter activates the focused button. The menu sends logout to the current Hyprland
 compositor and asks systemd to reboot or power off. The active session's
 authorization and inhibitors still apply, and a failed request is reported in
 the menu. Saver, lock and supported sleep use the existing power service.

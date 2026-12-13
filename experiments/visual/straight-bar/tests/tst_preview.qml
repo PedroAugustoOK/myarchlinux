@@ -38,7 +38,7 @@ TestCase {
         tryCompare(captureList, "currentIndex", 1)
         keyClick(Qt.Key_Down)
         tryCompare(captureList, "currentIndex", 2)
-        keyClick(Qt.Key_Return)
+        keyClick(Qt.Key_Right)
         compare(selected, "text")
         tryCompare(menu, "visible", false)
         menu.open()
@@ -533,6 +533,8 @@ TestCase {
         compare(menuList.count, 3)
         compare(menu.entries.map(entry => entry.target), ["packages", "aur", "flatpak"])
         keyClick(Qt.Key_Escape)
+        tryCompare(menu, "groupIndex", -1)
+        keyClick(Qt.Key_Escape)
         tryCompare(menu, "visible", false)
         mouseClick(logo, logo.width / 2, logo.height / 2)
         tryCompare(menuList, "activeFocus", true)
@@ -611,6 +613,8 @@ TestCase {
         compare(menu.entries[0].target, "clipboard")
         verify(menu.isAvailable(menu.entries[0]))
         verify(!menu.isAvailable(menu.entries[1]))
+        keyClick(Qt.Key_Escape)
+        tryCompare(menu, "groupIndex", -1)
         keyClick(Qt.Key_Escape)
         tryCompare(menu, "visible", false)
         keyClick(Qt.Key_F11)
@@ -1059,20 +1063,22 @@ TestCase {
         const session = findChild(preview, "sessionPanel")
         let requests = []
         session.live = true
-        session.availableActions = ["lock", "logout", "reboot", "poweroff"]
+        session.availableActions = []
         session.actionRequested.connect(action => requests.push(action))
         preview.togglePanel("session")
         tryCompare(session, "opened", true)
         session.activateAction(2) // Unsupported suspend does nothing.
         compare(requests.length, 0)
-        session.activateAction(1)
-        compare(requests, ["lock"])
+        session.availableActions = ["screensaver", "lock", "suspend", "hibernate", "logout", "reboot", "poweroff"]
+        for (let index = 0; index < 4; index++)
+            session.activateAction(index)
+        compare(requests, ["screensaver", "lock", "suspend", "hibernate"])
         for (const [index, action] of [[4, "logout"], [5, "reboot"], [6, "poweroff"]]) {
             session.activateAction(index)
             compare(session.confirming, true)
-            compare(requests.length, index - 3)
+            compare(requests.length, index)
             session.finishConfirmation(false)
-            compare(requests.length, index - 3)
+            compare(requests.length, index)
             session.activateAction(index)
             session.finishConfirmation(true)
             compare(requests[requests.length - 1], action)
@@ -1093,6 +1099,68 @@ TestCase {
         menu.groupIndex = 7
         compare(menu.entries.slice(4).map(entry => entry.target), ["logout", "reboot", "poweroff"])
         verify(menu.entries.slice(4).every(entry => menu.isAvailable(entry)))
+    }
+
+    function test_menu_navigation_review_data() {
+        return [{ tag: "wide", width: 800, height: 600 }, { tag: "compact", width: 320, height: 220 }]
+    }
+
+    function test_menu_navigation_review(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const menu = findChild(preview, "archMenu")
+        const list = findChild(menu.contentItem, "archMenuList")
+        preview.togglePanel("archMenu")
+        tryCompare(list, "activeFocus", true)
+        for (const index of [1, 2, 3, 4, 7]) {
+            list.currentIndex = index
+            keyClick(Qt.Key_Right)
+            compare(menu.groupIndex, index)
+            compare(list.currentIndex, 0)
+            keyClick(Qt.Key_Left)
+            compare(menu.groupIndex, -1)
+            compare(list.currentIndex, index)
+        }
+        list.currentIndex = 5
+        keyClick(Qt.Key_Right)
+        compare(menu.groupIndex, -1)
+        compare(menu.visible, true)
+        keyClick(Qt.Key_Left)
+        tryCompare(menu, "visible", false)
+
+        const session = findChild(preview, "sessionPanel")
+        const first = findChild(session.contentItem, "sessionAction0")
+        const shutdown = findChild(session.contentItem, "sessionAction6")
+        const cancel = findChild(session.contentItem, "sessionCancel")
+        const confirm = findChild(session.contentItem, "sessionConfirm")
+        preview.togglePanel("session")
+        tryCompare(first, "activeFocus", true)
+        verify(!first.showFocusOutline)
+        compare(first.textPixelSize, 14)
+        if (data.height >= 600) {
+            const scroll = findChild(session.contentItem, "sessionScroll")
+            tryVerify(() => shutdown.mapToItem(scroll, 0, shutdown.height).y <= scroll.height + 1)
+        }
+        keyClick(Qt.Key_Right)
+        compare(session.feedback, "Simulação · Proteção de tela")
+        keyClick(Qt.Key_End)
+        tryCompare(shutdown, "activeFocus", true)
+        keyClick(Qt.Key_Right)
+        tryCompare(cancel, "activeFocus", true)
+        tryVerify(() => confirm.mapToItem(session.contentItem, 0, confirm.height).y <= session.contentItem.height + 1)
+        keyClick(Qt.Key_Right)
+        tryCompare(confirm, "activeFocus", true)
+        keyClick(Qt.Key_Left)
+        tryCompare(cancel, "activeFocus", true)
+        keyClick(Qt.Key_Left)
+        tryCompare(shutdown, "activeFocus", true)
+        compare(session.confirming, false)
+        keyClick(Qt.Key_Left)
+        tryCompare(session, "visible", false)
     }
 
     function test_energy_session(data) {
