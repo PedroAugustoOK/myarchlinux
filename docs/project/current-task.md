@@ -22,6 +22,15 @@ package and recovery instructions before using the replacement. Keep unrelated
 packages and desktop services out of scope. Publish evidence and runtime
 changes under the [standing authorization](CHATGPT.md#standing-owner-authorization).
 
+## Measured result and live AC profile
+
+The plan was published as `d0dd2ee`. The private comparison supported
+Balanced in all six response measures. The MyArch power panel's backend saved
+it for AC and the previous battery preference was preserved. Capture cadence
+was similar under both profiles. See the [performance audit](../audits/2026-12-13-notebook-responsiveness.md)
+for medians, the test boundary and rollback. The same-version Quickshell build
+and its runtime verification are in progress.
+
 ## Previous round — Direct panel switching by pointer
 
 - **Round** `panel-pointer-handoff`

@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Notebook responsiveness.** TuneD Balanced is saved for AC after the
+  [private comparison](docs/audits/2026-12-13-notebook-responsiveness.md).
+  The [active round](docs/project/current-task.md) tracks Quickshell/Qt
+  compatibility verification.
+
 - **Direct panel switching.** Clicking another panel button on the bar replaces
   the open panel in one click. Outside dismissal remains available. The
   [active round](docs/project/current-task.md) records verification and rollback.
