@@ -1,4 +1,34 @@
-# Current task — Theme-colored Colloid folders
+# Current task — Workspace underline indicators
+
+- **Round** `workspace-underlines`
+- **Status** Authorized
+- **Comparison base** `ef2fad2521d425a3781831c371864ff5e1ab1ec5` on `main`
+- **Next action** Implement and verify the workspace underline states against the owner's reference.
+
+## Owner instruction
+
+> perfeito.
+>
+> Agora tenho uma pequena melhoria para as workspaces na bar.
+> Deixei uma imagem em Downloads da nova proposta.
+> Elas devem conter as linhas em baixo da workspace ativa, e a workspace selecionada deve ter a linha mais grossa.
+> (podemos manter o fundo colorido também)
+
+The owner authorizes this bar refinement and reversible deployment. The
+provided `~/Downloads/workspaces linha print.png` (706 × 169, SHA-256
+`63ca5c9a1a2df8ed48cc8bcd1cc131878f2422ef2ebdffc4e1de5854c75a0ad9`)
+shows thin continuous lines under occupied workspaces and a thicker colored
+line under the selected workspace. Treat occupied workspaces as those with
+windows, and show the thicker selected line even when the selected workspace
+is empty. Keep the selected background and its existing motion, the urgent
+state, interaction and contrast behavior. Review wide and compact geometry,
+adjacent occupied cells, selection changes, light/dark themes, scrolling,
+keyboard and pointer behavior. Test in Qt and private Wayland, preserve the
+installed shell for recovery, verify live reload and publish the result.
+The owner-supplied image remains local; its independent redistribution rights
+have not been established. Publish this plan before implementation.
+
+## Previous round — Theme-colored Colloid folders
 
 - **Round** `theme-colored-folders`
 - **Status** Deployed and verified; physical acceptance pending
