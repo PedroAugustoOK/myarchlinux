@@ -2882,14 +2882,17 @@ TestCase {
             verify(wifi.Accessible.description.includes(String(strength)))
         }
         bar.wifiStrength = -1
-        verify(!findChild(wifi, "wifiSignal").visible)
+        verify(findChild(wifi, "wifiSignal").visible)
         verify(wifi.Accessible.description.includes("desconhecido"))
         bar.wifiState = "disconnected"
         compare(findChild(wifi, "statusMarker").text, "!")
         verify(findChild(wifi, "statusMarker").visible)
         bar.wifiState = "off"
-        compare(wifi.text, "\ue648")
+        compare(wifi.text, "")
+        verify(findChild(wifi, "wifiSignal").visible)
+        verify(wifi.Accessible.description.includes("desligado"))
         bar.wifiState = "unavailable"
+        verify(findChild(wifi, "wifiSignal").visible)
         compare(findChild(wifi, "statusMarker").text, "?")
         bar.bluetoothState = "connected"
         verify(findChild(bluetooth, "statusDot").visible)

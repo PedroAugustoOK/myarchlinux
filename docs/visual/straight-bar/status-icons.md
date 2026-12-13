@@ -6,7 +6,7 @@ description. Focus and an open panel retain the existing accent treatment.
 
 | Icon | Indicated states | Meaning and limits |
 | --- | --- | --- |
-| Wi-Fi | Off, disconnected, connected with one to four signal arcs, unavailable/unknown (`?`) | Connected refers to the Wi-Fi adapter, not verified internet access. Signal thresholds are 0–25, 26–50, 51–75 and 76–100 percent. If a connected network's signal is not available, the ordinary Wi-Fi glyph is shown and the description says signal is unknown. |
+| Wi-Fi | Off, disconnected, connected with a dot and up to three rounded signal arcs, unavailable/unknown (`?`) | Connected refers to the Wi-Fi adapter, not verified internet access. Signal thresholds are 0–25, 26–50, 51–75 and 76–100 percent. If a connected network's signal is not available, the complete icon is shown and the description says signal is unknown. All states share rounded geometry; disabled has a diagonal stroke, disconnected and unavailable have their respective markers. |
 | Bluetooth | Off, enabled without a connection, connected (dot), unavailable/unknown (`?`) | A connected device in the existing BlueZ model produces the dot; it does not imply a particular profile or battery level. |
 | Audio | Unavailable/unknown (`?`), muted or zero, and one to three level bars | Unmuted levels are 1–33, 34–66 and above 66 percent. Zero and muted use the same crossed speaker, with distinct textual descriptions. |
 | Notifications | Do Not Disturb, active notifications (dot), unknown (`?`) | The dot counts active, non-transient notifications, not unread notifications. Do Not Disturb and active notifications can coexist. If the native backend is disabled or absent, the active count is unknown. |
@@ -16,6 +16,20 @@ The Arch menu and clock are navigation controls rather than service-status
 indicators. The resource monitor samples only while open; it does not indicate
 usage in the bar. IA and Monitors were explicitly excluded from this round.
 No icon claims a connection or a reading when the adapter does not supply one.
+
+## Wi-Fi icon refresh
+
+The bar uses one compact rounded Wi-Fi drawing for connected, disconnected,
+disabled and unknown states. Inactive signal arcs are dimmed; the disabled
+state also uses a diagonal stroke. Connection state and signal thresholds still
+come from the existing adapter, with no new polling or icon asset dependency.
+The status icon retains the bar's foreground and panel focus colors.
+
+The original installed `TopBar.qml` was saved to
+`~/.local/state/myarchlinux/backups/wifi-bar-icon-fo7bCUEO/TopBar.qml`. To
+restore it, compare it with the current file first, then install the snapshot
+under `/usr/local/share/myarchlinux/experiments/visual/straight-bar/` and touch
+`shell.qml` to request a reload. Preserve any subsequent changes.
 
 ## Verification and recovery
 

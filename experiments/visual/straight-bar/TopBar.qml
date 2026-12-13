@@ -423,9 +423,7 @@ Rectangle {
                         return "\ue7f6"
                     if (modelData.name === "volume" && (bar.audioMuted || (bar.audioState === "available" && bar.volumeBars === 0)))
                         return "\ue04f"
-                    if (modelData.name === "wifi" && bar.wifiState === "off")
-                        return "\ue648"
-                    if (modelData.name === "wifi" && bar.wifiState === "connected" && bar.wifiBars >= 0)
+                    if (modelData.name === "wifi")
                         return ""
                     if (modelData.name === "bluetooth" && bar.bluetoothState === "off")
                         return "\ue1a9"
@@ -484,28 +482,38 @@ Rectangle {
                     charging: bar.powerInfo.state === 1 && !bar.powerInfo.atLimit
                     ink: statusItem.color
                 }
-                // Wi-Fi arcs show signal strength without relying on optional glyphs.
+                // One rounded icon family keeps all Wi-Fi states visually consistent.
                 Canvas {
                     id: wifiSignal
                     objectName: "wifiSignal"
                     anchors.centerIn: parent
                     width: bar.compact ? 13 : 18; height: width
-                    visible: statusItem.modelData.name === "wifi" && bar.wifiState === "connected" && bar.wifiBars >= 0
+                    visible: statusItem.modelData.name === "wifi"
                     onPaint: {
                         const ctx = getContext("2d")
                         ctx.reset()
-                        const x = width / 2, y = height - 3
+                        const x = width / 2, y = height * 0.79
+                        const connected = bar.wifiState === "connected"
+                        const levels = connected && bar.wifiBars >= 0 ? bar.wifiBars : connected ? 4 : 0
+                        ctx.lineCap = "round"
+                        ctx.lineWidth = width * 0.105
                         for (let i = 0; i < 3; ++i) {
-                            ctx.strokeStyle = i < bar.wifiBars - 1 ? statusItem.color : DesktopTheme.colors.muted
-                            ctx.globalAlpha = i < bar.wifiBars - 1 ? 1 : 0.35
-                            ctx.lineWidth = 1.7
-                            ctx.beginPath(); ctx.arc(x, y, width * (0.19 + i * 0.15), Math.PI * 1.25, Math.PI * 1.75); ctx.stroke()
+                            ctx.strokeStyle = statusItem.color
+                            ctx.globalAlpha = i < levels - 1 ? 1 : 0.28
+                            ctx.beginPath(); ctx.arc(x, y, width * (0.21 + i * 0.15), Math.PI * 1.23, Math.PI * 1.77); ctx.stroke()
                         }
-                        ctx.globalAlpha = 1
+                        ctx.globalAlpha = levels > 0 ? 1 : 0.42
                         ctx.fillStyle = statusItem.color
-                        ctx.beginPath(); ctx.arc(x, y, 1.4, 0, Math.PI * 2); ctx.fill()
+                        ctx.beginPath(); ctx.arc(x, y, width * 0.075, 0, Math.PI * 2); ctx.fill()
+                        if (bar.wifiState === "off") {
+                            ctx.globalAlpha = 1
+                            ctx.strokeStyle = statusItem.color
+                            ctx.lineWidth = width * 0.105
+                            ctx.beginPath(); ctx.moveTo(width * 0.21, height * 0.19); ctx.lineTo(width * 0.79, height * 0.82); ctx.stroke()
+                        }
                     }
                     Connections { target: bar; function onWifiBarsChanged() { wifiSignal.requestPaint() } }
+                    Connections { target: bar; function onWifiStateChanged() { wifiSignal.requestPaint() } }
                     Connections { target: statusItem; function onColorChanged() { wifiSignal.requestPaint() } }
                 }
                 Rectangle {

@@ -6,6 +6,8 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Wi-Fi bar icon.** The [rounded Wi-Fi icon family](docs/visual/straight-bar/status-icons.md#wifi-icon-refresh) is deployed across signal and availability states; fixture and synthetic visual checks passed, with physical review pending.
+
 - **Notification system.** The [source-aware notification center](docs/visual/straight-bar/notifications/README.md) is deployed with persistent quiet mode and history, fullscreen policy, explicit code and link actions, and six shortcuts. Private D-Bus and compositor checks passed; owner review with real applications remains open.
 
 - **Smart screen recording.** The [active round](docs/project/current-task.md) records audio choices and area, window-rectangle or display selection. Physical recording, pointer and microphone review remains open.
