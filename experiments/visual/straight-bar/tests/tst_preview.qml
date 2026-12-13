@@ -1867,6 +1867,30 @@ TestCase {
         compare(wallpapers.choice.key, wallpapers.appliedKey)
     }
 
+    function test_theme_wallpaper_collections() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 700 })
+        verify(preview)
+        const picker = findChild(preview, "wallpaperPicker")
+        picker.themeCollection = true
+        picker.collectionRoot = Qt.resolvedUrl("../../preview/")
+        picker.bundledRoot = Qt.resolvedUrl("../../no-such-collection/")
+        picker.themeId = "wallpapers"
+        preview.togglePanel("wallpapers")
+        tryCompare(picker, "opened", true)
+        tryVerify(() => picker.collectionEntries.length >= 8)
+        verify(picker.collectionEntries.some(entry => entry.name === "synthetic-1.png"))
+        picker.themeId = "missing-theme"
+        tryCompare(picker, "collectionEntries", [])
+        compare(picker.entries.length, 0)
+        preview.sampleWallpaper = Qt.resolvedUrl("../preview-26px.png")
+        compare(picker.entries.length, 1)
+        compare(picker.entries[0].name, "Papel atual")
+        picker.themeId = "../wallpapers"
+        compare(picker.safeThemeId, "")
+    }
+
     function test_monitors(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

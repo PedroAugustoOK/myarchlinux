@@ -1053,6 +1053,8 @@ ShellRoot {
                 WlrLayershell.namespace: "myarch-wallpapers"
                 panel: WallpaperPicker {
                     parent: wallpapers.contentItem
+                    themeCollection: true
+                    themeId: DesktopTheme.current
                     artworkDirectory: shell.appearanceArtwork
                     width: parent.width
                     height: parent.height

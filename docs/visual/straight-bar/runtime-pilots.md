@@ -51,8 +51,9 @@ running.
 parede** windows.
 Their shortcuts are Super+Ctrl+T and Super+Ctrl+Space, respectively.
 Use the search and arrow keys to select a tile, then press Enter or use
-the Apply action. The wallpaper gallery ships with six MyArch images and
-shows the current wallpaper when a separate local image is in use.
+the Apply action. The live wallpaper gallery lists the active theme’s packaged and personal
+collections and shows the current wallpaper when it is outside them. See the
+[theme collection guide](themes/theme-system.md#per-theme-wallpaper-collections).
 Choose **Pastas** to browse local images and **Galeria** to return to the
 built-in images. The two choices are stored in
 `${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/desktop.ini`.

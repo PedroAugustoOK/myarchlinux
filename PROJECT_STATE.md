@@ -6,6 +6,8 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Theme wallpaper collections.** The [theme guide](docs/visual/straight-bar/themes/theme-system.md#per-theme-wallpaper-collections) describes per-theme packaged and user image folders, deployed without adding images; saved wallpaper selections are preserved. Isolated checks passed and physical review remains open.
+
 - **Window dismissal.** The [active round](docs/project/current-task.md) deploys outside-click and Escape dismissal across interactive bar surfaces, with light backdrops for the launcher, capture and recording, main menu, themes, wallpapers, shortcuts and clipboard. Isolated input and geometry checks passed; physical and multi-output input review remains open.
 
 - **Wi-Fi bar icon.** The [rounded Wi-Fi icon family](docs/visual/straight-bar/status-icons.md#wifi-icon-refresh) is deployed across signal and availability states; fixture and synthetic visual checks passed, with physical review pending.

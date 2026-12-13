@@ -46,6 +46,27 @@ Wallpaper choices remain in `desktop.ini`; the catalog does not take ownership
 of local images. A generated preview is selected by `artwork`, not a downloaded
 third-party asset. Invalid catalogs are rejected and reported in the picker.
 
+## Per-theme wallpaper collections
+
+The live wallpaper gallery lists images in the active theme's directories:
+`appearance/backgrounds/<theme-id>/` alongside the installed shell for
+packaged images and `${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/backgrounds/<theme-id>/`
+for personal images. IDs are the validated catalog IDs, including custom
+ones. For example, create `~/.config/myarchlinux/backgrounds/lavender/` and
+place PNG, JPEG, WebP or BMP images there; open the wallpaper picker for
+Lavanda to see them. The shell does not create directories or copy, download or
+generate images. Reopen the picker after creating a previously absent folder.
+The **Pastas** browser still selects an image outside these collections.
+
+The selected wallpaper is remembered independently per theme. An existing
+selection remains available as **Papel atual**, even if outside a collection.
+A theme without a saved selection uses its background color until an image is
+chosen; an empty collection shows a message. The previous common synthetic
+gallery remains available in the standalone visual preview; it is not assigned
+arbitrarily to real themes. This follows the directory-per-theme idea in the
+[Omarchy backgrounds manual](https://github.com/omacom/omarchy/blob/quattro/manual/39-backgrounds.md)
+without copying its code or artwork.
+
 ## Adapters
 
 - **Quickshell and Hyprland:** the active palette drives the bar, panels,
