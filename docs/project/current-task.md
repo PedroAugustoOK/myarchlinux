@@ -1,4 +1,20 @@
-# Current task — Omarchy performance study applied to MyArch
+# Current task — ImageMagick for capture verification
+
+- **Round** `imagemagick-capture-verification`
+- **Status** Authorized
+- **Comparison base** `7e2ddb91cda763a7884f18863f78112e05ef5851` on `main`
+- **Next action** Codex installs the official `imagemagick` package and verifies the affected capture tests.
+
+## Owner instruction
+
+> instale para poder usar então
+
+The owner requests installation of ImageMagick on the development notebook.
+Install it from Arch's configured repositories with its required dependencies.
+Verify `magick` on the shell path, then run the capture comparison and export
+tests affected by its absence. Record the package transaction and test results.
+
+## Previous round — Omarchy performance study applied to MyArch
 
 - **Round** `omarchy-performance-study`
 - **Status** Completed
