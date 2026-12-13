@@ -1,4 +1,25 @@
-# Current task — Notebook responsiveness and Qt runtime
+# Current task — Omarchy performance study applied to MyArch
+
+- **Round** `omarchy-performance-study`
+- **Status** Authorized for source review and bounded measurement
+- **Comparison base** `11c04c4b240e61d8f3f298df5263f0849b4d7b67` on `main`
+- **Next action** Publish the plan, record the target baseline and test the first applicable hypothesis.
+
+## Owner instruction
+
+> Deixei um documento de estudo do Omarchy na pasta de downloads. Use ele.
+
+Use the owner's December 13 Omarchy performance study as research input.
+Record its provenance and distinguish external observations, pinned source and
+MyArch measurements. Inventory the actual session tree, renderer, surface
+geometry and current memory policy. Take a passive sample using the study's
+method. If supported, measure a single CPU-contention hypothesis using two
+bounded sibling groups in a private compositor, comparing equal CPU weights
+against a larger shell-group weight. Leave persistence and broad resource
+changes for cases backed by target evidence. Record tests, limitations and
+recovery in an audit and update the roadmap.
+
+## Previous round — Notebook responsiveness and Qt runtime
 
 - **Round** `notebook-responsiveness`
 - **Status** Applied and verified
