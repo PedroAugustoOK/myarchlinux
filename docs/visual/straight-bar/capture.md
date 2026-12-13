@@ -16,7 +16,8 @@ captures to memory with Grim and recognizes text with Tesseract. The screen
 is live while selecting, so moving content may change before it is captured. Successful, nonempty text is copied with
 wl-copy. **Selecionar cor** opens Hyprpicker and copies the selected color in
 hexadecimal. Escape cancels selection without changing the clipboard. OCR and
-color selection are serialized. The menu closes before selecting.
+color selection are serialized. The menu closes before selecting. Its action icons use the installed Nerd Font,
+and the recording options use a themed audio switch and keyboard-focus rows.
 
 The default OCR languages are Portuguese and English (`por+eng`). Set
 `MYARCH_OCR_LANGS` in the graphical session environment to choose installed
@@ -40,7 +41,7 @@ The controller owns a single recorder process and asks it to finish with
 SIGINT, allowing the MP4 to be finalized. It does not stop unrelated
 recorder processes. State and the private control socket live under
 `$XDG_RUNTIME_DIR/myarchlinux`; recording continues if Quickshell reloads.
-A fixed red dot to the left of the clock indicates an active MyArch recording.
+A fixed neutral-white dot to the left of the clock indicates an active MyArch recording.
 It appears after the recorder creates its output and disappears after it stops;
 region selection does not activate it. The controller status is polled by a
 persistent lightweight watcher, including after a shell reload. It does not

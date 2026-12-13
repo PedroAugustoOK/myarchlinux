@@ -15,10 +15,10 @@ Popup {
     signal openRequested(string target)
 
     readonly property var menuEntries: captureMode ? [
-        { title: qsTr("Capturar tela"), glyph: "\ue3f4", target: "screenshot" },
-        { title: qsTr("Gravar tela"), glyph: "\ue04b", target: "record" },
-        { title: qsTr("Copiar texto"), glyph: "\ue873", target: "text" },
-        { title: qsTr("Selecionar cor"), glyph: "\ue3b7", target: "color" }
+        { title: qsTr("Capturar tela"), glyph: "\uf030", nerd: true, target: "screenshot" },
+        { title: qsTr("Gravar tela"), glyph: "\uf03d", nerd: true, target: "record" },
+        { title: qsTr("Copiar texto"), glyph: "\uf15c", nerd: true, target: "text" },
+        { title: qsTr("Selecionar cor"), glyph: "\uf1fb", nerd: true, target: "color" }
     ] : [
         { title: qsTr("Aplicativos"), glyph: "\uf009", nerd: true, target: "launcher" },
         { title: qsTr("Aparência"), glyph: "\uf1fc", nerd: true, separator: true, children: [
@@ -139,7 +139,7 @@ Popup {
             Label {
                 objectName: "archMenuHeading"
                 Layout.fillWidth: true
-                text: menu.groupIndex < 0 ? (menu.captureMode ? qsTr("Captura…") : qsTr("Ir…")) : menu.rootEntries[menu.groupIndex].title + "…"
+                text: menu.groupIndex < 0 ? (menu.captureMode ? qsTr("Captura") : qsTr("Ir…")) : menu.rootEntries[menu.groupIndex].title + "…"
                 color: DesktopTheme.colors.muted
                 font.family: menu.fontFamily
                 font.weight: Font.Normal

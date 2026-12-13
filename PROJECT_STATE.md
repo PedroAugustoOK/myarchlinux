@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Foot and activity confirmations.** The [active round](docs/project/current-task.md) records the disabled Foot system bell and fixed-color stay-awake and MyArch recording indicators to the left of the clock. Physical review remains open.
+- **Capture and activity confirmations.** The [active round](docs/project/current-task.md) records the refined capture and recording panels and neutral-white stay-awake and recording indicators. Physical review remains open.
 
 - **Clipboard responsiveness.** The [clipboard preview round](https://github.com/PedroAugustoOK/myarchlinux/blob/69e7641/docs/project/current-task.md) records immediate image preview requests and a bounded open-panel cache, deployed and awaiting physical review.
 

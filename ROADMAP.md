@@ -13,7 +13,7 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
-The [Foot settings](docs/project/terminal.md) include a minimal prompt, slightly taller text rows and a disabled system bell. Fixed-color [activity confirmations](docs/visual/straight-bar/status-icons.md#activity-confirmations) indicate stay-awake and MyArch screen recording. Physical review remains open.
+The [Foot settings](docs/project/terminal.md) include a minimal prompt, slightly taller text rows and a disabled system bell. Neutral-white [activity confirmations](docs/visual/straight-bar/status-icons.md#activity-confirmations) indicate stay-awake and MyArch screen recording; the [capture and recording panels](docs/visual/straight-bar/capture.md) were refined. Physical review remains open.
 
 The [clipboard image preview repair](docs/project/current-task.md) is deployed. Physical image, copy, paste and update verification remains open.
 

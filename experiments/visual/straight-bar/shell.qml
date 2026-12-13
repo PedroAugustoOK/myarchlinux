@@ -745,6 +745,7 @@ ShellRoot {
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
                     captureMode: true
+                    compact: (capture.screen?.height ?? 600) < 300
                     showPreviewShortcuts: false
                     onOpenRequested: target => {
                         captureDelay.action = target

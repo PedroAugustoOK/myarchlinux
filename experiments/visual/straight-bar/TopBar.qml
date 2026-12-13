@@ -295,7 +295,7 @@ Rectangle {
         Canvas {
             id: awakeIndicator
             objectName: "stayAwakeIndicator"
-            readonly property color indicatorColor: "#e8b86d"
+            readonly property color indicatorColor: "#e4e3e8"
             width: 16
             height: 16
             visible: bar.powerInfo.awake === true
@@ -331,7 +331,7 @@ Rectangle {
                 width: 9
                 height: 9
                 radius: width / 2
-                color: "#f05c65"
+                color: "#e4e3e8"
             }
         }
     }
