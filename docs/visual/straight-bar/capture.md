@@ -31,11 +31,21 @@ recognized text. The image is held in memory during the operation.
 - Press **Print**, then drag a region or select a window in Omasnap. Its
   preview/editor provides annotation and editing. Screenshots default to
   `~/Pictures/Screenshots`; `OMASNAP_SCREENSHOT_DIR` overrides that location.
-- Press **Alt+Print** and choose a region or the focused monitor. System
-  audio is selected by default and can be disabled in the panel. Escape
-  cancels region selection. Press **Alt+Print** again while selecting or
-  recording to cancel selection or finish the video. The shell reports the
-  outcome. Videos go to `~/Videos/Screenrecordings` with unique names.
+- Press **Alt+Print** and choose silent, system audio, system plus microphone,
+  or microphone only. System audio is the default; the microphone is used only
+  for the two explicitly labeled microphone choices. Then drag a region, click
+  a visible window, or click an uncovered part of a display to select the
+  entire display. Escape cancels selection. Press **Alt+Print** again while
+  selecting or recording to cancel selection or finish the video. Videos go to
+  `~/Videos/Screenrecordings` with unique names.
+
+Window selection records the window's screen rectangle at selection time,
+like Omasnap's crop. It does not follow the window if it moves and includes
+anything drawn over that rectangle. Slurp uses the smallest matching rectangle
+when windows overlap. Display and window discovery use Hyprland; dragging a
+freeform area remains available. The selector receives window geometry without
+window titles. Multi-output edges and physical pointer interaction require
+owner testing.
 
 The controller owns a single recorder process and asks it to finish with
 SIGINT, allowing the MP4 to be finalized. It does not stop unrelated
@@ -47,8 +57,9 @@ region selection does not activate it. The controller status is polled by a
 persistent lightweight watcher, including after a shell reload. It does not
 detect recordings started by unrelated applications.
 
-Hardware encoding is preferred with CPU fallback. Audio uses the default
-system output, not the microphone. A selection crossing outputs or unusual
+Hardware encoding is preferred with CPU fallback. The system audio choice uses
+the default output; microphone choices use the default input. Combined audio
+is mixed into one track. A selection crossing outputs or unusual
 GPU configurations still needs hardware-specific validation.
 
 ## Dependencies and sources
@@ -162,3 +173,32 @@ The prior helper is
 `/var/backups/myarch-hyprland/capture-stdin-y4o79n9a/capture_action.py`.
 Restoring it can reproduce the invisible selector and is only useful for
 diagnosis. Compare any later changes before restoration.
+
+## Smart recording selection
+
+The recording menu follows the owner's audio-options reference in Downloads.
+The controller supplies visible window rectangles to Slurp and adds output
+rectangles with `-o`; it closes the selector's input before waiting and keeps
+cancellation and recording status under its existing private socket. The
+[installed GPU Screen Recorder manual](https://man.archlinux.org/man/extra/gpu-screen-recorder/gpu-screen-recorder.1.en)
+documents that Wayland window-ID capture is unavailable and supports the mixed
+`default_output|default_input` source. The selector's smallest-overlapping-box
+behavior was inspected in [Slurp source](https://raw.githubusercontent.com/emersion/slurp/master/main.c).
+
+Eight isolated controller tests cover the audio arguments, geometry privacy,
+legacy modes, selection EOF, cancellation and status. The private
+`python tests/wayland/smart_record_selector.py --labwc-root /tmp/myarch-labwc` probe
+uses a virtual pointer to verify window click, display click, freeform drag and
+Escape against real Slurp. Its pinned protocol fixture is MIT licensed by Josef
+Gajdusek, retains its notice, matches wlr-protocols revision `b010a03` and has
+SHA-256 `3ff6d540be0bc5228195bf072bde42117ea17945a5c2061add5d3cf97d6bb524`.
+A private nested Wayland shell test exercised four scales. The virtual headless
+output did not expose a real KMS monitor to GPU Screen Recorder, so the real
+recording attempt produced no video. No microphone or live screen was recorded
+in this round. Physical video, microphone, pointer and multi-output acceptance
+remain open.
+
+The prior installed `screenrecord.py`, `ScreenRecordPanel.qml` and `shell.qml`
+are saved under `~/.local/state/myarchlinux/backups/smart-record-OGvlaK4C/`.
+Compare for later edits before restoring the files atomically and verifying
+Quickshell reload. Do not replace the controller while recording is active.

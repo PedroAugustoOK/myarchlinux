@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Capture and activity confirmations.** The [active round](docs/project/current-task.md) records the refined capture and recording panels and neutral-white stay-awake and recording indicators. Physical review remains open.
+- **Smart screen recording.** The [active round](docs/project/current-task.md) records audio choices and area, window-rectangle or display selection. Physical recording, pointer and microphone review remains open.
 
 - **Clipboard responsiveness.** The [clipboard preview round](https://github.com/PedroAugustoOK/myarchlinux/blob/69e7641/docs/project/current-task.md) records immediate image preview requests and a bounded open-panel cache, deployed and awaiting physical review.
 

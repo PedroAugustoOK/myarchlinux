@@ -7,13 +7,27 @@ import "appearance"
 Popup {
     id: panel
     required property string fontFamily
-    signal requested(string mode, bool audio)
+    signal requested(string mode, string audio)
+    readonly property var audioOptions: [
+        { label: qsTr("Sem áudio"), value: "silent" },
+        { label: qsTr("Áudio do sistema"), value: "system" },
+        { label: qsTr("Sistema + microfone"), value: "both" },
+        { label: qsTr("Apenas microfone"), value: "microphone" }
+    ]
     objectName: "screenRecordPanel"
     padding: 14
     focus: true
     closePolicy: Popup.CloseOnEscape
-    onOpened: region.forceActiveFocus()
     background: PanelFrame {}
+    onAboutToShow: choices.currentIndex = 1
+    onOpened: choices.forceActiveFocus()
+
+    function selectAudio(index: int) {
+        const option = audioOptions[index]
+        if (!option) return
+        panel.close()
+        panel.requested("smart", option.value)
+    }
 
     FontLoader {
         id: nerdSymbols
@@ -23,88 +37,63 @@ Popup {
     contentItem: ColumnLayout {
         spacing: 6
         Text {
+            objectName: "recordHeading"
             Layout.fillWidth: true
-            text: qsTr("Gravação de tela")
+            text: qsTr("Gravar tela")
             color: DesktopTheme.colors.muted
             font.family: panel.fontFamily
             font.pixelSize: 13
             elide: Text.ElideRight
         }
-        Switch {
-            id: sound
-            objectName: "recordAudio"
+        ListView {
+            id: choices
+            objectName: "recordAudioOptions"
             Layout.fillWidth: true
-            implicitHeight: 32
-            text: qsTr("Gravar áudio do sistema")
-            checked: true
-            font.family: panel.fontFamily
-            font.pixelSize: 13
-            KeyNavigation.down: region
-            indicator: Rectangle {
-                objectName: "recordAudioTrack"
-                x: sound.width - width
-                y: (sound.height - height) / 2
-                width: 34
-                height: 18
-                radius: 9
-                color: sound.checked ? DesktopTheme.colors.accent : DesktopTheme.colors.tile
-                border.width: sound.activeFocus ? 2 : 0
-                border.color: DesktopTheme.colors.foreground
-                Rectangle {
-                    width: 12
-                    height: 12
-                    radius: 6
-                    x: sound.checked ? parent.width - width - 3 : 3
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: sound.checked ? DesktopTheme.colors.frame : DesktopTheme.colors.muted
+            Layout.fillHeight: true
+            Layout.minimumHeight: 0
+            model: panel.audioOptions
+            spacing: 2
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            highlightMoveDuration: 0
+            Accessible.role: Accessible.List
+            Accessible.name: qsTr("Áudio da gravação")
+            Keys.onReturnPressed: panel.selectAudio(currentIndex)
+            Keys.onEnterPressed: panel.selectAudio(currentIndex)
+            Keys.onSpacePressed: panel.selectAudio(currentIndex)
+            onCurrentIndexChanged: Qt.callLater(revealSelection)
+            onHeightChanged: Qt.callLater(revealSelection)
+            function revealSelection() {
+                if (currentIndex >= 0 && visible) {
+                    forceLayout()
+                    positionViewAtIndex(currentIndex, ListView.Contain)
                 }
             }
-            contentItem: Text {
-                text: sound.text
-                color: DesktopTheme.colors.foreground
-                font: sound.font
-                rightPadding: 42
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
+            delegate: RadioRow {
+                id: optionRow
+                required property int index
+                required property var modelData
+                objectName: "recordAudioOption-" + modelData.value
+                width: choices.width
+                height: 36
+                fontFamily: panel.fontFamily
+                iconFamily: nerdSymbols.name || "Symbols Nerd Font Mono"
+                glyph: "\uf03d"
+                text: modelData.label
+                selected: ListView.isCurrentItem
+                showFocusOutline: false
+                focusPolicy: Qt.NoFocus
+                onClicked: panel.selectAudio(index)
             }
         }
-        RadioRow {
-            id: region
-            objectName: "recordRegion"
+        Text {
+            objectName: "recordSelectionHint"
             Layout.fillWidth: true
-            fontFamily: panel.fontFamily
-            iconFamily: nerdSymbols.name || "Symbols Nerd Font Mono"
-            glyph: "\uf125"
-            text: qsTr("Selecionar região")
-            selected: activeFocus
-            showFocusOutline: false
-            KeyNavigation.up: sound
-            KeyNavigation.down: monitor
-            Keys.onReturnPressed: click()
-            Keys.onEnterPressed: click()
-            onClicked: {
-                panel.close()
-                panel.requested("region", sound.checked)
-            }
-        }
-        RadioRow {
-            id: monitor
-            objectName: "recordMonitor"
-            Layout.fillWidth: true
-            fontFamily: panel.fontFamily
-            iconFamily: nerdSymbols.name || "Symbols Nerd Font Mono"
-            glyph: "\uf108"
-            text: qsTr("Monitor em foco")
-            selected: activeFocus
-            showFocusOutline: false
-            KeyNavigation.up: region
-            KeyNavigation.down: sound
-            Keys.onReturnPressed: click()
-            Keys.onEnterPressed: click()
-            onClicked: {
-                panel.close()
-                panel.requested("monitor", sound.checked)
-            }
+            text: qsTr("Depois, selecione uma área, janela ou tela")
+            color: DesktopTheme.colors.muted
+            font.family: panel.fontFamily
+            font.pixelSize: 11
+            wrapMode: Text.Wrap
         }
     }
 }

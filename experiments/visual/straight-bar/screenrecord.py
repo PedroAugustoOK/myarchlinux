@@ -58,6 +58,37 @@ def watch_status():
         time.sleep(1)
 
 
+def visible_rectangles(clients, monitors):
+    """Return bounded geometry only; window titles never enter selector input."""
+    visible_workspaces = set()
+    for monitor in monitors:
+        for key in ("activeWorkspace", "specialWorkspace"):
+            workspace = monitor.get(key) or {}
+            if isinstance(workspace.get("id"), int) and workspace["id"] != 0:
+                visible_workspaces.add(workspace["id"])
+    rectangles = []
+    for client in clients:
+        if not client.get("mapped") or client.get("hidden"):
+            continue
+        if "visible" in client:
+            visible = client["visible"]
+        else:
+            visible = client.get("pinned") or (client.get("workspace") or {}).get("id") in visible_workspaces
+        position, size = client.get("at"), client.get("size")
+        if not visible or not isinstance(position, list) or not isinstance(size, list):
+            continue
+        if len(position) != 2 or len(size) != 2 or not all(type(n) is int for n in position + size):
+            continue
+        x, y = position
+        width, height = size
+        if width <= 0 or height <= 0:
+            continue
+        rectangles.append(f"{x},{y} {width}x{height}\n")
+        if len(rectangles) >= 256:
+            break
+    return "".join(rectangles).encode()
+
+
 def run(mode, audio):
     socket_path, lock_path = paths()
     with lock_path.open("a") as lock:
@@ -107,8 +138,22 @@ def run(mode, audio):
                 return child.wait()
 
             try:
-                if mode == "region":
-                    child = subprocess.Popen(["slurp", "-f", "%wx%h+%x+%y"], stdout=subprocess.PIPE)
+                if mode in ("region", "smart"):
+                    selector = ["slurp", "-f", "%wx%h+%x+%y"]
+                    selector_input = None
+                    if mode == "smart":
+                        monitors = json.loads(subprocess.check_output(["hyprctl", "-j", "monitors"], timeout=5))
+                        clients = json.loads(subprocess.check_output(["hyprctl", "-j", "clients"], timeout=5))
+                        selector_input = visible_rectangles(clients, monitors)
+                        selector.append("-o")
+                    child = subprocess.Popen(selector, stdin=subprocess.PIPE if selector_input is not None else subprocess.DEVNULL,
+                                             stdout=subprocess.PIPE)
+                    if selector_input is not None:
+                        try:
+                            child.stdin.write(selector_input)
+                            child.stdin.close()
+                        except BrokenPipeError:
+                            pass
                     if await_child() != 0 or cancelled:
                         return
                     region = child.stdout.read().decode().strip()
@@ -128,8 +173,10 @@ def run(mode, audio):
                 output = directory / name
                 command = ["gpu-screen-recorder", *target, "-k", "auto", "-f", "60", "-fm", "cfr",
                            "-fallback-cpu-encoding", "yes", "-o", str(output)]
-                if audio:
-                    command += ["-a", "default_output", "-ac", "aac"]
+                sources = {"audio": "default_output", "system": "default_output",
+                           "microphone": "default_input", "both": "default_output|default_input"}
+                if audio in sources:
+                    command += ["-a", sources[audio], "-ac", "aac"]
                 child = subprocess.Popen(command)
                 result = await_child(output)
                 if result and not cancelled:
@@ -149,8 +196,10 @@ if __name__ == "__main__":
             print(status())
         elif sys.argv[1:] == ["status", "--watch"]:
             watch_status()
-        elif len(sys.argv) == 4 and sys.argv[1] == "start" and sys.argv[2] in ("region", "monitor") and sys.argv[3] in ("audio", "silent"):
-            run(sys.argv[2], sys.argv[3] == "audio")
+        elif (len(sys.argv) == 4 and sys.argv[1] == "start" and
+              sys.argv[2] in ("region", "monitor", "smart") and
+              sys.argv[3] in ("audio", "silent", "system", "microphone", "both")):
+            run(sys.argv[2], sys.argv[3])
         else:
             raise ValueError("Invalid screen recording command")
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, KeyError) as error:

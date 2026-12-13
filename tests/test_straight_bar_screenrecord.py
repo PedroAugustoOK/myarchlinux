@@ -1,5 +1,7 @@
 """Test recording selection, cancellation and graceful stop with fake tools."""
 import os
+import importlib.util
+import json
 from pathlib import Path
 import select
 import subprocess
@@ -13,6 +15,75 @@ SCREENSHOT = SCRIPT.with_name("screenshot.sh")
 
 
 class RecordingTest(unittest.TestCase):
+    def test_visible_window_rectangles_exclude_hidden_and_private_labels(self):
+        spec = importlib.util.spec_from_file_location("myarch_screenrecord", SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        monitors = [{"activeWorkspace": {"id": 2}, "specialWorkspace": {"id": 0}}]
+        clients = [
+            {"mapped": True, "visible": True, "at": [-120, 25], "size": [300, 200], "title": "private"},
+            {"mapped": True, "visible": False, "at": [0, 0], "size": [500, 500]},
+            {"mapped": True, "hidden": True, "visible": True, "at": [0, 0], "size": [1, 1]},
+            {"mapped": True, "workspace": {"id": 2}, "at": [10, 15], "size": [640, 480]},
+            {"mapped": True, "workspace": {"id": 5}, "at": [0, 0], "size": [640, 480]},
+            {"mapped": True, "visible": True, "at": [0, 0], "size": [0, 20]},
+        ]
+        self.assertEqual(module.visible_rectangles(clients, monitors),
+                         b"-120,25 300x200\n10,15 640x480\n")
+
+    def test_smart_selection_and_audio_modes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tools = root / "bin"
+            tools.mkdir()
+            (tools / "hyprctl").write_text(
+                "#!/usr/bin/python3\nimport json,sys\n"
+                "v = [{'activeWorkspace':{'id':2},'specialWorkspace':{'id':0}}] if sys.argv[-1]=='monitors' else "
+                "[{'mapped':True,'visible':True,'at':[12,34],'size':[320,240],'title':'private'}]\n"
+                "print(json.dumps(v))\n")
+            (tools / "slurp").write_text(
+                "#!/usr/bin/python3\nimport os,pathlib,sys\n"
+                "pathlib.Path(os.environ['HOME'],'selector-input').write_bytes(sys.stdin.buffer.read())\n"
+                "pathlib.Path(os.environ['HOME'],'selector-args').write_text(' '.join(sys.argv[1:]))\n"
+                "print('320x240+12+34')\n")
+            (tools / "gpu-screen-recorder").write_text(
+                "#!/usr/bin/python3\nimport json,os,pathlib,signal,sys,time\n"
+                "pathlib.Path(os.environ['HOME'],'recorder-args').write_text(json.dumps(sys.argv[1:]))\n"
+                "output=pathlib.Path(sys.argv[sys.argv.index('-o')+1])\n"
+                "signal.signal(signal.SIGINT,lambda *_:sys.exit(0))\n"
+                "output.write_bytes(b'video')\n"
+                "while True: time.sleep(.1)\n")
+            for path in tools.iterdir(): path.chmod(0o755)
+            env = {**os.environ, "PATH": str(tools) + ":/usr/bin:/bin", "HOME": str(root), "XDG_RUNTIME_DIR": str(root)}
+            for mode, source in (("silent", None), ("system", "default_output"),
+                                 ("microphone", "default_input"), ("both", "default_output|default_input")):
+                with self.subTest(audio=mode):
+                    args_path = root / "recorder-args"
+                    args_path.unlink(missing_ok=True)
+                    process = subprocess.Popen([str(SCRIPT), "start", "smart", mode], env=env,
+                                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                    try:
+                        for _ in range(100):
+                            if args_path.exists() and subprocess.run([str(SCRIPT), "status"], env=env,
+                                    capture_output=True, text=True).stdout.strip() == "recording": break
+                            time.sleep(.05)
+                        self.assertTrue(args_path.exists(), "recorder did not start")
+                        arguments = json.loads(args_path.read_text())
+                        self.assertEqual(arguments[arguments.index("-w") + 1], "region")
+                        self.assertEqual(arguments[arguments.index("-region") + 1], "320x240+12+34")
+                        self.assertEqual((root / "selector-input").read_bytes(), b"12,34 320x240\n")
+                        self.assertIn("-o", (root / "selector-args").read_text())
+                        if source is None: self.assertNotIn("-a", arguments)
+                        else: self.assertEqual(arguments[arguments.index("-a") + 1], source)
+                        result = subprocess.run([str(SCRIPT), "toggle"], env=env, capture_output=True, text=True, timeout=3)
+                        self.assertEqual(result.stdout.strip(), "stopping")
+                        _, error = process.communicate(timeout=5)
+                        self.assertEqual(process.returncode, 0, error.decode())
+                    finally:
+                        if process.poll() is None:
+                            process.kill()
+                            process.wait()
+
     def test_screenshot_default_and_override(self):
         with tempfile.TemporaryDirectory(prefix="myarch pictures ") as directory:
             root = Path(directory)
@@ -87,6 +158,37 @@ printf '%s\\n' "$OMASNAP_SCREENSHOT_DIR" "$@"
                     process.wait()
                 watcher.terminate()
                 watcher.communicate(timeout=3)
+
+    def test_cancel_smart_selection_closes_stdin_and_never_starts_recording(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "hyprctl").write_text("#!/bin/sh\nprintf '[]'\n")
+            (root / "slurp").write_text(
+                "#!/usr/bin/python3\nimport os,pathlib,sys,time\n"
+                "sys.stdin.buffer.read()\n"
+                "pathlib.Path(os.environ['HOME'],'ready').touch()\n"
+                "time.sleep(30)\n")
+            for program in root.iterdir(): program.chmod(0o755)
+            env = {**os.environ, "PATH": str(root) + ":/usr/bin:/bin",
+                   "HOME": str(root), "XDG_RUNTIME_DIR": str(root)}
+            process = subprocess.Popen([str(SCRIPT), "start", "smart", "both"], env=env,
+                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            try:
+                for _ in range(100):
+                    if (root / "ready").exists(): break
+                    time.sleep(.05)
+                self.assertTrue((root / "ready").exists(), "selector did not receive EOF")
+                status = subprocess.run([str(SCRIPT), "status"], env=env, capture_output=True, text=True, timeout=3)
+                self.assertEqual(status.stdout.strip(), "selecting")
+                result = subprocess.run([str(SCRIPT), "toggle"], env=env, capture_output=True, text=True, timeout=3)
+                self.assertEqual(result.stdout.strip(), "stopping")
+                process.communicate(timeout=5)
+                self.assertEqual(process.returncode, 0)
+                self.assertFalse((root / "Videos").exists())
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
 
     def test_stop_during_selection(self):
         with tempfile.TemporaryDirectory() as directory:

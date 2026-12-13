@@ -686,7 +686,7 @@ ShellRoot {
                 centered: true
                 verticallyCentered: true
                 preferredWidth: 340
-                preferredHeight: 186
+                preferredHeight: 228
                 WlrLayershell.namespace: "myarch-screenrecord"
                 panel: ScreenRecordPanel {
                     parent: record.contentItem
@@ -695,7 +695,7 @@ ShellRoot {
                     fontFamily: bar.textFamily
                     onRequested: (mode, audio) => Quickshell.execDetached([
                         "/usr/bin/python3", Quickshell.shellDir + "/screenrecord.py",
-                        "start", mode, audio ? "audio" : "silent"
+                        "start", mode, audio
                     ])
                 }
             }
