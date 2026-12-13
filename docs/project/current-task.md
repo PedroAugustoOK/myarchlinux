@@ -1,9 +1,10 @@
 # Current task — Minimal desktop motion
 
 - **Round** `minimal-desktop-motion`
-- **Status** Authorized for repository implementation and isolated validation
+- **Status** Reviewed and published. Live installation awaits owner authorization.
 - **Comparison base** `ae792dddcdef9462668802b4763837c9a6bd33fe` on `main`
-- **Next actor** Codex, publish the plan and implement the first motion pass.
+- **Next actor** Owner can authorize the staged Hyprland and Quickshell update.
+- **Delivery** `cc76fff905614ee262562a252d07dfbf6794cef3` on `main`
 
 ## Owner instruction
 
@@ -52,6 +53,13 @@ panels and the launcher, four scale checks and second-output geometry. Quickshel
 the previously documented build/runtime mismatch in the private Quickshell
 log. These checks cover configuration and interaction, while the visual feel
 and frame pacing on the notebook still need physical review.
+
+`python -m unittest discover -s tests -v` ran 140 tests with four failures,
+two errors and three skips. The failures and errors were the recorded Wi-Fi,
+compact focus and notification geometry cases and three capture tests that
+require the missing `magick` executable. The skips required the external
+Minflair audit inputs. Both private Wayland probes completed successfully.
+`git diff --check` passed.
 
 ## Live installation and rollback plan
 
