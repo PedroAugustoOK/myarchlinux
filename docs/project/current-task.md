@@ -3,9 +3,9 @@
 ## Authorized round — picker sizing and navigation
 
 - **Round** `picker-sizing-navigation`
-- **Status** Implementation reviewed; reversible live deployment in progress
+- **Status** Deployed; owner physical acceptance pending
 - **Comparison base** `72528bc24bf7426a251b12facc24575375e08e93` on `main`
-- **Next actor** Codex: publish the reviewed delivery and deploy it reversibly.
+- **Next actor** Owner: review sizing and physical arrow keys in both pickers.
 
 ### Owner instruction
 
@@ -51,6 +51,26 @@ existing theme, reload, clipboard and configuration probes. The first private
 attempt used a transient virtual keyboard and lost seat focus when that device
 exited; a follow-up found and fixed the test's own failure to restore the theme.
 No physical-seat or physical multi-output acceptance is claimed.
+
+### Deployment and recovery
+
+The delivery `e1e1a966d0f0705d79d5a6e8e6682f9fd147bde5` was published and
+verified on the remote. The two installed files matched the comparison base;
+the unchanged installed tree was copied, the revised `AppearanceGallery.qml`
+and `shell.qml` were substituted, and the two trees were atomically exchanged.
+The original is preserved as
+`/usr/local/share/myarchlinux/experiments/visual/.straight-bar-sizing-xya9n9up`.
+Quickshell logged successful reload at 14:04:51. Both installed files match the
+delivery, theme IPC reported `lula-light` with no error, and both panel toggles
+returned success. The desktop settings file had the same SHA-256 before and
+after the reload. These runtime checks did not simulate physical seat input.
+
+To undo, compare any subsequent changes and atomically exchange the installed
+`straight-bar` tree with `.straight-bar-sizing-xya9n9up` in the same parent,
+then touch the exchanged-out `shell.qml` for the watcher and verify IPC and
+logs. The [theme guide](../visual/straight-bar/themes/theme-system.md#validation-and-recovery)
+contains the tested `renameat2` exchange pattern; use only these straight-bar
+paths, preserve both trees and avoid overwriting subsequent personal changes.
 
 ## Previous round — Theme and wallpaper picker refinement
 
