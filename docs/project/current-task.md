@@ -1,4 +1,29 @@
-# Current task — Picker sizing and arrow navigation
+# Current task — Picker arrow navigation correction
+
+## Authorized correction — vertical arrow behavior
+
+- **Round** `picker-vertical-arrows`
+- **Status** Authorized; plan publication pending
+- **Comparison base** `997f1dae2d82819e3a360b385dbfb7e50d8726f3` on `main`
+- **Next actor** Codex: publish this plan, then correct and validate navigation.
+
+### Owner instruction
+
+> Ao apertar a seta para cima ele volta para a primeira opção mas a seta para baixo não desce. Deixe tudo mais coerente.
+
+### Plan and authorization
+
+In a single-row gallery, make Up/Down select the preceding/following option,
+just as Left/Right do. In a multi-row gallery, Up/Down move between rows while
+preserving the column where possible, and remain at the boundary when there is
+no adjacent row. Keep activation, filtering, empty lists, scrolling and modified
+text-editing keys intact. Add focused single-row and multi-row Qt coverage for
+both pickers and verify vertical keys through the private Hyprland seat. Publish
+the plan, changes and results. The owner's prior authorization for the same
+reversible live picker deployment remains applicable in this session; verify
+the installed base, preserve the prior tree, exchange and verify the reload.
+
+## Previous round — Picker sizing and arrow navigation
 
 ## Authorized round — picker sizing and navigation
 
