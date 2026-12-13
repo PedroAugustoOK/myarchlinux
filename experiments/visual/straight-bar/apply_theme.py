@@ -170,6 +170,8 @@ def apply(palette):
     """
     if not isinstance(palette, dict):
         raise ValueError("Invalid theme palette")
+    if palette.get("mode", "dark") not in ("light", "dark"):
+        raise ValueError("Invalid theme mode")
     keys = ("foreground", "frame", "accent", "border")
     if any(not isinstance(palette.get(key), str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", palette[key]) for key in keys):
         raise ValueError("Invalid theme color")
@@ -187,12 +189,13 @@ def apply(palette):
     colors = json.dumps({key: palette[key] for key in keys}).encode()
     semantic = json.dumps({"version": 1, "colors": {key: palette[key] for key in semantic_keys if key in palette},
                            "ansi": ansi}).encode()
-    foot = ("[colors-dark]\n" + "".join(
+    foot_colors = ("".join(
         f"{setting_name}={palette[key][1:]}\n" for key, setting_name in
         (("foreground", "foreground"), ("frame", "background"), ("accent", "selection-background"),
          ("frame", "selection-foreground"))) + "".join(
         f"{'regular' if index < 8 else 'bright'}{index % 8}={color[1:]}\n"
-        for index, color in enumerate(ansi))).encode()
+        for index, color in enumerate(ansi)))
+    foot = ("[colors-dark]\n" + foot_colors + "[colors-light]\n" + foot_colors).encode()
 
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "myarchlinux"
     cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "myarchlinux/nautilus"
@@ -220,7 +223,7 @@ def apply(palette):
             if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
                 for key in ("color-scheme", "icon-theme") if icon_theme else ("color-scheme",):
                     old_settings[key] = setting("get", key)
-                for key, value in (("color-scheme", "prefer-dark"), ("icon-theme", icon_theme)):
+                for key, value in (("color-scheme", "prefer-light" if palette.get("mode") == "light" else "prefer-dark"), ("icon-theme", icon_theme)):
                     if value is not None and old_settings[key] != value:
                         changed_settings.append(key)
                         setting("set", key, value)

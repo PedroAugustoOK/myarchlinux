@@ -96,6 +96,7 @@ class ThemeTest(unittest.TestCase):
             foot_config = root / "config/foot/foot.ini"
             self.assertIn("include=", foot_config.read_text())
             self.assertIn("background=1d1b25", (root / "config/myarchlinux/foot-colors.ini").read_text())
+            self.assertIn("[colors-light]", (root / "config/myarchlinux/foot-colors.ini").read_text())
             css = root / "cache/myarchlinux/nautilus/colors.css"
             self.assertIn("--window-bg-color: #1d1b25;", css.read_text())
             self.assertIn("--accent-bg-color: #cbb8f4;", css.read_text())
@@ -107,6 +108,7 @@ class ThemeTest(unittest.TestCase):
             output = (root / "output").read_text()
             self.assertIn("colors-dark.background=1d1b25", output)
             self.assertIn("colors-dark.foreground=e9e1f1", output)
+            self.assertIn("colors-light.background=1d1b25", output)
             foot_config.write_text("[main]\nfont=monospace\n")
             subprocess.run([str(ROOT / "apply_theme.py"), json.dumps(PALETTE)], env=env, check=True)
             self.assertEqual(foot_config.read_text(), "[main]\nfont=monospace\n")
@@ -265,6 +267,27 @@ class ThemeTest(unittest.TestCase):
             self.assertEqual(result["stage"], "Desktop")
             self.assertEqual(result["rollback_errors"], [])
             self.assertEqual(state, {"color-scheme": "default", "icon-theme": "OldIcons"})
+
+    def test_light_theme_sets_desktop_preference(self):
+        spec = importlib.util.spec_from_file_location("theme_light", ROOT / "apply_theme.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as directory:
+            env = {"HOME": directory, "XDG_CONFIG_HOME": directory + "/config",
+                   "XDG_CACHE_HOME": directory + "/cache", "DBUS_SESSION_BUS_ADDRESS": "private",
+                   "MYARCH_THEME_TEST_NO_RETINT": "1"}
+            state = {"color-scheme": "default"}
+            def fake_setting(command, key, value=None):
+                if command == "get": return state[key]
+                state[key] = value
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(module, "available_icon_theme", return_value=None), \
+                    mock.patch.object(module, "setting", side_effect=fake_setting), \
+                    mock.patch.object(module.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "ok", "")):
+                result = module.apply({**PALETTE, "mode": "light"})
+            self.assertTrue(result["ok"])
+            self.assertEqual(state["color-scheme"], "prefer-light")
+            self.assertIn("[colors-light]", (Path(directory) / "config/myarchlinux/foot-colors.ini").read_text())
 
     def test_symbolic_link_output_is_preserved(self):
         spec = importlib.util.spec_from_file_location("theme_link_recovery", ROOT / "apply_theme.py")

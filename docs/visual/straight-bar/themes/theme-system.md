@@ -20,6 +20,40 @@ No automatic rollback can promise to undo every external side effect.
 The Hyprland adapter respects [personal border colors](../../../project/hyprland/theme.md)
 when changing a theme and when applying it again at shell startup.
 
+## Directory themes and Omarchy compatibility
+
+MyArch discovers theme folders containing `colors.toml`, optional
+`preview.png` and optional `backgrounds/`. It reads folders in this order:
+`${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/themes/`, the installed shell's
+`appearance/themes/`, `${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/themes/`, and
+`/usr/share/omarchy/themes/`. Existing built-in and user JSON IDs retain
+precedence, followed by the first directory with a given ID. The picker rescans
+when opened; the currently active directory palette stays stable during a
+rescan. Reload the shell to apply edits to the active directory theme.
+
+The scanner parses TOML as data and accepts modern semantic colors and ANSI
+colors, plus legacy `alacritty.toml` palettes with eight normal colors. It
+translates these into MyArch's semantic palette; missing optional colors use
+fallbacks, so output may differ from Omarchy. It uses mode/light markers for
+the desktop light/dark preference. On first applying a directory theme with no
+saved wallpaper choice, its first supported still image is selected; an
+explicit saved color-only choice and all previous selections are preserved.
+A theme's own still backgrounds and Omarchy personal backgrounds in
+`~/.config/omarchy/backgrounds/<id>/` are listed alongside MyArch collections.
+
+Compatibility is bounded: per-application overrides, executable scripts,
+Omarchy template substitutions, icon assets, gradients and animated/video
+backgrounds are not applied. The picker warns when it detects unsupported theme
+files or video. Theme names that clash with the existing catalog do not replace
+it. Symlinked theme directories and symlinked palette, preview or background
+folders are not loaded. Importing does not execute theme code or modify the
+Omarchy installation. Themes are rescanned as data; no images are copied or
+generated. These choices preserve existing user data and avoid claiming that a
+theme looks identical across different shells and applications.
+
+Format reference: [Omarchy theming at revision
+`3f284359768be4dce2bfe0ad23fd92bcfe515d6b`](https://github.com/omacom/omarchy/blob/3f284359768be4dce2bfe0ad23fd92bcfe515d6b/docs/theming.md).
+
 ## Declarative themes
 
 The [versioned catalog](../../../../experiments/visual/straight-bar/appearance/themes.json)

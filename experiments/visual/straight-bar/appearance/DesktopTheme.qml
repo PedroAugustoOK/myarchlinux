@@ -9,9 +9,11 @@ QtObject {
     property int windowRadius: 0
     property string current: "lavender"
     property var customThemes: []
-    readonly property var allThemes: ThemeCatalog.data.themes.concat(customThemes)
+    property var directoryThemes: []
+    readonly property var allThemes: ThemeCatalog.data.themes.concat(customThemes, directoryThemes)
     readonly property var names: allThemes.map(entry => ({
-        key: entry.id, label: entry.name, artwork: entry.artwork
+        key: entry.id, label: entry.name, artwork: entry.artwork, preview: entry.preview ?? "",
+        backgroundDir: entry.backgroundDir ?? "", compatibility: entry.compatibility ?? []
     }))
     readonly property var palettes: {
         const result = {}
@@ -20,6 +22,26 @@ QtObject {
         return result
     }
     readonly property var colors: palettes[current] ?? palettes.lavender
+
+    function loadDirectories(entries: var): bool {
+        if (!Array.isArray(entries) || entries.length > 512) return false
+        const seen = new Set(ThemeCatalog.data.themes.concat(customThemes).map(entry => entry.id))
+        const required = ["bar", "barText", "barAccent", "desktop", "frame", "border", "foreground",
+                          "muted", "accent", "tile", "raised", "selected", "divider", "success", "warning", "error"]
+        const isColor = value => typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value)
+        const accepted = []
+        for (const entry of entries) {
+            if (!entry || typeof entry.id !== "string" || !/^[A-Za-z0-9_][A-Za-z0-9._+-]{0,63}$/.test(entry.id)
+                    || seen.has(entry.id)) continue
+            if (typeof entry.name !== "string" || !entry.colors || entry.colors.iconTheme !== "Colloid"
+                    || !required.every(key => isColor(entry.colors[key])) || !Array.isArray(entry.colors.ansi)
+                    || entry.colors.ansi.length !== 16 || !entry.colors.ansi.every(isColor)) return false
+            seen.add(entry.id)
+            accepted.push(entry)
+        }
+        directoryThemes = JSON.parse(JSON.stringify(accepted))
+        return true
+    }
 
     // User catalogs are data only. Validate the complete catalog before
     // replacing the previously accepted set; built-in IDs cannot be shadowed.

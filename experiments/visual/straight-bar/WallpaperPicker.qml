@@ -13,11 +13,16 @@ AppearanceGallery {
     property bool themeCollection: false
     property string themeId: ""
     property url collectionRoot: String(StandardPaths.writableLocation(StandardPaths.GenericConfigLocation)) + "/myarchlinux/backgrounds/"
+    property url omarchyRoot: String(StandardPaths.writableLocation(StandardPaths.GenericConfigLocation)) + "/omarchy/backgrounds/"
     property url bundledRoot: Qt.resolvedUrl("appearance/backgrounds/")
-    readonly property string safeThemeId: /^[a-z0-9-]{1,64}$/.test(themeId) ? themeId : ""
+    property url directoryBackground: ""
+    property bool directoryTheme: false
+    readonly property string safeThemeId: /^[A-Za-z0-9_][A-Za-z0-9._+-]{0,63}$/.test(themeId) ? themeId : ""
     property var personalEntries: []
     property var bundledEntries: []
-    readonly property var collectionEntries: bundledEntries.concat(personalEntries)
+    property var directoryEntries: []
+    property var omarchyEntries: []
+    readonly property var collectionEntries: directoryEntries.concat(bundledEntries, omarchyEntries, personalEntries)
     readonly property bool selectionReady: preview.status === Image.Ready
     signal wallpaperRequested(url source)
 
@@ -74,6 +79,43 @@ AppearanceGallery {
     }
 
     property var localEntries: []
+
+    FolderListModel {
+        id: directoryImages
+        folder: picker.themeCollection && picker.visible ? picker.directoryBackground : ""
+        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp"]
+        showDirs: false
+        sortField: FolderListModel.Name
+        onStatusChanged: updateEntries()
+        onCountChanged: updateEntries()
+        onDataChanged: updateEntries()
+        function updateEntries() {
+            picker.directoryEntries = status === FolderListModel.Ready
+                ? Array.from({length: count}, (_, index) => {
+                    const source = get(index, "fileUrl")
+                    return {key: String(source), name: get(index, "fileName"), source, directory: false}
+                }) : []
+        }
+    }
+
+    FolderListModel {
+        id: omarchyImages
+        folder: picker.themeCollection && picker.visible && picker.safeThemeId && picker.directoryTheme
+            ? String(picker.omarchyRoot) + picker.safeThemeId : ""
+        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp"]
+        showDirs: false
+        sortField: FolderListModel.Name
+        onStatusChanged: updateEntries()
+        onCountChanged: updateEntries()
+        onDataChanged: updateEntries()
+        function updateEntries() {
+            picker.omarchyEntries = status === FolderListModel.Ready
+                ? Array.from({length: count}, (_, index) => {
+                    const source = get(index, "fileUrl")
+                    return {key: String(source), name: get(index, "fileName"), source, directory: false}
+                }) : []
+        }
+    }
 
     FolderListModel {
         id: personalImages

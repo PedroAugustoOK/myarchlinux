@@ -99,6 +99,13 @@ def run(labwc_root, render_node):
         custom.update(id="private-test", name="Private test")
         custom["colors"]["accent"] = "#b0d0e0"
         (theme_dir / "themes.json").write_text(json.dumps({"version": 1, "themes": [custom]}))
+        directory_theme = theme_dir / "themes/omarchy_test"
+        directory_theme.mkdir(parents=True)
+        (directory_theme / "colors.toml").write_text(
+            'background = "#182030"\nforeground = "#e1e2e3"\naccent = "#a1b2c3"\n')
+        (directory_theme / "backgrounds").mkdir()
+        directory_wallpaper = directory_theme / "backgrounds/one.png"
+        shutil.copy2(visual / "preview/wallpapers/synthetic-1.png", directory_wallpaper)
         env = {
             "PATH": f"{base / 'bin'}:/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": str(base / "home"),
             "XDG_RUNTIME_DIR": str(base / "runtime"), "XDG_CONFIG_HOME": str(base / "config"),
@@ -227,6 +234,15 @@ def run(labwc_root, render_node):
 
             wait_for("initial theme application", lambda: theme_status()["applying"] == ""
                      and theme_status()["adapters"].get("Hyprland") == "applied")
+            later_theme = theme_dir / "themes/new-theme"
+            later_theme.mkdir()
+            (later_theme / "colors.toml").write_text('background="#121212"\nforeground="#eeeeee"\n')
+            assert command(*ipc, "panel", "toggle", "themes") == "true"
+            wait_for("new directory discovered on reopening picker", lambda:
+                     command(*ipc, "theme", "apply", "new-theme") == "true")
+            wait_for("new theme applied", lambda: theme_status()["current"] == "new-theme"
+                     and theme_status()["applying"] == "")
+            assert command(*ipc, "panel", "toggle", "themes") == "true"
             assert command(*ipc, "theme", "apply", "aurora") == "true"
             wait_for("theme switch", lambda: theme_status()["current"] == "aurora"
                      and theme_status()["applying"] == "")
@@ -249,6 +265,19 @@ def run(labwc_root, render_node):
             wait_for("theme restoration", lambda: theme_status()["current"] == "lavender"
                      and theme_status()["applying"] == "")
             wait_for("original wallpaper restored", lambda: saved_desktop()["General"].get("wallpaper") == lavender_wallpaper)
+            assert command(*ipc, "theme", "apply", "omarchy_test") == "true"
+            wait_for("directory theme", lambda: theme_status()["current"] == "omarchy_test"
+                     and theme_status()["applying"] == "")
+            assert saved_desktop()["General"]["theme"] == "omarchy_test"
+            wait_for("directory theme default wallpaper", lambda: saved_desktop()["General"].get("wallpaper") == directory_wallpaper.as_uri())
+            stop(shell_process)
+            shell_process = start(["quickshell", "-n", "-p", str(shell)], "shell-restarted-directory", env)
+            wait_for("directory theme restored after restart", lambda: theme_status()["current"] == "omarchy_test"
+                     and theme_status()["applying"] == "" and theme_status()["adapters"].get("Hyprland") == "applied")
+            assert command(*ipc, "theme", "apply", "lavender") == "true"
+            wait_for("original theme after directory theme", lambda: theme_status()["current"] == "lavender"
+                     and theme_status()["applying"] == "")
+            wait_for("original wallpaper after directory theme", lambda: saved_desktop()["General"].get("wallpaper") == lavender_wallpaper)
             assert command(*ipc, "theme", "apply", "private-test") == "true"
             wait_for("custom theme", lambda: theme_status()["current"] == "private-test"
                      and theme_status()["applying"] == "")

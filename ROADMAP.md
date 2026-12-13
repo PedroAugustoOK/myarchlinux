@@ -13,6 +13,8 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [Omarchy-compatible theme round](docs/project/current-task.md) supports directory palettes, previews and still wallpapers. Complete compatibility remains open: animated backgrounds, icon palettes, per-application overrides, template semantics and broader cross-version review.
+
 The [Foot settings](docs/project/terminal.md) include a minimal prompt, slightly taller text rows and a disabled system bell. Neutral-white [activity confirmations](docs/visual/straight-bar/status-icons.md#activity-confirmations) indicate stay-awake and MyArch screen recording; the [recording panel](docs/visual/straight-bar/capture.md) offers audio modes and smart area, window-rectangle and display selection. Physical recording and microphone review remains open.
 
 The [clipboard image preview repair](docs/project/current-task.md) is deployed. Physical image, copy, paste and update verification remains open.

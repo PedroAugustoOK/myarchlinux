@@ -222,8 +222,9 @@ Popup {
 
                             Image {
                                 anchors.fill: parent
-                                visible: panel.wallpaperMode
-                                source: tile.modelData.directory ? "" : (tile.modelData.source ?? "")
+                                anchors.bottomMargin: panel.wallpaperMode ? 0 : 23
+                                visible: panel.wallpaperMode || !!tile.modelData.preview
+                                source: tile.modelData.directory ? "" : (panel.wallpaperMode ? (tile.modelData.source ?? "") : (tile.modelData.preview ?? ""))
                                 sourceSize.width: 380
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
@@ -241,7 +242,7 @@ Popup {
                             Item {
                                 anchors.fill: parent
                                 anchors.bottomMargin: 23
-                                visible: !panel.wallpaperMode
+                                visible: !panel.wallpaperMode && !tile.modelData.preview
 
                                 Rectangle {
                                     x: parent.width * 0.1

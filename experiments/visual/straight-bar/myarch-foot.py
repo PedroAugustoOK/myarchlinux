@@ -14,7 +14,8 @@ try:
         value = colors[key]
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
             raise ValueError("Invalid color")
-        options.extend(["-o", f"colors-dark.{option}={value[1:]}"])
+        for section in ("colors-dark", "colors-light"):
+            options.extend(["-o", f"{section}.{option}={value[1:]}"])
 except (OSError, ValueError, KeyError, TypeError):
     options = []
 os.execvp("foot", ["foot", *options, *sys.argv[1:]])

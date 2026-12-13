@@ -146,6 +146,7 @@ ShellRoot {
     property bool themeUnavailable: false
     property string themeApplyError: ""
     property string themeCatalogError: ""
+    property string directoryThemeError: ""
     property var themeAdapterStatus: ({})
 
     function applyTheme(name: string): void {
@@ -173,10 +174,15 @@ ShellRoot {
         if (code === 0 && status === 0) {
             if (finished !== persistedTheme) {
                 const settings = desktopSettings.item
-                if (/^[a-z0-9-]{1,64}$/.test(persistedTheme))
+                if (/^[A-Za-z0-9_][A-Za-z0-9._+-]{0,63}$/.test(persistedTheme))
                     settings.setValue("wallpapers/" + persistedTheme, String(selectedWallpaper))
                 DesktopTheme.current = finished
-                selectedWallpaper = settings.value("wallpapers/" + finished, "")
+                const remembered = settings.value("wallpapers/" + finished, "__myarch_no_wallpaper_choice__")
+                const directoryTheme = DesktopTheme.directoryThemes.find(entry => entry.id === finished)
+                selectedWallpaper = remembered === "__myarch_no_wallpaper_choice__"
+                    ? (directoryTheme?.firstBackground ?? "") : remembered
+                if (remembered === "__myarch_no_wallpaper_choice__" && String(selectedWallpaper) !== "")
+                    settings.setValue("wallpapers/" + finished, String(selectedWallpaper))
                 settings.setValue("theme", finished)
                 settings.setValue("wallpaper", String(selectedWallpaper))
                 settings.sync()
@@ -221,6 +227,45 @@ ShellRoot {
         printErrors: false
     }
 
+    Process {
+        id: directoryThemeCatalog
+        command: ["/usr/bin/python3", Quickshell.shellDir + "/theme_catalog.py"]
+        property bool initializing: false
+        stdout: StdioCollector { id: directoryThemeReply }
+        onExited: (code, status) => {
+            try {
+                const result = JSON.parse(directoryThemeReply.text)
+                if (!initializing) {
+                    const protectedIds = [DesktopTheme.current, shell.applyingTheme, shell.requestedTheme]
+                    for (const current of DesktopTheme.directoryThemes.filter(entry => protectedIds.includes(entry.id))) {
+                        const index = result.themes.findIndex(entry => entry.id === current.id)
+                        if (index >= 0) result.themes[index] = current
+                        else result.themes.push(current)
+                    }
+                }
+                if (code !== 0 || status !== 0 || !DesktopTheme.loadDirectories(result.themes))
+                    throw new Error("invalid catalog")
+                shell.directoryThemeError = result.invalid?.length
+                    ? qsTr("Temas inválidos: %1").arg(result.invalid.slice(0, 3).join(", ")) : ""
+            } catch (error) {
+                shell.directoryThemeError = qsTr("Não foi possível carregar os temas em pastas.")
+            }
+            if (initializing) {
+                initializing = false
+                const storedTheme = desktopSettings.item.value("theme", "lavender")
+                shell.persistedTheme = storedTheme
+                const validTheme = !!DesktopTheme.palettes[storedTheme]
+                DesktopTheme.current = validTheme ? storedTheme : "lavender"
+                if (!validTheme) {
+                    shell.themeUnavailable = true
+                    shell.themeCatalogError = qsTr("O tema salvo não está disponível. Escolha outro tema.")
+                }
+                shell.selectedWallpaper = desktopSettings.item.value("wallpaper", "")
+                if (validTheme) Qt.callLater(() => shell.applyTheme(DesktopTheme.current))
+            }
+        }
+    }
+
     Loader {
         id: desktopSettings
         active: shell.desktopAppearance
@@ -234,17 +279,9 @@ ShellRoot {
                 const userCatalog = customThemeFile.text()
                 if (userCatalog && !DesktopTheme.loadCustom(userCatalog))
                     shell.themeCatalogError = qsTr("Não foi possível carregar os temas personalizados.")
-                const storedTheme = value("theme", "lavender")
-                shell.persistedTheme = storedTheme
-                const validTheme = !!DesktopTheme.palettes[storedTheme]
-                DesktopTheme.current = validTheme ? storedTheme : "lavender"
-                if (!validTheme) {
-                    shell.themeUnavailable = true
-                    shell.themeCatalogError = qsTr("O tema salvo não está disponível. Escolha outro tema.")
-                }
                 shell.selectedWallpaper = value("wallpaper", "")
-                if (validTheme)
-                    Qt.callLater(() => shell.applyTheme(DesktopTheme.current))
+                directoryThemeCatalog.initializing = true
+                directoryThemeCatalog.running = true
             }
         }
     }
@@ -1026,10 +1063,13 @@ ShellRoot {
                 preferredWidth: 452
                 preferredHeight: themePanel.preferredHeight
                 WlrLayershell.namespace: "myarch-themes"
+                onVisibleChanged: if (visible && !directoryThemeCatalog.running) directoryThemeCatalog.running = true
                 panel: ThemePicker {
                     id: themePanel
                     parent: themes.contentItem
-                    statusText: shell.themeApplyError || shell.themeCatalogError
+                    statusText: shell.themeApplyError || shell.themeCatalogError || shell.directoryThemeError
+                        || ((themePanel.choice?.compatibility?.length ?? 0) > 0
+                            ? qsTr("Recursos do tema parcialmente suportados.") : "")
                     allowRetry: shell.themeApplyError !== "" || shell.themeUnavailable
                     artworkDirectory: shell.appearanceArtwork
                     width: parent.width
@@ -1061,6 +1101,8 @@ ShellRoot {
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
                     wallpaper: shell.desktopWallpaper
+                    directoryBackground: DesktopTheme.names.find(entry => entry.key === DesktopTheme.current)?.backgroundDir ?? ""
+                    directoryTheme: DesktopTheme.directoryThemes.some(entry => entry.id === DesktopTheme.current)
                     onWallpaperRequested: source => {
                         shell.selectedWallpaper = source
                         desktopSettings.item.setValue("wallpaper", String(source))

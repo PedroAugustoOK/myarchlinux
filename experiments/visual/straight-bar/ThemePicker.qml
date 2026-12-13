@@ -19,6 +19,8 @@ AppearanceGallery {
         return {
             key: entry.key, name: entry.label,
             source: artwork(entry.artwork),
+            preview: entry.preview,
+            compatibility: entry.compatibility,
             desktop: palette.desktop, window: palette.bar, text: palette.barText, accent: palette.barAccent
         }
     })

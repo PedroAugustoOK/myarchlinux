@@ -1867,6 +1867,21 @@ TestCase {
         compare(wallpapers.choice.key, wallpapers.appliedKey)
     }
 
+    function test_directory_theme_catalog() {
+        const palette = JSON.parse(JSON.stringify(Appearance.DesktopTheme.palettes.lavender))
+        palette.iconTheme = "Colloid"
+        const entries = [{id: "test_theme+1", name: "Theme", artwork: 1, colors: palette,
+            preview: "file:///tmp/preview.png", backgroundDir: "file:///tmp/backgrounds", compatibility: []}]
+        verify(Appearance.DesktopTheme.loadDirectories(entries))
+        compare(Appearance.DesktopTheme.names.find(entry => entry.key === "test_theme+1").preview, "file:///tmp/preview.png")
+        compare(Appearance.DesktopTheme.palettes["test_theme+1"].foreground, palette.foreground)
+        const foreground = palette.foreground
+        entries[0].colors.foreground = "invalid"
+        verify(!Appearance.DesktopTheme.loadDirectories(entries))
+        compare(Appearance.DesktopTheme.palettes["test_theme+1"].foreground, foreground)
+        verify(Appearance.DesktopTheme.loadDirectories([]))
+    }
+
     function test_theme_wallpaper_collections() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
