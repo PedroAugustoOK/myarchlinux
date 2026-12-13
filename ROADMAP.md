@@ -13,7 +13,7 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
-The [Foot settings](docs/project/terminal.md) apply the owner’s typography, padding, scrollback and cursor choices. Physical review remains open.
+The [Foot settings](docs/project/terminal.md) include a minimal directory and Git prompt and slightly taller text rows alongside the owner’s typography, padding, scrollback and cursor choices. Physical review remains open.
 
 The [clipboard image preview repair](docs/project/current-task.md) is deployed. Physical image, copy, paste and update verification remains open.
 

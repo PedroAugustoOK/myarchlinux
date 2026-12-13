@@ -6,7 +6,8 @@ requested the current configuration in the [active round](current-task.md).
 The [font include](../../config/foot/myarch-fonts.ini) selects IBM Plex Mono at
 9 points, with Symbols Nerd Font Mono and Noto Color Emoji fallbacks at the
 same size. The [settings include](../../config/foot/myarch-settings.ini)
-sets minimum padding of 14 pixels on each edge, scrollback to 10,000 lines,
+sets a 13.5-point line height, minimum padding of 14 pixels on each edge,
+scrollback to 10,000 lines,
 mouse scroll multiplier to 7 and a nonblinking block cursor. Foot applies
 output scaling to padding and may add padding to fit the character grid.
 Applications can override cursor appearance. Existing terminal windows must
@@ -19,3 +20,24 @@ compare current files for later edits, restore the saved `foot.ini` and
 checking for other consumers. The theme-generated color include is independent.
 The [prior reset](https://github.com/PedroAugustoOK/myarchlinux/blob/00dc2ee/docs/project/current-task.md)
 records the earlier baseline and the rejected preview.
+
+## Prompt and readability
+
+The [Bash prompt](../../config/bash/myarch-prompt.bash) is loaded by the user
+Bash configuration for interactive Foot sessions. It shows the working
+directory and, in a Git branch, its name; the second line is a theme-colored
+marker. It runs a read-only Git query at each prompt. Detached HEAD and
+non-Git directories omit the branch. Other terminals and noninteractive
+shells keep their own prompt behavior. Colors use the active terminal palette.
+
+A private, scale-1 Labwc test measured 17-pixel rows with font-derived metrics
+and 18-pixel rows with the selected 13.5-point height. The height is absolute
+and scales with Foot's font zoom; different output scales and fallback glyphs
+need physical review. The change retains the configured font, colors, padding,
+scrollback and cursor settings.
+
+The previous `.bashrc` and Foot settings are backed up in
+`~/.local/state/myarchlinux/backups/foot-readable-NZQXJ32Z/`. To recover,
+compare for later user edits, restore those files as appropriate and retire the
+prompt include after confirming no remaining consumers. Newly opened terminal
+windows load the changes.
