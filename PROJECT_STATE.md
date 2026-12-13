@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Brazilian keyboard.** The notebook's personal Hyprland input override uses
+  the default Brazilian ABNT2 layout. Hyprland reports it on all five keyboard
+  devices without configuration errors; physical key and shortcut review is
+  pending. See the [active round](docs/project/current-task.md) for recovery.
+
 - **ImageMagick capture verification.** The official ImageMagick package
   is installed on the development notebook. All 11 capture tests passed.
   The [active round](docs/project/current-task.md) records verification and

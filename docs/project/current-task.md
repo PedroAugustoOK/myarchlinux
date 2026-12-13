@@ -1,9 +1,11 @@
 # Current task — Brazilian ABNT2 keyboard
 
 - **Round** `personal-brazilian-keyboard`
-- **Status** Authorized
+- **Status** Completed; physical keyboard acceptance pending
 - **Comparison base** `7110b8d43ed4de7c43985140a9edfecddfef8d51` on `main`
-- **Next action** Create the personal Hyprland input override, reload and verify the effective layout and configuration errors.
+- **Published plan** `413578c` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner checks ABNT2 keys, accents and shortcuts on the physical keyboard; Codex resumes the performance study prototype when requested.
 
 ## Owner instruction
 
@@ -17,6 +19,33 @@ existing personal overrides and the active session, reload the configuration,
 and verify the effective option, keyboard layouts and configuration errors.
 Record recovery and physical-keyboard acceptance separately. Publish this plan
 before changing the personal configuration.
+
+## Result, review and recovery
+
+The personal file `~/.config/hypr/input.lua` did not exist before this round.
+It now contains only `hl.config({ input = { kb_layout = "br" } })` and has
+mode 0600. The shared default remains US; no personal input overrides were
+found in the other existing personal files. The XKB symbols installed on the
+notebook identify `br(abnt2)` as the default for `br`. `xkbcli compile-keymap
+--layout br` succeeded and showed the cedilla mapping.
+
+On Hyprland 0.57.2, `luac -p` accepted the file and `hyprctl reload` returned
+`ok`. `hyprctl getoption input:kb_layout` changed from `us` to `br`, the
+variant remains empty, and `hyprctl devices` reports Portuguese (Brazil) for
+all five listed keyboards, including the main device. `hyprctl configerrors`
+was empty before and after. Follow-mouse remains 1 and natural scrolling
+remains disabled. The two `test_hyprland_modules.py` tests passed. These
+checks do not demonstrate physical key positions, accents or shortcut feel.
+
+The full `python -m unittest discover -s tests -v` run reported 140 tests,
+two failures and three skips. The failures were the previously recorded
+compact notification focus on resize and notification geometry tests; they
+are outside this keyboard change. `git diff --check` passed.
+
+To restore the previous US layout, first check for any later personal changes,
+remove the keyboard override from `~/.config/hypr/input.lua` (or remove the
+file if it still contains only this override), then run `hyprctl reload` and
+check `hyprctl configerrors` and `hyprctl getoption input:kb_layout`.
 
 ## Previous round — ImageMagick for capture verification
 
