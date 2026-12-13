@@ -199,3 +199,16 @@ Additional intermediate shell snapshots are at
 `~/.local/state/myarchlinux/backups/wallpaper-intros-Gpl7Bp6a/`, and
 `~/.local/state/myarchlinux/backups/wallpaper-fallback-4kpWEWKu/`; the earlier
 `theme-compat-0N6esdgg` snapshot remains the pre-continuation recovery point.
+
+## Owner correction — fixed Colloid icons
+
+> não precisamos da geração de ícones, eles serão sempre o colloid.
+
+Use the existing `Colloid` icon theme for every applied palette, including
+legacy and imported themes. Stop choosing variants from theme colors; preserve
+legacy catalog data, existing icon files and personal themes. If Colloid is not
+installed, retain the existing icon setting and report the applicable behavior.
+Verify the fixed choice and missing-theme fallback in isolated tests, then make a
+reversible live update. Remove icon generation from the remaining work while
+keeping the other compatibility gaps visible. Publish this authorization and
+plan before implementation.
