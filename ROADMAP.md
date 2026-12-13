@@ -13,7 +13,7 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
-The [Foot appearance](docs/project/terminal.md) is deployed. The [renderer study](docs/audits/foot-renderer-animation-study.md) identifies a path for output and scroll animation, which is not yet implemented. Physical visual review remains open.
+The [Foot appearance](docs/project/terminal.md) is deployed. The [renderer study](docs/audits/foot-renderer-animation-study.md) records an isolated early scroll prototype. Full output and scroll animation remain undeployed. Physical visual review remains open.
 
 The [clipboard image preview repair](docs/project/current-task.md) is deployed. Physical image, copy, paste and update verification remains open.
 

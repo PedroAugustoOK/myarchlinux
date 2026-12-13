@@ -1,0 +1,91 @@
+--- a/render.c
++++ b/render.c
+@@ -1319,6 +1319,7 @@
+ grid_render_scroll(struct terminal *term, struct buffer *buf,
+                    const struct damage *dmg)
+ {
++    LOG_INFO("MYARCH_PROBE render-scroll type=%d lines=%d", dmg->type, dmg->lines);
+     LOG_DBG(
+         "damage: SCROLL: %d-%d by %d lines",
+         dmg->region.start, dmg->region.end, dmg->lines);
+@@ -3394,6 +3395,36 @@
+         term->render.frames_since_last_immediate_release = 0;
+     }
+ 
++    /* Experimental, isolated one-frame scroll probe. */
++    int myarch_history_direction = 0;
++    bool myarch_is_history = false;
++    uint8_t *myarch_previous_frame = NULL;
++    if (term->render.last_buf != NULL && term->grid == &term->normal &&
++        term->selection.coords.end.row < 0 && term->cell_height >= 2 &&
++        term->render.last_buf->width == buf->width &&
++        term->render.last_buf->height == buf->height &&
++        term->render.last_buf->stride == buf->stride &&
++        tll_length(term->grid->scroll_damage) == 1)
++    {
++        const struct damage *probe = &tll_front(term->grid->scroll_damage);
++        if (probe->lines == 1 && probe->region.start == 0 &&
++            probe->region.end == term->rows &&
++            (probe->type == DAMAGE_SCROLL_IN_VIEW ||
++             probe->type == DAMAGE_SCROLL_REVERSE_IN_VIEW ||
++             (term->grid->view == term->grid->offset &&
++              (probe->type == DAMAGE_SCROLL || probe->type == DAMAGE_SCROLL_REVERSE))))
++        {
++            myarch_is_history = (probe->type == DAMAGE_SCROLL_IN_VIEW ||
++                                 probe->type == DAMAGE_SCROLL_REVERSE_IN_VIEW);
++            myarch_history_direction = (probe->type == DAMAGE_SCROLL_IN_VIEW ||
++                                        probe->type == DAMAGE_SCROLL) ? 1 : -1;
++            size_t bytes = (size_t)buf->stride * buf->height;
++            myarch_previous_frame = malloc(bytes);
++            if (myarch_previous_frame != NULL)
++                memcpy(myarch_previous_frame, term->render.last_buf->data, bytes);
++        }
++    }
++
+     if (term->render.last_buf != NULL) {
+         shm_unref(term->render.last_buf);
+         term->render.last_buf = NULL;
+@@ -3713,6 +3744,33 @@
+             term->window->surface.surf, 0, 0, INT32_MAX, INT32_MAX);
+     }
+ 
++    if (myarch_previous_frame != NULL) {
++        const int top = term->margins.top;
++        const int height = term->rows * term->cell_height;
++        const int step = term->cell_height / 2;
++        uint8_t *pixels = buf->data;
++        if (top >= 0 && height > step && top + height <= buf->height) {
++            size_t stride = buf->stride;
++            if (myarch_history_direction > 0) {
++                memmove(pixels + (top + step) * stride, pixels + top * stride,
++                        (height - step) * stride);
++                memcpy(pixels + top * stride,
++                       myarch_previous_frame + (top + step) * stride, step * stride);
++            } else {
++                memmove(pixels + top * stride, pixels + (top + step) * stride,
++                        (height - step) * stride);
++                memcpy(pixels + (top + height - step) * stride,
++                       myarch_previous_frame + (top + height - term->cell_height) * stride, step * stride);
++            }
++            wl_surface_damage_buffer(term->window->surface.surf, 0, top,
++                                     buf->width, height);
++            term_damage_view(term);
++            render_refresh(term);
++            LOG_INFO("MYARCH_PROBE scroll intermediate frame kind=%s direction=%d",
++                     myarch_is_history ? "history" : "output", myarch_history_direction);
++        }
++        free(myarch_previous_frame);
++    }
+     wl_surface_attach(term->window->surface.surf, buf->wl_buf, 0, 0);
+     wl_surface_commit(term->window->surface.surf);
+ }
+--- a/commands.c
++++ b/commands.c
+@@ -13,6 +13,7 @@
+ void
+ cmd_scrollback_up(struct terminal *term, int rows)
+ {
++    LOG_INFO("MYARCH_PROBE navigate-up rows=%d", rows);
+     if (term->grid == &term->alt)
+         return;
+     if (urls_mode_is_active(term))

@@ -2,7 +2,7 @@
 
 - **Round** `foot-line-animation-investigation`
 - **Comparison base** `29fe2d3`
-- **Status** Prompt animation deployed, Foot source study complete, animation implementation pending
+- **Status** Prompt animation deployed, isolated Foot animation prototype under review
 
 > vamos colocar linha decorativa do prompt, saída dos comandos e rolagem do conteúdo. Não precisa de contorno da janela.
 
@@ -29,3 +29,8 @@ Investigate Foot's renderer and scroll implementation for output and history nav
 ## Foot source study
 
 The owner selected all feasible command output and both kinds of scrolling. The [source study](../audits/foot-renderer-animation-study.md) records the MIT-licensed upstream revision, exact paths, source findings, isolated build and diagnostic results. An isolated modified binary produced diagnostic logs for synthetic output and keyboard history navigation, and the one upstream configuration suite passed. No renderer animation was implemented, benchmarked or applied, and no personal terminal content was used. The installed Arch Foot package remains unchanged. The next bounded task is an isolated visual prototype for one-line history scrolling with frame and compatibility tests, then output scrolling and text transitions.
+
+
+## Isolated prototype checkpoint
+
+After the source study, developed and retained an [MIT-licensed experimental patch](../../experiments/foot-animation/README.md) and two private Wayland tests. It emits one halfway frame for a narrow one-line full-height normal-screen scroll, for both output and history. The diagnostic run recorded 28 output frames and one history frame. The upstream configuration suite passed. The final screenshot matched the unmodified system Foot in six runs; another run differed by 2,553 RGB bytes, with the cause unresolved. The test remains strict. The prototype is not installed and does not yet implement a timed animation, non-scrolling text animation or all requested cases. Next investigate the image discrepancy and validate intermediate frames, then implement timed interpolation and test sustained output, mouse, selections, cursor, IME, resize, scales, sixel, full-screen apps and performance before any installation.
