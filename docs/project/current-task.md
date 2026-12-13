@@ -62,3 +62,14 @@ files, preserve any subsequent changes, restore them to
 `shell.qml` to reload. Next, the owner tests clicking outside, Escape and the
 launcher/capture background on the physical screens, including capture and
 switching between panels. Review the strength of the backdrop by eye.
+
+## Owner-authorized extension — additional backdrops
+
+> aplique a eles então.
+
+Following the owner's approval of the proposed list, apply the existing light
+backdrop to the main menu, recording, themes, wallpapers, shortcuts and
+clipboard surfaces. Keep the existing launcher and capture treatment and
+outside-click/Escape behavior. Verify the selected surfaces and the surrounding
+panels in a private session, snapshot the installed file, and update the live
+shell reversibly. Record results and the remaining physical review.
