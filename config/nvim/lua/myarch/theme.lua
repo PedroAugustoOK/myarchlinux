@@ -30,7 +30,7 @@ local function palette()
               valid = false
             end
           end
-          for _, key in ipairs({ "muted", "raised", "selected", "tile", "divider" }) do
+          for _, key in ipairs({ "muted", "raised", "selected", "tile", "divider", "error", "warning" }) do
             if colors[key] ~= nil and (type(colors[key]) ~= "string" or not colors[key]:match("^#%x%x%x%x%x%x$")) then
               valid = false
             end
@@ -64,13 +64,53 @@ local function mix(first, second, weight)
   return string.format("#%02x%02x%02x", unpack(components))
 end
 
+local function luminance(color)
+  local function linear(index)
+    local value = tonumber(color:sub(index, index + 1), 16) / 255
+    return value <= 0.04045 and value / 12.92 or ((value + 0.055) / 1.055) ^ 2.4
+  end
+  return 0.2126 * linear(2) + 0.7152 * linear(4) + 0.0722 * linear(6)
+end
+
+local function readable(color, foreground, backgrounds)
+  for step = 0, 20 do
+    local candidate = mix(color, foreground, step / 20)
+    local lum = luminance(candidate)
+    local passes = true
+    for _, background in ipairs(backgrounds) do
+      local other = luminance(background)
+      if (math.max(lum, other) + 0.05) / (math.min(lum, other) + 0.05) < 4.5 then
+        passes = false
+        break
+      end
+    end
+    if passes then
+      return candidate
+    end
+  end
+  return foreground
+end
+
 function M.apply()
   local colors = palette()
   local raised = colors.raised or mix(colors.frame, colors.foreground, 0.07)
   local selected = colors.selected or mix(colors.frame, colors.accent, 0.20)
   local muted = colors.muted or mix(colors.foreground, colors.frame, 0.45)
   local ansi = colors.ansi or {}
-  vim.o.background = "dark"
+  local light = luminance(colors.frame) > 0.179
+  local error_color = colors.error or ansi[2] or (light and colors.accent or "#ff8080")
+  local warning_color = colors.warning or ansi[4] or (light and colors.accent or "#e5c89d")
+  local backgrounds = { colors.frame, raised, selected }
+  local function ink(color)
+    return readable(color, colors.foreground, backgrounds)
+  end
+  local accent = ink(colors.accent)
+  muted = ink(muted)
+  error_color = ink(error_color)
+  warning_color = ink(warning_color)
+  -- Changing 'background' can re-source the current colorscheme; avoid recursion.
+  vim.g.colors_name = nil
+  vim.o.background = light and "light" or "dark"
   vim.cmd("highlight clear")
   if vim.g.syntax_on then
     vim.cmd("syntax reset")
@@ -80,40 +120,40 @@ function M.apply()
     Normal = { fg = colors.foreground, bg = colors.frame },
     NormalNC = { fg = colors.foreground, bg = colors.frame },
     NormalFloat = { fg = colors.foreground, bg = raised },
-    FloatBorder = { fg = colors.accent, bg = raised },
+    FloatBorder = { fg = accent, bg = raised },
     CursorLine = { bg = raised },
-    CursorLineNr = { fg = colors.accent, bold = true },
+    CursorLineNr = { fg = accent, bold = true },
     LineNr = { fg = muted },
     SignColumn = { fg = muted, bg = colors.frame },
     Visual = { bg = selected },
-    Search = { fg = colors.frame, bg = colors.accent },
+    Search = { fg = colors.frame, bg = accent },
     IncSearch = { fg = colors.frame, bg = colors.foreground },
     Pmenu = { fg = colors.foreground, bg = raised },
-    PmenuSel = { fg = colors.frame, bg = colors.accent },
+    PmenuSel = { fg = colors.frame, bg = accent },
     StatusLine = { fg = colors.foreground, bg = raised },
     StatusLineNC = { fg = muted, bg = colors.frame },
     WinSeparator = { fg = colors.border, bg = colors.frame },
     Comment = { fg = muted, italic = true },
-    Constant = { fg = colors.accent },
-    String = { fg = ansi[3] or mix(colors.foreground, colors.accent, 0.32) },
+    Constant = { fg = accent },
+    String = { fg = ink(ansi[3] or mix(colors.foreground, accent, 0.32)) },
     Identifier = { fg = colors.foreground },
-    Function = { fg = ansi[5] or colors.accent },
-    Statement = { fg = colors.accent, bold = true },
-    Type = { fg = mix(colors.foreground, colors.accent, 0.55) },
-    Special = { fg = colors.accent },
-    Directory = { fg = colors.accent },
-    Title = { fg = colors.accent, bold = true },
-    ErrorMsg = { fg = "#ff8080" },
-    WarningMsg = { fg = "#e5c89d" },
-    DiagnosticError = { fg = ansi[2] or "#ff8080" },
-    DiagnosticWarn = { fg = ansi[4] or "#e5c89d" },
-    DiagnosticInfo = { fg = colors.accent },
+    Function = { fg = ink(ansi[5] or accent) },
+    Statement = { fg = accent, bold = true },
+    Type = { fg = ink(mix(colors.foreground, accent, 0.55)) },
+    Special = { fg = accent },
+    Directory = { fg = accent },
+    Title = { fg = accent, bold = true },
+    ErrorMsg = { fg = error_color },
+    WarningMsg = { fg = warning_color },
+    DiagnosticError = { fg = error_color },
+    DiagnosticWarn = { fg = warning_color },
+    DiagnosticInfo = { fg = accent },
     DiagnosticHint = { fg = muted },
     NeoTreeNormal = { fg = colors.foreground, bg = colors.frame },
     NeoTreeNormalNC = { fg = colors.foreground, bg = colors.frame },
     NeoTreeDirectoryName = { fg = colors.foreground },
-    NeoTreeDirectoryIcon = { fg = colors.accent },
-    NeoTreeRootName = { fg = colors.accent, bold = true },
+    NeoTreeDirectoryIcon = { fg = accent },
+    NeoTreeRootName = { fg = accent, bold = true },
     NeoTreeCursorLine = { bg = raised },
   }
   for name, attributes in pairs(groups) do

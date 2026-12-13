@@ -77,6 +77,12 @@ def run(labwc_root, render_node):
                 barRadius: shell.currentBar.testBar.radius, barBorder: shell.currentBar.testBar.border.width,
                 panelRadius: shell.currentBar.panels.shortcuts.panel.background.radius,
                 panelBorder: shell.currentBar.panels.shortcuts.panel.background.border.width}) }
+        function barColors(): string {
+            const bar = shell.currentBar.testBar
+            return JSON.stringify({background: String(bar.color), foreground: String(bar.foreground),
+                active: String(bar.activeColor), muted: String(bar.emptyColor),
+                indicator: String(bar.indicatorColor), selected: DesktopTheme.colors.selected})
+        }
         function state(): string {
             const bar = shell.currentBar
             const surface = bar.panels.shortcuts
@@ -216,11 +222,14 @@ def run(labwc_root, render_node):
             def shortcut_state():
                 return json.loads(command(*ipc, "shortcutTest", "state"))
 
+            expected_bind_count = len(json.loads(command("hyprctl", "-j", "binds")))
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             initial = wait_for("live shortcut snapshot", lambda: state if
-                               (state := shortcut_state())["visible"] and len(state["entries"]) == 85 else None)
+                               (state := shortcut_state())["visible"] and len(state["entries"]) == expected_bind_count else None)
             assert not initial["error"]
             assert any(entry["description"] == "Abrir terminal" for entry in initial["entries"])
+            assert any(entry["keys"] == "SUPER + ESC" and entry["description"] == "Abrir menu do sistema"
+                       for entry in initial["entries"])
             user = base / "config/hypr/bindings.lua"
             user.parent.mkdir(exist_ok=True)
             user.write_text('hl.unbind("SUPER + W")\n'
@@ -240,7 +249,7 @@ def run(labwc_root, render_node):
             assert shortcut_state()["samples"] == closed["samples"]
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             wait_for("shortcut panel reopened", lambda: state if
-                     (state := shortcut_state())["visible"] and len(state["entries"]) == 86 else None)
+                     (state := shortcut_state())["visible"] and len(state["entries"]) == expected_bind_count + 1 else None)
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             user.unlink()
             assert command("hyprctl", "reload") == "ok"
@@ -296,6 +305,18 @@ def run(labwc_root, render_node):
                 wait_for("render theme " + entry["id"], lambda: theme_status()["current"] == entry["id"]
                          and theme_status()["applying"] == "")
                 time.sleep(0.15)
+                bar_colors = json.loads(command(*ipc, "shortcutTest", "barColors"))
+                assert bar_colors["background"].lower() == entry["colors"]["bar"].lower(), entry["id"]
+                def luminance(color):
+                    values = [int(color[index:index + 2], 16) / 255 for index in (1, 3, 5)]
+                    linear = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in values]
+                    return sum(v * w for v, w in zip(linear, (.2126, .7152, .0722)))
+                def contrast(first, second):
+                    high, low = sorted((luminance(first), luminance(second)), reverse=True)
+                    return (high + .05) / (low + .05)
+                for role in ("foreground", "active", "muted", "indicator"):
+                    assert contrast(bar_colors[role], bar_colors["background"]) >= 4.49, (entry["id"], role, bar_colors)
+                assert contrast(bar_colors["active"], bar_colors["selected"]) >= 4.49, (entry["id"], bar_colors)
                 screenshot = base / "theme-check.png"
                 subprocess.run(["grim", str(screenshot)], env=env, check=True, timeout=5,
                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
@@ -433,8 +454,8 @@ def run(labwc_root, render_node):
             old_shapes = binding_shapes()
             replace_tree()
             updated_shapes = binding_shapes()
-            new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("XF86KBDBRIGHTNESSUP", 0), ("XF86KBDBRIGHTNESSDOWN", 0), ("XF86KBDLIGHTONOFF", 0), ("P", 68), ("L", 68), ("I", 68), ("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64), ("O", 64), ("PAGE_UP", 64), ("PAGE_DOWN", 64), ("COMMA", 64), ("COMMA", 65), ("COMMA", 68), ("COMMA", 72), ("COMMA", 73), ("COMMA", 76)} or (shape[1] in (81, 89) and shape[2] == 64)]
-            assert len(new_shapes) == 24
+            new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("XF86KBDBRIGHTNESSUP", 0), ("XF86KBDBRIGHTNESSDOWN", 0), ("XF86KBDLIGHTONOFF", 0), ("P", 68), ("L", 68), ("I", 68), ("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64), ("O", 64), ("PAGE_UP", 64), ("PAGE_DOWN", 64), ("ESCAPE", 64), ("COMMA", 64), ("COMMA", 65), ("COMMA", 68), ("COMMA", 72), ("COMMA", 73), ("COMMA", 76)} or (shape[1] in (81, 89) and shape[2] == 64)]
+            assert len(new_shapes) == 25
             assert [shape for shape in updated_shapes if shape not in new_shapes] == old_shapes, "existing bindings changed"
             assert all(item.get("has_description") for item in json.loads(command("hyprctl", "-j", "binds")))
             print("System tree exchange, previous binding comparison and final reload passed")

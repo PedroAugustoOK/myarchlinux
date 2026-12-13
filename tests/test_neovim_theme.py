@@ -4,15 +4,99 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
+import tomllib
 import unittest
 
 
 CONFIG = Path(__file__).resolve().parents[1] / "config/nvim"
+SHELL = CONFIG.parents[1] / "experiments/visual/straight-bar"
 
 
 @unittest.skipUnless(shutil.which("nvim"), "Neovim is not installed")
 class NeovimThemeTest(unittest.TestCase):
+    def test_paired_themes_live_modes_and_text_contrast(self):
+        sys.path.insert(0, str(SHELL))
+        try:
+            from theme_catalog import translate
+        finally:
+            sys.path.pop(0)
+        cases = []
+        for family in ("lula", "oraculo", "veredas"):
+            for mode in ("light", "dark"):
+                identity = f"{family}-{mode}"
+                with (SHELL / "appearance/themes" / identity / "colors.toml").open("rb") as file:
+                    colors = translate(tomllib.load(file))
+                cases.append({"id": identity, "mode": mode, "colors": colors})
+
+        with tempfile.TemporaryDirectory(prefix="myarch-nvim-contrast-") as temporary:
+            root = Path(temporary)
+            directory = root / "config/myarchlinux"
+            directory.mkdir(parents=True)
+            (root / "cases.json").write_text(json.dumps(cases))
+            script = root / "test.lua"
+            script.write_text('''
+vim.opt.runtimepath:prepend(vim.env.MYARCH_NVIM_CONFIG)
+local cases = vim.json.decode(table.concat(vim.fn.readfile(vim.env.MYARCH_CASES), "\\n"))
+local path = vim.env.XDG_CONFIG_HOME .. "/myarchlinux/theme-colors.json"
+local function publish(case)
+  local content = vim.json.encode({ version = 1, colors = case.colors, ansi = case.colors.ansi })
+  vim.fn.writefile({ content }, path .. ".tmp")
+  assert(vim.uv.fs_rename(path .. ".tmp", path))
+end
+publish(cases[1])
+vim.cmd.colorscheme("myarch")
+require("myarch.theme").watch()
+local result = {}
+for _, case in ipairs(cases) do
+  publish(case)
+  local expected = tonumber(case.colors.frame:sub(2), 16)
+  assert(vim.wait(3000, function()
+    return vim.api.nvim_get_hl(0, { name = "Normal" }).bg == expected and vim.o.background == case.mode
+  end, 20), "palette or mode did not update: " .. case.id)
+  local groups = {}
+  for _, name in ipairs({ "Normal", "Comment", "String", "Function", "Constant", "Type",
+      "Statement", "Special", "LineNr", "CursorLineNr", "ErrorMsg", "WarningMsg",
+      "DiagnosticError", "DiagnosticWarn", "DiagnosticInfo", "DiagnosticHint", "Search", "PmenuSel" }) do
+    groups[name] = vim.api.nvim_get_hl(0, { name = name, link = false })
+  end
+  table.insert(result, { id = case.id, mode = vim.o.background, groups = groups })
+end
+vim.fn.writefile({ vim.json.encode(result) }, vim.env.MYARCH_RESULTS)
+''')
+            env = os.environ.copy()
+            env.update(HOME=str(root), XDG_CONFIG_HOME=str(root / "config"),
+                       XDG_DATA_HOME=str(root / "data"), XDG_STATE_HOME=str(root / "state"),
+                       XDG_CACHE_HOME=str(root / "cache"), MYARCH_NVIM_CONFIG=str(CONFIG),
+                       MYARCH_CASES=str(root / "cases.json"), MYARCH_RESULTS=str(root / "result.json"))
+            result = subprocess.run(["nvim", "--headless", "-u", "NONE", "-l", str(script)],
+                                    env=env, capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            actual = json.loads((root / "result.json").read_text())
+
+        def luminance(color):
+            values = [((color >> shift) & 255) / 255 for shift in (16, 8, 0)]
+            linear = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in values]
+            return sum(v * w for v, w in zip(linear, (.2126, .7152, .0722)))
+
+        def contrast(first, second):
+            high, low = sorted((luminance(first), luminance(second)), reverse=True)
+            return (high + .05) / (low + .05)
+
+        self.assertEqual(len(actual), len(cases))
+        for case, found in zip(cases, actual):
+            self.assertEqual((found["id"], found["mode"]), (case["id"], case["mode"]))
+            colors, groups = case["colors"], found["groups"]
+            backgrounds = [int(colors[key][1:], 16) for key in ("frame", "raised", "selected")]
+            for name, values in groups.items():
+                with self.subTest(theme=case["id"], group=name):
+                    if name in ("Search", "PmenuSel", "Normal"):
+                        self.assertGreaterEqual(contrast(values["fg"], values["bg"]), 4.49)
+                    else:
+                        for background in backgrounds:
+                            self.assertGreaterEqual(contrast(values["fg"], background), 4.49)
+
     def test_fallback_and_live_atomic_update(self):
         with tempfile.TemporaryDirectory(prefix="myarch-nvim-theme-") as temporary:
             root = Path(temporary)

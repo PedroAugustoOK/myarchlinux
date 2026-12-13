@@ -78,8 +78,15 @@ helper publishes both files atomically per file. Syntax, diagnostic and surface
 colors use the extended palette when available. A directory watcher
 reapplies the color scheme after a palette replacement, including in a running
 Neovim. If the user chooses a different Neovim color scheme, MyArch does not
-force it back. A separate visual review of each palette and plugin surface has
-not yet been performed.
+force it back. The MyArch scheme derives Neovim's light or dark background from
+the actual frame color, and adjusts syntax and diagnostic inks toward the
+theme foreground when needed against the normal, current-line and selected
+surfaces. The source palettes stay unchanged. Six-theme checks cover semantic
+highlights and live palette replacement; a private LazyVim startup also sampled
+editor, completion, diagnostic and plugin highlights. Physical review and
+complete plugin-surface coverage remain open. A Neovim instance that was already
+running when the theme code itself was installed needs restarting to load it;
+subsequent palette changes update that running instance automatically.
 
 ## Installed state and verification
 

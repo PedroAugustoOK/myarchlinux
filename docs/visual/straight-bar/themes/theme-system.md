@@ -85,6 +85,13 @@ Format reference: [Omarchy theming at revision
 
 ## Declarative themes
 
+The bar adjusts text and status-ink contrast against the active bar and
+workspace selection without modifying the six theme palettes. The MyArch
+Neovim scheme chooses light or dark mode from the actual editor background and
+keeps syntax and diagnostic text legible over normal, current-line and
+selection surfaces. See the [editor guide](../../../project/neovim.md) and
+[bar status guide](../status-icons.md#activity-confirmations).
+
 The [versioned catalog](../../../../experiments/visual/straight-bar/appearance/themes.json)
 is the compatibility fallback for the six built-in themes; their runtime
 sources are the matching `appearance/themes/<id>/colors.toml` directories.

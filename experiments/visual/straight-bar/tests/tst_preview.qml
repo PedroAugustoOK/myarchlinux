@@ -3142,6 +3142,42 @@ TestCase {
         compare(bar.visibleWorkspaces, [1, 2, 3, 4, 5, 7])
     }
 
+    function test_bar_contrast_all_paired_themes() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 620 })
+        verify(preview)
+        const bar = findChild(preview, "topBar")
+        const date = findChild(preview, "clockDate")
+        const logo = findChild(preview, "archLogo")
+        const awake = findChild(preview, "stayAwakeIndicator")
+        const recording = findChild(preview, "recordingIndicatorDot")
+        const workspaces = findChild(preview, "workspaces")
+        function luminance(c) {
+            function linear(x) { return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b)
+        }
+        function ratio(a, b) {
+            const first = luminance(a), second = luminance(b)
+            return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
+        }
+        const original = Appearance.DesktopTheme.current
+        for (const name of ["lula-light", "oraculo-light", "veredas-light", "lula-dark", "oraculo-dark", "veredas-dark"]) {
+            Appearance.DesktopTheme.current = name
+            const background = Qt.color(Appearance.DesktopTheme.colors.bar)
+            const selected = Qt.color(Appearance.DesktopTheme.colors.selected)
+            for (const text of [date.color, logo.color, awake.indicatorColor, recording.color,
+                                bar.foreground, bar.emptyColor, bar.activeColor])
+                verify(ratio(text, background) >= 4.49, name + " bar " + text)
+            verify(ratio(bar.activeColor, selected) >= 4.49, name + " selected workspace")
+            tryVerify(() => workspaces.itemAtIndex(0) !== null)
+            compare(workspaces.itemAtIndex(0).opacity, 1)
+            compare(String(date.color), String(bar.emptyColor))
+            compare(String(recording.color), String(awake.indicatorColor))
+        }
+        Appearance.DesktopTheme.current = original
+    }
+
     function test_preview(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
@@ -3229,10 +3265,10 @@ TestCase {
         compare(time.color, bar.activeColor)
         keyClick(Qt.Key_Escape)
         tryCompare(calendar, "visible", false)
-        compare(date.color, Qt.color("#afadb7"))
+        compare(String(date.color), String(bar.emptyColor))
         compare(time.color, bar.foreground)
         clock.forceActiveFocus()
-        compare(date.color, Qt.color("#afadb7"))
+        compare(String(date.color), String(bar.emptyColor))
         compare(time.color, bar.foreground)
         verify(findChild(bar, "clockFocusOutline").visible)
         keyClick(Qt.Key_Return)

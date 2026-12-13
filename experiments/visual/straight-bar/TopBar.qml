@@ -81,9 +81,33 @@ Rectangle {
     readonly property int horizontalInset: compact ? 6 : 12
     readonly property int statusWidth: compact ? 13 : 27
     readonly property color foreground: DesktopTheme.colors.barText
-    readonly property color activeColor: DesktopTheme.colors.barAccent
+    // Keep theme hues while making small bar text readable on its actual surfaces.
+    function luminance(color: color): real {
+        const linear = value => value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4)
+        return 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b)
+    }
+    function contrast(first: color, second: color): real {
+        const a = luminance(first), b = luminance(second)
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+    }
+    function readable(candidate: color, backgrounds: var): color {
+        const ink = Qt.color(DesktopTheme.colors.barText)
+        for (let step = 0; step <= 20; step++) {
+            const amount = step / 20
+            const result = Qt.rgba(candidate.r * (1 - amount) + ink.r * amount,
+                                   candidate.g * (1 - amount) + ink.g * amount,
+                                   candidate.b * (1 - amount) + ink.b * amount, 1)
+            if (backgrounds.every(background => contrast(result, Qt.color(background)) >= 4.5))
+                return result
+        }
+        return ink
+    }
+    readonly property color activeColor: readable(Qt.color(DesktopTheme.colors.barAccent),
+                                                   [DesktopTheme.colors.bar, DesktopTheme.colors.selected])
     readonly property color occupiedColor: DesktopTheme.colors.barText
-    readonly property color emptyColor: DesktopTheme.colors.muted
+    readonly property color emptyColor: readable(Qt.color(DesktopTheme.colors.muted), [DesktopTheme.colors.bar])
+    readonly property color indicatorColor: contrast(Qt.color("#e4e3e8"), Qt.color(DesktopTheme.colors.bar)) >= 4.5
+        ? Qt.color("#e4e3e8") : foreground
     readonly property string textFamily: plexRegular.name
     readonly property string iconFamily: materialSymbols.name
     readonly property string terminalFamily: "Symbols Nerd Font Mono"
@@ -118,7 +142,7 @@ Rectangle {
         width: bar.compact ? 16 : 24
         height: bar.height
         text: "\uf303"
-        color: "#a4d5f2"
+        color: bar.readable(Qt.color("#a4d5f2"), [DesktopTheme.colors.bar])
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         font.family: nerdSymbols.status === FontLoader.Ready ? nerdSymbols.name : bar.terminalFamily
@@ -182,9 +206,9 @@ Rectangle {
             height: bar.height
             text: modelData
             color: bar.urgentWorkspaces.includes(modelData) && modelData !== bar.activeWorkspace
-                ? DesktopTheme.colors.error : modelData === bar.activeWorkspace ? bar.activeColor
+                ? bar.readable(Qt.color(DesktopTheme.colors.error), [DesktopTheme.colors.bar]) : modelData === bar.activeWorkspace ? bar.activeColor
                 : bar.occupiedWorkspaces.includes(modelData) ? bar.occupiedColor : bar.emptyColor
-            opacity: modelData === bar.activeWorkspace || bar.occupiedWorkspaces.includes(modelData) ? 1 : 0.75
+            opacity: 1
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             font.family: bar.textFamily
@@ -253,7 +277,7 @@ Rectangle {
                 const weekday = bar.clockDate.toLocaleDateString(locale, bar.compact ? "ddd" : "dddd")
                 return weekday.charAt(0).toLocaleUpperCase() + weekday.slice(1)
             }
-            color: bar.activePanel === "calendar" ? bar.activeColor : "#afadb7"
+            color: bar.activePanel === "calendar" ? bar.activeColor : bar.emptyColor
             font.family: bar.textFamily
             font.pixelSize: bar.compact ? 11 : 12
         }
@@ -305,13 +329,14 @@ Rectangle {
         Canvas {
             id: awakeIndicator
             objectName: "stayAwakeIndicator"
-            readonly property color indicatorColor: "#e4e3e8"
+            readonly property color indicatorColor: bar.indicatorColor
             width: 16
             height: 16
             visible: bar.powerInfo.awake === true
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Manter acordado ativo")
             onVisibleChanged: if (visible) requestPaint()
+            onIndicatorColorChanged: if (visible) requestPaint()
             onPaint: {
                 const ctx = getContext("2d")
                 ctx.reset()
@@ -341,7 +366,7 @@ Rectangle {
                 width: 9
                 height: 9
                 radius: width / 2
-                color: "#e4e3e8"
+                color: bar.indicatorColor
             }
         }
     }

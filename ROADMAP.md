@@ -13,6 +13,10 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [light-theme readability round](docs/project/current-task.md) corrects
+bar and Neovim text contrast across the six paired themes. Physical and
+broader plugin-surface acceptance remain open.
+
 The [menu review](docs/project/current-task.md) aligns the central and session
 menus and adds consistent horizontal keyboard navigation. Physical appearance
 and keyboard acceptance remain open.

@@ -6,6 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Light-theme readability.** Bar text, selected workspace and activity
+  indicators adapt to their background; Neovim selects the correct light or
+  dark mode and adjusts syntax and diagnostic contrast. All six paired themes
+  passed focused checks; the live Veredas light bar and installed editor were
+  verified. Physical acceptance remains open. See the
+  [active round](docs/project/current-task.md) for evidence and recovery.
+
 - **Menu coherence and navigation.** The central and session menus share row
   typography, selection and icon treatment. Right advances, Left returns, and
   logout, restart and poweroff still require confirmation. Fixture and private Wayland

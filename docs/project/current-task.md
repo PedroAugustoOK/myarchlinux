@@ -1,9 +1,11 @@
 # Current task — Light-theme readability
 
 - **Round** `light-theme-readability`
-- **Status** Authorized
+- **Status** Deployed and verified; physical acceptance pending
 - **Comparison base** `0972d573eba9defed2476cdd7141015538588a98` on `main`
-- **Next action** Measure and correct bar and Neovim readability in all three light variants, then verify and deploy reversibly.
+- **Published plan** `43b1eff` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner checks bar readability and Neovim syntax, diagnostics and plugins on the physical display in the light themes.
 
 ## Owner instruction
 
@@ -22,6 +24,90 @@ updates and representative UI rendering, preserve installed and personal files
 before reversible deployment, and verify the current theme and editor update.
 Record measurements, limitations, recovery and owner review. Publish this
 plan before implementation.
+
+## Findings and result
+
+The live notebook was using Veredas light. A private capture of only the bar
+showed a faint weekday, Arch mark and stay-awake indicator. Against the three
+light bar backgrounds, the previous fixed weekday gray measured 1.80–1.92:1,
+the fixed Arch blue 1.28–1.36:1 and the neutral-white activity indicator
+1.04–1.11:1. Empty workspace opacity further reduced its contrast. Neovim
+always set `background=dark`, even on light frames, and its fixed warning text
+measured 1.46–1.51:1 against the light editor backgrounds. Some theme accents
+and syntax colors also fell below 4.5:1 against the selected or current-line
+surface. These are computed color-pair measurements, not physical readability
+or anti-aliased pixel measurements.
+
+The bar now uses a theme-aware weekday and opaque workspace text. Its active,
+muted, urgent and Arch inks keep their existing colors when readable and move
+toward the theme's bar text when needed. Active text is checked against both
+the bar and selected workspace. The activity icons retain neutral white where
+it contrasts and use the bar text color on light backgrounds. Canvas repaint
+follows a color change. The underlying theme files and selected theme are
+unchanged.
+
+The MyArch Neovim scheme infers light or dark mode from the editor background,
+avoids recursive colorscheme reload when it changes, and uses semantic error
+and warning colors rather than fixed light inks. Syntax and diagnostic inks
+are adjusted toward the theme foreground when necessary on the normal,
+current-line and selected surfaces. Existing palette watching and the choice of
+an alternate editor colorscheme remain intact.
+
+## Verification and review
+
+The actual six bundled palettes passed QML bar-color tests for the weekday,
+workspace, accent, Arch mark and activity icons against their respective
+backgrounds, with a measured threshold of at least 4.49:1 after color rounding.
+Neovim tests switched all six palettes in one running isolated editor and
+checked the mode and representative syntax, diagnostic, selection and menu
+highlight colors against normal, raised and selected backgrounds. The 13 theme
+helper tests and both Neovim tests passed. A private LazyVim profile with a copy
+of the 42 locked plugins started all six themes and sampled editor, completion,
+diagnostic, Neo-tree and other plugin highlights without a measured failure in
+the sampled explicit foreground/background pairs. It is not complete coverage
+of every plugin or a physical appearance review.
+
+The private Hyprland/Quickshell integration exercised all six theme transitions,
+rendered captures and checked live bar contrast, restart, migration, wallpaper,
+failure recovery and bindings. An initial run stopped at the old hard-coded
+shortcut count; after comparing with the current binding inventory, the probe
+was updated to account for Super+Escape and the full private run passed. A
+separate offscreen straight-bar suite passed 82 Qt cases. Default `stylua
+--check` rejected the file's existing two-space formatting; the comparison
+base also failed the same default check. Lua syntax and `git diff --check`
+passed.
+
+The full `python -m unittest discover -s tests -v` run reported 141 tests,
+three failures and three skips. Two failures were the previously recorded
+compact notification focus and notification geometry cases. The third was the
+previously intermittent Wi-Fi fixture-height case (285 versus 239); it passed
+in the separately run straight-bar suite. No menu or theme assertion failed.
+
+After installation, the initial notification of the exchanged-out `shell.qml`
+did not reload the running shell. Inspection of its inotify entries showed
+that it still watched the `TopBar.qml` inode under the earlier
+`shortcut-window-8kw3l9bm` snapshot. Notifying that watched component caused
+`Reloading configuration` and `Configuration Loaded` at 16:39:54. A second
+bar-only capture showed the weekday, Arch mark and stay-awake indicator with
+the new colors. The running shell reported Veredas light applied with no
+adapter errors, and the installed files matched the reviewed source. A
+headless read of the installed Neovim scheme and current palette reported
+`background=light` with the MyArch scheme. No Neovim process was running when
+the editor file was installed. Physical display and plugin interaction review
+remain pending.
+
+## Recovery
+
+The previous shell tree is at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-07yhht0a/straight-bar`;
+the previous personal editor file is
+`~/.local/state/myarchlinux/backups/nvim-readable-theme-xf5veni6/theme.lua`.
+Before restoring, compare and preserve subsequent edits. Exchange the shell
+tree atomically with its snapshot and notify the `TopBar.qml` inode currently
+watched by the running Quickshell, then check its reload log and theme IPC.
+Restore the editor file with a staged, same-directory atomic replacement after
+comparing it with the current personal file. Restart existing Neovim instances
+to load whichever version was restored. Keep the backups.
 
 ## Previous round — Menu visual and keyboard review
 

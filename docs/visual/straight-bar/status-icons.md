@@ -80,8 +80,15 @@ can be retained; verify the bar and IPC afterward.
 
 ## Activity confirmations
 
-To the left of the centered clock, a fixed neutral-white coffee icon indicates
-MyArch's stay-awake setting, and a matching dot indicates an active MyArch
-screen recording. Both are independent of the selected theme. The recording dot
+To the left of the centered clock, a coffee icon indicates MyArch's stay-awake
+setting, and a matching dot indicates an active MyArch screen recording. They
+remain neutral white when it contrasts with the bar and use the bar's text color
+on a light background. The recording dot
 follows the controller status; selection is not recording. The workspace list
 gives the activity icons space when visible. Physical review is pending.
+
+The date, workspace labels, active indicator and Arch mark use readable colors
+against the actual bar and selected-workspace backgrounds. Their original
+theme colors are retained where they already have sufficient contrast; other
+colors move toward the theme's bar text color. The six bundled variants are
+checked at the rendered color level, including the selected workspace.
