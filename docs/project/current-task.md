@@ -1,4 +1,40 @@
-# Current task — Live package installer
+# Current task — Package installer refinement
+
+- **Round** `package-installer-refinement`
+- **Status** Prepared
+- **Comparison base** `7585bfee646aa14471ebe66cb6062ad1e51d9ced` on `main`
+- **Next action** Refine the package screens and verify the scoped terminal handoff in isolation.
+
+## Owner instruction
+
+> testei instalar o fastfetch pelos pacotes oficiais e funcinou mas ainda tem algumas coisas que precisamos lapidar.
+>
+> Tanto no AUR quanto nos pacotes oficiais o terminal que abre precisa ser flutuante e temporário. Do mesmo tamanho da janela do instalador se possível.
+> O design da aba direita precisa ser reformulado para mais polidez e delicadeza com os detalhes.
+> Na instalação dos pacotes do Aur não está automatizado. A única ação que deveria ter é a senha sudo. Pesquise como o Omarchy faz. (O mesmo com os pacotes oficiais)
+> Veja como podemos deixar todos os menus mais responsivos e diretos.
+> Revise o design de cada etapa da instalação e janela e mude se achar necessário.
+
+The owner physically installed fastfetch through the official route and
+authorizes this refinement and reversible deployment. Study the released
+Omarchy selectors and launcher, then retain the reviewed package selection
+as the MyArch confirmation step. Use native sudo authentication and
+noninteractive pacman and yay afterward. Recalculate the review at handoff,
+keep AUR builds under the user account and keep failures visible in the
+temporary terminal and operation log. Do not modify the host package
+catalogs or build live AUR packages during development verification.
+
+Open a dedicated temporary Foot window with launch-scoped Hyprland rules
+for floating, centered geometry based on the installer bounds. Refine the
+search and result states, metadata, recipe and transaction review in both
+package routes. Make the entry menus and package navigation more direct and
+avoid stale network requests delaying the active AUR selection. Verify
+keyboard and visual behavior, floating/temporary geometry and automated
+native arguments in a private session and test pacman in a disposable
+root. Back up the installed shell, verify both live routes and publish the
+review and recovery.
+
+# Previous round — Live package installer
 
 - **Round** `package-installer`
 - **Status** Deployed and verified in isolation and through live IPC. Physical acceptance pending.
