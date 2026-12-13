@@ -311,8 +311,17 @@ def run(labwc_root, render_node):
             wait_for("theme picker", lambda: picker_state("themes")["opened"] and picker_state("themes")["count"] == 3)
             theme_size = picker_state("themes")
             assert theme_size["index"] == 0, theme_size
+            time.sleep(0.5)  # Let the compositor hand keyboard focus to the layer surface.
             command("wtype", "-k", "Right")
             wait_for("theme right arrow", lambda: picker_state("themes")["index"] == 1)
+            command("wtype", "-k", "Down")
+            wait_for("theme second down arrow", lambda: picker_state("themes")["index"] == 2)
+            command("wtype", "-k", "Up")
+            wait_for("theme up arrow", lambda: picker_state("themes")["index"] == 1)
+            command("wtype", "-k", "Up")
+            wait_for("theme second up arrow", lambda: picker_state("themes")["index"] == 0)
+            command("wtype", "-k", "Right")
+            wait_for("theme right arrow again", lambda: picker_state("themes")["index"] == 1)
             command("wtype", "-k", "Left")
             wait_for("theme left arrow", lambda: picker_state("themes")["index"] == 0)
             assert command(*ipc, "panel", "toggle", "themes") == "true"
@@ -323,7 +332,8 @@ def run(labwc_root, render_node):
             assert wall_size["width"] == theme_size["width"] and 520 < wall_size["width"] <= 680, (theme_size, wall_size)
             assert abs(wall_size["height"] - theme_size["height"]) <= 2, (theme_size, wall_size)
             before_index = wall_size["index"]
-            key = "Left" if before_index > 0 else "Right"
+            key = "Up" if before_index > 0 else "Down"
+            time.sleep(0.5)
             command("wtype", "-k", key)
             expected = before_index - 1 if before_index > 0 else before_index + 1
             wait_for("wallpaper arrow", lambda: picker_state("wallpapers")["index"] == expected)

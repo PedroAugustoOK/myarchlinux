@@ -3,9 +3,9 @@
 ## Authorized correction — vertical arrow behavior
 
 - **Round** `picker-vertical-arrows`
-- **Status** Authorized; plan publication pending
+- **Status** Reviewed; reversible live deployment in progress
 - **Comparison base** `997f1dae2d82819e3a360b385dbfb7e50d8726f3` on `main`
-- **Next actor** Codex: publish this plan, then correct and validate navigation.
+- **Next actor** Codex: publish the correction and deploy it reversibly.
 
 ### Owner instruction
 
@@ -22,6 +22,26 @@ both pickers and verify vertical keys through the private Hyprland seat. Publish
 the plan, changes and results. The owner's prior authorization for the same
 reversible live picker deployment remains applicable in this session; verify
 the installed base, preserve the prior tree, exchange and verify the reload.
+
+### Result and verification
+
+The plan was published as `a9b41a4`. The prior implementation always used a
+column-sized vertical jump; in a one-row gallery Up clamped to the first item
+and Down did not move. Single-row Up/Down now move one option at a time and
+stop at the ends. With multiple rows they move by one row, stop at the first and
+last rows, and choose the last available item when the next row is incomplete.
+Horizontal navigation, search, activation and scrolling remain supported.
+
+The focused Qt picker suite passed five cases, covering both pickers in a
+single row, top and bottom boundaries, multiple rows, compact screens, empty
+and filtered lists, scrolling and modified text keys. The broader offscreen
+straight-bar suite reported 77 passes and the previously documented Wi-Fi
+fixture-height failure. The private nested Hyprland integration passed with
+Up and Down delivered to both real picker surfaces by virtual keyboard; a
+preceding run exposed the need to wait for compositor focus before injection.
+The complete private integration, including existing theme, clipboard and
+configuration checks, passed after that test adjustment. Physical input still
+needs owner acceptance.
 
 ## Previous round — Picker sizing and arrow navigation
 

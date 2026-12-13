@@ -120,6 +120,8 @@ are reported in the picker. Add personal files through the collection directory.
 Both appearance pickers use matching width and content-sized rows; larger
 collections scroll. In the theme search field, unmodified arrow keys navigate
 the gallery, while modified arrow keys remain available for text editing.
+With a single row, Up and Down select the previous and next item; with multiple
+rows, they move between rows and stop at the top or bottom.
 
 The selected wallpaper is remembered independently per theme. An existing
 selection remains available in the gallery even if outside a collection.

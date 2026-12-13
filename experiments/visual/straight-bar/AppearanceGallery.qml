@@ -62,6 +62,8 @@ Popup {
             return
         const index = Math.max(0, gallery.currentIndex)
         const target = index + offset
+        if (offset === -columns && index < columns)
+            return
         if (offset === columns && Math.floor(index / columns) === Math.floor((choices.length - 1) / columns))
             return
         gallery.currentIndex = Math.max(0, Math.min(choices.length - 1, target))
@@ -70,8 +72,9 @@ Popup {
     function navigate(event): void {
         if (event.modifiers !== Qt.NoModifier)
             return
+        const verticalStep = choices.length <= columns ? 1 : columns
         const offset = event.key === Qt.Key_Left ? -1 : event.key === Qt.Key_Right ? 1
-            : event.key === Qt.Key_Up ? -columns : event.key === Qt.Key_Down ? columns : 0
+            : event.key === Qt.Key_Up ? -verticalStep : event.key === Qt.Key_Down ? verticalStep : 0
         if (offset !== 0) {
             moveSelection(offset)
             event.accepted = true
