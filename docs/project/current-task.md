@@ -1,4 +1,32 @@
-# Current task — Omarchy-compatible theme format
+# Current task — Theme and wallpaper picker refinement
+
+## Authorized round — picker refinement
+
+- **Round** `theme-wallpaper-picker-refinement`
+- **Status** Authorized; plan publication pending
+- **Comparison base** `ebefd250cce0d749e5649fb6f9de1cca6b3da10d` on `main`
+- **Next actor** Codex: publish this plan, then implement and verify.
+
+### Owner instruction
+
+> Verifique por que aparece "Recursos do tma parcialmente suportados" no seletor de temas.
+> Refaça o design da janela de wallpapers para ela ser o mesmo design do seletor de temas, mas sem nome de wallpaper, opção para busca, pasta, ou botão de aplicar etc. Extremamente minimalista, somente wallpapers.
+> Deixe a janela de tema um pouco maior.
+
+### Plan and authorization
+
+Inspect the compatibility flags and their concrete causes for the six paired
+themes, distinguishing supported resources from outstanding limitations.
+Redesign the wallpaper picker as a minimal theme-style gallery of artwork,
+without names, search, folder navigation or Apply controls. Activate a chosen
+wallpaper directly while retaining safe image/video validation, error feedback,
+keyboard navigation and the existing per-theme collection and persistence.
+Enlarge the theme window moderately, respecting small outputs. Exercise relevant
+isolated Qt and theme tests, review the diff, document findings and remaining
+physical acceptance, then commit and push. This request authorizes repository
+changes; live deployment requires separate authorization under the workflow.
+
+## Previous round — Omarchy-compatible theme format
 
 - **Round** `omarchy-theme-format`
 - **Status** Three paired themes deployed; physical review pending
