@@ -117,6 +117,9 @@ The revised gallery displays artwork without filenames, search, folder browsing
 or an Apply button. Select an image or video with the pointer, or use the arrow
 keys and Enter; selection applies after the file is validated. Loading failures
 are reported in the picker. Add personal files through the collection directory.
+Both appearance pickers use matching width and content-sized rows; larger
+collections scroll. In the theme search field, unmodified arrow keys navigate
+the gallery, while modified arrow keys remain available for text editing.
 
 The selected wallpaper is remembered independently per theme. An existing
 selection remains available in the gallery even if outside a collection.

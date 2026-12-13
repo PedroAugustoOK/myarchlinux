@@ -60,6 +60,13 @@ def run(labwc_root, render_node):
         qml = qml.replace('''    Variants {
         id: outputs''', '''    IpcHandler {
         target: "shortcutTest"
+        function pickerState(name: string): string {
+            const surface = shell.currentBar.panels[name]
+            const picker = surface.panel
+            return JSON.stringify({visible: surface.visible, opened: picker.opened,
+                count: picker.choices.length, index: picker.choices.findIndex(entry => entry.key === picker.choice?.key),
+                width: picker.width, height: picker.height})
+        }
         function clipboardState(): string {
             const panel = shell.currentBar.panels.clipboard.panel
             return JSON.stringify({visible: shell.currentBar.panels.clipboard.visible,
@@ -289,6 +296,43 @@ def run(labwc_root, render_node):
             wait_for("default theme restored after screenshots", lambda: theme_status()["current"] == "oraculo-dark"
                      and theme_status()["applying"] == "")
             print("Six paired themes, migration, per-variant wallpaper, rollback and restart passed")
+
+            assert command(*ipc, "theme", "apply", "lula-light") == "true"
+            wait_for("picker theme", lambda: theme_status()["current"] == "lula-light"
+                     and theme_status()["applying"] == "")
+
+            def picker_state(name):
+                return json.loads(command(*ipc, "shortcutTest", "pickerState", name))
+
+            # Keep a virtual keyboard present before a layer surface takes focus.
+            seat_keyboard = start(["wtype", "-s", "60000", "-k", "F24", "-k", "F24"], "seat-keyboard", env)
+            time.sleep(0.3)
+            assert command(*ipc, "panel", "toggle", "themes") == "true"
+            wait_for("theme picker", lambda: picker_state("themes")["opened"] and picker_state("themes")["count"] == 3)
+            theme_size = picker_state("themes")
+            assert theme_size["index"] == 0, theme_size
+            command("wtype", "-k", "Right")
+            wait_for("theme right arrow", lambda: picker_state("themes")["index"] == 1)
+            command("wtype", "-k", "Left")
+            wait_for("theme left arrow", lambda: picker_state("themes")["index"] == 0)
+            assert command(*ipc, "panel", "toggle", "themes") == "true"
+
+            assert command(*ipc, "panel", "toggle", "wallpapers") == "true"
+            wait_for("wallpaper picker", lambda: picker_state("wallpapers")["opened"] and picker_state("wallpapers")["count"] >= 3)
+            wall_size = picker_state("wallpapers")
+            assert wall_size["width"] == theme_size["width"] and 520 < wall_size["width"] <= 680, (theme_size, wall_size)
+            assert abs(wall_size["height"] - theme_size["height"]) <= 2, (theme_size, wall_size)
+            before_index = wall_size["index"]
+            key = "Left" if before_index > 0 else "Right"
+            command("wtype", "-k", key)
+            expected = before_index - 1 if before_index > 0 else before_index + 1
+            wait_for("wallpaper arrow", lambda: picker_state("wallpapers")["index"] == expected)
+            assert command(*ipc, "panel", "toggle", "wallpapers") == "true"
+            stop(seat_keyboard)
+            assert command(*ipc, "theme", "apply", "oraculo-dark") == "true"
+            wait_for("theme restored after picker test", lambda: theme_status()["current"] == "oraculo-dark"
+                     and theme_status()["applying"] == "")
+            print("Picker dimensions and arrow keys passed in the private compositor")
 
             # Reproduce the atomic directory exchange used by deployment and
             # verify that the running shell notices the replacement.

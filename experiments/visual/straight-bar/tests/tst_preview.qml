@@ -213,7 +213,7 @@ TestCase {
         theme.open()
         tryCompare(theme, "opened", true)
         tryCompare(findChild(theme.contentItem, "appearanceSearch"), "activeFocus", true)
-        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Right)
         keyClick(Qt.Key_Return)
         compare(themes, ["veredas-dark"])
         theme.close()

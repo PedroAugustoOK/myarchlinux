@@ -19,10 +19,15 @@ Popup {
     signal activated()
     signal appearanceModeRequested(string mode)
 
-    readonly property bool compact: height < 275
+    readonly property bool compact: width < 340 || height < 170
     readonly property int columns: width < 340 ? 2 : 3
-    readonly property int preferredHeight: wallpaperMode ? 360
-        : 90 + Math.max(1, Math.ceil(choices.length / columns)) * Math.max(62, Math.floor((width - 24) / columns * 0.65) + 23)
+    readonly property int visibleRows: Math.min(2, Math.max(1, Math.ceil(choices.length / columns)))
+    readonly property int basePadding: width < 340 ? 8 : 12
+    readonly property int headerHeight: width < 340 ? 26 : 34
+    readonly property int baseSpacing: width < 340 ? 4 : 8
+    readonly property int themeCellHeight: Math.max(62, Math.floor(Math.floor((width - 2 * basePadding) / columns) * 0.65) + 23)
+    readonly property int preferredHeight: 2 * basePadding + headerHeight + baseSpacing
+        + visibleRows * themeCellHeight + (statusText !== "" ? 20 : 0)
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color frameColor: DesktopTheme.colors.frame
     readonly property color secondary: DesktopTheme.colors.muted
@@ -34,7 +39,7 @@ Popup {
     }
     readonly property var choice: choices[gallery.currentIndex] ?? null
 
-    width: Math.min(520, parent.width - 16)
+    width: Math.min(680, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - 16)
     padding: compact ? 8 : 12
     closePolicy: Popup.CloseOnEscape
@@ -53,8 +58,24 @@ Popup {
     }
 
     function moveSelection(offset: int) {
-        if (choices.length)
-            gallery.currentIndex = Math.max(0, Math.min(choices.length - 1, gallery.currentIndex + offset))
+        if (!choices.length)
+            return
+        const index = Math.max(0, gallery.currentIndex)
+        const target = index + offset
+        if (offset === columns && Math.floor(index / columns) === Math.floor((choices.length - 1) / columns))
+            return
+        gallery.currentIndex = Math.max(0, Math.min(choices.length - 1, target))
+    }
+
+    function navigate(event): void {
+        if (event.modifiers !== Qt.NoModifier)
+            return
+        const offset = event.key === Qt.Key_Left ? -1 : event.key === Qt.Key_Right ? 1
+            : event.key === Qt.Key_Up ? -columns : event.key === Qt.Key_Down ? columns : 0
+        if (offset !== 0) {
+            moveSelection(offset)
+            event.accepted = true
+        }
     }
 
     function artwork(number: int): url {
@@ -91,8 +112,7 @@ Popup {
                 textFamily: panel.fontFamily
                 iconFamily: panel.iconFamily
                 placeholderText: panel.wallpaperMode ? qsTr("Buscar papel de parede") : qsTr("Buscar tema")
-                Keys.onUpPressed: panel.moveSelection(-panel.columns)
-                Keys.onDownPressed: panel.moveSelection(panel.columns)
+                Keys.onPressed: event => panel.navigate(event)
                 onAccepted: panel.activateSelection()
             }
             RowLayout {
@@ -144,7 +164,8 @@ Popup {
                 anchors.fill: parent
                 model: panel.choices
                 cellWidth: Math.floor(width / panel.columns)
-                cellHeight: Math.max(62, Math.floor(cellWidth * 0.65) + (panel.wallpaperMode ? 0 : 23))
+                cellHeight: panel.themeCellHeight + (panel.wallpaperMode
+                    ? Math.floor((panel.headerHeight + panel.baseSpacing) / panel.visibleRows) : 0)
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 visible: count > 0
@@ -152,10 +173,7 @@ Popup {
                 keyNavigationEnabled: false
                 Accessible.role: Accessible.List
                 Accessible.name: panel.wallpaperMode ? qsTr("Papéis de parede") : qsTr("Temas")
-                Keys.onLeftPressed: panel.moveSelection(-1)
-                Keys.onRightPressed: panel.moveSelection(1)
-                Keys.onUpPressed: panel.moveSelection(-panel.columns)
-                Keys.onDownPressed: panel.moveSelection(panel.columns)
+                Keys.onPressed: event => panel.navigate(event)
                 Keys.onReturnPressed: panel.activateSelection()
                 Keys.onEnterPressed: panel.activateSelection()
                 ScrollBar.vertical: ScrollBar {}

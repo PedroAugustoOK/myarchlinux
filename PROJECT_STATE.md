@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Picker sizing and navigation.** A refinement increases both appearance
+  pickers, removes unused gallery space and repairs arrow navigation. The
+  [active round](docs/project/current-task.md) records testing and deployment.
+
 - **Theme and wallpaper picker refinement.** The deployed change corrects a stale
   gradient compatibility warning, enlarges the theme picker and makes wallpaper
   selection a minimal direct-activation gallery. See the [active round](docs/project/current-task.md)

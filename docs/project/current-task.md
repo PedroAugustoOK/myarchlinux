@@ -3,9 +3,9 @@
 ## Authorized round — picker sizing and navigation
 
 - **Round** `picker-sizing-navigation`
-- **Status** Authorized; plan publication pending
+- **Status** Implementation reviewed; reversible live deployment in progress
 - **Comparison base** `72528bc24bf7426a251b12facc24575375e08e93` on `main`
-- **Next actor** Codex: publish this plan, then implement and verify.
+- **Next actor** Codex: publish the reviewed delivery and deploy it reversibly.
 
 ### Owner instruction
 
@@ -25,8 +25,32 @@ mode selection, mouse activation and wallpaper validation. Verify geometry,
 single- and multi-row selection, empty and filtered lists, keyboard activation,
 scrolling and compact screens with isolated tests; record the evidence and
 review. Publish the plan before implementation and commit and push the result.
-Live changes require the explicit deployment authorization specified by the
-repository workflow; prepare a reversible deployment before requesting it.
+The owner's earlier authorization for the same reversible picker deployment in
+this session remains applicable to this refinement. Recheck the installed base,
+stage and exchange the revised files, retain the old tree, and verify reload.
+
+### Implementation and verification
+
+The plan was published as `b3b643c`. The two latest owner screenshots were
+captured before the previous deployment; the theme screenshot showed the
+reported extra space. The new gallery computes height from visible rows and
+header instead of reserving a fixed excess, caps the height to two rows before
+scrolling, and uses the same 680-pixel maximum width for themes and wallpapers.
+For equal item counts the two windows have the same height. Screen bounds and
+compact two-column layouts remain in effect. Plain arrow keys navigate in both
+galleries, including while the theme search has focus; modified arrows retain
+text editing. Return activates the selected item.
+
+The focused Qt picker suite passed all five cases, including one-row geometry,
+multi-row scrolling, both arrow axes, search filtering, empty results, modified
+text navigation and compact width. The wider offscreen straight-bar suite
+reported 77 passes and the previously recorded Wi-Fi fixture-height failure.
+The private nested Hyprland integration completed successfully, including both
+picker sizes and arrow navigation using a persistent virtual keyboard, plus the
+existing theme, reload, clipboard and configuration probes. The first private
+attempt used a transient virtual keyboard and lost seat focus when that device
+exited; a follow-up found and fixed the test's own failure to restore the theme.
+No physical-seat or physical multi-output acceptance is claimed.
 
 ## Previous round — Theme and wallpaper picker refinement
 

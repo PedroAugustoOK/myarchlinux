@@ -1173,7 +1173,7 @@ ShellRoot {
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
                 verticallyCentered: true
-                preferredWidth: 520
+                preferredWidth: 680
                 preferredHeight: themePanel.preferredHeight
                 WlrLayershell.namespace: "myarch-themes"
                 onVisibleChanged: if (visible && !directoryThemeCatalog.running) directoryThemeCatalog.running = true
@@ -1202,10 +1202,11 @@ ShellRoot {
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
                 verticallyCentered: true
-                preferredWidth: 520
-                preferredHeight: 360
+                preferredWidth: 680
+                preferredHeight: wallpaperPanel.preferredHeight
                 WlrLayershell.namespace: "myarch-wallpapers"
                 panel: WallpaperPicker {
+                    id: wallpaperPanel
                     parent: wallpapers.contentItem
                     themeCollection: true
                     themeId: DesktopTheme.current
