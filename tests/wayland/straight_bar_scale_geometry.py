@@ -51,7 +51,7 @@ def stop(process):
             process.wait()
 
 
-def run(labwc_root, render_node):
+def run(labwc_root, render_node, notification_fixture=False):
     labwc = labwc_root / "usr/bin/labwc"
     if not labwc.is_file() or not render_node.is_char_device():
         raise ValueError("Provide an extracted Labwc tree and a DRM render node")
@@ -81,6 +81,15 @@ def run(labwc_root, render_node):
 
         def command(*args):
             return subprocess.check_output(args, env=env, text=True, timeout=5).strip()
+
+        if notification_fixture:
+            bus_socket = base / "private-session-bus"
+            bus_address = f"unix:path={bus_socket}"
+            start(["dbus-daemon", "--session", "--nofork", "--nopidfile", "--address=" + bus_address],
+                  "private-dbus", env)
+            wait_for("private D-Bus", lambda: bus_socket.is_socket())
+            env["DBUS_SESSION_BUS_ADDRESS"] = bus_address
+            env["QS_NO_RELOAD_POPUP"] = "1"
 
         parent_env = {**env, "LD_LIBRARY_PATH": str(labwc_root / "usr/lib"),
                       "WLR_BACKENDS": "headless", "WLR_HEADLESS_OUTPUTS": "1",
@@ -158,6 +167,11 @@ else:
     }
     IpcHandler {
         target: "geometryTest"
+        function reloadShell(): void { Qt.callLater(() => Quickshell.reload(false)) }
+        function notificationView(): string {
+            const surface = shell.focusedBar?.panels.notifications
+            return JSON.stringify({visible: surface?.visible ?? false, history: surface?.panel.showingHistory ?? false})
+        }
         function setPower(): void {
             powerService.info = {saver: 1, lock: 0, percent: 72, source: "ac", state: 1, limit: true, end: 80, chargeMinimum: 30,
                 profile: "balanced", profiles: ["power-saver", "balanced", "performance"],
@@ -269,6 +283,63 @@ else:
 
         try:
             wait_for("bar", lambda: "myarch-straight-bar" in layers())
+            if notification_fixture:
+                assert not json.loads(ipc("notifications", "status"))["enabled"]
+                assert ipc("notifications", "enable") == "true"
+                wait_for("notification server", lambda: json.loads(ipc("notifications", "status"))["historyReady"])
+                reply = command("busctl", "--user", "call", "org.freedesktop.Notifications",
+                                "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
+                                "Notify", "susssasa{sv}i", "Fixture", "0", "", "Synthetic notification",
+                                "Private session", "0", "0", "0")
+                notification_id = reply.split()[1]
+                wait_for("notification banner", lambda: "myarch-notification-banner" in layers())
+                wait_for("notification count", lambda: json.loads(ipc("notifications", "status"))["count"] == 1)
+                ipc("geometryTest", "reloadShell")
+                wait_for("notification retained after shell reload", lambda:
+                         json.loads(ipc("notifications", "status"))["count"] == 1 and
+                         json.loads(ipc("notifications", "status"))["historyReady"])
+                command("busctl", "--user", "call", "org.freedesktop.Notifications",
+                        "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
+                        "CloseNotification", "u", notification_id)
+                wait_for("notification history", lambda: json.loads(ipc("notifications", "status"))["historyCount"] == 1)
+                ipc("notifications", "showHistory")
+                wait_for("keyboard history panel", lambda: json.loads(ipc("geometryTest", "notificationView"))["history"])
+                ipc("notifications", "keyboard")
+                wait_for("keyboard notification panel closed", lambda: not json.loads(ipc("geometryTest", "notificationView"))["visible"])
+                ipc("notifications", "toggleQuiet")
+                wait_for("keyboard quiet enabled", lambda: json.loads(ipc("notifications", "status"))["quiet"])
+                ipc("notifications", "toggleQuiet")
+                wait_for("keyboard quiet disabled", lambda: not json.loads(ipc("notifications", "status"))["quiet"])
+                fixture_window = start(["foot", "--title", "Private notification fixture", "/bin/sleep", "120"],
+                                       "notification-window", env)
+                wait_for("private focused window", lambda: json.loads(command("hyprctl", "-j", "activewindow")).get("pid") == fixture_window.pid)
+                command("hyprctl", "eval", 'hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized" }))')
+                wait_for("private maximized window", lambda: json.loads(command("hyprctl", "-j", "activewindow")).get("fullscreen") == 1)
+                wait_for("maximized context", lambda: json.loads(ipc("notifications", "status"))["fullscreen"] is False)
+                reply = command("busctl", "--user", "call", "org.freedesktop.Notifications",
+                                "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
+                                "Notify", "susssasa{sv}i", "Fixture", "0", "", "Maximized notice",
+                                "Private session", "0", "0", "0")
+                maximized_id = reply.split()[1]
+                wait_for("maximized notification banner", lambda: json.loads(ipc("notifications", "status"))["banner"])
+                command("busctl", "--user", "call", "org.freedesktop.Notifications",
+                        "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
+                        "CloseNotification", "u", maximized_id)
+                wait_for("maximized notification history", lambda: json.loads(ipc("notifications", "status"))["historyCount"] == 2)
+                command("hyprctl", "eval", 'hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized" }))')
+                wait_for("private restored window", lambda: json.loads(command("hyprctl", "-j", "activewindow")).get("fullscreen") == 0)
+                command("hyprctl", "eval", 'hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen" }))')
+                wait_for("private fullscreen window", lambda: json.loads(command("hyprctl", "-j", "activewindow")).get("fullscreen", 0) & 2)
+                wait_for("fullscreen context", lambda: json.loads(ipc("notifications", "status"))["fullscreen"] is True)
+                command("busctl", "--user", "call", "org.freedesktop.Notifications",
+                        "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
+                        "Notify", "susssasa{sv}i", "Fixture", "0", "", "Fullscreen notice",
+                        "Private session", "0", "0", "0")
+                wait_for("fullscreen notification history", lambda: json.loads(ipc("notifications", "status"))["historyCount"] == 3)
+                assert not json.loads(ipc("notifications", "status"))["banner"]
+                stop(fixture_window)
+                wait_for("fullscreen context cleared", lambda: json.loads(ipc("notifications", "status"))["fullscreen"] is False)
+                print("private D-Bus notification, reload, maximized, fullscreen and history passed", flush=True)
             ipc("geometryTest", "setPower")
             wait_for("screen saver", lambda: "myarch-saver" in layers())
             ipc("geometryTest", "stopSaver")
@@ -474,5 +545,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--labwc-root", type=Path, required=True)
     parser.add_argument("--render-node", type=Path, default=Path("/dev/dri/renderD128"))
+    parser.add_argument("--notification-fixture", action="store_true",
+                        help="start a private D-Bus and verify notification delivery")
     options = parser.parse_args()
-    run(options.labwc_root.resolve(), options.render_node.resolve())
+    run(options.labwc_root.resolve(), options.render_node.resolve(), options.notification_fixture)

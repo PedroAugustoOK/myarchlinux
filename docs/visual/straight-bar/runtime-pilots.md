@@ -58,19 +58,12 @@ built-in images. The two choices are stored in
 `${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/desktop.ini`.
 **Usar cor do tema** clears the wallpaper and restores the theme background.
 
-Enable MyArch notifications on a session with a free notification service
-name. If the name is occupied, the running daemon takes precedence.
-
-```sh
-./experiments/visual/straight-bar/run_live.py --check --notifications
-./experiments/visual/straight-bar/run_live.py --notifications
-```
-
-Incoming notifications appear in a temporary banner and in the bell's
-panel. **Não perturbe** hides banners and accepts regular notifications.
-Archive dismisses notifications and keeps a short, in-memory history of
-closed entries. Transient entries stay out of the archive. Send a sample
-with `notify-send 'MyArch' 'Teste da barra'` from a second terminal.
+MyArch notifications start automatically when the session notification name is
+free; another running daemon takes precedence. Pass `--no-notifications` to opt
+out, or `--notifications` to require an available name. The [notification
+guide](notifications/README.md) describes banners, shortcuts, persistent history,
+privacy and fullscreen behavior. Send a sample with `notify-send 'MyArch'
+'Teste da barra'` from a second terminal.
 
 To read or adjust the backlight from a shortcut, call the brightness IPC
 on the running bar. It shows the new reading after the command completes.
@@ -170,7 +163,7 @@ Stop the instance before relaunching with different settings.
 | `MYARCH_MONITORS=hyprland` | Reads the current output settings and uses the [Monitors panel](monitors/README.md) to apply a supported scale to the selected output with the Hyprland Lua configuration. |
 | `MYARCH_AUDIO=pipewire` | Selects default devices and controls playback, microphone and application levels and mute through [PipeWire](../../audits/2026-12-04-straight-bar-wayland-host.md#notebook-audio-integration). |
 | `MYARCH_TRAY=status-notifier` | Lists session tray items and can invoke their [primary and menu actions](../../audits/2026-12-04-straight-bar-wayland-host.md#native-statusnotifier-menus), tested on a private D-Bus. |
-| `MYARCH_NOTIFICATIONS=native` | Receives application notifications, shows a banner and archives closed entries in memory. Use a session with a free notification service name. |
+| `MYARCH_NOTIFICATIONS=native` | Receives application notifications when the session service name is free; history and quiet mode persist locally. |
 | `MYARCH_BACKLIGHT=brightnessctl` | Enables the brightness OSD's hardware IPC through the display backlight class. |
 | `MYARCH_LAUNCHER=session` | Uses the session's installed desktop application catalog in the bar's launcher. |
 | `MYARCH_LAUNCHER_TEST_PROFILE=/absolute/path` | Launches apps from an [explicit disposable catalog](../../audits/2026-12-04-straight-bar-wayland-host.md#desktop-entry-launcher-in-a-disposable-profile). |

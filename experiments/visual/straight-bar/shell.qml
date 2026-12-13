@@ -14,7 +14,18 @@ ShellRoot {
 
     readonly property ShellScreen barScreen: Quickshell.screens[0] ?? null
     readonly property var currentBar: Array.from(outputs.instances).find(window => window.modelData === shell.barScreen)
+    readonly property var focusedBar: Array.from(outputs.instances).find(window => window.modelData.name === Hyprland.focusedMonitor?.name) ?? currentBar
     readonly property bool desktopAppearance: Quickshell.env("MYARCH_LAUNCHER") === "session"
+    property bool notificationsEnabled: Quickshell.env("MYARCH_NOTIFICATIONS") === "native"
+    property var notificationFullscreen: null
+    property bool notificationContextPending: false
+    onNotificationsEnabledChanged: if (notificationsEnabled) notificationContextTimer.restart()
+    property string notificationOutputName: ""
+    readonly property string availableNotificationOutput: {
+        const screens = Array.from(Quickshell.screens)
+        if (screens.some(screen => screen.name === notificationOutputName)) return notificationOutputName
+        return Hyprland.focusedMonitor?.name ?? screens[0]?.name ?? ""
+    }
     // Quickshell intercepts relative URLs that leave its configuration directory.
     readonly property string appearanceArtwork: "file://" + Quickshell.shellDir
         .split("/").slice(0, -1).map(encodeURIComponent).join("/") + "/preview/wallpapers/"
@@ -50,6 +61,8 @@ ShellRoot {
         target: Hyprland
         function onRawEvent(event) {
             if (["monitoradded", "monitorremoved"].includes(event.name)) outputsChangedTimer.restart()
+            if (["fullscreen", "activewindow", "activewindowv2", "focusedmon", "focusedmonv2", "workspace", "workspacev2", "closewindow", "movewindowv2"].includes(event.name) && shell.notificationsEnabled)
+                notificationContextTimer.restart()
             if (event.name === "configreloaded")
                 shell.refreshWindowDesign()
         }
@@ -216,6 +229,8 @@ ShellRoot {
             location: String(QtCore.StandardPaths.writableLocation(QtCore.StandardPaths.GenericConfigLocation))
                 + "/myarchlinux/desktop.ini"
             Component.onCompleted: {
+                if (Quickshell.env("MYARCH_NOTIFICATIONS") === "disabled" && value("nativeNotifications", false))
+                    notificationGate.running = true
                 const userCatalog = customThemeFile.text()
                 if (userCatalog && !DesktopTheme.loadCustom(userCatalog))
                     shell.themeCatalogError = qsTr("Não foi possível carregar os temas personalizados.")
@@ -324,8 +339,98 @@ ShellRoot {
 
     Loader {
         id: notificationBackend
-        active: Quickshell.env("MYARCH_NOTIFICATIONS") === "native"
+        active: shell.notificationsEnabled
         source: "LiveNotifications.qml"
+    }
+
+    Connections {
+        target: notificationBackend.item
+        function onBannerChanged() {
+            if (notificationBackend.item?.banner)
+                shell.notificationOutputName = Hyprland.focusedMonitor?.name ?? shell.barScreen?.name ?? ""
+        }
+    }
+
+    Process {
+        id: notificationGate
+        command: ["/usr/bin/python3", Quickshell.shellDir + "/notification_gate.py"]
+        stdout: StdioCollector { id: notificationGateResult }
+        onExited: (code, status) => {
+            if (code === 0 && notificationGateResult.text.trim() === "yes")
+                shell.notificationsEnabled = true
+        }
+    }
+
+    Timer {
+        id: notificationContextTimer
+        interval: 60
+        onTriggered: {
+            if (notificationContext.running) shell.notificationContextPending = true
+            else notificationContext.running = true
+        }
+    }
+    Process {
+        id: notificationContext
+        command: ["/usr/bin/python3", Quickshell.shellDir + "/notification_fullscreen.py"]
+        stdout: StdioCollector { id: notificationContextResult }
+        onExited: (code, status) => {
+            const result = notificationContextResult.text.trim()
+            shell.notificationFullscreen = code === 0 && result === "true" ? true
+                : code === 0 && result === "false" ? false : null
+            if (shell.notificationContextPending) {
+                shell.notificationContextPending = false
+                notificationContextTimer.restart()
+            }
+        }
+    }
+    Binding {
+        target: notificationBackend.item
+        property: "fullscreen"
+        value: shell.notificationFullscreen === true
+        when: !!notificationBackend.item
+    }
+
+    IpcHandler {
+        target: "notifications"
+        function enable(): bool {
+            if (!shell.desktopAppearance || Quickshell.env("MYARCH_NOTIFICATIONS") === "off") return false
+            desktopSettings.item?.setValue("nativeNotifications", true)
+            if (!notificationGate.running) notificationGate.running = true
+            return true
+        }
+        function status(): string {
+            return JSON.stringify({enabled: shell.notificationsEnabled, ready: !!notificationBackend.item,
+                                   quiet: notificationBackend.item?.quiet ?? false,
+                                   count: notificationBackend.item?.recentEntries.length ?? 0,
+                                   historyCount: notificationBackend.item?.historyEntries.length ?? 0,
+                                   historyReady: notificationBackend.item?.storeReady ?? false,
+                                   fullscreen: shell.notificationFullscreen,
+                                   banner: !!notificationBackend.item?.banner})
+        }
+        function toggleQuiet(): void {
+            if (notificationBackend.item) notificationBackend.item.quiet = !notificationBackend.item.quiet
+        }
+        function act(): void {
+            if (notificationBackend.item && !notificationBackend.item.actLatest())
+                shell.openNotificationCenter(false)
+        }
+        function dismissOne(): void { notificationBackend.item?.dismissLatest() }
+        function dismissAll(): void { notificationBackend.item?.dismissAll() }
+        function keyboard(): void { shell.openNotificationCenter(false) }
+        function showHistory(): void { shell.openNotificationCenter(true) }
+    }
+
+    function openNotificationCenter(history: bool): void {
+        const window = shell.focusedBar
+        const surface = window?.panels.notifications
+        if (!surface) return
+        if (surface.visible) {
+            if (history) surface.panel.showHistoryView()
+            else surface.closePanel()
+            return
+        }
+        surface.panel.requestHistory = history
+        window.togglePanel("notifications", true)
     }
 
     Loader {
@@ -622,7 +727,8 @@ ShellRoot {
 
             PanelWindow {
                 screen: barWindow.screen
-                visible: lowBattery.running || (!!notificationBackend.item?.banner && !notifications.visible)
+                visible: (lowBattery.running || (!!notificationBackend.item?.banner && !notifications.visible))
+                    && barWindow.screen?.name === shell.availableNotificationOutput
                 anchors.top: true
                 anchors.right: true
                 margins.top: bar.height + barWindow.margins.top + 8
@@ -634,14 +740,22 @@ ShellRoot {
                 WlrLayershell.namespace: "myarch-notification-banner"
                 WlrLayershell.layer: WlrLayer.Overlay
                 WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-                mask: Region { item: bannerContent; intersection: Intersection.Xor }
 
                 NotificationBanner {
                     id: bannerContent
                     anchors.fill: parent
                     fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
+                    imageSource: lowBattery.running ? "" : (notificationBackend.item?.bannerEntry?.imageSource ?? "")
+                    iconSource: lowBattery.running ? "" : (notificationBackend.item?.bannerEntry?.iconSource ?? "")
+                    initials: lowBattery.running ? "" : (notificationBackend.item?.bannerEntry?.initials ?? "")
+                    glyph: lowBattery.running ? "\ue1a3" : "\ue7f5"
+                    critical: lowBattery.running || (notificationBackend.item?.bannerEntry?.critical ?? false)
+                    groupCount: lowBattery.running ? 0 : (notificationBackend.item?.bannerGroupCount ?? 0)
+                    onActivated: notificationBackend.item?.activateBanner()
+                    onHoverChanged: hovered => notificationBackend.item?.setBannerHovered(hovered)
                     title: lowBattery.running ? qsTr("Bateria baixa") : notificationBackend.item?.banner?.summary || notificationBackend.item?.banner?.appName || ""
-                    message: lowBattery.running ? qsTr("%1% · Conecte o carregador").arg(powerService.info.percent) : (notificationBackend.item?.banner?.body ?? "")
+                    message: lowBattery.running ? qsTr("%1% · Conecte o carregador").arg(powerService.info.percent) : (notificationBackend.item?.bannerEntry?.message ?? "")
                     progress: lowBattery.running ? powerService.info.percent : typeof notificationBackend.item?.banner?.hints?.value === "number"
                         ? notificationBackend.item.banner.hints.value : -1
                 }
@@ -1101,8 +1215,8 @@ ShellRoot {
                     id: notificationsPanel
 
                     notificationSource: notificationBackend.item
-                    fixtureEnabled: !Quickshell.env("MYARCH_NOTIFICATIONS")
-                    backendDisabled: Quickshell.env("MYARCH_NOTIFICATIONS") === "disabled"
+                    fixtureEnabled: !Quickshell.env("MYARCH_NOTIFICATIONS") && !shell.notificationsEnabled
+                    backendDisabled: !shell.notificationsEnabled && ["disabled", "off"].includes(Quickshell.env("MYARCH_NOTIFICATIONS"))
                     parent: notifications.contentItem
                     width: parent.width
                     height: parent.height

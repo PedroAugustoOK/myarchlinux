@@ -29,6 +29,12 @@ bind("SUPER + Space", hl.dsp.exec_cmd(ipc .. "launcher toggle"), "Abrir aplicati
 bind("SUPER + ALT + Space", hl.dsp.exec_cmd(ipc .. "panel toggle archMenu"), "Abrir menu central")
 bind("PRINT", hl.dsp.exec_cmd(quote_shell(shell_dir .. "screenshot.sh")), "Capturar tela")
 bind("ALT + PRINT", hl.dsp.exec_cmd(ipc .. "recording toggle"), "Iniciar ou parar gravação")
+bind("SUPER + comma", hl.dsp.exec_cmd(ipc .. "notifications act"), "Agir na última notificação")
+bind("SUPER + SHIFT + comma", hl.dsp.exec_cmd(ipc .. "notifications dismissAll"), "Fechar notificações visíveis")
+bind("SUPER + CTRL + comma", hl.dsp.exec_cmd(ipc .. "notifications keyboard"), "Abrir notificações pelo teclado")
+bind("SUPER + ALT + comma", hl.dsp.exec_cmd(ipc .. "notifications dismissOne"), "Fechar última notificação")
+bind("SUPER + SHIFT + ALT + comma", hl.dsp.exec_cmd(ipc .. "notifications showHistory"), "Abrir histórico de notificações")
+bind("SUPER + CTRL + ALT + comma", hl.dsp.exec_cmd(ipc .. "notifications toggleQuiet"), "Alternar não perturbe")
 
 local level_control = quote_shell(hypr_dir .. "level_control.py")
 for key, data in pairs({

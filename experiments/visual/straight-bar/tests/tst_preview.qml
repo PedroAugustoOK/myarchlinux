@@ -182,7 +182,13 @@ TestCase {
             { parent: preview.contentItem, width: 320, height: 82, fontFamily: "sans-serif", title: "Download", message: "File" })
         verify(banner)
         const progress = findChild(banner, "notificationBannerProgress")
+        const count = findChild(banner, "notificationGroupCount")
         verify(progress)
+        verify(count)
+        compare(count.visible, false)
+        banner.groupCount = 3
+        tryCompare(count, "visible", true)
+        compare(count.text, "+3")
         compare(progress.visible, false)
         banner.progress = 50
         compare(progress.visible, true)
@@ -1322,12 +1328,15 @@ TestCase {
         verify(panel.x >= 8 && panel.x + panel.width <= data.width - 8)
         verify(panel.y > bar.height && panel.y + panel.height <= data.height - 8)
         compare(panel.recentEntries.length, 5)
+        verify(findChild(panel.contentItem, "notificationAvatar-wifi"))
         verify(findChild(panel.contentItem, "notificationProgress-download").visible)
         tryVerify(() => entry("wifi").activeFocus)
         keyClick(Qt.Key_Tab)
         tryVerify(() => entry("bluetooth").activeFocus)
         keyClick(Qt.Key_Tab)
         tryVerify(() => entry("update").activeFocus)
+        keyClick(Qt.Key_1)
+        tryCompare(findChild(panel.contentItem, "notificationsFeedback"), "text", "Atualização marcada na prévia.")
         const action = findChild(panel.contentItem, "notificationAction-update-0")
         verify(!action.visible)
         keyClick(Qt.Key_Space)
@@ -1375,6 +1384,12 @@ TestCase {
         tryCompare(history, "activeFocus", true)
         keyClick(Qt.Key_Space)
         compare(panel.displayedEntries.map(item => item.id), ["wifi", "bluetooth", "update", "download", "calendar"])
+        const clearHistory = findChild(panel.contentItem, "notificationsClearHistory")
+        verify(clearHistory.visible)
+        clearHistory.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(panel.displayedEntries.length, 0)
+        compare(panel.recentEntries.length, 0)
         keyClick(Qt.Key_Escape)
         tryCompare(panel, "visible", false)
         tryCompare(bell, "activeFocus", true)
@@ -1385,6 +1400,23 @@ TestCase {
         mouseClick(findChild(bar, "dateTime"))
         tryCompare(panel, "visible", false)
         tryCompare(findChild(preview, "calendarPanel"), "opened", true)
+    }
+
+    function test_notifications_history_requested() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test)
+        verify(preview)
+        const panel = findChild(preview, "notificationsPanel")
+        panel.requestHistory = true
+        panel.open()
+        tryCompare(panel, "opened", true)
+        compare(panel.showingHistory, true)
+        panel.close()
+        tryCompare(panel, "opened", false)
+        panel.open()
+        tryCompare(panel, "opened", true)
+        compare(panel.showingHistory, false)
     }
 
     function test_calendar(data) {

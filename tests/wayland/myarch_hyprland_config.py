@@ -188,7 +188,7 @@ def run(labwc_root, render_node):
 
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             initial = wait_for("live shortcut snapshot", lambda: state if
-                               (state := shortcut_state())["visible"] and len(state["entries"]) == 79 else None)
+                               (state := shortcut_state())["visible"] and len(state["entries"]) == 85 else None)
             assert not initial["error"]
             assert any(entry["description"] == "Abrir terminal" for entry in initial["entries"])
             user = base / "config/hypr/bindings.lua"
@@ -210,7 +210,7 @@ def run(labwc_root, render_node):
             assert shortcut_state()["samples"] == closed["samples"]
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             wait_for("shortcut panel reopened", lambda: state if
-                     (state := shortcut_state())["visible"] and len(state["entries"]) == 80 else None)
+                     (state := shortcut_state())["visible"] and len(state["entries"]) == 86 else None)
             assert command(*ipc, "panel", "toggle", "shortcuts") == "true"
             user.unlink()
             assert command("hyprctl", "reload") == "ok"
@@ -355,8 +355,8 @@ def run(labwc_root, render_node):
             old_shapes = binding_shapes()
             replace_tree()
             updated_shapes = binding_shapes()
-            new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("XF86KBDBRIGHTNESSUP", 0), ("XF86KBDBRIGHTNESSDOWN", 0), ("XF86KBDLIGHTONOFF", 0), ("P", 68), ("L", 68), ("I", 68), ("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64), ("O", 64), ("PAGE_UP", 64), ("PAGE_DOWN", 64)} or (shape[1] in (81, 89) and shape[2] == 64)]
-            assert len(new_shapes) == 18
+            new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("XF86KBDBRIGHTNESSUP", 0), ("XF86KBDBRIGHTNESSDOWN", 0), ("XF86KBDLIGHTONOFF", 0), ("P", 68), ("L", 68), ("I", 68), ("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64), ("O", 64), ("PAGE_UP", 64), ("PAGE_DOWN", 64), ("COMMA", 64), ("COMMA", 65), ("COMMA", 68), ("COMMA", 72), ("COMMA", 73), ("COMMA", 76)} or (shape[1] in (81, 89) and shape[2] == 64)]
+            assert len(new_shapes) == 24
             assert [shape for shape in updated_shapes if shape not in new_shapes] == old_shapes, "existing bindings changed"
             assert all(item.get("has_description") for item in json.loads(command("hyprctl", "-j", "binds")))
             print("System tree exchange, previous binding comparison and final reload passed")
@@ -377,6 +377,8 @@ def run(labwc_root, render_node):
             for keycode in (81, 89):
                 assert len([entry for entry in json.loads(command("hyprctl", "-j", "binds"))
                             if entry.get("keycode") == keycode and entry.get("modmask") == 64]) == 1
+            for modifiers in (64, 65, 68, 72, 73, 76):
+                assert len(matching("COMMA", modifiers)) == 1, (modifiers, matching("COMMA", modifiers))
             # The default example aliases must not coexist with MyArch's bindings.
             for key in ("Q", "E", "R", "M"):
                 assert not matching(key, 64), (key, matching(key, 64))

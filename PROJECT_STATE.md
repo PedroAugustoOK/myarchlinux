@@ -6,6 +6,8 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Notification system.** The [source-aware notification center](docs/visual/straight-bar/notifications/README.md) is deployed with persistent quiet mode and history, fullscreen policy, explicit code and link actions, and six shortcuts. Private D-Bus and compositor checks passed; owner review with real applications remains open.
+
 - **Smart screen recording.** The [active round](docs/project/current-task.md) records audio choices and area, window-rectangle or display selection. Physical recording, pointer and microphone review remains open.
 
 - **Clipboard responsiveness.** The [clipboard preview round](https://github.com/PedroAugustoOK/myarchlinux/blob/69e7641/docs/project/current-task.md) records immediate image preview requests and a bounded open-panel cache, deployed and awaiting physical review.
@@ -205,7 +207,7 @@ maps the design, tests and evidence.
   [Run the live adapters](docs/visual/straight-bar/runtime-pilots.md#live-network-and-bluetooth-controls).
 - **Local runtime pilot.** A foreground launcher starts the experimental
   bar with the session application catalog and live service adapters.
-  Notifications are optional and handle banners, DND and in-memory history.
+  Notifications start when the D-Bus name is free and support banners, DND and persistent history.
   The brightness IPC shows the read or applied backlight level in the OSD.
   [Start the local pilot](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).
 - **Straight-bar design.** The [26 px top bar](experiments/visual/straight-bar/preview-26px.png),

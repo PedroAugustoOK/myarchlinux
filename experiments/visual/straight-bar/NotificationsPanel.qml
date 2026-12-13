@@ -15,6 +15,8 @@ Popup {
     property bool fixtureQuiet: false
     readonly property bool doNotDisturb: notificationSource?.quiet ?? fixtureQuiet
     property bool showingHistory: false
+    property bool requestHistory: false
+    property string keyboardEntryId: ""
     property string selectedEntryId
     property string feedback
     readonly property var sampleEntries: [
@@ -34,10 +36,11 @@ Popup {
             time: qsTr("29 min"), bucket: qsTr("Hoje"), glyph: "\ue878", actions: [] }
     ]
     property var archivedEntryIds: []
+    property var clearedEntryIds: []
     readonly property var recentEntries: notificationSource?.recentEntries
-        ?? (fixtureEnabled ? sampleEntries.filter(entry => !archivedEntryIds.includes(entry.id)) : [])
+        ?? (fixtureEnabled ? sampleEntries.filter(entry => !archivedEntryIds.includes(entry.id) && !clearedEntryIds.includes(entry.id)) : [])
     readonly property var historyEntries: notificationSource?.historyEntries
-        ?? (fixtureEnabled ? sampleEntries.filter(entry => archivedEntryIds.includes(entry.id)) : [])
+        ?? (fixtureEnabled ? sampleEntries.filter(entry => archivedEntryIds.includes(entry.id) && !clearedEntryIds.includes(entry.id)) : [])
     readonly property var displayedEntries: showingHistory ? historyEntries : recentEntries
     readonly property string bellGlyph: doNotDisturb ? "\ue7f6" : "\ue7f5"
     readonly property int preferredWidth: 320
@@ -48,6 +51,14 @@ Popup {
 
     signal entryFocusRequested(int index)
 
+    Connections {
+        target: panel.notificationSource
+        ignoreUnknownSignals: true
+        function onCodeCopyFinished(success) {
+            panel.feedback = success ? qsTr("Código copiado.") : qsTr("Não foi possível copiar o código.")
+        }
+    }
+
     objectName: "notificationsPanel"
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
@@ -56,8 +67,10 @@ Popup {
     closePolicy: Popup.CloseOnEscape
 
     onAboutToShow: {
-        showingHistory = false
+        showingHistory = requestHistory
+        requestHistory = false
         selectedEntryId = ""
+        keyboardEntryId = ""
         feedback = ""
     }
     onOpened: {
@@ -98,10 +111,32 @@ Popup {
         historyButton.forceActiveFocus()
     }
 
+    function showHistoryView() {
+        showingHistory = true
+        selectedEntryId = ""
+        scroll.resetScroll()
+        focusEntry(0)
+    }
+
+    function invokeNumber(index: int): bool {
+        if (showingHistory) return false
+        const entry = displayedEntries.find(item => item.id === (selectedEntryId || keyboardEntryId))
+        const action = entry?.actions?.[index]
+        if (!action) return false
+        if (notificationSource) notificationSource.invoke(entry.id, action.key)
+        else feedback = action.feedback ?? ""
+        return true
+    }
+
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
         spacing: 8
+
+        Keys.onPressed: event => {
+            if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9 && panel.invokeNumber(event.key - Qt.Key_1))
+                event.accepted = true
+        }
 
         RowLayout {
             Layout.fillWidth: true
@@ -123,7 +158,8 @@ Popup {
 
                 objectName: "notificationsQuiet"
                 text: ""
-                glyph: panel.doNotDisturb ? "\ue7f6" : "\ue7f5"
+                glyph: "\uf186"
+                iconFamily: "Symbols Nerd Font Mono"
                 Accessible.name: qsTr("Não perturbe")
                 Layout.preferredWidth: 36
                 fill: "transparent"
@@ -191,8 +227,8 @@ Popup {
                             objectName: "notificationEntry-" + row.modelData.id
                             Layout.fillWidth: true
                             implicitHeight: row.expanded ? 46 : row.modelData.progress >= 0 ? 90 : 74
-                            leftPadding: 16
-                            rightPadding: 16
+                            leftPadding: 64
+                            rightPadding: 12
                             textPixelSize: 14
                             detailPixelSize: 12
                             text: row.modelData.title
@@ -205,9 +241,33 @@ Popup {
                             Accessible.description: qsTr("%1. %2").arg(row.modelData.message).arg(row.modelData.time)
                             Accessible.checkable: true
                             Accessible.checked: row.expanded
+                            onActiveFocusChanged: if (activeFocus) panel.keyboardEntryId = row.modelData.id
                             onClicked: {
                                 panel.selectedEntryId = row.expanded ? "" : row.modelData.id
                                 panel.feedback = ""
+                            }
+
+                            Rectangle {
+                                objectName: "notificationCritical-" + row.modelData.id
+                                anchors.fill: parent
+                                color: "transparent"
+                                border.width: 1
+                                border.color: DesktopTheme.colors.error
+                                visible: row.modelData.critical === true
+                            }
+
+                            NotificationAvatar {
+                                objectName: "notificationAvatar-" + row.modelData.id
+                                anchors.left: parent.left
+                                anchors.leftMargin: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 40; height: 40
+                                fontFamily: panel.fontFamily
+                                iconFamily: panel.iconFamily
+                                imageSource: row.modelData.imageSource ?? ""
+                                iconSource: row.modelData.iconSource ?? ""
+                                initials: row.modelData.initials ?? ""
+                                glyph: row.modelData.glyph ?? "\ue7f5"
                             }
 
                             Rectangle {
@@ -215,8 +275,8 @@ Popup {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.bottom: parent.bottom
-                                anchors.leftMargin: 16
-                                anchors.rightMargin: 16
+                                anchors.leftMargin: 64
+                                anchors.rightMargin: 12
                                 anchors.bottomMargin: 10
                                 height: 4
                                 visible: !row.expanded && row.modelData.progress >= 0
@@ -253,12 +313,51 @@ Popup {
 
                                 Text {
                                     Layout.fillWidth: true
+                                    visible: !!(row.modelData.origin || row.modelData.appName)
+                                    text: qsTr("Origem: %1").arg(row.modelData.origin || row.modelData.appName || "")
+                                    textFormat: Text.PlainText
+                                    color: panel.secondary
+                                    font.family: panel.fontFamily
+                                    font.pixelSize: 11
+                                    elide: Text.ElideRight
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
                                     text: row.modelData.message
                                     color: panel.foreground
                                     font.family: panel.fontFamily
                                     font.pixelSize: 13
                                     textFormat: Text.PlainText
                                     wrapMode: Text.Wrap
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 4
+                                    visible: !panel.showingHistory && (!!row.modelData.code || !!row.modelData.link)
+
+                                    NotificationButton {
+                                        objectName: "notificationCopyCode-" + row.modelData.id
+                                        visible: !!row.modelData.code
+                                        text: qsTr("Copiar código")
+                                        fill: DesktopTheme.colors.raised
+                                        onClicked: {
+                                            if (!panel.notificationSource?.copyCode(row.modelData.id))
+                                                panel.feedback = qsTr("Não foi possível copiar o código.")
+                                        }
+                                    }
+                                    NotificationButton {
+                                        objectName: "notificationOpenLink-" + row.modelData.id
+                                        visible: !!row.modelData.link
+                                        text: qsTr("Abrir link")
+                                        fill: DesktopTheme.colors.raised
+                                        onClicked: {
+                                            if (!panel.notificationSource?.openLink(row.modelData.id))
+                                                panel.feedback = qsTr("Não foi possível abrir o link.")
+                                        }
+                                    }
+                                    Item { Layout.fillWidth: true }
                                 }
 
                                 RowLayout {
@@ -341,6 +440,17 @@ Popup {
             wrapMode: Text.WordWrap
         }
 
+        Text {
+            objectName: "notificationsStorageError"
+            Layout.fillWidth: true
+            visible: panel.notificationSource?.storeFailed ?? false
+            text: qsTr("Não foi possível salvar o histórico.")
+            color: DesktopTheme.colors.error
+            font.family: panel.fontFamily
+            font.pixelSize: 11
+            wrapMode: Text.WordWrap
+        }
+
         RowLayout {
             Layout.fillWidth: true
 
@@ -350,6 +460,21 @@ Popup {
                 fill: "transparent"
                 visible: !panel.showingHistory && panel.recentEntries.length > 0
                 onClicked: panel.archiveAll()
+            }
+
+            NotificationButton {
+                objectName: "notificationsClearHistory"
+                text: qsTr("Limpar histórico")
+                fill: "transparent"
+                visible: panel.showingHistory && panel.historyEntries.length > 0
+                onClicked: {
+                    if (panel.notificationSource)
+                        panel.notificationSource.clearHistory()
+                    else
+                        panel.clearedEntryIds = panel.clearedEntryIds.concat(panel.archivedEntryIds)
+                    panel.selectedEntryId = ""
+                    historyButton.forceActiveFocus()
+                }
             }
 
             Item { Layout.fillWidth: true }

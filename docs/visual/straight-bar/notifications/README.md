@@ -1,38 +1,54 @@
-# Notifications panel design
+# Notifications
 
-The bell between IA and Wi-Fi opens a separate square panel. Compact rows show
-the app or event, a message, and a timestamp. Select a row to read the full
-message and reach its actions. The header and footer remain visible as the
-list scrolls. [Owner's sketch](../README.md#notifications-calendar-and-clock).
+The bell opens the notification center. Recent cards and the current banner
+identify their source with an application icon, a supplied image, initials for
+recognized messaging applications, or a generic fallback. Cards show progress
+and critical urgency when supplied. The banner shows a count for additional
+recent notices from the same source; the individual entries remain in the
+center. Select a card to read its details and use its application actions.
+The source and images are supplied by applications and are not authenticated.
 
-| Preview | Details |
+The live bar automatically enables its notification service if the session
+D-Bus name is free; it never displaces a running service. Use
+`run_live.py --no-notifications` to opt out. **Não perturbe** and true
+fullscreen suppress ordinary banners while keeping non-transient entries in
+history; critical notices still appear. A maximized window is not treated as
+fullscreen. Fullscreen tracking uses Hyprland events and `hyprctl`; if context
+is unavailable it is treated as unknown, and event processing can briefly lag.
+Transient notifications are not saved. The most recent banner is visible on the
+focused monitor.
+
+The center supports Tab, Shift+Tab, Space and Escape. Expand an entry to reach
+its native actions; keys 1–9 invoke the corresponding available actions.
+When recognized in a live entry, an explicit button copies a verification
+code or opens an HTTP/HTTPS link. Codes are copied via `wl-copy --sensitive`,
+not command-line arguments; after one minute the helper checks whether the
+clipboard is unchanged before clearing it. `wl-paste` and `wl-copy` must be
+available. There is a small race between the comparison and clearing.
+
+| Shortcut | Action |
 | --- | --- |
-| [Recent notifications](recent.png) | Focus starts on the newest notice |
-| [Expanded actions](details.png) | An expanded sample download shows its actions and Archive |
-| [History and Do Not Disturb](history.png) | Archived notices keep their original order |
-| [Empty recent list](empty.png) | Archive All moves recent notices into History |
-| [Compact keyboard view](compact.png) | The focused action is visible in a 320 × 220 window |
+| Super+, | Activate the latest notice, archive it if it has no action, or open the center when several actions are available |
+| Super+Shift+, | Dismiss visible notices |
+| Super+Ctrl+, | Open the keyboard-accessible center |
+| Super+Alt+, | Dismiss the latest notice |
+| Super+Shift+Alt+, | Open history |
+| Super+Ctrl+Alt+, | Toggle Do Not Disturb |
 
-Run `./experiments/visual/straight-bar/run.sh` and select the bell. Use `Tab`
-or `Shift+Tab` to move between controls, `Space` to expand a focused notice or
-activate an action, and `Esc` to close the panel. **Arquivar** and **Arquivar
-todas** move sample notices into **Histórico**. **Não perturbe** changes the
-bell and toggle state for the preview session.
+Quiet mode and up to 100 entries each for history and active recovery are
+stored for at most 24 hours in
+`${XDG_STATE_HOME:-$HOME/.local/state}/myarchlinux/notifications/state.json`.
+The directory and file use modes 0700 and 0600, respectively, and updates are
+atomic. The center can clear history. Obvious verification-code messages are
+redacted before storage, but detection is heuristic: other private notification
+content can be retained. Images, native actions and detected codes are not
+persisted. Notifications re-emitted on a shell reload retain their live
+behaviors; entries recovered after a process restart cannot recover their
+original images or application actions. Storage errors are reported in the
+center and the current session continues in memory.
 
-Both the Qt preview and the experimental Quickshell surface use sample
-notifications. Sample actions display feedback, and archive and mute states
-live in memory. Desktop notification delivery and suppression belong to
-runtime integration. [Experimental host commands](../runtime-pilots.md#try-the-experimental-bar-in-hyprland).
-
-## Where to edit
-
-- [NotificationsPanel.qml](../../../../experiments/visual/straight-bar/NotificationsPanel.qml)
-  contains sample notices, expanded actions, and archive and mute states.
-- [TopBar.qml](../../../../experiments/visual/straight-bar/TopBar.qml)
-  defines the bell, including its muted icon.
-
-The Notifications design added notifications, notifications off, event and
-download to the 20 existing glyphs. The subset was rebuilt with
-FontTools 4.61.1 from the same source revision and retains the font metadata.
-[Pinned upstream font](https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf) ·
-[Bundled Apache 2.0 license](../../../../experiments/visual/straight-bar/fonts/Apache-2.0-Material-Symbols.txt).
+The owner-supplied study `Notificações do Omarchy.md` and visual reference
+`omarchy_notificacoes_com_origem.png` in Downloads guided this implementation;
+no source code or third-party image assets were copied. Existing Material
+Symbols retain their [Apache 2.0 license](../../../../experiments/visual/straight-bar/fonts/Apache-2.0-Material-Symbols.txt).
+The Qt preview still uses synthetic entries.

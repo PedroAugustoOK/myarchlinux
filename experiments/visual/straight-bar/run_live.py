@@ -58,11 +58,16 @@ def notification_available():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="check the session without opening the bar")
-    parser.add_argument("--notifications", action="store_true", help="receive notifications when the D-Bus name is free")
+    notification_options = parser.add_mutually_exclusive_group()
+    notification_options.add_argument("--notifications", dest="notifications", action="store_true",
+                                      help="require the notification D-Bus name to be free")
+    notification_options.add_argument("--no-notifications", dest="notifications", action="store_false",
+                                      help="leave notification handling to the session")
+    parser.set_defaults(notifications=None)
     options = parser.parse_args()
     check_session()
     available = notification_available()
-    if options.notifications and not available:
+    if options.notifications is True and not available:
         raise RuntimeError("This session already has a notification service. Start without --notifications to use it.")
     backlight = bool(shutil.which("brightnessctl"))
     if options.check:
@@ -73,7 +78,7 @@ def main():
     environment = {
         **os.environ, **ADAPTERS,
         "MYARCH_BACKLIGHT": "brightnessctl" if backlight else "",
-        "MYARCH_NOTIFICATIONS": "native" if options.notifications else "disabled",
+        "MYARCH_NOTIFICATIONS": "off" if options.notifications is False else "native" if available else "disabled",
     }
     os.execvpe("quickshell", ["quickshell", "-n", "-p", str(SHELL)], environment)
 
