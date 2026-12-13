@@ -6,10 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Theme and wallpaper picker refinement.** A repository change corrects a stale
+- **Theme and wallpaper picker refinement.** The deployed change corrects a stale
   gradient compatibility warning, enlarges the theme picker and makes wallpaper
   selection a minimal direct-activation gallery. See the [active round](docs/project/current-task.md)
-  for verification, deployment status and physical review.
+  for verification, recovery and pending physical review.
 
 - **Paired owner themes.** Lula, Oráculo and Veredas are deployed as light/dark pairs; the [active round](docs/project/current-task.md) records tests, recovery and pending physical review.
 

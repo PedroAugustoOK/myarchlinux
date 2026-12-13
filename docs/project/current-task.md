@@ -3,9 +3,9 @@
 ## Authorized round — picker refinement
 
 - **Round** `theme-wallpaper-picker-refinement`
-- **Status** Repository implementation complete; live deployment authorization pending
+- **Status** Deployed; owner physical acceptance pending
 - **Comparison base** `ebefd250cce0d749e5649fb6f9de1cca6b3da10d` on `main`
-- **Next actor** Owner: authorize the reversible live deployment described below.
+- **Next actor** Owner: review both pickers and direct wallpaper selection in the real session.
 
 ### Owner instruction
 
@@ -82,6 +82,37 @@ in [the theme guide](../visual/straight-bar/themes/theme-system.md#validation-an
 
 The workflow's live-deployment authorization requirement is in
 [CHATGPT.md](CHATGPT.md#desktop-to-notebook-ssh-workflow).
+
+### Live deployment and recovery
+
+Owner authorization after the delivery was published:
+
+> autorizo
+
+The published delivery was `3035f74abbc6d564ffe82a2cff76dbbcbedd83dc`.
+The five installed files matched `ebefd25` before staging, and the source files
+matched the published delivery. A copy of the entire installed tree was staged,
+the five revised files were substituted, and the two trees were exchanged with
+`renameat2(RENAME_EXCHANGE)`. The preserved original is
+`/usr/local/share/myarchlinux/experiments/visual/.straight-bar-picker-4zhpenzb`.
+The watched old `shell.qml` was touched after the exchange; the live log recorded
+the reload and `Configuration Loaded` at 13:54. All five installed files then
+matched the delivery. The installed catalog reported six valid owner variants
+with empty compatibility warning lists in this environment. Theme IPC reported
+`lula-light` before and after, with no application error and all reported
+adapters applied. Theme and wallpaper panel IPC each returned success when
+opened and closed; no wallpaper selection was performed. The log showed no
+new warning after this reload. The previously documented Qt build/runtime
+version warning remains. These checks do not replace physical visual, pointer,
+keyboard, video and multi-output acceptance.
+
+For rollback, first compare and preserve any subsequent changes. Atomically
+exchange `straight-bar` with `.straight-bar-picker-4zhpenzb` within
+`/usr/local/share/myarchlinux/experiments/visual`, then touch `shell.qml` in
+the exchanged-out directory to notify the existing watcher. The
+[documented renameat2 procedure](../visual/straight-bar/themes/theme-system.md#validation-and-recovery)
+illustrates the operation; use only the straight-bar paths for this round.
+Verify IPC and logs after restoring, and retain both directories and user data.
 
 ## Previous round — Omarchy-compatible theme format
 

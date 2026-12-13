@@ -113,7 +113,7 @@ for personal images. For example, create
 BMP images or supported videos there; open the wallpaper picker for Oráculo
 in dark mode to see them. The shell does not create directories or copy, download or
 generate images. Reopen the picker after creating a previously absent folder.
-The repository's revised gallery (pending deployment) displays artwork without filenames, search, folder browsing
+The revised gallery displays artwork without filenames, search, folder browsing
 or an Apply button. Select an image or video with the pointer, or use the arrow
 keys and Enter; selection applies after the file is validated. Loading failures
 are reported in the picker. Add personal files through the collection directory.
