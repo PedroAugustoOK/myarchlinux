@@ -2,7 +2,7 @@
 
 - **Round** `foot-line-animation-investigation`
 - **Comparison base** `29fe2d3`
-- **Status** Prompt animation deployed, output and scrolling design pending owner reply
+- **Status** Prompt animation deployed, Foot source study complete, animation implementation pending
 
 > vamos colocar linha decorativa do prompt, saída dos comandos e rolagem do conteúdo. Não precisa de contorno da janela.
 
@@ -24,3 +24,8 @@ The installed Foot 1.28 configuration exposes scrollback speed controls and curs
 > - Nos dois casos
 
 Investigate Foot's renderer and scroll implementation for output and history navigation, using an isolated build and synthetic content. The owner authorizes studying a Foot modification. Keep the installed Arch package and existing configuration intact during the investigation. Verify sources and license, document implementation options and risks, and publish the findings and exact next action.
+
+
+## Foot source study
+
+The owner selected all feasible command output and both kinds of scrolling. The [source study](../audits/foot-renderer-animation-study.md) records the MIT-licensed upstream revision, exact paths, source findings, isolated build and diagnostic results. An isolated modified binary produced diagnostic logs for synthetic output and keyboard history navigation, and the one upstream configuration suite passed. No renderer animation was implemented, benchmarked or applied, and no personal terminal content was used. The installed Arch Foot package remains unchanged. The next bounded task is an isolated visual prototype for one-line history scrolling with frame and compatibility tests, then output scrolling and text transitions.
