@@ -1,4 +1,41 @@
-# Current task — Thicker occupied workspace underline
+# Current task — Live package installer
+
+- **Round** `package-installer`
+- **Status** Prepared
+- **Comparison base** `9af068a4741d05ab764533ab4634433e552b6489` on `main`
+- **Next action** Connect the existing package surface to the system and test it in isolation.
+
+## Owner instruction
+
+> deixei a prévia do design em downloads.
+> Você tem permissão total para fazer tudo. Senha sudo se necessária: [redacted]
+>
+> Implemente nosso instalador.
+
+This request authorizes a live application package installer and reversible
+deployment. The preceding discussion and the supplied image identify the target
+as the MyArch Quickshell package center. The local reference is
+`instalador_pacotes_detalhado_rounded_sharp.png` (1536 × 2680, SHA-256
+`2c7f499316e98b5bbe28372e1804fd1a833c301119909a8f0c9cec6af5cbb78f`).
+Use it for the two-column design, sharp and rounded frames, markable results,
+metadata, conflict notices, recipe inspection and keyboard controls.
+
+Reuse the existing package panel and central menu. Enable the official Arch
+and AUR routes on the live desktop. Query the configured binary repositories
+and installed status without refreshing production indexes. Show repository
+identity, preserve marks across searches, and load package details on demand.
+Use the public AUR metadata service and display PKGBUILD as text. Show a
+pacman preview of the binary installation and recheck it at handoff.
+For AUR, show marked targets, installed conflict evidence when available and
+hand off build review and installation to interactive yay. Open both
+transactions in a separate terminal with normal authentication. Verify
+real queries, failure and stale-response paths, keyboard navigation and
+arguments with isolated checks. Keep the existing Flatpak visual fixture.
+For this round, scope live mutations to user-confirmed installation through
+these routes. Exercise package mutations only with disposable state or
+controlled test processes, and back up the running shell before deployment.
+
+# Previous round — Thicker occupied workspace underline
 
 - **Round** `workspace-occupied-underline-thickness`
 - **Status** Deployed and verified; physical acceptance pending
