@@ -28,10 +28,9 @@ def available_icon_theme(palette):
     data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
     data_dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
     roots = [data_home, *(Path(path) for path in data_dirs.split(":") if path)]
-    for name in (requested, "Colloid"):
-        if any((root / "icons" / name / "index.theme").is_file()
-               and (root / "icons" / name / "places/scalable/folder.svg").is_file() for root in roots):
-            return name
+    if any((root / "icons" / "Colloid" / "index.theme").is_file()
+           and (root / "icons" / "Colloid" / "places/scalable/folder.svg").is_file() for root in roots):
+        return "Colloid"
     return None
 
 

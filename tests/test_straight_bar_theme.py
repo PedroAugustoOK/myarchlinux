@@ -180,10 +180,11 @@ class ThemeTest(unittest.TestCase):
                 (variant / "places/scalable").mkdir(parents=True)
                 (variant / "index.theme").touch()
                 (variant / "places/scalable/folder.svg").touch()
-                self.assertEqual(module.available_icon_theme(palette), palette["iconTheme"])
+                self.assertEqual(module.available_icon_theme(palette), "Colloid")
                 with self.assertRaises(ValueError):
                     module.available_icon_theme({**palette, "iconTheme": "../../untrusted"})
                 (base / "index.theme").unlink()
+                self.assertIsNone(module.available_icon_theme(palette))
                 (variant / "index.theme").unlink()
                 self.assertIsNone(module.available_icon_theme(palette))
             finally:

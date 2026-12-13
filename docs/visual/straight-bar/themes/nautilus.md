@@ -3,8 +3,7 @@
 The notebook uses official Arch `nautilus` 51.2-1 and `nautilus-python`
 4.2.0-1, with GTK 4.24.2 and libadwaita 1.10.0. `Super+Shift+F` opens the
 selected file manager, currently Nautilus,
-`inode/directory` resolves to its desktop entry. The GNOME icon theme follows
-the active MyArch palette using Colloid folder variants. The package dependency
+`inode/directory` resolves to its desktop entry. The GNOME icon theme uses the base `Colloid` icon theme for every MyArch palette. The package dependency
 closure includes GVfs, UDisks and Localsearch;
 the Arch `xdg-user-dirs` package also installs its normal user-session target
 link. These are package dependencies or package defaults, not MyArch services.
@@ -29,6 +28,10 @@ sidebar, dialogs, popovers, cards and accent.
 
 ## Folder colors
 
+The current owner direction fixes icons to `Colloid` for all themes. The
+following table records the earlier implementation and is retained as history;
+the variants are no longer selected automatically.
+
 | MyArch theme | Colloid variant | Folder base color |
 | --- | --- | --- |
 | Lavender | `MyArch-Colloid-Purple-Catppuccin` | `#ca9ee6` |
@@ -41,9 +44,9 @@ sidebar, dialogs, popovers, cards and accent.
 The theme helper sets the GNOME icon theme for the session, so other GTK
 applications that follow this setting may also use the corresponding icons.
 The Quickshell launcher retains its explicitly selected Colloid icon theme.
-The helper verifies that the selected variant has an index and a readable
-folder icon, falls back to `Colloid` when available, and leaves the existing
-setting untouched if neither is installed. Invalid variant names are rejected.
+The helper verifies that `Colloid` has an index and a readable folder icon and
+leaves the existing setting untouched if Colloid is unavailable. Legacy icon
+metadata is validated but does not select a variant.
 
 The five additional variants were generated in an isolated staging directory
 from [Colloid source at `ceac6608ecd0e40025cbc2ebbd32bf0e0f4ebc6a`](https://github.com/vinceliuice/Colloid-icon-theme/tree/ceac6608ecd0e40025cbc2ebbd32bf0e0f4ebc6a)

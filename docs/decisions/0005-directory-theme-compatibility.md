@@ -14,8 +14,17 @@ The interface identifies unsupported theme resources. Personal selections and
 wallpaper data must survive migration.
 
 Format compatibility and identical behavior are separate. The implementation
-is tested against the pinned upstream revision and local fixtures. Additional work is needed for exact icon palettes, non-Foot application resources,
+is tested against the pinned upstream revision and local fixtures. Additional work is needed for non-Foot application resources,
 full template semantics, video transitions, exact visual parity and
 broader version and community coverage; do not describe the current implementation as complete
 compatibility. The [theme guide](../visual/straight-bar/themes/theme-system.md)
 and [active round](../project/current-task.md) record behavior and evidence.
+
+## Fixed icon theme
+
+> não precisamos da geração de ícones, eles serão sempre o colloid.
+
+The owner selected the base `Colloid` icon theme for all MyArch themes. Icon
+generation and per-theme icon variants are excluded from this work. Existing
+legacy metadata and installed variants are retained for compatibility and
+recovery, but do not control the applied icon theme.

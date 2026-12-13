@@ -13,7 +13,7 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
-The [Omarchy-compatible theme round](docs/project/current-task.md) supports directory palettes, previews, looping video, migrated built-in themes, Foot color templates, selected shell roles and Hyprland gradients. Complete compatibility remains open: exact icon generation, other application overrides, full template semantics, advanced video transitions and external-lock detection and broader cross-version review.
+The [Omarchy-compatible theme round](docs/project/current-task.md) supports directory palettes, previews, looping video, migrated built-in themes, Foot color templates, selected shell roles and Hyprland gradients. Complete compatibility remains open: other application overrides, full template semantics, advanced video transitions, external-lock detection and broader cross-version review. Icon generation is excluded by owner direction; the icon theme is Colloid.
 
 The [Foot settings](docs/project/terminal.md) include a minimal prompt, slightly taller text rows and a disabled system bell. Neutral-white [activity confirmations](docs/visual/straight-bar/status-icons.md#activity-confirmations) indicate stay-awake and MyArch screen recording; the [recording panel](docs/visual/straight-bar/capture.md) offers audio modes and smart area, window-rectangle and display selection. Physical recording and microphone review remains open.
 

@@ -3,7 +3,7 @@
 - **Round** `omarchy-theme-format`
 - **Status** Extended functionality deployed; compatibility work remains
 - **Comparison base** `3d38023` on `main`
-- **Next actor** Codex: implement remaining application, icon and video compatibility features
+- **Next actor** Codex: continue remaining application, template and video compatibility features
 
 ## Owner instruction and authorization
 
@@ -212,3 +212,31 @@ Verify the fixed choice and missing-theme fallback in isolated tests, then make 
 reversible live update. Remove icon generation from the remaining work while
 keeping the other compatibility gaps visible. Publish this authorization and
 plan before implementation.
+
+### Result, review and recovery
+
+The plan was published as `61e4b72`. Directory themes now use `Colloid`
+regardless of their icon colors, and the theme helper selects only that base
+icon theme for both directory and legacy palettes. Existing variant metadata
+is still validated and preserved, but no longer selects a variant. If the base
+theme is unavailable, the helper leaves the current desktop icon setting
+unchanged. Theme icon data is intentionally ignored, not treated as a request
+to generate icons. No existing icon files or personal themes were removed.
+
+The 23 theme-focused tests passed, including legacy variant selection and the
+missing-Colloid fallback. The private Hyprland integration passed theme
+application, restart and rollback. The updated helper and catalog are deployed;
+live IPC reported no application error and the desktop icon setting is
+`Colloid`. The selected theme and wallpaper were preserved.
+
+The original deployed helper and catalog, desktop settings and generated theme
+data are in `~/.local/state/myarchlinux/backups/fixed-colloid-48SRMm11/`; the
+previous desktop icon setting is recorded in its `icon-theme.txt`. To undo this
+milestone, restore the two original files to the straight-bar installation and
+restore that recorded setting with `gsettings` from the desktop session,
+checking for subsequent changes first. Existing variants remain installed.
+
+Icon generation is excluded from the remaining work by owner direction. Next:
+continue app-specific adapters and template consumers, followed by the pending
+video transition and external-lock work and physical acceptance. Complete
+Omarchy compatibility has not yet been established.

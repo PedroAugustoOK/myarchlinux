@@ -67,12 +67,13 @@ color substitutions. The bounded renderer supports color names, `_strip`,
 Only the Foot template is consumed. Supported bar/menu colors in `shell.toml`,
 `shell.bar.toml` and `shell.menu.toml` are mapped to MyArch roles. Validated
 Hyprland active/inactive gradients are applied unless a personal border override
-is configured. Icon colors choose the nearest existing Colloid variant; this is
-an approximation rather than Omarchy's complete generated app icon palette.
+is configured. Every theme uses the base `Colloid` icon theme, as selected
+by the owner. Theme-specific icon colors and icon generation are not used.
+If Colloid is unavailable, the existing desktop icon setting is left intact.
 
 Compatibility remains bounded: arbitrary application-specific files, scripts,
-other application templates, full per-surface shell styling, exact icon
-recoloring and video transition features are not applied. The picker warns
+other application templates, full per-surface shell styling and some video
+transition features are not applied. The picker warns
 when it detects unsupported resources. Theme names that clash with the existing
 catalog do not replace it. Symlinked theme directories and symlinked palette,
 preview or background folders are not loaded. Importing does not execute theme
@@ -98,8 +99,9 @@ same `{ "version": 1, "themes": [...] }` structure. Copy a complete theme
 entry from the built-in catalog as a starting point, give it a new lowercase
 ID containing only letters, digits and hyphens, and edit its display name and
 colors. Each entry needs all the semantic color fields, an `ansi` array of
-16 `#RRGGBB` values, an `artwork` number from 1 to 6, and one of the
-installed Colloid icon-theme names shown in the bundled catalog. Up to 64
+16 `#RRGGBB` values, an `artwork` number from 1 to 6, and a validated legacy
+`iconTheme` value from the bundled catalog. The icon setting is always the base
+`Colloid` when available, regardless of that value. Up to 64
 entries are accepted; built-in IDs cannot be replaced. The file is parsed as
 data and cannot execute scripts. Restart/reload the shell session after editing
 it. If a saved custom theme is unavailable, the shell does not overwrite its

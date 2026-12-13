@@ -35,7 +35,7 @@ class DirectoryThemeTest(unittest.TestCase):
         self.assertEqual(len(result["ansi"]), 16)
         self.assertTrue(all(module.color(value) for value in result["ansi"]))
         self.assertEqual(module.translate({"background": "#101010", "foreground": "#eeeeee",
-                          "icon_mark": "#f4b8e4"})["iconTheme"], "MyArch-Colloid-Pink-Catppuccin")
+                          "icon_mark": "#f4b8e4"})["iconTheme"], "Colloid")
 
     def test_legacy_alacritty_palette(self):
         normal = {name: f"0x{i:06x}" for i, name in enumerate(module.NAMES)}
@@ -86,12 +86,15 @@ class DirectoryThemeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             theme = Path(temporary) / "light-theme"
             theme.mkdir()
-            (theme / "colors.toml").write_text('background="#eeeedd"\nforeground="#333333"\n')
+            (theme / "colors.toml").write_text('background="#eeeedd"\nforeground="#333333"\nicon_mark="#ff1234"\n')
+            (theme / "icons.theme").write_text("unused icon data")
             (theme / "light.mode").touch()
             (theme / "backgrounds").mkdir()
             (theme / "backgrounds/example.webm").touch()
             result = module.discover([temporary])["themes"][0]
             self.assertEqual(result["colors"]["mode"], "light")
+            self.assertEqual(result["colors"]["iconTheme"], "Colloid")
+            self.assertNotIn("application-overrides", result["compatibility"])
             self.assertTrue(result["firstBackground"].endswith("/example.webm"))
 
     def test_foot_template_colors_are_data_only(self):

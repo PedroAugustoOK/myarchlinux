@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Omarchy theme compatibility.** The [active round](docs/project/current-task.md) deploys directory-based palette, preview and still-wallpaper discovery alongside JSON themes. The 24 official palettes at the pinned revision parse; looping video with primary-output audio and fullscreen pause, existing theme migration, Foot color overrides, selected shell roles and Hyprland gradients are deployed. Exact icon generation, other application overrides and advanced transitions remain open; physical review is pending.
+- **Omarchy theme compatibility.** The [active round](docs/project/current-task.md) deploys directory-based palette, preview and still-wallpaper discovery alongside JSON themes. The 24 official palettes at the pinned revision parse; looping video with primary-output audio and fullscreen pause, existing theme migration, Foot color overrides, selected shell roles and Hyprland gradients are deployed. The icon theme is fixed to Colloid; other application overrides and advanced transitions remain open; physical review is pending.
 
 - **Theme wallpaper collections.** The [theme guide](docs/visual/straight-bar/themes/theme-system.md#per-theme-wallpaper-collections) describes per-theme packaged and user image folders, deployed without adding images; saved wallpaper selections are preserved. Isolated checks passed and physical review remains open.
 
@@ -105,8 +105,8 @@ maps the design, tests and evidence.
   generated colors; running Foot PTYs also receive color updates. Nautilus is
   the directory handler with Colloid icons and Super+Shift+F; the former
   example also provided Super+E. Its project-owned extension updates the palette
-  in open windows, and each palette selects a corresponding Colloid folder
-  color. The active Nautilus process needs reopening to load the revised CSS
+  in open windows, while every palette uses the base Colloid icon theme.
+  The active Nautilus process needs reopening to load the revised CSS
   priority. [Nautilus guide](docs/visual/straight-bar/themes/nautilus.md).
   The GTK portal reports the dark appearance preference.
   [Runtime guide](docs/visual/straight-bar/runtime-pilots.md#start-the-local-runtime-pilot).

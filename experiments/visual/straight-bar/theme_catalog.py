@@ -15,14 +15,6 @@ ID = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._+-]{0,63}\Z")
 HEX = re.compile(r"#?[0-9a-fA-F]{6}\Z")
 NAMES = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
 DEFAULTS = ("#1d2021", "#cc6666", "#b5bd68", "#f0c674", "#81a2be", "#b294bb", "#8abeb7", "#c5c8c6")
-ICON_PALETTE = {
-    "Colloid": "#60c0f0",
-    "MyArch-Colloid-Purple-Catppuccin": "#ca9ee6",
-    "MyArch-Colloid-Purple-Dracula": "#bd93f9",
-    "MyArch-Colloid-Teal-Everforest": "#83c092",
-    "MyArch-Colloid-Yellow-Nord": "#eac985",
-    "MyArch-Colloid-Pink-Catppuccin": "#f4b8e4",
-}
 
 
 def color(value):
@@ -49,13 +41,6 @@ def mix(first, second, fraction):
     a = [int(first[i:i+2], 16) for i in (1, 3, 5)]
     b = [int(second[i:i+2], 16) for i in (1, 3, 5)]
     return "#" + "".join(f"{round(x * (1 - fraction) + y * fraction):02x}" for x, y in zip(a, b))
-
-
-def closest_icon(value):
-    reference = [int(value[i:i+2], 16) for i in (1, 3, 5)]
-    return min(ICON_PALETTE, key=lambda name: sum(
-        weight * (reference[index] - int(ICON_PALETTE[name][offset:offset+2], 16)) ** 2
-        for index, (offset, weight) in enumerate(((1, 2), (3, 4), (5, 1)))))
 
 
 def parse_toml(path):
@@ -114,7 +99,7 @@ def translate(data):
             "selected": selection, "divider": mix(background, foreground, .18),
             "success": get("green", "color2") or ansi[2], "warning": get("yellow", "color3") or ansi[3],
             "error": get("red", "color1") or ansi[1], "ansi": ansi,
-            "iconTheme": closest_icon(get("icon_mark") or accent)}
+            "iconTheme": "Colloid"}
 
 
 def template_values(data, translated):
@@ -272,11 +257,6 @@ def discover(roots, reserved=(), bundled_root=None, template_roots=()):
                                      and item.is_file() and item.suffix.lower() in (".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi")),
                                     key=lambda item: item.name.casefold())
                 warnings = []
-                if any(key.startswith("icon_") and key != "icon_mark" for key in palette):
-                    warnings.append("icon-palette")
-                icon_mark = color(palette.get("icon_mark"))
-                if icon_mark and icon_mark != ICON_PALETTE[translated["iconTheme"]]:
-                    warnings.append("icon-approximation")
                 if any(isinstance(palette.get(key), str) and " " in palette[key]
                        for key in ("hyprland_active_border", "hyprland_inactive_border")):
                     warnings.append("shell-gradient")
@@ -302,7 +282,7 @@ def discover(roots, reserved=(), bundled_root=None, template_roots=()):
                             warnings.append("foot-options")
                     except (OSError, ValueError, configparser.Error):
                         warnings.append("foot-options")
-                known = {"colors.toml", "alacritty.toml", "foot.ini", "shell.toml", "shell.bar.toml", "shell.menu.toml", "preview.png", "light.mode", "backgrounds", ".git"}
+                known = {"colors.toml", "alacritty.toml", "foot.ini", "shell.toml", "shell.bar.toml", "shell.menu.toml", "icons.theme", "icons.json", "preview.png", "light.mode", "backgrounds", ".git"}
                 if any(item.name not in known and item.is_file() and item.suffix.lower() in
                        (".ini", ".toml", ".lua", ".conf", ".css", ".theme", ".json")
                        for item in directory.iterdir()):
