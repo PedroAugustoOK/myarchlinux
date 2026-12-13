@@ -1,9 +1,9 @@
 # Current task — Omarchy-compatible theme format
 
 - **Round** `omarchy-theme-format`
-- **Status** Extended functionality deployed; compatibility work remains
+- **Status** Owner redirected the catalog to three paired themes; plan prepared
 - **Comparison base** `3d38023` on `main`
-- **Next actor** Codex: continue remaining application, template and video compatibility features
+- **Next actor** Codex: implement and verify the paired theme catalog
 
 ## Owner instruction and authorization
 
@@ -240,3 +240,32 @@ Icon generation is excluded from the remaining work by owner direction. Next:
 continue app-specific adapters and template consumers, followed by the pending
 video transition and external-lock work and physical acceptance. Complete
 Omarchy compatibility has not yet been established.
+
+## Owner authorization — three paired themes
+
+> Todos nossos temas terão duas versões, clara e escura.
+> Esses são meus temas atuais:
+> https://github.com/PedroAugustoOK/omarchy-lula-light-theme
+> https://github.com/PedroAugustoOK/omarchy-lula-theme
+> https://github.com/PedroAugustoOK/omarchy-oraculo-theme
+> https://github.com/PedroAugustoOK/omarchy-oraculo-light-theme
+> https://github.com/PedroAugustoOK/omarchy-veredas-theme
+> https://github.com/PedroAugustoOK/omarchy-veredas-dark-theme
+>
+> Eles serão nossos únicos temas do sistema por enquanto, delete os outros.
+> Deve aparecer somente o nome EX: Oraculo, o quer irá mudar se é light ou dark é a opção já presente na janela.
+
+Comparison base: `266195fc033cf9cd97afae2a57f67bf4a54ec7fc`. This request
+authorizes replacing the selectable system themes and applying the new catalog.
+Review the six owner-supplied repositories, their licenses, exact revisions,
+palettes, previews and wallpaper assets; retain provenance. Implement three
+display names with real light and dark selection using each corresponding
+repository, preserving selected mode across theme changes and restart. Retain
+the Colloid icon policy. Migrate the old selected theme safely to a new dark
+theme when necessary and preserve old settings, catalogs and wallpapers in a
+recovery snapshot. Remove previous themes from the selectable catalog; do not
+delete unrelated user files or destroy recoverable prior data. Verify all six
+variants, display names, mode switching and persistence, wallpaper behavior,
+missing assets, theme application and rollback in isolated tests before a
+reversible deployment. Publish this authorization and plan before code changes.
+Record observations, limitations, review and recovery at delivery.
