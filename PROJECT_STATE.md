@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Theme and wallpaper picker refinement.** A repository change corrects a stale
+  gradient compatibility warning, enlarges the theme picker and makes wallpaper
+  selection a minimal direct-activation gallery. See the [active round](docs/project/current-task.md)
+  for verification, deployment status and physical review.
+
 - **Paired owner themes.** Lula, Oráculo and Veredas are deployed as light/dark pairs; the [active round](docs/project/current-task.md) records tests, recovery and pending physical review.
 
 - **Omarchy theme compatibility.** The [active round](docs/project/current-task.md) deploys directory-based palette, preview and still-wallpaper discovery alongside JSON themes. The 24 official palettes at the pinned revision parse; looping video with primary-output audio and fullscreen pause, existing theme migration, Foot color overrides, selected shell roles and Hyprland gradients are deployed. The icon theme is fixed to Colloid; other application overrides and advanced transitions remain open; physical review is pending.

@@ -227,6 +227,7 @@ def discover(roots, reserved=(), bundled_root=None, template_roots=()):
                 if (directory / "light.mode").is_file() and "mode" not in palette:
                     palette["mode"] = "light"
                 translated = translate(palette)
+                invalid_gradient = False
                 for source, target in (("hyprland_active_border", "hyprActiveBorder"),
                                        ("hyprland_inactive_border", "hyprInactiveBorder")):
                     if source in palette:
@@ -234,7 +235,7 @@ def discover(roots, reserved=(), bundled_root=None, template_roots=()):
                             render("{{ hypr_gradient value fallback }}", {"value": palette[source], "fallback": translated["accent"]})
                             translated[target] = palette[source]
                         except ValueError:
-                            pass
+                            invalid_gradient = True
                 metadata = palette.get("myarch", {}) if bundled else {}
                 if bundled and name in PAIRED_THEMES:
                     metadata = {"name": PAIRED_THEMES[name], "artwork": 1}
@@ -267,8 +268,7 @@ def discover(roots, reserved=(), bundled_root=None, template_roots=()):
                 warnings = []
                 if bundled and name in ("oraculo-dark", "veredas-dark") and not preview.is_file():
                     warnings.append("missing-artwork")
-                if any(isinstance(palette.get(key), str) and " " in palette[key]
-                       for key in ("hyprland_active_border", "hyprland_inactive_border")):
+                if invalid_gradient:
                     warnings.append("shell-gradient")
                 terminal_defaults = {"foreground": translated["foreground"], "background": translated["frame"]}
                 try:

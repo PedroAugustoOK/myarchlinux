@@ -8,8 +8,7 @@ AppearanceGallery {
 
     property url wallpaper: ""
     property url selection: ""
-    property url folder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
-    property bool browsing: false
+    property string pendingSelection: ""
     property bool themeCollection: false
     property string themeId: ""
     property url collectionRoot: String(StandardPaths.writableLocation(StandardPaths.GenericConfigLocation)) + "/myarchlinux/backgrounds/"
@@ -44,8 +43,6 @@ AppearanceGallery {
     objectName: "wallpaperPicker"
     wallpaperMode: true
     entries: {
-        if (browsing)
-            return localEntries
         const gallery = themeCollection ? collectionEntries : featured
         if (!appliedKey || gallery.some(entry => entry.key === appliedKey))
             return gallery
@@ -53,30 +50,35 @@ AppearanceGallery {
                   video: isVideo(wallpaper) }, ...gallery]
     }
     appliedKey: String(wallpaper)
-    actionText: choice?.directory ? qsTr("Abrir pasta")
-        : choice?.key === appliedKey ? qsTr("Aplicado") : qsTr("Aplicar imagem")
-    canApply: choice !== null && (choice.directory || (selectionReady && String(selection) !== appliedKey))
-    emptyText: browsing && images.status === FolderListModel.Loading ? qsTr("Carregando…")
-        : themeCollection && !browsing && collectionEntries.length === 0 && !appliedKey
-            ? qsTr("Nenhum papel para este tema. Use Pastas para escolher uma imagem.") : qsTr("Nenhum resultado")
+    canApply: choice !== null
+    emptyText: qsTr("Nenhum papel para este tema.")
     statusText: playbackError || (isVideo(selection) && videoPreview.status === Loader.Error
         ? qsTr("Reprodução de vídeo indisponível.") : isVideo(selection) && (videoPreview.item?.error ?? 0) !== 0
         ? qsTr("Não foi possível abrir o vídeo.") : preview.status === Image.Error ? qsTr("Não foi possível abrir a imagem.")
-        : browsing ? String(folder).replace(/^file:\/\//, "") : "")
-    onChoiceChanged: selection = choice && !choice.directory ? choice.source : ""
+        : "")
+    onChoiceChanged: {
+        pendingSelection = ""
+        selection = choice ? choice.source : ""
+    }
+    onSelectionReadyChanged: {
+        if (selectionReady && pendingSelection !== "" && pendingSelection === String(selection))
+            Qt.callLater(() => {
+                if (visible && selectionReady && pendingSelection !== "" && pendingSelection === String(selection))
+                    applySelection()
+            })
+    }
+    onClosed: pendingSelection = ""
     onActivated: {
-        if (choice.directory)
-            selectFile(choice.source, true)
-        else
+        if (choice.key === appliedKey)
+            close()
+        else if (selectionReady)
             applySelection()
+        else
+            pendingSelection = String(selection)
     }
 
     function selectFile(file: url, directory: bool): void {
-        if (directory) {
-            browsing = true
-            folder = file
-            resetSearch()
-        } else if (String(file).startsWith("file:")) {
+        if (!directory && String(file).startsWith("file:")) {
             selection = file
         }
     }
@@ -87,8 +89,6 @@ AppearanceGallery {
             close()
         }
     }
-
-    property var localEntries: []
 
     FolderListModel {
         id: directoryImages
@@ -165,27 +165,6 @@ AppearanceGallery {
         }
     }
 
-    FolderListModel {
-        id: images
-
-        folder: picker.browsing ? picker.folder : ""
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.mp4", "*.m4v", "*.mov", "*.webm", "*.mkv", "*.avi"]
-        showDirsFirst: true
-        sortField: FolderListModel.Name
-        onStatusChanged: updateEntries()
-        onCountChanged: updateEntries()
-        onDataChanged: updateEntries()
-
-        function updateEntries() {
-            picker.localEntries = status === FolderListModel.Ready
-                ? Array.from({ length: count }, (_, index) => {
-                    const source = get(index, "fileUrl")
-                    return { key: String(source), name: get(index, "fileName"), source,
-                        directory: get(index, "fileIsDir"), video: picker.isVideo(source) }
-                }) : []
-        }
-    }
-
     Image {
         id: preview
         visible: false
@@ -203,30 +182,4 @@ AppearanceGallery {
         onLoaded: item.wallpaperSource = Qt.binding(() => picker.selection)
     }
 
-    headerAction: [
-        RadioRow {
-            visible: picker.browsing
-            text: qsTr("Pasta acima")
-            fontFamily: picker.fontFamily
-            enabled: String(images.parentFolder) !== "" && images.parentFolder !== images.folder
-            onClicked: picker.selectFile(images.parentFolder, true)
-        },
-        RadioRow {
-            text: picker.browsing ? qsTr("Galeria") : qsTr("Pastas")
-            fontFamily: picker.fontFamily
-            onClicked: {
-                picker.browsing = !picker.browsing
-                picker.resetSearch()
-            }
-        }
-    ]
-
-    footerAction: RadioRow {
-        text: qsTr("Usar cor do tema")
-        fontFamily: picker.fontFamily
-        onClicked: {
-            picker.wallpaperRequested("")
-            picker.close()
-        }
-    }
 }

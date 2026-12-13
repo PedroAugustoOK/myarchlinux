@@ -30,6 +30,7 @@ class DirectoryThemeTest(unittest.TestCase):
                     entry = pairs[f"{family}-{mode}"]
                     self.assertEqual(entry["colors"]["mode"], mode)
                     self.assertEqual(entry["colors"]["iconTheme"], "Colloid")
+                    self.assertNotIn("shell-gradient", entry["compatibility"])
             self.assertEqual(pairs["oraculo-dark"]["firstBackground"], (local / "backgrounds/one.png").as_uri())
             self.assertIn("missing-artwork", pairs["veredas-dark"]["compatibility"])
 
@@ -151,6 +152,21 @@ class DirectoryThemeTest(unittest.TestCase):
             module.render("{{ __import__ os }}", values)
         with self.assertRaises(ValueError):
             module.render("{{ mix background foreground 101 }}", values)
+
+    def test_gradient_warning_tracks_invalid_values(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            theme = Path(temporary) / "example"
+            theme.mkdir()
+            colors = theme / "colors.toml"
+            base = 'background="#101010"\nforeground="#eeeeee"\n'
+            colors.write_text(base + 'hyprland_active_border="rgba(112233ff) rgba(445566ff) 45deg"\n')
+            valid = module.discover([temporary])["themes"][0]
+            self.assertNotIn("shell-gradient", valid["compatibility"])
+            self.assertIn("hyprActiveBorder", valid["colors"])
+            colors.write_text(base + 'hyprland_active_border="invalid gradient"\n')
+            invalid = module.discover([temporary])["themes"][0]
+            self.assertIn("shell-gradient", invalid["compatibility"])
+            self.assertNotIn("hyprActiveBorder", invalid["colors"])
 
     def test_shell_override_colors_and_unsupported_roles(self):
         with tempfile.TemporaryDirectory() as temporary:

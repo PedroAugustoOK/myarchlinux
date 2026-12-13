@@ -13,8 +13,6 @@ AppearanceGallery {
     wallpaperMode: false
     appliedKey: DesktopTheme.current
     canApply: choice !== null && (choice.key !== appliedKey || allowRetry)
-    actionText: choice?.key === appliedKey && allowRetry ? qsTr("Tentar novamente")
-        : choice?.key === appliedKey ? qsTr("Aplicado") : qsTr("Aplicar")
     entries: DesktopTheme.names.filter(entry => entry.key.endsWith("-" + DesktopTheme.mode)).map(entry => {
         const palette = DesktopTheme.palettes[entry.key]
         return {

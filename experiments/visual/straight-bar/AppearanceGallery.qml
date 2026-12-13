@@ -16,28 +16,25 @@ Popup {
     property string emptyText: qsTr("Nenhum resultado")
     property string statusText: ""
     property bool canApply: choice !== null && choice.key !== appliedKey
-    property string actionText: choice?.key === appliedKey ? qsTr("Aplicado") : qsTr("Aplicar")
-    property alias headerAction: headerExtras.data
-    property alias footerAction: footerExtras.data
     signal activated()
     signal appearanceModeRequested(string mode)
 
     readonly property bool compact: height < 275
-    readonly property int columns: wallpaperMode || width < 340 ? 2 : 3
-    readonly property int preferredHeight: wallpaperMode ? 416
-        : 80 + Math.max(1, Math.ceil(choices.length / columns)) * (width < 340 ? 84 : 105)
+    readonly property int columns: width < 340 ? 2 : 3
+    readonly property int preferredHeight: wallpaperMode ? 360
+        : 90 + Math.max(1, Math.ceil(choices.length / columns)) * Math.max(62, Math.floor((width - 24) / columns * 0.65) + 23)
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color frameColor: DesktopTheme.colors.frame
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
 
     readonly property var choices: {
-        const query = search.text.trim().toLowerCase()
+        const query = wallpaperMode ? "" : search.text.trim().toLowerCase()
         return entries.filter(choice => choice.name.toLowerCase().includes(query))
     }
     readonly property var choice: choices[gallery.currentIndex] ?? null
 
-    width: Math.min(452, parent.width - 16)
+    width: Math.min(520, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - 16)
     padding: compact ? 8 : 12
     closePolicy: Popup.CloseOnEscape
@@ -48,7 +45,7 @@ Popup {
         const appliedIndex = choices.findIndex(choice => choice.key === appliedKey)
         gallery.currentIndex = Math.max(appliedIndex, gallery.currentIndex)
     }
-    onOpened: search.forceActiveFocus()
+    onOpened: wallpaperMode ? gallery.forceActiveFocus() : search.forceActiveFocus()
     onChoicesChanged: {
         const appliedIndex = choices.findIndex(choice => choice.key === appliedKey)
         gallery.currentIndex = choices.length ? Math.max(0, appliedIndex) : -1
@@ -82,22 +79,7 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
-            visible: panel.wallpaperMode || headerExtras.children.length > 0
-
-            Label {
-                Layout.fillWidth: true
-                text: panel.wallpaperMode ? qsTr("Papéis de parede") : qsTr("Temas")
-                color: panel.foreground
-                font.family: panel.fontFamily
-                font.weight: Font.Medium
-                font.pixelSize: panel.compact ? 16 : 17
-            }
-
-            RowLayout { id: headerExtras }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
+            visible: !panel.wallpaperMode
             spacing: 8
             PanelSearch {
                 id: search
@@ -162,10 +144,7 @@ Popup {
                 anchors.fill: parent
                 model: panel.choices
                 cellWidth: Math.floor(width / panel.columns)
-                cellHeight: panel.wallpaperMode
-                    ? (panel.compact ? Math.max(46, Math.floor(height / 2))
-                        : Math.max(64, Math.min(90, Math.floor(height / 3))))
-                    : Math.max(62, Math.floor(cellWidth * 0.65) + 23)
+                cellHeight: Math.max(62, Math.floor(cellWidth * 0.65) + (panel.wallpaperMode ? 0 : 23))
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 visible: count > 0
@@ -207,9 +186,11 @@ Popup {
                     Accessible.selected: selected
                     onClicked: {
                         gallery.currentIndex = index
-                        if (!panel.wallpaperMode)
-                            panel.activateSelection()
-                        search.forceActiveFocus()
+                        panel.activateSelection()
+                        if (panel.wallpaperMode)
+                            gallery.forceActiveFocus()
+                        else
+                            search.forceActiveFocus()
                     }
 
                     background: Item {}
@@ -306,6 +287,7 @@ Popup {
                                 anchors.right: parent.right
                                 anchors.bottom: parent.bottom
                                 height: 21
+                                visible: !panel.wallpaperMode
                                 color: panel.wallpaperMode ? Qt.rgba(panel.frameColor.r, panel.frameColor.g, panel.frameColor.b, 0.87) : "transparent"
 
                                 Text {
@@ -371,32 +353,5 @@ Popup {
             font.pixelSize: 11
         }
 
-        RowLayout {
-            Layout.fillWidth: true
-            visible: panel.wallpaperMode
-
-            Text {
-                objectName: "appearanceSelection"
-                Layout.fillWidth: true
-                text: panel.choice?.name ?? ""
-                color: panel.foreground
-                font.family: panel.fontFamily
-                font.pixelSize: 12
-                elide: Text.ElideRight
-            }
-
-            RowLayout { id: footerExtras }
-
-            RadioRow {
-                objectName: panel.wallpaperMode ? "wallpaperApply" : "appearanceApply"
-                implicitHeight: panel.compact ? 25 : 29
-                fontFamily: panel.fontFamily
-                enabled: panel.canApply
-                text: panel.actionText
-                textColor: enabled ? panel.accent : panel.secondary
-                onClicked: panel.activateSelection()
-                Keys.onReturnPressed: panel.activateSelection()
-            }
-        }
     }
 }

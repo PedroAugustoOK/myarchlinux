@@ -3,9 +3,9 @@
 ## Authorized round — picker refinement
 
 - **Round** `theme-wallpaper-picker-refinement`
-- **Status** Authorized; plan publication pending
+- **Status** Repository implementation complete; live deployment authorization pending
 - **Comparison base** `ebefd250cce0d749e5649fb6f9de1cca6b3da10d` on `main`
-- **Next actor** Codex: publish this plan, then implement and verify.
+- **Next actor** Owner: authorize the reversible live deployment described below.
 
 ### Owner instruction
 
@@ -25,6 +25,63 @@ Enlarge the theme window moderately, respecting small outputs. Exercise relevant
 isolated Qt and theme tests, review the diff, document findings and remaining
 physical acceptance, then commit and push. This request authorizes repository
 changes; live deployment requires separate authorization under the workflow.
+
+### Result and review
+
+The plan was published at `2a88152`. At the comparison base, all six owner
+variants reported `shell-gradient`: discovery warned whenever a gradient
+contained spaces even after valid Hyprland gradients had been implemented.
+Discovery now warns only when gradient validation fails; other compatibility
+warnings remain. Live local artwork was available in this inspection, and the
+six variants reported only this stale warning. Missing artwork or unsupported
+application resources can still produce other warnings in other environments.
+
+The wallpaper picker now shares the theme picker's three-column card treatment,
+with two columns on narrow outputs. It shows no wallpaper names, search, folder
+browser, color-reset control or Apply button. Clicking a card or using arrow
+keys and Enter validates and applies that image or video directly. Per-theme
+collections, current selections, keyboard access and error messages remain.
+Theme and wallpaper windows are 520 logical pixels wide at most, bounded by the
+output; the theme window was previously 452 pixels wide. Add personal images
+through the documented per-theme collection directory.
+
+On Qt 6.12.1, `test_directory_themes.py` passed 11 tests and
+`test_straight_bar_theme.py` passed 13. The straight-bar offscreen suite passed
+the picker cases, including compact/wide geometry, mouse and keyboard selection,
+invalid images and collections; the previously recorded Wi-Fi fixture height
+failure remains. An isolated multimedia test including direct video activation
+passed outside the sandbox with temporary runtime and disconnected audio;
+inside the sandbox its backend was blocked and timed out. A reentrancy warning
+found by this video test was fixed by deferring application until the next event
+turn. No physical desktop or multi-output review was performed.
+
+The required `python -m unittest discover -s tests -v` run reported 140 tests,
+17 failures, four errors and three skips. It included the known Wi-Fi and compact
+focus failures, a separate notification geometry failure, missing `magick`, and
+private bus, recording and multimedia failures with sandbox permission errors.
+Those results are not a clean full-suite pass; the independently rerun multimedia
+test passed in the isolated unrestricted environment described above.
+`git diff --check` passed. Review found no other in-scope blocking issue in the
+source changes; video and physical acceptance remain bounded by the evidence.
+
+### Proposed reversible deployment
+
+The five installed files `AppearanceGallery.qml`, `ThemePicker.qml`,
+`WallpaperPicker.qml`, `shell.qml` and `theme_catalog.py` matched `ebefd25`
+when inspected. After explicit owner authorization, recheck those hashes and
+the published delivery, copy the current installed tree into a uniquely named
+sibling staging directory, replace only those five files from the delivery,
+preserve permissions, and atomically exchange the staged and installed trees.
+Retain the exchanged-out original as the rollback snapshot. Trigger the watched
+old `shell.qml` to reload, verify the shell and picker IPC without changing the
+saved theme or wallpaper, and record the exact snapshot path. If verification
+fails, exchange the directories back and trigger the old watch again. Preserve
+all snapshots, theme assets and personal settings; visual and physical input
+acceptance remain for the owner. See the previously exercised exchange procedure
+in [the theme guide](../visual/straight-bar/themes/theme-system.md#validation-and-recovery).
+
+The workflow's live-deployment authorization requirement is in
+[CHATGPT.md](CHATGPT.md#desktop-to-notebook-ssh-workflow).
 
 ## Previous round — Omarchy-compatible theme format
 

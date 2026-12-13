@@ -224,15 +224,15 @@ TestCase {
         wallpaper.wallpaperRequested.connect(source => images.push(String(source)))
         wallpaper.open()
         tryCompare(wallpaper, "opened", true)
-        const apply = findChild(wallpaper.contentItem, "wallpaperApply")
         wallpaper.selectFile(Qt.resolvedUrl("../missing.png"), false)
         tryVerify(() => wallpaper.statusText !== "")
-        compare(apply.enabled, false)
+        wallpaper.activateSelection()
+        compare(wallpaper.selectionReady, false)
         compare(images, [])
         const sample = Qt.resolvedUrl("../preview-26px.png")
         wallpaper.selectFile(sample, false)
-        tryCompare(apply, "enabled", true)
-        mouseClick(apply)
+        tryCompare(wallpaper, "selectionReady", true)
+        wallpaper.activateSelection()
         compare(images, [String(sample)])
         tryCompare(wallpaper, "opened", false)
     }
@@ -1821,11 +1821,11 @@ TestCase {
         const wallpapers = findChild(preview, "wallpaperPicker")
         tryCompare(wallpapers, "opened", true)
         compare(themes.visible, false)
-        const wallSearch = findChild(wallpapers.contentItem, "appearanceSearch")
         const wallGallery = findChild(wallpapers.contentItem, "appearanceGallery")
         compare(wallGallery.count, 6)
-        wallSearch.text = "coral"
-        compare(wallGallery.count, 1)
+        verify(!findChild(wallpapers.contentItem, "appearanceSearch").visible)
+        tryCompare(wallGallery, "activeFocus", true)
+        keyClick(Qt.Key_Right)
         tryCompare(wallpapers, "selectionReady", true)
         const source = wallpapers.choice.source
         keyClick(Qt.Key_Return)
@@ -1834,19 +1834,15 @@ TestCase {
 
         preview.togglePanel("wallpapers")
         tryCompare(wallpapers, "opened", true)
-        compare(wallpapers.choice.name, "Faixas coral")
-        wallpapers.selectFile(Qt.resolvedUrl("../../preview/wallpapers/"), true)
-        tryVerify(() => wallGallery.count >= 8)
-        wallSearch.text = "synthetic-1.png"
-        tryCompare(wallGallery, "count", 1)
-        tryCompare(wallpapers, "selectionReady", true)
-        compare(wallpapers.choice.name, "synthetic-1.png")
-        keyClick(Qt.Key_Return)
+        compare(wallpapers.choice.key, String(source))
+        wallGallery.currentIndex = 0
+        tryVerify(() => wallGallery.itemAtIndex(0) !== null)
+        const clicked = wallpapers.choice.source
+        mouseClick(wallGallery.itemAtIndex(0))
         tryCompare(wallpapers, "visible", false)
-        compare(String(preview.sampleWallpaper), String(Qt.resolvedUrl("../../preview/wallpapers/synthetic-1.png")))
+        compare(String(preview.sampleWallpaper), String(clicked))
 
         preview.sampleWallpaper = Qt.resolvedUrl("../preview-26px.png")
-        wallpapers.browsing = false
         preview.togglePanel("wallpapers")
         tryCompare(wallpapers, "opened", true)
         compare(wallGallery.count, 7)

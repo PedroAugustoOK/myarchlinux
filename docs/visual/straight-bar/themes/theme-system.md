@@ -113,10 +113,13 @@ for personal images. For example, create
 BMP images or supported videos there; open the wallpaper picker for Oráculo
 in dark mode to see them. The shell does not create directories or copy, download or
 generate images. Reopen the picker after creating a previously absent folder.
-The **Pastas** browser still selects an image outside these collections.
+The repository's revised gallery (pending deployment) displays artwork without filenames, search, folder browsing
+or an Apply button. Select an image or video with the pointer, or use the arrow
+keys and Enter; selection applies after the file is validated. Loading failures
+are reported in the picker. Add personal files through the collection directory.
 
 The selected wallpaper is remembered independently per theme. An existing
-selection remains available as **Papel atual**, even if outside a collection.
+selection remains available in the gallery even if outside a collection.
 A directory theme without a saved selection uses its first supported image or
 video, or its background color if none exists; an empty collection shows a message. The previous common synthetic
 gallery remains available in the standalone visual preview; it is not assigned

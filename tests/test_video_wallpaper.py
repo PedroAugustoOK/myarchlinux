@@ -43,6 +43,17 @@ TestCase {
         compare(picker.selectionReady, false)
         picker.close()
     }
+    function test_direct_video_selection() {
+        const valid = "%s"
+        picker.entries = [{key: valid, name: "video", source: valid, video: true}]
+        let requested = ""
+        picker.wallpaperRequested.connect(source => requested = String(source))
+        picker.open()
+        tryCompare(picker, "opened", true)
+        picker.activateSelection()
+        tryCompare(picker, "opened", false, 10000)
+        compare(requested, valid)
+    }
     function test_looping_playback() {
         const c = Qt.createComponent("%s")
         compare(c.status, Component.Ready, c.errorString())
@@ -65,7 +76,7 @@ TestCase {
         tryVerify(() => finished, 10000)
     }
 }
-''' % (LAB, video.as_uri(), (root / "missing.mp4").as_uri(),
+''' % (LAB, video.as_uri(), (root / "missing.mp4").as_uri(), video.as_uri(),
        (LAB / "VideoWallpaper.qml").as_uri(), video.as_uri(),
        (LAB / "VideoWallpaper.qml").as_uri(), video.as_uri())
             (root / "tst_video.qml").write_text(test)
