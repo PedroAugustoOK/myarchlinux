@@ -1,4 +1,23 @@
-# Current task — Workspace underline indicators
+# Current task — Thicker occupied workspace underline
+
+- **Round** `workspace-occupied-underline-thickness`
+- **Status** Authorized
+- **Comparison base** `a8eef6c84cc5616dafb0d33d19719e9bc315497a` on `main`
+- **Next action** Publish this plan, then increase and verify the occupied underline.
+
+## Owner instruction
+
+> você consegue deixar um pouco mais alto a linha de quando está inativo mas com janela?
+
+The owner provided a bar screenshot and authorizes a small visual adjustment.
+Increase the occupied, unselected underline from one to two logical pixels,
+leaving the selected underline at three pixels and preserving its background,
+colors, positioning and interaction. Update the existing geometry checks and
+documentation, run the focused Qt tests and verify the reversible live reload.
+Record the results and recovery, and publish the delivery. Physical appearance
+remains for the owner to review.
+
+## Previous round — Workspace underline indicators
 
 - **Round** `workspace-underlines`
 - **Status** Deployed and verified; physical acceptance pending
