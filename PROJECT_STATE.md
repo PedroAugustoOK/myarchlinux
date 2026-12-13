@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Minimal desktop motion.** The [active round](docs/project/current-task.md)
+  covers application windows, workspace switches, the bar indicator and
+  Quickshell panel handoffs. The [motion decision](docs/decisions/0006-desktop-motion.md)
+  establishes the design philosophy.
+
 - **Picker vertical arrows.** The deployed correction makes Up and Down step
   through a single row and move between rows in larger galleries. See the
   [active round](docs/project/current-task.md) for verification, recovery and

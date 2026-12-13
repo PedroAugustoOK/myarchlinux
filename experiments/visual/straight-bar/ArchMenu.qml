@@ -93,8 +93,8 @@ Popup {
             list.currentIndex = 0
             list.positionViewAtBeginning()
         } else {
-            close()
             openRequested(entry.target)
+            close()
         }
     }
 

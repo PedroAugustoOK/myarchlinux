@@ -28,6 +28,48 @@ isolated Qt and Hyprland tests. Record the motion philosophy, review the result,
 publish and prepare a reversible live installation. The earlier picker-only
 installation approval did not cover changing the live Hyprland configuration.
 
+## Result and review
+
+The plan was published as `87a26ad`. Hyprland now uses 180 ms of short
+directional travel and fade for workspace changes. Application windows use a
+97% scale transition with 180 ms entry and 130 ms exit. Interactive layer
+windows use matching 140 ms fades, including the launcher. The outgoing layer
+is released immediately for input. A shared backdrop per output stays mapped
+as the destination takes over. The capture menu can hand off directly to the
+recording options. Screen captures still wait for the menu and its backdrop
+to clear. The bar reuses one moving marker instead of recreating the
+selection background inside each workspace cell. See the
+[motion decision](../decisions/0006-desktop-motion.md) and
+[animation guide](hyprland/animations.md).
+
+The Qt straight-bar suite reported 77 passes, including workspace marker
+movement, wheel and keyboard input, and the known Wi-Fi fixture-height failure.
+The private Hyprland 0.57.2 integration accepted the configured styles and
+passed workspace shortcuts, real virtual-keyboard input, rapid switching,
+launcher replacement, backdrop identity across handoffs and cleanup by Escape.
+The separate private geometry probe passed Escape and outside clicks for all
+panels and the launcher, four scale checks and second-output geometry. Quickshell reported
+the previously documented build/runtime mismatch in the private Quickshell
+log. These checks cover configuration and interaction, while the visual feel
+and frame pacing on the notebook still need physical review.
+
+## Live installation and rollback plan
+
+Read-only preflight found that the six installed runtime files matched the
+comparison base and that no category-specific personal animation file was
+present. After owner approval, recheck the base, delivery and current session.
+Stage `hyprland/defaults/animations.lua` and the five changed Quickshell files
+(`ArchMenu.qml`, `BarPanelSurface.qml`, `LauncherSurface.qml`, `TopBar.qml`,
+and `shell.qml`) from the delivery in copies of the installed trees, preserving
+ownership and modes. Keep the exchanged-out trees as named sibling snapshots. Exchange
+each tree atomically, notify the watched Quickshell files and validate a
+Hyprland reload. Confirm the effective animation styles, absence of configuration
+errors, Quickshell reload and preserved theme and wallpaper settings. Check
+both keyboard and outside-click dismissal. If verification fails, exchange both
+trees back, notify the watcher, reload and confirm recovery. Keep personal
+configuration and both snapshots available. Then review the visual feel on the
+physical display before tuning subsequent shell surfaces.
+
 ## Previous round — Picker arrow navigation correction
 
 ## Authorized correction — vertical arrow behavior

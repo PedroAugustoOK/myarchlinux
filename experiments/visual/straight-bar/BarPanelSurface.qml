@@ -35,25 +35,6 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-    Variants {
-        model: Quickshell.screens
-        PanelWindow {
-            required property ShellScreen modelData
-            screen: modelData
-            visible: surface.visible
-            anchors { top: true; bottom: true; left: true; right: true }
-            exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.namespace: "myarch-panel-dismiss"
-            WlrLayershell.layer: WlrLayer.Top
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            color: surface.dimBackground ? "#55000000" : "transparent"
-            MouseArea {
-                anchors.fill: parent
-                onPressed: surface.closePanel()
-            }
-        }
-    }
-
     function openPanel(requestKeyboard: bool): void {
         keyboardRequested = requestKeyboard
         visible = true

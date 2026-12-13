@@ -4,7 +4,9 @@ The floating bar shows workspaces 1–5, adding any higher numbered workspaces
 that are occupied or active. The current workspace has a filled background.
 A dot marks a workspace with windows. Empty numbers are muted. A different
 workspace marked urgent by Hyprland uses the theme's error color. The active
-workspace takes precedence over the urgent color.
+workspace takes precedence over the urgent color. One highlight slides to the
+new workspace over 180 ms while the number and accessibility state update
+immediately. Hyprland animates the desktop separately.
 
 Click a number to switch. Scrolling over the workspace group moves through
 the displayed numbers, stopping at either end. Keyboard workspace shortcuts

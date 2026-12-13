@@ -163,12 +163,25 @@ def run(labwc_root, render_node):
             shell = visual / "straight-bar/shell.qml"
             shell_process = start(["quickshell", "-n", "-p", str(shell)], "shell", env)
 
-            def namespaces():
+            def layer_entries():
                 outputs = json.loads(command("hyprctl", "-j", "layers"))
-                return {entry.get("namespace") for output in outputs.values()
-                        for layer in output["levels"].values() for entry in layer}
+                return [entry for output in outputs.values()
+                        for layer in output["levels"].values() for entry in layer]
+
+            def namespaces():
+                return {entry.get("namespace") for entry in layer_entries()}
+
+            def backdrop_addresses():
+                return {entry["address"] for entry in layer_entries()
+                        if entry["namespace"] == "myarch-panel-dismiss"}
 
             wait_for("Quickshell bar", lambda: "myarch-straight-bar" in namespaces())
+            animations, _ = json.loads(command("hyprctl", "-j", "animations"))
+            by_name = {entry["name"]: entry for entry in animations}
+            for name in ("workspaces", "workspacesIn", "workspacesOut"):
+                assert by_name[name]["style"] == "slidefade 6%", by_name[name]
+            for name in ("layersIn", "layersOut"):
+                assert by_name[name]["style"] == "fade", by_name[name]
 
             def cancel_capture(mode, child_name):
                 process = subprocess.Popen(["/usr/bin/python3", str(visual / "straight-bar/capture_action.py"), mode],
@@ -324,10 +337,11 @@ def run(labwc_root, render_node):
             wait_for("theme right arrow again", lambda: picker_state("themes")["index"] == 1)
             command("wtype", "-k", "Left")
             wait_for("theme left arrow", lambda: picker_state("themes")["index"] == 0)
-            assert command(*ipc, "panel", "toggle", "themes") == "true"
-
+            backdrop = wait_for("theme dismissal backdrop", backdrop_addresses)
             assert command(*ipc, "panel", "toggle", "wallpapers") == "true"
             wait_for("wallpaper picker", lambda: picker_state("wallpapers")["opened"] and picker_state("wallpapers")["count"] >= 3)
+            assert not picker_state("themes")["visible"]
+            assert backdrop_addresses() == backdrop
             wall_size = picker_state("wallpapers")
             assert wall_size["width"] == theme_size["width"] and 520 < wall_size["width"] <= 680, (theme_size, wall_size)
             assert abs(wall_size["height"] - theme_size["height"]) <= 2, (theme_size, wall_size)
@@ -337,12 +351,25 @@ def run(labwc_root, render_node):
             command("wtype", "-k", key)
             expected = before_index - 1 if before_index > 0 else before_index + 1
             wait_for("wallpaper arrow", lambda: picker_state("wallpapers")["index"] == expected)
+            command(*ipc, "launcher", "toggle")
+            wait_for("launcher replaces wallpaper picker", lambda: "myarch-launcher" in namespaces()
+                     and not picker_state("wallpapers")["visible"])
+            assert backdrop_addresses() == backdrop
+
+            assert command(*ipc, "panel", "toggle", "themes") == "true"
             assert command(*ipc, "panel", "toggle", "wallpapers") == "true"
+            wait_for("wallpaper picker after rapid handoff", lambda: picker_state("wallpapers")["opened"]
+                     and "myarch-launcher" not in namespaces() and not picker_state("themes")["visible"])
+            assert backdrop_addresses() == backdrop
+            time.sleep(0.3)
+            command("wtype", "-k", "Escape")
+            wait_for("Escape releases the new panel and backdrop", lambda: not picker_state("wallpapers")["visible"]
+                     and not backdrop_addresses())
             stop(seat_keyboard)
             assert command(*ipc, "theme", "apply", "oraculo-dark") == "true"
             wait_for("theme restored after picker test", lambda: theme_status()["current"] == "oraculo-dark"
                      and theme_status()["applying"] == "")
-            print("Picker dimensions and arrow keys passed in the private compositor")
+            print("Picker dimensions, arrow keys, rapid handoffs, shared backdrop and Escape passed")
 
             # Reproduce the atomic directory exchange used by deployment and
             # verify that the running shell notices the replacement.

@@ -707,6 +707,8 @@ ShellRoot {
                 { archMenu, capture, record, calendar, clipboard, wifi, bluetooth, volume, monitor, resources, shortcuts,
                     notifications, ai: agent, systemTray: tray },
                 shell.desktopAppearance ? { themes, wallpapers, energy } : {})
+            readonly property var activeSurface: launcherSurface.visible ? launcherSurface
+                : Object.values(panels).find(surface => surface.visible) ?? null
             screen: modelData
             anchors {
                 top: true
@@ -752,18 +754,20 @@ ShellRoot {
             function togglePanel(name: string, fromKeyboard: bool): bool {
                 if (!Object.keys(panels).includes(name))
                     return false
-                if (launcherSurface.visible)
-                    launcherSurface.toggle()
-
                 const target = panels[name]
+                if (target.visible) {
+                    target.closePanel()
+                    return true
+                }
+
+                // Map the destination before retiring the previous surface so the backdrop stays mapped.
+                target.openPanel(fromKeyboard)
+                if (launcherSurface.visible)
+                    launcherSurface.closePanel()
                 for (const surface of Object.values(panels)) {
                     if (surface !== target)
                         surface.closePanel()
                 }
-                if (target.visible)
-                    target.closePanel()
-                else
-                    target.openPanel(fromKeyboard)
                 return true
             }
 
@@ -858,6 +862,30 @@ ShellRoot {
                     anchors.fill: parent
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
+                }
+            }
+
+            Variants {
+                model: Quickshell.screens
+                PanelWindow {
+                    id: backdrop
+                    required property ShellScreen modelData
+                    screen: modelData
+                    visible: barWindow.activeSurface !== null
+                    anchors { top: true; bottom: true; left: true; right: true }
+                    exclusionMode: ExclusionMode.Ignore
+                    WlrLayershell.namespace: "myarch-panel-dismiss"
+                    WlrLayershell.layer: WlrLayer.Top
+                    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                    color: barWindow.activeSurface?.dimBackground ? "#55000000" : "transparent"
+                    Behavior on color {
+                        enabled: backdrop.visible
+                        ColorAnimation { duration: 140; easing.type: Easing.OutCubic }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onPressed: barWindow.activeSurface?.closePanel()
+                    }
                 }
             }
 
@@ -972,8 +1000,6 @@ ShellRoot {
                 onTriggered: {
                     if (action === "screenshot") {
                         Quickshell.execDetached([Quickshell.shellDir + "/screenshot.sh"])
-                    } else if (action === "record") {
-                        barWindow.togglePanel("record", true)
                     } else if (!captureProcess.running) {
                         captureProcess.command = ["/usr/bin/python3", Quickshell.shellDir + "/capture_action.py", action]
                         captureProcess.running = true
@@ -1014,8 +1040,12 @@ ShellRoot {
                     compact: (capture.screen?.height ?? 600) < 300
                     showPreviewShortcuts: false
                     onOpenRequested: target => {
-                        captureDelay.action = target
-                        captureDelay.restart()
+                        if (target === "record") {
+                            barWindow.togglePanel("record", true)
+                        } else {
+                            captureDelay.action = target
+                            captureDelay.restart()
+                        }
                     }
                 }
             }

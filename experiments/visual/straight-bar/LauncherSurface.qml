@@ -15,6 +15,7 @@ PanelWindow {
     property var desktopApps: []
     property string catalogError: ""
     property bool catalogReady: false
+    readonly property bool dimBackground: true
 
     visible: false
     color: "transparent"
@@ -29,29 +30,9 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-    Variants {
-        model: Quickshell.screens.filter(output => output !== surface.screen)
-        PanelWindow {
-            required property ShellScreen modelData
-            screen: modelData
-            visible: surface.visible
-            anchors { top: true; bottom: true; left: true; right: true }
-            exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.namespace: "myarch-launcher-dismiss"
-            WlrLayershell.layer: WlrLayer.Top
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            color: "#55000000"
-            MouseArea { anchors.fill: parent; onPressed: launcher.close() }
-        }
-    }
-
-    Rectangle {
+    MouseArea {
         anchors.fill: parent
-        color: "#55000000"
-        MouseArea {
-            anchors.fill: parent
-            onPressed: launcher.close()
-        }
+        onPressed: launcher.close()
     }
 
     LauncherPanel {
@@ -117,8 +98,7 @@ PanelWindow {
 
     function toggle(): void {
         if (surface.visible) {
-            launcher.close()
-            surface.visible = false
+            closePanel()
         } else {
             surface.visible = true
             Qt.callLater(() => {
@@ -126,5 +106,10 @@ PanelWindow {
                     launcher.open()
             })
         }
+    }
+
+    function closePanel(): void {
+        launcher.close()
+        surface.visible = false
     }
 }

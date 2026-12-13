@@ -146,6 +146,20 @@ Rectangle {
         clip: true
         model: bar.visibleWorkspaces
         currentIndex: bar.visibleWorkspaces.indexOf(bar.activeWorkspace)
+        highlightMoveDuration: 180
+        highlightMoveVelocity: -1
+        highlightResizeDuration: 0
+        highlight: Item {
+            objectName: "workspaceActiveBackground"
+            width: workspaces.cellWidth
+            height: bar.height
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 3
+                color: DesktopTheme.colors.selected
+            }
+        }
         onCurrentIndexChanged: {
             if (currentIndex >= 0)
                 positionViewAtIndex(currentIndex, ListView.Contain)
@@ -183,14 +197,6 @@ Rectangle {
             Keys.onSpacePressed: bar.workspaceRequested(modelData)
 
             TapHandler { onTapped: bar.workspaceRequested(cell.modelData) }
-            Rectangle {
-                objectName: "workspaceActiveBackground"
-                z: -1
-                anchors.fill: parent
-                anchors.margins: 3
-                color: DesktopTheme.colors.selected
-                visible: cell.modelData === bar.activeWorkspace
-            }
             Rectangle {
                 objectName: "workspaceOccupiedDot"
                 width: 3

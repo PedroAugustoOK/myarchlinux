@@ -13,6 +13,11 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [desktop motion round](docs/project/current-task.md) covers Hyprland
+windows and workspace changes, the bar indicator, and interactive Quickshell
+panel handoffs. Physical review guides subsequent work on individual shell
+surfaces and feedback.
+
 The owner selected Lula, Oráculo and Veredas as the only visible themes, each with light and dark variants. The [active round](docs/project/current-task.md) tracks this priority.
 
 The [Omarchy-compatible theme round](docs/project/current-task.md) supports the selected directory palettes, previews, looping video, Foot color templates, selected shell roles and Hyprland gradients. Complete compatibility remains open: other application overrides, full template semantics, advanced video transitions, external-lock detection and broader cross-version review. Icon generation is excluded by owner direction; the icon theme is Colloid.
