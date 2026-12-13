@@ -89,7 +89,37 @@
 +    }
 +    term->render.myarch_scroll.text_pending = false;
 +
-@@ -3715,0 +3803,56 @@
+@@ -3459,0 +3547,29 @@
++    /* Track cursor movement independently of normal/alternate screen content. */
++    const char *trail_env = getenv("MYARCH_FOOT_CURSOR_MS");
++    long trail_ms = trail_env ? strtol(trail_env, NULL, 10) : 180;
++    trail_ms = trail_ms < 0 ? 0 : trail_ms > 1000 ? 1000 : trail_ms;
++    bool trail_visible = term->kbd_focus && cursor.row >= 0 && cursor.row < term->rows &&
++                         cursor.col >= 0 && cursor.col < term->cols;
++    if (!trail_visible || term->render.myarch_cursor.grid != term->grid ||
++        term->render.myarch_cursor.width != term->width ||
++        term->render.myarch_cursor.height != term->height) {
++        term->render.myarch_cursor.initialized = false;
++        term->render.myarch_cursor.active = false;
++    }
++    if (trail_visible) {
++        if (term->render.myarch_cursor.initialized && trail_ms > 0 &&
++            (cursor.row != term->render.myarch_cursor.row ||
++             cursor.col != term->render.myarch_cursor.col)) {
++            term->render.myarch_cursor.from_row = term->render.myarch_cursor.row;
++            term->render.myarch_cursor.from_col = term->render.myarch_cursor.col;
++            clock_gettime(CLOCK_MONOTONIC, &term->render.myarch_cursor.start);
++            term->render.myarch_cursor.active = true;
++        }
++        term->render.myarch_cursor.row = cursor.row;
++        term->render.myarch_cursor.col = cursor.col;
++        term->render.myarch_cursor.width = term->width;
++        term->render.myarch_cursor.height = term->height;
++        term->render.myarch_cursor.grid = term->grid;
++        term->render.myarch_cursor.initialized = true;
++    }
++
+@@ -3715,0 +3832,91 @@
 +    if (term->render.myarch_scroll.previous != NULL) {
 +        struct timespec now;
 +        clock_gettime(CLOCK_MONOTONIC, &now);
@@ -146,6 +176,41 @@
 +        }
 +        }
 +    }
++    if (trail_visible && term->render.myarch_cursor.active && trail_ms > 0) {
++        struct timespec now;
++        clock_gettime(CLOCK_MONOTONIC, &now);
++        double elapsed = (now.tv_sec - term->render.myarch_cursor.start.tv_sec) * 1000.0 +
++                         (now.tv_nsec - term->render.myarch_cursor.start.tv_nsec) / 1000000.0;
++        if (elapsed < trail_ms) {
++            double remaining = 1.0 - elapsed / trail_ms;
++            int dx = (term->render.myarch_cursor.from_col - cursor.col) * term->cell_width;
++            int dy = (term->render.myarch_cursor.from_row - cursor.row) * term->cell_height;
++            uint32_t rgb = term->colors.table[5];
++            uint16_t alpha = (uint16_t)(16000 * remaining);
++            pixman_color_t color = {
++                .red = ((rgb >> 16) & 255) * alpha / 255,
++                .green = ((rgb >> 8) & 255) * alpha / 255,
++                .blue = (rgb & 255) * alpha / 255,
++                .alpha = alpha,
++            };
++            for (int i = 1; i <= 12; i++) {
++                double f = remaining * i / 12.0;
++                int x = term->margins.left + cursor.col * term->cell_width + (int)(dx * f);
++                int y = term->margins.top + cursor.row * term->cell_height + (int)(dy * f);
++                if (x >= term->margins.left && x + 2 < term->width - term->margins.right &&
++                    y >= term->margins.top && y + term->cell_height <= term->height - term->margins.bottom) {
++                    pixman_rectangle16_t rect = {x, y, 2, term->cell_height};
++                    pixman_image_fill_rectangles(PIXMAN_OP_OVER, buf->pix[0], &color, 1, &rect);
++                }
++            }
++            wl_surface_damage_buffer(term->window->surface.surf, 0, 0, buf->width, buf->height);
++            term_damage_view(term);
++            render_refresh(term);
++            if (getenv("MYARCH_FOOT_TRACE")) LOG_INFO("MYARCH_PROBE cursor frame remaining=%.2f", remaining);
++        } else {
++            term->render.myarch_cursor.active = false;
++        }
++    }
 --- a/terminal.c
 +++ b/terminal.c
 @@ -1911,0 +1912 @@
@@ -156,7 +221,7 @@
 +    term->render.myarch_scroll.text_pending = true;
 --- a/terminal.h
 +++ b/terminal.h
-@@ -719,0 +720,12 @@
+@@ -719,0 +720,19 @@
 +        struct {
 +            uint8_t *previous;
 +            int width, height, stride;
@@ -168,6 +233,13 @@
 +            uint64_t last_change_ms, suppress_until_ms;
 +            unsigned rapid_changes;
 +        } myarch_scroll;
++
++        struct {
++            int row, col, from_row, from_col, width, height;
++            const struct grid *grid;
++            struct timespec start;
++            bool initialized, active;
++        } myarch_cursor;
 +
 --- a/commands.c
 +++ b/commands.c

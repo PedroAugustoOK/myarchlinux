@@ -12,18 +12,22 @@ PROMPT = Path(__file__).resolve().parents[1] / "config/bash/myarch-prompt.bash"
 
 
 class FootPrompt(unittest.TestCase):
-    def session(self, term):
+    def session(self, term, preview=False):
         with tempfile.TemporaryDirectory() as directory:
             rc = Path(directory) / "bashrc"
             rc.write_text(f'PS1="BASE> "\nsource "{PROMPT}"\n')
             master, slave = pty.openpty()
             env = {**os.environ, "HOME": directory, "TERM": term, "HISTFILE": "/dev/null"}
+            env.pop("MYARCH_FOOT_MINFLAIR_PREVIEW", None)
+            if preview:
+                env["MYARCH_FOOT_MINFLAIR_PREVIEW"] = "1"
+                subprocess.run(["git", "init", "-q", "-b", "preview-branch", directory], check=True)
             process = subprocess.Popen(["/usr/bin/bash", "--noprofile", "--rcfile", str(rc), "-i"],
-                                       stdin=slave, stdout=slave, stderr=slave, env=env, start_new_session=True)
+                                       stdin=slave, stdout=slave, stderr=slave, env=env, cwd=directory, start_new_session=True)
             os.close(slave)
             try:
                 result = b""
-                target = "❯".encode() if term == "foot" else b"BASE> "
+                target = ("" if preview else "❯").encode() if term == "foot" else b"BASE> "
                 deadline = time.monotonic() + 5
                 while target not in result and time.monotonic() < deadline:
                     if select.select([master], [], [], .1)[0]:
@@ -49,6 +53,11 @@ class FootPrompt(unittest.TestCase):
         result = self.session("foot")
         self.assertEqual(result.count(b"\x1b[2K"), 4)
         self.assertIn("━━━━━━━━━━━━━━".encode(), result)
+
+    def test_preview_prompt_shows_git_and_accepts_commands(self):
+        result = self.session("foot", preview=True)
+        self.assertIn(b"preview-branc", result)
+        self.assertIn("󰉋".encode(), result)
 
     def test_other_terminal_keeps_original_prompt(self):
         result = self.session("xterm-256color")

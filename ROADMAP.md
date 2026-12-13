@@ -13,7 +13,7 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
-The [Foot appearance](docs/project/terminal.md) is deployed. The [renderer study](docs/audits/foot-renderer-animation-study.md) records a separate timed Foot animation preview. Alternate-screen, active-selection, high-rate and sub-line touchpad behavior remain open. Physical visual review remains open.
+The [Foot appearance](docs/project/terminal.md) is deployed. The [renderer study](docs/audits/foot-renderer-animation-study.md) records a separate timed Foot animation preview. The updated separate preview includes a cursor trail and Minflair-inspired prompt and font. Physical visual review, active-selection during animation, high-rate and sub-line touchpad behavior remain open.
 
 The [clipboard image preview repair](docs/project/current-task.md) is deployed. Physical image, copy, paste and update verification remains open.
 

@@ -69,3 +69,38 @@ The XML is MIT licensed by Josef Gajdusek, contains its copyright and license,
 and matches [wlr-protocols revision b010a03](https://github.com/swaywm/wlr-protocols/blob/b010a03648b88d143236de193bddbfea0c08bc84/unstable/wlr-virtual-pointer-unstable-v1.xml),
 SHA-256 `3ff6d540be0bc5228195bf072bde42117ea17945a5c2061add5d3cf97d6bb524`.
 The program and its generated protocol files stay in a disposable directory.
+
+## Minflair-inspired cursor and appearance preview
+
+The timed patch also draws a theme-colored cursor trail for 180 ms when a
+focused cursor moves, including in the alternate screen. The logical cursor
+is not delayed. The trail schedules full-view repainting and fades as it
+contracts. `MYARCH_FOOT_CURSOR_MS` sets the duration from 0 to 1000 ms; zero
+disables it. The trace flag also logs cursor frames. This is an independent
+implementation inspired by Minflair's Kitty setting, not a copy of Kitty or
+Minflair code. Input focus, screen changes and resizing reset the trail.
+
+The launcher preview selects JetBrainsMono Nerd Font at 11 points, 16-pixel
+padding and a preview-only two-line Bash prompt with themed user and directory
+pills and a Git branch label. It is inspired by the Minflair Starship prompt,
+not a Starship implementation. The label is truncated to 13 characters and
+omits detached-HEAD and Git status details. Other shells retain their own
+prompt. The preview environment variable selects the alternate prompt in the
+shared Bash prompt file; ordinary Foot continues to use the existing prompt.
+
+The updated preview binary has SHA-256
+`cab3d1e840cebaea45ea8daf1fdbb10690c6a18bc80b17672a42fe1a14eae4a6`.
+The prior binary, launcher entry and Bash prompt were backed up under
+`~/.local/state/myarchlinux/backups/foot-minflair-preview-TpHBeIR5/` as
+`foot`, `entry.desktop` and `bash-prompt.bash`. To revert this preview, first
+check for subsequent user edits, then restore those three files to their
+corresponding paths in the previous section and `~/.config/myarchlinux/`.
+Existing terminal windows continue running their original executable.
+
+`tests/wayland/foot_cursor_trail.py` captures intermediate and settled frames
+in a private Labwc session for normal and alternate screens using an extended
+800 ms duration. This establishes an observable synthetic effect, not its
+perceived visibility at the 180 ms default. Full view repaints, cursor overlays,
+combinations with selection or scrolling, IME, multi-output behavior, real
+input latency and battery use need additional review. The preview remains an
+experimental debug build and is not an Arch package replacement.
