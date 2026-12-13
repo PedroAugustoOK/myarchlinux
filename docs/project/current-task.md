@@ -1,9 +1,9 @@
 # Current task — Minimal desktop motion
 
 - **Round** `minimal-desktop-motion`
-- **Status** Reviewed and published. Live installation awaits owner authorization.
+- **Status** Deployed and verified. Physical motion review remains open.
 - **Comparison base** `ae792dddcdef9462668802b4763837c9a6bd33fe` on `main`
-- **Next actor** Owner can authorize the staged Hyprland and Quickshell update.
+- **Next action** Review motion on the physical display before tuning additional surfaces.
 - **Delivery** `cc76fff905614ee262562a252d07dfbf6794cef3` on `main`
 
 ## Owner instruction
@@ -61,22 +61,39 @@ require the missing `magick` executable. The skips required the external
 Minflair audit inputs. Both private Wayland probes completed successfully.
 `git diff --check` passed.
 
-## Live installation and rollback plan
+## Live installation and rollback
 
-Read-only preflight found that the six installed runtime files matched the
-comparison base and that no category-specific personal animation file was
-present. After owner approval, recheck the base, delivery and current session.
-Stage `hyprland/defaults/animations.lua` and the five changed Quickshell files
-(`ArchMenu.qml`, `BarPanelSurface.qml`, `LauncherSurface.qml`, `TopBar.qml`,
-and `shell.qml`) from the delivery in copies of the installed trees, preserving
-ownership and modes. Keep the exchanged-out trees as named sibling snapshots. Exchange
-each tree atomically, notify the watched Quickshell files and validate a
-Hyprland reload. Confirm the effective animation styles, absence of configuration
-errors, Quickshell reload and preserved theme and wallpaper settings. Check
-both keyboard and outside-click dismissal. If verification fails, exchange both
-trees back, notify the watcher, reload and confirm recovery. Keep personal
-configuration and both snapshots available. Then review the visual feel on the
-physical display before tuning subsequent shell surfaces.
+The owner approved the installation and gave standing authorization for
+project work. The [workflow](CHATGPT.md#standing-owner-authorization) preserves
+the instruction verbatim.
+
+All six installed runtime files matched the comparison base. The updated
+Hyprland module and five Quickshell files were staged in copies of the
+installed trees. The two trees were exchanged individually using
+`renameat2(RENAME_EXCHANGE)`. The previous trees are preserved beside the
+live ones under `/usr/local/share/myarchlinux/experiments/visual/`:
+
+- `.hyprland-motion-eggledcf`
+- `.straight-bar-motion-7k7nkduv`
+
+Hyprland reloaded without configuration errors. Its running animation table
+reported the expected `myarchMotion` curve, 97% application window scaling,
+6% workspace travel and matching layer fades. Quickshell logged
+`Configuration Loaded` at 14:27:01 after notifying the moved QML files, and all
+six installed files matched the delivery. IPC replaced themes with wallpapers,
+then with the launcher, while the same dismissal backdrop stayed mapped.
+The backdrop disappeared on close. The active theme and desktop settings
+file were verified before and after the checks. Physical keyboard and pointer
+input were exercised in the previously reported private compositor through
+virtual devices. Live verification used IPC and layer inspection.
+
+To roll back, compare and preserve later changes first. Exchange `hyprland`
+and `straight-bar` with their respective snapshots, notify the exchanged-out
+QML files watched by Quickshell and use `hyprctl reload` for Hyprland. Verify
+the animation table, compositor errors and shell IPC. The
+[exchange example](../visual/straight-bar/themes/theme-system.md#validation-and-recovery)
+shows the atomic operation. Use the two snapshot paths above and retain both
+versions. Physical frame pacing and visual acceptance remain open.
 
 ## Previous round — Picker arrow navigation correction
 
