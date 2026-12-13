@@ -88,3 +88,15 @@ safety tests; then broaden real-theme rendering and cross-version coverage.
 The owner can review the current palette/preview implementation on the physical
 session. Do not label the system fully compatible until those remaining tasks
 are implemented and validated.
+
+## Owner-authorized continuation
+
+> Implemente o resto do trabalho restante.
+
+Continue the same round: implement and verify remaining theme-format support,
+including animated backgrounds, safe application-specific theme data, template
+and icon-palette support, migration of existing built-in themes, and expanded
+compatibility coverage. Preserve personal configurations and existing images;
+use isolated fixtures and a reversible live deployment. Record tested support
+and any remaining limitations precisely. The user has not requested new theme
+artwork. Publish this plan before continuing implementation.
