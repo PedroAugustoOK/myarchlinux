@@ -1,9 +1,11 @@
 # Current task — Workspace underline indicators
 
 - **Round** `workspace-underlines`
-- **Status** Authorized
+- **Status** Deployed and verified; physical acceptance pending
 - **Comparison base** `ef2fad2521d425a3781831c371864ff5e1ab1ec5` on `main`
-- **Next action** Implement and verify the workspace underline states against the owner's reference.
+- **Published plan** `703eda6` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner reviews the underline thickness, spacing and motion on the physical display.
 
 ## Owner instruction
 
@@ -27,6 +29,52 @@ keyboard and pointer behavior. Test in Qt and private Wayland, preserve the
 installed shell for recovery, verify live reload and publish the result.
 The owner-supplied image remains local; its independent redistribution rights
 have not been established. Publish this plan before implementation.
+
+## Result, verification and review
+
+The former three-pixel occupied dots are replaced by full-cell, one-pixel
+underlines for occupied but unselected workspaces. Adjacent lines meet. The
+selected workspace has a three-pixel accent underline, even when it is empty;
+the line moves with the existing 180 ms selection background. The background,
+readable theme colors, urgent state, visible-workspace rules, click, wheel and
+keyboard interactions remain in place. An urgent occupied workspace uses its
+readable error color; selection takes precedence.
+
+Focused Qt checks passed for selected-empty, occupied, adjacent, urgent and
+workspace 10 states, line dimensions, position, theme colors, click, wheel and
+keyboard activation. The separate straight-bar preview suite passed 82 Qt
+cases; the later workspace-10 addition was rerun in the focused suite. A private
+Hyprland and Quickshell run created a window on workspace 1, selected an empty
+workspace 2 and verified the thin and thick line geometry, including the
+settled highlight position. The private capture matched the supplied line
+arrangement. The full private compositor configuration, theme transitions and
+input probes also passed. Physical input, real urgency and multi-output review
+remain open.
+
+The full Python suite completed 147 tests with two failing wrappers and three
+skips. The Island preview checks again reported the previously recorded
+notification resize-focus and notification font-geometry failures. The same
+run also reported a compact focus-and-scroll mismatch (5 versus 7); its isolated
+rerun passed. Its cause is unconfirmed, and the full suite is not clean. The
+straight-bar Qt cases passed in that full run.
+
+The installed bar matched the reviewed source. The current TopBar inode was
+confirmed as watched before the atomic shell-tree exchange. Notifying the old
+watched component produced `Reloading configuration` and `Configuration
+Loaded` at 17:05:22. A bar-only live capture showed the thick selected line and
+thin occupied line; the current Oráculo light theme, folder icon adapter and
+desktop settings digest remained unchanged. Hyprland reported no configuration
+errors. This does not replace the owner's physical motion and appearance
+review.
+
+## Recovery
+
+The previous installed shell tree is retained at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-fm8atrqb/straight-bar`.
+Before restoring, compare and preserve later changes. Atomically exchange the
+installed tree with its snapshot, notify the `TopBar.qml` inode watched by the
+running Quickshell, and verify the reload log, bar and theme IPC. Keep both
+trees and personal settings.
 
 ## Previous round — Theme-colored Colloid folders
 

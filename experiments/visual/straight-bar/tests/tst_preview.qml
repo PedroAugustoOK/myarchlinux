@@ -3092,20 +3092,53 @@ TestCase {
         const active = list.itemAtIndex(1)
         const urgent = list.itemAtIndex(3)
         const marker = list.highlightItem
+        const activeLine = findChild(marker, "workspaceActiveLine")
+        const urgentLine = findChild(urgent, "workspaceOccupiedLine")
+        const activeOccupiedLine = findChild(active, "workspaceOccupiedLine")
         verify(marker?.visible)
         tryCompare(marker, "x", active.x)
-        verify(findChild(active, "workspaceOccupiedDot").visible)
-        verify(findChild(urgent, "workspaceOccupiedDot").visible)
-        verify(!findChild(list.itemAtIndex(0), "workspaceOccupiedDot").visible)
+        verify(activeLine.visible)
+        compare(activeLine.height, 3)
+        compare(activeLine.width, active.width)
+        compare(String(activeLine.color), String(bar.activeColor))
+        verify(!activeOccupiedLine.visible)
+        verify(urgentLine.visible)
+        compare(urgentLine.height, 1)
+        compare(urgentLine.width, urgent.width)
+        compare(String(urgentLine.color), String(urgent.color))
+        verify(!findChild(list.itemAtIndex(0), "workspaceOccupiedLine").visible)
+        bar.occupiedWorkspaces = [1, 2, 4, 7]
+        const firstLine = findChild(list.itemAtIndex(0), "workspaceOccupiedLine")
+        verify(firstLine.visible)
+        compare(firstLine.width, list.itemAtIndex(0).width)
+        compare(firstLine.mapToItem(list.contentItem, firstLine.width, 0).x,
+                activeLine.mapToItem(list.contentItem, 0, 0).x)
         compare(urgent.color, Appearance.DesktopTheme.colors.error)
         mouseWheel(list, list.width / 2, list.height / 2, 0, -120, Qt.NoButton, Qt.NoModifier)
         tryCompare(bar, "activeWorkspace", 3)
         compare(list.highlightItem, marker)
         tryCompare(marker, "x", list.itemAtIndex(2).x)
+        verify(activeLine.visible) // The selected workspace is empty.
+        verify(activeOccupiedLine.visible)
+        compare(activeOccupiedLine.height, 1)
+        compare(firstLine.mapToItem(list.contentItem, firstLine.width, 0).x,
+                activeOccupiedLine.mapToItem(list.contentItem, 0, 0).x)
+        verify(!findChild(list.itemAtIndex(2), "workspaceOccupiedLine").visible)
         mouseWheel(list, list.width / 2, list.height / 2, 0, 120, Qt.NoButton, Qt.NoModifier)
         tryCompare(bar, "activeWorkspace", 2)
         mouseMove(urgent, urgent.width / 2, urgent.height / 2)
         compare(bar.hoveredStatusItem, null)
+        bar.activeWorkspace = 4
+        tryCompare(marker, "x", urgent.x)
+        verify(!urgentLine.visible)
+        compare(String(urgent.color), String(bar.activeColor))
+        compare(String(activeLine.color), String(bar.activeColor))
+        bar.occupiedWorkspaces = [1, 2, 10]
+        bar.activeWorkspace = 10
+        tryVerify(() => list.itemAtIndex(5) !== null && list.itemAtIndex(5).text === "10")
+        tryVerify(() => !!list.highlightItem && list.highlightItem.x === list.itemAtIndex(5).x)
+        verify(findChild(list.highlightItem, "workspaceActiveLine").visible)
+        verify(!findChild(list.itemAtIndex(5), "workspaceOccupiedLine").visible)
     }
 
     function test_workspace_activation() {
@@ -3128,6 +3161,15 @@ TestCase {
         tryCompare(bar, "activeWorkspace", 3)
         compare(empty.Accessible.checked, true)
         compare(empty.color, bar.activeColor)
+        const compactSelected = findChild(workspaces.highlightItem, "workspaceActiveLine")
+        verify(compactSelected.visible)
+        compare(compactSelected.height, 3)
+        compare(compactSelected.width, empty.width)
+        const compactOccupied = findChild(workspaces.itemAtIndex(1), "workspaceOccupiedLine")
+        verify(compactOccupied.visible)
+        compare(compactOccupied.height, 1)
+        compare(compactOccupied.width, workspaces.itemAtIndex(1).width)
+        verify(!findChild(empty, "workspaceOccupiedLine").visible)
         compare(bar.occupiedWorkspaces, [2, 4, 7])
 
         const occupied = workspaces.itemAtIndex(5)
@@ -3153,6 +3195,8 @@ TestCase {
         const awake = findChild(preview, "stayAwakeIndicator")
         const recording = findChild(preview, "recordingIndicatorDot")
         const workspaces = findChild(preview, "workspaces")
+        bar.activeWorkspace = 2
+        bar.occupiedWorkspaces = [1, 2]
         function luminance(c) {
             function linear(x) { return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4) }
             return 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b)
@@ -3172,6 +3216,8 @@ TestCase {
             verify(ratio(bar.activeColor, selected) >= 4.49, name + " selected workspace")
             tryVerify(() => workspaces.itemAtIndex(0) !== null)
             compare(workspaces.itemAtIndex(0).opacity, 1)
+            compare(String(findChild(workspaces.itemAtIndex(0), "workspaceOccupiedLine").color), String(bar.emptyColor))
+            compare(String(findChild(workspaces.highlightItem, "workspaceActiveLine").color), String(bar.activeColor))
             compare(String(date.color), String(bar.emptyColor))
             compare(String(recording.color), String(awake.indicatorColor))
         }

@@ -6,6 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Workspace underlines.** Occupied workspaces have thin joined lines and the
+  selected workspace has a thicker moving line, including when empty. The
+  colored background remains. Qt, private Hyprland and live bar checks passed;
+  physical interaction review remains open. See the
+  [active round](docs/project/current-task.md).
+
 - **Theme-colored folders.** Colloid folder artwork follows each palette's
   accent through folder-only inherited icon variants; other icons remain from
   the original Colloid. Six variants passed private Nautilus and GTK lookup

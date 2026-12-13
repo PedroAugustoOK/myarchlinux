@@ -1,12 +1,21 @@
 # Workspace indicators
 
 The floating bar shows workspaces 1–5, adding any higher numbered workspaces
-that are occupied or active. The current workspace has a filled background.
-A dot marks a workspace with windows. Empty numbers are muted. A different
-workspace marked urgent by Hyprland uses the theme's error color. The active
-workspace takes precedence over the urgent color. One highlight slides to the
-new workspace over 180 ms while the number and accessibility state update
-immediately. Hyprland animates the desktop separately.
+that are occupied or active. The selected workspace has a filled background
+and a three-logical-pixel underline, even when it has no windows. Other
+workspaces with windows have a one-logical-pixel muted underline; adjacent
+occupied lines meet. Empty, unselected workspaces have no underline and use
+muted numbers. A different workspace marked urgent by Hyprland uses a readable
+adaptation of the theme's error color for its number and occupied line. The selected workspace
+takes precedence over the urgent color. One highlight and its thicker line
+slide to the new workspace over 180 ms while the number and accessibility
+state update immediately. Hyprland animates the desktop separately.
+
+The owner's workspace-line proposal was inspected in Downloads on December 13,
+2026 (SHA-256 `63ca5c9a1a2df8ed48cc8bcd1cc131878f2422ef2ebdffc4e1de5854c75a0ad9`).
+The project retains the themed selection background alongside the new lines.
+The source image remains local because independent redistribution rights have
+not been established.
 
 Click a number to switch. Scrolling over the workspace group moves through
 the displayed numbers, stopping at either end. Keyboard workspace shortcuts
@@ -20,14 +29,17 @@ preserves the earlier preview behavior and its evidence.
 
 ## Verification and recovery
 
-The Qt fixture test covers active, empty, occupied and urgent states, wheel
-navigation and click/keyboard activation. Current workspace cells have no hover
-handler or preview layer; obsolete private compositor preview hooks were removed.
-Urgency propagation from a real application and physical pointer/keyboard
-interaction remain for acceptance.
+The Qt fixture checks selected-empty, occupied, adjacent, urgent and workspace
+10 states, line geometry, all six theme colors, wheel navigation and
+click/keyboard activation. A private Hyprland test created a real window on one
+workspace and selected an empty neighboring workspace; it checked both line
+thicknesses and the highlight position. A capture of the live bar showed the
+selected and occupied lines. Current workspace cells have no hover handler or
+preview layer. Urgency propagation from a real application and physical
+pointer/keyboard interaction remain for acceptance.
 
 The prior deployed shell is saved at
-`/usr/local/share/myarchlinux/resource-backups/shortcut-window-t6scjbst/straight-bar`.
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-fm8atrqb/straight-bar`.
 Compare and preserve later changes before recovery. Use the
 [snapshot exchange procedure](themes/theme-system.md#validation-and-recovery)
 with that backup and `names = ('straight-bar',)`. Trigger the old TopBar.qml

@@ -47,6 +47,9 @@ def run(labwc_root, render_node):
         shutil.copytree(SOURCE, visual / "hyprland")
         shutil.copytree(VISUAL_SOURCE / "straight-bar", visual / "straight-bar")
         shutil.copytree(VISUAL_SOURCE / "preview/wallpapers", visual / "preview/wallpapers")
+        test_bar = visual / "straight-bar/TopBar.qml"
+        test_bar.write_text(test_bar.read_text().replace(
+            '    id: bar\n', '    id: bar\n    readonly property alias testWorkspaces: workspaces\n', 1))
         # Test-only IPC exposes synthetic panel state; it never enters the deployed shell.
         test_shell = visual / "straight-bar/shell.qml"
         qml = test_shell.read_text()
@@ -82,6 +85,21 @@ def run(labwc_root, render_node):
             return JSON.stringify({background: String(bar.color), foreground: String(bar.foreground),
                 active: String(bar.activeColor), muted: String(bar.emptyColor),
                 indicator: String(bar.indicatorColor), selected: DesktopTheme.colors.selected})
+        }
+        function workspaceState(): string {
+            const bar = shell.currentBar.testBar
+            const list = bar.testWorkspaces
+            const marker = list.highlightItem
+            const activeLine = marker?.children.find(item => item.objectName === "workspaceActiveLine")
+            const cells = Array.from(bar.visibleWorkspaces).map((id, index) => {
+                const cell = list.itemAtIndex(index)
+                const line = cell?.children.find(item => item.objectName === "workspaceOccupiedLine")
+                return {id, x: cell?.x, visible: line?.visible ?? false,
+                    height: line?.height, width: line?.width}
+            })
+            return JSON.stringify({active: bar.activeWorkspace, occupied: Array.from(bar.occupiedWorkspaces),
+                markerX: marker?.x, activeLine: {visible: activeLine?.visible ?? false,
+                    height: activeLine?.height, width: activeLine?.width}, cells})
         }
         function state(): string {
             const bar = shell.currentBar
@@ -219,6 +237,40 @@ def run(labwc_root, render_node):
                      command("hyprctl", "getoption", "general:col:active_border"))
             ipc = ("quickshell", "ipc", "-p", str(shell), "call")
             wait_for("Quickshell IPC", lambda: command("quickshell", "ipc", "-p", str(shell), "show"))
+            def workspace_state():
+                return json.loads(command(*ipc, "shortcutTest", "workspaceState"))
+
+            assert command("hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "1" })') == "ok"
+            foot_workspace = start(["foot", "-a", "myarch-workspace-probe", "/usr/bin/sleep", "60"],
+                                   "workspace-probe", env)
+            wait_for("private workspace window", lambda: any(
+                item.get("class") == "myarch-workspace-probe" and item.get("workspace", {}).get("id") == 1
+                for item in json.loads(command("hyprctl", "-j", "clients"))))
+            wait_for("occupied selected workspace", lambda: (s := workspace_state())["active"] == 1
+                     and 1 in s["occupied"] and s["activeLine"]["visible"] and s["activeLine"]["height"] == 3)
+            assert command("hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "2" })') == "ok"
+            def empty_selected_with_occupied_neighbor():
+                state = workspace_state()
+                cells = {cell["id"]: cell for cell in state["cells"]}
+                if (state["active"] == 2 and 1 in state["occupied"] and 2 not in state["occupied"]
+                        and state["activeLine"]["visible"] and state["activeLine"]["height"] == 3
+                        and cells.get(1, {}).get("visible") and cells[1]["height"] == 1
+                        and state.get("markerX") is not None and cells.get(2, {}).get("x") is not None
+                        and abs(state["markerX"] - cells[2]["x"]) < 0.5):
+                    return state
+                return None
+            wait_for("empty selected workspace and occupied neighbor", empty_selected_with_occupied_neighbor)
+            capture_dir = os.environ.get("MYARCH_WORKSPACE_CAPTURE_DIR")
+            if capture_dir:
+                output = next(entry for entry in layer_entries() if entry.get("namespace") == "myarch-straight-bar")
+                region = f'{output["x"]},{output["y"]} {output["w"]}x{output["h"]}'
+                subprocess.run(["grim", "-g", region, str(Path(capture_dir) / "workspace-bar.png")],
+                               env=env, check=True, timeout=5)
+            stop(foot_workspace)
+            wait_for("workspace probe closed", lambda: not any(
+                item.get("class") == "myarch-workspace-probe" for item in json.loads(command("hyprctl", "-j", "clients"))))
+            assert command("hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "1" })') == "ok"
+            print("Selected empty workspace and occupied neighbor underlines passed in private Hyprland")
             def shortcut_state():
                 return json.loads(command(*ipc, "shortcutTest", "state"))
 

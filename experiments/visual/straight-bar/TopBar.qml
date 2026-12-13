@@ -187,6 +187,16 @@ Rectangle {
                 anchors.margins: 3
                 color: DesktopTheme.colors.selected
             }
+
+            Rectangle {
+                objectName: "workspaceActiveLine"
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 3
+                height: 3
+                color: bar.activeColor
+            }
         }
         onCurrentIndexChanged: {
             if (currentIndex >= 0)
@@ -226,14 +236,14 @@ Rectangle {
 
             TapHandler { onTapped: bar.workspaceRequested(cell.modelData) }
             Rectangle {
-                objectName: "workspaceOccupiedDot"
-                width: 3
-                height: 3
-                anchors.horizontalCenter: parent.horizontalCenter
+                objectName: "workspaceOccupiedLine"
+                anchors.left: parent.left
+                anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 3
-                color: cell.color
-                visible: bar.occupiedWorkspaces.includes(cell.modelData)
+                height: 1
+                color: bar.urgentWorkspaces.includes(cell.modelData) ? cell.color : bar.emptyColor
+                visible: bar.occupiedWorkspaces.includes(cell.modelData) && cell.modelData !== bar.activeWorkspace
             }
 
             Rectangle {
