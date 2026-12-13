@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Foot visual design.** The [active round](docs/project/current-task.md) records the separate Foot animation preview and isolated validation. The standard Foot stays selected.
+- **Foot visual design.** The [active round](docs/project/current-task.md) records the preview, the reported visibility issue and a source comparison with Minflair. The standard Foot stays selected.
 
 - **Clipboard responsiveness.** The [clipboard preview round](https://github.com/PedroAugustoOK/myarchlinux/blob/69e7641/docs/project/current-task.md) records immediate image preview requests and a bounded open-panel cache, deployed and awaiting physical review.
 

@@ -60,3 +60,10 @@ Installed the tested preview as `~/.local/share/myarchlinux/foot-animated-previe
 ## Review, recovery and exact next action
 
 The preview is available as **Foot animado (prévia)** in the app launcher. The normal Foot and Super+Enter remain unchanged. Compare the two newly created paths against the recorded binary hash and local edits before retiring them; no removal of the Arch package or terminal configuration is needed. The [experiment guide](../../experiments/foot-animation/README.md#timed-preview) records the source license, options, tests and limitations. Next perform physical visual review using the preview, then resolve alternate-screen, mouse/touchpad, selection during movement, IME, partial-region rendering and latency/battery measurements before considering the default terminal.
+
+## Owner feedback and Minflair comparison
+
+> não vi nenhuma animação no terminal.
+> Veja o que essas dots fazem com o terminal e o que é possível fazer com o nosso. (https://github.com/t4lentles5/minflair)
+
+The [comparison](../audits/minflair-terminal-comparison.md) records the inspected Minflair revision, its Kitty cursor trail, themed Starship prompt, compositor transitions and separate package-manager console. It distinguishes source findings from tests. Confirmed the MyArch preview binary is unchanged and the standard terminal remains `foot.desktop`; no current Foot process was visible, so the user's earlier launch route is unknown. Repeated synthetic tests against the installed preview, including a separate 500 ms visual-frame test. The current prototype does not implement the cursor trail present in Minflair and the physical visibility of its 90 ms effects remains unverified. No terminal settings were changed during this comparison. Next create and test a Foot cursor-trail prototype if the owner wants that effect, and separately address the current preview's visibility without assuming every fast output should be animated.
