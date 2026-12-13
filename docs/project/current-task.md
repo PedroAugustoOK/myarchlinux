@@ -1,4 +1,29 @@
-# Current task — Menu visual and keyboard review
+# Current task — Light-theme readability
+
+- **Round** `light-theme-readability`
+- **Status** Authorized
+- **Comparison base** `0972d573eba9defed2476cdd7141015538588a98` on `main`
+- **Next action** Measure and correct bar and Neovim readability in all three light variants, then verify and deploy reversibly.
+
+## Owner instruction
+
+> agora vamos revisar detalhes dos temas.
+> Em temas brancos certos textos da bar e do nvim ficam ilegíveis.
+> Rfine os temas.
+
+The owner authorizes refinement of the existing themes, focused on text and
+status readability in the bar and Neovim. Inspect the actual three light and
+dark variants, palette consumers and live editor integration. Measure relevant
+foreground/background pairs, fix confirmed fixed-color and editor-mode issues,
+and review syntax, diagnostics, editor surfaces, bar states and light/dark
+transitions without replacing the chosen palettes or personal configuration.
+Exercise all six variants with isolated contrast and Neovim checks, test theme
+updates and representative UI rendering, preserve installed and personal files
+before reversible deployment, and verify the current theme and editor update.
+Record measurements, limitations, recovery and owner review. Publish this
+plan before implementation.
+
+## Previous round — Menu visual and keyboard review
 
 - **Round** `menu-coherence-navigation`
 - **Status** Deployed and verified; physical acceptance pending
