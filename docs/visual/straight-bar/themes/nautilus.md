@@ -3,7 +3,8 @@
 The notebook uses official Arch `nautilus` 51.2-1 and `nautilus-python`
 4.2.0-1, with GTK 4.24.2 and libadwaita 1.10.0. `Super+Shift+F` opens the
 selected file manager, currently Nautilus,
-`inode/directory` resolves to its desktop entry. The GNOME icon theme uses the base `Colloid` icon theme for every MyArch palette. The package dependency
+`inode/directory` resolves to its desktop entry. Folder-color variants inherit
+all other icons from the base `Colloid` icon theme. The package dependency
 closure includes GVfs, UDisks and Localsearch;
 the Arch `xdg-user-dirs` package also installs its normal user-session target
 link. These are package dependencies or package defaults, not MyArch services.
@@ -28,9 +29,27 @@ sidebar, dialogs, popovers, cards and accent.
 
 ## Folder colors
 
-The current owner direction fixes icons to `Colloid` for all themes. The
-following table records the earlier implementation and is retained as history;
-the variants are no longer selected automatically.
+MyArch generates a folder-only icon theme from the locally installed Colloid
+artwork using the active palette's accent. Lula, Oráculo and Veredas therefore
+use red, blue and green folders respectively, with the accent of their selected
+light or dark variant. Ordinary application, action, device and other icons
+continue to resolve through `Colloid`. The original small monochrome folder
+drawings and symbolic icons remain unchanged where the base has no color to
+replace. The Quickshell launcher retains its explicit Colloid icon theme.
+
+Generated names include the accent and a fingerprint of the source artwork.
+Each directory contains only the folder override, an icon-theme index inheriting
+`Colloid`, the installed Colloid GPLv3 license and a modification notice. The
+source installation and any existing icon directories are never overwritten.
+If Colloid or its compatible artwork/license is missing, MyArch keeps the base
+Colloid when available or leaves the current icon setting untouched; the
+theme status reports folder icons unavailable. Existing generated variants are
+retained, including after a failed theme application. Compare and review their
+consumers before removing them.
+
+The following table records the earlier full-theme variants as history. Those
+variants are not selected: comparison with the installed base found differences
+outside folder icons.
 
 | MyArch theme | Colloid variant | Folder base color |
 | --- | --- | --- |
@@ -42,11 +61,8 @@ the variants are no longer selected automatically.
 | Coral | `MyArch-Colloid-Pink-Catppuccin` | `#f4b8e4` |
 
 The theme helper sets the GNOME icon theme for the session, so other GTK
-applications that follow this setting may also use the corresponding icons.
-The Quickshell launcher retains its explicitly selected Colloid icon theme.
-The helper verifies that `Colloid` has an index and a readable folder icon and
-leaves the existing setting untouched if Colloid is unavailable. Legacy icon
-metadata is validated but does not select a variant.
+applications that follow this setting can also display the matching folders.
+Legacy icon metadata does not select an old full variant.
 
 The five additional variants were generated in an isolated staging directory
 from [Colloid source at `ceac6608ecd0e40025cbc2ebbd32bf0e0f4ebc6a`](https://github.com/vinceliuice/Colloid-icon-theme/tree/ceac6608ecd0e40025cbc2ebbd32bf0e0f4ebc6a)
@@ -78,8 +94,8 @@ execution, screenshot and image analysis; this is an observation, not a
 zero-latency guarantee. A DRM render node and isolated Labwc tree are required.
 The owner can review the running window and switch themes in the actual session.
 
-The folder-color test additionally uses `--icons-root PATH_TO_VARIANTS` and a
-private dconf service whose environment is checked before use. It compared
+The earlier folder-color test used full variants and a private dconf service.
+It compared
 rendered Lavender and Aurora folder pixels while retaining the same process and
 window across three theme changes; screenshots and image analysis were included
 in the observed 0.831–0.848-second test times. The existing live Nautilus window
@@ -89,6 +105,13 @@ the real session's icon setting; the original `Colloid` value was restored
 before the test was corrected and repeated. The test now also checks that its
 D-Bus daemon belongs to the private `dbus-run-session` before changing the
 activation environment.
+
+The current folder-only test uses `--icons-root PATH_TO_COLLOID_INSTALLATION`
+with its own checked D-Bus and dconf services. It verifies all six paired
+theme accents in a real Nautilus window, keeps the same process and window,
+and compares several non-folder GTK icon lookups with the base Colloid paths
+at multiple sizes and scales 1 and 2. Small folder glyphs match the originals. A test fixture
+also checks collisions, invalid sources, concurrent creation and rollback.
 
 ## Recovery
 

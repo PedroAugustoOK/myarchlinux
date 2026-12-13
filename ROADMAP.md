@@ -13,6 +13,10 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [folder-color round](docs/project/current-task.md) connects the six theme
+accents to Colloid folder-only variants while inheriting all other icons from
+Colloid. Physical acceptance remains open.
+
 The [light-theme readability round](docs/project/current-task.md) corrects
 bar and Neovim text contrast across the six paired themes. Physical and
 broader plugin-surface acceptance remain open.
@@ -48,7 +52,7 @@ surfaces and feedback.
 
 The owner selected Lula, Oráculo and Veredas as the only visible themes, each with light and dark variants. The [active round](docs/project/current-task.md) tracks this priority.
 
-The [Omarchy-compatible theme round](docs/project/current-task.md) supports the selected directory palettes, previews, looping video, Foot color templates, selected shell roles and Hyprland gradients. Complete compatibility remains open: other application overrides, full template semantics, advanced video transitions, external-lock detection and broader cross-version review. Icon generation is excluded by owner direction; the icon theme is Colloid.
+The [Omarchy-compatible theme round](docs/project/current-task.md) supports the selected directory palettes, previews, looping video, Foot color templates, selected shell roles and Hyprland gradients. Complete compatibility remains open: other application overrides, full template semantics, advanced video transitions, external-lock detection and broader cross-version review. Folder-only variants inherit the Colloid icon theme.
 
 The [Foot settings](docs/project/terminal.md) include a minimal prompt, slightly taller text rows and a disabled system bell. Neutral-white [activity confirmations](docs/visual/straight-bar/status-icons.md#activity-confirmations) indicate stay-awake and MyArch screen recording; the [recording panel](docs/visual/straight-bar/capture.md) offers audio modes and smart area, window-rectangle and display selection. Physical recording and microphone review remains open.
 

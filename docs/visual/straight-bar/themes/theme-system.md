@@ -68,9 +68,10 @@ color substitutions. The bounded renderer supports color names, `_strip`,
 Only the Foot template is consumed. Supported bar/menu colors in `shell.toml`,
 `shell.bar.toml` and `shell.menu.toml` are mapped to MyArch roles. Validated
 Hyprland active/inactive gradients are applied unless a personal border override
-is configured. Every theme uses the base `Colloid` icon theme, as selected
-by the owner. Theme-specific icon colors and icon generation are not used.
-If Colloid is unavailable, the existing desktop icon setting is left intact.
+is configured. Folder-only variants inherit `Colloid` and use the active
+palette's accent; other icons continue to use the base theme. If compatible
+Colloid artwork is unavailable, the helper falls back to Colloid or leaves the
+existing desktop icon setting intact. See the [Nautilus guide](nautilus.md#folder-colors).
 
 Compatibility remains bounded: arbitrary application-specific files, scripts,
 other application templates, full per-surface shell styling and some video

@@ -1,9 +1,11 @@
 # Current task — Theme-colored Colloid folders
 
 - **Round** `theme-colored-folders`
-- **Status** Authorized
+- **Status** Deployed and verified; physical acceptance pending
 - **Comparison base** `021d3f402f66cf1a6d5e7eb6fd07ce7b30d58f5e` on `main`
-- **Next action** Implement and verify folder-only Colloid variants and theme switching.
+- **Published plan** `091311b` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner checks the folder colors and unchanged icons in Nautilus while switching themes on the physical display.
 
 ## Owner instruction
 
@@ -23,6 +25,88 @@ atomic creation, switching, rollback and current theme persistence. Verify
 actual GTK/Nautilus behavior in an isolated session, all six palettes and
 non-folder icon identity. Deploy reversibly, confirm live selection and record
 physical-review limits. Publish this plan before implementation.
+
+## Result and provenance
+
+Folder-only icon themes now derive from the installed Colloid source and use
+the current palette accent. The six bundled variants use the Lula red,
+Oráculo blue and Veredas green accents, with the chosen light or dark value.
+Each generated icon theme inherits `Colloid` for everything outside the
+folder overrides. Fixed-size monochrome folder drawings are preserved where
+the original has no highlight color; symbolic icons remain in the base theme.
+The launcher continues to request Colloid directly. The prior full variants
+are retained but not selected: a read-only comparison of the installed Teal
+variant found, among the compared files, 25 changed action icons, 129 changed
+application icons and three changed status icons, plus four missing application
+paths. Thus those full variants do not satisfy the folder-only requirement.
+
+The generator changes only the `ColorScheme-Highlight` value in applicable
+folder SVGs; source icons and other existing themes are not changed. The
+inspected installed Colloid included a GPLv3 license; the exact revision of
+that base installation is not established. The 452 selected source SVG paths
+were scanned individually: no file-specific copyright/license tags, scripts
+or external resource links were found; 140 paths referenced the same embedded
+59 × 10 PNG. The installed license covers the icon theme; independent origin
+of that embedded image was not established. Each
+generated directory carries the installed license and a notice naming the
+source, unknown installed revision, modification, accent and fingerprint.
+No third-party artwork was added to the repository. Source changes produce a
+new name, existing variants are validated and never overwritten, and a missing
+or incompatible source falls back to Colloid or leaves the previous setting.
+
+The six active-palette variants were generated in the user icon directory,
+approximately 2 MiB each on this notebook. Before deployment, a legacy theme
+unit test inherited the real XDG data directory and created an additional
+`MyArch-Colloid-Folders-cbb8f4-b0a4682a352e` variant. It did not change the
+real icon setting. The test now uses private HOME and XDG data paths and no
+session bus. The extra variant is retained rather than deleted.
+
+## Verification and live result
+
+Six focused Python cases passed for all paired accents, inheritance,
+unchanged original files, fixed-size drawings, GPL notice, repeated and
+concurrent creation, collisions, external symlinks and SVG resources, and
+theme-switch rollback. A private D-Bus, dconf, Wayland and Nautilus test
+applied all six actual palettes to the same Nautilus window and process. It
+found the requested folder colors in rendered screenshots and confirmed that
+representative non-folder GTK lookups at sizes 16, 24 and 64 resolved to the
+same Colloid files at scales 1 and 2, while small folder SVGs matched the base. Invalid CSS,
+user GTK CSS precedence and repeated file-manager launches also passed.
+The private compositor reported missing host power/portal services. Its private
+tracker also logged a temporary-cache write failure during shutdown after the
+test directory was removed; no matching tracker process remained. No host
+session settings were changed by that test.
+
+The theme-helper suite passed 13 tests. The private Hyprland and Quickshell
+configuration and theme integration also passed. After a final validation
+adjustment, one full-suite attempt received SIGTERM before finishing; a retry
+in its own process session reported 147 tests, two failures and three skips.
+The failures were the previously recorded compact notification focus and
+notification geometry cases. Python compilation and `git diff --check` passed.
+
+The installed adapter and folder helper match the reviewed source. Reapplying
+the existing Veredas light theme reported `Folder icons: applied` with no
+theme error and selected `MyArch-Colloid-Folders-537b3f-1c7e8466be04`.
+Live GTK lookup resolved the 64-pixel folder to the generated variant, and
+file-manager and document-open icons to the original Colloid files; the
+16-pixel folder SVG matched the base. The desktop settings digest remained
+unchanged, so the saved theme and wallpaper were preserved. Physical
+appearance and use of applications outside the sampled GTK lookups remain to
+be reviewed.
+
+## Recovery
+
+The previous adapter is retained at
+`/usr/local/share/myarchlinux/resource-backups/folder-theme-1745k9xa/apply_theme.py`.
+An intermediate adapter before the final validation check is retained at
+`/usr/local/share/myarchlinux/resource-backups/folder-validation-q9ksx2ox/apply_theme.py`.
+The prior icon setting and a private copy of the desktop settings are in
+`~/.local/state/myarchlinux/backups/folder-colors-before-6pmjd2hd/`. To revert,
+first compare and preserve subsequent edits, restore the adapter with a staged
+mode-0755 atomic replacement, and set the saved GNOME icon theme (previously
+`Colloid`). Reapply the current theme and verify GTK lookups and theme status.
+The new helper and generated icon themes can remain unused; do not remove them
+without reviewing consumers and later changes.
 
 ## Previous round — Light-theme readability
 

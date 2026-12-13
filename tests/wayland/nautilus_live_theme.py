@@ -26,11 +26,11 @@ ROOT = Path(__file__).resolve().parents[2]
 VISUAL = ROOT / "experiments/visual/straight-bar"
 PALETTES = [
     {"frame": "#1d1b25", "foreground": "#e9e1f1", "accent": "#cbb8f4", "tile": "#292633",
-     "raised": "#383045", "iconTheme": "MyArch-Colloid-Purple-Catppuccin"},
+     "raised": "#383045", "iconTheme": "Colloid"},
     {"frame": "#1a2f28", "foreground": "#e1f1e9", "accent": "#89d7b5", "tile": "#223d33",
-     "raised": "#2c4a3e", "iconTheme": "MyArch-Colloid-Teal-Everforest"},
+     "raised": "#2c4a3e", "iconTheme": "Colloid"},
 ]
-FOLDER_COLORS = ("#ca9ee6", "#83c092")
+FOLDER_COLORS = tuple(palette["accent"] for palette in PALETTES)
 
 
 def verify_private_bus():
@@ -114,13 +114,12 @@ def run(labwc_root, render_node, capture_dir, icons_root):
         if icons_root:
             icons = base / "data/icons"
             icons.mkdir()
-            for palette in PALETTES:
-                for suffix in ("", "-Light", "-Dark"):
-                    name = palette["iconTheme"] + suffix
-                    source = icons_root / name
-                    if not (source / "index.theme").is_file():
-                        raise ValueError(f"Missing test icon theme {name}")
-                    (icons / name).symlink_to(source, target_is_directory=True)
+            for name in ("Colloid", "Colloid-Light", "Colloid-Dark"):
+                source = icons_root / name
+                if not (source / "index.theme").is_file():
+                    raise ValueError(f"Missing base icon theme {name}")
+                (icons / name).symlink_to(source, target_is_directory=True)
+            os.environ["XDG_DATA_HOME"] = str(base / "data")
         env = {
             "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": str(base / "home"),
             "XDG_RUNTIME_DIR": str(base / "runtime"), "XDG_CONFIG_HOME": str(base / "config"),
@@ -178,8 +177,30 @@ def run(labwc_root, render_node, capture_dir, icons_root):
         # Services started by this private bus must inherit the disposable home and sockets too.
         subprocess.run(["dbus-update-activation-environment", "--all"], env=env, check=True, timeout=5)
         if icons_root:
+            def icon_paths():
+                script = '''import json, gi
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk, Gdk
+Gtk.init()
+theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
+out = {}
+for name in ("system-file-manager", "utilities-terminal", "document-open", "folder"):
+    for scale in (1, 2):
+        for size in (16, 24, 64):
+            icon = theme.lookup_icon(name, None, size, scale, Gtk.TextDirection.NONE, Gtk.IconLookupFlags(0))
+            file = icon.get_file() if icon else None
+            out[name + ":" + str(size) + ":" + str(scale)] = file.get_path() if file else None
+print(json.dumps(out))
+'''
+                result = subprocess.check_output([sys.executable, "-c", script], env=env, text=True, timeout=5)
+                return json.loads(result)
             subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme",
-                            PALETTES[0]["iconTheme"]], env=env, check=True, timeout=5)
+                            "Colloid"], env=env, check=True, timeout=5)
+            original_paths = icon_paths()
+            initial_icon_theme = theme.available_icon_theme(PALETTES[0])
+            assert initial_icon_theme and initial_icon_theme.startswith("MyArch-Colloid-Folders-")
+            subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme",
+                            initial_icon_theme], env=env, check=True, timeout=5)
         nautilus = start(["nautilus", "--new-window", str(base / "home")], "nautilus", env)
         try:
             def nautilus_window():
@@ -210,10 +231,42 @@ def run(labwc_root, render_node, capture_dir, icons_root):
                 elapsed = time.monotonic() - started
                 assert nautilus.poll() is None and nautilus.pid == pid
                 assert nautilus_window()["address"] == window["address"]
+                if icons_root:
+                    paths = icon_paths()
+                    for key, original in original_paths.items():
+                        if not key.startswith("folder:"):
+                            assert original and paths[key] and Path(original).resolve() == Path(paths[key]).resolve(), (key, original, paths[key])
+                    for scale in (1, 2):
+                        for size in (16, 24):
+                            key = "folder:" + str(size) + ":" + str(scale)
+                            assert Path(paths[key]).read_bytes() == Path(original_paths[key]).read_bytes(), (key, paths[key])
+                        key = "folder:64:" + str(scale)
+                        assert Path(paths[key]).resolve() != Path(original_paths[key]).resolve()
                 what = "palette and folder icons" if icons_root else "palette"
                 print(f"Nautilus {what} recolored in {elapsed:.3f}s; process and window unchanged", flush=True)
                 if capture_dir and palette is PALETTES[1]:
                     shutil.copy2(shot, capture_dir / "aurora.png")
+            if icons_root:
+                catalog = json.loads((VISUAL / "appearance/themes.json").read_text())
+                for entry in catalog["themes"]:
+                    palette = entry["colors"]
+                    applied = subprocess.run([sys.executable, str(VISUAL / "apply_theme.py"), json.dumps(palette)],
+                                             env=env, capture_output=True, text=True, timeout=8)
+                    assert applied.returncode == 0, (entry["id"], applied.stderr)
+                    wait_for("paired theme folder color", lambda: image_has(palette["frame"], palette["accent"]))
+                    paths = icon_paths()
+                    for key, original in original_paths.items():
+                        if not key.startswith("folder:"):
+                            assert original and paths[key] and Path(original).resolve() == Path(paths[key]).resolve(), (entry["id"], key)
+                    assert nautilus.poll() is None and nautilus_window()["address"] == window["address"]
+                    if capture_dir:
+                        shutil.copy2(shot, capture_dir / (entry["id"] + ".png"))
+                applied = subprocess.run([sys.executable, str(VISUAL / "apply_theme.py"),
+                                          json.dumps({**PALETTES[1], "border": "#51485f"})],
+                                         env=env, capture_output=True, text=True, timeout=8)
+                assert applied.returncode == 0, applied.stderr
+                wait_for("restore test palette", lambda: image_has(PALETTES[1]["frame"], FOLDER_COLORS[1]))
+                print("All six paired theme folder colors and unchanged non-folder icon lookups passed", flush=True)
             css = base / "cache/myarchlinux/nautilus/colors.css"
             invalid = css.parent / "invalid.tmp"
             invalid.write_text(":root { color: ; }\n")
@@ -279,7 +332,7 @@ if __name__ == "__main__":
     parser.add_argument("--labwc-root", type=Path, required=True)
     parser.add_argument("--render-node", type=Path, default=Path("/dev/dri/renderD128"))
     parser.add_argument("--capture-dir", type=Path, help="save synthetic screenshots")
-    parser.add_argument("--icons-root", type=Path, help="test with generated Colloid color variants")
+    parser.add_argument("--icons-root", type=Path, help="test folder overlays using the installed Colloid base")
     parser.add_argument("--private-bus", action="store_true", help=argparse.SUPPRESS)
     options = parser.parse_args()
     if not options.private_bus:

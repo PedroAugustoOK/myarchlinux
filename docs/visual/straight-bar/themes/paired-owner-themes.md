@@ -31,4 +31,5 @@ matching local asset directories, respecting the upstream notices.
 Each variant remembers its own wallpaper. Other personal theme files and old
 wallpaper data are preserved, though only these three families are selectable.
 The automatic mode control is not provided; the light and dark buttons select
-an explicit persistent mode. The system icon theme remains Colloid.
+an explicit persistent mode. Folder-only variants use the selected accent and
+inherit all other icons from Colloid; see the [Nautilus guide](nautilus.md).

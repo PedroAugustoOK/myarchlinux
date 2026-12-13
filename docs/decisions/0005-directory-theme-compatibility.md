@@ -29,6 +29,20 @@ generation and per-theme icon variants are excluded from this work. Existing
 legacy metadata and installed variants are retained for compatibility and
 recovery, but do not control the applied icon theme.
 
+### Folder-color update
+
+The owner later revised the fixed-color restriction:
+
+> vamos implementar de novo essa função, ela serve para complementar os temas.
+> As diferentes versões devem mudar somente as cores das pastas, os ícones devem permanecer os mesmo.
+
+MyArch keeps Colloid as the underlying icon theme and may generate inherited
+variants that recolor only folder artwork to the active theme accent. Other
+icons continue to resolve through the original Colloid. This replaces the
+fixed-folder-color restriction above; it does not authorize replacing the
+rest of the icon theme. Preserve source, license and modification notices, and
+do not overwrite existing icon themes.
+
 ## Paired owner themes
 
 The owner selected Lula, Oráculo and Veredas as the only currently selectable

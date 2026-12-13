@@ -6,6 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Theme-colored folders.** Colloid folder artwork follows each palette's
+  accent through folder-only inherited icon variants; other icons remain from
+  the original Colloid. Six variants passed private Nautilus and GTK lookup
+  checks, and Veredas light is active. Physical review remains open. See the
+  [active round](docs/project/current-task.md) for recovery and provenance.
+
 - **Light-theme readability.** Bar text, selected workspace and activity
   indicators adapt to their background; Neovim selects the correct light or
   dark mode and adjusts syntax and diagnostic contrast. All six paired themes
@@ -71,7 +77,7 @@ maps the design, tests and evidence.
 
 - **Paired owner themes.** Lula, Oráculo and Veredas are deployed as light/dark pairs; the [active round](docs/project/current-task.md) records tests, recovery and pending physical review.
 
-- **Omarchy theme compatibility.** The [active round](docs/project/current-task.md) deploys directory-based palette, preview and still-wallpaper discovery alongside JSON themes. The 24 official palettes at the pinned revision parse; looping video with primary-output audio and fullscreen pause, existing theme migration, Foot color overrides, selected shell roles and Hyprland gradients are deployed. The icon theme is fixed to Colloid; other application overrides and advanced transitions remain open; physical review is pending.
+- **Omarchy theme compatibility.** The [active round](docs/project/current-task.md) deploys directory-based palette, preview and still-wallpaper discovery alongside JSON themes. The 24 official palettes at the pinned revision parse; looping video with primary-output audio and fullscreen pause, existing theme migration, Foot color overrides, selected shell roles and Hyprland gradients are deployed. Folder-only variants inherit Colloid; other application overrides and advanced transitions remain open; physical review is pending.
 
 - **Theme wallpaper collections.** The [theme guide](docs/visual/straight-bar/themes/theme-system.md#per-theme-wallpaper-collections) describes per-theme packaged and user image folders, deployed without adding images; saved wallpaper selections are preserved. Isolated checks passed and physical review remains open.
 
@@ -170,7 +176,7 @@ maps the design, tests and evidence.
   generated colors; running Foot PTYs also receive color updates. Nautilus is
   the directory handler with Colloid icons and Super+Shift+F; the former
   example also provided Super+E. Its project-owned extension updates the palette
-  in open windows, while every palette uses the base Colloid icon theme.
+  in open windows; folder-only variants inherit the base Colloid icon theme.
   The active Nautilus process needs reopening to load the revised CSS
   priority. [Nautilus guide](docs/visual/straight-bar/themes/nautilus.md).
   The GTK portal reports the dark appearance preference.

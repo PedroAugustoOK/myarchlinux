@@ -13,6 +13,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from theme_templates import render
+from folder_icons import ensure as ensure_folder_icons
 
 ICON_THEMES = frozenset({
     "Colloid", "MyArch-Colloid-Purple-Catppuccin", "MyArch-Colloid-Purple-Dracula",
@@ -21,16 +22,25 @@ ICON_THEMES = frozenset({
 GREETER_PALETTE = Path("/var/lib/myarchlinux/greeter/theme.json")
 
 
-def available_icon_theme(palette):
+def validate_icon_theme(palette):
     requested = palette.get("iconTheme", "Colloid")
     if not isinstance(requested, str) or requested not in ICON_THEMES:
         raise ValueError("Invalid icon theme")
+
+
+def available_icon_theme(palette):
+    validate_icon_theme(palette)
     data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
     data_dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
     roots = [data_home, *(Path(path) for path in data_dirs.split(":") if path)]
-    if any((root / "icons" / "Colloid" / "index.theme").is_file()
-           and (root / "icons" / "Colloid" / "places/scalable/folder.svg").is_file() for root in roots):
-        return "Colloid"
+    for root in roots:
+        base = root / "icons" / "Colloid"
+        if (base / "index.theme").is_file() and (base / "places/scalable/folder.svg").is_file():
+            try:
+                return ensure_folder_icons(base, data_home / "icons", palette["accent"])
+            except (OSError, ValueError):
+                # Preserve a usable icon theme if source artwork or user storage is unavailable.
+                return "Colloid"
     return None
 
 
@@ -198,7 +208,7 @@ def apply(palette):
     if any(key in palette and (not isinstance(palette[key], str)
            or not re.fullmatch(r"#[0-9a-fA-F]{6}", palette[key])) for key in semantic_keys):
         raise ValueError("Invalid semantic theme color")
-    icon_theme = available_icon_theme(palette)
+    validate_icon_theme(palette)
     css = nautilus_css(palette).encode()
     foot_palette = dict(palette)
     foot_palette["foreground"] = overrides.get("foreground", palette["foreground"])
@@ -248,6 +258,8 @@ def apply(palette):
         try:
             stage = "Desktop"
             if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+                icon_theme = available_icon_theme(palette)
+                statuses["Folder icons"] = "applied" if icon_theme and icon_theme != "Colloid" else "unavailable"
                 for key in ("color-scheme", "icon-theme") if icon_theme else ("color-scheme",):
                     old_settings[key] = setting("get", key)
                 for key, value in (("color-scheme", "prefer-light" if palette.get("mode") == "light" else "prefer-dark"), ("icon-theme", icon_theme)):

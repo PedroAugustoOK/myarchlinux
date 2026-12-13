@@ -84,10 +84,12 @@ class ThemeTest(unittest.TestCase):
                 path.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$THEME_TEST_OUTPUT\"\n"
                                 + ("echo ok\n" if program == "hyprctl" else ""))
                 path.chmod(0o755)
-            env = {**os.environ, "XDG_CONFIG_HOME": str(root / "config"),
-                   "XDG_CACHE_HOME": str(root / "cache"),
+            env = {**os.environ, "HOME": str(root), "XDG_CONFIG_HOME": str(root / "config"),
+                   "XDG_CACHE_HOME": str(root / "cache"), "XDG_DATA_HOME": str(root / "data"),
+                   "XDG_DATA_DIRS": str(root / "empty"),
                    "PATH": f"{fake}:/usr/bin:/bin", "THEME_TEST_OUTPUT": str(root / "output"),
                    "MYARCH_THEME_TEST_NO_RETINT": "1", "GSETTINGS_BACKEND": "memory"}
+            env.pop("DBUS_SESSION_BUS_ADDRESS", None)
             result = subprocess.run([str(ROOT / "apply_theme.py"), json.dumps(PALETTE)],
                                     env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -183,6 +185,9 @@ class ThemeTest(unittest.TestCase):
                 self.assertEqual(module.available_icon_theme(palette), "Colloid")
                 with self.assertRaises(ValueError):
                     module.available_icon_theme({**palette, "iconTheme": "../../untrusted"})
+                with mock.patch.dict(os.environ, {"DBUS_SESSION_BUS_ADDRESS": ""}):
+                    with self.assertRaises(ValueError):
+                        module.apply({**PALETTE, "iconTheme": "../../untrusted"})
                 (base / "index.theme").unlink()
                 self.assertIsNone(module.available_icon_theme(palette))
                 (variant / "index.theme").unlink()
