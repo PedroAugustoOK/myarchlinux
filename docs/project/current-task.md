@@ -3,9 +3,9 @@
 ## Authorized correction — vertical arrow behavior
 
 - **Round** `picker-vertical-arrows`
-- **Status** Reviewed; reversible live deployment in progress
+- **Status** Deployed; owner physical acceptance pending
 - **Comparison base** `997f1dae2d82819e3a360b385dbfb7e50d8726f3` on `main`
-- **Next actor** Codex: publish the correction and deploy it reversibly.
+- **Next actor** Owner: verify Up/Down on the physical keyboard in both pickers.
 
 ### Owner instruction
 
@@ -42,6 +42,31 @@ preceding run exposed the need to wait for compositor focus before injection.
 The complete private integration, including existing theme, clipboard and
 configuration checks, passed after that test adjustment. Physical input still
 needs owner acceptance.
+
+### Deployment and recovery
+
+The delivery `e147e5bfd6ff4e62f2277ac84f8ae4f13205ac06` was published and
+verified on the remote. The installed gallery matched the comparison base, the
+entire installed tree was copied and the updated `AppearanceGallery.qml` was
+staged before atomic exchange. The original tree is preserved at
+`/usr/local/share/myarchlinux/experiments/visual/.straight-bar-arrows-qoaysyqd`.
+The installed gallery matches the delivery; theme IPC reported `veredas-light`
+with no error before and after. No theme or wallpaper was selected during
+deployment.
+
+Touching the moved old `shell.qml` alone did not produce a reload in this
+round. The live process still watched the moved old `AppearanceGallery.qml`;
+touching that changed component triggered `Reloading configuration` and
+`Configuration Loaded` at 14:11:14. The log showed no new warning after the
+reload. This is a runtime reload check, not physical key acceptance.
+
+To roll back, first compare and preserve any subsequent changes. Exchange
+`straight-bar` and `.straight-bar-arrows-qoaysyqd` atomically in their shared
+parent, notify the watcher for the exchanged-out changed component, and verify
+the reload, IPC and logs. Preserve both trees and user data. The
+[theme guide](../visual/straight-bar/themes/theme-system.md#validation-and-recovery)
+illustrates the exchange; unlike the earlier root-file notification, notifying
+the changed component was necessary in this deployment.
 
 ## Previous round — Picker sizing and arrow navigation
 

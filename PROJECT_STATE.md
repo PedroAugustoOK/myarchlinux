@@ -6,9 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Picker vertical arrows.** The active correction makes Up and Down step
+- **Picker vertical arrows.** The deployed correction makes Up and Down step
   through a single row and move between rows in larger galleries. See the
-  [active round](docs/project/current-task.md) for verification and deployment.
+  [active round](docs/project/current-task.md) for verification, recovery and
+  pending physical acceptance.
 
 - **Picker sizing and navigation.** The deployed refinement increases both
   appearance pickers, removes unused gallery space and repairs arrow navigation.
