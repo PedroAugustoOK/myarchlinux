@@ -1,3 +1,5 @@
+> Historical study. The owner rejected the terminal appearance and animation work; the preview and implementation were removed. See the [current baseline](../project/terminal.md).
+
 # Minflair terminal comparison
 
 The owner reported that the Foot preview animation was not visible and asked
@@ -24,7 +26,7 @@ points to the experimental binary; its SHA-256 remains
 At inspection time no Foot process was running. This cannot establish which
 terminal the owner tested earlier.
 
-The [timed prototype](../../experiments/foot-animation/README.md#timed-preview)
+The [timed prototype](https://github.com/PedroAugustoOK/myarchlinux/blob/0e85b7f/experiments/foot-animation/README.md#timed-preview)
 animates scrolling and fades the previous image on text updates for 90 ms in
 eligible cases. It suppresses animation during fast bursts, on the alternate
 screen and during selection. It has no animated cursor trail. The visual

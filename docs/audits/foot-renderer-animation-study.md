@@ -1,3 +1,5 @@
+> Historical study. The owner rejected the terminal appearance and animation work; the preview and implementation were removed. See the [current baseline](../project/terminal.md).
+
 # Foot renderer animation study
 
 ## Scope and provenance
@@ -54,7 +56,7 @@ not an animation or its performance.
 
 ## Isolated prototype
 
-A [temporary one-frame scroll patch](../../experiments/foot-animation/README.md)
+A [temporary one-frame scroll patch](https://github.com/PedroAugustoOK/myarchlinux/blob/0e85b7f/experiments/foot-animation/README.md)
 was built against the same tagged source. It produces one intermediate frame
 for a one-line full-height scroll in the normal screen, for both history and
 incoming output, followed by a full repaint. A private probe reached 28 output
@@ -100,7 +102,7 @@ alongside Arch.
 
 ## Timed preview follow-up
 
-The [timed prototype](../../experiments/foot-animation/README.md#timed-preview)
+The [timed prototype](https://github.com/PedroAugustoOK/myarchlinux/blob/0e85b7f/experiments/foot-animation/README.md#timed-preview)
 adds elapsed-time scroll frames and a whole-frame text crossfade. It is installed
 as a separate user preview, not as the Arch Foot package. The standard terminal
 selection remains unchanged. It temporarily stops transitions for rapid bursts,

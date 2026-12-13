@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Foot visual design.** The [active round](docs/project/current-task.md) records the Minflair-inspired preview with a cursor trail, JetBrains Mono and a themed Bash prompt. The updated launcher preview awaits physical review; the standard Foot stays selected.
+- **Foot terminal reset.** The owner rejected the terminal appearance and animation work. The [active round](docs/project/current-task.md) records the restored baseline and next direction pending.
 
 - **Clipboard responsiveness.** The [clipboard preview round](https://github.com/PedroAugustoOK/myarchlinux/blob/69e7641/docs/project/current-task.md) records immediate image preview requests and a bounded open-panel cache, deployed and awaiting physical review.
 
