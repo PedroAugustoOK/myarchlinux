@@ -1,9 +1,9 @@
 # Current task — Notebook responsiveness and Qt runtime
 
 - **Round** `notebook-responsiveness`
-- **Status** Authorized
+- **Status** Applied and verified
 - **Comparison base** `e829fc0e7861483c9ad28343cea2ebb4e24f97bf` on `main`
-- **Next action** Publish the plan, compare power profiles and validate a compatible Quickshell build.
+- **Next action** Measure physical input and frame pacing if stutter remains during daily use.
 
 ## Owner instruction
 
@@ -28,8 +28,18 @@ The plan was published as `d0dd2ee`. The private comparison supported
 Balanced in all six response measures. The MyArch power panel's backend saved
 it for AC and the previous battery preference was preserved. Capture cadence
 was similar under both profiles. See the [performance audit](../audits/2026-12-13-notebook-responsiveness.md)
-for medians, the test boundary and rollback. The same-version Quickshell build
-and its runtime verification are in progress.
+for medians, the test boundary and rollback. A separate package-energy probe
+showed the higher instantaneous power and temperature of Balanced under short
+load. No battery lifetime claim was made.
+
+The signed Arch package was retained for rollback, and Quickshell 0.3.2 was
+rebuilt as local package `0.3.2-1.1` against the installed Qt 6.12.1. Private
+Hyprland and offscreen greeter smoke checks passed. The rebuilt package was
+installed and the bar restarted. Its live log shows no version mismatch,
+and theme, notifications, power and panel handoffs responded. The audit also
+records the failed restart command and the verified retry. The first
+measurement delivery was `508e19b`. The final record and the reusable probe
+are on `main`.
 
 ## Previous round — Direct panel switching by pointer
 

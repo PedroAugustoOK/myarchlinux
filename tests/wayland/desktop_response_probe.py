@@ -17,7 +17,8 @@ from hyprland_layers_probe import stop, wait_for
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def run(labwc_root, profile, trials, recorder=None, capture=None, quickshell="/usr/bin/quickshell"):
+def run(labwc_root, profile, trials, recorder=None, capture=None,
+        quickshell=Path("/usr/bin/quickshell"), require_matched_qt=False):
     with tempfile.TemporaryDirectory(prefix="dr-", dir="/tmp") as temporary, ExitStack() as cleanup:
         base = Path(temporary)
         dirs = {key: base / name for key, name in {
@@ -35,6 +36,9 @@ def run(labwc_root, profile, trials, recorder=None, capture=None, quickshell="/u
             "GSETTINGS_BACKEND": "memory", "XDG_CURRENT_DESKTOP": "Hyprland",
             "MYARCH_POWER": "disabled", "MYARCH_NOTIFICATIONS": "off",
         }
+        qml_imports = quickshell.parent.parent / "lib/qt6/qml"
+        if qml_imports.is_dir():
+            env["QML_IMPORT_PATH"] = str(qml_imports)
         active_groups = set()
 
         def start(args, name, process_env):
@@ -81,6 +85,10 @@ def run(labwc_root, profile, trials, recorder=None, capture=None, quickshell="/u
         start([quickshell, "-n", "-p", str(shell)], "shell", env)
         ipc = (quickshell, "ipc", "-p", str(shell), "call")
         wait_for("private shell IPC", lambda: command(quickshell, "ipc", "-p", str(shell), "show"))
+        if require_matched_qt:
+            if "was built against Qt" in (base / "shell.log").read_text():
+                raise RuntimeError("Quickshell warned of a Qt build/runtime mismatch")
+            print("Private shell loaded without a Qt build/runtime warning.", flush=True)
 
         def measure(event, trigger):
             with socket.socket(socket.AF_UNIX) as stream:
@@ -161,7 +169,9 @@ if __name__ == "__main__":
     parser.add_argument("--recorder", type=Path)
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--quickshell", type=Path, default=Path("/usr/bin/quickshell"))
+    parser.add_argument("--require-matched-qt", action="store_true")
     args = parser.parse_args()
     if bool(args.recorder) != bool(args.capture) or (args.capture and args.capture.exists()):
         parser.error("--recorder and a new --capture file must be specified together")
-    run(args.labwc_root, args.profile, args.trials, args.recorder, args.capture, str(args.quickshell.resolve()))
+    run(args.labwc_root, args.profile, args.trials, args.recorder, args.capture,
+        args.quickshell.resolve(), args.require_matched_qt)

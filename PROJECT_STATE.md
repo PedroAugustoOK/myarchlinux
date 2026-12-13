@@ -8,8 +8,9 @@ maps the design, tests and evidence.
 
 - **Notebook responsiveness.** TuneD Balanced is saved for AC after the
   [private comparison](docs/audits/2026-12-13-notebook-responsiveness.md).
-  The [active round](docs/project/current-task.md) tracks Quickshell/Qt
-  compatibility verification.
+  Quickshell 0.3.2 was rebuilt against Qt 6.12.1 and verified live. The
+  [active round](docs/project/current-task.md) records recovery and the
+  power and temperature tradeoffs of the AC profile.
 
 - **Direct panel switching.** Clicking another panel button on the bar replaces
   the open panel in one click. Outside dismissal remains available. The

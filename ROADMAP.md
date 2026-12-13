@@ -13,6 +13,11 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [responsiveness audit](docs/audits/2026-12-13-notebook-responsiveness.md)
+measured a shorter time to map applications and panels with the deployed
+Balanced AC profile. The local Quickshell rebuild cleared the Qt mismatch.
+Physical frame pacing and battery endurance remain separate measurements.
+
 The [desktop motion round](docs/project/current-task.md) covers Hyprland
 windows and workspace changes, the bar indicator, and interactive Quickshell
 panel handoffs. Physical review guides subsequent work on individual shell
