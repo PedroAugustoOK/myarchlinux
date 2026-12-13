@@ -36,8 +36,9 @@ Popup {
     objectName: "straightBarLauncher"
     readonly property int rowHeight: 36
     readonly property int visibleRows: Math.max(1, Math.min(10, results.length))
+    property int topClearance: 0
     width: Math.min(440, parent.width - 16)
-    height: Math.min(parent.height - 16, 76 + visibleRows * rowHeight + (statusText ? 24 : 0))
+    height: Math.min(parent.height - topClearance - 16, 76 + visibleRows * rowHeight + (statusText ? 24 : 0))
     padding: 0
     focus: true
     modal: true

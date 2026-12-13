@@ -148,7 +148,7 @@ else:
         launcher.write_text(launcher.read_text().replace('    id: surface\n',
             '    id: surface\n    readonly property alias testLauncher: launcher\n', 1))
         source = shell.read_text().replace('            id: barWindow\n',
-            '            id: barWindow\n            readonly property real testResourceCenterX: bar.resourceCenterX\n            readonly property alias testLauncherSurface: launcherSurface\n            readonly property alias testResourceProcess: resourceProcess\n', 1)
+            '            id: barWindow\n            readonly property alias testBar: bar\n            readonly property real testResourceCenterX: bar.resourceCenterX\n            readonly property alias testLauncherSurface: launcherSurface\n            readonly property alias testResourceProcess: resourceProcess\n', 1)
         source = source.replace('readonly property var audio: audioBackend.item',
                                 'readonly property var audio: testAudio', 1)
         source = source.replace('                    backlight: backlightBackend.item\n',
@@ -217,6 +217,14 @@ else:
         }
         function setAudio(value: int): void { testAudio.outputVolume = value }
         function menuSystem(): void { shell.currentBar.panels.archMenu.panel.openEntry(7) }
+        function panelButton(name: string): string {
+            const window = shell.currentBar
+            const bar = window.testBar
+            const button = bar.statusButtons.children.find(item => item.objectName === name)
+            const center = button.mapToItem(bar, button.width / 2, button.height / 2)
+            return JSON.stringify([window.margins.left + center.x, window.margins.top + center.y,
+                window.screen.width, window.screen.height])
+        }
         function setAudioAvailable(value: bool): void { testAudio.outputAvailable = value }
         function hideOsd(): void { shell.currentBar.levelDisplay.showing = false }
         function osd(): string {
@@ -389,6 +397,31 @@ else:
                 command(pointer_probe)
                 wait_for("outside click closes launcher", lambda: "myarch-launcher" not in layers())
                 print("Outside clicks closed every panel and launcher", flush=True)
+                if os.environ.get("MYARCH_TEST_POINTER_COORDS"):
+                    def click_button(name):
+                        point = json.loads(ipc("geometryTest", "panelButton", name))
+                        command(pointer_probe, *(str(round(value)) for value in point))
+
+                    click_button("wifi")
+                    wait_for("Wi-Fi opened by pointer", lambda: geometry("wifi").get("opened"))
+                    click_button("bluetooth")
+                    wait_for("Bluetooth replaced Wi-Fi with one click",
+                             lambda: geometry("bluetooth").get("opened") and PANELS["wifi"] not in layers())
+                    click_button("bluetooth")
+                    wait_for("same button closes Bluetooth",
+                             lambda: PANELS["bluetooth"] not in layers() and "myarch-panel-dismiss" not in layers())
+                    ipc("launcher", "toggle")
+                    wait_for("launcher opened before pointer handoff", lambda: geometry("launcher").get("opened"))
+                    click_button("wifi")
+                    try:
+                        wait_for("Wi-Fi replaced the launcher with one click",
+                                 lambda: geometry("wifi").get("opened") and "myarch-launcher" not in layers())
+                    except RuntimeError:
+                        print("Pointer handoff state", geometry("wifi"), geometry("launcher"), sorted(layers()), flush=True)
+                        raise
+                    command(pointer_probe)
+                    wait_for("outside click after direct handoff", lambda: "myarch-panel-dismiss" not in layers())
+                    print("One-click Wi-Fi, Bluetooth and launcher handoffs passed", flush=True)
             if notification_fixture:
                 assert not json.loads(ipc("notifications", "status"))["enabled"]
                 assert ipc("notifications", "enable") == "true"

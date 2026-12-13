@@ -10,6 +10,8 @@ PanelWindow {
     required property string fontFamily
     readonly property string desktopProfile: Quickshell.env("MYARCH_LAUNCHER_TEST_PROFILE") ?? ""
     property bool sessionCatalog: false
+    property bool externalDismiss: false
+    property int barClearance: 0
     readonly property var helper: ["/usr/bin/python3", Quickshell.shellDir + "/desktop_entries.py"]
         .concat(sessionCatalog ? ["--session"] : ["--profile", desktopProfile])
     property var desktopApps: []
@@ -29,6 +31,16 @@ PanelWindow {
     WlrLayershell.namespace: "myarch-launcher"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    // The integrated launcher shares the bar's outside-click layer.
+    mask: externalDismiss ? launcherBounds : null
+
+    Region {
+        id: launcherBounds
+        x: launcher.x
+        y: launcher.y
+        width: launcher.width
+        height: launcher.height
+    }
 
     MouseArea {
         anchors.fill: parent
@@ -40,7 +52,8 @@ PanelWindow {
 
         parent: surface.contentItem
         x: Math.round((parent.width - width) / 2)
-        y: Math.round((parent.height - height) / 2)
+        y: Math.max(surface.barClearance, Math.round((parent.height - height) / 2))
+        topClearance: surface.barClearance
         fontFamily: surface.fontFamily
         desktopApplications: surface.sessionCatalog || surface.desktopProfile ? surface.desktopApps : null
         iconSource: name => {

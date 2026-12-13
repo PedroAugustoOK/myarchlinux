@@ -1,9 +1,9 @@
 # Current task — Direct panel switching by pointer
 
 - **Round** `panel-pointer-handoff`
-- **Status** Authorized
+- **Status** Implemented. Validation and live installation in progress.
 - **Comparison base** `80f579678536961f78cc20d76211cc58de175396` on `main`
-- **Next action** Publish the plan, implement, validate pointer routing and deploy reversibly.
+- **Next action** Finish private compositor checks and apply the published update.
 
 ## Owner instruction
 
@@ -20,6 +20,27 @@ Cover the integrated launcher and preserve its standalone route. Validate
 with Wayland pointer events in isolation and publish the result. Use the
 [standing authorization](CHATGPT.md#standing-owner-authorization) for a
 reversible installation.
+
+## Implementation and review
+
+The plan was published as `42a471f`. The backdrop still paints across the
+output, with its input region excluding the menu, calendar, resource monitor
+and status buttons on the bar's output. Wayland delivers those clicks to the
+original controls, so the shared panel router can replace the active panel and
+keep the transition. A second click on the active button closes its panel.
+Clicks elsewhere continue to dismiss the panel. The integrated launcher's
+input follows its popup bounds, and on short outputs its scrolling list fits
+below the bar so it cannot cover the buttons. The standalone launcher's layout
+and outside-click entry point are unaffected.
+
+A focused run with a private Wayland pointer verified that one click on
+Bluetooth replaces Wi-Fi, that the same button toggles Bluetooth off, that
+Wi-Fi replaces the launcher, and that a subsequent outside click dismisses the
+panel. An earlier run caught the launcher's overlap at 640 × 360, which the
+height and placement adjustment corrected. The test is in the private geometry
+probe. For coordinate checks, set `MYARCH_TEST_POINTER_COORDS=1` and use a
+`MYARCH_TEST_POINTER` helper accepting four absolute coordinates
+(`x y width height`) in addition to its usual no-argument and `hold` modes.
 
 ## Previous round — Minimal desktop motion
 

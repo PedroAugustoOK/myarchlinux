@@ -692,6 +692,18 @@ ShellRoot {
         function report(): bool { return adjust(0) }
     }
 
+    component BarButtonCutout: Region {
+        required property Item control
+        required property point barOffset
+        required property bool onBarOutput
+
+        x: Math.floor(barOffset.x + control.x)
+        y: Math.floor(barOffset.y + control.y)
+        width: onBarOutput && control.visible ? Math.ceil(barOffset.x + control.x + control.width) - x : 0
+        height: onBarOutput && control.visible ? Math.ceil(barOffset.y + control.y + control.height) - y : 0
+        intersection: Intersection.Subtract
+    }
+
     Variants {
         id: outputs
 
@@ -877,6 +889,17 @@ ShellRoot {
                     WlrLayershell.namespace: "myarch-panel-dismiss"
                     WlrLayershell.layer: WlrLayer.Top
                     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                    // Keep the backdrop painted but let the bar receive its own button clicks.
+                    mask: Region {
+                        id: barMask
+                        item: backdrop.contentItem
+                        readonly property point origin: Qt.point(barWindow.margins.left, barWindow.margins.top)
+                        readonly property bool isBarOutput: backdrop.screen === barWindow.screen
+                        BarButtonCutout { control: bar.menuButton; barOffset: barMask.origin; onBarOutput: barMask.isBarOutput }
+                        BarButtonCutout { control: bar.calendarButton; barOffset: barMask.origin; onBarOutput: barMask.isBarOutput }
+                        BarButtonCutout { control: bar.resourcesButton; barOffset: barMask.origin; onBarOutput: barMask.isBarOutput }
+                        BarButtonCutout { control: bar.statusButtons; barOffset: barMask.origin; onBarOutput: barMask.isBarOutput }
+                    }
                     color: barWindow.activeSurface?.dimBackground ? "#55000000" : "transparent"
                     Behavior on color {
                         enabled: backdrop.visible
@@ -893,6 +916,8 @@ ShellRoot {
                 id: launcherSurface
 
                 screen: barWindow.screen
+                externalDismiss: true
+                barClearance: barWindow.margins.top + bar.height + 8
                 sessionCatalog: Quickshell.env("MYARCH_LAUNCHER") === "session"
                 fontFamily: bar.textFamily
                 onVisibleChanged: {

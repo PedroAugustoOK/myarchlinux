@@ -42,6 +42,10 @@ Rectangle {
     property bool archMenuEnabled: false
     signal panelRequested(string name)
     signal workspaceRequested(int workspace)
+    readonly property alias menuButton: archLogo
+    readonly property alias calendarButton: clock
+    readonly property alias resourcesButton: resourceIcon
+    readonly property alias statusButtons: statusRow
 
     Timer {
         id: statusHoverDelay
@@ -352,6 +356,7 @@ Rectangle {
     }
 
     Row {
+        id: statusRow
         objectName: "statusItems"
         anchors.right: parent.right
         anchors.rightMargin: bar.horizontalInset
