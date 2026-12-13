@@ -733,7 +733,7 @@ ShellRoot {
             readonly property var panels: Object.assign(
                 { archMenu, capture, record, calendar, clipboard, wifi, bluetooth, volume, monitor, resources, shortcuts,
                     notifications, ai: agent, systemTray: tray },
-                shell.desktopAppearance ? { themes, wallpapers, energy, session } : {})
+                shell.desktopAppearance ? { themes, wallpapers, energy, session, packages, aur } : {})
             readonly property var activeSurface: launcherSurface.visible ? launcherSurface
                 : Object.values(panels).find(surface => surface.visible) ?? null
             screen: modelData
@@ -1124,6 +1124,48 @@ ShellRoot {
                         else
                             barWindow.togglePanel(target, true)
                     }
+                }
+            }
+
+            BarPanelSurface {
+                id: packages
+                dimBackground: true
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight + barWindow.margins.top
+                centered: true
+                verticallyCentered: true
+                preferredWidth: officialInstaller.preferredWidth
+                preferredHeight: officialInstaller.preferredHeight
+                WlrLayershell.namespace: "myarch-packages-official"
+                panel: PackageInstaller {
+                    id: officialInstaller
+                    parent: packages.contentItem
+                    width: parent.width
+                    height: parent.height
+                    source: "official"
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
+                }
+            }
+
+            BarPanelSurface {
+                id: aur
+                dimBackground: true
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight + barWindow.margins.top
+                centered: true
+                verticallyCentered: true
+                preferredWidth: aurInstaller.preferredWidth
+                preferredHeight: aurInstaller.preferredHeight
+                WlrLayershell.namespace: "myarch-packages-aur"
+                panel: PackageInstaller {
+                    id: aurInstaller
+                    parent: aur.contentItem
+                    width: parent.width
+                    height: parent.height
+                    source: "aur"
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
                 }
             }
 

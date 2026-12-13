@@ -33,3 +33,8 @@ Hyprland shortcuts. This extends the standalone MyArch session. The
 theme applies to MyArch shell surfaces, and wallpaper selection uses
 local images. See the [desktop round](../project/current-task.md) for the
 authorization and acceptance checks.
+
+The owner authorized the live application package installer after providing
+the sharp and rounded design. This adds official Arch and AUR install routes
+to the standalone desktop. The [installer guide](../visual/straight-bar/installer-menu/README.md)
+records the product behavior and the boundaries of the implementation.

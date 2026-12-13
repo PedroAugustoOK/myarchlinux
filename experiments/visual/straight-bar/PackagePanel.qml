@@ -12,6 +12,22 @@ Popup {
     required property string iconFamily
     required property var catalog
     property bool showsRecipe: false
+    property bool live: false
+    property bool remoteSearch: false
+    property bool catalogBusy: false
+    property string catalogError: ""
+    property bool detailsBusy: false
+    property string detailsError: ""
+    property var metadata: null
+    property string recipeText: ""
+    property string recipeError: ""
+    property bool recipeBusy: false
+    property bool transactionBusy: false
+    property var review: null
+    readonly property string query: search.text.trim()
+    readonly property var selectedDetails: metadata ?? selection
+    signal reviewRequested()
+    signal launchRequested()
 
     readonly property bool compact: width < 548
     readonly property color foreground: DesktopTheme.colors.foreground
@@ -19,17 +35,29 @@ Popup {
     readonly property color accent: DesktopTheme.colors.accent
     readonly property color separator: DesktopTheme.colors.divider
     readonly property var results: {
-        const query = search.text.trim().toLowerCase()
-        return catalog.filter(entry => [entry.name, entry.applicationId, entry.summary].join(" ").toLowerCase().includes(query))
+        if (remoteSearch)
+            return catalog.slice(0, 250)
+        const value = query.toLowerCase()
+        if (!value)
+            return live ? catalog.slice(0, 250) : catalog
+        const matches = catalog.filter(entry => [entry.name, entry.applicationId, entry.summary]
+            .join(" ").toLowerCase().includes(value))
+        if (!live)
+            return matches
+        return matches.filter(entry => entry.name.startsWith(value))
+            .concat(matches.filter(entry => !entry.name.startsWith(value))).slice(0, 250)
     }
     readonly property var selection: results[resultsList.currentIndex] ?? null
     readonly property var sections: {
+        const selection = panel.selectedDetails
         if (!selection)
             return []
         const groups = [
             { title: qsTr("Geral"), fields: [
                 [qsTr("Repositório"), selection.repository], [qsTr("Site"), selection.sourceUrl],
                 [qsTr("Licença"), selection.license], [qsTr("Arquitetura"), selection.architecture],
+                [qsTr("Instalado"), selection.installed], [qsTr("Download"), selection.download],
+                [qsTr("Tamanho instalado"), selection.size],
                 [qsTr("Fornece"), selection.provides], [qsTr("Conflita"), selection.conflicts],
                 [qsTr("Grupos"), selection.groups], [qsTr("Substitui"), selection.replaces],
                 [qsTr("ID do aplicativo"), selection.applicationId], [qsTr("Ramo"), selection.branch],
@@ -40,6 +68,7 @@ Popup {
             { title: qsTr("Comunidade"), fields: [
                 [qsTr("Mantenedor"), selection.maintainer], [qsTr("Votos"), selection.votes],
                 [qsTr("Enviado"), selection.submitted], [qsTr("Atualizado"), selection.modified],
+                [qsTr("Marcado como desatualizado"), selection.outdated],
                 [qsTr("URL do AUR"), selection.packageUrl], [qsTr("Palavras-chave"), selection.keywords],
                 [qsTr("Pacote base"), selection.base]] }
         ]
@@ -51,6 +80,8 @@ Popup {
     property bool recipeVisible: false
     property string feedback: ""
 
+    readonly property int preferredWidth: live ? 900 : 800
+    readonly property int preferredHeight: live ? 740 : 650
     width: Math.min(800, parent.width - 16)
     height: Math.min(650, parent.height - 16)
     padding: compact ? 8 : 12
@@ -62,12 +93,18 @@ Popup {
         marked = []
         showingDetails = false
         recipeVisible = false
+        review = null
         feedback = ""
         resetResults()
     }
     onOpened: search.forceActiveFocus()
     onResultsChanged: resetResults()
-    onSelectionChanged: Qt.callLater(details.resetScroll)
+    onSelectionChanged: {
+        if (live)
+            recipeVisible = false
+        Qt.callLater(details.resetScroll)
+    }
+    onReviewChanged: Qt.callLater(details.resetScroll)
 
     function resetResults() {
         resultsList.currentIndex = results.length ? 0 : -1
@@ -82,11 +119,42 @@ Popup {
     }
 
     function toggleMark() {
-        if (!selection)
+        if (!selection || transactionBusy)
             return
-        const name = selection.name
+        const name = entryKey(selection)
+        if (live && marked.length >= 64 && !marked.includes(name)) {
+            feedback = qsTr("Limite de 64 pacotes por instalação.")
+            return
+        }
         marked = marked.includes(name) ? marked.filter(entry => entry !== name) : [...marked, name]
+        review = null
         feedback = ""
+    }
+
+    function entryKey(entry): string {
+        return live ? entry.repository + "/" + entry.name : entry.name
+    }
+
+    function accentText(): color {
+        const linear = value => value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4)
+        const luminance = 0.2126 * linear(accent.r) + 0.7152 * linear(accent.g) + 0.0722 * linear(accent.b)
+        return luminance >= 0.179 ? "#000000" : "#ffffff"
+    }
+
+    function installAction() {
+        if (!marked.length || transactionBusy)
+            return
+        if (!live) {
+            simulateInstall()
+        } else if (review) {
+            if (review.canLaunch)
+                launchRequested()
+        } else {
+            recipeVisible = false
+            showingDetails = true
+            feedback = ""
+            reviewRequested()
+        }
     }
 
     function toggleDetails() {
@@ -114,9 +182,12 @@ Popup {
     }
 
     Shortcut {
-        sequence: "Ctrl+Space"
+        sequences: ["Tab", "Ctrl+Space"]
         enabled: panel.opened && panel.selection !== null
-        onActivated: panel.toggleMark()
+        onActivated: {
+            panel.toggleMark()
+            search.forceActiveFocus()
+        }
     }
 
     Shortcut {
@@ -127,8 +198,17 @@ Popup {
 
     Shortcut {
         sequence: "Alt+B"
-        enabled: panel.opened && panel.showsRecipe && panel.selection !== null
+        enabled: panel.opened && panel.showsRecipe && panel.selection !== null && !panel.review
         onActivated: panel.toggleRecipe()
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: panel.opened && panel.review !== null
+        onActivated: {
+            panel.review = null
+            search.forceActiveFocus()
+        }
     }
 
     background: PanelFrame {}
@@ -151,8 +231,15 @@ Popup {
                 placeholderText: qsTr("Buscar pacote")
                 Keys.onUpPressed: panel.moveSelection(-1)
                 Keys.onDownPressed: panel.moveSelection(1)
-                Keys.onTabPressed: panel.toggleMark()
-                onAccepted: panel.simulateInstall()
+                Keys.onReturnPressed: event => {
+                    if (!event.isAutoRepeat)
+                        panel.installAction()
+                }
+                Keys.onEnterPressed: event => {
+                    if (!event.isAutoRepeat)
+                        panel.installAction()
+                }
+                onTextEdited: if (panel.live) panel.review = null
                 Keys.onPressed: event => {
                     if (!details.visible)
                         return
@@ -175,7 +262,7 @@ Popup {
 
             PackageLabel {
                 objectName: "packageCount"
-                text: qsTr("%1 marcados").arg(panel.marked.length)
+                text: panel.marked.length === 1 ? qsTr("1 marcado") : qsTr("%1 marcados").arg(panel.marked.length)
             }
         }
 
@@ -221,7 +308,7 @@ Popup {
 
                         required property int index
                         required property var modelData
-                        readonly property bool marked: panel.marked.includes(modelData.name)
+                        readonly property bool marked: panel.marked.includes(panel.entryKey(modelData))
                         readonly property bool selected: resultsList.currentIndex === index
 
                         width: resultsList.width
@@ -231,6 +318,7 @@ Popup {
                         rightPadding: 5
                         focusPolicy: Qt.NoFocus
                         Accessible.name: modelData.name
+                            + (panel.live ? ", " + modelData.repository : "")
                         Accessible.checkable: true
                         Accessible.checked: marked
                         onClicked: {
@@ -243,6 +331,7 @@ Popup {
 
                         background: Rectangle {
                             color: row.selected ? DesktopTheme.colors.selected : row.hovered ? DesktopTheme.colors.tile : "transparent"
+                            radius: Math.min(8, DesktopTheme.windowRadius)
                         }
 
                         contentItem: RowLayout {
@@ -253,12 +342,22 @@ Popup {
                                 color: "transparent"
                                 border.width: 1
                                 border.color: row.marked ? panel.accent : panel.secondary
+                                radius: Math.min(3, DesktopTheme.windowRadius)
                                 Text {
                                     anchors.centerIn: parent
                                     visible: row.marked
                                     text: "✓"
                                     color: panel.accent
                                     font.pixelSize: 12
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    enabled: panel.live
+                                    onClicked: {
+                                        resultsList.currentIndex = row.index
+                                        panel.toggleMark()
+                                        search.forceActiveFocus()
+                                    }
                                 }
                             }
                             PackageLabel {
@@ -267,15 +366,27 @@ Popup {
                                 color: row.selected ? panel.accent : panel.foreground
                                 elide: Text.ElideRight
                             }
+                            PackageLabel {
+                                visible: panel.live && !panel.remoteSearch && resultsList.width >= 185
+                                text: row.modelData.repository
+                                font.pixelSize: 11
+                            }
                         }
                     }
                 }
 
                 PackageLabel {
                     objectName: "packageEmpty"
-                    anchors.centerIn: parent
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 8
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
                     visible: resultsList.count === 0
-                    text: qsTr("Nenhum pacote encontrado")
+                    text: panel.catalogError || (panel.catalogBusy ? qsTr("Consultando pacotes…")
+                        : panel.remoteSearch && panel.query.length < 2 ? qsTr("Digite ao menos dois caracteres")
+                        : qsTr("Nenhum pacote encontrado"))
                 }
             }
 
@@ -299,27 +410,27 @@ Popup {
 
                         RowLayout {
                             Layout.fillWidth: true
-                            visible: panel.selection !== null && !panel.recipeVisible
+                            visible: panel.selection !== null && !panel.recipeVisible && !panel.review
                             PackageLabel {
                                 text: panel.selection?.name ?? ""
                                 color: panel.foreground
                                 font.pixelSize: panel.compact ? 14 : 18
                                 font.weight: Font.Medium
                             }
-                            PackageLabel { Layout.fillWidth: true; text: panel.selection?.version ?? ""; elide: Text.ElideRight }
+                            PackageLabel { Layout.fillWidth: true; text: panel.selectedDetails?.version ?? ""; elide: Text.ElideRight }
                         }
 
                         PackageLabel {
                             Layout.fillWidth: true
-                            visible: panel.selection !== null && !panel.recipeVisible
-                            text: panel.selection?.summary ?? ""
+                            visible: panel.selection !== null && !panel.recipeVisible && !panel.review
+                            text: panel.selectedDetails?.summary ?? ""
                             wrapMode: Text.WordWrap
                         }
 
                         Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: warning.implicitHeight + 10
-                            visible: Boolean(panel.selection?.alternative)
+                            visible: !panel.review && !panel.recipeVisible && Boolean(warning.text)
                             color: "transparent"
 
                             PackageLabel {
@@ -330,7 +441,9 @@ Popup {
                                 anchors.right: parent.right
                                 anchors.top: parent.top
                                 anchors.margins: 5
-                                text: panel.selection?.alternative
+                                text: panel.live ? (panel.metadata?.matchingConflicts?.length
+                                    ? qsTr("⚠ Conflita com requisito instalado: %1").arg(panel.metadata.matchingConflicts.join(", ")) : "")
+                                    : panel.selection?.alternative
                                     ? qsTr("⚠ Existe versão oficial: %1. Este pacote conflita com ela.").arg(panel.selection.alternative)
                                     : ""
                                 color: DesktopTheme.colors.warning
@@ -341,17 +454,26 @@ Popup {
                         PackageLabel {
                             objectName: "packageRecipe"
                             Layout.fillWidth: true
-                            visible: panel.recipeVisible && panel.selection !== null
-                            text: panel.selection ? qsTr("# Exemplo de metadados do PKGBUILD") + "\n\n"
+                            visible: panel.recipeVisible && panel.selection !== null && !panel.review
+                            text: panel.live ? panel.recipeError || (panel.recipeBusy ? qsTr("Carregando PKGBUILD…")
+                                : panel.recipeText) : panel.selection ? qsTr("# Exemplo de metadados do PKGBUILD") + "\n\n"
                                 + "pkgname=" + panel.selection.name + "\n"
                                 + "pkgver=" + panel.selection.version + "\n"
                                 + "license=('" + panel.selection.license + "')" : ""
                             wrapMode: Text.WrapAnywhere
                             color: panel.foreground
+                            font.family: "monospace"
+                        }
+
+                        PackageLabel {
+                            Layout.fillWidth: true
+                            visible: !panel.review && !panel.recipeVisible && Boolean(text)
+                            text: panel.detailsError || (panel.detailsBusy ? qsTr("Consultando detalhes…") : "")
+                            wrapMode: Text.Wrap
                         }
 
                         Repeater {
-                            model: panel.recipeVisible ? [] : panel.sections
+                            model: panel.recipeVisible || panel.review ? [] : panel.sections
 
                             delegate: ColumnLayout {
                                 id: group
@@ -386,9 +508,49 @@ Popup {
 
                         PackageLabel {
                             Layout.fillWidth: true
-                            visible: panel.selection === null
+                            visible: panel.selection === null && !panel.review
                             text: qsTr("Selecione um pacote para ver os detalhes")
                             wrapMode: Text.WordWrap
+                        }
+
+                        PackageLabel {
+                            Layout.fillWidth: true
+                            visible: panel.review !== null
+                            color: panel.foreground
+                            font.weight: Font.Medium
+                            font.pixelSize: panel.compact ? 14 : 18
+                            text: panel.remoteSearch ? qsTr("Pacotes selecionados no AUR") : qsTr("Prévia do pacman")
+                        }
+
+                        PackageLabel {
+                            Layout.fillWidth: true
+                            visible: panel.review !== null
+                            text: !panel.review?.rows.length ? qsTr("Nenhuma instalação necessária.")
+                                : panel.remoteSearch
+                                ? qsTr("O yay mostrará os arquivos de build, as dependências e as confirmações no terminal.")
+                                : qsTr("O pacman mostrará os provedores, conflitos e demais confirmações no terminal.")
+                            wrapMode: Text.Wrap
+                        }
+
+                        Repeater {
+                            model: panel.review?.rows ?? []
+                            delegate: PackageLabel {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                text: modelData.repository + "/" + modelData.name + "  " + modelData.version
+                                color: panel.foreground
+                                font.family: "monospace"
+                                wrapMode: Text.WrapAnywhere
+                            }
+                        }
+
+                        PackageLabel {
+                            Layout.fillWidth: true
+                            visible: panel.review !== null && Boolean(text)
+                            color: DesktopTheme.colors.warning
+                            text: panel.review?.notes || (panel.review?.rows.length && !panel.review.canLaunch
+                                ? qsTr("Terminal ou ferramenta de instalação indisponível.") : "")
+                            wrapMode: Text.Wrap
                         }
                     }
                 }
@@ -404,7 +566,8 @@ Popup {
             PackageLabel {
                 objectName: "packageFeedback"
                 Layout.fillWidth: true
-                text: panel.feedback || (panel.compact ? qsTr("Tab marcar")
+                text: panel.feedback || (panel.transactionBusy ? qsTr("Consultando plano…")
+                    : panel.review ? qsTr("Esc voltar") : panel.compact ? qsTr("Tab marcar")
                     : panel.showsRecipe ? qsTr("Tab marcar · Alt+J/K rolar · Alt+B PKGBUILD · Esc sair")
                     : qsTr("Tab marcar · Alt+J/K rolar · Esc sair"))
                 elide: Text.ElideRight
@@ -412,7 +575,7 @@ Popup {
 
             RadioRow {
                 objectName: "packageDetailsButton"
-                visible: panel.compact
+                visible: panel.compact && !panel.review
                 enabled: panel.selection !== null
                 implicitHeight: 24
                 fontFamily: panel.fontFamily
@@ -420,19 +583,39 @@ Popup {
                 onClicked: panel.toggleDetails()
             }
 
-            RadioRow {
+            Button {
+                id: installButton
                 objectName: "packageInstall"
-                enabled: panel.marked.length > 0
-                implicitHeight: panel.compact ? 24 : 27
-                fontFamily: panel.fontFamily
-                    text: qsTr("Simular instalação %1").arg(panel.marked.length)
-                textColor: enabled ? panel.accent : DesktopTheme.colors.muted
-                onClicked: panel.simulateInstall()
+                enabled: panel.marked.length > 0 && !panel.transactionBusy && (!panel.review || panel.review.canLaunch)
+                implicitHeight: panel.compact ? 26 : 32
+                implicitWidth: Math.max(90, contentItem.implicitWidth + 24)
+                font.family: panel.fontFamily
+                font.pixelSize: panel.compact ? 11 : 14
+                text: !panel.live ? qsTr("Simular instalação %1").arg(panel.marked.length)
+                    : panel.review ? qsTr("Abrir no terminal") : qsTr("Instalar %1").arg(panel.marked.length)
+                onClicked: panel.installAction()
+
+                background: Rectangle {
+                    radius: Math.min(6, DesktopTheme.windowRadius)
+                    color: installButton.enabled ? panel.accent : DesktopTheme.colors.tile
+                    opacity: installButton.down ? 0.85 : 1
+                    border.width: installButton.activeFocus ? 1 : 0
+                    border.color: panel.foreground
+                }
+
+                contentItem: Text {
+                    text: installButton.text
+                    font: installButton.font
+                    color: installButton.enabled ? panel.accentText() : panel.secondary
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
             }
         }
     }
 
     component PackageLabel: Text {
+        textFormat: Text.PlainText
         color: panel.secondary
         font.family: panel.fontFamily
         font.pixelSize: panel.compact ? 10 : 14

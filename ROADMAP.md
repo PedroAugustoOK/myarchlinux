@@ -13,6 +13,11 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [package installer](docs/visual/straight-bar/installer-menu/README.md)
+connects official Arch and AUR searches to reviewed interactive installation.
+Physical review remains open. Removal, system upgrades, Flatpak and recovery
+orchestration remain future work.
+
 The [folder-color round](docs/project/current-task.md) connects the six theme
 accents to Colloid folder-only variants while inheriting all other icons from
 Colloid. Physical acceptance remains open.

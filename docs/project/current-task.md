@@ -1,9 +1,12 @@
 # Current task — Live package installer
 
 - **Round** `package-installer`
-- **Status** Prepared
+- **Status** Deployed and verified in isolation and through live IPC. Physical acceptance pending.
 - **Comparison base** `9af068a4741d05ab764533ab4634433e552b6489` on `main`
-- **Next action** Connect the existing package surface to the system and test it in isolation.
+- **Published plan** `8b9cd9b` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner opens **Super+Alt+Space → Instalar** on the
+  notebook and checks the keyboard flow, readability and terminal confirmation.
 
 ## Owner instruction
 
@@ -34,6 +37,71 @@ arguments with isolated checks. Keep the existing Flatpak visual fixture.
 For this round, scope live mutations to user-confirmed installation through
 these routes. Exercise package mutations only with disposable state or
 controlled test processes, and back up the running shell before deployment.
+
+## Result, verification and review
+
+The [installer guide](../visual/straight-bar/installer-menu/README.md) records
+the live entry points and keyboard controls. The package panel supports search,
+selection, marking by repository, metadata, and a review step. The official
+catalog uses the installed pacman indexes. The AUR path uses the public RPC
+and reads PKGBUILDs as text. Both paths recheck the review before handing off
+to the configured terminal. Pacman and yay own interactive provider, conflict,
+authentication and transaction decisions. The AUR review identifies requested
+packages and current metadata. Yay computes the build and dependency plan.
+The local design reference, dossiê and package inventory were consulted without
+copying their assets or captured catalog into the installation.
+
+The installed Arch indexes yielded 15,608 records across two repositories at
+test time. The official `extra/fastfetch` preview listed the target and
+`extra/yyjson`. The AUR returned `fastfetch-git` community metadata and recipe
+text. Its declaration of a conflict with `fastfetch` was visible in details.
+This host had no matching installed package, so the installed-conflict warning
+was checked through a controlled pacman result. The installer starts no index
+refreshes. No real host package was installed, removed or built during delivery.
+
+Five Python regression checks passed for repository identity, dependency and
+ARGV handling, installed conflict checks, stale review and the interactive
+handoffs. The focused Qt run reported 82 passes. A disposable Labwc/Hyprland
+session opened and reloaded both surfaces, used Tab and Enter for marking and
+review, Escape to return and dismiss, and Alt+B for the real AUR PKGBUILD.
+It verified sharp geometry and a 12-pixel rounded frame with Veredas light.
+The configured Foot terminal opened independently and passed the expected
+pacman arguments to a controlled sudo executable. A separate read-write
+pacman root inside a network-isolated user namespace installed two temporary
+test packages through the official terminal handoff, including one implicit
+dependency, and verified the files and local database. Neither package was
+present in the notebook's database. Python compilation, Ruff and
+`git diff --check` passed.
+
+The completed full Python run during the round reported 152 tests, with
+two failures and three skips. The failures were the previously recorded
+Island notification child-focus-on-resize check and notification text
+geometry check. The package checks passed. After the live reload correction
+the final Wayland and live checks were rerun successfully. The later full
+repeat was interrupted before reporting a summary.
+
+On the live notebook the initial hot reload rejected an inline QML component
+while the prior shell stayed active. Using the existing concrete
+`BarPanelSurface` pattern fixed the reload in the private session and live.
+Quickshell reported `Configuration Loaded`. Both panel IPC routes opened at
+900 × 740 logical pixels and dismissed. The bar geometry matched its prior
+state, Hyprland reported no configuration error text and the four installed
+files matched the delivered source. Physical keyboard and pointer acceptance
+and a real AUR build remain open.
+
+## Recovery
+
+The pre-installation shell is retained at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-xlwqdfh7/straight-bar`.
+A separate snapshot holds the first hot-reload attempt. Use the pre-installation
+snapshot for rollback. Compare and preserve subsequent changes before
+atomically exchanging the installed tree with the snapshot using the
+`exchange` helper in
+[deploy-shortcut-window.py](../../tools/deploy-shortcut-window.py). Notify the
+`shell.qml` inode watched by the running Quickshell in the exchanged-out tree.
+Verify the configuration reload, bar and central menu. Preserve both trees
+and personal settings. Installation outcomes are handled by pacman or yay
+independently of the shell deployment.
 
 # Previous round — Thicker occupied workspace underline
 
