@@ -13,7 +13,7 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
-The [Foot appearance](docs/project/terminal.md) is deployed. Physical review of spacing and cursor remains open.
+The [Foot appearance](docs/project/terminal.md) is deployed. Physical review of spacing, typography, cursor and prompt remains open.
 
 The [clipboard image preview repair](docs/project/current-task.md) is deployed. Physical image, copy, paste and update verification remains open.
 

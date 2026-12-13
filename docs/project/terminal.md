@@ -7,11 +7,10 @@ resolves to Foot. The current visual include is
 
 The visual settings add 12 × 10 logical pixels of minimum padding and a steady
 beam cursor. The compositor supplies window transitions. The existing theme
-and font includes supply colors and typography, including the retained 8-point
+and font includes supply colors and typography, including the 9-point
 IBM Plex Mono default. Applications can override cursor appearance. Foot's
 [configuration manual](https://man.archlinux.org/man/foot.ini.5.en) describes
-padding and cursor options. This round does not configure the shell prompt or
-new shortcuts.
+padding and cursor options. The interactive Bash prompt is in [myarch-prompt.bash](../../config/bash/myarch-prompt.bash). It uses the Foot palette to show the user, host and working directory on one line and a prompt marker below. The user Bash configuration loads it only for interactive Foot sessions. No Git, plugins or external processes run for each prompt.
 
 For an existing user config, inspect it before adding the include. Store the
 visual file under the user's MyArch configuration directory and include it from
@@ -25,3 +24,10 @@ compare that copy with the current file, remove only the MyArch appearance
 include if still present and retain any later personal edits. Retire the visual
 file after verifying no other config uses it. Do not remove the theme or font
 includes. `xdg-terminal-exec --print-id` checks the currently selected terminal.
+
+The subsequent visual refinement backed up the pre-change Bash configuration
+and font include in `~/.local/state/myarchlinux/backups/foot-refined-r9T9JDRA/`.
+For recovery, compare the current files with these backups, preserve later
+personal edits, remove the MyArch Foot prompt block from `.bashrc` and restore
+the previous font include as appropriate. The prompt file can be retired after
+checking its consumers. Changes appear in newly opened Foot sessions.
