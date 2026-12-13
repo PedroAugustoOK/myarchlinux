@@ -67,3 +67,10 @@ The preview is available as **Foot animado (prévia)** in the app launcher. The 
 > Veja o que essas dots fazem com o terminal e o que é possível fazer com o nosso. (https://github.com/t4lentles5/minflair)
 
 The [comparison](../audits/minflair-terminal-comparison.md) records the inspected Minflair revision, its Kitty cursor trail, themed Starship prompt, compositor transitions and separate package-manager console. It distinguishes source findings from tests. Confirmed the MyArch preview binary is unchanged and the standard terminal remains `foot.desktop`; no current Foot process was visible, so the user's earlier launch route is unknown. Repeated synthetic tests against the installed preview, including a separate 500 ms visual-frame test. The current prototype does not implement the cursor trail present in Minflair and the physical visibility of its 90 ms effects remains unverified. No terminal settings were changed during this comparison. Next create and test a Foot cursor-trail prototype if the owner wants that effect, and separately address the current preview's visibility without assuming every fast output should be animated.
+
+## Owner direction and Minflair-inspired preview plan
+
+> fiz o teste do pelo foot animado pelo applauncher. 
+> Tente deixar nosso terminal o mais parecido possível com o do Minflair
+
+Comparison base `0e16bf2`. The owner confirms testing the launcher preview and authorizes bringing the Foot preview closer to Minflair. Implement and validate a visible cursor trail in the separate MIT-licensed Foot experiment, inspect the Minflair prompt and proportions, and adapt the preview where practical without changing the selected terminal. Test synthetic cursor movement, interactive behavior, rendering and the existing preview checks. Preserve and document a reversible copy before updating the existing launcher preview. Record source distinctions, limitations, review and the exact next action. Publish this plan before implementation.
