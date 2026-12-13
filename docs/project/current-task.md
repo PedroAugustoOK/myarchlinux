@@ -46,3 +46,13 @@ keyboard-accessible center, dismiss the latest, open history and toggle quiet.
 Preserve application actions and do not run arbitrary shell commands from
 notification text. Test the IPC and bindings in a private compositor and
 check the live configuration and user overrides before reversible deployment.
+
+## Explicit notification actions from the owner reference
+
+The study describes detected verification codes and links. Add optional actions
+only for an explicit user gesture: copy a recognized code with wl-clipboard's
+sensitive flag and clear it after one minute only if unchanged, or open a
+validated HTTP/HTTPS link. Do not persist detected codes, image payloads or
+native action objects; never pass codes as command-line arguments. Check the
+existing clipboard watcher, test copying and compare-before-clear with fake
+clipboard tools, and preserve normal application-provided actions.
