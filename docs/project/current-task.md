@@ -1,4 +1,30 @@
-# Current task — Light-theme readability
+# Current task — Theme-colored Colloid folders
+
+- **Round** `theme-colored-folders`
+- **Status** Authorized
+- **Comparison base** `021d3f402f66cf1a6d5e7eb6fd07ce7b30d58f5e` on `main`
+- **Next action** Implement and verify folder-only Colloid variants and theme switching.
+
+## Owner instruction
+
+> vamos implementar de novo essa função, ela serve para complementar os temas.
+> As diferentes versões devem mudar somente as cores das pastas, os ícones devem permanecer os mesmo.
+
+The owner authorizes restoring theme-matched folder colors while preserving all
+other Colloid icons. This supersedes the previous fixed-color restriction, not
+the choice of Colloid as the source. The old full variants have verified
+non-folder differences and are unsuitable for this requirement. Build
+folder-only inherited icon themes from the installed, licensed Colloid folder
+artwork, using each active palette's accent and retaining all other icons via
+Colloid. Preserve the originals and the GPL license and provenance; never run
+an upstream installer or overwrite a personal icon theme. Review fixed and
+scalable folder sizes, aliases and theme lookup, missing or changed base icons,
+atomic creation, switching, rollback and current theme persistence. Verify
+actual GTK/Nautilus behavior in an isolated session, all six palettes and
+non-folder icon identity. Deploy reversibly, confirm live selection and record
+physical-review limits. Publish this plan before implementation.
+
+## Previous round — Light-theme readability
 
 - **Round** `light-theme-readability`
 - **Status** Deployed and verified; physical acceptance pending
