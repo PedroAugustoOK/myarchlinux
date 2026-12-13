@@ -31,8 +31,8 @@ The desktop interface settings are `IBM Plex Sans 11`, document text
 existing theme-generated colors and `~/.config/myarchlinux/foot-fonts.ini`,
 installed from [myarch-fonts.ini](../../config/foot/myarch-fonts.ini). Foot
 uses IBM Plex Mono, Symbols Nerd Font Mono and Noto Color Emoji in that order.
-The explicit 8-point size retains Foot's previous default, and is adjustable in
-that file. Neovim inherits the terminal font. Existing Foot windows need to be
+The explicit 9-point size follows the current terminal settings and is adjustable
+in that file. Neovim inherits the terminal font. Existing Foot windows need to be
 reopened for their font configuration to take effect; some other applications
 may likewise need a restart. The theme color mechanism remains independent.
 

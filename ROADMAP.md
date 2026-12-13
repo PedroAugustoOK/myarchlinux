@@ -13,7 +13,7 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
-The [Foot baseline](docs/project/terminal.md) is restored after the owner rejected the terminal appearance and animation work. A new terminal design direction remains to be defined.
+The [Foot settings](docs/project/terminal.md) apply the owner’s typography, padding, scrollback and cursor choices. Physical review remains open.
 
 The [clipboard image preview repair](docs/project/current-task.md) is deployed. Physical image, copy, paste and update verification remains open.
 
