@@ -1,4 +1,28 @@
-# Current task — Direct panel switching by pointer
+# Current task — Notebook responsiveness and Qt runtime
+
+- **Round** `notebook-responsiveness`
+- **Status** Authorized
+- **Comparison base** `e829fc0e7861483c9ad28343cea2ebb4e24f97bf` on `main`
+- **Next action** Publish the plan, compare power profiles and validate a compatible Quickshell build.
+
+## Owner instruction
+
+> faça
+
+This accepts the preceding performance proposal. Compare the current TuneD
+`powersave` profile with `balanced` on AC using paired, repeated launches and
+desktop interactions in a private compositor. Measure observable window and
+panel response, distinguish compositor mapping from displayed frame pacing,
+and record measurement limits. Temporarily restore the original profile
+after the probe, then apply a persistent choice if the comparison supports it.
+Check the Quickshell/Qt build mismatch against the packaged release. If a
+compatible official rebuild is unavailable, build the same Quickshell release
+against the installed Qt, validate it in isolation and preserve the current
+package and recovery instructions before using the replacement. Keep unrelated
+packages and desktop services out of scope. Publish evidence and runtime
+changes under the [standing authorization](CHATGPT.md#standing-owner-authorization).
+
+## Previous round — Direct panel switching by pointer
 
 - **Round** `panel-pointer-handoff`
 - **Status** Deployed and verified. Physical pointer review remains open.
