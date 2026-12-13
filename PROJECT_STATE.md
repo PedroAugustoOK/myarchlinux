@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Foot visual design.** The [active round](docs/project/current-task.md) prepares a minimal theme-compatible appearance for the selected terminal.
+- **Foot visual design.** The [active round](docs/project/current-task.md) records the deployed minimal Foot appearance, with physical review pending.
 
 - **Clipboard responsiveness.** The [clipboard preview round](https://github.com/PedroAugustoOK/myarchlinux/blob/69e7641/docs/project/current-task.md) records immediate image preview requests and a bounded open-panel cache, deployed and awaiting physical review.
 
