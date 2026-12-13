@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Window dismissal.** The [active round](docs/project/current-task.md) deploys outside-click and Escape dismissal across interactive bar surfaces, with a light launcher and capture backdrop. Isolated input and geometry checks passed; physical and multi-output input review remains open.
+- **Window dismissal.** The [active round](docs/project/current-task.md) deploys outside-click and Escape dismissal across interactive bar surfaces, with light backdrops for the launcher, capture and recording, main menu, themes, wallpapers, shortcuts and clipboard. Isolated input and geometry checks passed; physical and multi-output input review remains open.
 
 - **Wi-Fi bar icon.** The [rounded Wi-Fi icon family](docs/visual/straight-bar/status-icons.md#wifi-icon-refresh) is deployed across signal and availability states; fixture and synthetic visual checks passed, with physical review pending.
 

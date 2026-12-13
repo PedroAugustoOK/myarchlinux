@@ -73,3 +73,26 @@ clipboard surfaces. Keep the existing launcher and capture treatment and
 outside-click/Escape behavior. Verify the selected surfaces and the surrounding
 panels in a private session, snapshot the installed file, and update the live
 shell reversibly. Record results and the remaining physical review.
+
+### Extension result and recovery
+
+The same translucent black backdrop is enabled for the main Arch menu, screen
+recording options, themes, wallpapers, shortcuts and clipboard history. The
+launcher and capture center retain their existing treatment; smaller bar
+panels remain undimmed. Backdrops use the existing per-output dismissal
+surfaces, so their lifetime follows the window.
+
+The plan was published as `7d8dde5`. The private Wayland test checked the
+backdrop property for all 17 panels, then exercised Escape and real virtual
+pointer outside clicks for each panel and the launcher; geometry checks passed
+at scales 1, 1.25, 1.5 and 2 with a rotated second output. The running session
+reloaded successfully, reported notification IPC ready, and the installed
+`shell.qml` matches the source. The original installed file matched `9f96eda`
+and was saved at
+`~/.local/state/myarchlinux/backups/window-backdrop-p3SERwsM/shell.qml`.
+Compare and preserve later changes before restoring that snapshot to
+`/usr/local/share/myarchlinux/experiments/visual/straight-bar/shell.qml`.
+
+Next: the owner reviews backdrop strength, window transitions and physical
+multi-output behavior. Full-suite historical failures remain recorded in the
+Wi-Fi round; this bounded extension uses focused private Wayland checks.

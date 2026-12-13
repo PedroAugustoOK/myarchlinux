@@ -215,6 +215,7 @@ else:
                 resourceCenterX: bar?.margins?.left + bar?.testResourceCenterX,
                 surfaceRatio: surface?.devicePixelRatio, width: surface?.width, height: surface?.height,
                 opened: panel?.opened ?? false,
+                dimmed: surface?.dimBackground ?? false,
                 panelX: panel?.x, panelY: panel?.y, panelWidth: panel?.width, panelHeight: panel?.height,
                 monitorPreferredHeight: name === "monitor" ? panel?.preferredHeight : 0,
                 monitorPending: name === "monitor" ? panel?.pending : false,
@@ -292,6 +293,7 @@ else:
                 assert ipc("panel", "toggle", name) == "true", name
                 wait_for("panel and outside dismiss surface", lambda: namespace in layers()
                          and "myarch-panel-dismiss" in layers() and geometry(name).get("opened"))
+                assert geometry(name)["dimmed"] == (name in {"archMenu", "capture", "record", "shortcuts", "themes", "wallpapers", "clipboard"}), name
                 time.sleep(0.3)
                 command("wtype", "-k", "Escape", "-s", "500")
                 wait_for("Escape closes " + name, lambda: namespace not in layers()

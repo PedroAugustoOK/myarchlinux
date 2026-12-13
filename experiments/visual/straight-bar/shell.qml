@@ -795,6 +795,7 @@ ShellRoot {
 
             BarPanelSurface {
                 id: record
+                dimBackground: true
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
@@ -871,6 +872,7 @@ ShellRoot {
 
             BarPanelSurface {
                 id: archMenu
+                dimBackground: true
 
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
@@ -903,6 +905,7 @@ ShellRoot {
 
             BarPanelSurface {
                 id: shortcuts
+                dimBackground: true
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
@@ -1014,6 +1017,7 @@ ShellRoot {
 
             BarPanelSurface {
                 id: themes
+                dimBackground: true
 
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
@@ -1038,6 +1042,7 @@ ShellRoot {
 
             BarPanelSurface {
                 id: wallpapers
+                dimBackground: true
 
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
@@ -1087,6 +1092,7 @@ ShellRoot {
 
             BarPanelSurface {
                 id: clipboard
+                dimBackground: true
 
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
