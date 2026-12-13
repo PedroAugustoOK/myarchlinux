@@ -39,3 +39,9 @@ After the source study, developed and retained an [MIT-licensed experimental pat
 ## Follow-up on screenshot discrepancy
 
 Repeated the final-frame probe with optional synthetic screenshot artifacts. Captured mismatched frames showed the baseline still at the bottom of history while the prototype had moved up a line. The virtual key had not reached the baseline window. The revised probe waits for the known scrollback indicator before comparison, retries an undelivered key and fails when the indicator does not appear. Five consecutive revised comparisons matched all 2,764,800 RGB bytes. The cause of this observed discrepancy is the test setup; this does not establish general rendering correctness. The prototype remains isolated and limited to one intermediate frame. Next validate that intermediate frame, implement timed multi-frame movement, and cover the output, input and rendering cases in the study before considering deployment.
+
+## Owner authorization to continue
+
+> faça tudo.
+
+Continue the full requested work: build a timed and configurable Foot animation for output and history navigation, broaden supported cases and cover rendering, interactive apps, selection, resize and scaling in isolated tests. Measure against a comparable baseline and prepare a reversible side-by-side trial. Preserve the system Foot and current default while validating. Record exact outcomes and any unverified behavior. Publish the plan before implementation.

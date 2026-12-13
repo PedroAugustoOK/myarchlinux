@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Foot visual design.** The [active round](docs/project/current-task.md) records the deployed prompt animation and isolated Foot scroll prototype. Output and scrolling animation are not deployed.
+- **Foot visual design.** The [active round](docs/project/current-task.md) tracks implementation and isolated validation of timed output and scrolling animations.
 
 - **Clipboard responsiveness.** The [clipboard preview round](https://github.com/PedroAugustoOK/myarchlinux/blob/69e7641/docs/project/current-task.md) records immediate image preview requests and a bounded open-panel cache, deployed and awaiting physical review.
 
