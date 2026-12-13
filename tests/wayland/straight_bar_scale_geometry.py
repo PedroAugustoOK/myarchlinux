@@ -72,6 +72,11 @@ def run(labwc_root, render_node, notification_fixture=False):
             "MYARCH_POWER": "disabled", "MYARCH_LAUNCHER": "session", "MYARCH_MONITORS": "hyprland",
             "MYARCH_NOTIFICATIONS": "disabled", "QS_DISABLE_FILE_WATCHER": "1",
         }
+        multimedia_root = os.environ.get("MYARCH_TEST_MULTIMEDIA_ROOT")
+        if multimedia_root:
+            env.update(LD_LIBRARY_PATH=str(Path(multimedia_root) / "usr/lib"),
+                       QML2_IMPORT_PATH=str(Path(multimedia_root) / "usr/lib/qt6/qml"),
+                       QT_PLUGIN_PATH=str(Path(multimedia_root) / "usr/lib/qt6/plugins"))
 
         def start(command, name, process_env):
             with (base / f"{name}.log").open("wb") as output:
@@ -171,6 +176,19 @@ else:
     }
     IpcHandler {
         target: "geometryTest"
+        function setWallpaper(url: string): void { shell.selectedWallpaper = url }
+        function setPowerSource(value: string): void { powerService.info = Object.assign({}, powerService.info, {source: value}) }
+        function videoStatus(): string {
+            const output = Array.from(wallpaperOutputs.instances)[0]
+            const loader = output?.videoLoader
+            return JSON.stringify({active: loader?.active ?? false, loaded: loader?.status === Loader.Ready,
+                playing: loader?.item?.playbackState === 1, position: loader?.item?.position ?? 0,
+                muted: loader?.item?.muted ?? false, intro: loader?.item?.oneShot ?? false,
+                opacity: loader?.opacity ?? 0,
+                started: loader?.item?.started ?? false, introSource: String(shell.wallpaperIntro),
+                videoSource: String(loader?.item?.wallpaperSource ?? ""),
+                saved: String(shell.selectedWallpaper), error: shell.wallpaperVideoError})
+        }
         function reloadShell(): void { Qt.callLater(() => Quickshell.reload(false)) }
         function notificationView(): string {
             const surface = shell.focusedBar?.panels.notifications
@@ -289,6 +307,59 @@ else:
 
         try:
             wait_for("bar", lambda: "myarch-straight-bar" in layers())
+            if multimedia_root:
+                fixture_video = base / "private-wallpaper.mp4"
+                subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                                "color=c=blue:s=64x64:r=10", "-t", "1", "-c:v", "mpeg4",
+                                "-y", str(fixture_video)], env=env, check=True, timeout=20)
+                ipc("geometryTest", "setWallpaper", fixture_video.as_uri())
+                wait_for("private video wallpaper playing", lambda: next(
+                    (state for state in [json.loads(ipc("geometryTest", "videoStatus"))]
+                     if state["active"] and state["loaded"] and state["playing"] and state["position"] > 50 and not state["muted"]), None))
+                video_window = start(["foot", "--app-id", "myarch-video-fixture", "/bin/sleep", "120"],
+                                     "video-window", env)
+                wait_for("private video fixture window", lambda:
+                         json.loads(command("hyprctl", "-j", "activewindow")).get("pid") == video_window.pid)
+                command("hyprctl", "eval", 'hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen" }))')
+                wait_for("video pauses under fullscreen", lambda: not json.loads(ipc("geometryTest", "videoStatus"))["playing"])
+                command("hyprctl", "eval", 'hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen" }))')
+                wait_for("video resumes after fullscreen", lambda: json.loads(ipc("geometryTest", "videoStatus"))["playing"])
+                stop(video_window)
+                ipc("geometryTest", "setWallpaper", "")
+                wait_for("private video wallpaper stopped", lambda: not json.loads(ipc("geometryTest", "videoStatus"))["active"])
+                ipc("geometryTest", "setWallpaper", (base / "missing.mp4").as_uri())
+                wait_for("invalid video shows fallback", lambda: next(
+                    (state for state in [json.loads(ipc("geometryTest", "videoStatus"))]
+                     if state["error"] and state["opacity"] == 0), None))
+                ipc("geometryTest", "setWallpaper", "")
+                still = base / "loop-fixture.png"
+                shutil.copy2(visual / "straight-bar/fixtures/clipboard-image.png", still)
+                loop_dir = base / "loops"
+                loop_dir.mkdir()
+                shutil.copy2(fixture_video, loop_dir / "loop-fixture.mp4")
+                intro_dir = base / "intros"
+                intro_dir.mkdir()
+                shutil.copy2(fixture_video, intro_dir / "loop-fixture.mp4")
+                ipc("geometryTest", "setPowerSource", "ac")
+                ipc("geometryTest", "setWallpaper", still.as_uri())
+                wait_for("matching still intro playing", lambda: next(
+                    (state for state in [json.loads(ipc("geometryTest", "videoStatus"))]
+                     if state["active"] and state["playing"] and state["muted"] and state["intro"]), None))
+                try:
+                    wait_for("matching image loop playing muted", lambda: next(
+                        (state for state in [json.loads(ipc("geometryTest", "videoStatus"))]
+                         if state["active"] and state["playing"] and state["muted"] and not state["intro"]
+                         and state["saved"] == still.as_uri()), None))
+                except RuntimeError:
+                    print("Video state:", ipc("geometryTest", "videoStatus"), flush=True)
+                    raise
+                ipc("geometryTest", "setPowerSource", "battery")
+                wait_for("image loop stopped on battery", lambda: not json.loads(ipc("geometryTest", "videoStatus"))["active"])
+                ipc("geometryTest", "setPowerSource", "ac")
+                wait_for("image loop resumed on AC", lambda: json.loads(ipc("geometryTest", "videoStatus"))["playing"])
+                ipc("geometryTest", "setWallpaper", "")
+                wait_for("image loop stopped after deselection", lambda: not json.loads(ipc("geometryTest", "videoStatus"))["active"])
+                print("Private video wallpaper played and stopped", flush=True)
             for name, namespace in PANELS.items():
                 assert ipc("panel", "toggle", name) == "true", name
                 wait_for("panel and outside dismiss surface", lambda: namespace in layers()

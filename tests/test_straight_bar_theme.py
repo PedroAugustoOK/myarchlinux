@@ -140,6 +140,21 @@ class ThemeTest(unittest.TestCase):
             self.assertIn("regular0=123456", colors)
             self.assertIn("bright7=123456", colors)
             self.assertIn("selection-foreground=1d1b25", colors)
+            override = {**palette, "footOverrides": {"background": "#abcdef", "regular1": "#123abc"}}
+            subprocess.run([str(ROOT / "apply_theme.py"), json.dumps(override)], env=env, check=True,
+                           capture_output=True, text=True)
+            colors = (root / "config/myarchlinux/foot-colors.ini").read_text()
+            self.assertIn("background=abcdef", colors)
+            self.assertIn("regular1=123abc", colors)
+            saved = json.loads((root / "config/myarchlinux/terminal-colors.json").read_text())
+            self.assertEqual(saved["footBackground"], "#abcdef")
+            self.assertEqual(saved["frame"], PALETTE["frame"])
+            (fake / "foot").write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$HOME/foot-args"\n')
+            (fake / "foot").chmod(0o755)
+            subprocess.run([str(ROOT / "myarch-foot.py")], env=env, check=True)
+            args = (root / "foot-args").read_text()
+            self.assertIn("colors-dark.background=abcdef", args)
+            self.assertIn("colors-light.regular1=123abc", args)
             if Path("/usr/bin/foot").exists():
                 result = subprocess.run(["/usr/bin/foot", "--check-config", "--config", str(root / "config/foot/foot.ini")],
                                         env=env, capture_output=True, text=True, timeout=5)

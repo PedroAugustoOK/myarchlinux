@@ -128,7 +128,7 @@ and microcode appropriate to the machine.
 | Arch and development access | `linux`, `linux-firmware`, `systemd`, `openssh`, `git` |
 | Wi-Fi and DNS | `networkmanager`, `wpa_supplicant`; resolved is provided by the installed `systemd` |
 | Bluetooth and audio | `bluez`, `bluez-utils`, `pipewire`, `wireplumber`, `pipewire-alsa`, `pipewire-pulse` |
-| Desktop pilot | `hyprland`, `foot`, `xdg-terminal-exec`, `quickshell`, `ttf-dejavu`, `qt6-declarative`, `qt6-wayland`, `python-gobject` |
+| Desktop pilot | `hyprland`, `foot`, `xdg-terminal-exec`, `quickshell`, `ttf-dejavu`, `qt6-declarative`, `qt6-wayland`, `qt6-multimedia`, `qt6-multimedia-ffmpeg`, `python-gobject` |
 
 `brightnessctl` is optional for backlight adjustment. ImageMagick is used
 by the Island capture comparisons. The diagnostic Labwc environment uses

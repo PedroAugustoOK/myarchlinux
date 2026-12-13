@@ -1,9 +1,9 @@
 # Current task — Omarchy-compatible theme format
 
 - **Round** `omarchy-theme-format`
-- **Status** Foundation deployed; compatibility work remains
+- **Status** Extended functionality deployed; compatibility work remains
 - **Comparison base** `3d38023` on `main`
-- **Next actor** Codex: implement remaining compatibility features
+- **Next actor** Codex: implement remaining application, icon and video compatibility features
 
 ## Owner instruction and authorization
 
@@ -100,3 +100,102 @@ compatibility coverage. Preserve personal configurations and existing images;
 use isolated fixtures and a reversible live deployment. Record tested support
 and any remaining limitations precisely. The user has not requested new theme
 artwork. Publish this plan before continuing implementation.
+
+### Continuation result, review and recovery
+
+The six existing built-in themes now have directory-format `colors.toml`
+sources with MyArch role metadata; the existing JSON catalog remains a fallback
+and personal JSON entries remain supported. Tests compare every migrated
+palette, ANSI value, name and artwork index against the original. No new theme
+or wallpaper artwork was generated.
+
+The wallpaper picker recognizes supported video files, validates them with Qt
+Multimedia, and plays them in a loop on each output, with audio only on the first output.
+Preview playback remains muted. Fullscreen coverage of each active workspace
+and the MyArch screensaver suspend playback on the affected output. A matching
+`loops/` video for a selected still plays muted on AC and falls back to the
+still on battery; the still remains the saved wallpaper. Invalid or missing
+videos cannot be applied from the picker. The video component is loaded
+lazily, preserving startup if the multimedia module is absent. On this host,
+`qt6-multimedia` and `qt6-multimedia-ffmpeg` 6.12.1-1 were newly installed;
+the transaction installed only those two packages. The portability dependency
+is documented in the Arch reinstall guide.
+
+Theme directories can supply Foot color overrides; only validated color keys
+are read, and executable or unrelated Foot settings are ignored. Selected
+colors apply to both dark/light Foot sections, new Foot launches and live
+retint. User Foot templates support bounded color, strip, RGB, mix and gradient
+expressions; the template renderer never executes theme code. Selected
+`bar`/`menu` colors in `shell.toml` and its matching section files are mapped
+to MyArch roles. Validated Hyprland border gradients are applied while
+respecting personal border overrides. An `icon_mark` or accent selects the
+nearest already-installed Colloid color variant rather than installing or
+copying an icon pack. Unsupported resources remain flagged in the picker.
+
+- The private Wayland run played and stopped a synthetic temporary video,
+  checked Escape/outside clicks for 17 panels, and passed four scales and a
+  rotated second-output geometry check. The private Hyprland run exercised
+  migrated palettes, new-theme discovery, Foot overrides, shell colors,
+  gradients, first wallpaper choice, restart and rollback. The video fixture
+  was created only inside temporary test storage.
+- On final source, 23 focused theme tests, the video playback/invalid-file
+  test, and six Qt picker/layout checks passed. The pinned Omarchy revision's
+  24 official palette directories still parse. These checks do not establish
+  exact appearance of every third-party theme or codec.
+- The full suite run during development reported 135 tests, four failures,
+  two errors and three skips, matching previously recorded failures in
+  capture, Island and Wi-Fi fixtures and missing ImageMagick `magick`. It
+  overlapped subsequent edits; focused tests and private checks were repeated
+  on the applicable final code. It does not establish a clean full suite.
+- Deployed files match source. The live shell reported theme and notification
+  services ready; theme and wallpaper settings matched the pre-deployment
+  snapshot and Foot configuration passed `foot --check-config`. Originals and
+  settings snapshots are under
+  `~/.local/state/myarchlinux/backups/theme-compat-0N6esdgg/`.
+
+Compatibility remains incomplete: exact Omarchy intro crossfades and login
+intros, pausing video under ordinary covering windows or external lock screens,
+exact Omarchy icon generation, full per-surface
+shell styling, all template consumers and non-Foot application-specific theme
+files are not implemented. Some colors are approximated, and physical-seat
+video, multiple displays and real community themes still need acceptance. This
+is an explicit remaining task, not a claim of 100% compatibility.
+
+Recovery: compare and restore the seven previously installed files from the
+snapshot under `/usr/local/share/myarchlinux/experiments/visual/straight-bar/`,
+with `shell.qml` last. Added video/template helpers and packaged theme folders
+can remain unused. Preserve later user settings before considering the private
+settings snapshot. The two newly installed multimedia packages can be retained;
+review other dependents before any later package removal. Do not delete user
+themes or wallpapers.
+
+Next: continue with remaining app-specific adapters and full template consumers,
+then evaluate icon parity, exact intro crossfades and external-lock behavior using
+isolated fixtures and real application acceptance. Do not mark full Omarchy
+compatibility complete until the identified gaps are implemented and tested.
+
+#### Video playback follow-up and verification
+
+Direct video wallpapers now play audio only on the first output; previews and
+still-image companions are muted. A private Hyprland fixture confirmed the
+video pauses under true fullscreen and resumes after exiting fullscreen. The
+MyArch screensaver also suspends the video. Matching `loops/` media for a still
+are played on AC and fall back to the still on battery. Matching `intros/`
+media play once for a new image selection, then hand off to the loop or still;
+they are not replayed on a shell reload. Invalid media fall back to the still
+or theme color and show an error. The exact upstream intro crossfade, fresh
+login intro and detection of ordinary covering windows or external lock
+screens remain open.
+
+Three focused wallpaper helper tests, the Qt Multimedia playback, looping,
+one-shot and invalid selection test, and 23 theme-focused tests passed. A
+private Wayland test also exercised direct playback, fullscreen pause/resume,
+invalid-video fallback, an intro-to-loop handoff, AC/battery fallback, panel
+dismissal and four scales. Temporary test media were not installed. Repeated
+live IPC checks confirmed the selected theme and wallpaper remained unchanged.
+Additional intermediate shell snapshots are at
+`~/.local/state/myarchlinux/backups/wallpaper-playback-iZmmYiaN/`,
+`~/.local/state/myarchlinux/backups/wallpaper-loops-Q4ONifwA/`,
+`~/.local/state/myarchlinux/backups/wallpaper-intros-Gpl7Bp6a/`, and
+`~/.local/state/myarchlinux/backups/wallpaper-fallback-4kpWEWKu/`; the earlier
+`theme-compat-0N6esdgg` snapshot remains the pre-continuation recovery point.

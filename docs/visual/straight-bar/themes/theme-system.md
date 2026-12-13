@@ -26,8 +26,10 @@ MyArch discovers theme folders containing `colors.toml`, optional
 `preview.png` and optional `backgrounds/`. It reads folders in this order:
 `${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/themes/`, the installed shell's
 `appearance/themes/`, `${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/themes/`, and
-`/usr/share/omarchy/themes/`. Existing built-in and user JSON IDs retain
-precedence, followed by the first directory with a given ID. The picker rescans
+`/usr/share/omarchy/themes/`. The six packaged directory themes replace their matching built-in JSON data at
+runtime with exactly the same IDs and colors; the generated JSON catalog stays
+as a fallback and for the standalone preview. User JSON IDs retain precedence
+over external directories, followed by the first directory with a given ID. The picker rescans
 when opened; the currently active directory palette stays stable during a
 rescan. Reload the shell to apply edits to the active directory theme.
 
@@ -36,20 +38,45 @@ colors, plus legacy `alacritty.toml` palettes with eight normal colors. It
 translates these into MyArch's semantic palette; missing optional colors use
 fallbacks, so output may differ from Omarchy. It uses mode/light markers for
 the desktop light/dark preference. On first applying a directory theme with no
-saved wallpaper choice, its first supported still image is selected; an
+saved wallpaper choice, its first supported still image (or video if there is
+no still image) is selected; an
 explicit saved color-only choice and all previous selections are preserved.
-A theme's own still backgrounds and Omarchy personal backgrounds in
+A theme's own backgrounds and Omarchy personal backgrounds in
 `~/.config/omarchy/backgrounds/<id>/` are listed alongside MyArch collections.
 
-Compatibility is bounded: per-application overrides, executable scripts,
-Omarchy template substitutions, icon assets, gradients and animated/video
-backgrounds are not applied. The picker warns when it detects unsupported theme
-files or video. Theme names that clash with the existing catalog do not replace
-it. Symlinked theme directories and symlinked palette, preview or background
-folders are not loaded. Importing does not execute theme code or modify the
-Omarchy installation. Themes are rescanned as data; no images are copied or
-generated. These choices preserve existing user data and avoid claiming that a
-theme looks identical across different shells and applications.
+Videos (MP4, M4V, MOV, WebM, MKV and AVI, as supported by the installed Qt
+multimedia backend) play in a loop on each output, with audio enabled only on
+the first output. Picker previews are muted. Video pauses on an output when a
+true fullscreen window covers its active workspace or the MyArch screensaver is
+active, and resumes when uncovered. The picker validates a
+video before applying it. Qt 6 Multimedia and its FFmpeg backend are required;
+if unavailable or decoding fails, the desktop falls back to the theme color and
+reports an error. A still image also uses a matching `loops/<same-name>.<video-extension>`
+video when present and the machine is not on battery; that loop is muted and
+the still remains the saved wallpaper. A matching `intros/<same-name>.<video-extension>`
+plays once when a still is selected, then hands off to its loop or still; it is
+silent and is not replayed on a shell reload. The exact Omarchy crossfade, fresh
+login intro, and detecting coverage by ordinary windows or external lock screens
+are not implemented. Video playback can consume more power.
+
+A theme's `foot.ini` may override validated Foot color keys only; other options,
+including commands, are ignored. If no theme Foot file exists, a user
+`myarchlinux/themed/foot.ini.tpl` or `omarchy/themed/foot.ini.tpl` can supply
+color substitutions. The bounded renderer supports color names, `_strip`,
+`_rgb`, `mix` and gradient expressions; it does not execute template contents.
+Only the Foot template is consumed. Supported bar/menu colors in `shell.toml`,
+`shell.bar.toml` and `shell.menu.toml` are mapped to MyArch roles. Validated
+Hyprland active/inactive gradients are applied unless a personal border override
+is configured. Icon colors choose the nearest existing Colloid variant; this is
+an approximation rather than Omarchy's complete generated app icon palette.
+
+Compatibility remains bounded: arbitrary application-specific files, scripts,
+other application templates, full per-surface shell styling, exact icon
+recoloring and video transition features are not applied. The picker warns
+when it detects unsupported resources. Theme names that clash with the existing
+catalog do not replace it. Symlinked theme directories and symlinked palette,
+preview or background folders are not loaded. Importing does not execute theme
+code or modify the Omarchy installation; no images are copied or generated.
 
 Format reference: [Omarchy theming at revision
 `3f284359768be4dce2bfe0ad23fd92bcfe515d6b`](https://github.com/omacom/omarchy/blob/3f284359768be4dce2bfe0ad23fd92bcfe515d6b/docs/theming.md).
@@ -57,7 +84,9 @@ Format reference: [Omarchy theming at revision
 ## Declarative themes
 
 The [versioned catalog](../../../../experiments/visual/straight-bar/appearance/themes.json)
-is the source for the six built-in themes. `generate_theme_catalog.py`
+is the compatibility fallback for the six built-in themes; their runtime
+sources are the matching `appearance/themes/<id>/colors.toml` directories.
+`generate_theme_catalog.py`
 validates it and generates `ThemeCatalog.js`; run the generator after changing
 the catalog and use `--check` to verify the generated file. The generated file
 contains data only. The existing four-color `terminal-colors.json` remains
@@ -87,15 +116,15 @@ The live wallpaper gallery lists images in the active theme's directories:
 packaged images and `${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/backgrounds/<theme-id>/`
 for personal images. IDs are the validated catalog IDs, including custom
 ones. For example, create `~/.config/myarchlinux/backgrounds/lavender/` and
-place PNG, JPEG, WebP or BMP images there; open the wallpaper picker for
+place PNG, JPEG, WebP or BMP images or supported videos there; open the wallpaper picker for
 Lavanda to see them. The shell does not create directories or copy, download or
 generate images. Reopen the picker after creating a previously absent folder.
 The **Pastas** browser still selects an image outside these collections.
 
 The selected wallpaper is remembered independently per theme. An existing
 selection remains available as **Papel atual**, even if outside a collection.
-A theme without a saved selection uses its background color until an image is
-chosen; an empty collection shows a message. The previous common synthetic
+A directory theme without a saved selection uses its first supported image or
+video, or its background color if none exists; an empty collection shows a message. The previous common synthetic
 gallery remains available in the standalone visual preview; it is not assigned
 arbitrarily to real themes. This follows the directory-per-theme idea in the
 [Omarchy backgrounds manual](https://github.com/omacom/omarchy/blob/quattro/manual/39-backgrounds.md)

@@ -102,7 +102,10 @@ def run(labwc_root, render_node):
         directory_theme = theme_dir / "themes/omarchy_test"
         directory_theme.mkdir(parents=True)
         (directory_theme / "colors.toml").write_text(
-            'background = "#182030"\nforeground = "#e1e2e3"\naccent = "#a1b2c3"\n')
+            'background = "#182030"\nforeground = "#e1e2e3"\naccent = "#a1b2c3"\n'
+            'hyprland_active_border = "rgba(112233ff) rgba(445566ff) 45deg"\n')
+        (directory_theme / "foot.ini").write_text('[colors-dark]\nforeground=112233\nbackground=abcdef\nregular1=334455\n')
+        (directory_theme / "shell.bar.toml").write_text('background="#112244"\n')
         (directory_theme / "backgrounds").mkdir()
         directory_wallpaper = directory_theme / "backgrounds/one.png"
         shutil.copy2(visual / "preview/wallpapers/synthetic-1.png", directory_wallpaper)
@@ -269,6 +272,12 @@ def run(labwc_root, render_node):
             wait_for("directory theme", lambda: theme_status()["current"] == "omarchy_test"
                      and theme_status()["applying"] == "")
             assert saved_desktop()["General"]["theme"] == "omarchy_test"
+            foot_colors = (theme_dir / "foot-colors.ini").read_text()
+            assert "foreground=112233" in foot_colors and "background=abcdef" in foot_colors
+            assert "regular1=334455" in foot_colors
+            assert json.loads((theme_dir / "theme-colors.json").read_text())["colors"]["bar"] == "#112244"
+            gradient = command("hyprctl", "getoption", "general:col:active_border")
+            assert "ff112233" in gradient and "ff445566" in gradient, gradient
             wait_for("directory theme default wallpaper", lambda: saved_desktop()["General"].get("wallpaper") == directory_wallpaper.as_uri())
             stop(shell_process)
             shell_process = start(["quickshell", "-n", "-p", str(shell)], "shell-restarted-directory", env)

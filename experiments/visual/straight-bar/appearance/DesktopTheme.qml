@@ -10,7 +10,9 @@ QtObject {
     property string current: "lavender"
     property var customThemes: []
     property var directoryThemes: []
-    readonly property var allThemes: ThemeCatalog.data.themes.concat(customThemes, directoryThemes)
+    readonly property var allThemes: ThemeCatalog.data.themes.map(entry =>
+        directoryThemes.find(item => item.bundled && item.id === entry.id) ?? entry)
+        .concat(customThemes, directoryThemes.filter(entry => !entry.bundled))
     readonly property var names: allThemes.map(entry => ({
         key: entry.id, label: entry.name, artwork: entry.artwork, preview: entry.preview ?? "",
         backgroundDir: entry.backgroundDir ?? "", compatibility: entry.compatibility ?? []
@@ -26,14 +28,18 @@ QtObject {
     function loadDirectories(entries: var): bool {
         if (!Array.isArray(entries) || entries.length > 512) return false
         const seen = new Set(ThemeCatalog.data.themes.concat(customThemes).map(entry => entry.id))
+        const builtins = new Set(ThemeCatalog.data.themes.map(entry => entry.id))
+        const icons = ["Colloid", "MyArch-Colloid-Purple-Catppuccin", "MyArch-Colloid-Purple-Dracula",
+                       "MyArch-Colloid-Teal-Everforest", "MyArch-Colloid-Yellow-Nord", "MyArch-Colloid-Pink-Catppuccin"]
         const required = ["bar", "barText", "barAccent", "desktop", "frame", "border", "foreground",
                           "muted", "accent", "tile", "raised", "selected", "divider", "success", "warning", "error"]
         const isColor = value => typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value)
         const accepted = []
         for (const entry of entries) {
-            if (!entry || typeof entry.id !== "string" || !/^[A-Za-z0-9_][A-Za-z0-9._+-]{0,63}$/.test(entry.id)
-                    || seen.has(entry.id)) continue
-            if (typeof entry.name !== "string" || !entry.colors || entry.colors.iconTheme !== "Colloid"
+            if (!entry || typeof entry.id !== "string" || !/^[A-Za-z0-9_][A-Za-z0-9._+-]{0,63}$/.test(entry.id)) continue
+            const bundled = entry.bundled === true && builtins.has(entry.id)
+            if (seen.has(entry.id) && !bundled) continue
+            if (typeof entry.name !== "string" || !entry.colors || !icons.includes(entry.colors.iconTheme)
                     || !required.every(key => isColor(entry.colors[key])) || !Array.isArray(entry.colors.ansi)
                     || entry.colors.ansi.length !== 16 || !entry.colors.ansi.every(isColor)) return false
             seen.add(entry.id)

@@ -11,6 +11,9 @@ import stat
 import sys
 import tempfile
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from theme_templates import render
+
 ICON_THEMES = frozenset({
     "Colloid", "MyArch-Colloid-Purple-Catppuccin", "MyArch-Colloid-Purple-Dracula",
     "MyArch-Colloid-Teal-Everforest", "MyArch-Colloid-Yellow-Nord", "MyArch-Colloid-Pink-Catppuccin",
@@ -37,7 +40,7 @@ def retint_foot(palette, proc_root=Path("/proc"), pts_root=Path("/dev/pts")):
                 f"\033]11;{palette['frame']}\007"
                 f"\033]12;{palette['accent']}\007"
                 f"\033]17;{palette['accent']}\007"
-                f"\033]19;{palette['frame']}\007")
+                f"\033]19;{palette.get('selectionForeground', palette['frame'])}\007")
     for index, color in enumerate(palette.get("ansi", [])):
         sequence += f"\033]4;{index};{color}\007"
     sequence = sequence.encode()
@@ -175,10 +178,22 @@ def apply(palette):
     keys = ("foreground", "frame", "accent", "border")
     if any(not isinstance(palette.get(key), str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", palette[key]) for key in keys):
         raise ValueError("Invalid theme color")
+    def border_expression(key, fallback):
+        if key not in palette:
+            return '"rgb(' + fallback[1:] + ')"'
+        return render("{{ hypr_gradient value fallback }}", {"value": palette[key], "fallback": fallback})
+    active_border = border_expression("hyprActiveBorder", palette["accent"])
+    inactive_border = border_expression("hyprInactiveBorder", palette["border"])
     ansi = palette.get("ansi", [])
     if not isinstance(ansi, list) or (ansi and len(ansi) != 16) or any(
             not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color) for color in ansi):
         raise ValueError("Invalid terminal palette")
+    overrides = palette.get("footOverrides", {})
+    allowed_foot = {"foreground", "background", "selection-foreground", "selection-background"}
+    allowed_foot.update(f"{group}{index}" for group in ("regular", "bright") for index in range(8))
+    if not isinstance(overrides, dict) or any(key not in allowed_foot or not isinstance(value, str)
+            or not re.fullmatch(r"#[0-9a-fA-F]{6}", value) for key, value in overrides.items()):
+        raise ValueError("Invalid Foot color overrides")
     semantic_keys = ("bar", "barText", "barAccent", "desktop", "frame", "border", "foreground",
                      "muted", "accent", "tile", "raised", "selected", "divider", "success", "warning", "error")
     if any(key in palette and (not isinstance(palette[key], str)
@@ -186,15 +201,28 @@ def apply(palette):
         raise ValueError("Invalid semantic theme color")
     icon_theme = available_icon_theme(palette)
     css = nautilus_css(palette).encode()
-    colors = json.dumps({key: palette[key] for key in keys}).encode()
+    foot_palette = dict(palette)
+    foot_palette["foreground"] = overrides.get("foreground", palette["foreground"])
+    foot_palette["frame"] = overrides.get("background", palette["frame"])
+    foot_palette["accent"] = overrides.get("selection-background", palette["accent"])
+    foot_palette["selectionForeground"] = overrides.get("selection-foreground", foot_palette["frame"])
+    foot_palette["ansi"] = [overrides.get(f"{'regular' if i < 8 else 'bright'}{i % 8}", value)
+                            for i, value in enumerate(ansi)]
+    legacy_colors = {key: palette[key] for key in keys}
+    if overrides:
+        legacy_colors.update(footForeground=foot_palette["foreground"], footBackground=foot_palette["frame"],
+                             footAccent=foot_palette["accent"], footSelectionForeground=foot_palette["selectionForeground"])
+        if foot_palette["ansi"]:
+            legacy_colors["footAnsi"] = foot_palette["ansi"]
+    colors = json.dumps(legacy_colors).encode()
     semantic = json.dumps({"version": 1, "colors": {key: palette[key] for key in semantic_keys if key in palette},
                            "ansi": ansi}).encode()
     foot_colors = ("".join(
-        f"{setting_name}={palette[key][1:]}\n" for key, setting_name in
+        f"{setting_name}={foot_palette[key][1:]}\n" for key, setting_name in
         (("foreground", "foreground"), ("frame", "background"), ("accent", "selection-background"),
-         ("frame", "selection-foreground"))) + "".join(
+         ("selectionForeground", "selection-foreground"))) + "".join(
         f"{'regular' if index < 8 else 'bright'}{index % 8}={color[1:]}\n"
-        for index, color in enumerate(ansi)))
+        for index, color in enumerate(foot_palette["ansi"])))
     foot = ("[colors-dark]\n" + foot_colors + "[colors-light]\n" + foot_colors).encode()
 
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "myarchlinux"
@@ -254,10 +282,10 @@ def apply(palette):
             stage = "Hyprland"
             expression = (
                 'local style = MyArch or {} local col = {} '
-                'if not style.keep_active_border then col.active_border = "rgb('
-                + palette["accent"][1:] + ')" end '
-                'if not style.keep_inactive_border then col.inactive_border = "rgb('
-                + palette["border"][1:] + ')" end '
+                'if not style.keep_active_border then col.active_border = '
+                + active_border + ' end '
+                'if not style.keep_inactive_border then col.inactive_border = '
+                + inactive_border + ' end '
                 'if next(col) then hl.config({ general = { col = col } }) end'
             )
             result = subprocess.run(["hyprctl", "eval", expression], capture_output=True, text=True, timeout=5)
@@ -266,7 +294,7 @@ def apply(palette):
             statuses["Hyprland"] = "applied"
             if os.environ.get("MYARCH_THEME_TEST_NO_RETINT") != "1":
                 try:
-                    retint_foot(palette)
+                    retint_foot(foot_palette)
                 except OSError:
                     statuses["Foot live"] = "unavailable"
             return {"ok": True, "adapters": statuses}

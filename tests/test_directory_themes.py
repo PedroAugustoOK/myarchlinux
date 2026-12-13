@@ -1,6 +1,7 @@
 """Validate directory theme discovery without the user's desktop or files."""
 import importlib.util
 import tempfile
+import json
 from pathlib import Path
 import unittest
 
@@ -11,6 +12,20 @@ spec.loader.exec_module(module)
 
 
 class DirectoryThemeTest(unittest.TestCase):
+    def test_bundled_directory_migration_preserves_palettes(self):
+        root = ROOT.parent / "appearance"
+        source = json.loads((root / "themes.json").read_text())["themes"]
+        result = module.discover([root / "themes"], [entry["id"] for entry in source], root / "themes")
+        self.assertEqual(result["invalid"], [])
+        self.assertEqual(len(result["themes"]), len(source))
+        by_id = {item["id"]: item for item in result["themes"]}
+        for entry in source:
+            actual = by_id[entry["id"]]
+            self.assertTrue(actual["bundled"])
+            self.assertEqual(actual["name"], entry["name"])
+            self.assertEqual(actual["artwork"], entry["artwork"])
+            self.assertEqual(actual["colors"], entry["colors"])
+
     def test_modern_named_colors_and_fallbacks(self):
         result = module.translate({"background": "#1e1e2e", "foreground": "#cdd6f4",
                                    "accent": "#89b4fa", "red": "#f38ba8", "green": "#a6e3a1"})
@@ -19,6 +34,8 @@ class DirectoryThemeTest(unittest.TestCase):
         self.assertEqual(result["ansi"][1], "#f38ba8")
         self.assertEqual(len(result["ansi"]), 16)
         self.assertTrue(all(module.color(value) for value in result["ansi"]))
+        self.assertEqual(module.translate({"background": "#101010", "foreground": "#eeeeee",
+                          "icon_mark": "#f4b8e4"})["iconTheme"], "MyArch-Colloid-Pink-Catppuccin")
 
     def test_legacy_alacritty_palette(self):
         normal = {name: f"0x{i:06x}" for i, name in enumerate(module.NAMES)}
@@ -42,6 +59,7 @@ class DirectoryThemeTest(unittest.TestCase):
             (first / "test_theme+1" / "backgrounds").mkdir()
             (first / "test_theme+1" / "backgrounds/one.png").write_bytes(b"fixture")
             (first / "test_theme+1" / "foot.ini").write_text("fixture")
+            (first / "test_theme+1" / "hyprland.lua").write_text("fixture")
             broken = first / "broken"
             broken.mkdir()
             (broken / "colors.toml").write_text("not valid toml")
@@ -64,7 +82,7 @@ class DirectoryThemeTest(unittest.TestCase):
             self.assertEqual(module.color(original), "#123456")
         self.assertIsNone(module.color("rgb(999,0,0)"))
 
-    def test_light_mode_and_video_warning(self):
+    def test_light_mode_and_video_background(self):
         with tempfile.TemporaryDirectory() as temporary:
             theme = Path(temporary) / "light-theme"
             theme.mkdir()
@@ -74,7 +92,55 @@ class DirectoryThemeTest(unittest.TestCase):
             (theme / "backgrounds/example.webm").touch()
             result = module.discover([temporary])["themes"][0]
             self.assertEqual(result["colors"]["mode"], "light")
-            self.assertIn("animated-backgrounds", result["compatibility"])
+            self.assertTrue(result["firstBackground"].endswith("/example.webm"))
+
+    def test_foot_template_colors_are_data_only(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            theme = root / "themes/example"
+            theme.mkdir(parents=True)
+            (theme / "colors.toml").write_text('background="#000000"\nforeground="#ffffff"\naccent="#204060"\n')
+            template = root / "templates"
+            template.mkdir()
+            (template / "foot.ini.tpl").write_text(
+                '[colors-dark]\nforeground={{ foreground_strip }}\n'
+                'background={{ mix_strip background accent 50 }}\nregular1=cc0000\n'
+                '[main]\nshell=/bin/false\n')
+            result = module.discover([theme.parent], template_roots=[template])["themes"][0]
+            self.assertEqual(result["colors"]["footOverrides"]["foreground"], "#ffffff")
+            self.assertEqual(result["colors"]["footOverrides"]["background"], "#102030")
+            self.assertEqual(result["colors"]["footOverrides"]["regular1"], "#cc0000")
+            self.assertIn("foot-options", result["compatibility"])
+            (theme / "foot.ini").write_text('[colors-dark]\nbackground=abcdef\n')
+            direct = module.discover([theme.parent], template_roots=[template])["themes"][0]
+            self.assertEqual(direct["colors"]["footOverrides"]["background"], "#abcdef")
+
+    def test_template_expressions_are_bounded(self):
+        values = {"background": "#000000", "foreground": "#ffffff",
+                  "border": "rgba(112233ff) rgba(445566ff) 45deg"}
+        rendered = module.render("{{ foreground_strip }} {{ mix_rgb background foreground 50 }}", values)
+        self.assertEqual(rendered, "ffffff 128,128,128")
+        self.assertEqual(module.render("{{ gradient_start border foreground }}", values), "#112233")
+        self.assertEqual(module.render("{{ shell_gradient missing foreground }}", values), "#ffffff")
+        self.assertIn('"rgba(112233ff)"', module.render("{{ hypr_gradient border foreground }}", values))
+        with self.assertRaises(ValueError):
+            module.render("{{ __import__ os }}", values)
+        with self.assertRaises(ValueError):
+            module.render("{{ mix background foreground 101 }}", values)
+
+    def test_shell_override_colors_and_unsupported_roles(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            theme = Path(temporary) / "sample"
+            theme.mkdir()
+            (theme / "colors.toml").write_text('background="#101010"\nforeground="#eeeeee"\n')
+            (theme / "shell.toml").write_text('[bar]\nbackground="#123456"\ntext="#abcdef"\n[lock]\ntext="#fff000"\n')
+            (theme / "shell.menu.toml").write_text('background="#222222"\n')
+            result = module.discover([temporary])["themes"][0]
+            self.assertEqual(result["colors"]["bar"], "#123456")
+            self.assertEqual(result["colors"]["barText"], "#abcdef")
+            self.assertEqual(result["colors"]["frame"], "#222222")
+            self.assertEqual(result["colors"]["footOverrides"]["background"], "#101010")
+            self.assertIn("shell-options", result["compatibility"])
 
 
 if __name__ == "__main__":

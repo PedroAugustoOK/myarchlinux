@@ -31,6 +31,70 @@ ShellRoot {
         .split("/").slice(0, -1).map(encodeURIComponent).join("/") + "/preview/wallpapers/"
     property url selectedWallpaper: ""
     readonly property url desktopWallpaper: String(selectedWallpaper).startsWith("file:") ? selectedWallpaper : ""
+    readonly property bool wallpaperIsVideo: /\.(mp4|m4v|mov|webm|mkv|avi)$/i.test(String(desktopWallpaper))
+    property url wallpaperLoop: ""
+    property url wallpaperIntro: ""
+    property bool wallpaperInitialLoading: true
+    readonly property url wallpaperMotion: String(wallpaperIntro) !== "" ? wallpaperIntro : wallpaperIsVideo ? desktopWallpaper
+        : powerService.info.source === "battery" ? "" : wallpaperLoop
+    readonly property bool wallpaperMotionActive: String(wallpaperMotion) !== ""
+    onWallpaperMotionChanged: {
+        if (wallpaperMotionActive) wallpaperContextTimer.restart()
+        else wallpaperFullscreenOutputs = ({})
+    }
+    property string wallpaperVideoError: ""
+    property var wallpaperFullscreenOutputs: ({})
+    onSelectedWallpaperChanged: {
+        wallpaperVideoError = ""
+        wallpaperIntro = ""
+        wallpaperLoop = ""
+        if (wallpaperIsVideo) wallpaperContextTimer.restart()
+        else {
+            wallpaperFullscreenOutputs = ({})
+            wallpaperLoopProcess.nextIntro = !wallpaperInitialLoading
+            Qt.callLater(() => shell.refreshWallpaperLoop())
+        }
+    }
+    onWallpaperLoopChanged: {
+        if (wallpaperMotionActive) wallpaperContextTimer.restart()
+        else wallpaperFullscreenOutputs = ({})
+    }
+
+    function refreshWallpaperLoop(): void {
+        if (wallpaperLoopProcess.running) {
+            wallpaperLoopProcess.pending = true
+            return
+        }
+        if (!String(desktopWallpaper).startsWith("file:") || wallpaperIsVideo) return
+        wallpaperLoopProcess.requested = String(desktopWallpaper)
+        wallpaperLoopProcess.requestedIntro = wallpaperLoopProcess.nextIntro
+        wallpaperLoopProcess.nextIntro = false
+        wallpaperLoopProcess.command = ["/usr/bin/python3", Quickshell.shellDir + "/wallpaper_companion.py", wallpaperLoopProcess.requested]
+        wallpaperLoopProcess.running = true
+    }
+
+    Process {
+        id: wallpaperLoopProcess
+        property string requested: ""
+        property bool pending: false
+        property bool nextIntro: false
+        property bool requestedIntro: false
+        stdout: StdioCollector { id: wallpaperLoopReply }
+        onExited: (code, status) => {
+            if (code === 0 && status === 0 && requested === String(shell.desktopWallpaper)) {
+                try {
+                    const result = JSON.parse(wallpaperLoopReply.text)
+                    if (result.source === requested && requestedIntro && result.intro)
+                        shell.wallpaperIntro = result.intro
+                    shell.wallpaperLoop = result.source === requested ? result.loop : ""
+                } catch (error) { shell.wallpaperLoop = "" }
+            }
+            if (pending) {
+                pending = false
+                Qt.callLater(() => shell.refreshWallpaperLoop())
+            }
+        }
+    }
 
     PowerService {
         id: powerService
@@ -63,8 +127,40 @@ ShellRoot {
             if (["monitoradded", "monitorremoved"].includes(event.name)) outputsChangedTimer.restart()
             if (["fullscreen", "activewindow", "activewindowv2", "focusedmon", "focusedmonv2", "workspace", "workspacev2", "closewindow", "movewindowv2"].includes(event.name) && shell.notificationsEnabled)
                 notificationContextTimer.restart()
+            if (["fullscreen", "activewindow", "activewindowv2", "focusedmon", "focusedmonv2", "workspace", "workspacev2", "closewindow", "movewindowv2", "monitoradded", "monitorremoved"].includes(event.name) && shell.wallpaperMotionActive)
+                wallpaperContextTimer.restart()
             if (event.name === "configreloaded")
                 shell.refreshWindowDesign()
+        }
+    }
+
+    Timer {
+        id: wallpaperContextTimer
+        interval: 80
+        onTriggered: {
+            if (wallpaperContext.running) wallpaperContext.pending = true
+            else wallpaperContext.running = true
+        }
+    }
+    Process {
+        id: wallpaperContext
+        property bool pending: false
+        command: ["/usr/bin/python3", Quickshell.shellDir + "/wallpaper_visibility.py"]
+        stdout: StdioCollector { id: wallpaperContextReply }
+        onExited: (code, status) => {
+            if (!shell.wallpaperMotionActive) {
+                shell.wallpaperFullscreenOutputs = ({})
+                pending = false
+                return
+            }
+            if (code === 0 && status === 0) {
+                try { shell.wallpaperFullscreenOutputs = JSON.parse(wallpaperContextReply.text) }
+                catch (error) { shell.wallpaperFullscreenOutputs = ({}) }
+            }
+            if (pending) {
+                pending = false
+                wallpaperContextTimer.restart()
+            }
         }
     }
 
@@ -261,6 +357,7 @@ ShellRoot {
                     shell.themeCatalogError = qsTr("O tema salvo não está disponível. Escolha outro tema.")
                 }
                 shell.selectedWallpaper = desktopSettings.item.value("wallpaper", "")
+                shell.wallpaperInitialLoading = false
                 if (validTheme) Qt.callLater(() => shell.applyTheme(DesktopTheme.current))
             }
         }
@@ -287,12 +384,14 @@ ShellRoot {
     }
 
     Variants {
+        id: wallpaperOutputs
         model: shell.desktopAppearance ? Quickshell.screens : []
 
         PanelWindow {
             id: backgroundWindow
 
             required property ShellScreen modelData
+            readonly property alias videoLoader: wallpaperVideo
 
             screen: modelData
             anchors {
@@ -314,7 +413,33 @@ ShellRoot {
                 fillMode: Image.PreserveAspectCrop
                 sourceSize.width: Math.ceil(parent.width * backgroundWindow.devicePixelRatio)
                 sourceSize.height: Math.ceil(parent.height * backgroundWindow.devicePixelRatio)
-                source: shell.desktopWallpaper
+                source: shell.wallpaperIsVideo ? "" : shell.desktopWallpaper
+            }
+
+            Loader {
+                id: wallpaperVideo
+                anchors.fill: parent
+                active: shell.wallpaperMotionActive
+                opacity: (item?.hasVideo ?? false) && (item?.error ?? 1) === 0 ? 1 : 0
+                source: active ? Qt.resolvedUrl("VideoWallpaper.qml") : ""
+                onLoaded: {
+                    item.audible = Qt.binding(() => shell.wallpaperIsVideo && backgroundWindow.modelData === Quickshell.screens[0])
+                    item.oneShot = Qt.binding(() => String(shell.wallpaperIntro) !== "")
+                    item.suspended = Qt.binding(() => powerService.showing
+                        || !!shell.wallpaperFullscreenOutputs[backgroundWindow.modelData.name])
+                    item.wallpaperSource = Qt.binding(() => shell.wallpaperMotion)
+                }
+                onStatusChanged: if (status === Loader.Error)
+                    shell.wallpaperVideoError = qsTr("Reprodução de vídeo indisponível.")
+                Connections {
+                    target: wallpaperVideo.item
+                    ignoreUnknownSignals: true
+                    function onPlaybackError(message) { shell.wallpaperVideoError = qsTr("Não foi possível reproduzir o vídeo.") }
+                    function onFinished() {
+                        if (wallpaperVideo.item && String(wallpaperVideo.item.wallpaperSource) === String(shell.wallpaperIntro))
+                            shell.wallpaperIntro = ""
+                    }
+                }
             }
         }
     }
@@ -1101,6 +1226,7 @@ ShellRoot {
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
                     wallpaper: shell.desktopWallpaper
+                    playbackError: shell.wallpaperVideoError
                     directoryBackground: DesktopTheme.names.find(entry => entry.key === DesktopTheme.current)?.backgroundDir ?? ""
                     directoryTheme: DesktopTheme.directoryThemes.some(entry => entry.id === DesktopTheme.current)
                     onWallpaperRequested: source => {

@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Omarchy theme compatibility.** The [active round](docs/project/current-task.md) deploys directory-based palette, preview and still-wallpaper discovery alongside JSON themes. The 24 official palettes at the pinned revision parse; video backgrounds and per-application overrides remain unsupported. Physical review and remaining compatibility work are open.
+- **Omarchy theme compatibility.** The [active round](docs/project/current-task.md) deploys directory-based palette, preview and still-wallpaper discovery alongside JSON themes. The 24 official palettes at the pinned revision parse; looping video with primary-output audio and fullscreen pause, existing theme migration, Foot color overrides, selected shell roles and Hyprland gradients are deployed. Exact icon generation, other application overrides and advanced transitions remain open; physical review is pending.
 
 - **Theme wallpaper collections.** The [theme guide](docs/visual/straight-bar/themes/theme-system.md#per-theme-wallpaper-collections) describes per-theme packaged and user image folders, deployed without adding images; saved wallpaper selections are preserved. Isolated checks passed and physical review remains open.
 

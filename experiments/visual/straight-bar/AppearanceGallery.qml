@@ -224,7 +224,7 @@ Popup {
                                 anchors.fill: parent
                                 anchors.bottomMargin: panel.wallpaperMode ? 0 : 23
                                 visible: panel.wallpaperMode || !!tile.modelData.preview
-                                source: tile.modelData.directory ? "" : (panel.wallpaperMode ? (tile.modelData.source ?? "") : (tile.modelData.preview ?? ""))
+                                source: tile.modelData.directory || tile.modelData.video ? "" : (panel.wallpaperMode ? (tile.modelData.source ?? "") : (tile.modelData.preview ?? ""))
                                 sourceSize.width: 380
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
@@ -237,6 +237,14 @@ Popup {
                                 color: panel.accent
                                 font.family: panel.fontFamily
                                 font.pixelSize: 24
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                visible: tile.modelData.video ?? false
+                                text: "▶"
+                                color: panel.foreground
+                                font.pixelSize: 20
                             }
 
                             Item {
