@@ -1,4 +1,29 @@
-# Current task — Brazilian ABNT2 keyboard
+# Current task — System session menu
+
+- **Round** `system-session-menu`
+- **Status** Authorized
+- **Comparison base** `6c43f801257c0fcc9750be5fdbbca6df4f8f81dd` on `main`
+- **Next action** Implement and validate the session menu and its Super+Escape binding.
+
+## Owner instruction
+
+> Você tem permissão total para fazer tudo.
+>
+> Vamos implementar a função de desligar, reiniciar e sair.
+> O menu do sistema deve aparecer com bind Super + esc.
+
+The owner authorizes implementation and reversible deployment. Connect the
+existing session-menu design to the active shell, with Super+Escape opening it.
+Provide keyboard and pointer navigation, confirmation and cancellation for
+logout, reboot and poweroff, route existing System menu actions consistently,
+and keep existing lock, saver and supported sleep behavior. Use the compositor's
+session exit and the system power manager, report failures, and do not execute
+real logout or power operations during verification. Test behavior and command
+selection with isolated fixtures, verify the binding and shell reload live,
+preserve the previous installed files and record rollback. Publish this plan
+before implementation.
+
+## Previous round — Brazilian ABNT2 keyboard
 
 - **Round** `personal-brazilian-keyboard`
 - **Status** Completed; physical keyboard acceptance pending
