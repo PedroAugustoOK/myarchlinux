@@ -31,3 +31,9 @@ For recovery, compare the current files with these backups, preserve later
 personal edits, remove the MyArch Foot prompt block from `.bashrc` and restore
 the previous font include as appropriate. The prompt file can be retired after
 checking its consumers. Changes appear in newly opened Foot sessions.
+
+New interactive Foot Bash sessions draw a short decorative line once before
+the first prompt. The animation takes 75 ms plus process startup and uses the
+existing terminal palette. The previous prompt file is preserved at
+`~/.local/state/myarchlinux/backups/foot-line-VCrTgiWr/bash-prompt.bash`.
+Compare it with the current file before restoring any later personal changes.

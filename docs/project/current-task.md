@@ -2,10 +2,18 @@
 
 - **Round** `foot-line-animation-investigation`
 - **Comparison base** `29fe2d3`
-- **Status** Implementing prompt animation and investigating output and scroll
+- **Status** Prompt animation deployed, output and scrolling design pending owner reply
 
 > vamos colocar linha decorativa do prompt, saída dos comandos e rolagem do conteúdo. Não precisa de contorno da janela.
 
 ## Plan and authorization
 
 Implement and test a short decorative prompt line for interactive Foot sessions. Investigate the requested output and scrolling animation against installed Foot capabilities and terminal semantics. The owner has been asked whether output animation should apply to every command or selected commands and which scrolling events should animate. Preserve interactive applications, pipelines, terminal input and the existing desktop. Develop isolated tests and a reversible change, then publish verified results and document any remaining technical choices.
+
+## Checkpoint
+
+The plan was published as `7d00c24`. The decorative line now draws in four frames once on opening an interactive Foot Bash session. It finishes before Readline starts and does not consume input. ANSI color 5 follows the existing Foot theme. The effect adds three short `sleep` processes and 75 ms of intentional delay at initial shell startup. Commands and their output are not wrapped. Existing windows are unchanged until reopened. The previous prompt was verified and backed up in `~/.local/state/myarchlinux/backups/foot-line-VCrTgiWr/bash-prompt.bash` before the reviewed replacement was installed.
+
+Three isolated PTY tests passed for the animation, command output, other terminal behavior and noninteractive Bash. One synthetic isolated PTY measured about 92 ms to the first Foot prompt including Bash startup and the intentional animation. An isolated compositor rendered the final state with an actual interactive Bash prompt. `foot --check-config` passed. Physical review and interrupted shell startup remain open.
+
+The installed Foot 1.28 configuration exposes scrollback speed controls and cursor blinking but no documented setting for animating arbitrary command output or pixel-smooth scrolling. Output can contain terminal control sequences and applications such as Neovim require interactive terminal behavior. The owner was asked whether to animate selected commands or investigate all output, and whether scrolling means navigation, incoming lines or both. No approach was applied to those two parts pending the answer. Next resume with the owner's response, investigate and test the selected scope without replacing Foot or modifying existing shell semantics silently.
