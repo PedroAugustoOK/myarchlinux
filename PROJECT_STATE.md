@@ -6,6 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Fastfetch layout.** The installed user configuration groups system,
+  session and hardware details with icons and terminal-palette colors,
+  retaining the default Arch logo. Headless and default-logo checks passed;
+  physical appearance in Foot remains open. See the
+  [active round](docs/project/current-task.md) for recovery.
+
 - **Wallpaper gallery and transitions.** The live picker preloads cached
   previews for the active theme, and the desktop blends in the next
   wallpaper once its media is ready. A three-image Qt measurement took

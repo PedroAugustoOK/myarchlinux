@@ -56,3 +56,17 @@ The previous `.bashrc` and Foot settings are backed up in
 compare for later user edits, restore those files as appropriate and retire the
 prompt include after confirming no remaining consumers. Newly opened terminal
 windows load the changes.
+
+## Fastfetch
+
+The [Fastfetch configuration](../../config/fastfetch/config.jsonc) displays
+system, session and hardware information in three groups with Nerd Font icons,
+terminal palette colors and palette circles. The default distribution logo
+is not configured or replaced. Missing information is omitted by Fastfetch;
+the terminal's Nerd Font fallback supplies the icons. Run `fastfetch` in Foot
+to see it. The configuration does not run Fastfetch automatically.
+
+The file was installed at `~/.config/fastfetch/config.jsonc` without replacing
+an existing configuration. To revert, compare the installed file for later
+personal edits, preserve those edits if needed, and move or remove the file.
+The [active round](current-task.md) records verification and visual review.

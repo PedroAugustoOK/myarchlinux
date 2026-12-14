@@ -1,9 +1,11 @@
 # Current task — Fastfetch reference layout
 
 - **Round** `fastfetch-reference-layout`
-- **Status** Authorized; plan ready for publication.
+- **Status** Completed and deployed; physical visual review remains open.
 - **Comparison base** `cd7223c0b70f070e97a137b91d467d07880aba4a` on `main`
-- **Next action** Publish this plan, implement and verify the Fastfetch configuration.
+- **Published plan** `815583e00026117ce38a41be2ec2854477556ac2` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** The owner can run `fastfetch` in Foot and review the layout and icons.
 
 ## Owner instruction and authorization
 
@@ -27,6 +29,36 @@ checking for existing files. Preserve any pre-existing configuration and documen
 recovery. Confirm the installed Fastfetch version accepts the config, preserves
 the default logo, and handles unavailable modules. Verify in an isolated terminal
 context and the real user configuration, then review, document and publish.
+
+## Result, verification and recovery
+
+The [Fastfetch configuration](../../config/fastfetch/config.jsonc) groups
+system, session and hardware information, uses Nerd Font icons and terminal
+palette colors, and ends with palette circles. It keeps the native default
+logo and does not load the reference image. Modules without available data
+are omitted by Fastfetch. The default logo output with a one-line structure
+was byte-for-byte identical with and without the configuration on Fastfetch
+2.72.0. A headless run succeeded without diagnostics, and the installed
+configuration was byte-identical to the repository copy. Core rows and the
+palette appeared in a plain-output check. A pseudo-terminal execution produced
+ANSI styling, the expected labels and palette. `fc-match` found Symbols Nerd
+Font Mono. Physical appearance and glyph alignment in Foot remain for the owner
+to review.
+
+The full `python -m unittest discover -s tests -v` run on Qt 6.12.1 reported
+162 tests, three failures and three skips. The compact notification focus and
+straight-bar Wi-Fi height failures were previously recorded. The Island
+notification geometry test expected Noto Sans and got DejaVu Sans; this run
+alone does not establish its baseline. The skips need the pinned Minflair
+source or audit binary. These Qt checks do not exercise the Fastfetch config.
+The configuration parsed with Fastfetch 2.72.0 and `git diff --check` passed.
+Review found no issue blocking this bounded configuration delivery.
+
+There was no user or system Fastfetch configuration at the inspected search
+paths. The new file was created exclusively at `~/.config/fastfetch/config.jsonc`;
+no prior file was replaced. To revert, compare it for later edits, preserve any
+personal changes, and remove or move that file. Fastfetch then returns to its
+default configuration. No startup command was added.
 
 # Previous round — Restore the previous top bar
 
