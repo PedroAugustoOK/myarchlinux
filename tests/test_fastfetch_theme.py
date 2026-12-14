@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -17,7 +18,11 @@ THEMES = ROOT / "experiments/visual/straight-bar/appearance/themes"
 @unittest.skipUnless(Path('/usr/bin/fastfetch').is_file(), 'fastfetch is unavailable')
 class FastfetchThemeTest(unittest.TestCase):
     def invoke(self, config_home, *args):
+        logo_dir = config_home / '.config/fastfetch'
+        logo_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / 'config/fastfetch/arch-logo.txt', logo_dir / 'arch-logo.txt')
         env = os.environ.copy()
+        env['HOME'] = str(config_home)
         env.pop('NO_COLOR', None)
         env['XDG_CONFIG_HOME'] = str(config_home)
         return subprocess.run([str(LAUNCHER), '--config', str(CONFIG), *args],
@@ -38,6 +43,10 @@ class FastfetchThemeTest(unittest.TestCase):
                         rgb = tuple(int(accent[i:i + 2], 16) for i in (1, 3, 5))
                         escape = ('38;2;%d;%d;%d' % rgb).encode()
                         self.assertGreater(output.count(escape), 3)
+                        logo = self.invoke(config_home, '--pipe', 'false', '--structure', 'break')
+                        self.assertIn(escape, logo)
+                        self.assertIn(b'/ /___/', logo)
+                        self.assertNotIn(b'$1', logo)
                         label_output = self.invoke(config_home, '--pipe', 'false',
                                                    '--logo', 'none', '--structure', 'os')
                         self.assertIn(escape, label_output)
@@ -56,6 +65,8 @@ class FastfetchThemeTest(unittest.TestCase):
                 self.assertIn(b'CPU', output)
                 self.assertEqual(output.count('●'.encode()), 5)
                 self.assertNotIn(b'JsonConfig Error', output)
+                fallback_logo = self.invoke(config_home, '--pipe', 'false', '--structure', 'break')
+                self.assertIn(b'\x1b[36m', fallback_logo)
 
     def test_plain_output_and_explicit_logo_color_override(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -65,9 +76,19 @@ class FastfetchThemeTest(unittest.TestCase):
             target.write_text('{"colors":{"accent":"#537b3f"}}')
             plain = self.invoke(home, '--pipe', 'true', '--logo', 'none')
             self.assertNotRegex(plain, rb'\x1b\[(?:38;|3[0-7]m|9[0-7]m)')
+            plain_logo = self.invoke(home, '--pipe', 'true', '--structure', 'break')
+            self.assertIn(b'/ /___/', plain_logo)
+            self.assertNotIn(b'$1', plain_logo)
+            layout = self.invoke(home, '--pipe', 'true').decode()
+            for label in ('CPU', 'Battery'):
+                row = next(line for line in layout.splitlines() if label in line)
+                self.assertGreaterEqual(row.index(label), 29)
             overridden = self.invoke(home, '--pipe', 'false', '--structure', 'title',
                                      '--logo-color-1', '#010203')
             self.assertIn(b'38;2;1;2;3', overridden)
+            builtin = self.invoke(home, '--pipe', 'true', '--structure', 'break', '--logo', 'arch')
+            self.assertNotIn(b'/ /___/', builtin)
+            self.assertGreater(len(builtin), 500)
 
 
 if __name__ == '__main__':

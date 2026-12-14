@@ -1,9 +1,11 @@
 # Current task — Minimal Arch ASCII logo for Fastfetch
 
 - **Round** `fastfetch-minimal-arch-logo`
-- **Status** Authorized; plan ready for publication.
+- **Status** Completed and deployed; physical visual review remains open.
 - **Comparison base** `014f5bb01bd60a1a5a63b2ccb0d31b5d1716ddca` on `main`
-- **Next action** Publish the plan, design, verify and deploy the logo.
+- **Published plan** `4e7e6c5` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** The owner can run `fastfetch` in Foot and review the new logo.
 
 ## Owner instruction and authorization
 
@@ -22,6 +24,37 @@ beside information, all six selected theme accents, color-free output and theme
 fallback. Compare and preserve the installed configuration before deploying;
 retain the previous configuration and document recovery. Review and publish the
 result, leaving physical visual acceptance to the owner.
+
+## Result, verification and recovery
+
+The [project-drawn ASCII mark](../../config/fastfetch/arch-logo.txt) uses a
+compact geometric outline and a central arch. Fastfetch reads it from
+`~/.config/fastfetch/arch-logo.txt`; the existing launcher supplies the active
+accent on every invocation, with cyan as the missing-theme fallback. The art
+uses Fastfetch's native `$1` color marker. Keeping the logo in a text file lets
+`fastfetch --logo arch` select the built-in logo normally. The information
+modules and launcher are unchanged.
+
+The focused Fastfetch suite passed on version 2.72.0. It checked all six
+light/dark accents on the logo and labels, missing and invalid theme fallback,
+plain output, visual-column separation, and explicit logo and color overrides.
+The installed files matched the repository and a live invocation rendered the
+new logo in the current accent. Physical review in Foot remains open.
+
+The full `python -m unittest discover -s tests -v` run used an isolated runtime
+and unavailable audio servers. It reported 165 tests, two failures and three
+skips: the previously recorded compact notification focus and Island font
+family mismatches, and the unavailable Minflair prerequisites. The straight-bar
+preview passed 84 cases. This broad run began before the final move of the art
+to a separate file; the focused suite above was rerun after the final change.
+`git diff --check` passed. Review found no blocking issue in this logo change.
+
+The preceding configuration is saved at
+`~/.local/state/myarchlinux/backups/fastfetch-logo-oigk9t79/config.jsonc`.
+No `arch-logo.txt` existed before this deployment. To recover, compare both
+installed files for subsequent changes, preserve any personal edits, restore
+the saved config and remove or move `~/.config/fastfetch/arch-logo.txt` after
+checking for other consumers. The theme-aware launcher remains in place.
 
 # Previous round — Theme-aware Fastfetch refinement
 

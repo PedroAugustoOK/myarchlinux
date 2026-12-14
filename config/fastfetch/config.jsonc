@@ -79,9 +79,12 @@
     }
   ],
   "logo": {
-    "source": "arch",
+    "source": "~/.config/fastfetch/arch-logo.txt",
+    "color": {
+      "1": "cyan"
+    },
     "padding": {
-      "top": 1,
+      "top": 3,
       "right": 4
     }
   }

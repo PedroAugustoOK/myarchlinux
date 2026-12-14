@@ -61,8 +61,9 @@ windows load the changes.
 
 The [Fastfetch configuration](../../config/fastfetch/config.jsonc) groups
 system, session and hardware details, with Nerd Font icons, a compact battery
-status and five terminal palette circles. It uses Fastfetch's built-in Arch
-ASCII logo. The [launcher](../../config/fastfetch/bin/fastfetch) reads the
+status and five terminal palette circles. The project-drawn
+[Arch ASCII logo](../../config/fastfetch/arch-logo.txt) is installed at
+`~/.config/fastfetch/arch-logo.txt`. The [launcher](../../config/fastfetch/bin/fastfetch) reads the
 active MyArch accent from `~/.config/myarchlinux/theme-colors.json` at every
 invocation and applies it to the logo, title and labels. If the theme file is
 unavailable or invalid, the native configured colors remain. The launcher
@@ -81,3 +82,9 @@ To revert, compare the installed configuration and launcher for later personal
 edits, preserve any changes, restore the saved config and remove or move
 `~/.local/bin/fastfetch`. Run `hash -r` in Bash if needed. The
 [active round](current-task.md) records validation and visual review.
+
+The prior logo configuration is saved at
+`~/.local/state/myarchlinux/backups/fastfetch-logo-oigk9t79/config.jsonc`.
+To restore it, compare the installed files for later edits, preserve those
+changes, restore that config and move or remove the new logo file after
+checking for other consumers. The previous theme-aware launcher remains.

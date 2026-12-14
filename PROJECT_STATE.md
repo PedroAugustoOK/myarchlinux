@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Fastfetch layout.** The built-in Arch ASCII logo and information labels
+- **Fastfetch layout.** A minimal geometric Arch ASCII logo and information labels
   follow the active MyArch accent at each invocation. CPU and GPU rows are
   shorter, and the footer shows five palette circles. Six theme accents and
   fallback behavior passed focused checks; physical review in Foot remains
