@@ -184,12 +184,10 @@ without copying its code or artwork.
   directory must be provisioned with correct owner and greeter group by the
   administrator; the helper does not create it. The notebook configuration is
   single-user and should be reviewed before extending it to other users.
-- **Other apps and Helium:** the supported desktop dark preference and icon
-  selection are applied, but the full palette depends on each application.
-  The Chromium `BrowserThemeColor` managed policy dynamically controls the
-  browser theme but prevents users changing that theme; Helium's own behavior
-  and policy path need independent validation. MyArch does not silently install
-  that policy or rewrite the browser profile. [Chromium policy source](https://chromium.googlesource.com/chromium/src/+/main/components/policy/resources/templates/policy_definitions/Miscellaneous/BrowserThemeColor.yaml).
+- **Browsers:** the desktop publishes its light/dark preference. The private
+  [Helium pilot](browser-integration.md) verified live recoloring with
+  Chromium's managed theme color and documented its effect on manual settings.
+  Live deployment is pending the owner's choice about managed appearance.
 
 ## Validation and recovery
 

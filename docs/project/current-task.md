@@ -1,9 +1,11 @@
 # Current task — Browser theme integration study
 
 - **Round** `browser-theme-pilot`
-- **Status** Authorized for investigation and private verification
+- **Status** Private verification complete. Live appearance choice pending.
 - **Comparison base** `9eea859dc2e7f97a65f914a88c6ef341b3177381` on `main`
-- **Next action** Compare Omarchy's method with the installed Helium and test the browser behavior in a disposable profile.
+- **Published plan** `83e69584d14abda41bb6c08c5d0201df41459806` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** The owner chooses between live managed colors and continued manual browser appearance.
 
 ## Owner instruction
 
@@ -20,6 +22,23 @@ behavior and the recommended MyArch integration, including the scope of the
 browser policy and the distinction between browser appearance and website
 preferences. The private study precedes a decision on whether the live
 browser should let MyArch manage its appearance.
+
+## Result and review
+
+The [browser integration study](../visual/straight-bar/themes/browser-integration.md)
+pins Omarchy Quattro's scripts and records the Helium 0.22.7.1 experiment in
+a disposable profile with a private system policy mount. The Linux Chromium
+`BrowserThemeColor` policy recolored the running window from Lula red to
+Veredas green and restored the clean profile's default color when removed.
+All refresh calls exited successfully. The temporary Chromium startup flag
+did not update the theme reliably on a populated profile.
+
+The browser process sandbox remained enabled inside an offline filesystem
+and network namespace. No system policy, personal profile, browser default,
+or installed package was changed. `git diff --check` verified the repository
+changes. Production opt-in remains pending because a mandatory policy
+locks the manual theme color and applies across Chromium profiles that
+consume that directory.
 
 # Previous round — Center Omaview on its opening monitor
 
