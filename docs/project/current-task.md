@@ -1,4 +1,25 @@
-# Current task — Package browsing and keyboard navigation
+# Current task — Installer exit key
+
+- **Round** `package-terminal-exit-key`
+- **Status** Prepared
+- **Comparison base** `8b220fe62130c82af0e263e8ed000c4e6e5b98f1` on `main`
+- **Next action** Restore the terminal exit cue and verify that one keystroke closes it without a timer.
+
+## Owner instruction
+
+> após instalar o spotify a janela ficou presa aqui.
+> Bug ou você removeu o "aperte qualquer tecla para fechar..."
+
+The screenshot shows Spotify finishing successfully with the terminal left
+at the result. The owner previously removed automatic closure. The held
+Foot window from the last round left no installer process to read a key.
+Keep output visible until the user acts. Restore a clear key-to-close cue
+for successful, failed and cancelled installs. Keep the floating geometry,
+review and authentication behavior. Verify the terminal interaction without
+mutating host packages, retain the installed shell backup and publish the
+result.
+
+# Previous round — Package browsing and keyboard navigation
 
 - **Round** `package-browsing`
 - **Status** Deployed and verified. Owner keyboard and visual acceptance is pending.
