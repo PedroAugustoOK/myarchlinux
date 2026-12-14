@@ -1,4 +1,38 @@
-# Current task — Package terminal output colors
+# Current task — Flatpak installer and terminal colors
+
+- **Round** `flatpak-installer-colors`
+- **Status** Prepared
+- **Comparison base** `e7e698807456df547b53f32f061cfb31fc50f7d7` on `main`
+- **Next action** Connect the Flatpak window to a per-user installation and add theme-aware terminal cues.
+
+## Owner instruction
+
+> De uma cor para o "Pressione qqualquer tecla para fechar"
+>
+> Além disso faça a implementação do flatpak e sua janela agora.
+> Adorei as cores, se possível pesquise como pode melhorar ainda mais e implementar em todo o sistema.
+
+Use a distinct, readable palette color for the terminal dismissal cue.
+Enable the existing Flatpak window and its keyboard route in the live
+shell. Search real application data from enabled user remotes and use
+native libflatpak to resolve, review and execute explicit application
+refs and dependencies. Recheck the resolved plan before execution.
+Support the official signed Flathub remote in the current user's Flatpak
+installation. This machine already has Flatpak and its Python bindings
+but no remotes. Record how to remove the new remote once its apps and
+dependencies have been reviewed. Keep any test installs in a private
+Flatpak installation.
+
+Research the existing terminal palette, common CLI color support and
+TTY behavior. Reuse the existing interactive Foot Bash profile to give
+common diagnostic commands consistent automatic colors, preserving user
+overrides and plain redirected output. Apply the new profile with a
+backup and keep ordinary package-manager configuration intact. Verify
+the Flatpak catalog, resolved review, actual private installation and
+live window. Test the terminal and shell color behavior, verify the
+deployed files and publish recovery.
+
+# Previous round — Package terminal output colors
 
 - **Round** `package-terminal-colors`
 - **Status** Deployed and verified.
