@@ -1,4 +1,26 @@
-# Current task — Install Omaview as the image viewer
+# Current task — Center Omaview on its opening monitor
+
+- **Round** `omaview-responsive-window`
+- **Status** Authorized
+- **Comparison base** `9736bbe170d5f2c07c8d2b3c96d07d4391f99473` on `main`
+- **Next action** Implement and verify monitor-relative placement.
+
+## Owner instruction
+
+> vamos fazer o omaview abrir centralizado na tela. Defina o melhor tamanho, e lembre-se que deve funcionar em todos os tamanhos de telas e monitores.
+
+## Authorized plan
+
+Add a named Hyprland rule for Omaview's native window class. Use a centered
+floating window sized relative to the opening monitor in logical pixels,
+with a ceiling for large desktops and space around the viewer. Verify that
+the installed Omaview accepts the compositor geometry after loading small
+and large photos. Exercise compact, large, portrait and scaled virtual
+outputs, including opening on a second monitor. Back up and replace only the
+installed window rule module, reload Hyprland, check configuration errors
+and the live window, and publish the result.
+
+# Previous round — Install Omaview as the image viewer
 
 - **Round** `omaview-image-defaults`
 - **Status** Completed and installed.
