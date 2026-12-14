@@ -36,5 +36,8 @@ authorization and acceptance checks.
 
 The owner authorized the live application package installer after providing
 the sharp and rounded design. This adds official Arch and AUR install routes
-to the standalone desktop. The [installer guide](../visual/straight-bar/installer-menu/README.md)
+to the standalone desktop. The owner subsequently authorized Flatpak with
+a live window. The route handles new installations in the user's Flatpak
+store, with a reviewed transaction and explicit signed Flathub onboarding.
+The [installer guide](../visual/straight-bar/installer-menu/README.md)
 records the product behavior and the boundaries of the implementation.

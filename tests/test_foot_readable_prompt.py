@@ -1,23 +1,23 @@
 """Exercise the Foot prompt in isolated interactive Bash sessions."""
 import os
-from pathlib import Path
 import pty
 import select
 import subprocess
 import tempfile
 import time
 import unittest
+from pathlib import Path
 
 PROMPT = Path(__file__).resolve().parents[1] / 'config/bash/myarch-prompt.bash'
 
 
 class FootPrompt(unittest.TestCase):
-    def session(self, directory, term='foot'):
+    def session(self, directory, term='foot', command="", settings="", **overrides):
         rc = Path(directory).parent / 'bashrc'
-        rc.write_text(f"PS1='BASE> '\nsource '{PROMPT}'\n")
+        rc.write_text(f"PS1='BASE> '\n{settings}\nsource '{PROMPT}'\n")
         master, slave = pty.openpty()
         env = {**os.environ, 'HOME': str(Path(directory).parent), 'TERM': term,
-               'HISTFILE': '/dev/null'}
+               'HISTFILE': '/dev/null', **overrides}
         process = subprocess.Popen(['bash', '--noprofile', '--rcfile', str(rc), '-i'],
                                    cwd=directory, env=env, stdin=slave, stdout=slave,
                                    stderr=slave, start_new_session=True)
@@ -30,7 +30,7 @@ class FootPrompt(unittest.TestCase):
                 if select.select([master], [], [], .1)[0]:
                     output += os.read(master, 65536)
             self.assertIn(target, output)
-            os.write(master, b"printf 'COMMAND_DONE\\n'\n")
+            os.write(master, (command + "printf 'COMMAND_DONE\\n'\n").encode())
             deadline = time.monotonic() + 5
             while b'COMMAND_DONE\r\n' not in output and time.monotonic() < deadline:
                 if select.select([master], [], [], .1)[0]:
@@ -67,3 +67,23 @@ class FootPrompt(unittest.TestCase):
         env = {**os.environ, 'TERM': 'foot'}
         output = subprocess.check_output(['bash', '-c', f'source "{PROMPT}"; printf clean'], env=env)
         self.assertEqual(output, b'clean')
+
+    def test_native_colors_follow_the_terminal_and_preserve_user_settings(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp) / "fixture"
+            directory.mkdir()
+            (directory / "subdir").mkdir()
+            (directory / "before").write_text("old\n")
+            (directory / "after").write_text("new\n")
+            output = self.session(directory, command="ls; diff -u before after; diff -u before after > plain; ",
+                                  settings="unset LS_COLORS GREP_COLORS GREP_COLOR NO_COLOR")
+            self.assertIn(b"\x1b[34msubdir", output)
+            self.assertIn(b"\x1b[32m+new", output)
+            self.assertNotIn(b"\x1b", (directory / "plain").read_bytes())
+            output = self.session(directory, command="ls; alias diff; ",
+                                  settings="unset NO_COLOR; export LS_COLORS='di=33'; alias diff='diff -u'")
+            self.assertIn(b"\x1b[33msubdir", output)
+            self.assertIn(b"alias diff='diff -u'\r\n", output)
+            output = self.session(directory, command="ls; ", NO_COLOR="1")
+            self.assertNotIn(b"\x1b[34m", output)
+            self.assertNotIn(b"\x1b[35m", output)

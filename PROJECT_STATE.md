@@ -7,13 +7,18 @@ maps the design, tests and evidence.
 ## Current phase
 
 - **Package installer.** The owner verified official fastfetch and AUR
-  Spotify installation. AUR searches and package details use a local
-  catalog with a live fallback. Both views provide keyboard paging and
-  direct access to details. The floating terminal waits for one key after
-  printing the outcome, with themed phase and result colors and plain
-  transaction logs. See the
+  Spotify installation. Flatpak uses signed Flathub in the user account,
+  with locally searchable app metadata, runtime and permission details,
+  and a native transaction review without sudo. Keyboard navigation and
+  the floating terminal apply to all three routes. The cyan close cue
+  appears when the terminal is ready for a key. See the
   [installer guide](docs/visual/straight-bar/installer-menu/README.md) and
   [active round](docs/project/current-task.md) for verification and recovery.
+
+- **Terminal command colors.** New interactive Foot shells share the theme
+  palette across the prompt, file listings, search matches, diffs and
+  network information, with automatic color for terminal output.
+  See the [terminal guide](docs/project/terminal.md).
 
 - **Workspace underlines.** Occupied workspaces have two-pixel joined lines and the
   selected workspace has a thicker moving line, including when empty. The

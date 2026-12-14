@@ -730,10 +730,13 @@ ShellRoot {
             required property ShellScreen modelData
             readonly property alias levelDisplay: levelOsd
             readonly property var audio: audioBackend.item
+            // The floating terminal sits below the overlay bar on short displays.
+            readonly property int packageTerminalHeight: Math.max(80,
+                screen.height - 2 * (margins.top + bar.implicitHeight + 6))
             readonly property var panels: Object.assign(
                 { archMenu, capture, record, calendar, clipboard, wifi, bluetooth, volume, monitor, resources, shortcuts,
                     notifications, ai: agent, systemTray: tray },
-                shell.desktopAppearance ? { themes, wallpapers, energy, session, packages, aur } : {})
+                shell.desktopAppearance ? { themes, wallpapers, energy, session, packages, aur, flatpak } : {})
             readonly property var activeSurface: launcherSurface.visible ? launcherSurface
                 : Object.values(panels).find(surface => surface.visible) ?? null
             screen: modelData
@@ -1144,6 +1147,7 @@ ShellRoot {
                     height: parent.height
                     source: "official"
                     outputName: packages.screen.name
+                    terminalHeightLimit: barWindow.packageTerminalHeight
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
                 }
@@ -1166,6 +1170,30 @@ ShellRoot {
                     height: parent.height
                     source: "aur"
                     outputName: aur.screen.name
+                    terminalHeightLimit: barWindow.packageTerminalHeight
+                    fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
+                }
+            }
+
+            BarPanelSurface {
+                id: flatpak
+                dimBackground: true
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight + barWindow.margins.top
+                centered: true
+                verticallyCentered: true
+                preferredWidth: flatpakInstaller.preferredWidth
+                preferredHeight: flatpakInstaller.preferredHeight
+                WlrLayershell.namespace: "myarch-packages-flatpak"
+                panel: PackageInstaller {
+                    id: flatpakInstaller
+                    parent: flatpak.contentItem
+                    width: parent.width
+                    height: parent.height
+                    source: "flatpak"
+                    outputName: flatpak.screen.name
+                    terminalHeightLimit: barWindow.packageTerminalHeight
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
                 }

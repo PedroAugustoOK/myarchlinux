@@ -14,6 +14,7 @@ Popup {
     property bool captureMode: false
     signal openRequested(string target)
 
+    readonly property var packageTargets: ["packages", "aur", "flatpak"]
     readonly property var menuEntries: captureMode ? [
         { title: qsTr("Capturar tela"), glyph: "\uf030", nerd: true, target: "screenshot" },
         { title: qsTr("Gravar tela"), glyph: "\uf03d", nerd: true, target: "record" },
@@ -92,6 +93,8 @@ Popup {
             groupIndex = index
             list.moveAvailable(-1, 1)
             list.positionViewAtBeginning()
+        } else if (!showPreviewShortcuts && packageTargets.includes(entry.target)) {
+            openPackageRoute(entry.target)
         } else {
             openRequested(entry.target)
             close()
@@ -100,8 +103,9 @@ Popup {
 
     function openPackageRoute(target: string) {
         if (availableTargets?.includes(target)) {
-            openRequested(target)
             close()
+            // Let the exclusive menu surface release the keyboard before opening an installer.
+            Qt.callLater(() => menu.openRequested(target))
         }
     }
 
@@ -117,6 +121,13 @@ Popup {
         enabled: menu.opened && !menu.captureMode && !menu.showPreviewShortcuts
             && menu.availableTargets?.includes("aur") === true
         onActivated: menu.openPackageRoute("aur")
+    }
+
+    Shortcut {
+        sequence: "F10"
+        enabled: menu.opened && !menu.captureMode && !menu.showPreviewShortcuts
+            && menu.availableTargets?.includes("flatpak") === true
+        onActivated: menu.openPackageRoute("flatpak")
     }
 
     function goBack() {
@@ -267,7 +278,7 @@ Popup {
                     showFocusOutline: false
                     trailing: !menu.isAvailable(entryRow.modelData) ? (entryRow.modelData.unavailable ? qsTr("Em breve") : qsTr("Indisponível"))
                         : entryRow.modelData.children ? "›"
-                        : menu.showPreviewShortcuts || ["packages", "aur"].includes(entryRow.modelData.target)
+                        : menu.showPreviewShortcuts || menu.packageTargets.includes(entryRow.modelData.target)
                         ? entryRow.modelData.shortcut ?? "" : ""
                     trailingPixelSize: entryRow.modelData.children ? 17 : 11
                     selected: entryRow.ListView.isCurrentItem

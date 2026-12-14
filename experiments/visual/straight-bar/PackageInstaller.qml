@@ -8,15 +8,20 @@ PackagePanel {
 
     required property string source
     required property string outputName
+    required property int terminalHeightLimit
     property string aurRevision: ""
     property bool staleArchive: false
+    flatpakSource: source === "flatpak"
     live: true
     remoteSearch: source === "aur"
     showsRecipe: remoteSearch
-    heading: remoteSearch ? "AUR" : qsTr("Pacotes oficiais")
-    catalog: catalogQuery.value ?? []
-    catalogBusy: catalogQuery.busy || (remoteSearch && refreshQuery.busy && query.length >= 2 && !catalog.length)
-    catalogError: catalogQuery.error || (query.length >= 2 && !catalog.length ? refreshQuery.error : "")
+    heading: flatpakSource ? "Flatpak" : remoteSearch ? "AUR" : qsTr("Pacotes oficiais")
+    catalog: (flatpakSource ? catalogQuery.value?.rows : catalogQuery.value) ?? []
+    needsCatalogSource: flatpakSource && catalogQuery.value?.needsRemote === true
+    catalogBusy: catalogQuery.busy || setupQuery.busy || (refreshQuery.busy && !catalog.length
+        && (flatpakSource || (remoteSearch && query.length >= 2)))
+    catalogError: setupQuery.error || catalogQuery.error
+        || ((flatpakSource || (query.length >= 2 && !catalog.length)) ? refreshQuery.error : "")
     catalogNotice: staleArchive ? qsTr("Catálogo salvo") : ""
     metadata: detailQuery.value
     detailsBusy: detailQuery.busy
@@ -28,8 +33,10 @@ PackagePanel {
 
     onAboutToShow: refreshCatalog()
     onReviewRequested: transactionQuery.request = ["plan", source, ...marked]
+    onCatalogSourceRequested: setupQuery.request = ["setup-flatpak"]
     onLaunchRequested: transactionQuery.request = ["launch", "--width", String(Math.round(width)),
-        "--height", String(Math.round(height)), "--monitor", outputName, source, review.review, ...marked]
+        "--height", String(Math.min(Math.round(height), terminalHeightLimit)),
+        "--monitor", outputName, source, review.review, ...marked]
     onClosed: transactionQuery.request = []
     onRetryRequested: {
         if (recipeVisible && recipeError) {
@@ -39,6 +46,8 @@ PackagePanel {
                 recipeQuery.reload(false)
         } else if (detailsError) {
             detailQuery.reload(false)
+        } else if (setupQuery.error && needsCatalogSource) {
+            setupQuery.request = ["setup-flatpak"]
         } else {
             refreshCatalog()
             catalogQuery.reload(true)
@@ -46,12 +55,12 @@ PackagePanel {
     }
 
     function refreshCatalog() {
-        if (!remoteSearch || refreshQuery.busy)
+        if ((!remoteSearch && !flatpakSource) || refreshQuery.busy)
             return
         if (refreshQuery.request.length)
             refreshQuery.reload(false)
         else
-            refreshQuery.request = ["refresh-aur"]
+            refreshQuery.request = [flatpakSource ? "refresh-flatpak" : "refresh-aur"]
     }
 
     Query {
@@ -62,6 +71,8 @@ PackagePanel {
                 installer.aurRevision = value.revision
                 installer.staleArchive = value.stale === true
             }
+            if (value?.updated && installer.visible)
+                catalogQuery.reload(true)
             // Clear the successful request while preserving a failure for Retry.
             if (value)
                 request = []
@@ -69,10 +80,25 @@ PackagePanel {
     }
 
     Query {
+        id: setupQuery
+        cancelStale: false
+        onCompleted: {
+            const failure = error
+            if (value?.added) {
+                catalogQuery.reload(false)
+                installer.refreshCatalog()
+            }
+            request = []
+            error = failure
+        }
+    }
+
+    Query {
         id: catalogQuery
         keepValue: !installer.remoteSearch
         sourceRevision: installer.aurRevision
-        request: !installer.visible ? [] : !installer.remoteSearch ? ["catalog"]
+        request: !installer.visible ? [] : installer.flatpakSource ? ["flatpak-catalog"]
+            : !installer.remoteSearch ? ["catalog"]
             : installer.query.length >= 2 ? ["search", "--", installer.query] : []
         interval: installer.remoteSearch ? (installer.aurRevision ? 45 : 180) : 0
     }
@@ -82,7 +108,8 @@ PackagePanel {
         sourceRevision: installer.aurRevision
         interval: installer.remoteSearch && !installer.aurRevision ? 75 : 0
         request: installer.visible && installer.selection
-            ? ["details", installer.entryKey(installer.selection)] : []
+            ? [installer.flatpakSource ? "flatpak-details" : "details",
+                installer.entryKey(installer.selection)] : []
     }
 
     Query {

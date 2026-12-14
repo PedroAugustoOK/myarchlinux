@@ -1,8 +1,9 @@
 # Package installer and Arch menu
 
 On the installed MyArch desktop, open the central menu with
-**Super+Alt+Space** and choose **Instalar → Pacotes oficiais** or **Instalar → AUR**.
-F8 and F9 open the two installers directly while the central menu is open.
+**Super+Alt+Space** and choose **Instalar → Pacotes oficiais**, **AUR** or
+**Flatpak**. F8, F9 and F10 open those installers directly while the central
+menu is open.
 The central menu skips unavailable entries, accepts initial letters, and
 uses Home and End to jump to the first and last available entries.
 
@@ -47,8 +48,24 @@ The active list or detail view has an accent indicator.
   selected package blocks the automated operation on either route. Recipe
   inspection and installation require network access.
   [AUR RPC](https://wiki.archlinux.org/title/Aurweb_RPC_interface) · [yay manual](https://jguer.github.io/yay/man.html)
+- **Flatpak.** Browse applications from enabled, enumerable user remotes by
+  displayed name, application ID or description. If no source is available,
+  **Adicionar Flathub** adds the official signed remote to the user account.
+  Flatpak's local catalog opens first and stale AppStream metadata refreshes
+  in the background. The details show the source, branch, runtime and
+  selected categories of declared sandbox permissions. The review lists the
+  exact application and runtime operations with an upper-bound download
+  size. Native libflatpak re-resolves the refs and commits before applying
+  the review to the user installation without sudo. A changed plan requires
+  a new review. The transaction rejects implicit remote additions and removals.
+  This route uses Flatpak 1.18 or later and Arch's `python-gobject`.
+  [Flatpak commands](https://docs.flatpak.org/en/latest/flatpak-command-reference.html) ·
+  [libflatpak transactions](https://docs.flatpak.org/en/latest/libflatpak-api-reference.html) ·
+  [Flathub setup for Arch](https://flathub.org/en/setup/Arch)
 - **Terminal.** A dedicated Foot window opens centered and floating with the
-  installer dimensions on its output. The GUI confirmation precedes the
+  installer dimensions when they fit below the bar on its output. On short
+  displays the terminal reduces its height to keep the first lines visible.
+  The GUI confirmation precedes the
   terminal. Sudo authenticates once when needed. Yay's later sudo calls
   validate or use the credential without prompting. The terminal checks
   requested names in the installed database. After the result, press any key
@@ -58,7 +75,8 @@ The active list or detail view has an accent indicator.
   `~/.local/state`. [Hyprland dispatch rules](https://wiki.hypr.land/configuring/core/dispatchers/#executing-with-rules)
 - **Terminal colors.** The installer uses Foot's active ANSI palette. Blue
   highlights the heading and progress, green marks verified success, red
-  shows failure, and amber marks interruption. Pacman and yay receive the
+  shows failure, amber marks interruption, and cyan highlights **Pressione
+  qualquer tecla para fechar…**. Pacman and yay receive the
   explicit color option so their formatting can reach the window through
   the output pipe. Redirected output, a dumb terminal or `NO_COLOR` disable
   the installer colors. The recorded transaction log strips ANSI color

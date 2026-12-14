@@ -7,6 +7,7 @@ import json
 import os
 import pty
 import select
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -125,6 +126,52 @@ class PackageInstallerTest(unittest.TestCase):
         self.assertIn("extra/widget", expression)
         self.assertNotIn("--hold", expression)
 
+    def test_flatpak_reviews_and_installs_resolved_refs_in_a_private_user_store(self):
+        backend = installer.flatpak_backend
+        if not shutil.which(backend.FLATPAK):
+            self.skipTest("Flatpak is unavailable")
+        arch = subprocess.check_output([backend.FLATPAK, "--default-arch"], text=True).strip()
+        target = f"fixture/app/org.myarch.Test/{arch}/stable"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            home = root / "user"
+            with patch.dict(os.environ, FLATPAK_USER_DIR=str(home)):
+                try:
+                    backend.open_installation()
+                except backend.FlatpakError as error:
+                    self.skipTest(str(error))
+                self.assertEqual(backend.catalog(), {"rows": [], "needsRemote": True})
+                for kind, name, args in (("Runtime", "org.myarch.Runtime", ["--runtime"]),
+                                         ("Application", "org.myarch.Test", [])):
+                    build = root / kind
+                    (build / "files").mkdir(parents=True)
+                    (build / "export").mkdir()
+                    payload = (build / "usr") if args else (build / "files/bin")
+                    payload.mkdir()
+                    (payload / "fixture").write_text("#!/bin/sh\nexit 0\n")
+                    (payload / "fixture").chmod(0o755)
+                    runtime = f"org.myarch.Runtime/{arch}/stable"
+                    (build / "metadata").write_text(
+                        f"[{kind}]\nname={name}\nruntime={runtime}\nsdk={runtime}\n"
+                        "command=fixture\n\n[Context]\nsockets=wayland;\n")
+                    subprocess.run([backend.FLATPAK, "build-export", *args, f"--arch={arch}",
+                                    str(root / "repo"), str(build), "stable"],
+                                   check=True, capture_output=True, timeout=15)
+                backend.command("remote-add", "--no-gpg-verify", "fixture", (root / "repo").as_uri())
+                self.assertEqual(backend.catalog()["rows"][0]["target"], target)
+                self.assertEqual(backend.details(target)["sockets"], "wayland")
+                rows = backend.transaction([target])
+                self.assertEqual([row["kind"] for row in rows], ["runtime", "app"])
+                reviewed = installer.review_signature("flatpak", rows)
+                with self.assertRaisesRegex(backend.FlatpakError, "plano Flatpak mudou"):
+                    backend.transaction([target], approve=lambda rows: False)
+                self.assertEqual(backend.command("list", "--columns=ref").strip(), "")
+                backend.transaction([target],
+                                    approve=lambda rows: installer.review_signature("flatpak", rows) == reviewed)
+                self.assertIn("org.myarch.Runtime", backend.command("list", "--runtime", "--columns=ref"))
+                self.assertEqual(backend.catalog()["rows"][0]["installed"], "stable")
+                self.assertEqual(backend.transaction([target]), [])
+
     def test_terminal_waits_for_one_key_and_preserves_the_transaction_status(self):
         driver = """
 import sys
@@ -162,6 +209,7 @@ sys.exit(installer.main())
                                 output += os.read(reader, 4096)
                             self.assertIn(message.encode(), output)
                             self.assertIn(f"\x1b[0;1;{color}m".encode(), output)
+                            self.assertIn(b"\x1b[0;1;36m\r\n" + prompt, output)
                             self.assertIsNone(process.poll())
                             os.write(reader, b"q")
                             self.assertEqual(process.wait(timeout=3), expected)

@@ -30,6 +30,21 @@ marker. It runs a read-only Git query at each prompt. Detached HEAD and
 non-Git directories omit the branch. Other terminals and noninteractive
 shells keep their own prompt behavior. Colors use the active terminal palette.
 
+Interactive Foot shells use the same ANSI colors for directory entries and
+text matches. Blue marks directories and grep matches, cyan marks links
+and line numbers, green marks executables, red marks broken links, and
+amber and magenta mark pipes and sockets. GNU diff colors added and
+removed lines. The iproute2 formatter colors network information using
+its native rules. The shell uses each command's automatic color mode so
+ordinary redirected or piped output stays plain. The include respects
+existing aliases and color variables. With `NO_COLOR` set before opening
+the shell, the prompt is plain and the include skips its command defaults.
+User-defined aliases still follow the user's configuration.
+[GNU ls styling](https://www.gnu.org/software/coreutils/manual/html_node/General-output-formatting.html) ·
+[GNU grep environment](https://www.gnu.org/software/grep/manual/html_node/Environment-Variables.html) ·
+[GNU diff options](https://www.gnu.org/software/diffutils/manual/html_node/diff-Options.html) ·
+[iproute2 color flag](https://man.archlinux.org/man/ip.8.en)
+
 A private, scale-1 Labwc test measured 17-pixel rows with font-derived metrics
 and 18-pixel rows with the selected 13.5-point height. The height is absolute
 and scales with Foot's font zoom; different output scales and fallback glyphs

@@ -14,6 +14,8 @@ Popup {
     property bool showsRecipe: false
     property bool live: false
     property bool remoteSearch: false
+    property bool flatpakSource: false
+    property bool needsCatalogSource: false
     property bool catalogBusy: false
     property string catalogError: ""
     property string catalogNotice: ""
@@ -26,10 +28,12 @@ Popup {
     property bool transactionBusy: false
     property var review: null
     readonly property string query: search.text.trim()
-    readonly property var selectedDetails: metadata ?? selection
+    readonly property var selectedDetails: flatpakSource && metadata ? Object.assign({}, selection, metadata)
+        : metadata ?? selection
     signal reviewRequested()
     signal launchRequested()
     signal retryRequested()
+    signal catalogSourceRequested()
 
     readonly property bool compact: width < 548
     readonly property color foreground: DesktopTheme.colors.foreground
@@ -52,12 +56,13 @@ Popup {
         const matches = []
         for (const entry of catalog) {
             const name = entry.name.toLowerCase()
-            if (live && name === value)
+            const applicationId = (entry.applicationId ?? "").toLowerCase()
+            if (live && (name === value || applicationId === value))
                 exact.push(entry)
             else if (live && name.startsWith(value) && prefix.length < 250)
                 prefix.push(entry)
             else if ((!live || matches.length < 250) && (name.includes(value)
-                    || (entry.applicationId ?? "").toLowerCase().includes(value)
+                    || applicationId.includes(value)
                     || (entry.summary ?? "").toLowerCase().includes(value)))
                 matches.push(entry)
         }
@@ -78,6 +83,11 @@ Popup {
                 [qsTr("Grupos"), selection.groups], [qsTr("Substitui"), selection.replaces, "tokens"],
                 [qsTr("ID do aplicativo"), selection.applicationId], [qsTr("Ramo"), selection.branch],
                 [qsTr("Runtime"), selection.runtime]] },
+            { title: qsTr("Permissões declaradas"), fields: [
+                [qsTr("Sistema de arquivos"), selection.filesystems, "tokens"],
+                [qsTr("Sockets"), selection.sockets, "tokens"],
+                [qsTr("Recursos compartilhados"), selection.shared, "tokens"],
+                [qsTr("Dispositivos"), selection.devices, "tokens"]] },
             { title: qsTr("Dependências"), fields: [
                 [qsTr("Requer"), selection.requires, "tokens"], [qsTr("Opcionais"), selection.optional],
                 [qsTr("Compilação"), selection.build, "tokens"], [qsTr("Verificação"), selection.check, "tokens"]] },
@@ -183,7 +193,7 @@ Popup {
     }
 
     function entryKey(entry): string {
-        return live ? entry.repository + "/" + entry.name : entry.name
+        return live ? entry.target ?? (entry.repository + "/" + entry.name) : entry.name
     }
 
     function accentText(): color {
@@ -197,12 +207,16 @@ Popup {
         if (!bytes)
             return qsTr("Arquivos já em cache")
         const unit = bytes >= 1048576 ? 1048576 : 1024
-        return qsTr("Download previsto · %1 %2")
+        return (flatpakSource ? qsTr("Download máximo · %1 %2") : qsTr("Download previsto · %1 %2"))
             .arg((bytes / unit).toLocaleString(Qt.locale("pt_BR"), "f", 1))
             .arg(unit === 1048576 ? "MiB" : "KiB")
     }
 
     function installAction() {
+        if (needsCatalogSource && !catalogBusy) {
+            catalogSourceRequested()
+            return
+        }
         if (transactionBusy || (!marked.length && (!live || !selection)))
             return
         if (!live) {
@@ -318,7 +332,8 @@ Popup {
                 textFamily: panel.fontFamily
                 iconFamily: panel.iconFamily
                 filled: panel.live
-                placeholderText: panel.remoteSearch ? qsTr("Buscar no AUR por nome ou descrição")
+                placeholderText: panel.flatpakSource ? qsTr("Buscar aplicativo por nome ou ID")
+                    : panel.remoteSearch ? qsTr("Buscar no AUR por nome ou descrição")
                     : qsTr("Buscar pacote")
                 readOnly: panel.review !== null || panel.transactionBusy
                 onTextEdited: if (panel.live && (panel.detailKeys || panel.recipeVisible)) panel.focusSearch()
@@ -501,7 +516,10 @@ Popup {
                             }
                             PackageLabel {
                                 visible: panel.live && !panel.remoteSearch && resultsList.width >= 185
-                                text: row.modelData.repository
+                                text: panel.flatpakSource && row.modelData.branch !== "stable"
+                                    ? row.modelData.branch : row.modelData.repository
+                                Layout.maximumWidth: 78
+                                elide: Text.ElideRight
                                 font.pixelSize: 11
                             }
                         }
@@ -520,6 +538,7 @@ Popup {
                         horizontalAlignment: Text.AlignHCenter
                         text: panel.catalogError ? qsTr("Busca indisponível")
                             : panel.catalogBusy ? qsTr("Buscando pacotes…")
+                            : panel.needsCatalogSource ? qsTr("Conectar ao Flathub")
                             : panel.remoteSearch && panel.query.length < 2 ? qsTr("Buscar no AUR")
                             : qsTr("Nenhum pacote encontrado")
                         font.pixelSize: panel.compact ? 13 : 18
@@ -532,7 +551,9 @@ Popup {
                         Layout.fillWidth: true
                         visible: Boolean(text)
                         text: panel.catalogError || (panel.remoteSearch && panel.query.length < 2
-                            ? qsTr("Digite pelo menos dois caracteres.") : "")
+                            ? qsTr("Digite pelo menos dois caracteres.")
+                            : panel.needsCatalogSource && !panel.catalogBusy
+                                ? qsTr("Adicione a fonte assinada à sua conta para buscar aplicativos.") : "")
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
                     }
@@ -749,7 +770,11 @@ Popup {
 
                             PackageLabel {
                                 Layout.fillWidth: true
-                                text: !panel.reviewRows.length ? qsTr("Os pacotes selecionados já estão atualizados.")
+                                text: !panel.reviewRows.length
+                                    ? (panel.flatpakSource ? qsTr("Os aplicativos selecionados já estão instalados.")
+                                        : qsTr("Os pacotes selecionados já estão atualizados."))
+                                    : panel.flatpakSource
+                                    ? qsTr("O Flatpak vai aplicar as alterações abaixo à sua conta, sem pedir sudo.")
                                     : panel.remoteSearch
                                     ? qsTr("O yay vai compilar os pacotes do AUR e resolver as dependências. Revise o PKGBUILD antes de instalar.")
                                     : qsTr("O pacman vai instalar os pacotes e as dependências listados abaixo.")
@@ -793,8 +818,10 @@ Popup {
                                     PackageLabel {
                                         Layout.fillWidth: true
                                         text: changeRow.modelData.repository + " · "
-                                            + (panel.marked.includes(changeRow.modelData.repository + "/" + changeRow.modelData.name)
-                                                ? qsTr("Selecionado") : qsTr("Dependência"))
+                                            + (panel.marked.includes(panel.entryKey(changeRow.modelData))
+                                                ? qsTr("Selecionado") : changeRow.modelData.kind === "runtime"
+                                                    ? qsTr("Runtime ou extensão") : qsTr("Dependência"))
+                                            + (changeRow.modelData.action === "update" ? " · " + qsTr("Atualizar") : "")
                                         font.pixelSize: panel.compact ? 10 : 12
                                     }
                                 }
@@ -827,7 +854,9 @@ Popup {
             PackageLabel {
                 objectName: "packageFeedback"
                 Layout.fillWidth: true
-                text: panel.feedback || (panel.transactionBusy ? qsTr("Preparando…")
+                text: panel.feedback || (panel.needsCatalogSource
+                    ? (panel.catalogBusy ? qsTr("Preparando catálogo…") : qsTr("Enter adicionar Flathub"))
+                    : panel.transactionBusy ? qsTr("Preparando…")
                     : panel.review ? qsTr("Enter instalar · Esc voltar")
                     : (panel.live && (panel.detailKeys || panel.recipeVisible)) ? qsTr("↑/↓ rolar · Esc voltar")
                     : panel.compact ? qsTr("↑/↓ navegar · Tab marcar")
@@ -871,13 +900,15 @@ Popup {
             Button {
                 id: installButton
                 objectName: "packageInstall"
-                enabled: !panel.transactionBusy && (panel.review ? panel.review.canLaunch
-                    : panel.marked.length > 0 || (panel.live && panel.selection !== null))
+                enabled: panel.needsCatalogSource ? !panel.catalogBusy
+                    : !panel.transactionBusy && (panel.review ? panel.review.canLaunch
+                        : panel.marked.length > 0 || (panel.live && panel.selection !== null))
                 implicitHeight: panel.compact ? 26 : 32
                 implicitWidth: Math.max(90, contentItem.implicitWidth + 24)
                 font.family: panel.fontFamily
                 font.pixelSize: panel.compact ? 11 : 14
-                text: !panel.live ? qsTr("Simular instalação %1").arg(panel.marked.length)
+                text: panel.needsCatalogSource ? qsTr("Adicionar Flathub")
+                    : !panel.live ? qsTr("Simular instalação %1").arg(panel.marked.length)
                     : panel.review ? qsTr("Instalar")
                     : panel.marked.length > 0 ? qsTr("Revisar %1").arg(panel.marked.length) : qsTr("Revisar")
                 onClicked: panel.installAction()

@@ -1,4 +1,4 @@
-"""Query Arch packages and run confirmed requests in a temporary terminal."""
+"""Query Arch and Flatpak packages and run confirmed requests in a terminal."""
 
 import argparse
 import fcntl
@@ -20,6 +20,7 @@ from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 import aur_catalog
+import flatpak_backend
 
 PACMAN = "/usr/bin/pacman"
 YAY = "/usr/bin/yay"
@@ -32,6 +33,7 @@ IDENTIFIER = re.compile(r"[a-zA-Z0-9_@+.][a-zA-Z0-9_@+.-]*\Z")
 DEPENDENCY_NAME = re.compile(r"^[^<>=]+")
 MAX_TARGETS = 64
 ACCENT = 34
+CUE = 36
 SUCCESS = 32
 WARNING = 33
 ERROR = 31
@@ -57,6 +59,9 @@ def targets_for(source, targets):
     if not 1 <= len(targets) <= MAX_TARGETS or len(set(targets)) != len(targets):
         raise RequestError(f"Marque de 1 a {MAX_TARGETS} pacotes distintos.")
     for target in targets:
+        if source == "flatpak":
+            flatpak_backend.application_target(target)
+            continue
         repo, slash, name = target.partition("/")
         if not slash or (source == "aur") != (repo == "aur"):
             raise RequestError("Origem do pacote incompatível.")
@@ -222,7 +227,10 @@ def recipe(base):
 def installation_plan(source, targets):
     targets_for(source, targets)
     conflicts = []
-    if source == "aur":
+    if source == "flatpak":
+        rows = flatpak_backend.transaction(targets)
+        notes = ""
+    elif source == "aur":
         names = [target.split("/")[1] for target in targets]
         available = aur_info(names)
         if any(name not in available for name in names):
@@ -249,11 +257,20 @@ def installation_plan(source, targets):
             fields = selected.get(f"{repo}/{name}", {})
             conflicts.extend(f"{name} · {item}" for item in
                              installed_conflicts(name, fields.get("Conflicts With", "").split()))
-    signature = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
-    tools = [TERMINAL, HYPRCTL, SUDO] + ([YAY, SUDO_WITHOUT_PROMPT] if source == "aur" else [])
+    signature = review_signature(source, rows)
+    tools = [TERMINAL, HYPRCTL]
+    if source != "flatpak":
+        tools.append(SUDO)
+    if source == "aur":
+        tools.extend((YAY, SUDO_WITHOUT_PROMPT))
     tools_ready = all(shutil.which(tool) for tool in tools)
     return {"rows": rows, "notes": notes.strip(), "review": signature, "conflicts": conflicts,
             "toolsReady": tools_ready, "canLaunch": bool(rows) and tools_ready and not conflicts}
+
+
+def review_signature(source, rows):
+    fields = flatpak_backend.signature_fields(rows) if source == "flatpak" else rows
+    return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
 
 
 def use_color(stream):
@@ -295,6 +312,7 @@ def run_transaction(command, source):
 
 
 def install(source, review, targets):
+    targets_for(source, targets)
     if os.geteuid() == 0 or not sys.stdin.isatty():
         raise RequestError("Abra a instalação em um terminal na sua conta de usuário.")
     lock = Path(os.environ["XDG_RUNTIME_DIR"]) / "myarch-package-installer.lock"
@@ -304,6 +322,16 @@ def install(source, review, targets):
             fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
             raise RequestError("Já há uma instalação do MyArch em andamento.") from error
+        if source == "flatpak":
+            print_status("MyArch · Flatpak", ACCENT)
+            print_status("\nPreparando a instalação para esta conta…\n", ACCENT)
+            flatpak_backend.transaction(
+                targets, approve=lambda rows: review_signature(source, rows) == review,
+                started=lambda row: print_status(f"  Processando {row['name']} · {row['repository']}", ACCENT),
+                progressed=lambda row, percent: print(f"  {percent}% · {row['name']}", flush=True))
+            print_status("\nInstalação concluída", SUCCESS)
+            print("\n".join(f"  {target.split('/')[2]}" for target in targets), flush=True)
+            return
         plan = installation_plan(source, targets)
         if plan["review"] != review or not plan["canLaunch"]:
             raise RequestError("O plano mudou ou ficou indisponível. Revise a seleção no MyArch.")
@@ -365,6 +393,14 @@ def dispatch(args):
             return official_catalog()
         case "refresh-aur":
             return aur_catalog.refresh(AUR)
+        case "flatpak-catalog":
+            return flatpak_backend.catalog()
+        case "refresh-flatpak":
+            return flatpak_backend.refresh()
+        case "setup-flatpak":
+            return flatpak_backend.setup()
+        case "flatpak-details":
+            return flatpak_backend.details(args.value)
         case "search":
             return aur_search(args.value)
         case "details":
@@ -387,7 +423,7 @@ def wait_for_close():
         original = termios.tcgetattr(fd)
         tty.setcbreak(fd)
         try:
-            print("\nPressione qualquer tecla para fechar…", flush=True)
+            print_status("\nPressione qualquer tecla para fechar…", CUE)
             os.read(fd, 1)
         finally:
             termios.tcsetattr(fd, termios.TCSAFLUSH, original)
@@ -401,7 +437,10 @@ def main():
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("catalog")
     commands.add_parser("refresh-aur")
-    for action in ("search", "details", "recipe"):
+    commands.add_parser("flatpak-catalog")
+    commands.add_parser("refresh-flatpak")
+    commands.add_parser("setup-flatpak")
+    for action in ("search", "details", "recipe", "flatpak-details"):
         commands.add_parser(action).add_argument("value")
     for action in ("plan", "launch", "install"):
         subparser = commands.add_parser(action)
@@ -409,7 +448,7 @@ def main():
             subparser.add_argument("--width", type=int, required=True)
             subparser.add_argument("--height", type=int, required=True)
             subparser.add_argument("--monitor", default="")
-        subparser.add_argument("source", choices=["official", "aur"])
+        subparser.add_argument("source", choices=["official", "aur", "flatpak"])
         if action != "plan":
             subparser.add_argument("review")
         subparser.add_argument("targets", nargs="+")
@@ -419,7 +458,7 @@ def main():
         data = dispatch(args)
         if args.action != "install":
             print(json.dumps(data, ensure_ascii=False))
-    except (RequestError, OSError, URLError, KeyError, ValueError, TypeError, EOFError,
+    except (RequestError, flatpak_backend.FlatpakError, OSError, URLError, KeyError, ValueError, TypeError, EOFError,
             sqlite3.Error, subprocess.SubprocessError) as error:
         message = str(error) or type(error).__name__
         if args.action in {"search", "details", "recipe", "refresh-aur"} and isinstance(error, (URLError, TimeoutError)):

@@ -1,9 +1,11 @@
 # Current task — Flatpak installer and terminal colors
 
 - **Round** `flatpak-installer-colors`
-- **Status** Prepared
+- **Status** Deployed and verified.
 - **Comparison base** `e7e698807456df547b53f32f061cfb31fc50f7d7` on `main`
-- **Next action** Connect the Flatpak window to a per-user installation and add theme-aware terminal cues.
+- **Published plan** `3c725f63847694dc7d226b7c399c245008e9a8` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner can install their first chosen Flatpak and review the terminal colors on the physical display.
 
 ## Owner instruction
 
@@ -31,6 +33,62 @@ backup and keep ordinary package-manager configuration intact. Verify
 the Flatpak catalog, resolved review, actual private installation and
 live window. Test the terminal and shell color behavior, verify the
 deployed files and publish recovery.
+
+## Result, verification and review
+
+Flatpak is live under **Instalar** in the central menu and **F10** opens it
+with search focused. It loads the user catalog locally and updates
+AppStream metadata in the background when more than a day old. Search
+matches display name, application ID and description. Details include the
+app's branch, runtime, download and installed sizes, and selected declared
+permissions. The review shows the app and its runtime operations. The
+terminal checks the resolved operations and commits against the review and
+applies the transaction to the current user's Flatpak store. The live
+Flathub remote came from the official descriptor and reports GPG
+verification enabled. Its catalog contained 3,574 apps at verification.
+VLC's review resolved nine operations. The notebook's user store
+contained zero installed Flatpak refs after deployment.
+
+All three installer routes use a cyan dismissal cue and stay open until
+the user presses a key. The floating Foot window keeps the installer
+width and uses its height when it fits below the bar. A private
+1280 × 720 compositor verified a 900 × 620 terminal from a 900 × 704
+installer. The cue measured at least 4.61:1 against the six bundled
+terminal backgrounds, or 4.55:1 if Foot substitutes bright cyan.
+The interactive Foot include applies automatic colors to `ls`, `grep`,
+`diff` and `ip` through native options. It preserves existing aliases and
+color variables. The [terminal guide](terminal.md) records the researched
+options and their TTY behavior.
+
+A private Hyprland session verified hot reload, the F10 focus handoff,
+Flathub onboarding by Enter, exact ID search, Tab selection, runtime
+review, native fixture installation and one-key exit from the floating
+Foot terminal. The fixture transaction installed a real Flatpak app and
+runtime in a disposable user store. A separate native fixture test
+confirmed stale review rejection before installation. The live Quickshell
+reload and all three menu routes were exercised. The Bash tests verified
+styled TTY output, plain redirected output, user overrides and
+`NO_COLOR`. The 82 focused Qt cases passed. The full suite ran 161 tests
+with two existing Island notification failures and three skips. Ruff,
+Bash syntax, Python compilation and `git diff --check` passed.
+
+## Recovery
+
+The pre-round shell snapshot is at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-p_f1vlf_/straight-bar`.
+The intermediate deployed snapshot is at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-k1mfys_c/straight-bar`.
+Check for later changes before exchanging the installed directory with
+the pre-round snapshot using the deployment helper. Touch the watched
+QML in both trees and verify the running Quickshell reload.
+
+The prior user terminal include is in
+`~/.local/state/myarchlinux/backups/foot-command-colors-Db5icAp9/`.
+Compare later edits, restore `bash-prompt.bash` into
+`~/.config/myarchlinux/`, and open a new Foot shell. To reverse Flathub
+onboarding, first review the apps and runtimes associated with the user
+remote, then use `flatpak --user remote-delete flathub` if it is unused.
+Preserve existing data and avoid forced removal.
 
 # Previous round — Package terminal output colors
 
