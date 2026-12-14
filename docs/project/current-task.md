@@ -1,4 +1,34 @@
-# Current task — Restore the previous top bar
+# Current task — Fastfetch reference layout
+
+- **Round** `fastfetch-reference-layout`
+- **Status** Authorized; plan ready for publication.
+- **Comparison base** `cd7223c0b70f070e97a137b91d467d07880aba4a` on `main`
+- **Next action** Publish this plan, implement and verify the Fastfetch configuration.
+
+## Owner instruction and authorization
+
+> observe referência de fastfetch que eu quero alcançar em Downloads.
+> Não mude a logo do arch.
+
+> Comece a trabalhar. Você tem permissão total para fazer tudo. Senha sudo se necessário: [redacted]
+
+The password is intentionally omitted from this public record. The owner authorizes
+implementing the observed Fastfetch layout and live deployment. Preserve the
+existing Arch logo, including its colors, and leave the bar unchanged.
+
+## Plan
+
+The reference groups labeled, icon-led system, environment and hardware rows,
+separated by space, with the user and host above and palette dots below. Use
+Fastfetch's native configuration, active terminal palette and detected data;
+avoid importing the reference image or personal details. Store the configuration
+in the repository and deploy it to the user's Fastfetch config directory after
+checking for existing files. Preserve any pre-existing configuration and document
+recovery. Confirm the installed Fastfetch version accepts the config, preserves
+the default logo, and handles unavailable modules. Verify in an isolated terminal
+context and the real user configuration, then review, document and publish.
+
+# Previous round — Restore the previous top bar
 
 - **Round** `restore-previous-top-bar`
 - **Status** Deployed and verified.
