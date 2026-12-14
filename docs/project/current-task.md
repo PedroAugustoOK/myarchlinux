@@ -1,4 +1,38 @@
-# Current task — Touchpad and status icon right-click actions
+# Current task — Wallpaper gallery loading and transitions
+
+- **Round** `wallpaper-gallery-loading-transition`
+- **Status** Authorized
+- **Comparison base** `087f34507ca26a6c6298b86a80c779c7ff972ec1` on `main`
+- **Next action** Implement a viewport-prioritized thumbnail cache and a wallpaper crossfade.
+
+## Owner instruction
+
+> vamos otimizar o seletor de wallpapers.
+> Atualmente as imagens demoram para carregar, além disso falta uma transição para a troca de wallpapers.
+
+The owner authorizes optimizing the live wallpaper gallery and adding a
+transition when applying a wallpaper. The gallery currently opens its
+folder models on demand and draws previews from the source files. It also
+runs a separate image load for selection. The installed assets include
+a PNG of about 19 MB, so limiting a rendered tile's dimensions alone
+does not remove the cost of decoding the original.
+
+Keep the active theme's entries available between openings, and prepare
+small cached previews for the selected item and the visible rows.
+Perform generation outside Quickshell using the existing optional
+ImageMagick tool, and fall back to Qt previews when unavailable.
+Version cached previews by source metadata and bound their storage.
+Keep the desktop wallpaper's original source and existing per-theme
+selections. Blend the incoming wallpaper over the visible one after
+loading, coalescing rapid requests, while retaining desktop video
+playback, companions and fullscreen suspension.
+
+Measure original and cached preview loading under the same conditions.
+Verify keyboard and pointer selection, invalid media, and interrupted
+transitions in tests, then exercise the deployed picker and preserve a
+recovery snapshot before publishing the result.
+
+# Previous round — Touchpad and status icon right-click actions
 
 - **Round** `touchpad-status-right-click`
 - **Status** Deployed and verified.
