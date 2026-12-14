@@ -6,12 +6,6 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Centered top controls.** The live bar shows the existing Arch logo,
-  clock and Wi-Fi in three centered capsules. Hover reveals workspaces
-  and additional status controls. Input routing and both palettes were
-  checked in private Wayland, and the layout was confirmed live. See
-  the [active round](docs/project/current-task.md) for evidence and recovery.
-
 - **Wallpaper gallery and transitions.** The live picker preloads cached
   previews for the active theme, and the desktop blends in the next
   wallpaper once its media is ready. A three-image Qt measurement took

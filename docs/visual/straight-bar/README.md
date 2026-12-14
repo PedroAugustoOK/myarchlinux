@@ -1,13 +1,5 @@
 # Straight-bar visual design
 
-The live bar shows three centered capsules for the Arch menu, clock and
-Wi-Fi, following the owner's `fastfetch e blur.png` reference. The Arch
-logo retains its existing glyph and styling. Hover over the Arch logo
-for workspaces or over Wi-Fi for additional status controls. The Arch
-menu also offers the secondary panels on narrow screens. The active
-MyArch palette supplies the capsule colors. See the
-[active round](../../project/current-task.md) for verification and recovery.
-
 The owner's newer design set and current implementation status are documented
 in the [December redesign index](redesign-2026-12/README.md). That index
 supersedes the earlier visual treatments where they differ.

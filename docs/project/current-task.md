@@ -1,9 +1,11 @@
 # Current task — Restore the previous top bar
 
 - **Round** `restore-previous-top-bar`
-- **Status** Authorized
+- **Status** Deployed and verified.
 - **Comparison base** `6fe7ead1eb635bed65d81cfb80ec7179f571b877` on `main`
-- **Next action** Restore the pre-redesign bar and deploy it.
+- **Published plan** `8a4750ddefbe85d5fcf7c08b6004445b271b5eff` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner can use the restored bar.
 
 ## Owner instruction
 
@@ -14,6 +16,22 @@ from the revision before the centered-bar request, `84dae82`. Preserve
 the earlier wallpaper and package work. Compare the installed shell with
 the current revision, back it up, deploy the previous bar, verify the
 running shell and publish the result.
+
+## Result, verification and recovery
+
+The bar, menu, shell, Qt fixture and visual reference index match the
+pre-redesign revision `84dae82`. The installed QML files match the
+repository and the running Quickshell reloaded under the same process.
+The bar and wallpaper surfaces are present, panel, audio and theme IPC
+respond, the current theme has no reported error and Hyprland reports no
+configuration errors.
+
+The straight-bar Qt suite passed 83 cases and reported the previously
+recorded Wi-Fi panel-height fixture failure, also observed at
+`84dae82`. The centered layout that was active before this restoration
+is retained in
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-9q92r5pp/straight-bar`.
+Compare subsequent edits before restoring a snapshot.
 
 # Previous round — Centered Quickshell top controls
 
