@@ -1,4 +1,27 @@
-# Current task — Installer exit key
+# Current task — Package terminal output colors
+
+- **Round** `package-terminal-colors`
+- **Status** Prepared
+- **Comparison base** `84c2ee316c09ae0b759c77a6187afbeaa992448a` on `main`
+- **Next action** Add scoped terminal colors and verify native output, plain logs and transaction outcomes.
+
+## Owner instruction
+
+> Como podemos adicionar mais cores aos textos dos terminais para melhor visual e entendimento? Como poderia afetar a instalação por exemplo
+>
+> faça o que achar melhor.
+
+The owner delegates the presentation choices after discussing native package
+manager colors, meaningful accents and theme contrast. Use the configured Foot
+ANSI palette for the installer heading, authorization and progress, success,
+failure and interruption. Enable native pacman and yay colors in the dedicated
+Foot terminal while recording a readable plain transaction log. Enable color
+only for supported terminal output. Preserve package review, dependency
+resolution, authentication, native exit status and one-key dismissal. Verify
+both native routes with disposable or controlled work, back up the installed
+helper and publish the result.
+
+# Previous round — Installer exit key
 
 - **Round** `package-terminal-exit-key`
 - **Status** Deployed and verified.
