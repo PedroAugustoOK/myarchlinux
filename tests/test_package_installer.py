@@ -135,29 +135,33 @@ def transaction(args):
         raise installer.RequestError("Resultado de erro")
     if args.targets == ["extra/cancelled"]:
         raise KeyboardInterrupt
-    print("Instalação concluída", flush=True)
+    installer.print_status("Instalação concluída", installer.SUCCESS)
 
 installer.dispatch = transaction
 sys.exit(installer.main())
 """
         cases = [
-            ("official", "extra/widget", "Instalação concluída", 0),
-            ("aur", "aur/widget", "Resultado de erro", 1),
-            ("official", "extra/cancelled", "Instalação interrompida.", 130),
+            ("official", "extra/widget", "Instalação concluída", 32, 0),
+            ("aur", "aur/widget", "Resultado de erro", 31, 1),
+            ("official", "extra/cancelled", "Instalação interrompida.", 33, 130),
         ]
         prompt = b"Pressione qualquer tecla para fechar"
-        for source, target, message, expected in cases:
+        env = dict(os.environ, TERM="xterm-256color")
+        env.pop("NO_COLOR", None)
+        for source, target, message, color, expected in cases:
             with self.subTest(source=source, target=target):
                 reader, writer = pty.openpty()
                 try:
                     with subprocess.Popen([sys.executable, "-c", driver, "install", source, "a" * 64, target],
-                                          cwd=SCRIPT.parent, stdin=writer, stdout=writer, stderr=writer) as process:
+                                          cwd=SCRIPT.parent, env=env, stdin=writer, stdout=writer,
+                                          stderr=writer) as process:
                         try:
                             output = b""
                             while prompt not in output:
                                 self.assertTrue(select.select([reader], [], [], 3)[0], output.decode())
                                 output += os.read(reader, 4096)
                             self.assertIn(message.encode(), output)
+                            self.assertIn(f"\x1b[0;1;{color}m".encode(), output)
                             self.assertIsNone(process.poll())
                             os.write(reader, b"q")
                             self.assertEqual(process.wait(timeout=3), expected)
@@ -179,6 +183,7 @@ sys.exit(installer.main())
                   patch.object(installer, "installed_versions", return_value={"widget": "2-1"}),
                   patch.object(installer.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run,
                   patch.object(installer, "run_transaction") as transaction,
+                  patch.object(installer, "use_color", return_value=True),
                   patch("builtins.print")):
                 with self.assertRaises(installer.RequestError):
                     installer.install(source, "old", [target])
@@ -191,6 +196,7 @@ sys.exit(installer.main())
                 self.assertEqual(command[0], first)
                 self.assertEqual(command[-2:], ["--", target])
                 self.assertIn("--noconfirm", command)
+                self.assertEqual(command[command.index("--color") + 1], "always")
                 self.assertNotIn("-Sy", command)
                 self.assertNotIn("-y", command)
                 if source == "aur":
@@ -199,3 +205,28 @@ sys.exit(installer.main())
                     self.assertNotIn("--useask", command)
                 else:
                     self.assertEqual(command[1:4], ["-n", "--", installer.PACMAN])
+
+    def test_native_colors_are_streamed_to_the_terminal_and_removed_from_the_log(self):
+        chunks = [b"\x1b[?25lDownloading \x1b", b"[1;3", b"4mwidget\x1b[0m\n\x1b[?25h"]
+        child = subprocess.Popen
+        display = io.BytesIO()
+        with (tempfile.TemporaryDirectory() as state,
+              patch.dict(os.environ, XDG_STATE_HOME=state),
+              patch.object(installer.sys, "stdout", autospec=True) as stdout,
+              patch.object(installer.subprocess, "Popen", wraps=child) as run):
+            stdout.buffer = display
+            code = f"import os,time\nfor chunk in {chunks!r}:\n    os.write(1, chunk)\n    time.sleep(.05)"
+            installer.run_transaction([sys.executable, "-c", code], "official")
+            log = Path(state) / "myarchlinux/packages/official.log"
+            self.assertEqual(log.read_bytes(), b"Downloading widget\n")
+            self.assertEqual(display.getvalue(), b"".join(chunks))
+            self.assertIs(run.call_args.kwargs["stdin"], subprocess.DEVNULL)
+
+    def test_status_is_plain_when_redirected_or_when_color_is_disabled(self):
+        for env, isatty in (({"TERM": "foot"}, False), ({}, True), ({"TERM": "dumb"}, True),
+                            ({"TERM": "foot", "NO_COLOR": ""}, True)):
+            with self.subTest(env=env, isatty=isatty):
+                output = io.StringIO()
+                with patch.dict(os.environ, env, clear=True), patch.object(output, "isatty", return_value=isatty):
+                    installer.print_status("Aguardando", installer.ACCENT, output)
+                self.assertEqual(output.getvalue(), "Aguardando\n")

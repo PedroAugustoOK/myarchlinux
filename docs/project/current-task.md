@@ -1,9 +1,11 @@
 # Current task — Package terminal output colors
 
 - **Round** `package-terminal-colors`
-- **Status** Prepared
+- **Status** Deployed and verified.
 - **Comparison base** `84c2ee316c09ae0b759c77a6187afbeaa992448a` on `main`
-- **Next action** Add scoped terminal colors and verify native output, plain logs and transaction outcomes.
+- **Published plan** `8d5467b` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner can review the colors on the next official or AUR installation.
 
 ## Owner instruction
 
@@ -20,6 +22,51 @@ only for supported terminal output. Preserve package review, dependency
 resolution, authentication, native exit status and one-key dismissal. Verify
 both native routes with disposable or controlled work, back up the installed
 helper and publish the result.
+
+## Result, verification and review
+
+The dedicated Foot window now uses its active ANSI palette for installer
+headings, sudo authorization and progress in blue, verified success in
+green, failure in red, and interruption in amber. Each heading resets its
+formatting before the next line. The user still reads and closes the
+result with one key. The optional native colors are passed directly to
+pacman and yay. Package prompts, review, target qualification and exit
+status are handled through the existing transaction path. ANSI color and
+cursor sequences are removed from the saved native log. The terminal
+receives the original stream. Redirected output, `TERM=dumb` and
+`NO_COLOR` use plain installer headings. The Foot configuration and the
+system pacman configuration were left untouched.
+
+Twelve installer regression tests passed, including pseudo-terminal
+status colors, plain output, and native CSI sequences split across
+reads. A real pacman transaction in a disposable root installed one
+fixture and its dependency. A real yay transaction built and installed
+a harmless package from a local AUR fixture in that disposable root.
+Both emitted native ANSI sequences and wrote logs without those sequences.
+A private Hyprland session rendered the official success case in
+Oráculo light and the AUR failure case in Oráculo dark, then dismissed
+the two floating terminals by key. The four regular ANSI role colors
+met a minimum 4.60 contrast ratio against the declared background in
+the six bundled palettes. The check covered the bundled values, with
+custom palette presentation open for physical review.
+
+All 82 focused straight-bar Qt cases passed. The full Python suite ran
+159 tests with the two previously recorded Island notification failures
+and three skips.
+
+The installed helper matches the source. Live pseudo-terminal probes
+invoked the installed helper for both sources using intentionally stale reviews. Both
+printed the failure in red and retained the one-key exit. Installed
+fastfetch and Spotify versions matched before and after the probes.
+Quickshell invokes the helper by path, so this deployment needed no
+reload. Ruff, Python compilation and `git diff --check` passed.
+
+## Recovery
+
+The previous helper is retained at
+`/usr/local/share/myarchlinux/resource-backups/package-terminal-colors-a0pbj2xl/package_installer.py`.
+Compare subsequent changes before atomically restoring the previous
+helper. Retain the backup, logs and personal settings.
 
 # Previous round — Installer exit key
 

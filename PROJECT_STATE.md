@@ -10,7 +10,8 @@ maps the design, tests and evidence.
   Spotify installation. AUR searches and package details use a local
   catalog with a live fallback. Both views provide keyboard paging and
   direct access to details. The floating terminal waits for one key after
-  printing the outcome. See the
+  printing the outcome, with themed phase and result colors and plain
+  transaction logs. See the
   [installer guide](docs/visual/straight-bar/installer-menu/README.md) and
   [active round](docs/project/current-task.md) for verification and recovery.
 

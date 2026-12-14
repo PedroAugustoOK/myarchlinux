@@ -56,6 +56,14 @@ The active list or detail view has an accent indicator.
   versions. Transaction output is in `$XDG_STATE_HOME/myarchlinux/packages/`
   under `official.log` or `aur.log`. The default state directory is
   `~/.local/state`. [Hyprland dispatch rules](https://wiki.hypr.land/configuring/core/dispatchers/#executing-with-rules)
+- **Terminal colors.** The installer uses Foot's active ANSI palette. Blue
+  highlights the heading and progress, green marks verified success, red
+  shows failure, and amber marks interruption. Pacman and yay receive the
+  explicit color option so their formatting can reach the window through
+  the output pipe. Redirected output, a dumb terminal or `NO_COLOR` disable
+  the installer colors. The recorded transaction log strips ANSI color
+  and cursor sequences, including sequences split across reads.
+  [pacman color option](https://man.archlinux.org/man/pacman.8.en#OPTIONS) · [Foot ANSI palette](https://man.archlinux.org/man/foot.ini.5.en#SECTION:_colors)
 
 ### Omarchy reference
 

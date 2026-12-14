@@ -31,6 +31,12 @@ AUR = "https://aur.archlinux.org"
 IDENTIFIER = re.compile(r"[a-zA-Z0-9_@+.][a-zA-Z0-9_@+.-]*\Z")
 DEPENDENCY_NAME = re.compile(r"^[^<>=]+")
 MAX_TARGETS = 64
+ACCENT = 34
+SUCCESS = 32
+WARNING = 33
+ERROR = 31
+TERMINAL_CSI = re.compile(rb"\x1b\[[0-?]*[ -/]*[@-~]")
+PARTIAL_CSI = re.compile(rb"\x1b(?:\[[0-?]{0,96}[ -/]{0,16})?\Z")
 
 
 class RequestError(Exception):
@@ -250,6 +256,18 @@ def installation_plan(source, targets):
             "toolsReady": tools_ready, "canLaunch": bool(rows) and tools_ready and not conflicts}
 
 
+def use_color(stream):
+    return stream.isatty() and (os.environ.get("TERM") or "dumb") != "dumb" and "NO_COLOR" not in os.environ
+
+
+def print_status(message, color, stream=None):
+    if stream is None:
+        stream = sys.stdout
+    if use_color(stream):
+        message = f"\033[0;1;{color}m{message}\033[0m"
+    print(message, file=stream, flush=True)
+
+
 def run_transaction(command, source):
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
     directory = state / "myarchlinux/packages"
@@ -259,8 +277,16 @@ def run_transaction(command, source):
     with os.fdopen(fd, "wb", buffering=0) as log, subprocess.Popen(
             command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT) as child:
+        pending = b""
         while chunk := child.stdout.read1(8192):
-            log.write(chunk)
+            data = pending + chunk
+            # A color or cursor sequence can span two reads from the pipe.
+            match = PARTIAL_CSI.search(data)
+            if match:
+                data, pending = data[:match.start()], match[0]
+            else:
+                pending = b""
+            log.write(TERMINAL_CSI.sub(b"", data))
             sys.stdout.buffer.write(chunk)
             sys.stdout.buffer.flush()
         status = child.wait()
@@ -282,23 +308,27 @@ def install(source, review, targets):
         if plan["review"] != review or not plan["canLaunch"]:
             raise RequestError("O plano mudou ou ficou indisponível. Revise a seleção no MyArch.")
         title = "AUR" if source == "aur" else "Pacotes oficiais"
-        print(f"MyArch · {title}\n\n" + "\n".join(f"  {name}" for name in targets), flush=True)
+        print_status(f"MyArch · {title}", ACCENT)
+        print("\n".join(f"  {name}" for name in targets), flush=True)
+        print_status("\nAutorização sudo", ACCENT)
         if subprocess.run([SUDO, "-v"], check=False).returncode:
             raise RequestError("A autenticação sudo não foi concluída.")
-        print("\nInstalando…\n", flush=True)
+        color = "always" if use_color(sys.stdout) else "never"
         if source == "aur":
-            command = [YAY, "-S", "--needed", "--noconfirm", "--noremovemake",
+            print_status("\nPreparando e instalando pacotes do AUR…\n", ACCENT)
+            command = [YAY, "-S", "--color", color, "--needed", "--noconfirm", "--noremovemake",
                        "--answerclean", "None", "--answerdiff", "None", "--answeredit", "None",
                        "--sudoloop", "--sudo", SUDO_WITHOUT_PROMPT, "--sudoflags=-n",
                        "--aururl", AUR, "--aurrpcurl", AUR + "/rpc", "--", *targets]
         else:
-            command = [SUDO, "-n", "--", PACMAN, "-S", "--needed", "--noconfirm", "--", *targets]
+            print_status("\nInstalando pacotes oficiais…\n", ACCENT)
+            command = [SUDO, "-n", "--", PACMAN, "-S", "--color", color, "--needed", "--noconfirm", "--", *targets]
         run_transaction(command, source)
         versions = installed_versions()
         missing = [target for target in targets if target.split("/")[1] not in versions]
         if missing:
             raise RequestError("Pacotes não encontrados após a instalação: " + ", ".join(missing))
-        print("\nInstalação concluída", flush=True)
+        print_status("\nInstalação concluída", SUCCESS)
         for target in targets:
             name = target.split("/")[1]
             print(f"  {name} {versions[name]}", flush=True)
@@ -396,12 +426,15 @@ def main():
             message = "Não foi possível acessar o AUR. Tente novamente."
         elif args.action == "refresh-aur":
             message = "Não foi possível preparar o catálogo do AUR. Tente novamente."
-        print(message, file=sys.stderr, flush=True)
+        if args.action == "install":
+            print_status(message, ERROR, sys.stderr)
+        else:
+            print(message, file=sys.stderr, flush=True)
         status = 1
     except KeyboardInterrupt:
         status = 130
         if args.action == "install":
-            print("\nInstalação interrompida.", file=sys.stderr, flush=True)
+            print_status("\nInstalação interrompida.", WARNING, sys.stderr)
     if args.action == "install":
         wait_for_close()
     return status
