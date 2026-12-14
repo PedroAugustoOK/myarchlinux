@@ -1,4 +1,27 @@
-# Current task — Minimal Arch ASCII logo for Fastfetch
+# Current task — Detailed Arch ASCII logo for Fastfetch
+
+- **Round** `fastfetch-detailed-arch-logo`
+- **Status** Authorized; plan ready for publication.
+- **Comparison base** `5fa4ff47e22c8c6fabff8853b5e102b671cfdb59` on `main`
+- **Next action** Publish this plan, design, verify and deploy the artwork.
+
+## Owner instruction and authorization
+
+> não tão minimalista, faça algo mais detalahado e reconhecivel.
+
+The owner requests a more detailed and recognizable Arch logo in place of the
+previous minimal mark. Retain the active-theme accent and Fastfetch behavior.
+
+## Plan
+
+Draw an original ASCII rendition with a fuller recognizable Arch silhouette,
+its central arch cutout and geometric detail. Preserve the theme color marker
+and fit it beside the existing information. Verify the six theme accents,
+plain output, fallback, spacing and logo override. Back up and compare the
+installed art before deployment, document recovery and publish. Physical visual
+acceptance remains with the owner.
+
+# Previous round — Minimal Arch ASCII logo for Fastfetch
 
 - **Round** `fastfetch-minimal-arch-logo`
 - **Status** Completed and deployed; physical visual review remains open.
