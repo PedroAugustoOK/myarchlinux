@@ -51,8 +51,8 @@ The active list or detail view has an accent indicator.
   installer dimensions on its output. The GUI confirmation precedes the
   terminal. Sudo authenticates once when needed. Yay's later sudo calls
   validate or use the credential without prompting. The terminal checks
-  requested names in the installed database and stays open until you close it.
-  Reopen the installer to refresh installed
+  requested names in the installed database. After the result, press any key
+  to close the window. Reopen the installer to refresh installed
   versions. Transaction output is in `$XDG_STATE_HOME/myarchlinux/packages/`
   under `official.log` or `aur.log`. The default state directory is
   `~/.local/state`. [Hyprland dispatch rules](https://wiki.hypr.land/configuring/core/dispatchers/#executing-with-rules)

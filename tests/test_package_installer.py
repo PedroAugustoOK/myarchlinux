@@ -5,6 +5,8 @@ import importlib.util
 import io
 import json
 import os
+import pty
+import select
 import subprocess
 import sys
 import tempfile
@@ -121,7 +123,50 @@ class PackageInstallerTest(unittest.TestCase):
         self.assertIn("float = true, center = true, size = {900, 740}", expression)
         self.assertIn('monitor = "eDP-1"', expression)
         self.assertIn("extra/widget", expression)
-        self.assertIn("--hold", expression)
+        self.assertNotIn("--hold", expression)
+
+    def test_terminal_waits_for_one_key_and_preserves_the_transaction_status(self):
+        driver = """
+import sys
+import package_installer as installer
+
+def transaction(args):
+    if args.source == "aur":
+        raise installer.RequestError("Resultado de erro")
+    if args.targets == ["extra/cancelled"]:
+        raise KeyboardInterrupt
+    print("Instalação concluída", flush=True)
+
+installer.dispatch = transaction
+sys.exit(installer.main())
+"""
+        cases = [
+            ("official", "extra/widget", "Instalação concluída", 0),
+            ("aur", "aur/widget", "Resultado de erro", 1),
+            ("official", "extra/cancelled", "Instalação interrompida.", 130),
+        ]
+        prompt = b"Pressione qualquer tecla para fechar"
+        for source, target, message, expected in cases:
+            with self.subTest(source=source, target=target):
+                reader, writer = pty.openpty()
+                try:
+                    with subprocess.Popen([sys.executable, "-c", driver, "install", source, "a" * 64, target],
+                                          cwd=SCRIPT.parent, stdin=writer, stdout=writer, stderr=writer) as process:
+                        try:
+                            output = b""
+                            while prompt not in output:
+                                self.assertTrue(select.select([reader], [], [], 3)[0], output.decode())
+                                output += os.read(reader, 4096)
+                            self.assertIn(message.encode(), output)
+                            self.assertIsNone(process.poll())
+                            os.write(reader, b"q")
+                            self.assertEqual(process.wait(timeout=3), expected)
+                        finally:
+                            if process.poll() is None:
+                                process.kill()
+                finally:
+                    os.close(reader)
+                    os.close(writer)
 
     def test_terminal_rechecks_review_and_authenticates_before_running_without_prompts(self):
         for source, target, first in (("official", "extra/widget", installer.SUDO),

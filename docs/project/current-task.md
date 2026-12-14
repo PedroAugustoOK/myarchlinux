@@ -1,9 +1,13 @@
 # Current task — Installer exit key
 
 - **Round** `package-terminal-exit-key`
-- **Status** Prepared
+- **Status** Deployed and verified.
 - **Comparison base** `8b220fe62130c82af0e263e8ed000c4e6e5b98f1` on `main`
-- **Next action** Restore the terminal exit cue and verify that one keystroke closes it without a timer.
+- **Published plan** `9906807` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner can use one keystroke to close the terminal
+  following the next install. Close the older held window with Super+W
+  if it is still open.
 
 ## Owner instruction
 
@@ -18,6 +22,39 @@ for successful, failed and cancelled installs. Keep the floating geometry,
 review and authentication behavior. Verify the terminal interaction without
 mutating host packages, retain the installed shell backup and publish the
 result.
+
+## Result, verification and review
+
+The screenshot and the live pacman query confirm that the owner installed
+Spotify `1:1.3.12.2781-1`. The previous release used Foot's hold mode after
+the process exited. It kept the output visible without an installer process
+waiting for input. The installer now prints
+`Pressione qualquer tecla para fechar…` after success, error or cancellation.
+It waits for one key without a timer, discards keys buffered during the
+transaction and restores the terminal mode before exit. The original status
+is preserved. Non-terminal calls skip the wait.
+
+Ten package installer tests passed, including a real pseudo-terminal
+that checked success, error and interruption statuses and sent one
+character without Enter. A private Hyprland session verified the same
+floating Foot geometry, waiting for input, and closure on one key for
+both routes with controlled outcomes. Live pseudo-terminal checks with
+stale reviews confirmed both installed paths waited for Space, exited
+with the original error status and restored the original terminal settings.
+No authentication or package transaction was attempted by those checks.
+Ruff, Python compilation and `git diff --check` passed.
+
+The installed helper was replaced atomically and matched the reviewed
+source. Quickshell invokes it by path for each new terminal, so the running
+shell did not require a reload. A terminal that had already finished under
+Foot's old hold mode retains that mode and can be closed with Super+W.
+
+## Recovery
+
+The previous helper is retained at
+`/usr/local/share/myarchlinux/resource-backups/package-terminal-exit-irqsnc55/package_installer.py`.
+Compare subsequent changes and replace the installed helper atomically if
+rollback is needed. Retain the backup, the package logs and personal settings.
 
 # Previous round — Package browsing and keyboard navigation
 

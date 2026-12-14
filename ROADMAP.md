@@ -15,7 +15,8 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 The [package installer](docs/visual/straight-bar/installer-menu/README.md)
 connects official Arch and locally indexed AUR searches to GUI-reviewed
-installation in a manually dismissed floating terminal. Physical review
+installation in a floating terminal that closes on one key after showing the
+result. The owner verified official and AUR installation. Physical review
 of paging, cached search and the revised layout remains open. Removal,
 system upgrades, Flatpak and recovery orchestration remain future work.
 

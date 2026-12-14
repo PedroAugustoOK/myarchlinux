@@ -6,11 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Package installer.** The owner verified official fastfetch installation.
-  AUR searches and package details use a local catalog with a live fallback.
-  Both views provide keyboard paging and direct access to the details.
-  Package managers run after sudo authentication, and the floating terminal
-  stays open until dismissed. Physical review is open. See the
+- **Package installer.** The owner verified official fastfetch and AUR
+  Spotify installation. AUR searches and package details use a local
+  catalog with a live fallback. Both views provide keyboard paging and
+  direct access to details. The floating terminal waits for one key after
+  printing the outcome. See the
   [installer guide](docs/visual/straight-bar/installer-menu/README.md) and
   [active round](docs/project/current-task.md) for verification and recovery.
 

@@ -11,6 +11,8 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import termios
+import tty
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.error import URLError
@@ -310,7 +312,7 @@ def launch(source, review, targets, width, height, monitor):
         raise RequestError("Dimensões inválidas para o terminal de instalação.")
     if not shutil.which(TERMINAL):
         raise RequestError("O terminal Foot não está disponível.")
-    command = ["exec", TERMINAL, "--hold", "--app-id=org.myarch.packages", "--title=Instalador MyArch",
+    command = ["exec", TERMINAL, "--app-id=org.myarch.packages", "--title=Instalador MyArch",
                "/usr/bin/python3", str(Path(__file__).resolve()), "install", source, review, *targets]
     shell_command = shlex.join(command)
     if any(ord(char) < 32 for char in shell_command + monitor):
@@ -347,6 +349,23 @@ def dispatch(args):
             return install(args.source, args.review, args.targets)
 
 
+def wait_for_close():
+    if not sys.stdin.isatty() or not sys.stdout.isatty():
+        return
+    fd = sys.stdin.fileno()
+    try:
+        original = termios.tcgetattr(fd)
+        tty.setcbreak(fd)
+        try:
+            print("\nPressione qualquer tecla para fechar…", flush=True)
+            os.read(fd, 1)
+        finally:
+            termios.tcsetattr(fd, termios.TCSAFLUSH, original)
+    except (KeyboardInterrupt, OSError, termios.error):
+        # A closed terminal can disappear while waiting or restoring its settings.
+        pass
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
@@ -380,7 +399,11 @@ def main():
         print(message, file=sys.stderr, flush=True)
         status = 1
     except KeyboardInterrupt:
-        return 130
+        status = 130
+        if args.action == "install":
+            print("\nInstalação interrompida.", file=sys.stderr, flush=True)
+    if args.action == "install":
+        wait_for_close()
     return status
 
 
