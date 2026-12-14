@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "appearance"
+import "ShellIcons.js" as Icons
 
 RadioPanel {
     id: wifi
@@ -13,7 +14,7 @@ RadioPanel {
         : selectedNetwork ? selectedNetwork : radioName
     subtitle: selectedNetwork ? ""
         : (networkStatus?.wired?.length ?? 0) > 0 ? qsTr("Ethernet conectada · %1").arg(networkStatus.wired.join(", ")) : ""
-    glyph: "\ue63e"
+    glyph: Icons.wifi
     disabledGlyph: "\ue648"
     disabledTitle: networkStatus && !networkStatus.available ? qsTr("Wi-Fi indisponível") : qsTr("Wi-Fi desativado")
     disabledMessage: !networkStatus ? qsTr("Ative para buscar redes disponíveis.")

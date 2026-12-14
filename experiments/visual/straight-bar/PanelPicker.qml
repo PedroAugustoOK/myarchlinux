@@ -16,10 +16,10 @@ ComboBox {
 
     Layout.fillWidth: true
     implicitHeight: 32
-    leftPadding: 9
+    leftPadding: ShellStyle.rowInset
     rightPadding: 25
     font.family: picker.fontFamily
-    font.pixelSize: 13
+    font.pixelSize: ShellStyle.textSize
     palette.button: DesktopTheme.colors.tile
     palette.buttonText: picker.foreground
     palette.base: DesktopTheme.colors.tile
@@ -52,7 +52,7 @@ ComboBox {
 
     indicator: Text {
         visible: picker.enabled || !picker.filled
-        x: picker.width - width - 9
+        x: picker.width - width - ShellStyle.rowInset
         y: (picker.height - height) / 2
         text: "▾"
         color: picker.accent

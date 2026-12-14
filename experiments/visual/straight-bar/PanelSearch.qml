@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import "appearance"
+import "ShellIcons.js" as Icons
 
 TextField {
     id: search
@@ -9,14 +10,17 @@ TextField {
     required property string textFamily
     required property string iconFamily
     property bool filled: false
+    property int iconInset: filled ? ShellStyle.rowInset : 2
 
-    implicitHeight: 30
-    leftPadding: filled ? 32 : 25
+    implicitHeight: 32
+    leftPadding: filled ? 36 : 28
+    rightPadding: ShellStyle.rowInset
+    verticalAlignment: TextInput.AlignVCenter
     Accessible.name: placeholderText
     placeholderTextColor: DesktopTheme.colors.muted
     color: DesktopTheme.colors.foreground
     font.family: textFamily
-    font.pixelSize: 13
+    font.pixelSize: ShellStyle.textSize
 
     background: Item {
         Rectangle {
@@ -25,12 +29,12 @@ TextField {
             color: DesktopTheme.colors.tile
         }
         Text {
-            x: search.filled ? 9 : 3
+            x: search.iconInset
             anchors.verticalCenter: parent.verticalCenter
-            text: "\uef7a"
+            text: Icons.search
             color: DesktopTheme.colors.accent
             font.family: search.iconFamily
-            font.pixelSize: 17
+            font.pixelSize: ShellStyle.iconSize
         }
 
         Rectangle {

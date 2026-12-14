@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "appearance"
+import "ShellIcons.js" as Icons
 
 Popup {
     id: panel
@@ -47,7 +48,7 @@ Popup {
     objectName: "resourcePanel"
     width: Math.min(488, parent.width - 16)
     height: Math.min(620, parent.height - 16)
-    padding: compact ? 9 : 14
+    padding: compact ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -152,18 +153,17 @@ Popup {
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
-        spacing: panel.compact ? 4 : 10
+        spacing: panel.compact ? 4 : ShellStyle.sectionGap
 
         RowLayout {
             Layout.fillWidth: true
 
-            Text {
+            PanelTitle {
                 Layout.fillWidth: true
-                text: qsTr("Monitor de recursos")
-                color: panel.foreground
-                font.family: panel.fontFamily
-                font.weight: Font.Medium
-                font.pixelSize: panel.compact ? 16 : 17
+                title: qsTr("Monitor de recursos")
+                glyph: Icons.resources
+                fontFamily: panel.fontFamily
+                iconFamily: panel.iconFamily
             }
 
             MetricLabel {

@@ -34,7 +34,8 @@ Popup {
     }
 
     objectName: "straightBarLauncher"
-    readonly property int rowHeight: 36
+    readonly property int rowHeight: ShellStyle.menuRowHeight
+    readonly property int labelInset: ShellStyle.rowInset + ShellStyle.iconColumn + ShellStyle.inlineGap
     readonly property int visibleRows: Math.max(1, Math.min(10, results.length))
     property int topClearance: 0
     width: Math.min(440, parent.width - 16)
@@ -86,37 +87,33 @@ Popup {
 
     background: PanelFrame {}
 
+    FontLoader {
+        id: symbols
+        source: "fonts/MaterialSymbolsRounded-Bar.ttf"
+    }
+
     contentItem: Item {
-        TextField {
+        PanelSearch {
             id: search
 
             objectName: "straightLauncherInput"
-            x: 16
+            x: ShellStyle.panelInset
             y: 12
-            width: parent.width - 32
+            width: parent.width - 2 * ShellStyle.panelInset
             height: 40
-            leftPadding: 12
-            rightPadding: 10
+            leftPadding: launcher.labelInset
+            iconInset: ShellStyle.rowInset + 1
             topPadding: 0
             bottomPadding: 0
-            verticalAlignment: TextInput.AlignVCenter
             selectByMouse: true
             placeholderText: qsTr("Buscar aplicativos")
             placeholderTextColor: DesktopTheme.colors.muted
             color: DesktopTheme.colors.foreground
             selectionColor: DesktopTheme.colors.selected
             selectedTextColor: DesktopTheme.colors.foreground
-            font.family: launcher.fontFamily
-            font.pixelSize: 16
-
-            background: Item {
-                Rectangle {
-                    anchors.bottom: parent.bottom
-                    width: parent.width
-                    height: search.activeFocus ? 2 : 1
-                    color: search.activeFocus ? DesktopTheme.colors.accent : DesktopTheme.colors.border
-                }
-            }
+            textFamily: launcher.fontFamily
+            iconFamily: symbols.name
+            font.pixelSize: ShellStyle.titleSize
 
             onTextChanged: {
                 launcher.activationError = ""
@@ -134,9 +131,9 @@ Popup {
         }
 
         Item {
-            x: 16
+            x: ShellStyle.panelInset
             y: 60
-            width: parent.width - 32
+            width: parent.width - 2 * ShellStyle.panelInset
             height: Math.max(0, parent.height - y - 16 - (launcher.statusText ? 24 : 0))
 
             ListView {
@@ -166,10 +163,10 @@ Popup {
                         id: appIcon
 
                         objectName: "launcherAppIcon"
-                        x: 12
+                        x: ShellStyle.rowInset
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 24
-                        height: 24
+                        width: ShellStyle.iconColumn
+                        height: width
                         sourceSize.width: width
                         sourceSize.height: height
                         source: launcher.iconSource(result.modelData.icon ?? "")
@@ -179,7 +176,7 @@ Popup {
 
                     Rectangle {
                         objectName: "launcherIconFallback"
-                        x: 12
+                        x: Math.round(appIcon.x + (appIcon.width - width) / 2)
                         anchors.verticalCenter: parent.verticalCenter
                         width: result.modelData.size ?? 14
                         height: width
@@ -189,14 +186,14 @@ Popup {
                     }
 
                     Text {
-                        x: 48
-                        width: parent.width - x - 12
+                        x: launcher.labelInset
+                        width: parent.width - x - ShellStyle.rowInset
                         elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         text: result.modelData.name
                         color: result.selected ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
                         font.family: launcher.fontFamily
-                        font.pixelSize: 14
+                        font.pixelSize: ShellStyle.textSize
                     }
 
                     TapHandler { onTapped: launcher.activate(result.index) }
@@ -209,21 +206,21 @@ Popup {
                 text: qsTr("Nenhum aplicativo encontrado")
                 color: DesktopTheme.colors.muted
                 font.family: launcher.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: ShellStyle.captionSize
             }
         }
 
         Label {
             objectName: "straightLauncherStatus"
-            x: 16
+            x: ShellStyle.panelInset
             y: parent.height - 24
-            width: parent.width - 32
+            width: parent.width - 2 * ShellStyle.panelInset
             visible: launcher.statusText !== ""
             text: launcher.statusText
             elide: Text.ElideRight
             color: DesktopTheme.colors.accent
             font.family: launcher.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: ShellStyle.captionSize
         }
     }
 }

@@ -8,6 +8,7 @@ Popup {
     id: panel
 
     required property string fontFamily
+    required property string iconFamily
     property var entries: [
         {keys: "SUPER + ENTER", description: qsTr("Abrir terminal"), submap: ""},
         {keys: "SUPER + SHIFT + F", description: qsTr("Abrir gerenciador de arquivos"), submap: ""},
@@ -24,7 +25,7 @@ Popup {
     objectName: "shortcutPanel"
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - 16)
-    padding: 14
+    padding: ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
     onAboutToShow: { search.clear(); list.currentIndex = 0 }
@@ -43,26 +44,18 @@ Popup {
 
     background: PanelFrame {}
     contentItem: ColumnLayout {
-        spacing: 8
-        TextField {
+        spacing: ShellStyle.inlineGap
+        PanelSearch {
             id: search
             objectName: "shortcutSearch"
             Layout.fillWidth: true
             implicitHeight: 36
             placeholderText: qsTr("Atalhos de teclado…")
-            placeholderTextColor: DesktopTheme.colors.muted
-            Accessible.name: placeholderText
-            font.family: panel.fontFamily
-            font.pixelSize: 15
-            color: DesktopTheme.colors.foreground
+            textFamily: panel.fontFamily
+            iconFamily: panel.iconFamily
             onTextChanged: { list.currentIndex = 0; list.positionViewAtBeginning() }
             Keys.onUpPressed: panel.moveSelection(-1)
             Keys.onDownPressed: panel.moveSelection(1)
-            background: Rectangle {
-                color: "transparent"
-                border.width: search.activeFocus ? 1 : 0
-                border.color: DesktopTheme.colors.accent
-            }
         }
         Item {
             Layout.fillWidth: true

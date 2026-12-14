@@ -25,8 +25,8 @@ Popup {
     property string disabledTitle: title + " desativado"
     readonly property int preferredWidth: 320
     readonly property int panelHeight: Math.min(560, Math.max(172,
-        Math.ceil(padding * 2 + header.implicitHeight + 12 + scroll.bodyHeight
-                  + (status.visible ? status.implicitHeight + 12 : 0))))
+        Math.ceil(padding * 2 + header.implicitHeight + ShellStyle.sectionGap + scroll.bodyHeight
+                  + (status.visible ? status.implicitHeight + ShellStyle.sectionGap : 0))))
     readonly property color raised: DesktopTheme.colors.raised
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color muted: DesktopTheme.colors.muted
@@ -34,7 +34,7 @@ Popup {
 
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(panelHeight, parent.height - y - 8)
-    padding: width < 300 ? 12 : 16
+    padding: width < 300 ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -54,11 +54,11 @@ Popup {
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
-        spacing: 12
+        spacing: ShellStyle.sectionGap
 
         RowLayout {
             id: header
-            spacing: 8
+            spacing: ShellStyle.inlineGap
 
             RadioRow {
                 id: backButton
@@ -72,40 +72,27 @@ Popup {
                 onClicked: panel.backRequested()
             }
 
-            Item {
-                visible: !panel.showBack
-                implicitWidth: 22
-                implicitHeight: 28
-
-                Text {
-                    anchors.centerIn: parent
-                    text: panel.glyph
-                    color: panel.accent
-                    font.family: panel.iconFamily
-                    font.pixelSize: 19
-                }
-            }
-
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 1
+                Layout.minimumWidth: 0
+                spacing: ShellStyle.rowGap
+
+                PanelTitle {
+                    Layout.fillWidth: true
+                    title: panel.title
+                    glyph: panel.showBack ? "" : panel.glyph
+                    fontFamily: panel.fontFamily
+                    iconFamily: panel.iconFamily
+                }
 
                 Text {
                     Layout.fillWidth: true
-                    text: panel.title
-                    color: panel.foreground
-                    font.family: panel.fontFamily
-                    font.pixelSize: 17
-                    font.weight: Font.Medium
-                    elide: Text.ElideRight
-                }
-                Text {
-                    Layout.fillWidth: true
+                    Layout.leftMargin: panel.showBack ? 0 : ShellStyle.iconColumn + ShellStyle.inlineGap
                     text: panel.subtitle
                     visible: text !== ""
                     color: panel.muted
                     font.family: panel.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: ShellStyle.captionSize
                     elide: Text.ElideRight
                 }
             }
@@ -161,7 +148,7 @@ Popup {
             text: panel.statusMessage
             color: panel.muted
             font.family: panel.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: ShellStyle.captionSize
             wrapMode: Text.Wrap
         }
     }

@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "appearance"
+import "ShellIcons.js" as Icons
 
 Popup {
     id: menu
@@ -16,47 +17,47 @@ Popup {
 
     readonly property var packageTargets: ["packages", "aur", "flatpak"]
     readonly property var menuEntries: captureMode ? [
-        { title: qsTr("Capturar tela"), glyph: "\uf030", nerd: true, target: "screenshot" },
-        { title: qsTr("Gravar tela"), glyph: "\uf03d", nerd: true, target: "record" },
-        { title: qsTr("Copiar texto"), glyph: "\uf15c", nerd: true, target: "text" },
-        { title: qsTr("Selecionar cor"), glyph: "\uf1fb", nerd: true, target: "color" }
+        { title: qsTr("Capturar tela"), glyph: Icons.screenshot, target: "screenshot" },
+        { title: qsTr("Gravar tela"), glyph: Icons.record, target: "record" },
+        { title: qsTr("Copiar texto"), glyph: Icons.scanText, target: "text" },
+        { title: qsTr("Selecionar cor"), glyph: Icons.colorPicker, target: "color" }
     ] : [
-        { title: qsTr("Aplicativos"), glyph: "\uf009", nerd: true, target: "launcher" },
-        { title: qsTr("Aparência"), glyph: "\uf1fc", nerd: true, separator: true, children: [
-            { title: qsTr("Temas"), glyph: "\ue3f4", target: "themes" },
-            { title: qsTr("Papéis de parede"), glyph: "\ue3f4", target: "wallpapers" }
+        { title: qsTr("Aplicativos"), glyph: Icons.apps, target: "launcher" },
+        { title: qsTr("Aparência"), glyph: Icons.palette, separator: true, children: [
+            { title: qsTr("Temas"), glyph: Icons.theme, target: "themes" },
+            { title: qsTr("Papéis de parede"), glyph: Icons.wallpaper, target: "wallpapers" }
         ] },
-        { title: qsTr("Acionar"), glyph: "\uf0e7", nerd: true, children: [
-            { title: qsTr("Área de transferência"), glyph: "\ue873", target: "clipboard", shortcut: "F3" },
-            { title: qsTr("Emojis"), glyph: "\uea22", target: "emoji", shortcut: "F6" },
-            { title: qsTr("Calendário"), glyph: "\ue878", target: "calendar" },
-            { title: qsTr("Notificações"), glyph: "\ue7f5", target: "notifications" },
-            { title: qsTr("Captura"), glyph: "\ue3f4", target: "capture" }
+        { title: qsTr("Acionar"), glyph: Icons.actions, children: [
+            { title: qsTr("Área de transferência"), glyph: Icons.clipboard, target: "clipboard", shortcut: "F3" },
+            { title: qsTr("Emojis"), glyph: Icons.emoji, target: "emoji", shortcut: "F6" },
+            { title: qsTr("Calendário"), glyph: Icons.calendar, target: "calendar" },
+            { title: qsTr("Notificações"), glyph: Icons.notifications, target: "notifications" },
+            { title: qsTr("Captura"), glyph: Icons.capture, target: "capture" }
         ] },
-        { title: qsTr("Configuração"), glyph: "\uf013", nerd: true, children: [
-            { title: "Wi-Fi", glyph: "\ue63e", target: "wifi" },
-            { title: "Bluetooth", glyph: "\ue1a7", target: "bluetooth" },
-            { title: qsTr("Volume"), glyph: "\ue050", target: "volume" },
-            { title: qsTr("Monitores"), glyph: "\uef5b", target: "monitor" },
-            { title: qsTr("Monitor de recursos"), glyph: "\uf2db", nerd: true, target: "resources" },
-            { title: qsTr("Atalhos de teclado"), glyph: "\ue312", target: "shortcuts" },
-            { title: qsTr("Energia e bateria"), glyph: "\ue1a3", target: "energy" }
+        { title: qsTr("Configuração"), glyph: Icons.settings, children: [
+            { title: qsTr("Monitor de recursos"), glyph: Icons.resources, target: "resources" },
+            { title: "Wi-Fi", glyph: Icons.wifi, target: "wifi" },
+            { title: "Bluetooth", glyph: Icons.bluetooth, target: "bluetooth" },
+            { title: qsTr("Volume"), glyph: Icons.volume, target: "volume" },
+            { title: qsTr("Monitores"), glyph: Icons.monitor, target: "monitor" },
+            { title: qsTr("Energia e bateria"), glyph: Icons.battery, target: "energy" },
+            { title: qsTr("Atalhos de teclado"), glyph: Icons.shortcuts, separator: true, target: "shortcuts" }
         ] },
-        { title: qsTr("Instalar"), glyph: "\uf090", separator: true, children: [
-            { title: qsTr("Pacotes oficiais"), glyph: "\uf090", target: "packages", shortcut: "F8" },
-            { title: "AUR", glyph: "\ue873", target: "aur", shortcut: "F9" },
-            { title: "Flatpak", glyph: "\ue30c", target: "flatpak", shortcut: "F10" }
+        { title: qsTr("Instalar"), glyph: Icons.install, separator: true, children: [
+            { title: qsTr("Pacotes oficiais"), glyph: Icons.packageBox, target: "packages", shortcut: "F8" },
+            { title: "AUR", glyph: Icons.aur, target: "aur", shortcut: "F9" },
+            { title: "Flatpak", glyph: Icons.flatpak, target: "flatpak", shortcut: "F10" }
         ] },
-        { title: qsTr("Remover"), glyph: "\uf1f8", nerd: true, unavailable: true },
-        { title: qsTr("Atualizar"), glyph: "\uf053", unavailable: true },
-        { title: qsTr("Sistema"), glyph: "\uf8c7", separator: true, children: [
-            { title: qsTr("Proteção de tela"), glyph: "\uef5b", target: "screensaver", unavailable: menu.availableTargets === null },
-            { title: qsTr("Bloquear"), glyph: "\ue899", target: "lock", unavailable: menu.availableTargets === null },
-            { title: qsTr("Suspender"), glyph: "\ue1a3", separator: true, target: "suspend", unavailable: menu.availableTargets === null },
-            { title: menu.availableTargets && !menu.availableTargets.includes("hibernate") ? qsTr("Hibernar · sem retomada") : qsTr("Hibernar"), glyph: "\ue1a3", target: "hibernate", unavailable: menu.availableTargets === null },
-            { title: qsTr("Sair"), glyph: "\ue9ba", separator: true, target: "logout", unavailable: menu.availableTargets === null },
-            { title: qsTr("Reiniciar"), glyph: "\uf053", target: "reboot", unavailable: menu.availableTargets === null },
-            { title: qsTr("Desligar"), glyph: "\uf8c7", target: "poweroff", unavailable: menu.availableTargets === null }
+        { title: qsTr("Remover"), glyph: Icons.remove, unavailable: true },
+        { title: qsTr("Atualizar"), glyph: Icons.update, unavailable: true },
+        { title: qsTr("Sistema"), glyph: Icons.system, separator: true, children: [
+            { title: qsTr("Proteção de tela"), glyph: Icons.screensaver, target: "screensaver", unavailable: menu.availableTargets === null },
+            { title: qsTr("Bloquear"), glyph: Icons.lock, target: "lock", unavailable: menu.availableTargets === null },
+            { title: qsTr("Suspender"), glyph: Icons.suspend, separator: true, target: "suspend", unavailable: menu.availableTargets === null },
+            { title: menu.availableTargets && !menu.availableTargets.includes("hibernate") ? qsTr("Hibernar · sem retomada") : qsTr("Hibernar"), glyph: Icons.hibernate, target: "hibernate", unavailable: menu.availableTargets === null },
+            { title: qsTr("Sair"), glyph: Icons.logout, separator: true, target: "logout", unavailable: menu.availableTargets === null },
+            { title: qsTr("Reiniciar"), glyph: Icons.reboot, target: "reboot", unavailable: menu.availableTargets === null },
+            { title: qsTr("Desligar"), glyph: Icons.poweroff, target: "poweroff", unavailable: menu.availableTargets === null }
         ] }
     ]
     readonly property var rootEntries: menuEntries
@@ -65,16 +66,19 @@ Popup {
     }
     readonly property var entries: groupIndex < 0 ? rootEntries : rootEntries[groupIndex].children
     readonly property int preferredWidth: 308
-    readonly property int rowHeight: compact ? 27 : 38
+    readonly property int rowHeight: compact ? ShellStyle.compactMenuRowHeight : ShellStyle.menuRowHeight
+    readonly property int groupGap: ShellStyle.inlineGap
     // Keep the window steady when switching between the root and submenus.
-    readonly property int preferredHeight: captureMode ? 52 + 4 * (rowHeight + 2) : 52 + 8 * (rowHeight + 2) + 3 * 7
+    readonly property int preferredHeight: 2 * padding + ShellStyle.headingHeight + ShellStyle.inlineGap
+        + rootEntries.length * rowHeight + (rootEntries.length - 1) * ShellStyle.rowGap
+        + rootEntries.filter(entry => entry.separator).length * groupGap
     property bool compact: (parent?.height ?? 600) < 260
     property int groupIndex: -1
 
     objectName: "archMenu"
     width: Math.min(preferredWidth, (parent?.width ?? preferredWidth + 16) - 16)
     height: Math.min(preferredHeight, (parent?.height ?? preferredHeight + 16) - 16)
-    padding: 12
+    padding: ShellStyle.compactInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -138,13 +142,9 @@ Popup {
     }
 
     background: PanelFrame {}
-    FontLoader {
-        id: nerdSymbols
-        source: "file:///usr/share/fonts/TTF/SymbolsNerdFontMono-Regular.ttf"
-    }
 
     contentItem: ColumnLayout {
-        spacing: 7
+        spacing: ShellStyle.inlineGap
 
         Keys.onEscapePressed: {
             if (menu.groupIndex >= 0)
@@ -155,12 +155,15 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: ShellStyle.inlineGap
 
             RadioRow {
                 objectName: "archMenuBack"
                 visible: menu.groupIndex >= 0
-                implicitHeight: 24
+                Layout.preferredWidth: ShellStyle.headingHeight
+                Layout.preferredHeight: ShellStyle.headingHeight
+                padding: 0
+                textAlignment: Text.AlignHCenter
                 fontFamily: menu.fontFamily
                 text: "←"
                 Accessible.name: qsTr("Voltar")
@@ -168,14 +171,14 @@ Popup {
                 Keys.onReturnPressed: menu.goBack()
             }
 
-            Label {
+            PanelTitle {
                 objectName: "archMenuHeading"
                 Layout.fillWidth: true
-                text: menu.groupIndex < 0 ? (menu.captureMode ? qsTr("Captura") : qsTr("Ir…")) : menu.rootEntries[menu.groupIndex].title + "…"
-                color: DesktopTheme.colors.muted
-                font.family: menu.fontFamily
-                font.weight: Font.Normal
-                font.pixelSize: 13
+                title: menu.groupIndex < 0 ? (menu.captureMode ? qsTr("Captura") : "MyArch")
+                    : menu.rootEntries[menu.groupIndex].title
+                glyph: menu.captureMode ? Icons.capture : ""
+                fontFamily: menu.fontFamily
+                iconFamily: menu.iconFamily
             }
         }
 
@@ -186,7 +189,7 @@ Popup {
             Layout.fillWidth: true
             Layout.fillHeight: true
             model: menu.entries
-            spacing: 2
+            spacing: ShellStyle.rowGap
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             highlightMoveDuration: 0
@@ -252,14 +255,14 @@ Popup {
                 required property int index
                 required property var modelData
                 width: list.width
-                height: menu.rowHeight + (modelData.separator ? 7 : 0)
+                height: menu.rowHeight + (modelData.separator ? menu.groupGap : 0)
                 Rectangle {
                     visible: entryRow.modelData.separator === true
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
+                    anchors.leftMargin: ShellStyle.rowInset
+                    anchors.rightMargin: ShellStyle.rowInset
                     height: 1
                     color: DesktopTheme.colors.divider
                 }
@@ -270,17 +273,15 @@ Popup {
                     anchors.bottom: parent.bottom
                     height: menu.rowHeight
                     fontFamily: menu.fontFamily
-                    iconFamily: entryRow.modelData.nerd ? (nerdSymbols.name || "Symbols Nerd Font Mono") : menu.iconFamily
+                    iconFamily: menu.iconFamily
                     text: entryRow.modelData.title
                     glyph: entryRow.modelData.glyph
-                    textPixelSize: 14
-                    glyphPixelSize: 19
                     showFocusOutline: false
                     trailing: !menu.isAvailable(entryRow.modelData) ? (entryRow.modelData.unavailable ? qsTr("Em breve") : qsTr("Indisponível"))
                         : entryRow.modelData.children ? "›"
                         : menu.showPreviewShortcuts || menu.packageTargets.includes(entryRow.modelData.target)
                         ? entryRow.modelData.shortcut ?? "" : ""
-                    trailingPixelSize: entryRow.modelData.children ? 17 : 11
+                    trailingPixelSize: entryRow.modelData.children ? ShellStyle.iconSize : ShellStyle.captionSize
                     selected: entryRow.ListView.isCurrentItem
                     opacity: menu.isAvailable(entryRow.modelData) ? 1 : 0.5
                     focusPolicy: Qt.NoFocus

@@ -1,1 +1,2 @@
 singleton DesktopTheme 1.0 DesktopTheme.qml
+singleton ShellStyle 1.0 ShellStyle.qml

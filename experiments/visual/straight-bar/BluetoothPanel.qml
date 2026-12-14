@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "appearance"
+import "ShellIcons.js" as Icons
 
 RadioPanel {
     id: bluetooth
@@ -11,7 +12,7 @@ RadioPanel {
     radioName: "Bluetooth"
     title: selectedDevice ? qsTr("Detalhes do dispositivo") : radioName
     subtitle: selectedDevice ? selectedDevice.name : ""
-    glyph: "\ue1a7"
+    glyph: Icons.bluetooth
     disabledGlyph: "\ue1a9"
     disabledTitle: bluetoothStatus && !bluetoothStatus.available ? qsTr("Bluetooth indisponível") : qsTr("Bluetooth desativado")
     disabledMessage: !bluetoothStatus ? qsTr("Ative para conectar dispositivos.")

@@ -1,9 +1,11 @@
 # Current task — Visual coherence across the straight bar and shell surfaces
 
 - **Round** `shell-visual-coherence`
-- **Status** Authorized for design and isolated verification
+- **Status** Design pass completed and ready for visual review
 - **Comparison base** `813b895a4bd88c28d9e7cb7bffdc37e8189509a7` on `main`
-- **Next action** Capture the baseline and refine the shared icon, type and spacing rules.
+- **Published plan** `b027dd998bd7e4b8cdcd429069b1011c716c4e06` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** Review the light comparison and dark preview, then take the appearance pickers and package windows into the next design pass.
 
 ## Owner instruction and authorization
 
@@ -27,6 +29,37 @@ and utility surfaces. Preserve navigation, controls, theme colors and fit on
 compact outputs. Check icon coverage, run the existing fixture and geometry
 checks, compare light and dark captures, record remaining design work and
 publish the result.
+
+## Result, verification and review
+
+The [visual review](../visual/straight-bar/visual-coherence.md) records the
+source findings, font provenance and light and dark evidence. A shared
+Material Symbols Rounded vocabulary gives capture, appearance, system and
+status actions consistent glyphs. Configuration follows the bar order.
+Common title, row, search and selection components align IBM Plex Sans text,
+icon slots and padding. The bar keeps the Arch mark and adjusts the clock
+position only when it needs clearance. The session list accounts for its
+footer, and the monitor diagram reserves two lines for display names.
+
+`python -m unittest discover -s tests -p 'test_straight_bar_preview.py' -v`
+passed all 84 Qt Quick cases. Checks cover the revised settings order,
+capture glyphs, menu focus and confirmation, Wi-Fi password form geometry,
+monitor labels and the compact 12-hour clock with a battery. The font's
+character map contains all 41 code points named by the shared icons, with
+all 48 original mappings and variable-font axis defaults preserved.
+
+`python tests/wayland/straight_bar_scale_geometry.py --labwc-root PATH --notification-fixture`
+passed on an extracted Labwc tree with a nested Hyprland session, disposable
+D-Bus and test data. All 18 panels and the launcher fit at scales 1, 1.25,
+1.5 and 2. The probe also checked dismissal, menu-to-confirmation routing,
+notifications and a rotated second output. The last caption-size correction
+was verified by repeating the Qt fixture suite. `git diff --check` passed.
+
+The [comparison](../visual/straight-bar/visual-coherence-comparison.png) and
+[dark preview](../visual/straight-bar/visual-coherence-dark.png) were reviewed
+at their native logical size. The delivery is in the repository preview.
+Physical-seat review and live installation are pending. Recovery for the
+preview is the comparison-base revision recorded above.
 
 # Previous round — Live Helium theme integration
 

@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "appearance"
+import "ShellIcons.js" as Icons
 
 Popup {
     id: panel
@@ -81,7 +82,7 @@ Popup {
     objectName: "monitorPanel"
     width: Math.min(320, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: width < 300 ? 12 : 16
+    padding: width < 300 ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -172,25 +173,29 @@ Popup {
 
     background: PanelFrame {}
 
+    FontMetrics {
+        id: monitorCaption
+        font.family: panel.fontFamily
+        font.pixelSize: ShellStyle.captionSize
+    }
+
     contentItem: ColumnLayout {
-        spacing: 12
+        spacing: ShellStyle.sectionGap
 
         RowLayout {
             id: header
             Layout.fillWidth: true
             Layout.preferredHeight: 32
-            spacing: 6
+            spacing: ShellStyle.inlineGap
 
-            Text {
+            PanelTitle {
                 objectName: "monitorTitle"
-                text: qsTr("Monitores")
-                font.family: panel.fontFamily
-                font.weight: Font.Medium
-                font.pixelSize: 17
-                color: panel.foreground
+                Layout.fillWidth: true
+                title: qsTr("Monitores")
+                glyph: Icons.monitor
+                fontFamily: panel.fontFamily
+                iconFamily: panel.iconFamily
             }
-
-            Item { Layout.fillWidth: true }
 
             RowLayout {
                 id: actions
@@ -290,7 +295,7 @@ Popup {
 
                                 objectName: "monitorDisplay" + index
                                 implicitWidth: 128
-                                implicitHeight: 112
+                                implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
                                 padding: 4
                                 Accessible.name: qsTr("Monitor %1, %2").arg(index + 1).arg(modelData.port)
                                 Accessible.description: hasDraft ? qsTr("Alterações pendentes") : ""
@@ -343,12 +348,16 @@ Popup {
                                         }
                                     }
                                     StatusLabel {
+                                        objectName: "monitorDisplayName" + screenTile.index
                                         Layout.fillWidth: true
                                         Layout.alignment: Qt.AlignHCenter
+                                        Layout.preferredHeight: Math.ceil(monitorCaption.lineSpacing * 2)
                                         horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
                                         text: screenTile.modelData.name || screenTile.modelData.port
-                                        font.family: "monospace"
-                                        font.pixelSize: 13
+                                        textFormat: Text.PlainText
+                                        wrapMode: Text.Wrap
+                                        maximumLineCount: 2
                                         elide: Text.ElideRight
                                     }
                                 }
@@ -493,7 +502,7 @@ Popup {
     component StatusLabel: Text {
         color: panel.secondary
         font.family: panel.fontFamily
-        font.pixelSize: 11
+        font.pixelSize: ShellStyle.captionSize
     }
 
     component Setting: RowLayout {
@@ -512,7 +521,7 @@ Popup {
             text: setting.label
             color: panel.secondary
             font.family: panel.fontFamily
-            font.pixelSize: 16
+            font.pixelSize: ShellStyle.textSize
             Layout.preferredHeight: 44
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -527,7 +536,6 @@ Popup {
             underline: false
             alignRight: true
             opacity: setting.enabled ? 1 : 0.65
-            font.pixelSize: 16
             fontFamily: panel.fontFamily
             Accessible.name: setting.label
             Accessible.description: setting.enabled ? "" : qsTr("Somente leitura nesta sessão")

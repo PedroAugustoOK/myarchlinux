@@ -6,6 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Straight-bar visual coherence.** The first design pass aligns system
+  icons, menu order, typography and spacing across the bar and frequently used
+  surfaces. The [visual review](docs/visual/straight-bar/visual-coherence.md)
+  records light and dark previews and isolated verification. The design is
+  ready for owner review in the preview.
+
 - **Browser themes.** Helium follows the active MyArch accent through a
   managed policy. The live switch to Lula Light and back to Veredas Light
   refreshed the same browser session. The

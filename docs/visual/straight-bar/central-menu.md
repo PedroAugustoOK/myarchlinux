@@ -31,8 +31,8 @@ the menu. Saver, lock and supported sleep use the existing power service.
 The source image remains in the owner's Downloads directory as
 `NOVOS-extraidos-2026-12-09/menu_central_rounded_sharp.png` (SHA-256
 `a0115c166cbfe393747974e9bb2d7913e890e9004f76ec51d424d5bf90584bc5`).
-It is not bundled with the shell. The menu reuses existing packaged Nerd Font
-symbols and the existing Material Symbols subset.
+The menu uses the [shared Material Symbols Rounded subset](visual-coherence.md)
+for its system actions.
 
 The previous runtime directories for this round are preserved at
 `/usr/local/share/myarchlinux/resource-backups/menu-resource-20261211-i9ylcaon/`.

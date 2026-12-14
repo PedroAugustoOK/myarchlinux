@@ -19,15 +19,15 @@ TestCase {
         verify(preview)
         preview.requestActivate()
         tryCompare(preview, "active", true)
+        const bar = findChild(preview, "topBar")
         const menuComponent = Qt.createComponent(Qt.resolvedUrl("../ArchMenu.qml"))
         compare(menuComponent.status, Component.Ready, menuComponent.errorString())
         const menu = createTemporaryObject(menuComponent, test, {
-            parent: preview.contentItem, fontFamily: "sans-serif", iconFamily: "sans-serif", captureMode: true
+            parent: preview.contentItem, fontFamily: bar.textFamily, iconFamily: bar.iconFamily, captureMode: true
         })
         verify(menu)
         compare(menu.entries.map(entry => entry.target), ["screenshot", "record", "text", "color"])
-        compare(menu.entries.map(entry => entry.nerd), [true, true, true, true])
-        compare(menu.entries.map(entry => entry.glyph), ["\uf030", "\uf03d", "\uf15c", "\uf1fb"])
+        compare(menu.entries.map(entry => entry.glyph), ["\ue412", "\ue04b", "\ue5fa", "\ue3b8"])
         let selected = ""
         menu.openRequested.connect(target => selected = target)
         menu.open()
@@ -623,8 +623,10 @@ TestCase {
         for (let row = 0; row < 3; row++)
             keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Right)
-        compare(menu.entries[0].target, "wifi")
-        verify(menu.isAvailable(menu.entries[0]))
+        compare(menu.entries.map(entry => entry.target),
+            ["resources", "wifi", "bluetooth", "volume", "monitor", "energy", "shortcuts"])
+        compare(menuList.currentIndex, 1)
+        verify(menu.isAvailable(menu.entries[menuList.currentIndex]))
         keyClick(Qt.Key_Return)
         tryCompare(menu, "visible", false)
         tryCompare(findChild(preview, "wifiPanel"), "opened", true)
@@ -727,8 +729,9 @@ TestCase {
         const menu = findChild(preview, "archMenu")
         tryCompare(menu, "opened", true)
         menu.openEntry(3)
-        compare(menu.entries[5].target, "shortcuts")
-        menu.openEntry(5)
+        const shortcutIndex = menu.entries.findIndex(entry => entry.target === "shortcuts")
+        verify(shortcutIndex >= 0)
+        menu.openEntry(shortcutIndex)
         tryCompare(panel, "opened", true)
         tryCompare(search, "activeFocus", true)
         verify(panel.width <= data.width - 16)
@@ -2066,6 +2069,11 @@ TestCase {
         const diagram = findChild(monitor.contentItem, "monitorDiagramBackground")
 
         tryCompare(screenOne, "activeFocus", true)
+        const displayName = findChild(screenOne, "monitorDisplayName0")
+        compare(displayName.text, "Monitor principal Demo")
+        compare(displayName.font.family, monitor.fontFamily)
+        verify(waitForRendering(displayName))
+        verify(!displayName.truncated)
         compare(apply.enabled, false)
         verify(!apply.visible && !revert.visible)
         keyClick(Qt.Key_Right)
@@ -2814,6 +2822,7 @@ TestCase {
         compare(action.enabled, false)
         password.text = "fixture-password"
         tryCompare(action, "enabled", true)
+        verify(waitForRendering(wifi.contentItem))
         const heightBefore = wifi.panelHeight
         keyClick(Qt.Key_Return)
         compare(backend.requestedNetwork, "Secured test")
@@ -2829,7 +2838,7 @@ TestCase {
         tryCompare(password, "activeFocus", true)
         compare(password.error, true)
         compare(wifi.statusMessage, "")
-        compare(wifi.panelHeight, heightBefore)
+        tryCompare(wifi, "panelHeight", heightBefore)
         verify(password.placeholderText.includes("senha"))
         keyClick(Qt.Key_N)
         compare(password.error, false)
@@ -3340,12 +3349,16 @@ TestCase {
             verify(item.implicitWidth > 0 || (item.objectName === "wifi" && findChild(item, "wifiSignal").visible))
         }
         const resourceIcon = findChild(preview, "resources")
+        compare(resourceIcon.font.family, bar.iconFamily)
         verify(resourceIcon.x >= clock.x + clock.width)
         verify(resourceIcon.x + resourceIcon.width <= statuses.x)
         bar.powerInfo = { awake: false, percent: 72 }
         const batteryIcon = statuses.children.find(item => item.objectName === "energy")
         tryCompare(batteryIcon, "visible", true)
         compare(statuses.children.filter(item => item.width > 0).slice(-1)[0].objectName, "energy")
+        bar.twelveHourClock = true
+        tryVerify(() => resourceIcon.x + resourceIcon.width <= statuses.x)
+        bar.twelveHourClock = false
         bar.powerInfo = { awake: false }
         tryCompare(batteryIcon, "visible", false)
         compare(trayGlyph.text, "<")

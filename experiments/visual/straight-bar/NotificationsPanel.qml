@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "appearance"
+import "ShellIcons.js" as Icons
 
 Popup {
     id: panel
@@ -62,7 +63,7 @@ Popup {
     objectName: "notificationsPanel"
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: width < 300 ? 12 : 16
+    padding: width < 300 ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -142,15 +143,13 @@ Popup {
             Layout.fillWidth: true
             spacing: 8
 
-            Text {
+            PanelTitle {
                 objectName: "notificationsTitle"
                 Layout.fillWidth: true
-                text: panel.showingHistory ? qsTr("Histórico") : qsTr("Notificações")
-                color: panel.foreground
-                font.family: panel.fontFamily
-                font.pixelSize: 17
-                font.weight: Font.Medium
-                elide: Text.ElideRight
+                title: panel.showingHistory ? qsTr("Histórico") : qsTr("Notificações")
+                glyph: Icons.notifications
+                fontFamily: panel.fontFamily
+                iconFamily: panel.iconFamily
             }
 
             NotificationButton {
@@ -158,8 +157,8 @@ Popup {
 
                 objectName: "notificationsQuiet"
                 text: ""
-                glyph: "\uf186"
-                iconFamily: "Symbols Nerd Font Mono"
+                glyph: Icons.notificationsOff
+                iconFamily: panel.iconFamily
                 Accessible.name: qsTr("Não perturbe")
                 Layout.preferredWidth: 36
                 fill: "transparent"

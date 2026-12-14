@@ -1286,6 +1286,7 @@ ShellRoot {
                     width: parent.width
                     height: parent.height
                     fontFamily: bar.textFamily
+                    iconFamily: bar.iconFamily
                 }
             }
 

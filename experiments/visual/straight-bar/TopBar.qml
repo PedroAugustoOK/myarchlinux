@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Window
 import "appearance"
+import "ShellIcons.js" as Icons
 
 Rectangle {
     id: bar
@@ -79,9 +80,10 @@ Rectangle {
         return Array.from(numbers).sort((a, b) => a - b)
     }
     readonly property real resourceCenterX: resourceIcon.x + resourceIcon.width / 2
-    readonly property bool compact: width < 560
+    readonly property bool compact: width < 660
     readonly property int horizontalInset: compact ? 6 : 12
-    readonly property int statusWidth: compact ? 13 : 27
+    readonly property int statusWidth: compact ? 14 : 27
+    readonly property int clockStatusGap: compact ? 4 : ShellStyle.inlineGap
     readonly property color foreground: DesktopTheme.colors.barText
     // Keep theme hues while making small bar text readable on its actual surfaces.
     function luminance(color: color): real {
@@ -263,6 +265,9 @@ Rectangle {
 
         objectName: "dateTime"
         anchors.centerIn: parent
+        // Keep the center unless the resource button would crowd the status group.
+        anchors.horizontalCenterOffset: Math.min(0, statusRow.x - resourceIcon.width
+            - bar.clockStatusGap - ShellStyle.rowGap - (bar.width + implicitWidth) / 2)
         height: bar.height
         spacing: bar.compact ? 4 : 9
         activeFocusOnTab: true
@@ -310,15 +315,15 @@ Rectangle {
         id: resourceIcon
         objectName: "resources"
         anchors.left: clock.right
-        anchors.leftMargin: bar.compact ? 4 : 8
+        anchors.leftMargin: bar.clockStatusGap
         height: bar.height
         width: bar.statusWidth
-        text: "\uf2db"
+        text: Icons.resources
         color: activeFocus || bar.activePanel === "resources" ? bar.activeColor : bar.foreground
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        font.family: bar.terminalFamily
-        font.pixelSize: bar.compact ? 14 : 17
+        font.family: bar.iconFamily
+        font.pixelSize: bar.compact ? 14 : ShellStyle.iconSize
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("Monitor de recursos")
@@ -447,12 +452,12 @@ Rectangle {
 
         Repeater {
             model: [
-                { name: "ai", label: qsTr("IA, agente e assinatura"), glyph: "\ue65f" },
-                { name: "notifications", label: qsTr("Notificações"), glyph: "\ue7f5" },
-                { name: "wifi", label: "Wi-Fi", glyph: "\ue63e" },
-                { name: "bluetooth", label: "Bluetooth", glyph: "\ue1a7" },
-                { name: "volume", label: "Volume", glyph: "\ue050" },
-                { name: "monitor", label: "Monitor", glyph: "\uef5b" },
+                { name: "ai", label: qsTr("IA, agente e assinatura"), glyph: Icons.ai },
+                { name: "notifications", label: qsTr("Notificações"), glyph: Icons.notifications },
+                { name: "wifi", label: "Wi-Fi", glyph: Icons.wifi },
+                { name: "bluetooth", label: "Bluetooth", glyph: Icons.bluetooth },
+                { name: "volume", label: "Volume", glyph: Icons.volume },
+                { name: "monitor", label: "Monitor", glyph: Icons.monitor },
                 { name: "energy", label: qsTr("Energia e bateria"), glyph: "" }
             ]
 
@@ -468,20 +473,20 @@ Rectangle {
                 text: {
                     if (modelData.name === "energy") return ""
                     if (modelData.name === "notifications" && bar.notificationsMuted)
-                        return "\ue7f6"
+                        return Icons.notificationsOff
                     if (modelData.name === "volume" && (bar.audioMuted || (bar.audioState === "available" && bar.volumeBars === 0)))
-                        return "\ue04f"
+                        return Icons.volumeOff
                     if (modelData.name === "wifi")
                         return ""
                     if (modelData.name === "bluetooth" && bar.bluetoothState === "off")
-                        return "\ue1a9"
+                        return Icons.bluetoothOff
                     return modelData.glyph
                 }
                 color: activeFocus || bar.activePanel === modelData.name ? bar.activeColor : bar.foreground
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                font.family: modelData.name === "resources" ? bar.terminalFamily : materialSymbols.name
-                font.pixelSize: bar.compact ? 14 : 17
+                font.family: bar.iconFamily
+                font.pixelSize: bar.compact ? 14 : ShellStyle.iconSize
                 activeFocusOnTab: opensPanel
                 Accessible.role: opensPanel ? Accessible.Button : Accessible.StaticText
                 Accessible.name: modelData.label

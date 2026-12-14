@@ -13,9 +13,9 @@ Button {
     property string detail
     property string trailing
     property string trailingFamily: fontFamily
-    property int textPixelSize: 13
-    property int detailPixelSize: 11
-    property int glyphPixelSize: 17
+    property int textPixelSize: ShellStyle.textSize
+    property int detailPixelSize: ShellStyle.captionSize
+    property int glyphPixelSize: ShellStyle.iconSize
     property int textAlignment: Text.AlignLeft
     property color glyphColor: DesktopTheme.colors.accent
     property int trailingPixelSize: 17
@@ -26,11 +26,11 @@ Button {
     property color trailingColor: DesktopTheme.colors.accent
     property color fill: "transparent"
 
-    implicitHeight: detail ? 39 : 32
+    implicitHeight: detail ? 42 : 32
     topPadding: 4
     bottomPadding: 4
-    leftPadding: 9
-    rightPadding: 9
+    leftPadding: ShellStyle.rowInset
+    rightPadding: ShellStyle.rowInset
 
     background: Rectangle {
         color: row.selected ? DesktopTheme.colors.selected : row.down || row.hovered ? DesktopTheme.colors.tile : row.fill
@@ -40,10 +40,13 @@ Button {
     }
 
     contentItem: RowLayout {
-        spacing: 8
+        spacing: ShellStyle.inlineGap
 
         Text {
             visible: row.glyph !== ""
+            Layout.preferredWidth: Math.max(ShellStyle.iconColumn, implicitWidth)
+            Layout.alignment: Qt.AlignVCenter
+            horizontalAlignment: Text.AlignHCenter
             text: row.glyph
             color: row.glyphColor
             font.family: row.iconFamily
@@ -52,6 +55,7 @@ Button {
 
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.minimumWidth: 0
             spacing: 1
 
             Text {
@@ -78,6 +82,8 @@ Button {
 
         Text {
             visible: row.trailing !== ""
+            Layout.maximumWidth: Math.max(0, row.availableWidth / 2)
+            elide: Text.ElideRight
             text: row.trailing
             textFormat: Text.PlainText
             color: row.trailingColor

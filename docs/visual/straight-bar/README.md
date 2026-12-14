@@ -42,6 +42,8 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
 
 [Central menu](central-menu.md) · [Keyboard shortcuts](shortcuts/README.md) · [Live resource monitor](resources/README.md)
 
+[Visual coherence review and comparisons](visual-coherence.md)
+
 ## Reference index
 
 The original references record the starting point for each design.

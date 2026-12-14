@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "appearance"
+import "ShellIcons.js" as Icons
 
 Popup {
     id: panel
@@ -14,7 +15,7 @@ Popup {
     readonly property bool useFixture: fixtureEnabled && !audio
     readonly property bool audioUnavailable: !useFixture && !audio
     readonly property bool muted: audio?.muted ?? (useFixture && fixtureMuted)
-    readonly property int preferredHeight: Math.ceil(padding * 2 + header.implicitHeight + 12 + scroll.bodyHeight)
+    readonly property int preferredHeight: Math.ceil(padding * 2 + header.implicitHeight + ShellStyle.sectionGap + scroll.bodyHeight)
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color mutedText: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
@@ -39,7 +40,7 @@ Popup {
     objectName: "volumePanel"
     width: Math.min(320, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: width < 300 ? 12 : 16
+    padding: width < 300 ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -51,23 +52,15 @@ Popup {
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
-        spacing: 12
+        spacing: ShellStyle.sectionGap
 
-        RowLayout {
+        PanelTitle {
             id: header
-            spacing: 10
-
-            ColumnLayout {
-                spacing: 1
-
-                Text {
-                    text: qsTr("Volume")
-                    font.family: panel.fontFamily
-                    font.weight: Font.Medium
-                    font.pixelSize: 17
-                    color: panel.foreground
-                }
-            }
+            Layout.fillWidth: true
+            title: qsTr("Volume")
+            glyph: panel.muted ? Icons.volumeOff : Icons.volume
+            fontFamily: panel.fontFamily
+            iconFamily: panel.iconFamily
         }
 
         PanelScroll {

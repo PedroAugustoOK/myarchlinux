@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "appearance"
+import "ShellIcons.js" as Icons
 
 Popup {
     id: panel
@@ -15,25 +16,31 @@ Popup {
     signal actionRequested(string action)
 
     readonly property var actions: [
-        { action: "screensaver", label: qsTr("Proteção de tela"), glyph: "\uef5b", prompt: "" },
-        { action: "lock", label: qsTr("Bloquear"), glyph: "\ue899", prompt: "" },
-        { action: "suspend", label: qsTr("Suspender"), glyph: "\ue1a3", prompt: "" },
-        { action: "hibernate", label: qsTr("Hibernar"), glyph: "\ue1a3", prompt: "" },
-        { action: "logout", label: qsTr("Sair"), glyph: "\ue9ba", prompt: qsTr("Sair da sessão?") },
-        { action: "reboot", label: qsTr("Reiniciar"), glyph: "\uf053", prompt: qsTr("Reiniciar o computador?") },
-        { action: "poweroff", label: qsTr("Desligar"), glyph: "\uf8c7", prompt: qsTr("Desligar o computador?") }
+        { action: "screensaver", label: qsTr("Proteção de tela"), glyph: Icons.screensaver, prompt: "" },
+        { action: "lock", label: qsTr("Bloquear"), glyph: Icons.lock, prompt: "" },
+        { action: "suspend", label: qsTr("Suspender"), glyph: Icons.suspend, prompt: "" },
+        { action: "hibernate", label: qsTr("Hibernar"), glyph: Icons.hibernate, prompt: "" },
+        { action: "logout", label: qsTr("Sair"), glyph: Icons.logout, prompt: qsTr("Sair da sessão?") },
+        { action: "reboot", label: qsTr("Reiniciar"), glyph: Icons.reboot, prompt: qsTr("Reiniciar o computador?") },
+        { action: "poweroff", label: qsTr("Desligar"), glyph: Icons.poweroff, prompt: qsTr("Desligar o computador?") }
     ]
     property int pendingIndex: -1
     property string feedback: ""
     property Repeater actionRows
     readonly property bool confirming: pendingIndex >= 0
     readonly property int preferredWidth: 308
-    readonly property int preferredHeight: (confirming ? 120 : 354) + (feedback !== "" || !live ? 24 : 0)
+    readonly property int rowHeight: (parent?.height ?? 600) < 260
+        ? ShellStyle.compactMenuRowHeight : ShellStyle.menuRowHeight
+    readonly property int listHeight: actions.length * rowHeight
+        + (actions.length - 1) * ShellStyle.rowGap + 2 * ShellStyle.inlineGap
+    readonly property int preferredHeight: (confirming ? 132
+        : 2 * padding + ShellStyle.headingHeight + ShellStyle.inlineGap + listHeight)
+        + (feedback !== "" || !live ? feedbackLabel.implicitHeight + 1 + 2 * ShellStyle.inlineGap : 0)
 
     objectName: "sessionPanel"
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - 16)
-    padding: 12
+    padding: ShellStyle.compactInset
     focus: true
     modal: true
     dim: false
@@ -97,7 +104,7 @@ Popup {
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
-        spacing: 8
+        spacing: ShellStyle.inlineGap
 
         Keys.onEscapePressed: event => {
             if (panel.confirming) {
@@ -108,11 +115,12 @@ Popup {
             }
         }
 
-        Text {
-            text: qsTr("Sistema")
-            font.family: panel.fontFamily
-            font.pixelSize: 13
-            color: DesktopTheme.colors.muted
+        PanelTitle {
+            Layout.fillWidth: true
+            title: qsTr("Sistema")
+            glyph: Icons.system
+            fontFamily: panel.fontFamily
+            iconFamily: panel.iconFamily
         }
 
         PanelScroll {
@@ -124,7 +132,7 @@ Popup {
             visible: !panel.confirming
 
             body: ColumnLayout {
-                spacing: 2
+                spacing: ShellStyle.rowGap
 
                 Repeater {
                     id: rows
@@ -138,11 +146,13 @@ Popup {
                         required property var modelData
                         readonly property alias row: actionRow
                         Layout.fillWidth: true
-                        implicitHeight: 38 + (index === 2 || index === 4 ? 7 : 0)
+                        implicitHeight: panel.rowHeight + (index === 2 || index === 4 ? ShellStyle.inlineGap : 0)
 
                         Rectangle {
                             anchors.left: parent.left
                             anchors.right: parent.right
+                            anchors.leftMargin: ShellStyle.rowInset
+                            anchors.rightMargin: ShellStyle.rowInset
                             anchors.top: parent.top
                             visible: index === 2 || index === 4
                             height: 1
@@ -155,18 +165,16 @@ Popup {
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.bottom: parent.bottom
-                            height: 38
+                            height: panel.rowHeight
                             fontFamily: panel.fontFamily
                             iconFamily: panel.iconFamily
                             glyph: entry.modelData.glyph
                             text: entry.modelData.label
                             opacity: panel.availableActions === null || panel.availableActions.includes(entry.modelData.action) ? 1 : 0.5
                             trailing: panel.availableActions !== null && !panel.availableActions.includes(entry.modelData.action) ? qsTr("Indisponível") : ""
-                            trailingPixelSize: 11
+                            trailingPixelSize: ShellStyle.captionSize
                             selected: activeFocus
                             showFocusOutline: false
-                            textPixelSize: 14
-                            glyphPixelSize: 19
                             Keys.onUpPressed: panel.focusAction(entry.index - 1, -1)
                             Keys.onDownPressed: panel.focusAction(entry.index + 1, 1)
                             Keys.onRightPressed: panel.activateAction(entry.index)
@@ -199,7 +207,7 @@ Popup {
                 text: panel.confirming ? panel.actions[panel.pendingIndex].prompt : ""
                 color: DesktopTheme.colors.foreground
                 font.family: panel.fontFamily
-                font.pixelSize: 16
+                font.pixelSize: ShellStyle.titleSize
                 wrapMode: Text.WordWrap
             }
 
@@ -247,13 +255,15 @@ Popup {
         }
 
         Text {
+            id: feedbackLabel
+
             objectName: "sessionFeedback"
             Layout.fillWidth: true
             text: panel.feedback || (panel.live ? "" : qsTr("Prévia · ações simuladas"))
             visible: text !== ""
             color: DesktopTheme.colors.muted
             font.family: panel.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: ShellStyle.captionSize
         }
     }
 }
