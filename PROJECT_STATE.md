@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Wi-Fi connectivity pilot.** The notebook's Wi-Fi inventory and gateway
+  measurements are recorded. A repository pilot reads per-family connectivity
+  and offers a portal action. Real captive-portal acceptance remains open.
+  See the [Wi-Fi study](docs/audits/2026-12-14-wifi-study.md).
+
 - **Light-theme window shadows.** Hyprland window shadows are disabled for
   light palettes and enabled for dark palettes. The setting follows theme
   switches and is restored on compositor configuration reload. See the

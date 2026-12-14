@@ -65,6 +65,8 @@ RadioPanel {
     readonly property string connectedNetwork: networkStatus ? currentEntry?.name ?? "" : demoConnection
     readonly property string featuredNetwork: selectedNetwork || connectedNetwork
     readonly property bool featuredConnected: featuredNetwork !== "" && featuredNetwork === connectedNetwork
+    readonly property var connectivity: networkStatus?.connectivity ?? null
+    readonly property string connectivityStatus: connectionLabel(connectivity?.state ?? "")
     readonly property var selectedEntry: entries.find(entry => entry.name === featuredNetwork) ?? null
     readonly property var networks: entries.filter(entry => entry.name !== connectedNetwork)
     readonly property string connectionSummary: networkStatus
@@ -73,15 +75,11 @@ RadioPanel {
 
     onBackRequested: showOverview()
     onAboutToShow: {
-        if (networkStatus?.panelOpen !== undefined)
-            networkStatus.panelOpen = true
         selectedNetwork = ""
         addingNetwork = false
         notice = ""
     }
     onClosed: {
-        if (networkStatus?.panelOpen !== undefined)
-            networkStatus.panelOpen = false
         enteringPassword = false
         confirmingForget = false
         showDemoDiagnostics = false
@@ -145,8 +143,6 @@ RadioPanel {
         passwordAttemptNetwork = ""
         passwordErrorAcknowledged = false
         confirmingForget = false
-        if (featuredConnected)
-            networkStatus?.refreshDetails?.()
         notice = ""
         resetScroll()
         if (enteringPassword)
@@ -161,6 +157,24 @@ RadioPanel {
         return entry.known ? qsTr("Salva · %1%").arg(entry.signal) : entry.signal + "%"
     }
 
+    function connectionLabel(state: string): string {
+        switch (state) {
+        case "disabled": return qsTr("Verificação de internet desativada")
+        case "unavailable": return qsTr("Verificação de internet indisponível")
+        case "portal": return qsTr("Login necessário")
+        case "partial-portal": return qsTr("Login necessário para parte da conexão")
+        case "limited": return qsTr("Acesso limitado")
+        case "checking": return qsTr("Verificando o acesso")
+        case "partial": return qsTr("Internet disponível em apenas uma família IP")
+        case "none": return qsTr("Sem acesso à internet")
+        case "local": return qsTr("Apenas rede local")
+        case "configuring": return qsTr("Configurando endereço")
+        case "unknown": return qsTr("Acesso à internet ainda não confirmado")
+        case "full": return qsTr("Internet disponível")
+        default: return ""
+        }
+    }
+
     function networkFacts(): var {
         if (networkStatus) {
             const facts = [
@@ -169,13 +183,20 @@ RadioPanel {
             ]
             if (!featuredConnected && selectedEntry)
                 facts.push([qsTr("Sinal"), selectedEntry.signal + "%"])
-            if (featuredConnected && networkStatus.details) {
-                const details = networkStatus.details
+            const details = connectivity?.details
+            if (featuredConnected && details) {
                 for (const [label, value] of [[qsTr("IPv4"), details.ip4], [qsTr("IPv6"), details.ip6],
                     [qsTr("Gateway IPv4"), details.gateway4], [qsTr("Gateway IPv6"), details.gateway6],
                     [qsTr("DNS IPv4"), details.dns4], [qsTr("DNS IPv6"), details.dns6]]) {
                     if (value)
                         facts.push([label, value])
+                }
+            }
+            if (featuredConnected) {
+                for (const family of ["4", "6"]) {
+                    const label = connectionLabel(connectivity?.families?.[family] ?? "")
+                    if (label)
+                        facts.push([qsTr("Acesso IPv%1").arg(family), label])
                 }
             }
             return facts
@@ -234,8 +255,8 @@ RadioPanel {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 40
                 text: wifi.featuredNetwork
-                detail: ""
-                detailColor: wifi.featuredConnected ? DesktopTheme.colors.success : wifi.muted
+                detail: wifi.connectivity?.state === "full" ? "" : wifi.connectivityStatus
+                detailColor: wifi.muted
                 glyph: wifi.glyph
                 trailing: wifi.featuredConnected ? qsTr("conectado") : ""
                 selected: wifi.featuredConnected
@@ -249,6 +270,44 @@ RadioPanel {
                             connectedRow.forceActiveFocus()
                     }
                 }
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            visible: wifi.featuredConnected && !wifi.addingNetwork
+                     && (!!wifi.connectivity?.portalUrl || wifi.showBack && wifi.connectivity?.canCheck === true)
+            spacing: ShellStyle.rowGap
+
+            PanelButton {
+                id: portalButton
+                objectName: "wifiOpenPortal"
+                Layout.fillWidth: true
+                visible: !!wifi.connectivity?.portalUrl
+                enabled: wifi.networkStatus?.openingPortal !== true
+                text: qsTr("Abrir portal de acesso")
+                onClicked: wifi.networkStatus.openPortal()
+                Connections {
+                    target: wifi
+                    function onOpened() {
+                        if (portalButton.visible && !wifi.showBack)
+                            portalButton.forceActiveFocus()
+                    }
+                }
+            }
+            SecondaryLabel {
+                Layout.fillWidth: true
+                visible: portalButton.visible
+                text: qsTr("O navegador usa a rota atual do sistema.")
+                wrapMode: Text.WordWrap
+            }
+            PanelButton {
+                objectName: "wifiCheckConnectivity"
+                Layout.fillWidth: true
+                visible: wifi.connectivity?.canCheck === true
+                enabled: wifi.networkStatus?.checkingConnectivity !== true
+                text: enabled ? qsTr("Verificar acesso à internet") : qsTr("Verificando acesso…")
+                onClicked: wifi.networkStatus.checkConnectivity()
             }
         }
 

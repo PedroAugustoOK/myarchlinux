@@ -1,5 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
+import Quickshell.Io
 import Quickshell.Networking
 
 QtObject {
@@ -14,6 +16,9 @@ QtObject {
     readonly property bool writable: available && hardwareEnabled
     readonly property bool busy: operation.busy || pendingNetwork !== null
     readonly property string interfaceName: device?.name ?? ""
+    readonly property var connectivity: enabled && device?.connected ? observer.snapshots[interfaceName] ?? null : null
+    readonly property bool checkingConnectivity: observer.requestId !== 0
+    readonly property bool openingPortal: observer.portalPending
     readonly property var wired: deviceModel.values.filter(device => device.type === DeviceType.Wired && device.connected)
         .map(device => device.name)
     readonly property var networkModel: device?.networks
@@ -32,10 +37,8 @@ QtObject {
         .sort((a, b) => b.signal - a.signal)
 
     property var pendingNetwork: null
-    property var details: ({})
     property string message
     property string currentAction
-    property string detailInterface
     property bool retryPassword
     property bool panelOpen
     signal hiddenConnected()
@@ -61,10 +64,37 @@ QtObject {
         }
     }
 
-    readonly property WirelessRequest information: WirelessRequest {
-        onReceived: result => {
-            if (result.details && wifi.detailInterface === wifi.interfaceName && wifi.device?.connected)
-                wifi.details = result.details
+    readonly property Process connectivityObserver: Process {
+        id: observer
+
+        property var snapshots: ({})
+        property int requestId: 0
+        property bool portalPending: false
+        command: ["/usr/bin/python3", Quickshell.shellDir + "/wifi_connectivity.py"]
+        running: true
+        stdinEnabled: true
+        stdout: SplitParser {
+            onRead: line => {
+                const result = JSON.parse(line)
+                if (result.connectivity !== undefined)
+                    observer.snapshots = result.connectivity
+                if (result.portalRequest !== undefined) {
+                    observer.portalPending = false
+                    if (result.portalRequest === wifi.connectivity?.id && result.portalUrl
+                            && !Qt.openUrlExternally(result.portalUrl))
+                        wifi.message = qsTr("Não foi possível abrir o navegador.")
+                }
+                if (result.probeFinished !== undefined) {
+                    observer.requestId = 0
+                    if (!result.success && result.probeFinished === wifi.connectivity?.id)
+                        wifi.message = qsTr("Não foi possível verificar a conexão.")
+                }
+            }
+        }
+        onExited: {
+            snapshots = ({})
+            requestId = 0
+            portalPending = false
         }
     }
 
@@ -122,6 +152,22 @@ QtObject {
 
     function setPower(value: bool): void { run("power", { enabled: value }) }
     function scan(): void { run("scan", {}) }
+
+    function openPortal(): void {
+        if (!connectivity?.portalUrl || openingPortal || !observer.running)
+            return
+        message = ""
+        observer.portalPending = true
+        observer.write(JSON.stringify({ action: "portal", interface: interfaceName, id: connectivity.id }) + "\n")
+    }
+
+    function checkConnectivity(): void {
+        if (!connectivity?.canCheck || checkingConnectivity || !observer.running)
+            return
+        message = ""
+        observer.requestId = connectivity.id
+        observer.write(JSON.stringify({ action: "check", interface: interfaceName, id: connectivity.id }) + "\n")
+    }
     function connectHidden(ssid: string, security: string, password: string): void {
         run("hidden", { ssid, security, password })
     }
@@ -152,14 +198,6 @@ QtObject {
         if (!busy && network?.known) {
             message = ""
             network.forget()
-        }
-    }
-
-    function refreshDetails(): void {
-        details = {}
-        if (device?.connected && !information.busy) {
-            detailInterface = interfaceName
-            information.send({ service: "wifi", action: "details", interface: interfaceName })
         }
     }
 }

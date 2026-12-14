@@ -1,6 +1,5 @@
 """Run one wireless operation with private stdin for credentials and replies."""
 
-import ipaddress
 import json
 import os
 import re
@@ -48,23 +47,6 @@ def wifi(bus, request):
                   GLib.Variant("(s)", (request["interface"],)))[0]
     if action == "scan":
         call(bus, NM, device, NM + ".Device.Wireless", "RequestScan", GLib.Variant("(a{sv})", ({},)))
-    elif action == "details":
-        details = {}
-        for family in ("4", "6"):
-            interface = NM + ".IP" + family + "Config"
-            config = property_value(bus, NM, device, NM + ".Device", "Ip" + family + "Config")
-            if config == "/":
-                continue
-            addresses = property_value(bus, NM, config, interface, "AddressData")
-            details["ip" + family] = ", ".join(f"{item['address']}/{item['prefix']}" for item in addresses)
-            if family == "4":
-                dns = property_value(bus, NM, config, interface, "NameserverData")
-                details["dns4"] = ", ".join(item.get("uri") or item["address"] for item in dns)
-            else:
-                dns = property_value(bus, NM, config, interface, "Nameservers")
-                details["dns6"] = ", ".join(str(ipaddress.IPv6Address(bytes(address))) for address in dns)
-            details["gateway" + family] = property_value(bus, NM, config, interface, "Gateway")
-        emit(details=details)
     elif action == "hidden":
         ssid = request["ssid"].encode()
         if not 1 <= len(ssid) <= 32 or b"\0" in ssid:

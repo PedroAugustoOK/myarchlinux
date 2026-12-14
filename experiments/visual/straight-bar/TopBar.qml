@@ -24,6 +24,7 @@ Rectangle {
     readonly property bool statusTooltipReady: statusHoverDelay.ready
     // Unknown means that the optional live adapter has not supplied data.
     property string wifiState: "unknown"
+    property bool wifiNeedsLogin: false
     property int wifiStrength: -1
     property string wifiNetworkName: ""
     property string bluetoothState: "unknown"
@@ -492,6 +493,7 @@ Rectangle {
                 Accessible.name: modelData.label
                 Accessible.description: {
                     if (modelData.name === "wifi") {
+                        if (bar.wifiNeedsLogin) return qsTr("Wi-Fi requer login")
                         if (bar.wifiState === "off") return qsTr("Wi-Fi desligado")
                         if (bar.wifiState === "unavailable") return qsTr("Wi-Fi indisponível")
                         if (bar.wifiState === "disconnected") return qsTr("Wi-Fi desconectado")
@@ -584,8 +586,9 @@ Rectangle {
                     anchors.bottom: parent.bottom; anchors.bottomMargin: 5
                     font.family: bar.textFamily; font.pixelSize: 10; font.weight: Font.DemiBold
                     color: bar.foreground
-                    text: statusItem.modelData.name === "wifi" && bar.wifiState === "disconnected" ? "!" : "?"
-                    visible: (statusItem.modelData.name === "wifi" && ["unknown", "unavailable", "disconnected"].includes(bar.wifiState))
+                    text: statusItem.modelData.name === "wifi" && (bar.wifiState === "disconnected" || bar.wifiNeedsLogin) ? "!" : "?"
+                    visible: (statusItem.modelData.name === "wifi" && (bar.wifiNeedsLogin
+                        || ["unknown", "unavailable", "disconnected"].includes(bar.wifiState)))
                         || (statusItem.modelData.name === "bluetooth" && ["unknown", "unavailable"].includes(bar.bluetoothState))
                         || (statusItem.modelData.name === "volume" && ["unknown", "unavailable"].includes(bar.audioState))
                         || (statusItem.modelData.name === "notifications" && bar.notificationCount < 0)
@@ -610,6 +613,7 @@ Rectangle {
                 }
                 readonly property string tooltipText: {
                     if (modelData.name === "energy") return bar.powerInfo.percent + "%"
+                    if (modelData.name === "wifi" && bar.wifiNeedsLogin) return Accessible.description
                     if (modelData.name === "wifi" && bar.wifiState === "connected" && bar.wifiNetworkName !== "")
                         return bar.wifiNetworkName
                     if (modelData.name === "volume" && bar.audioState === "available"

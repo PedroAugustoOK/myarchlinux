@@ -27,6 +27,15 @@ focus to the row that opened the details when that row is still available.
 default preview uses in-memory sample data for all actions. The existing opt-in
 service adapters display read-only status.
 
+## Connectivity preview
+
+The repository's NetworkManager adapter includes the
+[Wi-Fi study pilot](../../../audits/2026-12-14-wifi-study.md). Connected Wi-Fi
+shows access by IP family in the network details. A captive portal adds a
+marker to the bar and a button to open the configured check URL in the default
+browser. Use **Verificar acesso à internet** to ask NetworkManager to check
+again when its existing connectivity preference is enabled.
+
 ## Where to edit
 
 - [WifiPanel.qml](../../../../experiments/visual/straight-bar/WifiPanel.qml)

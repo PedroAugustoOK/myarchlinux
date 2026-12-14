@@ -1,10 +1,11 @@
 # Current task — Wi-Fi study and connectivity pilot
 
 - **Round** `wifi-connectivity-pilot`
-- **Status** Authorized
+- **Status** Repository pilot complete. Physical portal acceptance open.
 - **Comparison base** `ee2fee913ec0c2d35c080143f8398efa88d66191` on `main`
-- **Published plan** The commit publishing this entry on `main`
-- **Next action** Run the supplied passive diagnostic and synthetic tests, then implement and verify the connectivity preview below.
+- **Published plan** `120e58bf73c0aa82a4701cfe36a5b2c1c304b674` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** Test the portal pilot on an operator-controlled guest network with the normal SSH path available, then record actual browser redirection and post-login state before considering installation.
 
 ## Owner instruction and authorization
 
@@ -28,6 +29,32 @@ rechecking explicit in the preview. Preserve profiles and transport policies.
 Verify synthetic state transitions, stale updates, mock D-Bus behavior and the
 panel entry points. Report the remaining physical, throughput and operational
 acceptance scenarios separately. Keep the live network configuration intact.
+
+## Result, verification and review
+
+The [Wi-Fi audit](../audits/2026-12-14-wifi-study.md) records the actual Intel
+radio, kernel, NetworkManager and DNS stack. Connectivity checks were already
+enabled with the Arch endpoint. The passive association sample lasted 30.01 s.
+A second sample received all 30 IPv4 gateway replies with p50 2.65 ms and p95
+5.64 ms. The supplied offscreen Qt study passed 27 synthetic assertions. A
+negative control with one incorrect expectation failed as intended.
+
+The repository panel now shares a single event-driven Wi-Fi model. It reads
+addresses, gateways, link DNS and connectivity by family, indicates partial
+portals, and offers explicit browser and recheck actions. A read-only headless
+Quickshell instance reported full IPv4 and local IPv6 on this notebook. The
+private NetworkManager fixture validated disabled checks, partial coverage,
+portal URL revalidation, recheck across connection generations and AP roaming.
+All 85 straight-bar Qt tests passed. The private Wayland geometry probe passed
+all 18 panels and the launcher at four scales, including a rotated second
+output. The broader Python runner reported 177 tests, 3 skips and the two
+previously recorded Island failures for notification focus on resize and text
+geometry. `git diff --check` passed.
+
+The reviewed pilot is in the repository. The active desktop session, network
+profiles, endpoint, VPN and connection settings were left intact. For preview
+recovery use the comparison-base revision in a separate checkout. A real
+portal, controlled LAN throughput and loaded latency remain unverified.
 
 # Previous round — Hyprland shadows for light themes
 

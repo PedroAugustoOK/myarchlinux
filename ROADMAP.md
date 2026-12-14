@@ -13,6 +13,11 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [Wi-Fi study](docs/audits/2026-12-14-wifi-study.md) records the notebook
+baseline and an event-driven portal preview. Validate an actual guest portal
+before deployment, then measure LAN throughput and loaded latency before
+considering network tuning.
+
 The wallpaper picker uses cached thumbnails and selected desktop wallpapers
 crossfade. The [active round](docs/project/current-task.md) records the
 measured load times and isolated Wayland verification. Physical review is open.

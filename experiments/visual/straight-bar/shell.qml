@@ -721,6 +721,15 @@ ShellRoot {
         intersection: Intersection.Subtract
     }
 
+    Loader {
+        id: wifiBackend
+
+        active: Quickshell.env("MYARCH_WIFI") === "networkmanager"
+        source: "NetworkManagerWifi.qml"
+        onLoaded: item.panelOpen = Qt.binding(() => Array.from(outputs.instances)
+            .some(window => window.panels.wifi.visible))
+    }
+
     Variants {
         id: outputs
 
@@ -822,6 +831,7 @@ ShellRoot {
                 audioLevel: barWindow.audio?.outputAvailable ? barWindow.audio.outputVolume : -1
                 wifiState: !wifiBackend.item ? "unknown" : !wifiBackend.item.available ? "unavailable"
                     : !wifiBackend.item.enabled ? "off" : wifiBackend.item.device?.connected ? "connected" : "disconnected"
+                wifiNeedsLogin: ["portal", "partial-portal"].includes(wifiBackend.item?.connectivity?.state)
                 wifiNetworkName: wifiState === "connected"
                     ? (wifiBackend.item.entries.find(entry => entry.connected)?.name ?? "") : ""
                 wifiStrength: {
@@ -1605,13 +1615,6 @@ ShellRoot {
                     fontFamily: bar.textFamily
                     iconFamily: bar.iconFamily
                 }
-            }
-
-            Loader {
-                id: wifiBackend
-
-                active: Quickshell.env("MYARCH_WIFI") === "networkmanager"
-                source: "NetworkManagerWifi.qml"
             }
 
             QtObject {

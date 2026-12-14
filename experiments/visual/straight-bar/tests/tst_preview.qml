@@ -2698,6 +2698,10 @@ TestCase {
             property string requestedPassword
             property string requestedNetwork
             property bool retryPassword: false
+            property var connectivity: null
+            property bool checkingConnectivity: false
+            property int portalOpens: 0
+            property int connectivityChecks: 0
             property string interfaceName: "test-wifi"
             property var entries: [
                 { name: "Connected test", connected: true, known: true, signal: 78, security: "Wpa2Psk" },
@@ -2705,6 +2709,8 @@ TestCase {
             ]
 
             function setPower(value) { enabled = value }
+            function openPortal() { portalOpens++ }
+            function checkConnectivity() { connectivityChecks++; checkingConnectivity = true }
             function connectNetwork(name, password) {
                 requestedNetwork = name
                 requestedPassword = password
@@ -2713,6 +2719,39 @@ TestCase {
                 busy = true
             }
         }
+    }
+
+    function test_wifi_portal_actions() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 640, height: 700 })
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const backend = createTemporaryObject(wifiStatusFixture, test)
+        backend.connectivity = { state: "partial-portal", portalUrl: "http://portal.invalid/", canCheck: true,
+            families: { "4": "portal", "6": "full" } }
+        const wifi = findChild(preview, "wifiPanel")
+        wifi.networkStatus = backend
+        wifi.open()
+        tryCompare(wifi, "opened", true)
+        const open = findChild(wifi.contentItem, "wifiOpenPortal")
+        const check = findChild(wifi.contentItem, "wifiCheckConnectivity")
+        tryCompare(open, "activeFocus", true)
+        keyClick(Qt.Key_Space)
+        compare(backend.portalOpens, 1)
+        check.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(backend.connectivityChecks, 1)
+        verify(!check.enabled)
+
+        backend.connectivity = { state: "disabled", portalUrl: "", canCheck: false }
+        tryCompare(open, "visible", false)
+        compare(findChild(wifi.contentItem, "wifiConnection").detail, "Verificação de internet desativada")
+        backend.connectivity = { state: "full", portalUrl: "", canCheck: true }
+        backend.checkingConnectivity = false
+        wifi.showNetwork("Connected test")
+        tryCompare(check, "visible", true)
+        verify(check.enabled)
     }
 
     function test_status_panel_compact_widths() {
