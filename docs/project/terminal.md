@@ -59,45 +59,30 @@ windows load the changes.
 
 ## Fastfetch
 
-The [Fastfetch configuration](../../config/fastfetch/config.jsonc) groups
-system, session and hardware details, with Nerd Font icons, a compact battery
-status and five terminal palette circles. The owner-provided Braille
-[Arch logo](../../config/fastfetch/owner-arch-logo.txt) is installed at
-`~/.config/fastfetch/owner-arch-logo.txt`. The previous project-drawn
-[logo](../../config/fastfetch/arch-logo.txt) remains installed at
-`~/.config/fastfetch/arch-logo.txt`. The [launcher](../../config/fastfetch/bin/fastfetch) reads the
-active MyArch accent from `~/.config/myarchlinux/theme-colors.json` at every
-invocation and applies it to the logo, title and labels. If the theme file is
-unavailable or invalid, the native configured colors remain. The launcher
-executes `/usr/bin/fastfetch` and preserves user arguments; direct calls to that
-path bypass theme accent injection. Redirected or plain output uses Fastfetch's
-normal color behavior.
+The [configuration](../../config/fastfetch/config.jsonc) groups system,
+session and hardware details, with Nerd Font icons and five palette circles.
+The [launcher](../../config/fastfetch/bin/fastfetch) reads the active MyArch
+accent on each run and, in an interactive Foot terminal, shows a transparent
+PNG generated from the installed `/usr/share/pixmaps/archlinux-logo.svg` using
+ImageMagick. The 512 × 512 PNG cache is stored under
+`myarchlinux/fastfetch/` in the XDG cache home (normally `~/.cache/`) and
+keyed by source and color. A theme change
+is visible the next time Fastfetch runs. The original SVG is provided by Arch's
+`filesystem` package; [Arch artwork](https://archlinux.org/art/) and its
+[trademark policy](https://terms.archlinux.org/docs/trademark-policy/) document
+its provenance and usage. The trademark declaration and proportions are kept.
 
-Run `fastfetch` in Foot to see the result. The launcher is installed in
-`~/.local/bin`, which the user Bash configuration puts on PATH. In an existing
-Bash session that already ran the system binary, run `hash -r` or open a new
-terminal. The configuration does not run Fastfetch automatically.
+The automatic image requires Foot, Sixel, ImageMagick and a terminal at least
+65 columns wide. When unavailable, when `NO_COLOR` is set or output is
+redirected, the command runs without an automatic logo. Explicit logo and
+configuration options are passed through. The earlier owner-provided
+[Braille artwork](../../config/fastfetch/owner-arch-logo.txt) and project-drawn
+[logo](../../config/fastfetch/arch-logo.txt) remain installed for recovery.
+The command does not run Fastfetch automatically.
 
-The previous configuration is preserved at
-`~/.local/state/myarchlinux/backups/fastfetch-theme-t84yna8r/config.jsonc`.
-To revert, compare the installed configuration and launcher for later personal
-edits, preserve any changes, restore the saved config and remove or move
-`~/.local/bin/fastfetch`. Run `hash -r` in Bash if needed. The
-[active round](current-task.md) records validation and visual review.
-
-The prior logo configuration is saved at
-`~/.local/state/myarchlinux/backups/fastfetch-logo-oigk9t79/config.jsonc`.
-To restore it, compare the installed files for later edits, preserve those
-changes, restore that config and move or remove the new logo file after
-checking for other consumers. The previous theme-aware launcher remains.
-
-The preceding configuration, which selects the project-drawn logo, is saved at
-`~/.local/state/myarchlinux/backups/fastfetch-detailed-7x0y3wjq/config.jsonc`.
-To restore it, compare the installed configuration and the retained logo file
-for later personal changes, preserve them and restore the saved configuration.
-
-The configuration preceding the owner-provided logo is saved at
-`~/.local/state/myarchlinux/backups/fastfetch-owner-logo-vdqxp5co/config.jsonc`.
-To restore it, compare the installed configuration and owner-provided logo for
-later personal edits, preserve those changes, restore the saved config, and
-move or remove the artwork after checking for other consumers.
+The previous launcher is saved at
+`~/.local/state/myarchlinux/backups/fastfetch-image-mw07gdv1/fastfetch`. To
+restore it, compare the installed launcher for later personal edits, preserve
+those changes and restore the saved file. Earlier configuration backups and
+artwork remain described in the [active round](current-task.md). The PNG cache
+can be removed after checking for active consumers; it is recreated on demand.

@@ -1,9 +1,11 @@
 # Current task — Theme-colored image logo for Fastfetch
 
 - **Round** `fastfetch-image-logo`
-- **Status** Authorized; plan ready for publication.
+- **Status** Completed and deployed; physical visual review remains open.
 - **Comparison base** `b397c6880f06aa89b41d959839857ba14bb92047` on `main`
-- **Next action** Publish this plan, implement and verify the image logo.
+- **Published plan** `586a19c` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** The owner can run `fastfetch` in Foot and review the image.
 
 ## Owner instruction and authorization
 
@@ -29,6 +31,51 @@ output. Test theme changes, output protocol, transparency, cache invalidation,
 user arguments and private Foot/Wayland rendering. Preserve the installed
 configuration and launcher before deployment, document recovery, review and
 publish. Physical visual acceptance remains with the owner.
+
+## Result, verification and recovery
+
+The [launcher](../../config/fastfetch/bin/fastfetch) uses the existing
+`/usr/share/pixmaps/archlinux-logo.svg` from the installed Arch `filesystem`
+package. It validates the theme accent, recolors the SVG fill without changing
+the paths or trademark, rasterizes a 512 × 512 PNG with transparent background
+using ImageMagick, and caches it under `myarchlinux/fastfetch/` in the XDG cache
+home (normally `~/.cache/`), keyed by source bytes and accent. A changed theme is reflected on the next invocation;
+an already printed image does not update. No third-party artwork was copied to
+the repository. The system SVG and ImageMagick are runtime dependencies for
+the image; if either is unavailable or conversion fails, Fastfetch runs without
+a logo. A missing theme uses the standard Arch blue.
+
+In an interactive Foot terminal at least 65 columns wide, the launcher uses
+Fastfetch's Sixel image protocol. It leaves image selection to explicit caller
+logo or config options, and omits the automatic image for redirected output,
+unsupported terminals, `NO_COLOR`, and narrower terminals. Fastfetch's own image
+cache is disabled to avoid retaining a rendering with old dimensions; the PNG
+cache remains. The previous configuration and owner-provided Braille artwork
+remain in place for explicit use and recovery.
+
+Nine focused tests passed: palette and logo options, PNG dimensions, color and
+transparent pixels for the six paired themes, cache reuse and invalidation,
+conversion failure, plain redirected output and Sixel in a pseudo-terminal. An
+isolated headless Cage/Foot session rendered the candidate against both a light
+green and a dark red palette; captures showed theme-matched images, transparent
+backgrounds, intact information and no overlap at the configured font. A PTY
+also verified that the installed launcher emitted Sixel. Physical rendering,
+resizing and appearance on the owner's display remain to be reviewed.
+
+The full `python -m unittest discover -s tests -v` run used an isolated runtime
+and unavailable audio servers. It reported 169 tests, two failures and three
+skips: the previously recorded compact notification focus and Island font
+family mismatches, and unavailable Minflair prerequisites. The straight-bar
+preview passed 84 cases. The full run started before two focused fallback cases
+were added; all nine focused cases were rerun after those additions and passed.
+`git diff --check` passed. Review found no blocking issue in this change.
+
+The previous launcher was saved at
+`~/.local/state/myarchlinux/backups/fastfetch-image-mw07gdv1/fastfetch`.
+To restore, compare the installed launcher for subsequent edits, preserve them,
+and restore that backup. The configuration and owner artwork were not replaced.
+The generated PNG cache can be removed after checking for active consumers; it
+is recreated on demand.
 
 # Previous round — Owner-provided Arch logo for Fastfetch
 

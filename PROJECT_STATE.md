@@ -6,11 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Fastfetch layout.** The owner-provided Braille Arch logo and information labels
-  follow the active MyArch accent at each invocation. CPU and GPU rows are
-  shorter, and the footer shows five palette circles. Six theme accents and
-  fallback behavior passed focused checks; physical review in Foot remains
-  open. See the [active round](docs/project/current-task.md) for recovery.
+- **Fastfetch layout.** A transparent image made from the installed Arch SVG
+  follows the active MyArch accent when run in Foot. Private light and dark
+  rendering and six-theme color checks passed; physical review remains open.
+  See the [active round](docs/project/current-task.md) for recovery.
 
 - **Wallpaper gallery and transitions.** The live picker preloads cached
   previews for the active theme, and the desktop blends in the next
