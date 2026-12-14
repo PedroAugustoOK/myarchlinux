@@ -43,9 +43,9 @@ upstream desktop entry plus the current shared MIME entries for ICO and PGM,
 and compressed SVG. Both the existing keys and 33 queried non-image defaults
 were preserved. The formats tested with Qt's decoder were JPEG, PNG, GIF,
 WebP, BMP, TIFF, SVG, SVGZ, ICO, TGA 2.0, PPM, PGM, PBM, XBM, XPM, HEIF,
-HEIC, AVIF and JPEG XL. An earlier TGA fixture without a usable version 2
-header and footer did not decode reliably. TGA support is limited by the
-installed Qt plugin. No generic gzip or plain-text types were associated.
+HEIC, AVIF and JPEG XL. The installed Qt plugin decoded an uncompressed
+24-bit TGA 2.0 fixture and rejected the RLE-compressed version of the same
+image. No generic gzip or plain-text types were associated.
 
 All 21 image rules resolved to Omaview via `xdg-mime query default`. A clean
 headless Cage session launched PNG, AVIF, HEIC and JPEG XL through `gio open`
