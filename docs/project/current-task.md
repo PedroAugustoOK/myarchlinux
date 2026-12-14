@@ -1,4 +1,29 @@
-# Current task — Theme-aware Fastfetch refinement
+# Current task — Minimal Arch ASCII logo for Fastfetch
+
+- **Round** `fastfetch-minimal-arch-logo`
+- **Status** Authorized; plan ready for publication.
+- **Comparison base** `014f5bb01bd60a1a5a63b2ccb0d31b5d1716ddca` on `main`
+- **Next action** Publish the plan, design, verify and deploy the logo.
+
+## Owner instruction and authorization
+
+> agora substitua a logo do arch por outra mais "legal" moderna e minimalista
+
+The owner authorizes replacing the Fastfetch Arch ASCII logo with a more
+modern, minimalist interpretation. Preserve the theme-aware accent, information
+layout and normal Fastfetch behavior. Design the logo in the repository rather
+than importing unreviewed artwork.
+
+## Plan
+
+Create a compact geometric Arch-inspired text mark and configure Fastfetch to
+color it with the existing runtime theme accent. Test its rendering and alignment
+beside information, all six selected theme accents, color-free output and theme
+fallback. Compare and preserve the installed configuration before deploying;
+retain the previous configuration and document recovery. Review and publish the
+result, leaving physical visual acceptance to the owner.
+
+# Previous round — Theme-aware Fastfetch refinement
 
 - **Round** `fastfetch-theme-refinement`
 - **Status** Completed and deployed; physical visual review remains open.
