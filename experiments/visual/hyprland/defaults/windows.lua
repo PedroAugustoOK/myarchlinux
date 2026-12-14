@@ -32,3 +32,12 @@ MyArch.windows.hyprland_run = hl.window_rule({
     move  = "20 monitor_h-120",
     float = true,
 })
+
+MyArch.windows.omaview = hl.window_rule({
+    name  = "center-omaview",
+    match = { class = "^omaview$" },
+
+    float  = true,
+    size   = { "min(monitor_w*0.78,1600)", "min(monitor_h*0.78,1000)" },
+    center = true,
+})

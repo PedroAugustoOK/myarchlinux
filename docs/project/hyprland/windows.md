@@ -7,6 +7,12 @@
 | `suppress_maximize` | Ignore application requests to maximize. |
 | `xwayland_drags` | Prevent matching anonymous floating XWayland drag windows from taking focus. |
 | `hyprland_run` | Float and position the hyprland-run utility window. |
+| `omaview` | Float and center new Omaview windows on their opening output. |
+
+Omaview opens at 78% of the output width and height in logical pixels, up to
+1600 × 1000, centered within the usable area. On the 1920 × 1080 notebook this
+is 1498 × 842. To use the application's original opening behavior, add
+`MyArch.windows.omaview:set_enabled(false)` to the personal window module.
 
 Rules can accumulate. To allow application maximize requests, disable the
 specific existing rule by its handle.

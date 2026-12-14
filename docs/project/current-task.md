@@ -1,9 +1,11 @@
 # Current task — Center Omaview on its opening monitor
 
 - **Round** `omaview-responsive-window`
-- **Status** Authorized
+- **Status** Completed and deployed.
 - **Comparison base** `9736bbe170d5f2c07c8d2b3c96d07d4391f99473` on `main`
-- **Next action** Implement and verify monitor-relative placement.
+- **Published plan** `07408aa009ce822f9225f8875bbc5c5eb6f8eab2` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** Open an image normally and review the spacing on any additional physical output.
 
 ## Owner instruction
 
@@ -19,6 +21,44 @@ and large photos. Exercise compact, large, portrait and scaled virtual
 outputs, including opening on a second monitor. Back up and replace only the
 installed window rule module, reload Hyprland, check configuration errors
 and the live window, and publish the result.
+
+## Result, verification and recovery
+
+The [window module](../../experiments/visual/hyprland/defaults/windows.lua)
+matches Omaview's native class and applies floating mode, 78% of the opening
+output's logical width and height, and a 1600 × 1000 logical pixel ceiling.
+Hyprland centers the initial window in the usable area. The compositor rule
+applies to newly opened windows and keeps the initial size independent of
+the photo dimensions. It leaves the viewer's native zoom and fullscreen
+controls available.
+[Hyprland size and placement rules](https://wiki.hypr.land/0.57.0/configuring/core/rules/window-rules/).
+
+The installed Omaview 0.1.2 was tested in nested Hyprland 0.57.2 with two
+virtual outputs, a 44-pixel top reservation, different output offsets and
+small and large test images. GIO also opened a test PNG on the first output.
+The window stayed on the output selected before launch and was within two
+logical pixels of the usable-area center in the tested cases:
+
+| Logical output | Scale | Opening window |
+| --- | ---: | --- |
+| 640 × 480 | 2 | 500 × 374 |
+| 1280 × 720 | 1 | 998 × 562 |
+| 1920 × 1080 | 1 and 2 | 1498 × 842 |
+| 720 × 1280, rotated | 1.5 | 562 × 998 |
+| 3440 × 1440 | 1 | 1600 × 1000 |
+
+Nine Hyprland Python tests, Lua syntax and `git diff --check` passed. The
+installed module matches the checkout and the live reload reported no
+configuration errors. Opening a fresh PNG through GIO on the live notebook
+produced the centered 1498 × 842 window on its 1920 × 1080 output. The test
+closed its own window.
+
+The previous system module is backed up at
+`/var/backups/myarch-hyprland/omaview-window-h7l1amqa/windows.lua`. To roll
+back, compare and preserve later edits, replace the installed module with
+the saved file through a staged rename, then run `hyprctl reload` and
+`hyprctl configerrors`. An account can also disable only this window rule
+using its [personal window rules](hyprland/windows.md).
 
 # Previous round — Install Omaview as the image viewer
 
