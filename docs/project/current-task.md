@@ -1,4 +1,27 @@
-# Current task — Centered MyArch login screen
+# Current task — Install Omaview as the image viewer
+
+- **Round** `omaview-image-defaults`
+- **Status** Authorized
+- **Comparison base** `508ff828f827e4ea3258393889eb816b3f4a01dc` on `main`
+- **Next action** Build the pinned viewer and verify its image format support.
+
+## Owner instruction
+
+> vamos instalar o omaview e definir ele como nosso viewer de imagens para para os arquivos que ele suporta
+
+## Authorized plan
+
+Build Omacom Omaview v0.1.2 from the release archive checked against the
+Omarchy packaging checksum and the pinned tag. Use the current Arch Qt
+libraries and install the official additional Qt image codecs. Stage a local
+pacman package without adding an Omarchy repository or running an upstream
+installer. Limit its desktop entry and user defaults to image MIME types
+supported by the installed build, including verified MIME aliases. Back up
+the user's MIME settings and preserve other defaults. Check representative
+decoders, XDG registration and a real graphical open in private Wayland.
+Record the installation, verification and recovery and publish the result.
+
+# Previous round — Centered MyArch login screen
 
 - **Round** `greeter-centered-clock`
 - **Status** Completed and deployed. Physical review is pending.
