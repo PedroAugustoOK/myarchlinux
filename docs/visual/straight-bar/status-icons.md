@@ -17,6 +17,19 @@ indicators. The resource monitor samples only while open; it does not indicate
 usage in the bar. IA and Monitors were explicitly excluded from this round.
 No icon claims a connection or a reading when the adapter does not supply one.
 
+## Right-click actions
+
+Left-click opens the panel. Right-click on **Wi-Fi** or **Bluetooth** toggles
+that radio through the existing NetworkManager or BlueZ adapter. The action
+is available while the adapter is writable and idle.
+
+Right-click on **Volume** toggles mute across the currently available
+PipeWire playback outputs, including audio routed away from the default
+output. Restoring a group mute clears the mutes applied by that action.
+The audio control keeps its existing output levels and microphone state.
+The level indicator confirms when system playback is muted or restored.
+[PipeWire node controls](https://quickshell.org/docs/v0.3.0/types/Quickshell.Services.Pipewire/PwNodeAudio/)
+
 ## Wi-Fi icon refresh
 
 The bar uses one compact rounded Wi-Fi drawing for connected, disconnected,

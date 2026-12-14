@@ -11,6 +11,11 @@ keyboard layout without changing the touchpad:
 hl.config({ input = { kb_layout = "br" } })
 ```
 
+Touchpad tapping is enabled with the `lrm` mapping. A one-finger tap is
+left-click, two fingers are right-click, and three fingers are middle-click.
+The personal input module can override these defaults.
+[Hyprland touchpad options](https://wiki.hypr.land/0.57.0/configuring/core/config-options/#touchpad)
+
 The installed XKB symbols identify the default `br` layout as ABNT2, with
 dead keys. To also reverse touchpad scrolling, set both fields instead:
 

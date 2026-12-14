@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
 import Quickshell.Services.Pipewire
 
 QtObject {
@@ -18,6 +19,8 @@ QtObject {
     readonly property var nodeModel: Pipewire.nodes
     readonly property var devices: nodeModel.values.filter(node => node.audio && !node.isStream)
     readonly property var outputs: devices.filter(node => node.isSink)
+    readonly property var readyOutputs: outputs.filter(node => node.ready)
+    readonly property bool playbackMuteAvailable: outputs.length > 0 && readyOutputs.length === outputs.length
     readonly property var inputs: devices.filter(node => !node.isSink)
     readonly property var playbackStreams: nodeModel.values.filter(node => node.type === PwNodeType.AudioOutStream)
     readonly property var outputNames: outputs.map(node => node.description || node.nickname || node.name)
@@ -26,7 +29,12 @@ QtObject {
     readonly property int inputIndex: inputs.indexOf(input)
 
     readonly property PwObjectTracker tracker: PwObjectTracker {
-        objects: [audio.output, audio.input].concat(audio.playbackStreams)
+        objects: [audio.input].concat(audio.outputs, audio.playbackStreams)
+    }
+
+    readonly property PersistentProperties playbackMute: PersistentProperties {
+        reloadableId: "playbackMute"
+        property list<string> restoreSinks: []
     }
 
     function selectOutput(index: int) {
@@ -52,6 +60,24 @@ QtObject {
     function setMuted(mute: bool) {
         if (outputAvailable)
             outputAudio.muted = mute
+    }
+
+    function togglePlaybackMute(): bool {
+        const sinks = readyOutputs
+        const saved = playbackMute.restoreSinks
+        if (sinks.every(node => node.audio.muted)) {
+            const restore = saved.length ? sinks.filter(node => saved.includes(node.name)) : sinks
+            playbackMute.restoreSinks = []
+            for (const node of restore)
+                node.audio.muted = false
+            return restore.length === 0
+        }
+
+        const unmuted = sinks.filter(node => !node.audio.muted)
+        playbackMute.restoreSinks = Array.from(new Set(saved.concat(unmuted.map(node => node.name))))
+        for (const node of unmuted)
+            node.audio.muted = true
+        return true
     }
 
     function setInputMuted(mute: bool) {

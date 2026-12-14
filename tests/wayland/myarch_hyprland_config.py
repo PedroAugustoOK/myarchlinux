@@ -749,6 +749,8 @@ def run(labwc_root, render_node):
                      json.loads(command(*ipc, "shortcutTest", "design")) == {"radius": 4, "border": 3, "barRadius": 4, "barBorder": 3,
                          "panelRadius": 4, "panelBorder": 3})
             assert option("input:kb_layout")["str"] == "br"
+            assert option("input:touchpad:tap-to-click")["bool"]
+            assert option("input:touchpad:tap_button_map")["str"] == "lrm"
             assert not option("animations:enabled")["bool"]
             assert option("misc:disable_hyprland_logo")["bool"]
             assert command(*ipc, "theme", "apply", "oraculo-dark") == "true"

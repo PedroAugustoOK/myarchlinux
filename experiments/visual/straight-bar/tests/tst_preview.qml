@@ -2912,6 +2912,36 @@ TestCase {
         compare(toggle.enabled, false)
     }
 
+    function test_status_icon_right_click() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 500 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const bar = findChild(preview, "topBar")
+        const statuses = bar.statusButtons
+        const quickActions = []
+        const panels = []
+        bar.quickActionRequested.connect(name => quickActions.push(name))
+        bar.panelRequested.connect(name => panels.push(name))
+        bar.quickActionAvailable = { wifi: true, bluetooth: true, volume: true }
+
+        for (const name of ["wifi", "bluetooth", "volume", "monitor"]) {
+            const icon = statuses.children.find(item => item.objectName === name)
+            mouseClick(icon, icon.width / 2, icon.height / 2, Qt.RightButton)
+        }
+        compare(quickActions, ["wifi", "bluetooth", "volume"])
+        compare(panels, [])
+
+        const wifi = statuses.children.find(item => item.objectName === "wifi")
+        bar.quickActionAvailable = { wifi: false }
+        mouseClick(wifi, wifi.width / 2, wifi.height / 2, Qt.RightButton)
+        compare(quickActions.length, 3)
+        mouseClick(wifi, wifi.width / 2, wifi.height / 2, Qt.LeftButton)
+        compare(panels, ["wifi"])
+    }
+
     function test_status_tooltip_text_fits() {
         const component = Qt.createComponent(Qt.resolvedUrl("../StatusTooltip.qml"))
         compare(component.status, Component.Ready, component.errorString())

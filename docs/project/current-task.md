@@ -1,9 +1,11 @@
 # Current task — Touchpad and status icon right-click actions
 
 - **Round** `touchpad-status-right-click`
-- **Status** Authorized
+- **Status** Deployed and verified.
 - **Comparison base** `ed80bb24c649a9e9dac0cfb4cc7fcaea1ff708e6` on `main`
-- **Next action** Add the explicit default tap mapping and the bar actions.
+- **Published plan** `7c4089970ec9ba1180cf09c4e596edffa4f7559a` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner can use the two-finger tap and check it on the physical touchpad.
 
 ## Owner instruction
 
@@ -26,6 +28,45 @@ and restoration. Exercise unsupported or busy paths. Preserve backups of
 the installed input module and shell, reload both in the current session,
 verify their effective state and publish the result. Live wireless testing
 should permit the connected session to remain online.
+
+## Result, verification and review
+
+Hyprland explicitly enables tapping and sets the default to `lrm`.
+The running Hyprland 0.57.2 session reports both options set, recognizes
+the notebook's ELAN touchpad and continues to report the personal `br`
+keyboard layout. The right mouse button and two-finger touchpad tap use
+the same right-click route on the status icons.
+
+Right-clicking Wi-Fi or Bluetooth calls that adapter's existing power
+control and leaves navigation to the primary click. Busy, unavailable
+or unwritable adapters suppress their shortcut. The volume icon uses
+PipeWire to mute every ready playback output. It records which sinks
+it just muted, so restoration preserves pre-existing sink mutes. The
+restoration list survives a Quickshell reload. The level display confirms
+system playback mute and restore.
+
+All 83 focused Qt cases and nine Hyprland configuration tests passed.
+A private Hyprland session with an injected pointer verified the
+right-click routes, both directions of the simulated radio toggles,
+the busy and unwritable guards, and left-click panel openings. Three
+real private PipeWire null sinks were all muted. After a Quickshell
+reload, restoration left the independently muted sink muted and kept
+all three prior volume levels. The live Hyprland reload reported no
+configuration errors, and the running Quickshell loaded the updated
+shell. Live radio states were read back while Wi-Fi and Bluetooth
+remained enabled. Physical tap and live radio switching were not
+simulated on the owner's hardware.
+
+## Recovery
+
+Compare for subsequent edits before restoring the input module from
+`/var/backups/myarch-hyprland/touchpad-input-70u1ugzd/input.lua` to the
+installed Hyprland defaults. Run `hyprctl reload` and verify input options
+and configuration errors. The prior shell snapshot is at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-5qac6kvt/straight-bar`.
+Exchange it with the installed shell using the deployment helper and
+touch the watched QML in both trees. Verify the Quickshell reload with
+its log and IPC.
 
 # Previous round — Flatpak search in localized sessions
 

@@ -13,6 +13,11 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+Two-finger tap and the bar's right-click actions are deployed.
+The [active round](docs/project/current-task.md) records live Hyprland
+configuration checks, isolated radio and playback verification, and
+pending physical review.
+
 The [package installer](docs/visual/straight-bar/installer-menu/README.md)
 connects official Arch, locally indexed AUR and user Flatpak catalogs to
 GUI-reviewed installation in a floating terminal with a colored one-key

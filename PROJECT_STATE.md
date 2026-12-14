@@ -6,6 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Touchpad and status actions.** Two-finger tap sends right-click by
+  default. The bar's secondary clicks toggle Wi-Fi and Bluetooth or mute
+  and restore the available playback outputs. Hyprland settings and the
+  Quickshell reload were verified live. Pointer routing, radio controls
+  and multi-output mute were verified in an isolated session. See the
+  [active round](docs/project/current-task.md) for verification and recovery.
+
 - **Package installer.** The owner verified official fastfetch and AUR
   Spotify installation. Flatpak uses signed Flathub in the user account,
   with locally searchable app metadata, runtime and permission details,

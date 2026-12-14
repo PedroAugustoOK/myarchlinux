@@ -810,6 +810,11 @@ ShellRoot {
                 recordingActive: shell.recordingActive
                 archMenuEnabled: true
                 notificationsMuted: notificationsPanel.doNotDisturb
+                quickActionAvailable: ({
+                    wifi: wifiBackend.item?.writable === true && !wifiBackend.item.busy,
+                    bluetooth: bluetoothBackend.item?.writable === true && !bluetoothBackend.item.busy,
+                    volume: barWindow.audio?.playbackMuteAvailable === true
+                })
                 audioMuted: barWindow.audio?.muted ?? false
                 audioState: !audioBackend.item ? "unknown" : barWindow.audio.outputAvailable ? "available" : "unavailable"
                 audioLevel: barWindow.audio?.outputAvailable ? barWindow.audio.outputVolume : -1
@@ -844,6 +849,21 @@ ShellRoot {
                 }
                 onPanelRequested: name => barWindow.togglePanel(name,
                     ["archMenu", "capture", "calendar", "notifications", "ai", "resources", "energy"].includes(name))
+                onQuickActionRequested: name => {
+                    if (!quickActionAvailable[name])
+                        return
+                    switch (name) {
+                    case "wifi":
+                        wifiBackend.item.setPower(!wifiBackend.item.enabled)
+                        break
+                    case "bluetooth":
+                        bluetoothBackend.item.setPower(!bluetoothBackend.item.enabled)
+                        break
+                    case "volume":
+                        levelOsd.showPlaybackMute(barWindow.audio.togglePlaybackMute())
+                        break
+                    }
+                }
             }
 
             PanelWindow {

@@ -30,6 +30,11 @@ PanelFrame {
         showLevel(value, false, isMuted)
     }
 
+    function showPlaybackMute(isMuted: bool): void {
+        showLevel(0, false, isMuted)
+        statusMessage = isMuted ? qsTr("Som do sistema silenciado") : qsTr("Som do sistema restaurado")
+    }
+
     function showBrightness(value: real) {
         showLevel(value, true, false)
     }

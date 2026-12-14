@@ -40,7 +40,9 @@ Rectangle {
         twelveHourClock ? "h:mm AP" : "HH:mm")
     property string activePanel
     property bool archMenuEnabled: false
+    property var quickActionAvailable: ({})
     signal panelRequested(string name)
+    signal quickActionRequested(string name)
     signal workspaceRequested(int workspace)
     readonly property alias menuButton: archLogo
     readonly property alias calendarButton: clock
@@ -620,7 +622,13 @@ Rectangle {
                 }
                 TapHandler {
                     enabled: statusItem.opensPanel
+                    acceptedButtons: Qt.LeftButton
                     onTapped: bar.panelRequested(statusItem.modelData.name)
+                }
+                TapHandler {
+                    enabled: bar.quickActionAvailable[statusItem.modelData.name] === true
+                    acceptedButtons: Qt.RightButton
+                    onTapped: bar.quickActionRequested(statusItem.modelData.name)
                 }
             }
         }
