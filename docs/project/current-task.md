@@ -1,9 +1,11 @@
 # Current task — Live Helium theme integration
 
 - **Round** `helium-theme-sync`
-- **Status** Authorized
+- **Status** Completed and deployed
 - **Comparison base** `c49315208ab70f00b875797db377fc4a31add9a1` on `main`
-- **Next action** Implement, verify and activate the approved Helium integration.
+- **Published plan** `0e03cb70bd39c6d561e9235fcd456bbc1f3f38dc` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** Review the Helium interface while switching themes with the existing picker.
 
 ## Owner authorization
 
@@ -25,10 +27,52 @@ Test the privilege boundary and theme transaction before installation. Then
 seed the current accent, test the live theme switch and restore the original
 selection. Document and verify recovery and publish the delivery.
 
+## Result, verification and recovery
+
+The account opted into the [Helium adapter](../../experiments/visual/straight-bar/browser_theme.py).
+It publishes the accent after theme acceptance and refreshes the installed
+Helium browser as the session user. The root-owned
+[policy writer](../../tools/set-browser-theme-policy.py) owns a single setting
+in `/etc/chromium/policies/managed/myarch-theme.json`. The validated sudoers
+drop-in permits a six-digit lowercase RGB argument to that writer.
+Policy removal requires a separate administrative command.
+
+Three browser adapter tests and thirteen existing theme tests passed. The
+isolated writer check covered invalid arguments, symlinks, unrelated content,
+atomic replacement, identical colors and removal. The theme test checked
+transaction ordering and failure isolation. The closed-session test verified
+that saving an accent leaves the browser closed. On the notebook, `visudo`
+accepted the installed rule and `sudo -n -k` verified its argument boundary.
+The installed publisher, adapter and writer matched their repository copies.
+
+`python -m unittest discover -s tests -v` ran 173 cases in an isolated audio
+runtime before the closed-session case was added. It reported the two known
+Island failures, notification child focus on resize and the Noto Sans font
+expectation in notification geometry. Three Minflair cases were skipped for
+missing audit prerequisites. The focused rerun included the closed-session
+case, and `git diff --check` passed.
+
+The running Quickshell theme IPC switched from Veredas Light to Lula Light
+and back. The policy reached `#b62a3e` and then `#537b3f`. Both calls reported
+`Helium: applied` and the original browser process remained alive. The
+session ended on Veredas Light. The separate pilot captures record the
+rendered colors in a disposable profile.
+
+Review against the published plan confirmed that the opt-in defaults to off,
+the write is confined to the MyArch color policy, and the refresh uses the
+desktop user. Ready for normal use on the verified Helium installation.
+
+The [browser integration guide](../visual/straight-bar/themes/browser-integration.md)
+documents disabling and removing the managed color. The previous installed
+theme helper is in
+`/var/backups/myarch-browser/helium-theme-jm1becxf/apply_theme.py`.
+The previous opt-in settings are in
+`~/.local/state/myarchlinux/backups/helium-theme-xh9l8awb/theme-integrations.json`.
+
 # Previous round — Browser theme integration study
 
 - **Round** `browser-theme-pilot`
-- **Status** Private verification complete. Live appearance choice pending.
+- **Status** Private verification complete. Deployment approved in the following round.
 - **Comparison base** `9eea859dc2e7f97a65f914a88c6ef341b3177381` on `main`
 - **Published plan** `83e69584d14abda41bb6c08c5d0201df41459806` on `main`
 - **Delivery** The commit publishing this result on `main`
@@ -62,10 +106,9 @@ did not update the theme reliably on a populated profile.
 
 The browser process sandbox remained enabled inside an offline filesystem
 and network namespace. No system policy, personal profile, browser default,
-or installed package was changed. `git diff --check` verified the repository
-changes. Production opt-in remains pending because a mandatory policy
-locks the manual theme color and applies across Chromium profiles that
-consume that directory.
+or installed package was changed during the pilot. `git diff --check` verified
+the repository changes. The following round records approval of the managed
+policy and live deployment.
 
 # Previous round — Center Omaview on its opening monitor
 

@@ -6,9 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Browser themes.** A private Helium test followed Lula and Veredas accents
-  without restarting the window. The [browser study](docs/visual/straight-bar/themes/browser-integration.md)
-  records Omarchy's method and the choice about managed browser appearance.
+- **Browser themes.** Helium follows the active MyArch accent through a
+  managed policy. The live switch to Lula Light and back to Veredas Light
+  refreshed the same browser session. The
+  [integration guide](docs/visual/straight-bar/themes/browser-integration.md)
+  records Omarchy's method, the visual pilot and recovery.
 
 - **Image viewer.** Omaview 0.1.2 is installed and is the default for the
   verified image types, including HEIC, AVIF and JPEG XL. Its opening window

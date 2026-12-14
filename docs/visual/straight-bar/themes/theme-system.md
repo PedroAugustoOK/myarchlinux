@@ -184,10 +184,11 @@ without copying its code or artwork.
   directory must be provisioned with correct owner and greeter group by the
   administrator; the helper does not create it. The notebook configuration is
   single-user and should be reviewed before extending it to other users.
-- **Browsers:** the desktop publishes its light/dark preference. The private
-  [Helium pilot](browser-integration.md) verified live recoloring with
-  Chromium's managed theme color and documented its effect on manual settings.
-  Live deployment is pending the owner's choice about managed appearance.
+- **Helium:** the [browser adapter](browser-integration.md) publishes the
+  accepted accent through Chromium's managed theme color and refreshes the
+  open browser. It is enabled on the notebook via the user-owned
+  `theme-integrations.json`. The desktop separately publishes its light/dark
+  preference.
 
 ## Validation and recovery
 

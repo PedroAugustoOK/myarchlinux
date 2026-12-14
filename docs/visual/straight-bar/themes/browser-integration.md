@@ -41,32 +41,48 @@ already running browser left it green. A subsequent launch of that populated
 test profile with the red value still showed green in the captured frame.
 This is insufficient as a repeatable theme-switching mechanism.
 
-## Proposed MyArch integration
+## MyArch integration
 
-Use the validated MyArch palette accent as the seed for a narrowly scoped
-Chromium policy adapter and keep the existing desktop light/dark preference
-as its own setting. Websites decide whether to follow their browser's
-dark-mode signal. Site colors are outside the interface sync. The policy is
-a single seed color, so it cannot map every MyArch surface to an exact browser
-color. A grey, red, or green seed can produce lighter and darker tones even
-if the desktop mode stays the same.
+MyArch uses the active palette's accent as the seed for Helium's interface.
+Helium derives its own tones from the seed. The desktop publishes its
+light/dark preference separately, and websites decide whether to follow the
+browser's dark-mode signal.
 [MyArch theme publisher](../../../../experiments/visual/straight-bar/apply_theme.py) ·
 [Chromium BrowserThemeColor policy](https://chromium.googlesource.com/chromium/src/+/main/components/policy/resources/templates/policy_definitions/Miscellaneous/BrowserThemeColor.yaml)
 
-The production integration needs a deliberate opt-in because the Helium
-package reads a machine-level directory shared with other Chromium builds.
-While the policy is enabled, the browser controls the seed color and disables
-manual theme selection. Keep the runtime policy writer root-owned, limited
-to a single owned policy file with a fixed path and a validated color. Apply
-it after an accepted desktop theme change, and refresh only a running
-supported browser. A browser update failure should leave the selected desktop
-theme running and report the browser state separately. Disabling the adapter
-removes only its own policy file and refreshes the browser. The pilot verifies
-that removal restores the default in a clean profile. Recovery of pre-existing
-custom browser themes has not been tested.
+The notebook is opted in with `"helium": true` in
+`~/.config/myarchlinux/theme-integrations.json`. The policy is mandatory for
+all profiles of browsers that read this machine-level Chromium directory.
+While it is active, Helium locks manual theme selection. Deployment has been
+verified with Helium.
 
-Begin with Helium and verify any additionally installed Chromium build
-individually. Firefox and Zen can be evaluated separately if needed through
-a theme extension or a profile stylesheet. Neither is installed on the
-notebook, and the live Helium profile and system policy were untouched by
-this study.
+The [adapter](../../../../experiments/visual/straight-bar/browser_theme.py)
+runs after the desktop accepts the theme. It calls the root-owned
+[writer](../../../../tools/set-browser-theme-policy.py) at
+`/usr/local/libexec/myarch-browser-theme-policy` to atomically update
+`/etc/chromium/policies/managed/myarch-theme.json`. The policy directories
+are root-owned and traversable by the browser (mode `0755`). The policy is
+mode `0644`. On this installation, the `0440` sudoers drop-in
+`/etc/sudoers.d/myarch-browser-theme` permits the opted-in desktop user to call
+the writer with a single six-digit lowercase RGB argument. The browser
+refresh runs unprivileged and targets an already running default-profile
+Helium session. When Helium is closed, it reads the saved color on next start.
+
+The theme status reports `applied` when both commands succeed, `saved` with
+Helium closed, or `unavailable`, `failed` or `refresh-failed` when an
+integration step is unavailable or fails. The accepted desktop theme stays
+active in each case.
+
+## Disable managed color
+
+1. Set `"helium": false` in the user's `theme-integrations.json`, preserving
+   other settings. Wait for any current theme change to finish.
+2. As an administrator, run
+   `sudo /usr/local/libexec/myarch-browser-theme-policy off` to remove
+   MyArch's policy. The writer checks the file before removing it.
+3. If the default Helium session is open, run
+   `helium-browser --refresh-platform-policy --no-startup-window` as the
+   desktop user. A closed session reads the change at the next launch.
+
+The pilot restored the browser default in a clean profile following removal.
+Recovery of a pre-existing custom browser theme remains unverified.

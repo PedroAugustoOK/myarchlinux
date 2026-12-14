@@ -14,6 +14,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from theme_templates import render
 from folder_icons import ensure as ensure_folder_icons
+from browser_theme import apply_helium
 
 ICON_THEMES = frozenset({
     "Colloid", "MyArch-Colloid-Purple-Catppuccin", "MyArch-Colloid-Purple-Dracula",
@@ -140,15 +141,16 @@ def read_snapshot(path):
         return None
 
 
-def greeter_enabled(config):
-    """Read the optional user-owned opt-in without creating it."""
+def theme_integrations(config):
+    """Read the optional user-owned opt-ins without creating the file."""
     try:
         settings = json.loads((config / "theme-integrations.json").read_text(encoding="utf-8"))
     except FileNotFoundError:
-        return False
-    if not isinstance(settings, dict) or not isinstance(settings.get("greeter", False), bool):
+        return {}
+    if not isinstance(settings, dict) or any(
+            not isinstance(settings.get(key, False), bool) for key in ("greeter", "helium")):
         raise ValueError("Invalid theme integrations configuration")
-    return settings.get("greeter", False)
+    return settings
 
 
 def restore_snapshot(path, snapshot):
@@ -241,7 +243,8 @@ def apply(palette):
              "Neovim": config / "terminal-colors.json",
              "Foot": config / "foot-colors.ini"}
     foot_config = config.parent / "foot/foot.ini"
-    enable_greeter = greeter_enabled(config)
+    integrations = theme_integrations(config)
+    enable_greeter = integrations.get("greeter", False)
     if enable_greeter:
         if not GREETER_PALETTE.parent.is_dir() or GREETER_PALETTE.parent.is_symlink():
             raise ValueError("Greeter palette directory is unavailable")
@@ -308,7 +311,6 @@ def apply(palette):
                     retint_foot(foot_palette)
                 except OSError:
                     statuses["Foot live"] = "unavailable"
-            return {"ok": True, "adapters": statuses}
         except (ValueError, OSError, RuntimeError, subprocess.TimeoutExpired) as error:
             statuses[stage] = "failed"
             rollback_errors = []
@@ -338,6 +340,11 @@ def apply(palette):
                 statuses["Desktop"] = "restored"
             return {"ok": False, "stage": stage, "adapters": statuses,
                     "rollback_errors": rollback_errors, "error": str(error)}
+
+        # A browser failure must not undo the accepted desktop theme.
+        if integrations.get("helium", False):
+            statuses["Helium"] = apply_helium(palette["accent"])
+        return {"ok": True, "adapters": statuses}
 
 
 def main():
