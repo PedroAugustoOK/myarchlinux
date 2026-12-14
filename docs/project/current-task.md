@@ -1,9 +1,11 @@
 # Current task — Theme-aware Fastfetch refinement
 
 - **Round** `fastfetch-theme-refinement`
-- **Status** Authorized; plan ready for publication.
+- **Status** Completed and deployed; physical visual review remains open.
 - **Comparison base** `e0f918f7183272499233455d8190482d752bcfc5` on `main`
-- **Next action** Publish the plan, implement, verify and deploy.
+- **Published plan** `3475777b7e879380f97a099896ff9f52a6209e45` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** The owner can run `hash -r` and `fastfetch` in Foot and review the result.
 
 ## Owner instruction and authorization
 
@@ -25,6 +27,47 @@ format variables, refine spacing and palette circles, and retain battery status.
 Keep the source in the repository, preserve installed files before deployment,
 verify at least the six selected light/dark theme accents and fallback behavior,
 check command output in a terminal and document recovery. Review and publish.
+
+## Result, verification and recovery
+
+Fastfetch's built-in Arch ASCII logo is retained and its two colors, the title
+and the keys now use the active MyArch accent. The small
+[launcher](../../config/fastfetch/bin/fastfetch) reads the validated accent
+from `theme-colors.json` on every invocation and executes `/usr/bin/fastfetch`.
+A missing, unreadable or invalid palette leaves Fastfetch's own colors in
+place. User-provided arguments follow the defaults, so explicit color options
+can override them. Direct `/usr/bin/fastfetch` calls bypass the launcher.
+The Bash PATH already includes `~/.local/bin`; existing Bash sessions that
+cached the old binary can run `hash -r` or open a new terminal.
+
+The [native configuration](../../config/fastfetch/config.jsonc) uses the built-in
+Arch logo, adds top and right spacing, shortens CPU and GPU details, displays
+battery percentage and status, and shows five color circles. The built-in
+Colors circle mode always emits eight circles, so the five circles use native
+custom-format color markers instead. The reference image was not imported.
+[Fastfetch Colors documentation](https://github.com/fastfetch-cli/fastfetch/wiki/Modules-Colors)
+
+Three focused tests passed on Fastfetch 2.72.0, including all six paired theme
+accents, absent or malformed palette fallback, plain output and explicit logo
+color overrides. The installed launcher and configuration matched the repository
+copies, and a live invocation emitted the current accent and five circles.
+Physical visual review in Foot remains open.
+
+The full `python -m unittest discover -s tests -v` run was interrupted with
+exit 143 during the video wallpaper test, so it has no final suite total. Before
+interruption, it recorded the previously observed compact notification focus
+failure and Island font-family mismatch, three missing Minflair prerequisites
+as skips, and 84 passes in the straight-bar Qt preview. The video wallpaper
+test passed when rerun with an isolated runtime directory and unavailable audio
+servers. No cause for the interruption was established. `git diff --check`
+passed. Review found no blocking issue in this Fastfetch change.
+
+The preceding configuration was backed up at
+`~/.local/state/myarchlinux/backups/fastfetch-theme-t84yna8r/config.jsonc`.
+No launcher existed at `~/.local/bin/fastfetch` before deployment. To recover,
+compare both installed files for subsequent personal edits, preserve any such
+edits, restore the backed-up config and remove or move the launcher. A Bash
+session may need `hash -r` to forget the previous command path.
 
 # Previous round — Fastfetch reference layout
 

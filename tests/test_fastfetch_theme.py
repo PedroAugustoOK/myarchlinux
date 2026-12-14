@@ -1,0 +1,74 @@
+"""Checks for the theme-aware Fastfetch launcher and native configuration."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import tomllib
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+LAUNCHER = ROOT / "config/fastfetch/bin/fastfetch"
+CONFIG = ROOT / "config/fastfetch/config.jsonc"
+THEMES = ROOT / "experiments/visual/straight-bar/appearance/themes"
+
+
+@unittest.skipUnless(Path('/usr/bin/fastfetch').is_file(), 'fastfetch is unavailable')
+class FastfetchThemeTest(unittest.TestCase):
+    def invoke(self, config_home, *args):
+        env = os.environ.copy()
+        env.pop('NO_COLOR', None)
+        env['XDG_CONFIG_HOME'] = str(config_home)
+        return subprocess.run([str(LAUNCHER), '--config', str(CONFIG), *args],
+                              env=env, capture_output=True, check=True).stdout
+
+    def test_all_six_theme_accents_reach_arch_logo_and_labels(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config_home = Path(tmp)
+            target = config_home / 'myarchlinux/theme-colors.json'
+            target.parent.mkdir()
+            for family in ('lula', 'oraculo', 'veredas'):
+                for mode in ('light', 'dark'):
+                    with self.subTest(theme=f'{family}-{mode}'):
+                        with (THEMES / f'{family}-{mode}/colors.toml').open('rb') as f:
+                            accent = tomllib.load(f)['accent']
+                        target.write_text(json.dumps({'colors': {'accent': accent}}))
+                        output = self.invoke(config_home, '--pipe', 'false')
+                        rgb = tuple(int(accent[i:i + 2], 16) for i in (1, 3, 5))
+                        escape = ('38;2;%d;%d;%d' % rgb).encode()
+                        self.assertGreater(output.count(escape), 3)
+                        label_output = self.invoke(config_home, '--pipe', 'false',
+                                                   '--logo', 'none', '--structure', 'os')
+                        self.assertIn(escape, label_output)
+                        self.assertIn(b'CPU', output)
+                        self.assertNotIn(b'%%', output)
+
+    def test_missing_or_invalid_theme_falls_back_and_arguments_work(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config_home = Path(tmp)
+            self.assertIn(b'fastfetch', self.invoke(config_home, '--version').lower())
+            target = config_home / 'myarchlinux/theme-colors.json'
+            target.parent.mkdir()
+            for content in ('{', '{"colors": null}', '{"colors":{"accent":"red"}}'):
+                target.write_text(content)
+                output = self.invoke(config_home, '--logo', 'none', '--pipe', 'true')
+                self.assertIn(b'CPU', output)
+                self.assertEqual(output.count('●'.encode()), 5)
+                self.assertNotIn(b'JsonConfig Error', output)
+
+    def test_plain_output_and_explicit_logo_color_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            target = home / 'myarchlinux/theme-colors.json'
+            target.parent.mkdir()
+            target.write_text('{"colors":{"accent":"#537b3f"}}')
+            plain = self.invoke(home, '--pipe', 'true', '--logo', 'none')
+            self.assertNotRegex(plain, rb'\x1b\[(?:38;|3[0-7]m|9[0-7]m)')
+            overridden = self.invoke(home, '--pipe', 'false', '--structure', 'title',
+                                     '--logo-color-1', '#010203')
+            self.assertIn(b'38;2;1;2;3', overridden)
+
+
+if __name__ == '__main__':
+    unittest.main()

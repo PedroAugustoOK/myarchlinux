@@ -59,14 +59,25 @@ windows load the changes.
 
 ## Fastfetch
 
-The [Fastfetch configuration](../../config/fastfetch/config.jsonc) displays
-system, session and hardware information in three groups with Nerd Font icons,
-terminal palette colors and palette circles. The default distribution logo
-is not configured or replaced. Missing information is omitted by Fastfetch;
-the terminal's Nerd Font fallback supplies the icons. Run `fastfetch` in Foot
-to see it. The configuration does not run Fastfetch automatically.
+The [Fastfetch configuration](../../config/fastfetch/config.jsonc) groups
+system, session and hardware details, with Nerd Font icons, a compact battery
+status and five terminal palette circles. It uses Fastfetch's built-in Arch
+ASCII logo. The [launcher](../../config/fastfetch/bin/fastfetch) reads the
+active MyArch accent from `~/.config/myarchlinux/theme-colors.json` at every
+invocation and applies it to the logo, title and labels. If the theme file is
+unavailable or invalid, the native configured colors remain. The launcher
+executes `/usr/bin/fastfetch` and preserves user arguments; direct calls to that
+path bypass theme accent injection. Redirected or plain output uses Fastfetch's
+normal color behavior.
 
-The file was installed at `~/.config/fastfetch/config.jsonc` without replacing
-an existing configuration. To revert, compare the installed file for later
-personal edits, preserve those edits if needed, and move or remove the file.
-The [active round](current-task.md) records verification and visual review.
+Run `fastfetch` in Foot to see the result. The launcher is installed in
+`~/.local/bin`, which the user Bash configuration puts on PATH. In an existing
+Bash session that already ran the system binary, run `hash -r` or open a new
+terminal. The configuration does not run Fastfetch automatically.
+
+The previous configuration is preserved at
+`~/.local/state/myarchlinux/backups/fastfetch-theme-t84yna8r/config.jsonc`.
+To revert, compare the installed configuration and launcher for later personal
+edits, preserve any changes, restore the saved config and remove or move
+`~/.local/bin/fastfetch`. Run `hash -r` in Bash if needed. The
+[active round](current-task.md) records validation and visual review.
