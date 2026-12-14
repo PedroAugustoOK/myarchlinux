@@ -61,8 +61,9 @@ windows load the changes.
 
 The [Fastfetch configuration](../../config/fastfetch/config.jsonc) groups
 system, session and hardware details, with Nerd Font icons, a compact battery
-status and five terminal palette circles. The selected Arch ASCII logo is the
-`arch3` variant included with Fastfetch 2.72.0. The previous project-drawn
+status and five terminal palette circles. The owner-provided Braille
+[Arch logo](../../config/fastfetch/owner-arch-logo.txt) is installed at
+`~/.config/fastfetch/owner-arch-logo.txt`. The previous project-drawn
 [logo](../../config/fastfetch/arch-logo.txt) remains installed at
 `~/.config/fastfetch/arch-logo.txt`. The [launcher](../../config/fastfetch/bin/fastfetch) reads the
 active MyArch accent from `~/.config/myarchlinux/theme-colors.json` at every
@@ -94,3 +95,9 @@ The preceding configuration, which selects the project-drawn logo, is saved at
 `~/.local/state/myarchlinux/backups/fastfetch-detailed-7x0y3wjq/config.jsonc`.
 To restore it, compare the installed configuration and the retained logo file
 for later personal changes, preserve them and restore the saved configuration.
+
+The configuration preceding the owner-provided logo is saved at
+`~/.local/state/myarchlinux/backups/fastfetch-owner-logo-vdqxp5co/config.jsonc`.
+To restore it, compare the installed configuration and owner-provided logo for
+later personal edits, preserve those changes, restore the saved config, and
+move or remove the artwork after checking for other consumers.

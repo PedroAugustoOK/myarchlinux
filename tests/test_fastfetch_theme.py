@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -17,6 +18,9 @@ THEMES = ROOT / "experiments/visual/straight-bar/appearance/themes"
 @unittest.skipUnless(Path('/usr/bin/fastfetch').is_file(), 'fastfetch is unavailable')
 class FastfetchThemeTest(unittest.TestCase):
     def invoke(self, config_home, *args):
+        logo_dir = config_home / '.config/fastfetch'
+        logo_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / 'config/fastfetch/owner-arch-logo.txt', logo_dir / 'owner-arch-logo.txt')
         env = os.environ.copy()
         env['HOME'] = str(config_home)
         env.pop('NO_COLOR', None)
@@ -41,7 +45,7 @@ class FastfetchThemeTest(unittest.TestCase):
                         self.assertGreater(output.count(escape), 3)
                         logo = self.invoke(config_home, '--pipe', 'false', '--structure', 'break')
                         self.assertIn(escape, logo)
-                        self.assertIn(b',.-+-..', logo)
+                        self.assertIn('⣠⠟⠋⠁'.encode(), logo)
                         self.assertNotIn(b'$1', logo)
                         label_output = self.invoke(config_home, '--pipe', 'false',
                                                    '--logo', 'none', '--structure', 'os')
@@ -73,17 +77,22 @@ class FastfetchThemeTest(unittest.TestCase):
             plain = self.invoke(home, '--pipe', 'true', '--logo', 'none')
             self.assertNotRegex(plain, rb'\x1b\[(?:38;|3[0-7]m|9[0-7]m)')
             plain_logo = self.invoke(home, '--pipe', 'true', '--structure', 'break')
-            self.assertIn(b',.-+-..', plain_logo)
+            self.assertIn('⣠⠟⠋⠁'.encode(), plain_logo)
             self.assertNotIn(b'$1', plain_logo)
+            art = (ROOT / 'config/fastfetch/owner-arch-logo.txt').read_text().splitlines()
+            self.assertEqual(len(art), 13)
+            for line in art:
+                self.assertTrue(line.startswith('$1'))
+                self.assertIn(line[2:].encode(), plain_logo)
             layout = self.invoke(home, '--pipe', 'true').decode()
             for label in ('CPU', 'Battery'):
                 row = next(line for line in layout.splitlines() if label in line)
-                self.assertGreaterEqual(row.index(label), 41)
+                self.assertGreaterEqual(row.index(label), 32)
             overridden = self.invoke(home, '--pipe', 'false', '--structure', 'title',
                                      '--logo-color-1', '#010203')
             self.assertIn(b'38;2;1;2;3', overridden)
             builtin = self.invoke(home, '--pipe', 'true', '--structure', 'break', '--logo', 'arch')
-            self.assertNotIn(b',.-+-..', builtin)
+            self.assertNotIn('⣠⠟⠋⠁'.encode(), builtin)
             self.assertGreater(len(builtin), 500)
 
 

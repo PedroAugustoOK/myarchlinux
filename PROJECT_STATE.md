@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Fastfetch layout.** A detailed Arch ASCII logo and information labels
+- **Fastfetch layout.** The owner-provided Braille Arch logo and information labels
   follow the active MyArch accent at each invocation. CPU and GPU rows are
   shorter, and the footer shows five palette circles. Six theme accents and
   fallback behavior passed focused checks; physical review in Foot remains

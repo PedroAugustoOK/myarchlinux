@@ -1,9 +1,11 @@
 # Current task — Owner-provided Arch logo for Fastfetch
 
 - **Round** `fastfetch-owner-arch-logo`
-- **Status** Authorized; plan ready for publication.
+- **Status** Completed and deployed; physical visual review remains open.
 - **Comparison base** `5ffa3e58988c6dea966b6059c9c164f60f71acd7` on `main`
-- **Next action** Publish the plan, apply the supplied logo and verify it.
+- **Published plan** `3042720` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** The owner can run `fastfetch` in Foot and review the supplied logo.
 
 ## Owner instruction and authorization
 
@@ -34,6 +36,39 @@ information modules or launcher. Verify font coverage, theme accents, plain
 output, layout and logo overrides. Back up and compare installed files before
 deployment, document recovery, run relevant checks and publish. Physical visual
 review remains with the owner.
+
+## Result, verification and recovery
+
+The [user-provided artwork](../../config/fastfetch/owner-arch-logo.txt) is
+installed at `~/.config/fastfetch/owner-arch-logo.txt`. Its 13 rows of 28
+Braille characters match the instruction above exactly after removing the
+Fastfetch `$1` color marker from each line. The existing launcher applies the
+current MyArch accent when Fastfetch starts. The configuration, launcher and
+information modules otherwise retain their previous behavior.
+
+Focused tests passed for all six paired theme accents, plain output, missing or
+invalid theme fallback, alignment and user-specified logo and color overrides.
+They checked the presence of every complete artwork row in Fastfetch output.
+On the development system, all 33 distinct Braille characters had a width of
+one cell according to `wcwidth`, and fontconfig found Adwaita Mono with coverage
+for the Braille range. The installed files matched the repository and a live
+Fastfetch invocation emitted the artwork in the current theme accent. Actual
+physical font rendering and appearance in Foot remain for the owner to review.
+
+The full `python -m unittest discover -s tests -v` run used an isolated runtime
+and unavailable audio servers. It reported 165 tests, two failures and three
+skips: the previously recorded compact notification focus and Island font
+family mismatches, and unavailable Minflair prerequisites. The straight-bar
+preview passed 84 cases. `git diff --check` passed. Review found no blocking
+issue in this logo change.
+
+The previous configuration is saved at
+`~/.local/state/myarchlinux/backups/fastfetch-owner-logo-vdqxp5co/config.jsonc`.
+No file existed at the new artwork destination before deployment. To restore,
+compare the installed configuration and new artwork for subsequent edits,
+preserve any changes, restore the saved configuration, and remove or move the
+artwork after checking for other consumers. The previously retained project logo
+and theme-aware launcher were not replaced.
 
 # Previous round — Detailed Arch ASCII logo for Fastfetch
 
