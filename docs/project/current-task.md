@@ -1,4 +1,36 @@
-# Current task — Owner-provided Arch logo for Fastfetch
+# Current task — Theme-colored image logo for Fastfetch
+
+- **Round** `fastfetch-image-logo`
+- **Status** Authorized; plan ready for publication.
+- **Comparison base** `b397c6880f06aa89b41d959839857ba14bb92047` on `main`
+- **Next action** Publish this plan, implement and verify the image logo.
+
+## Owner instruction and authorization
+
+> cheguei a conclusão de que não quero logo com ascii, o que seria bom? um png? com um arquivo de imagem é possível fazer com que a logo mude de cor pelo tema? 
+>
+> Você consegue colocar uma logo em alta qualidade?
+
+The owner requests a high-quality image instead of character art and asks for
+it to follow the active theme. The notebook already has the official Arch SVG
+in the Arch `filesystem` package. Use it as the runtime source rather than
+copying third-party artwork into the repository; preserve its proportions and
+trademark declaration. The Arch artwork and trademark policy are documented at
+https://archlinux.org/art/ and https://terms.archlinux.org/docs/trademark-policy/.
+
+## Plan
+
+Rasterize the system SVG to a transparent high-resolution PNG tinted with the
+current validated theme accent. Cache generated images by source and color;
+use the existing ImageMagick dependency. Use Fastfetch's Sixel support in Foot,
+and preserve sensible behavior when graphics, the theme, the source, or the
+converter are unavailable and when the user overrides the logo or redirects
+output. Test theme changes, output protocol, transparency, cache invalidation,
+user arguments and private Foot/Wayland rendering. Preserve the installed
+configuration and launcher before deployment, document recovery, review and
+publish. Physical visual acceptance remains with the owner.
+
+# Previous round — Owner-provided Arch logo for Fastfetch
 
 - **Round** `fastfetch-owner-arch-logo`
 - **Status** Completed and deployed; physical visual review remains open.
