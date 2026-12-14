@@ -1,4 +1,27 @@
-# Current task — Center Omaview on its opening monitor
+# Current task — Browser theme integration study
+
+- **Round** `browser-theme-pilot`
+- **Status** Authorized for investigation and private verification
+- **Comparison base** `9eea859dc2e7f97a65f914a88c6ef341b3177381` on `main`
+- **Next action** Compare Omarchy's method with the installed Helium and test the browser behavior in a disposable profile.
+
+## Owner instruction
+
+> agora vamos fazer a integração dos navegadores com os temas do arch. Como podemos fazer isso? Como o omarchy faz?
+
+## Plan
+
+Inspect the current Omarchy theme scripts and the notebook's browser and
+theme adapters. Verify whether Helium accepts Chromium's policy and whether
+the interface recolors when the policy is refreshed in a private profile.
+Compare that with the unprivileged startup color. Use a private Wayland
+server and a temporary policy mount for verification. Document the observed
+behavior and the recommended MyArch integration, including the scope of the
+browser policy and the distinction between browser appearance and website
+preferences. The private study precedes a decision on whether the live
+browser should let MyArch manage its appearance.
+
+# Previous round — Center Omaview on its opening monitor
 
 - **Round** `omaview-responsive-window`
 - **Status** Completed and deployed.
