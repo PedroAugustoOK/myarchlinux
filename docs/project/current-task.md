@@ -1,9 +1,11 @@
 # Current task — Hyprland shadows for light themes
 
 - **Round** `hyprland-light-theme-shadows`
-- **Status** Authorized
+- **Status** Completed and deployed
 - **Comparison base** `67117b06aa18f717d2a81e18473d09571f73a607` on `main`
-- **Next action** Implement and verify light-theme shadow removal.
+- **Published plan** `72b7ebdb85cb8371b7df0aedb5c431bd1ad14bc8` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** Review the light-theme windows in normal use.
 
 ## Owner instruction and authorization
 
@@ -20,6 +22,34 @@ files usable. Check switching, reload behavior and failure handling in
 isolated tests, deploy the changed files with backups, and verify the current
 light theme and a dark/light switch in the live session. Publish recovery and
 results.
+
+## Result, verification and recovery
+
+Hyprland reported `decoration:shadow:enabled = true` on the active Veredas
+Light theme before the change. The theme adapter now publishes its validated
+mode and sets the shadow with the border update. Light mode disables the
+shadow, while dark mode enables the previously configured shadow. The system
+theme module reads the saved mode on reload and leaves its default in place
+for older palette files without a mode.
+
+Fifteen theme tests and three browser adapter tests passed. The private
+Hyprland configuration probe passed theme switching, both light and dark
+shadow values after configuration reload, and its existing override and
+recovery checks. Its Quickshell log also reported a `BarPanelSurface`
+implicit-height binding loop during startup. In the live session, the theme
+IPC switched from Veredas Light to Veredas Dark and back, reporting the
+Hyprland adapter applied for both. The effective shadow setting was true
+on dark and false on light. Veredas Light is active. The installed helper
+and system theme module matched the reviewed repository copies.
+
+The prior installed files are preserved in
+`/var/backups/myarch-shadow/light-f_asrmto/`. To recover the previous
+behavior, compare each saved file against the installed file and preserve
+subsequent edits, then restore `straight-bar/apply_theme.py` and
+`hyprland/defaults/theme.lua` to their corresponding paths below
+`/usr/local/share/myarchlinux/experiments/visual/`. Reload the compositor
+configuration and reapply the active theme. Personal Hyprland design modules
+load after the system theme module and can override its reload setting.
 
 # Previous round — Visual coherence across the straight bar and shell surfaces
 

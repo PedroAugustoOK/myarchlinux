@@ -22,6 +22,10 @@ update the shell until the next reload. If the query fails, the shell retains
 its last values, or uses the Sharp fallback on startup.
 
 Colors follow the theme and can have different active, inactive and bar roles.
-Hyprland shadows, blur and opacity are not synchronized with Quickshell surfaces.
+The theme adapter disables Hyprland window shadows for light palettes and
+enables the existing shadow on dark palettes. The mode is restored when the
+compositor configuration reloads. A personal design module can override that
+reload setting. Blur and opacity remain configured in the design module.
+Hyprland window decorations and Quickshell surfaces have separate rendering.
 Controls inside a panel can have their own shapes. A complete Rounded preset,
 including clipping, shadows and specific visual choices, remains future work.

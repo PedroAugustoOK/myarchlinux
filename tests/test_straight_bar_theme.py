@@ -16,6 +16,37 @@ PALETTE = {"foreground": "#e9e1f1", "frame": "#1d1b25", "accent": "#cbb8f4", "bo
 
 
 class ThemeTest(unittest.TestCase):
+    def test_shadow_follows_mode_and_persists_in_published_palette(self):
+        spec = importlib.util.spec_from_file_location("shadow_theme_helper", ROOT / "apply_theme.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as directory:
+            env = {"HOME": directory, "MYARCH_THEME_TEST_NO_RETINT": "1"}
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(module.subprocess, "run",
+                                      return_value=subprocess.CompletedProcess([], 0, "ok\n", "")) as run:
+                for mode, expected in (("light", "false"), ("dark", "true")):
+                    self.assertTrue(module.apply({**PALETTE, "mode": mode})["ok"])
+                    self.assertIn("enabled = " + expected, run.call_args.args[0][2])
+                    saved = json.loads((Path(directory) / ".config/myarchlinux/theme-colors.json").read_text())
+                    self.assertEqual(saved["mode"], mode)
+
+    def test_shadow_reload_uses_published_mode_and_accepts_old_palettes(self):
+        script = ROOT.parent / "hyprland/defaults/theme.lua"
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "myarchlinux"
+            config.mkdir()
+            probe = ('hl = {config = function(x) if x.decoration then '
+                     'print(tostring(x.decoration.shadow.enabled)) end end}; dofile(arg[1])')
+            env = {**os.environ, "XDG_CONFIG_HOME": directory}
+            for payload, expected in (({"version": 1, "mode": "light", "colors": {}}, "false"),
+                                      ({"version": 1, "mode": "dark", "colors": {}}, "true"),
+                                      ({"version": 1, "colors": {}}, "")):
+                (config / "theme-colors.json").write_text(json.dumps(payload))
+                result = subprocess.run(["lua", "-e", probe, str(script)], env=env,
+                                        capture_output=True, text=True, check=True)
+                self.assertEqual(result.stdout.strip(), expected)
+
     def test_catalog_validates_and_generated_data_is_current(self):
         module_path = ROOT / "appearance/generate_theme_catalog.py"
         spec = importlib.util.spec_from_file_location("theme_catalog", module_path)

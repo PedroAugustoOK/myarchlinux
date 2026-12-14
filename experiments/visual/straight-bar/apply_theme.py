@@ -226,7 +226,8 @@ def apply(palette):
         if foot_palette["ansi"]:
             legacy_colors["footAnsi"] = foot_palette["ansi"]
     colors = json.dumps(legacy_colors).encode()
-    semantic = json.dumps({"version": 1, "colors": {key: palette[key] for key in semantic_keys if key in palette},
+    semantic = json.dumps({"version": 1, "mode": palette.get("mode", "dark"),
+                           "colors": {key: palette[key] for key in semantic_keys if key in palette},
                            "ansi": ansi}).encode()
     foot_colors = ("".join(
         f"{setting_name}={foot_palette[key][1:]}\n" for key, setting_name in
@@ -300,7 +301,9 @@ def apply(palette):
                 + active_border + ' end '
                 'if not style.keep_inactive_border then col.inactive_border = '
                 + inactive_border + ' end '
-                'if next(col) then hl.config({ general = { col = col } }) end'
+                'local config = { decoration = { shadow = { enabled = '
+                + ('false' if palette.get("mode") == "light" else 'true') + ' } } } '
+                'if next(col) then config.general = { col = col } end hl.config(config)'
             )
             result = subprocess.run(["hyprctl", "eval", expression], capture_output=True, text=True, timeout=5)
             if result.returncode or result.stdout.strip() != "ok":

@@ -710,6 +710,17 @@ def run(labwc_root, render_node):
                 and "pop" not in item.get("tags", [])), None))
             print("Private window unpinned and returned to tiling")
 
+            semantic = theme_dir / "theme-colors.json"
+            semantic.write_text(json.dumps({"version": 1, "mode": "light", "colors": {}}))
+            assert command("hyprctl", "reload") == "ok"
+            wait_for("light-theme shadows disabled",
+                     lambda: option("decoration:shadow:enabled")["bool"] is False)
+            semantic.write_text(json.dumps({"version": 1, "mode": "dark", "colors": {}}))
+            assert command("hyprctl", "reload") == "ok"
+            wait_for("dark-theme shadows restored",
+                     lambda: option("decoration:shadow:enabled")["bool"] is True)
+            print("Theme mode restores shadow setting after compositor reload")
+
             # Changing theme data alone must not reload the compositor or restart the bar.
             theme_file.write_text(json.dumps({"accent": "#89d7b5", "border": "#456d5d"}))
             time.sleep(0.3)

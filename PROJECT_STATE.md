@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Light-theme window shadows.** Hyprland window shadows are disabled for
+  light palettes and enabled for dark palettes. The setting follows theme
+  switches and is restored on compositor configuration reload. See the
+  [active round](docs/project/current-task.md) for verification and recovery.
+
 - **Straight-bar visual coherence.** The first design pass aligns system
   icons, menu order, typography and spacing across the bar and frequently used
   surfaces. The [visual review](docs/visual/straight-bar/visual-coherence.md)

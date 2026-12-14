@@ -23,6 +23,8 @@ No automatic rollback can promise to undo every external side effect.
 
 The Hyprland adapter respects [personal border colors](../../../project/hyprland/theme.md)
 when changing a theme and when applying it again at shell startup.
+It disables window shadows in light mode and enables them in dark mode.
+The selected mode is saved with the semantic palette for compositor reloads.
 
 ## Directory themes and Omarchy compatibility
 
