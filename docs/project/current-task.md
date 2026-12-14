@@ -1,4 +1,21 @@
-# Current task — Centered Quickshell top controls
+# Current task — Restore the previous top bar
+
+- **Round** `restore-previous-top-bar`
+- **Status** Authorized
+- **Comparison base** `6fe7ead1eb635bed65d81cfb80ec7179f571b877` on `main`
+- **Next action** Restore the pre-redesign bar and deploy it.
+
+## Owner instruction
+
+> volte atrás nessas modificações, tudo antes do ultimo prompt.
+
+Restore the bar, menu, shell behavior and visual reference documentation
+from the revision before the centered-bar request, `84dae82`. Preserve
+the earlier wallpaper and package work. Compare the installed shell with
+the current revision, back it up, deploy the previous bar, verify the
+running shell and publish the result.
+
+# Previous round — Centered Quickshell top controls
 
 - **Round** `centered-quickshell-controls`
 - **Status** Deployed and verified.
