@@ -1,4 +1,32 @@
-# Current task — Wallpaper gallery loading and transitions
+# Current task — Centered Quickshell top controls
+
+- **Round** `centered-quickshell-controls`
+- **Status** Authorized
+- **Comparison base** `84dae8216d09c8a94f84f1277756b09fa70ceba8` on `main`
+- **Next action** Adapt the live top bar to the centered visual reference.
+
+## Owner instruction
+
+> em Downloads tem uma prévia do que eu quero que você faça com o quickshell.
+> Só não modifique a logo do arch
+
+Use the visual file `~/Downloads/fastfetch e blur.png` as the working
+reference. The other recent download, `Omarchy-WiFi-Codex.zip`, is a
+wireless engineering guide and contains no bar mockup. The image shows
+three centered top controls over the wallpaper. Apply that composition
+to the existing Quickshell bar. Preserve the Arch glyph, typography and
+color treatment, and use the active MyArch palette for the surrounds.
+The reference's terminal, hostname, artwork and wallpaper are contextual
+and are left outside this change.
+
+Use the existing menu, clock and Wi-Fi controls in the centered
+composition. Keep workspaces and secondary controls reachable, including
+the existing right-click radio and audio actions. Preserve keyboard
+access, theme contrast and panel interactions. Verify the primary layout
+and expanded states in Qt and a private Wayland session, then preserve
+an installed-shell recovery snapshot, deploy and publish.
+
+# Previous round — Wallpaper gallery loading and transitions
 
 - **Round** `wallpaper-gallery-loading-transition`
 - **Status** Deployed and verified.
