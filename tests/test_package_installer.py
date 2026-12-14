@@ -135,7 +135,8 @@ class PackageInstallerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             home = root / "user"
-            with patch.dict(os.environ, FLATPAK_USER_DIR=str(home)):
+            with patch.dict(os.environ, FLATPAK_USER_DIR=str(home), LC_ALL="pt_BR.UTF-8",
+                            LANGUAGE="pt_BR:pt"):
                 try:
                     backend.open_installation()
                 except backend.FlatpakError as error:
@@ -159,6 +160,7 @@ class PackageInstallerTest(unittest.TestCase):
                                    check=True, capture_output=True, timeout=15)
                 backend.command("remote-add", "--no-gpg-verify", "fixture", (root / "repo").as_uri())
                 self.assertEqual(backend.catalog()["rows"][0]["target"], target)
+                self.assertEqual(backend.catalog(fresh=True)["rows"][0]["target"], target)
                 self.assertEqual(backend.details(target)["sockets"], "wayland")
                 rows = backend.transaction([target])
                 self.assertEqual([row["kind"] for row in rows], ["runtime", "app"])

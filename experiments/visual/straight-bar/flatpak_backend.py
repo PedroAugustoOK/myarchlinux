@@ -1,6 +1,7 @@
 """Read and resolve Flatpak applications in the current user's installation."""
 
 import json
+import os
 import re
 import subprocess
 import time
@@ -36,10 +37,10 @@ def open_installation():
         raise FlatpakError(error.message) from error
 
 
-def command(*args):
+def command(*args, env=None):
     try:
         result = subprocess.run([FLATPAK, "--user", *args], check=False, capture_output=True,
-                                text=True, encoding="utf-8", errors="replace", timeout=60)
+                                text=True, encoding="utf-8", errors="replace", timeout=60, env=env)
     except subprocess.TimeoutExpired as error:
         raise FlatpakError("O Flatpak demorou para responder. Tente novamente.") from error
     except FileNotFoundError as error:
@@ -68,15 +69,17 @@ def catalog(fresh=False):
         raise FlatpakError(error.message) from error
     args = ("remote-ls", "--app", "--arch=" + flatpak.get_default_arch(), "--json",
             "--columns=name,description,application,version,branch,arch,origin")
+    # Flatpak derives JSON keys from translated column labels.
+    env = dict(os.environ, LC_ALL="C.UTF-8")
     if fresh:
-        data = json.loads(command(*args) or "[]")
+        data = json.loads(command(*args, env=env) or "[]")
     else:
         try:
-            data = json.loads(command(*args, "--cached") or "[]")
+            data = json.loads(command(*args, "--cached", env=env) or "[]")
         except FlatpakError:
             data = []
         if not data:
-            data = json.loads(command(*args) or "[]")
+            data = json.loads(command(*args, env=env) or "[]")
     rows = []
     for row in data:
         repository, name = row["origin"], row["application_id"]

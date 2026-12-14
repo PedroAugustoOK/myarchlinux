@@ -9,8 +9,9 @@ maps the design, tests and evidence.
 - **Package installer.** The owner verified official fastfetch and AUR
   Spotify installation. Flatpak uses signed Flathub in the user account,
   with locally searchable app metadata, runtime and permission details,
-  and a native transaction review without sudo. Keyboard navigation and
-  the floating terminal apply to all three routes. The cyan close cue
+  and a native transaction review without sudo. A catalog locale fix
+  restored name and ID search in the live Portuguese session. Keyboard
+  navigation and the floating terminal apply to all three routes. The cyan close cue
   appears when the terminal is ready for a key. See the
   [installer guide](docs/visual/straight-bar/installer-menu/README.md) and
   [active round](docs/project/current-task.md) for verification and recovery.

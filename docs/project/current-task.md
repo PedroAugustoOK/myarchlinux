@@ -1,9 +1,11 @@
 # Current task — Flatpak search in localized sessions
 
 - **Round** `flatpak-localized-search`
-- **Status** Authorized
+- **Status** Deployed and verified.
 - **Comparison base** `069f1ce9e2c9f066736bfce204c968e5b900c15c` on `main`
-- **Next action** Apply and verify the Flatpak catalog parsing correction.
+- **Published plan** `3361df2f1b987c02e2a96bcf9b7eb8df989c6428` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner can resume installing their chosen Flatpak from the central menu.
 
 ## Owner instruction
 
@@ -22,6 +24,31 @@ Flatpak fixture in a localized environment. Test the real Flathub search
 and install review on the live Portuguese shell and keep any test
 installation private. Deploy the corrected helper with a recovery copy,
 verify the installed version and publish the result.
+
+## Result, verification and review
+
+Flatpak 1.18.6 translates its table headers before using them as JSON
+member names. The catalog subprocess now uses `C.UTF-8` for both cached
+and fresh results. This gives the parser stable field names and preserves
+UTF-8 app metadata. The shell and the native install transaction retain
+the session locale. [Flatpak table translation](https://github.com/flatpak/flatpak/blob/1.18.6/app/flatpak-table-printer.c#L150-L164) ·
+[JSON serialization](https://github.com/flatpak/flatpak/blob/1.18.6/app/flatpak-table-printer.c#L682-L709)
+
+The existing private native integration test reproduced the `'origin'`
+failure under `pt_BR.UTF-8` before the patch. After the patch it verified
+cached and fresh catalogs, metadata, review validation and a real
+fixture app with its runtime. All 13 package installer tests passed,
+along with Ruff, Python compilation and `git diff --check`.
+The installed helper returned 3,574 Flathub results in the running
+Portuguese Quickshell environment. Verified by keyboard in the live
+window, search by name and exact ID found VLC and opened its installation
+review. The live user store was unchanged by the test.
+
+The running shell starts the updated Python helper at its existing path,
+so deployment required no shell restart. The previous helper is backed up
+at `/usr/local/share/myarchlinux/resource-backups/flatpak-locale-nlaiibq4/flatpak_backend.py`.
+Compare for later changes before atomically restoring it to the installed
+shell directory. Reopen the Flatpak panel to load the restored helper.
 
 # Previous round — Flatpak installer and terminal colors
 

@@ -18,8 +18,10 @@ connects official Arch, locally indexed AUR and user Flatpak catalogs to
 GUI-reviewed installation in a floating terminal with a colored one-key
 exit cue. The owner verified official and AUR installation. Flatpak's
 native dependency resolution and installation were tested in a private
-user store. Physical review of Flatpak, paging, search and the layout
-remains open. Removal, upgrades and recovery orchestration remain future work.
+user store. The localized catalog failure was fixed and the Portuguese
+live search reached the VLC review. Physical review of Flatpak installation,
+paging and layout remains open. Removal, upgrades and recovery orchestration
+remain future work.
 
 The [folder-color round](docs/project/current-task.md) connects the six theme
 accents to Colloid folder-only variants while inheriting all other icons from
