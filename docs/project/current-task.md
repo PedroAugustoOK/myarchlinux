@@ -1,4 +1,27 @@
-# Current task — Visual coherence across the straight bar and shell surfaces
+# Current task — Hyprland shadows for light themes
+
+- **Round** `hyprland-light-theme-shadows`
+- **Status** Authorized
+- **Comparison base** `67117b06aa18f717d2a81e18473d09571f73a607` on `main`
+- **Next action** Implement and verify light-theme shadow removal.
+
+## Owner instruction and authorization
+
+> os temas claros possuem uma sombra extera nas janelas do hyprland? Se sim, remova.
+
+## Plan
+
+The running compositor reports its window shadow enabled. Connect the
+existing theme mode to Hyprland's shadow setting, with disabled shadows for
+light palettes and the existing enabled default for dark palettes. Save the
+mode alongside the published semantic colors so the system theme module can
+restore the setting on a compositor configuration reload. Keep older color
+files usable. Check switching, reload behavior and failure handling in
+isolated tests, deploy the changed files with backups, and verify the current
+light theme and a dark/light switch in the live session. Publish recovery and
+results.
+
+# Previous round — Visual coherence across the straight bar and shell surfaces
 
 - **Round** `shell-visual-coherence`
 - **Status** Design pass completed and ready for visual review
