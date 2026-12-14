@@ -1,4 +1,35 @@
-# Current task — Package installer refinement
+# Current task — Package browsing and keyboard navigation
+
+- **Round** `package-browsing`
+- **Status** Prepared
+- **Comparison base** `8b7879ca2649ebe8149c212c2a2f9b9a5bb95ce6` on `main`
+- **Next action** Implement and verify local AUR browsing, refined navigation and the persistent transaction terminal.
+
+## Owner instruction
+
+> O terminal não precisa fechar sozinho.
+> O design ainda precisa de polidez.
+>
+> Os pacotes demoram a carregar, as vezes falham.
+> A lomoção com o teclado ainda parece fraca.
+
+The owner supplied two screenshots of the AUR window. The first shows a
+`po` search rejected as too broad. The second shows `test` results and a
+package still waiting for details. The earlier standalone correction about
+terminal lifetime repeats the instruction above.
+
+Keep the dedicated floating terminal open until the user closes it.
+Retain GUI confirmation and sudo-only authentication. Use the public
+AUR metadata archive to provide a locally searchable catalog and immediate
+details after the first refresh, with atomic cache replacement and usable
+stale data during network failures. Retain fresh network validation at
+installation review. Cover broad and failed searches and refine the
+installer header, result rows, metadata and states. Provide keyboard
+paging, direct list and detail movement, review and return shortcuts that
+work through the normal session. Test in isolation, back up the deployed
+shell and publish verification and recovery.
+
+# Previous round — Package installer refinement
 
 - **Round** `package-installer-refinement`
 - **Status** Deployed and verified. Owner review of the revised flow is pending.
