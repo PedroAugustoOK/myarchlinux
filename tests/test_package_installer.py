@@ -1,16 +1,23 @@
 """Exercise package planning and handoff without mutating the host."""
 
+import gzip
 import importlib.util
+import io
+import json
+import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import URLError
 
 SCRIPT = Path(__file__).resolve().parents[1] / "experiments/visual/straight-bar/package_installer.py"
 SPEC = importlib.util.spec_from_file_location("package_installer", SCRIPT)
 installer = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(installer)
+with patch.object(sys, "path", [str(SCRIPT.parent), *sys.path]):
+    SPEC.loader.exec_module(installer)
 
 
 class PackageInstallerTest(unittest.TestCase):
@@ -21,6 +28,43 @@ class PackageInstallerTest(unittest.TestCase):
             entries = installer.official_catalog()
         self.assertEqual([(row["repository"], row["installed"], row["summary"]) for row in entries],
                          [("first", "1-1", "Widget utility"), ("second", "1-1", "Alternative")])
+
+    def test_cached_aur_browse_and_details_work_offline_and_keep_stale_data(self):
+        catalog = installer.aur_catalog
+        rows = [
+            {"Name": "polo", "Version": "2-1", "Description": "File manager",
+             "PackageBase": "polo", "NumVotes": 1, "Popularity": 2, "Depends": ["glibc"]},
+            {"Name": "fastfetch", "Version": "3-1", "Description": "Mostra informações do computador",
+             "PackageBase": "fastfetch", "NumVotes": 4, "Popularity": 8},
+        ]
+        archive = gzip.compress(("[\n" + ",\n".join(json.dumps(row) for row in rows) + "\n]\n").encode())
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, XDG_CACHE_HOME=tmp):
+            with patch.object(catalog, "urlopen", return_value=io.BytesIO(archive)):
+                revision = catalog.refresh(installer.AUR)
+            with (patch.object(installer, "aur_rpc", side_effect=AssertionError("Unexpected network lookup")),
+                  patch.object(installer, "installed_versions", return_value={"polo": "1-1"})):
+                self.assertEqual(installer.aur_search("po")[0]["name"], "polo")
+                self.assertEqual(installer.aur_search("INFORMAÇÕES")[0]["name"], "fastfetch")
+                details = installer.aur_details("aur/polo")
+                self.assertEqual((details["installed"], details["requires"]), ("1-1", "glibc"))
+            os.utime(catalog.cache_path(), (1, 1))
+            with patch.object(catalog, "urlopen", side_effect=URLError("offline")):
+                stale = catalog.refresh(installer.AUR)
+            self.assertNotEqual(stale["revision"], revision["revision"])
+            self.assertEqual(catalog.details("polo")["Version"], "2-1")
+            with patch.object(catalog, "urlopen", return_value=io.BytesIO(gzip.compress(b"[\n"))):
+                self.assertEqual(catalog.refresh(installer.AUR), stale)
+            self.assertEqual(catalog.search("po")[0]["Name"], "polo")
+
+    def test_cold_broad_aur_search_uses_name_lookup_and_limits_output(self):
+        rows = [{"Name": f"po-test-{i:03}", "Version": "1-1", "Description": ""}
+                for i in range(300)]
+        with (patch.object(installer.aur_catalog, "search", return_value=None),
+              patch.object(installer, "installed_versions", return_value={}),
+              patch.object(installer, "aur_rpc", return_value=rows) as rpc):
+            result = installer.aur_search("po")
+        rpc.assert_called_once_with("search/po?by=name")
+        self.assertEqual(len(result), 250)
 
     def test_binary_plan_resolves_implicit_dependencies_and_rejects_group(self):
         fields = "Repository : extra\nName : widget\n"
@@ -77,7 +121,7 @@ class PackageInstallerTest(unittest.TestCase):
         self.assertIn("float = true, center = true, size = {900, 740}", expression)
         self.assertIn('monitor = "eDP-1"', expression)
         self.assertIn("extra/widget", expression)
-        self.assertNotIn("--hold", expression)
+        self.assertIn("--hold", expression)
 
     def test_terminal_rechecks_review_and_authenticates_before_running_without_prompts(self):
         for source, target, first in (("official", "extra/widget", installer.SUDO),

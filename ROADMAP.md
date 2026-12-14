@@ -14,10 +14,10 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 ## Defect register
 
 The [package installer](docs/visual/straight-bar/installer-menu/README.md)
-connects official Arch and AUR searches to GUI-reviewed installation in a
-temporary floating terminal. The owner verified the original official route.
-Physical review of the refined workflow remains open. Removal, system upgrades,
-Flatpak and recovery orchestration remain future work.
+connects official Arch and locally indexed AUR searches to GUI-reviewed
+installation in a manually dismissed floating terminal. Physical review
+of paging, cached search and the revised layout remains open. Removal,
+system upgrades, Flatpak and recovery orchestration remain future work.
 
 The [folder-color round](docs/project/current-task.md) connects the six theme
 accents to Colloid folder-only variants while inheriting all other icons from

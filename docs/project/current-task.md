@@ -1,9 +1,12 @@
 # Current task — Package browsing and keyboard navigation
 
 - **Round** `package-browsing`
-- **Status** Prepared
+- **Status** Deployed and verified. Owner keyboard and visual acceptance is pending.
 - **Comparison base** `8b7879ca2649ebe8149c212c2a2f9b9a5bb95ce6` on `main`
-- **Next action** Implement and verify local AUR browsing, refined navigation and the persistent transaction terminal.
+- **Published plan** `709c3d6` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner rechecks `po` and `test`, Page Down, F6 and
+  Ctrl+L on the notebook and closes the install terminal manually.
 
 ## Owner instruction
 
@@ -28,6 +31,66 @@ installer header, result rows, metadata and states. Provide keyboard
 paging, direct list and detail movement, review and return shortcuts that
 work through the normal session. Test in isolation, back up the deployed
 shell and publish verification and recovery.
+
+## Result, verification and review
+
+Both routes open the same floating Foot window with the native transaction
+output held after exit. The owner can close it through normal window
+controls. The terminal continues to use the existing GUI review and sudo
+authentication path. No test packages were installed in the notebook's
+live package database during this round.
+
+The AUR installer uses a local SQLite index populated atomically from
+the [public extended archive](https://lists.archlinux.org/pipermail/aur-general/2021-November/036659.html).
+The cache contains 130,115 packages in the inspected snapshot and takes
+about 82 MiB. The measured cold refresh took 6.62 seconds. Warm helper runs
+for `po` and `test` took 0.137 and 0.141 seconds respectively, each returning
+250 displayable rows. The `test-yourself` detail lookup took 0.074 seconds.
+These are single helper timings including process startup. They are not
+frame-latency measurements. A fresh installation plan still checks the
+network. The live cache was warmed under the desktop user's environment.
+
+Cold two-character queries use the AUR name endpoint. Other cold queries
+can fall back to names when the description search exceeds the remote cap.
+A failed archive refresh retains the previous snapshot and the panel labels
+it as a saved catalog. The visual review removed an empty strip caused by
+process objects participating in the footer layout. The search and results
+have clearer states and the details area shares the current theme.
+Page Up and Page Down move a full page, F6 switches arrow navigation
+between results and details, and Ctrl+L returns to search. The selected
+package stays highlighted when the cache refreshes the same query.
+
+Nine installer regression checks passed, including cold broad search,
+offline browse and details, preserving a stale index after a failed update,
+and the held Foot command. Ruff, Python compilation and `git diff --check`
+passed. A private Hyprland session verified an exchange and hot reload
+from the previous release, the broad `po` results and populated
+`test-yourself` details, Page Down, F6, Ctrl+L, marking and review.
+The Foot probe stayed floating at 900 × 704 more than eight seconds after
+the child exited, then closed via Hyprland. A deliberately stale review
+prevented any package transaction in that probe.
+
+All 82 focused straight-bar Qt cases passed. The full Python suite
+reported 156 tests, two previously recorded Island notification
+failures (child focus on resize and notification text geometry), and
+three skips.
+
+The notebook's live shell reloaded after notifying the watched QML inodes
+and their installed paths. Both routes opened at 900 × 740 and dismissed
+through IPC. The bar geometry was preserved, Hyprland returned no
+configuration errors, and the four installed files match the reviewed
+sources. Physical keyboard and visual acceptance remain open.
+
+## Recovery
+
+The shell from before this round remains at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-3g72e7ub/straight-bar`.
+Compare and preserve later changes before exchanging the trees using the
+[deployment helper](../../tools/deploy-shortcut-window.py). Notify the
+watched QML inode in the exchanged-out tree and its corresponding installed
+path. Verify reload, bar geometry, and both installer routes. Retain the
+backup and personal settings. The standalone user cache can be retained
+when rolling the shell back.
 
 # Previous round — Package installer refinement
 

@@ -8,14 +8,16 @@ import os
 import re
 import shlex
 import shutil
+import sqlite3
 import subprocess
 import sys
-import time
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
+
+import aur_catalog
 
 PACMAN = "/usr/bin/pacman"
 YAY = "/usr/bin/yay"
@@ -30,6 +32,10 @@ MAX_TARGETS = 64
 
 
 class RequestError(Exception):
+    pass
+
+
+class BroadSearch(RequestError):
     pass
 
 
@@ -134,6 +140,8 @@ def aur_request(path, content_types, limit):
 def aur_rpc(path):
     payload = json.loads(aur_request("/rpc/v5/" + path, {"application/json"}, 3_000_000))
     if payload.get("type") == "error":
+        if payload.get("error", "").startswith("Too many package results"):
+            raise BroadSearch("Use mais letras para refinar a busca no AUR.")
         raise RequestError("A consulta ao AUR falhou: " + payload.get("error", ""))
     return payload["results"]
 
@@ -144,9 +152,21 @@ def aur_search(query):
         return []
     if len(query) > 120:
         raise RequestError("A busca no AUR aceita até 120 caracteres.")
-    rows = aur_rpc("search/" + quote(query, safe="") + "?by=name-desc")
+    rows = aur_catalog.search(query)
+    if rows is None:
+        endpoint = "search/" + quote(query, safe="")
+        if len(query) == 2:
+            rows = aur_rpc(endpoint + "?by=name")
+        else:
+            try:
+                rows = aur_rpc(endpoint + "?by=name-desc")
+            except BroadSearch:
+                rows = aur_rpc(endpoint + "?by=name")
+        term = query.casefold()
+        rows.sort(key=lambda row: (row["Name"].casefold() != term,
+                                   not row["Name"].casefold().startswith(term), row["Name"]))
+        rows = rows[:aur_catalog.RESULT_LIMIT]
     installed = installed_versions()
-    rows.sort(key=lambda row: (not row["Name"].startswith(query.lower()), row["Name"]))
     return [{"name": row["Name"], "repository": "aur", "version": row["Version"],
              "summary": row["Description"] or "", "installed": installed.get(row["Name"], "")}
             for row in rows]
@@ -163,7 +183,7 @@ def aur_info(names):
 
 def aur_details(target):
     name = targets_for("aur", [target])[0].split("/")[1]
-    info = aur_info([name]).get(name)
+    info = aur_catalog.details(name) or aur_info([name]).get(name)
     if not info:
         raise RequestError("O pacote não está disponível no AUR.")
     base = identifier(info["PackageBase"])
@@ -290,7 +310,7 @@ def launch(source, review, targets, width, height, monitor):
         raise RequestError("Dimensões inválidas para o terminal de instalação.")
     if not shutil.which(TERMINAL):
         raise RequestError("O terminal Foot não está disponível.")
-    command = ["exec", TERMINAL, "--app-id=org.myarch.packages", "--title=Instalador MyArch",
+    command = ["exec", TERMINAL, "--hold", "--app-id=org.myarch.packages", "--title=Instalador MyArch",
                "/usr/bin/python3", str(Path(__file__).resolve()), "install", source, review, *targets]
     shell_command = shlex.join(command)
     if any(ord(char) < 32 for char in shell_command + monitor):
@@ -311,6 +331,8 @@ def dispatch(args):
     match args.action:
         case "catalog":
             return official_catalog()
+        case "refresh-aur":
+            return aur_catalog.refresh(AUR)
         case "search":
             return aur_search(args.value)
         case "details":
@@ -329,6 +351,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("catalog")
+    commands.add_parser("refresh-aur")
     for action in ("search", "details", "recipe"):
         commands.add_parser(action).add_argument("value")
     for action in ("plan", "launch", "install"):
@@ -347,13 +370,17 @@ def main():
         data = dispatch(args)
         if args.action != "install":
             print(json.dumps(data, ensure_ascii=False))
-    except (RequestError, OSError, URLError, KeyError, ValueError, subprocess.SubprocessError) as error:
-        print(str(error) or type(error).__name__, file=sys.stderr, flush=True)
+    except (RequestError, OSError, URLError, KeyError, ValueError, TypeError, EOFError,
+            sqlite3.Error, subprocess.SubprocessError) as error:
+        message = str(error) or type(error).__name__
+        if args.action in {"search", "details", "recipe", "refresh-aur"} and isinstance(error, (URLError, TimeoutError)):
+            message = "Não foi possível acessar o AUR. Tente novamente."
+        elif args.action == "refresh-aur":
+            message = "Não foi possível preparar o catálogo do AUR. Tente novamente."
+        print(message, file=sys.stderr, flush=True)
         status = 1
     except KeyboardInterrupt:
         return 130
-    if args.action == "install" and sys.stdin.isatty() and os.geteuid() != 0:
-        time.sleep(7 if status else 2)
     return status
 
 

@@ -16,6 +16,7 @@ Popup {
     property bool remoteSearch: false
     property bool catalogBusy: false
     property string catalogError: ""
+    property string catalogNotice: ""
     property bool detailsBusy: false
     property string detailsError: ""
     property var metadata: null
@@ -28,6 +29,7 @@ Popup {
     readonly property var selectedDetails: metadata ?? selection
     signal reviewRequested()
     signal launchRequested()
+    signal retryRequested()
 
     readonly property bool compact: width < 548
     readonly property color foreground: DesktopTheme.colors.foreground
@@ -36,6 +38,9 @@ Popup {
     readonly property color separator: DesktopTheme.colors.divider
     readonly property int detailPadding: compact ? 9 : 16
     readonly property var reviewRows: review?.rows ?? []
+    readonly property int resultRowHeight: compact ? 27 : 36
+    readonly property bool showDetailPane: (!compact || showingDetails)
+        && (!live || selection !== null || review !== null)
     readonly property var results: {
         if (remoteSearch)
             return catalog.slice(0, 250)
@@ -88,8 +93,11 @@ Popup {
     }
     property var marked: []
     property bool showingDetails: false
+    property bool detailKeys: false
     property bool recipeVisible: false
     property string feedback: ""
+    property string resultQuery: ""
+    property string cursorTarget: ""
 
     readonly property int preferredWidth: live ? 900 : 800
     readonly property int preferredHeight: live ? 740 : 650
@@ -103,30 +111,62 @@ Popup {
         search.clear()
         marked = []
         showingDetails = false
+        detailKeys = false
         recipeVisible = false
         review = null
         feedback = ""
+        cursorTarget = ""
         resetResults()
     }
     onOpened: search.forceActiveFocus()
     onResultsChanged: resetResults()
     onSelectionChanged: {
-        if (live)
+        if (live && selection && entryKey(selection) !== cursorTarget)
             recipeVisible = false
         Qt.callLater(details.resetScroll)
     }
     onReviewChanged: Qt.callLater(details.resetScroll)
 
     function resetResults() {
-        resultsList.currentIndex = results.length ? 0 : -1
-        resultsList.positionViewAtBeginning()
-        if (!results.length)
+        const index = query === resultQuery && cursorTarget
+            ? results.findIndex(entry => entryKey(entry) === cursorTarget) : -1
+        resultQuery = query
+        chooseResult(index >= 0 ? index : results.length ? 0 : -1)
+        if (index < 0)
+            resultsList.positionViewAtBeginning()
+        if (!results.length) {
             showingDetails = false
+            detailKeys = false
+        }
+    }
+
+    function chooseResult(index: int) {
+        resultsList.currentIndex = index
+        cursorTarget = results[index] ? entryKey(results[index]) : ""
     }
 
     function moveSelection(offset: int) {
-        if (!review && results.length)
-            resultsList.currentIndex = (resultsList.currentIndex + offset + results.length) % results.length
+        if (review || detailKeys || recipeVisible) {
+            details.scrollBy(offset * 36)
+        } else if (results.length) {
+            chooseResult((resultsList.currentIndex + offset + results.length) % results.length)
+        }
+    }
+
+    function movePage(direction: int) {
+        if (review || detailKeys || recipeVisible) {
+            details.scrollBy(direction * details.height)
+        } else if (results.length) {
+            const count = Math.max(1, Math.floor(resultsList.height / (resultRowHeight + resultsList.spacing)))
+            chooseResult(Math.max(0, Math.min(results.length - 1, resultsList.currentIndex + direction * count)))
+        }
+    }
+
+    function focusSearch() {
+        detailKeys = false
+        showingDetails = false
+        recipeVisible = false
+        search.forceActiveFocus()
     }
 
     function toggleMark() {
@@ -174,6 +214,7 @@ Popup {
             if (!marked.length)
                 marked = [entryKey(selection)]
             recipeVisible = false
+            detailKeys = false
             showingDetails = true
             feedback = ""
             reviewRequested()
@@ -183,9 +224,11 @@ Popup {
     function toggleDetails() {
         if (!selection)
             return
-        showingDetails = !showingDetails
+        detailKeys = !detailKeys
+        showingDetails = detailKeys
         if (showingDetails)
             details.resetScroll()
+        search.forceActiveFocus()
     }
 
     function toggleRecipe() {
@@ -215,8 +258,31 @@ Popup {
 
     Shortcut {
         sequence: "Ctrl+D"
-        enabled: panel.opened && panel.compact && panel.selection !== null
+        enabled: panel.opened && (panel.compact || panel.live) && panel.selection !== null
+            && !panel.review && !panel.recipeVisible
         onActivated: panel.toggleDetails()
+    }
+
+    Shortcut {
+        sequence: "F6"
+        enabled: panel.opened && panel.live && panel.selection !== null && !panel.review && !panel.recipeVisible
+        onActivated: panel.toggleDetails()
+    }
+
+    Shortcut {
+        sequence: "Ctrl+L"
+        enabled: panel.opened && panel.live && !panel.review && !panel.transactionBusy
+        onActivated: {
+            panel.focusSearch()
+            search.selectAll()
+        }
+    }
+
+    Shortcut {
+        sequence: "Ctrl+R"
+        enabled: panel.opened && panel.live && !panel.transactionBusy
+            && Boolean(panel.catalogError || panel.detailsError || panel.recipeError || panel.catalogNotice)
+        onActivated: panel.retryRequested()
     }
 
     Shortcut {
@@ -227,13 +293,10 @@ Popup {
 
     Shortcut {
         sequence: "Escape"
-        enabled: panel.opened && (panel.review !== null || (panel.live && panel.recipeVisible))
+        enabled: panel.opened && (panel.review !== null || (panel.live && (panel.recipeVisible || panel.detailKeys)))
         onActivated: {
             panel.review = null
-            panel.recipeVisible = false
-            if (panel.compact)
-                panel.showingDetails = false
-            search.forceActiveFocus()
+            panel.focusSearch()
         }
     }
 
@@ -254,8 +317,11 @@ Popup {
                 implicitHeight: panel.compact ? 27 : 36
                 textFamily: panel.fontFamily
                 iconFamily: panel.iconFamily
-                placeholderText: panel.remoteSearch ? qsTr("Buscar no AUR…") : qsTr("Buscar pacote…")
+                filled: panel.live
+                placeholderText: panel.remoteSearch ? qsTr("Buscar no AUR por nome ou descrição")
+                    : qsTr("Buscar pacote")
                 readOnly: panel.review !== null || panel.transactionBusy
+                onTextEdited: if (panel.live && (panel.detailKeys || panel.recipeVisible)) panel.focusSearch()
                 Keys.onUpPressed: panel.moveSelection(-1)
                 Keys.onDownPressed: panel.moveSelection(1)
                 Keys.onReturnPressed: event => {
@@ -267,14 +333,20 @@ Popup {
                         panel.installAction()
                 }
                 Keys.onPressed: event => {
-                    if (!details.visible)
-                        return
-                    if ((event.modifiers & Qt.AltModifier) && (event.key === Qt.Key_J || event.key === Qt.Key_K)) {
+                    if (details.visible && (event.modifiers & Qt.AltModifier)
+                            && (event.key === Qt.Key_J || event.key === Qt.Key_K)) {
                         details.scrollBy(event.key === Qt.Key_J ? 36 : -36)
                         event.accepted = true
                     }
                     if (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown) {
-                        details.scrollBy(event.key === Qt.Key_PageUp ? -details.height : details.height)
+                        panel.movePage(event.key === Qt.Key_PageUp ? -1 : 1)
+                        event.accepted = true
+                    }
+                    if (!panel.review && !panel.recipeVisible && (event.modifiers & Qt.ControlModifier)
+                            && (event.key === Qt.Key_Home || event.key === Qt.Key_End)) {
+                        panel.focusSearch()
+                        panel.chooseResult(!panel.results.length ? -1
+                            : event.key === Qt.Key_Home ? 0 : panel.results.length - 1)
                         event.accepted = true
                     }
                 }
@@ -282,7 +354,7 @@ Popup {
 
             PackageLabel {
                 objectName: "packageHeading"
-                text: panel.heading
+                text: panel.catalogNotice ? panel.heading + " · " + panel.catalogNotice : panel.heading
                 color: panel.accent
             }
 
@@ -301,18 +373,33 @@ Popup {
             spacing: panel.compact ? 0 : 9
 
             Rectangle {
-                Layout.fillWidth: panel.compact
+                Layout.fillWidth: panel.compact || !panel.showDetailPane
                 Layout.fillHeight: true
                 Layout.preferredWidth: panel.compact ? 0 : Math.round(panel.availableWidth * 0.30)
                 color: "transparent"
                 border.width: 0
                 visible: !panel.compact || !panel.showingDetails
 
+                PackageLabel {
+                    id: resultHeader
+                    visible: panel.live && resultsList.count > 0
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.leftMargin: 9
+                    height: visible ? 24 : 0
+                    verticalAlignment: Text.AlignVCenter
+                    text: resultsList.count === 1 ? qsTr("1 resultado") : qsTr("%1 resultados").arg(resultsList.count)
+                    font.pixelSize: panel.compact ? 10 : 12
+                }
+
                 ListView {
                     id: resultsList
 
                     objectName: "packageResults"
-                    anchors.fill: parent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.top: resultHeader.bottom
                     anchors.margins: 5
                     clip: true
                     spacing: 3
@@ -325,7 +412,6 @@ Popup {
 
                     function revealSelection() {
                         if (visible && currentIndex >= 0) {
-                            forceLayout()
                             positionViewAtIndex(currentIndex, ListView.Contain)
                         }
                     }
@@ -339,7 +425,7 @@ Popup {
                         readonly property bool selected: resultsList.currentIndex === index
 
                         width: resultsList.width
-                        height: panel.compact ? 26 : 36
+                        height: panel.resultRowHeight
                         padding: 0
                         leftPadding: 5
                         rightPadding: 5
@@ -354,13 +440,24 @@ Popup {
                             if (selected && !panel.live)
                                 panel.toggleMark()
                             else
-                                resultsList.currentIndex = index
+                                panel.chooseResult(index)
+                            if (panel.live)
+                                panel.focusSearch()
                             search.forceActiveFocus()
                         }
 
                         background: Rectangle {
                             color: row.selected ? DesktopTheme.colors.selected : row.hovered ? DesktopTheme.colors.tile : "transparent"
                             radius: Math.min(8, DesktopTheme.windowRadius)
+                            Rectangle {
+                                visible: panel.live && row.selected && !panel.detailKeys && !panel.review
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 2
+                                height: parent.height - 11
+                                color: panel.accent
+                                radius: Math.min(1, DesktopTheme.windowRadius)
+                            }
                         }
 
                         contentItem: RowLayout {
@@ -381,11 +478,11 @@ Popup {
                                 }
                                 MouseArea {
                                     anchors.fill: parent
-                                    enabled: panel.live
+                                    enabled: panel.live && !panel.review && !panel.transactionBusy
                                     onClicked: {
-                                        resultsList.currentIndex = row.index
+                                        panel.chooseResult(row.index)
                                         panel.toggleMark()
-                                        search.forceActiveFocus()
+                                        panel.focusSearch()
                                     }
                                 }
                             }
@@ -411,28 +508,44 @@ Popup {
                     }
                 }
 
-                PackageLabel {
+                ColumnLayout {
                     objectName: "packageEmpty"
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.margins: 8
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.Wrap
+                    anchors.centerIn: parent
+                    width: Math.min(parent.width - 16, 360)
+                    spacing: 7
                     visible: resultsList.count === 0
-                    text: panel.catalogError || (panel.catalogBusy ? qsTr("Consultando pacotes…")
-                        : panel.remoteSearch && panel.query.length < 2 ? qsTr("Digite ao menos dois caracteres")
-                        : qsTr("Nenhum pacote encontrado"))
+
+                    PackageLabel {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        text: panel.catalogError ? qsTr("Busca indisponível")
+                            : panel.catalogBusy ? qsTr("Buscando pacotes…")
+                            : panel.remoteSearch && panel.query.length < 2 ? qsTr("Buscar no AUR")
+                            : qsTr("Nenhum pacote encontrado")
+                        font.pixelSize: panel.compact ? 13 : 18
+                        font.weight: Font.DemiBold
+                        color: panel.foreground
+                        wrapMode: Text.Wrap
+                    }
+
+                    PackageLabel {
+                        Layout.fillWidth: true
+                        visible: Boolean(text)
+                        text: panel.catalogError || (panel.remoteSearch && panel.query.length < 2
+                            ? qsTr("Digite pelo menos dois caracteres.") : "")
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                    }
                 }
             }
 
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: !panel.compact || panel.showingDetails
+                visible: panel.showDetailPane
                 color: DesktopTheme.colors.tile
-                border.width: 1
-                border.color: panel.separator
+                border.width: panel.detailKeys ? 1 : 0
+                border.color: panel.detailKeys ? panel.accent : panel.separator
                 radius: Math.min(12, DesktopTheme.windowRadius)
 
                 PanelScroll {
@@ -467,6 +580,8 @@ Popup {
                                     text: "PKGBUILD"
                                     fontFamily: panel.fontFamily
                                     textPixelSize: panel.compact ? 10 : 12
+                                    textColor: panel.accent
+                                    fill: DesktopTheme.colors.frame
                                     implicitHeight: panel.compact ? 23 : 27
                                     focusPolicy: Qt.NoFocus
                                     onClicked: panel.toggleRecipe()
@@ -713,10 +828,21 @@ Popup {
                 objectName: "packageFeedback"
                 Layout.fillWidth: true
                 text: panel.feedback || (panel.transactionBusy ? qsTr("Preparando…")
-                    : panel.review ? qsTr("Esc voltar")
-                    : panel.showsRecipe ? qsTr("Tab marcar · Alt+B PKGBUILD") : qsTr("Tab marcar · Enter revisar"))
+                    : panel.review ? qsTr("Enter instalar · Esc voltar")
+                    : (panel.live && (panel.detailKeys || panel.recipeVisible)) ? qsTr("↑/↓ rolar · Esc voltar")
+                    : panel.compact ? qsTr("↑/↓ navegar · Tab marcar")
+                    : qsTr("↑/↓ navegar · Tab marcar · PgUp/PgDn paginar · F6 detalhes"))
                 color: panel.live && panel.feedback ? DesktopTheme.colors.warning : panel.secondary
                 elide: Text.ElideRight
+            }
+
+            RadioRow {
+                visible: panel.live && !panel.transactionBusy
+                    && Boolean(panel.catalogError || panel.detailsError || panel.recipeError || panel.catalogNotice)
+                text: qsTr("Tentar novamente")
+                fontFamily: panel.fontFamily
+                implicitHeight: 26
+                onClicked: panel.retryRequested()
             }
 
             RadioRow {

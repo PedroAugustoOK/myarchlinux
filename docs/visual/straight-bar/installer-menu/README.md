@@ -6,20 +6,24 @@ F8 and F9 open the two installers directly while the central menu is open.
 The central menu skips unavailable entries, accepts initial letters, and
 uses Home and End to jump to the first and last available entries.
 
-Use Up and Down to select and Tab or Ctrl+Space to mark several packages.
-Enter reviews the marked packages or the highlighted package. Enter again
-starts installation. Escape goes back from the review or recipe and closes
-the window from search. Alt+J and Alt+K scroll metadata. Alt+B or the
-**PKGBUILD** button reads the selected AUR recipe. Ctrl+D toggles the compact
-results and details views.
+Use Up and Down to select, Page Up and Page Down to move by a page, and
+Ctrl+Home or Ctrl+End to jump to the ends of the results. Tab or Ctrl+Space
+marks packages. Enter reviews the marked packages or the highlighted
+package. Enter again starts installation. F6 or Ctrl+D switches keyboard
+navigation between results and details. Alt+J and Alt+K scroll details
+directly, and Ctrl+L returns to search and selects its text. Alt+B or the
+**PKGBUILD** button reads the selected AUR recipe. Escape goes back from
+details, recipe and review, and closes the window from search. Ctrl+R retries
+a failed lookup.
 
 The layout follows the owner's sharp and rounded comparison. Frame and
 control geometry adapt to the compositor's effective radius, and colors
 come from the current MyArch theme. The detail pane shows package identity,
 installed version, metadata and dependencies. The review labels selected
 packages and resolved dependencies and displays the binary download estimate.
-The window displays up to 250 matches. Official results prioritize exact
-names and prefixes. AUR search cancels obsolete requests as the query changes.
+The window displays up to 250 matches. Exact names and prefixes rank first.
+The selected result retains its position when the local catalog refreshes.
+The active list or detail view has an accent indicator.
 
 ### Live sources and installation
 
@@ -29,20 +33,26 @@ names and prefixes. AUR search cancels obsolete requests as the query changes.
   `--needed --noconfirm`. Pacman owns resolution, file checks and hooks.
   The installer uses the existing indexes and normal signature policy.
   [pacman manual](https://man.archlinux.org/man/pacman.8.en)
-- **AUR.** Search sends queries of two or more characters to the official
-  RPC. Selecting a result loads its dependencies and community metadata.
-  Alt+B reads the official PKGBUILD as text. The review lists the selected
-  source packages. Yay resolves and builds them under the desktop user with
-  `--noconfirm`. A detected installed conflict involving a selected
-  package blocks the automated operation on either route. AUR search and
-  recipe inspection need network access, and installation needs yay.
+- **AUR.** Browse names, descriptions and package metadata from a local copy
+  of the official extended metadata archive. The first refresh runs in the
+  background and live RPC serves searches while it finishes. Short cold
+  queries use the name lookup. The index refreshes on open when six hours
+  old. A failed refresh keeps the last complete copy usable offline.
+  The local database is in `$XDG_CACHE_HOME/myarchlinux/packages/`, with
+  `~/.cache` as the default.
+  [Official archive announcement](https://lists.archlinux.org/pipermail/aur-general/2021-November/036659.html)
+- **AUR installation.** The PKGBUILD view and review query the current AUR
+  source. Yay resolves and builds the selected packages under the desktop
+  user with `--noconfirm`. A detected installed conflict involving a
+  selected package blocks the automated operation on either route. Recipe
+  inspection and installation require network access.
   [AUR RPC](https://wiki.archlinux.org/title/Aurweb_RPC_interface) · [yay manual](https://jguer.github.io/yay/man.html)
 - **Terminal.** A dedicated Foot window opens centered and floating with the
   installer dimensions on its output. The GUI confirmation precedes the
   terminal. Sudo authenticates once when needed. Yay's later sudo calls
   validate or use the credential without prompting. The terminal checks
-  requested names in the installed database and closes after two seconds
-  on success or seven on error. Reopen the installer to refresh installed
+  requested names in the installed database and stays open until you close it.
+  Reopen the installer to refresh installed
   versions. Transaction output is in `$XDG_STATE_HOME/myarchlinux/packages/`
   under `official.log` or `aur.log`. The default state directory is
   `~/.local/state`. [Hyprland dispatch rules](https://wiki.hypr.land/configuring/core/dispatchers/#executing-with-rules)

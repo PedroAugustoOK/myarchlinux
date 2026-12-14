@@ -8,13 +8,16 @@ PackagePanel {
 
     required property string source
     required property string outputName
+    property string aurRevision: ""
+    property bool staleArchive: false
     live: true
     remoteSearch: source === "aur"
     showsRecipe: remoteSearch
     heading: remoteSearch ? "AUR" : qsTr("Pacotes oficiais")
     catalog: catalogQuery.value ?? []
-    catalogBusy: catalogQuery.busy
-    catalogError: catalogQuery.error
+    catalogBusy: catalogQuery.busy || (remoteSearch && refreshQuery.busy && query.length >= 2 && !catalog.length)
+    catalogError: catalogQuery.error || (query.length >= 2 && !catalog.length ? refreshQuery.error : "")
+    catalogNotice: staleArchive ? qsTr("Catálogo salvo") : ""
     metadata: detailQuery.value
     detailsBusy: detailQuery.busy
     detailsError: detailQuery.error
@@ -23,22 +26,61 @@ PackagePanel {
     recipeBusy: recipeQuery.busy || (recipeVisible && detailsBusy)
     transactionBusy: transactionQuery.busy
 
+    onAboutToShow: refreshCatalog()
     onReviewRequested: transactionQuery.request = ["plan", source, ...marked]
     onLaunchRequested: transactionQuery.request = ["launch", "--width", String(Math.round(width)),
         "--height", String(Math.round(height)), "--monitor", outputName, source, review.review, ...marked]
     onClosed: transactionQuery.request = []
+    onRetryRequested: {
+        if (recipeVisible && recipeError) {
+            if (detailsError)
+                detailQuery.reload(false)
+            else
+                recipeQuery.reload(false)
+        } else if (detailsError) {
+            detailQuery.reload(false)
+        } else {
+            refreshCatalog()
+            catalogQuery.reload(true)
+        }
+    }
+
+    function refreshCatalog() {
+        if (!remoteSearch || refreshQuery.busy)
+            return
+        if (refreshQuery.request.length)
+            refreshQuery.reload(false)
+        else
+            refreshQuery.request = ["refresh-aur"]
+    }
+
+    Query {
+        id: refreshQuery
+        cancelStale: false
+        onCompleted: {
+            if (value?.revision) {
+                installer.aurRevision = value.revision
+                installer.staleArchive = value.stale === true
+            }
+            // Clear the successful request while preserving a failure for Retry.
+            if (value)
+                request = []
+        }
+    }
 
     Query {
         id: catalogQuery
         keepValue: !installer.remoteSearch
+        sourceRevision: installer.aurRevision
         request: !installer.visible ? [] : !installer.remoteSearch ? ["catalog"]
             : installer.query.length >= 2 ? ["search", "--", installer.query] : []
-        interval: installer.remoteSearch ? 180 : 0
+        interval: installer.remoteSearch ? (installer.aurRevision ? 45 : 180) : 0
     }
 
     Query {
         id: detailQuery
-        interval: installer.remoteSearch ? 75 : 0
+        sourceRevision: installer.aurRevision
+        interval: installer.remoteSearch && !installer.aurRevision ? 75 : 0
         request: installer.visible && installer.selection
             ? ["details", installer.entryKey(installer.selection)] : []
     }
@@ -66,10 +108,12 @@ PackagePanel {
 
     component Query: Item {
         id: query
+        visible: false
 
         property int interval: 0
         property bool keepValue: false
         property bool cancelStale: true
+        property string sourceRevision: ""
         property var request: []
         property var value: null
         property string error: ""
@@ -78,9 +122,12 @@ PackagePanel {
             || worker.revision !== revision)
         signal completed()
 
-        onRequestChanged: {
+        onRequestChanged: reload(keepValue)
+        onSourceRevisionChanged: if (request.length) reload(true)
+
+        function reload(retainValue: bool) {
             revision += 1
-            if (!keepValue)
+            if (!retainValue)
                 value = null
             error = ""
             if (cancelStale && worker.running)
