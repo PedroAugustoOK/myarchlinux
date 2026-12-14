@@ -1,4 +1,35 @@
-# Current task — Hyprland shadows for light themes
+# Current task — Wi-Fi study and connectivity pilot
+
+- **Round** `wifi-connectivity-pilot`
+- **Status** Authorized
+- **Comparison base** `ee2fee913ec0c2d35c080143f8398efa88d66191` on `main`
+- **Published plan** The commit publishing this entry on `main`
+- **Next action** Run the supplied passive diagnostic and synthetic tests, then implement and verify the connectivity preview below.
+
+## Owner instruction and authorization
+
+> deixei uma pasta de estudos sobre o wifi em downloads, veja e execute.
+
+Use the guide and companion programs in `Downloads/Omarchy-WiFi-Codex` as
+research inputs. Execute the read-only inventory and supplied tests. Adapt the
+first connectivity steps to the existing MyArch Wi-Fi panel as an isolated pilot.
+The guide calls for separate consent before enabling periodic connectivity checks
+on a real system, and comparable measurements before tuning Wi-Fi.
+
+## Plan
+
+Inventory the active radio, driver, installed kernels, NetworkManager backend,
+DNS and saved connectivity-check state. Record anonymized observations, including
+missing dependencies and deviations from the source study. Reuse the existing
+Wi-Fi panel and NetworkManager integration. Read connectivity for the selected
+device and IP family by events, share it across displays, distinguish disabled
+checks and partial access, and make opening the configured portal URL and
+rechecking explicit in the preview. Preserve profiles and transport policies.
+Verify synthetic state transitions, stale updates, mock D-Bus behavior and the
+panel entry points. Report the remaining physical, throughput and operational
+acceptance scenarios separately. Keep the live network configuration intact.
+
+# Previous round — Hyprland shadows for light themes
 
 - **Round** `hyprland-light-theme-shadows`
 - **Status** Completed and deployed
