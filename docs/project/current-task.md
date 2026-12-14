@@ -1,4 +1,32 @@
-# Current task — Fastfetch reference layout
+# Current task — Theme-aware Fastfetch refinement
+
+- **Round** `fastfetch-theme-refinement`
+- **Status** Authorized; plan ready for publication.
+- **Comparison base** `e0f918f7183272499233455d8190482d752bcfc5` on `main`
+- **Next action** Publish the plan, implement, verify and deploy.
+
+## Owner instruction and authorization
+
+> faça isso, e pegue ou crie uma logo do arch em ascii que possa seguir as cores do tema ativo no momento de execução do fastfetch
+
+The owner authorizes the proposed simplification of CPU and GPU, theme accent
+colors, a smaller palette, spacing, battery clarity and an Arch ASCII logo
+colored according to the current theme. This supersedes the earlier request to
+keep the logo colors unchanged. Preserve the recognizable Arch shape, use the
+existing Fastfetch logo where suitable, and avoid importing unlicensed artwork.
+
+## Plan
+
+Read the currently published MyArch theme accent at Fastfetch invocation,
+validate it and apply it to the logo and labels, with a usable native fallback
+when the theme data is missing or malformed. Keep ordinary Fastfetch arguments
+and noninteractive behavior working. Shorten hardware rows using native
+format variables, refine spacing and palette circles, and retain battery status.
+Keep the source in the repository, preserve installed files before deployment,
+verify at least the six selected light/dark theme accents and fallback behavior,
+check command output in a terminal and document recovery. Review and publish.
+
+# Previous round — Fastfetch reference layout
 
 - **Round** `fastfetch-reference-layout`
 - **Status** Completed and deployed; physical visual review remains open.
