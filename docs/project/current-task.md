@@ -1,4 +1,41 @@
-# Current task — Detailed Arch ASCII logo for Fastfetch
+# Current task — Owner-provided Arch logo for Fastfetch
+
+- **Round** `fastfetch-owner-arch-logo`
+- **Status** Authorized; plan ready for publication.
+- **Comparison base** `5ffa3e58988c6dea966b6059c9c164f60f71acd7` on `main`
+- **Next action** Publish the plan, apply the supplied logo and verify it.
+
+## Owner instruction and authorization
+
+> vamos usar usar essa:
+>
+> ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣸⣇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+> ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣿⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+> ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣿⣿⣿⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+> ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢿⣿⣿⣿⣿⣿⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+> ⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣷⣤⣙⢻⣿⣿⣿⣿⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+> ⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡀⠀⠀⠀⠀⠀⠀⠀⠀
+> ⠀⠀⠀⠀⠀⠀⠀⢠⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⡄⠀⠀⠀⠀⠀⠀⠀
+> ⠀⠀⠀⠀⠀⠀⢠⣿⣿⣿⣿⣿⡿⠛⠛⠿⣿⣿⣿⣿⣿⡄⠀⠀⠀⠀⠀⠀
+> ⠀⠀⠀⠀⠀⢠⣿⣿⣿⣿⣿⠏⠀⠀⠀⠀⠙⣿⣿⣿⣿⣿⡄⠀⠀⠀⠀⠀
+> ⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⢿⣿⣿⣿⣿⠿⣆⠀⠀⠀⠀
+> ⠀⠀⠀⣴⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⣿⣿⣿⣿⣿⣷⣦⡀⠀⠀⠀
+> ⠀⢀⣾⣿⣿⠿⠟⠛⠋⠉⠉⠀⠀⠀⠀⠀⠀⠉⠉⠙⠛⠻⠿⣿⣿⣷⡀⠀
+> ⣠⠟⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠙⠻⣄
+
+The owner supplies this exact Braille-character artwork and authorizes its
+use in Fastfetch. Preserve its shape and the active-theme color behavior.
+
+## Plan
+
+Store the supplied artwork with Fastfetch color markers, preserving every
+Braille character and row. Configure it as a text logo without changing the
+information modules or launcher. Verify font coverage, theme accents, plain
+output, layout and logo overrides. Back up and compare installed files before
+deployment, document recovery, run relevant checks and publish. Physical visual
+review remains with the owner.
+
+# Previous round — Detailed Arch ASCII logo for Fastfetch
 
 - **Round** `fastfetch-detailed-arch-logo`
 - **Status** Completed and deployed; physical visual review remains open.
