@@ -1,4 +1,33 @@
-# Current task — Flatpak search in localized sessions
+# Current task — Touchpad and status icon right-click actions
+
+- **Round** `touchpad-status-right-click`
+- **Status** Authorized
+- **Comparison base** `ed80bb24c649a9e9dac0cfb4cc7fcaea1ff708e6` on `main`
+- **Next action** Add the explicit default tap mapping and the bar actions.
+
+## Owner instruction
+
+> Vamos implementar para o touchpad usar a configuração de dois dedos para toque direito por padrão.
+> Além disso vamos colocar o toque com o botão direito do mouse/touchpad para desligar o wifi e bluetooth ou mutar todo o som do sistema.
+
+The owner authorizes making two-finger tap an explicit system default
+and adding right-click actions to the three live status icons. Use
+Hyprland's left/right/middle tap mapping with tapping enabled in the
+versioned input module. Left clicks and keyboard activation keep opening
+the existing panels. Right-clicking Wi-Fi or Bluetooth toggles the
+corresponding radio through its existing adapter. Right-clicking volume
+toggles all currently available playback outputs through PipeWire, retaining
+prior individual mute settings when restoring a group mute. The playback
+action leaves input levels and stream-specific controls alone.
+
+Verify the input settings in Hyprland, test both buttons on the status
+icons with isolated radios and use private playback outputs to verify mute
+and restoration. Exercise unsupported or busy paths. Preserve backups of
+the installed input module and shell, reload both in the current session,
+verify their effective state and publish the result. Live wireless testing
+should permit the connected session to remain online.
+
+# Previous round — Flatpak search in localized sessions
 
 - **Round** `flatpak-localized-search`
 - **Status** Deployed and verified.
