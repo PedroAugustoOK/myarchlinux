@@ -1,4 +1,31 @@
-# Current task — Browser theme integration study
+# Current task — Live Helium theme integration
+
+- **Round** `helium-theme-sync`
+- **Status** Authorized
+- **Comparison base** `c49315208ab70f00b875797db377fc4a31add9a1` on `main`
+- **Next action** Implement, verify and activate the approved Helium integration.
+
+## Owner authorization
+
+> sim
+
+The owner confirmed live color synchronization through a managed policy after
+being told that it applies to all Helium profiles on the machine and locks
+manual theme color selection while active.
+
+## Plan
+
+Opt this account into a Helium adapter that applies the accepted MyArch accent
+after a successful theme change. A root-owned writer accepts only an RGB hex
+value and changes a single policy file in the existing Chromium policy
+location. Give the notebook's theme user a command-specific sudo rule for
+that operation only. Refresh a running normal Helium session as the desktop
+user. Report browser failures independently from the desktop theme result.
+Test the privilege boundary and theme transaction before installation. Then
+seed the current accent, test the live theme switch and restore the original
+selection. Document and verify recovery and publish the delivery.
+
+# Previous round — Browser theme integration study
 
 - **Round** `browser-theme-pilot`
 - **Status** Private verification complete. Live appearance choice pending.
