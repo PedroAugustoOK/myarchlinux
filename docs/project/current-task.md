@@ -1,4 +1,29 @@
-# Current task — Wi-Fi study and connectivity pilot
+# Current task — Wi-Fi window redesign
+
+- **Round** `wifi-window-design`
+- **Status** Authorized
+- **Comparison base** `27f8f82252dee0f471aefd889ca91e4ca096d42d` on `main`
+- **Published plan** The commit publishing this entry on `main`
+- **Next action** Rework the Wi-Fi window and verify every supported action in the isolated preview.
+
+## Owner instruction and authorization
+
+> com isso refaça o design da janela wifi, sinta-se livre refazer do zero, mas não esqueça que temos um minimalismo em filosofia.
+> Refine o máximo que puder, tente cobrir 100% das ações, não cometa erro.
+
+## Plan
+
+Use the existing straight-bar visual references and the Wi-Fi portal pilot.
+Make the connection and its immediate action legible at a glance. Keep
+network selection, radio, scan, hidden networks, password entry and retry,
+and saved profile actions accessible with the keyboard. Place addresses,
+DNS and per-family connectivity in details. Cover the guest portal path and
+the first-use guidance and saved profile path for institutional networks. Check
+that selecting a same-name network uses the intended security entry. Reuse the
+existing adapters and shell styles. Render light and dark examples and verify
+controls at compact sizes. Deliver as an isolated repository preview.
+
+# Previous round — Wi-Fi study and connectivity pilot
 
 - **Round** `wifi-connectivity-pilot`
 - **Status** Repository pilot complete. Physical portal acceptance open.
