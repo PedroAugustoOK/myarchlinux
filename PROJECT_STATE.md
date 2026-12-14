@@ -6,6 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Centered login screen.** The greeter on tty3 uses the owner reference,
+  IBM Plex Sans and the last applied palette. The clock dot expands after
+  authentication. Restart and shutdown require confirmation. Private Wayland
+  and protocol checks passed. See the [greeter guide](docs/visual/greeter/README.md)
+  and [active round](docs/project/current-task.md) for physical checks and recovery.
+
 - **Fastfetch layout.** A transparent image made from the installed Arch SVG
   follows the active MyArch accent when run in Foot. Private light and dark
   rendering and six-theme color checks passed; physical review remains open.
@@ -195,10 +201,6 @@ maps the design, tests and evidence.
   `tty1` available for recovery. After reboot, the session and MyArch
   bar were started again manually. The installed Helcanium browser opened
   a test link as a native Wayland window.
-- **Graphical login.** greetd and Cage are installed. A transient greeter
-  is enabled for the graphical boot target. The greetd journal reports a
-  user session on tty3. The [active round](docs/project/current-task.md)
-  records the power authorization check and console recovery.
 - **First usable desktop configuration.** The live session has the
   application launcher, theme and wallpaper selectors, and initial
   Hyprland shortcuts. Foot is the terminal, and appearance configuration

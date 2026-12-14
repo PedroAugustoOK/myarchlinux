@@ -21,12 +21,13 @@ Window {
 
         anchors.fill: parent
         userName: StandardPaths.writableLocation(StandardPaths.HomeLocation).toString().split("/").filter(part => part).pop() ?? ""
-        hostName: "MyArch"
         now: new Date()
         prompt: qsTr("Senha")
         secret: true
         Component.onCompleted: focusInput()
-        onSubmitted: statusText = qsTr("Prévia de autenticação")
+        onSubmitted: beginLoginTransition()
+        onLoginTransitionFinished: previewReset.restart()
+        Timer { id: previewReset; interval: 700; onTriggered: login.resetLoginTransition() }
         onPowerRequested: action => statusText = action === "reboot" ? qsTr("Prévia de reinício") : qsTr("Prévia de desligamento")
         onUserChangeRequested: {
             userName = ""

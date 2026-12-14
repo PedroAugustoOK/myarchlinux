@@ -3,8 +3,8 @@
 The approved typography is IBM Plex Sans for general interface text, IBM Plex
 Mono for fixed-width text, Material Symbols Rounded for supported shell icons,
 Symbols Nerd Font Mono for Nerd Font glyphs, and Noto Color Emoji for color
-emoji. Colloid remains the application icon theme. The greeter clock retains
-Liberation Serif Italic as part of its visual design.
+emoji. Colloid remains the application icon theme. The greeter uses IBM Plex
+Sans, with the italic face for the clock.
 
 ## Installed configuration
 
@@ -13,10 +13,9 @@ On the development notebook the official Arch packages `ttf-ibm-plex` 6.4.0-2,
 3.5.1-1, and `noto-fonts-emoji` 1:20260924-1 provide the faces. Other installed
 fonts, including JetBrains Mono Nerd Font, were preserved. The shell already
 ships a limited Material Symbols Rounded font subset and IBM Plex Sans faces;
-their license notices are next to those files. The greeter uses the same subset
-for its power controls; its font loader falls back to its previous symbols if
-the subset cannot be loaded. The bar explicitly selects Symbols Nerd Font Mono
-for the Arch glyph. The subset does not provide every Material icon.
+their license notices are next to those files. The greeter's power controls use
+text in the system interface family. The bar explicitly selects Symbols Nerd
+Font Mono for the Arch glyph. The subset does not provide every Material icon.
 
 The user's Fontconfig aliases are installed from
 [60-myarch-fonts.conf](../../config/fontconfig/conf.d/60-myarch-fonts.conf) to
@@ -43,8 +42,8 @@ font selection, real Pango shaping of Portuguese accents, one Nerd glyph and an
 emoji in an isolated profile, and Foot configuration parsing. An isolated
 Labwc/nested Hyprland session rendered those three samples in Foot at output
 scales 1 and 1.5; screenshots were visually inspected. The private shell
-geometry check passed at scales 1, 1.25, 1.5 and 2. Greeter power interactions,
-Material font loading and greetd protocol were checked with an isolated test.
+geometry check passed at scales 1, 1.25, 1.5 and 2. The centered greeter,
+power interactions and greetd protocol were checked in isolation.
 These checks do not replace physical-seat acceptance: review readability and
 glyph alignment on the notebook, reopen Foot with Super+Enter, and inspect the
 greeter during the next login. The 8-point terminal size is a retained

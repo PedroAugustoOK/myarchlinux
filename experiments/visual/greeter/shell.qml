@@ -43,7 +43,7 @@ ShellRoot {
     }
 
     function changeUser(): void {
-        if (Greetd.state === GreetdState.Launching || Greetd.state === GreetdState.Launched)
+        if (login.transitioning || Greetd.state === GreetdState.Launching || Greetd.state === GreetdState.Launched)
             return
         retry = false
         userName = ""
@@ -117,13 +117,13 @@ ShellRoot {
             root.awaitingResponse = false
             root.retry = root.userName !== ""
             root.feedback = qsTr("Não foi possível iniciar a sessão.")
+            login.resetLoginTransition()
         }
 
         function onReadyToLaunch() {
             root.awaitingResponse = false
             root.feedback = qsTr("Iniciando sessão…")
-            Greetd.launch(["/usr/bin/start-hyprland", "--", "-c",
-                Quickshell.shellDir + "/../hyprland/hyprland.lua"], ["XDG_SESSION_TYPE=wayland"])
+            login.beginLoginTransition()
         }
     }
 
@@ -134,6 +134,7 @@ ShellRoot {
         onExited: code => {
             if (code !== 0)
                 root.feedback = qsTr("Ação de energia indisponível.")
+            login.focusInput()
         }
     }
 
@@ -145,21 +146,25 @@ ShellRoot {
             id: login
 
             anchors.fill: parent
-            symbolFont: "file://" + Quickshell.shellDir.split("/").slice(0, -1)
-                .map(encodeURIComponent).join("/") + "/straight-bar/fonts/MaterialSymbolsRounded-Bar.ttf"
             themeColors: root.themeColors
             userName: root.userName
-            hostName: Quickshell.env("MYARCH_GREETER_HOST") ?? ""
             now: clock.date
             prompt: root.retry ? qsTr("Enter para tentar novamente")
                 : root.userName ? root.prompt : qsTr("Usuário")
             statusText: root.feedback
-            secret: (root.awaitingResponse || root.retry) && root.secret
+            secret: root.awaitingResponse && root.secret
             acceptingInput: Greetd.available && (root.awaitingResponse
                 || ((!root.userName || root.retry) && Greetd.state === GreetdState.Inactive))
             onAcceptingInputChanged: {
                 if (acceptingInput)
                     focusInput()
+            }
+            powerBusy: powerOff.running
+            onLoginTransitionFinished: {
+                if (Greetd.state === GreetdState.ReadyToLaunch) {
+                    Greetd.launch(["/usr/bin/start-hyprland", "--", "-c",
+                        Quickshell.shellDir + "/../hyprland/hyprland.lua"], ["XDG_SESSION_TYPE=wayland"])
+                }
             }
             onSubmitted: response => root.submit(response)
             onUserChangeRequested: root.changeUser()

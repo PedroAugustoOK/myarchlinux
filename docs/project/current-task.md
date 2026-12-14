@@ -1,9 +1,11 @@
 # Current task — Centered MyArch login screen
 
 - **Round** `greeter-centered-clock`
-- **Status** Authorized
+- **Status** Completed and deployed. Physical review is pending.
 - **Comparison base** `0a44db44fb8ce2e95d7f97fe26f5d2b4758e3563` on `main`
-- **Next action** Implement, verify and deploy the greeter.
+- **Published plan** `629e6c6d58b4e2d9ff9f555124d2e635111c811f` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** At the next local login, review the active theme and PAM-to-Hyprland transition. Verify restart and shutdown when a power cycle is intended.
 
 ## Owner instruction
 
@@ -12,6 +14,10 @@
 >
 > Além disso a animação de login será o pontinho do relógio expandindo para toda a tela.
 > A tela de login deve seguir o ultimo tema aplicado.
+
+## Owner clarification
+
+> lembre-se de que a tela de login é somente a parte preta de dentro os texto de "Ver erro, Entrada, layout" não devem aparecer
 
 ## Authorized plan
 
@@ -25,6 +31,43 @@ send greetd the existing desktop command once the dot covers the screen.
 Verify keyboard, power dispatch, theme reload, and greetd protocol in isolation.
 Back up the installed files and deploy for the next login without restarting
 the active session or exercising the real power commands during verification.
+
+## Result, verification and recovery
+
+The deployed design uses only the reference's inner canvas. The clock and
+input are centered, with two separate power buttons in the lower right and
+account switching in the lower left. The clock uses IBM Plex Sans Italic.
+The existing greeter palette provides the background, text, field and accent.
+The reference file was inspected locally with SHA-256
+`b2e268f801fa54dd89b6114a1f86666476e6172bea99cf080e75d72c3db7d320`.
+[Private dark and light captures](../visual/greeter/README.md).
+
+The accent circle animates for 550 ms after authentication succeeds. It starts
+at the clock dot and reaches the farthest corner before the launch request.
+Qt tests checked the clock spacing, coverage, prompt handling and power
+confirmations. The private Cage test checked palette replacement and rejection,
+PAM denial and retry, visible and secret prompts, delayed greetd launch and
+shutdown/reboot command dispatch through a fixture. The 13 existing theme
+adapter tests passed. The broad unittest run exited with status 143 during
+the integrated preview after recording the previously known compact
+notification-focus failure and three Minflair prerequisite skips. There was
+no final suite result. The focused greeter checks were rerun on the final code.
+
+The root-owned runtime view, shell and preview match the repository. The
+greeter account can read the active palette and resolves IBM Plex Sans Italic.
+Read-only logind queries, made as the greeter account outside its local seat,
+returned yes for `CanReboot` and `CanPowerOff`. This verifies query results,
+with physical authentication and power execution pending. The greetd service
+remained active and the current desktop session continued through deployment.
+
+The old greeter tree is saved at
+`/usr/local/share/myarchlinux/greeter-backups/centered-clock-b0mirhml/greeter`.
+Compare and save later edits before rollback. Exchange it with
+`/usr/local/share/myarchlinux/experiments/visual/greeter` using the documented
+[atomic exchange procedure](../visual/straight-bar/themes/theme-system.md#validation-and-recovery).
+The next greeter process opens the restored files. Keep the snapshot and use
+tty1 or SSH for recovery if the graphical login fails. No greetd configuration
+or power policy change was needed.
 
 # Previous round — Theme-colored image logo for Fastfetch
 

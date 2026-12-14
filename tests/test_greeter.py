@@ -17,11 +17,15 @@ PROBE = """    IpcHandler {
         target: "greeterTest"
         function status(): string {
             return JSON.stringify({ accepting: login.acceptingInput, secret: login.secret,
-                retry: root.retry, accent: String(login.accent), materialIconsReady: login.materialIconsReady })
+                retry: root.retry, accent: String(login.accent), background: String(login.backgroundColor),
+                transitioning: login.transitioning, feedback: root.feedback })
         }
         function submit(response: string): void {
             if (login.acceptingInput)
                 root.submit(response)
+        }
+        function power(action: string): void {
+            login.powerRequested(action)
         }
     }
 
@@ -41,12 +45,14 @@ class GreeterTest(unittest.TestCase):
             greeter_dir.mkdir(parents=True)
             shell = greeter_dir / "shell.qml"
             source = (SOURCE / shell.name).read_text()
-            shell.write_text(source.replace("    property string userName:", PROBE + "    property string userName:", 1))
+            power_log = private / "power.log"
+            power_stub = private / "power-stub"
+            power_stub.write_text('#!/bin/sh\nprintf "%s %s\\n" "$1" "$2" >> "$MYARCH_TEST_POWER_LOG"\nexit 1\n')
+            power_stub.chmod(0o700)
+            self.assertIn('"/usr/bin/systemctl"', source)
+            shell.write_text(source.replace('"/usr/bin/systemctl"', json.dumps(str(power_stub)))
+                             .replace("    property string userName:", PROBE + "    property string userName:", 1))
             shutil.copyfile(SOURCE / "LoginView.qml", greeter_dir / "LoginView.qml")
-            icon_dir = private / "visual/straight-bar/fonts"
-            icon_dir.mkdir(parents=True)
-            shutil.copyfile(SOURCE.parent / "straight-bar/fonts/MaterialSymbolsRounded-Bar.ttf",
-                            icon_dir / "MaterialSymbolsRounded-Bar.ttf")
             palette = private / "greeter-theme.json"
             palette.write_text(json.dumps({"version": 1, "colors": {
                 "frame": "#1d1b25", "foreground": "#e9e1f1", "accent": "#cbb8f4"}}))
@@ -63,6 +69,7 @@ class GreeterTest(unittest.TestCase):
                 "GREETD_SOCK": str(private / "greetd.sock"),
                 "MYARCH_GREETER_USER": "myarch-test",
                 "MYARCH_GREETER_THEME_PATH": str(palette),
+                "MYARCH_TEST_POWER_LOG": str(power_log),
                 "DBUS_SESSION_BUS_ADDRESS": f"unix:path={private / 'no-session-bus'}",
             }
             command = [quickshell, "-p", str(shell)]
@@ -109,16 +116,28 @@ class GreeterTest(unittest.TestCase):
 
                             create = {"type": "create_session", "username": "myarch-test"}
                             self.assertEqual(receive(), create)
-                            wait_status(accent="#cbb8f4", materialIconsReady=True)
+                            wait_status(accent="#cbb8f4", transitioning=False)
                             replacement = palette.with_suffix(".tmp")
                             replacement.write_text(json.dumps({"version": 1, "colors": {
                                 "frame": "#1a2f28", "foreground": "#e1f1e9", "accent": "#89d7b5"}}))
                             replacement.replace(palette)
-                            wait_status(accent="#89d7b5")
+                            wait_status(accent="#89d7b5", background="#1a2f28")
                             replacement.write_text('{"version":1,"colors":{"accent":"invalid"}}')
                             replacement.replace(palette)
                             time.sleep(0.1)
-                            wait_status(accent="#89d7b5")
+                            wait_status(accent="#89d7b5", background="#1a2f28")
+                            call("power", "invalid")
+                            self.assertFalse(power_log.exists())
+                            call("power", "reboot")
+                            wait_status(feedback="Ação de energia indisponível.")
+                            self.assertEqual(power_log.read_text().splitlines(), ["--no-ask-password reboot"])
+                            call("power", "poweroff")
+                            for _ in range(60):
+                                if "--no-ask-password poweroff" in power_log.read_text():
+                                    break
+                                time.sleep(0.05)
+                            self.assertEqual(power_log.read_text().splitlines(),
+                                             ["--no-ask-password reboot", "--no-ask-password poweroff"])
                             send(type="auth_message", auth_message_type="secret", auth_message="Password:")
                             wait_status(accepting=True, secret=True)
                             call("submit", "wrong-fixture-response")
@@ -146,8 +165,11 @@ class GreeterTest(unittest.TestCase):
                             self.assertEqual(receive(), {
                                 "type": "post_auth_message_response", "response": "valid-fixture-response",
                             })
+                            started = time.monotonic()
                             send(type="success")
+                            wait_status(transitioning=True)
                             launch = receive()
+                            self.assertGreaterEqual(time.monotonic() - started, 0.48)
                             self.assertEqual(launch["type"], "start_session")
                             self.assertEqual(launch["cmd"][:3], ["/usr/bin/start-hyprland", "--", "-c"])
                             self.assertTrue(launch["cmd"][3].endswith("/../hyprland/hyprland.lua"))

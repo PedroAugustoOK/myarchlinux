@@ -6,303 +6,286 @@ FocusScope {
     id: view
 
     property string userName: ""
-    property string hostName: ""
     property date now: new Date()
     property string prompt: qsTr("Usuário")
     property string statusText: ""
     property bool acceptingInput: true
     property bool secret: false
-    property bool confirmingPowerOff: false
-    property url symbolFont: Qt.resolvedUrl("../straight-bar/fonts/MaterialSymbolsRounded-Bar.ttf")
+    property bool powerBusy: false
+    property string pendingPower: ""
+    property var themeColors: ({})
     signal submitted(string response)
     signal userChangeRequested()
     signal powerRequested(string action)
-    property string pendingPower: ""
+    signal loginTransitionFinished()
 
-    property var themeColors: ({})
     readonly property color accent: themeColors.accent ?? "#dc7959"
     readonly property color backgroundColor: themeColors.frame ?? "#161518"
     readonly property color foregroundColor: themeColors.foreground ?? "#ddd8ce"
     readonly property color mutedColor: themeColors.muted ?? "#aaa8b0"
-    readonly property color raisedColor: themeColors.raised ?? "#46302c"
-    readonly property color tileColor: themeColors.tile ?? "#302a2b"
+    readonly property color raisedColor: themeColors.raised ?? "#38373d"
     readonly property color errorColor: themeColors.error ?? "#edaa94"
-    readonly property real unit: Math.min(width / 1536, height / 920)
-    readonly property string time: Qt.formatTime(now, "HH.mm")
-    readonly property bool materialIconsReady: materialSymbols.status === FontLoader.Ready
-    FontLoader { id: materialSymbols; source: view.symbolFont }
-    readonly property string greeting: {
-        const hour = now.getHours()
-        const salutation = hour < 12 ? qsTr("bom dia") : hour < 18 ? qsTr("boa tarde") : qsTr("boa noite")
-        return userName ? qsTr("%1, %2.").arg(salutation).arg(userName) : qsTr("%1.").arg(salutation)
-    }
+    // The greeter runs as a separate user. Use the system's MyArch interface
+    // family explicitly, since that account does not inherit desktop settings.
+    readonly property string systemFont: "IBM Plex Sans"
+    readonly property bool transitioning: reveal.visible
+    readonly property real clockSize: Math.max(22, Math.min(width * 0.16, height * 0.28))
 
-    function clearInput() {
+    function clearInput(): void {
         input.clear()
     }
 
-    function focusInput() {
-        input.forceActiveFocus()
+    function focusInput(): void {
+        if (input.enabled)
+            input.forceActiveFocus()
     }
 
-    function dismissPowerOff() {
-        confirmingPowerOff = false
+    function cancelPower(): void {
         pendingPower = ""
         focusInput()
     }
 
+    function beginLoginTransition(): void {
+        if (transitioning)
+            return
+        pendingPower = ""
+        clearInput()
+        reveal.center = dot.mapToItem(view, dot.width / 2, dot.height / 2)
+        reveal.progress = 0
+        reveal.visible = true
+        expansion.start()
+    }
+
+    function resetLoginTransition(): void {
+        expansion.stop()
+        reveal.visible = false
+        reveal.progress = 0
+        focusInput()
+    }
+
     Keys.onEscapePressed: {
-        if (confirmingPowerOff)
-            dismissPowerOff()
+        if (transitioning || powerBusy)
+            return
+        if (pendingPower)
+            cancelPower()
         else
             userChangeRequested()
     }
 
     Rectangle {
-        id: surface
-
         anchors.fill: parent
         color: view.backgroundColor
+    }
 
-        Text {
-            anchors.top: parent.top
-            anchors.right: parent.right
-            anchors.margins: Math.max(14, 36 * view.unit)
-            width: Math.min(implicitWidth, parent.width * 0.75)
-            elide: Text.ElideLeft
-            textFormat: Text.PlainText
-            text: view.hostName
-            opacity: 0
-            Component.onCompleted: opacity = 1
-            Behavior on opacity { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
-            color: view.themeColors.muted ?? "#919098"
-            font.family: "IBM Plex Mono"
-            font.pixelSize: Math.max(12, 22 * view.unit)
+    Row {
+        id: clock
+
+        objectName: "loginClock"
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.round(view.height * 0.395 - height / 2)
+        spacing: Math.round(view.clockSize * 0.12)
+        Accessible.role: Accessible.StaticText
+        Accessible.name: Qt.formatTime(view.now, "HH:mm")
+
+        ClockDigits {
+            id: hours
+            objectName: "loginHours"
+            text: Qt.formatTime(view.now, "HH")
         }
 
-        Column {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.leftMargin: Math.max(18, 72 * view.unit)
-            anchors.rightMargin: Math.max(16, 72 * view.unit)
-            anchors.bottomMargin: Math.max(18, 31 * view.unit)
-            spacing: Math.max(6, 22 * view.unit)
-            opacity: 0
-            Component.onCompleted: opacity = 1
-            Behavior on opacity { NumberAnimation { duration: 550; easing.type: Easing.OutCubic } }
+        Rectangle {
+            id: dot
 
-            Text {
-                textFormat: Text.StyledText
-                text: view.time.replace(".", '<font color="' + view.accent + '">.</font>')
-                color: view.foregroundColor
-                font.family: "Liberation Serif"
-                font.italic: true
-                font.pixelSize: Math.max(40, 148 * view.unit)
-                Accessible.name: Qt.formatTime(view.now, "HH:mm")
-            }
-
-            AbstractButton {
-                id: account
-
-                width: Math.min(implicitWidth, parent.width)
-                text: view.greeting
-                padding: 2
-                Accessible.name: qsTr("%1 Trocar usuário").arg(text)
-                onClicked: view.userChangeRequested()
-
-                contentItem: Text {
-                    textFormat: Text.PlainText
-                    text: account.text
-                    color: account.activeFocus || account.hovered ? view.foregroundColor : view.mutedColor
-                    Behavior on color { ColorAnimation { duration: 160 } }
-                    font.family: "IBM Plex Mono"
-                    font.pixelSize: Math.max(13, 23 * view.unit)
-                    elide: Text.ElideRight
-                }
-                background: Rectangle {
-                    color: "transparent"
-                    border.width: account.activeFocus ? 1 : 0
-                    border.color: view.accent
-                }
-            }
-
-            Row {
-                width: parent.width
-                spacing: Math.max(8, 18 * view.unit)
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: ">"
-                    font.family: "IBM Plex Mono"
-                    font.pixelSize: Math.max(14, 24 * view.unit)
-                    color: view.mutedColor
-                }
-
-                TextField {
-                    id: input
-
-                    objectName: "loginResponse"
-                    width: parent.width - x
-                    padding: 0
-                    leftPadding: 1
-                    focus: true
-                    enabled: view.acceptingInput && !view.confirmingPowerOff
-                    echoMode: view.secret ? TextInput.Password : TextInput.Normal
-                    passwordMaskDelay: 0
-                    passwordCharacter: "·"
-                    inputMethodHints: view.secret
-                        ? Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText : Qt.ImhNone
-                    Accessible.name: view.prompt
-                    placeholderText: enabled ? view.prompt : ""
-                    placeholderTextColor: view.themeColors.muted ?? "#94929a"
-                    color: view.foregroundColor
-                    font.family: "IBM Plex Mono"
-                    font.pixelSize: Math.max(14, 25 * view.unit)
-                    font.letterSpacing: view.secret ? Math.max(2, 6 * view.unit) : 0
-                    background: Item {}
-                    cursorDelegate: Rectangle {
-                        width: Math.max(5, 13 * view.unit)
-                        color: view.accent
-                        opacity: 0.85
-                    }
-
-                    onAccepted: {
-                        const response = text
-                        clear()
-                        view.submitted(response)
-                    }
-                }
-            }
-
-            Text {
-                width: parent.width - 44
-                height: Math.max(16, 19 * view.unit)
-                textFormat: Text.PlainText
-                text: view.statusText
-                color: view.errorColor
-                font.family: "IBM Plex Mono"
-                font.pixelSize: Math.max(11, 15 * view.unit)
-                elide: Text.ElideRight
-                Accessible.role: Accessible.StaticText
-            }
-        }
-
-        Item {
-            id: powerMenu
-
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.margins: Math.max(12, 32 * view.unit)
-            width: Math.max(40, 48 * view.unit)
+            objectName: "loginDot"
+            y: hours.baselineOffset - height
+            width: Math.max(5, Math.round(view.clockSize * 0.12))
             height: width
+            radius: width / 2
+            color: view.accent
+        }
 
-            PowerIcon {
-                id: restartButton
-                objectName: "restartButton"
-                iconGlyph: materialSymbols.status === FontLoader.Ready ? "\uf053" : "↻"
-                accessibleLabel: view.pendingPower === "reboot"
-                    ? qsTr("Confirmar reinício") : qsTr("Reiniciar")
-                enabled: view.confirmingPowerOff
-                opacity: view.confirmingPowerOff ? 1 : 0
-                x: view.confirmingPowerOff ? -width - 8 : 0
-                highlighted: view.pendingPower === "reboot"
-                onClicked: {
-                    if (view.pendingPower === "reboot") {
-                        view.dismissPowerOff()
-                        view.powerRequested("reboot")
-                    } else {
-                        view.pendingPower = "reboot"
-                    }
-                }
-                Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                Behavior on opacity { NumberAnimation { duration: 160 } }
-            }
-
-            PowerIcon {
-                id: shutdownButton
-                objectName: "shutdownButton"
-                iconGlyph: materialSymbols.status === FontLoader.Ready ? "\uf8c7" : "⏻"
-                accessibleLabel: view.pendingPower === "poweroff"
-                    ? qsTr("Confirmar desligamento") : qsTr("Desligar")
-                enabled: view.confirmingPowerOff
-                opacity: view.confirmingPowerOff ? 1 : 0
-                x: view.confirmingPowerOff ? -2 * (width + 8) : 0
-                highlighted: view.pendingPower === "poweroff"
-                onClicked: {
-                    if (view.pendingPower === "poweroff") {
-                        view.dismissPowerOff()
-                        view.powerRequested("poweroff")
-                    } else {
-                        view.pendingPower = "poweroff"
-                    }
-                }
-                Behavior on x { NumberAnimation { duration: 270; easing.type: Easing.OutCubic } }
-                Behavior on opacity { NumberAnimation { duration: 200 } }
-            }
-
-            PowerIcon {
-                id: powerToggle
-                objectName: "powerToggle"
-                iconGlyph: view.confirmingPowerOff ? "×" : materialSymbols.status === FontLoader.Ready ? "\uf8c7" : "⏻"
-                accessibleLabel: view.confirmingPowerOff ? qsTr("Fechar opções de energia") : qsTr("Opções de energia")
-                onClicked: {
-                    if (view.confirmingPowerOff) {
-                        view.dismissPowerOff()
-                    } else {
-                        view.confirmingPowerOff = true
-                        view.pendingPower = ""
-                        restartButton.forceActiveFocus()
-                    }
-                }
-            }
-
-            Text {
-                anchors.right: parent.right
-                anchors.bottom: parent.top
-                anchors.bottomMargin: 8
-                width: Math.min(230, surface.width - 24)
-                horizontalAlignment: Text.AlignRight
-                text: view.pendingPower === "reboot" ? qsTr("Clique novamente para reiniciar")
-                    : view.pendingPower === "poweroff" ? qsTr("Clique novamente para desligar") : ""
-                visible: text !== ""
-                color: view.accent
-                font.family: "IBM Plex Mono"
-                font.pixelSize: Math.max(11, 14 * view.unit)
-                wrapMode: Text.WordWrap
-            }
+        ClockDigits {
+            objectName: "loginMinutes"
+            text: Qt.formatTime(view.now, "mm")
         }
     }
 
-    component PowerIcon: AbstractButton {
-        id: button
+    component ClockDigits: Text {
+        id: digits
+        width: metrics.advanceWidth + Math.round(view.clockSize * 0.035)
+        TextMetrics { id: metrics; font: digits.font; text: "00" }
+        horizontalAlignment: Text.AlignHCenter
+        color: view.foregroundColor
+        font.family: view.systemFont
+        font.pixelSize: view.clockSize
+        font.italic: true
+        Accessible.ignored: true
+    }
 
-        required property string iconGlyph
-        required property string accessibleLabel
-        property bool highlighted: false
-        width: powerMenu.width
-        height: width
-        Accessible.name: accessibleLabel
-        focusPolicy: Qt.StrongFocus
+    TextField {
+        id: input
 
-        background: Rectangle {
-            radius: width / 2
-            color: button.highlighted ? view.raisedColor
-                : button.hovered || button.activeFocus ? view.tileColor : "transparent"
-            border.width: button.activeFocus ? 1 : 0
-            border.color: view.accent
-            Behavior on color { ColorAnimation { duration: 160 } }
+        objectName: "loginResponse"
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(view.width - 36, Math.max(150, view.width * 0.326))
+        height: Math.max(28, Math.min(48, view.height * 0.12))
+        y: Math.round(view.height * 0.656 - height)
+        leftPadding: 7
+        rightPadding: 7
+        bottomPadding: 5
+        horizontalAlignment: Text.AlignHCenter
+        focus: true
+        enabled: view.acceptingInput && !view.pendingPower && !view.transitioning && !view.powerBusy
+        echoMode: view.secret ? TextInput.Password : TextInput.Normal
+        passwordMaskDelay: 0
+        inputMethodHints: view.secret
+            ? Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText : Qt.ImhNone
+        Accessible.name: view.prompt
+        readonly property bool ordinaryPassword: view.secret && /^(password|senha)\s*:?$/i.test(view.prompt)
+        placeholderText: enabled && !ordinaryPassword ? view.prompt : ""
+        placeholderTextColor: view.mutedColor
+        color: view.foregroundColor
+        selectionColor: view.raisedColor
+        selectedTextColor: view.foregroundColor
+        font.family: view.systemFont
+        font.pixelSize: Math.max(14, Math.min(22, view.height * 0.026))
+
+        background: Item {
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 2
+                color: input.activeFocus && input.text.length ? view.accent : view.raisedColor
+            }
         }
 
+        onAccepted: {
+            const response = text
+            clear()
+            view.submitted(response)
+        }
+    }
+
+    Text {
+        id: feedback
+
+        anchors.top: input.bottom
+        anchors.topMargin: 4
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(view.width - 32, Math.max(input.width, 310))
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        maximumLineCount: 2
+        elide: Text.ElideRight
+        textFormat: Text.PlainText
+        text: view.statusText
+        color: view.errorColor
+        font.family: view.systemFont
+        font.pixelSize: Math.max(12, Math.min(17, view.height * 0.023))
+    }
+
+    Row {
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: Math.max(8, Math.min(26, view.height * 0.035))
+        spacing: 4
+
+        FooterButton {
+            objectName: "cancelPowerButton"
+            visible: view.pendingPower !== ""
+            text: qsTr("Cancelar")
+            onClicked: view.cancelPower()
+            onVisibleChanged: {
+                if (visible)
+                    forceActiveFocus()
+            }
+        }
+
+        FooterButton {
+            objectName: "restartButton"
+            visible: !view.pendingPower || view.pendingPower === "reboot"
+            text: view.pendingPower ? qsTr("Confirmar reinício") : qsTr("Reiniciar")
+            onClicked: view.selectPower("reboot")
+        }
+
+        FooterButton {
+            objectName: "shutdownButton"
+            visible: !view.pendingPower || view.pendingPower === "poweroff"
+            text: view.pendingPower ? qsTr("Confirmar desligamento") : qsTr("Desligar")
+            onClicked: view.selectPower("poweroff")
+        }
+    }
+
+    FooterButton {
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.margins: Math.max(8, Math.min(26, view.height * 0.035))
+        visible: view.userName !== "" && !view.pendingPower
+        text: qsTr("Trocar usuário")
+        onClicked: view.userChangeRequested()
+    }
+
+    function selectPower(action: string): void {
+        if (pendingPower === action) {
+            pendingPower = ""
+            powerRequested(action)
+        } else {
+            pendingPower = action
+        }
+    }
+
+    component FooterButton: AbstractButton {
+        id: button
+        enabled: !view.transitioning && !view.powerBusy
+        focusPolicy: Qt.StrongFocus
+        horizontalPadding: 9
+        verticalPadding: 6
+        implicitWidth: implicitContentWidth + leftPadding + rightPadding
+        implicitHeight: Math.max(32, implicitContentHeight + topPadding + bottomPadding)
+
         contentItem: Text {
-            text: button.iconGlyph
-            color: button.highlighted ? view.accent : button.hovered || button.activeFocus ? view.foregroundColor : view.mutedColor
-            Behavior on color { ColorAnimation { duration: 160 } }
-            font.family: button.iconGlyph === "×" ? "IBM Plex Sans"
-                : materialSymbols.status === FontLoader.Ready ? materialSymbols.name : "DejaVu Sans"
-            font.pixelSize: Math.max(21, 27 * view.unit)
-            horizontalAlignment: Text.AlignHCenter
+            text: button.text
+            color: button.activeFocus || button.hovered ? view.foregroundColor : view.mutedColor
+            font.family: view.systemFont
+            font.pixelSize: Math.max(12, Math.min(16, view.height * 0.022))
             verticalAlignment: Text.AlignVCenter
+        }
+
+        background: Rectangle {
+            radius: 4
+            color: button.hovered || button.activeFocus ? view.raisedColor : "transparent"
+            border.width: button.activeFocus ? 1 : 0
+            border.color: view.accent
+        }
+    }
+
+    Rectangle {
+        id: reveal
+
+        objectName: "loginReveal"
+        property point center
+        property real progress: 0
+        readonly property real fullDiameter: 2 * Math.hypot(
+            Math.max(center.x, view.width - center.x),
+            Math.max(center.y, view.height - center.y)) + 2
+        visible: false
+        width: dot.width + progress * (fullDiameter - dot.width)
+        height: width
+        x: center.x - width / 2
+        y: center.y - height / 2
+        radius: width / 2
+        color: view.accent
+
+        NumberAnimation {
+            id: expansion
+            target: reveal
+            property: "progress"
+            from: 0
+            to: 1
+            duration: 550
+            easing.type: Easing.InOutCubic
+            onFinished: view.loginTransitionFinished()
         }
     }
 }

@@ -1,57 +1,63 @@
 # MyArch login screen
 
-[Owner-provided reference](reference.jpg) · [Qt preview at 1536 × 920](preview.png) ·
-[Compact preview at 360 × 240](compact.png)
+[Dark preview](centered-dark.png) · [Veredas light preview](centered-light.png)
 
-The screen uses a full dark background, a serif clock
-with a coral decimal point, a hostname and a terminal-style login prompt.
-The clock and greeting use the local time. If a preferred username is
-configured, the greeter opens that account's authentication prompt.
-Otherwise the login starts by asking for a username. Click the greeting
-or press Escape to change user. Enter submits a response to the current
-authentication prompt. The power icon expands into restart and shutdown icons. Select an action twice to confirm, or close the menu to cancel.
+The design uses the interior of the owner's `login_ponto_coral_final.png`
+reference. The centered clock uses IBM Plex Sans Italic and a circular theme
+accent between hours and minutes. The password field appears as a thin line,
+with messages below it when needed. The white frame and preview controls
+belong to the reference viewer. Both captures use the shared QML view in
+private headless Cage at 1280 × 720 with a fixture time.
 
-Run the shared layout in a regular window without a login service.
+If a preferred username is configured, the greeter opens that account's
+authentication prompt. Otherwise it begins with a username field. Enter
+submits the current response. Secret prompts mask the response, and
+nonstandard PAM prompts such as a one-time code still show their instructions.
+Press Escape or choose **Trocar usuário** to change accounts.
+
+**Reiniciar** and **Desligar** are separate buttons. Each asks for confirmation
+with **Cancelar** initially focused. Tab and Space operate the buttons, and
+Escape cancels. The greeter sends the confirmed action to systemd through
+`systemctl --no-ask-password` and reports a rejected request below the field.
+[systemd-logind power authorization](https://man.archlinux.org/man/org.freedesktop.login1.5).
+
+After greetd accepts authentication, the accent dot grows from the clock
+until it covers the farthest screen corner. The animation takes 550 ms.
+The greeter then sends the MyArch Hyprland command to greetd and exits when
+greetd acknowledges the request. [Quickshell Greetd API](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Greetd/Greetd/).
+
+## Theme and deployment
+
+The greeter uses the last successfully applied palette from
+`/var/lib/myarchlinux/greeter/theme.json`. The existing opt-in theme adapter
+writes it for the dedicated greeter account, and the screen reloads it on
+change. Invalid updates preserve the last valid palette. If no valid palette
+is available when the greeter starts, it uses the dark coral reference colors.
+The light mode uses the last theme's light background and the same layout.
+See the [theme guide](../straight-bar/themes/theme-system.md).
+
+The installed greetd daemon starts the root-owned runtime under
+`/usr/local/share/myarchlinux/experiments/visual/greeter/` in Cage on tty3.
+The [example](../../../experiments/visual/greeter/greetd.toml.example) is for
+a separate VT trial. The greeter needs Quickshell, Cage, greetd, Hyprland and
+the system IBM Plex Sans family. See the [typography guide](../../project/typography.md).
+
+Run the shared view without a login service or power commands.
 
 ```sh
 qml6 experiments/visual/greeter/preview.qml
 ```
 
-## Runtime candidate
-
-The example runs a Quickshell window in Cage under the dedicated `greeter`
-account. Quickshell uses its greetd client to request a PAM conversation
-for the entered user. It displays visible PAM questions as text fields
-and masks secret questions. When greetd accepts authentication, the
-greeter requests the existing MyArch Hyprland command and exits following
-the daemon's acknowledgement. The desktop starts as the authenticated
-user. A bad response returns to an explicit retry.
-[Quickshell Greetd API](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Greetd/Greetd/) ·
-[greetd IPC](https://man.archlinux.org/man/greetd-ipc.7.en).
-
-The [greetd example](../../../experiments/visual/greeter/greetd.toml.example)
-assumes the `greetd`, `cage`, `quickshell`, `hyprland` and
-`ttf-liberation` packages. Its paths assume a root-owned,
-greeter-readable copy of the project at `/usr/local/share/myarchlinux`,
-including the existing MyArch runtime assets. It uses the Brazilian
-keyboard layout and reads the hostname at launch. The example selects the notebook account with `MYARCH_GREETER_USER`.
-Change this value for another account or remove it to ask for a username. The example waits for an explicit VT switch.
-[Cage options](https://man.archlinux.org/man/cage.1.en) ·
-[greetd configuration](https://man.archlinux.org/man/greetd.5.en).
-
-The isolated protocol test exercises the real Quickshell client with a
-private test socket. It covers rejected authentication, retry, multiple
-visible and secret prompts, and the session command and exit after
-acknowledgement. The test can also run under a private headless Cage.
+The Qt input tests cover keyboard confirmation, cancellation, compact layout,
+special PAM prompts and animation coverage. The protocol test exercises a
+disposable greetd socket and replaces the power command with a fixture.
 
 ```sh
-python -m unittest discover -s tests -p 'test_greeter.py' -v
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input experiments/visual/greeter/tests
 MYARCH_TEST_CAGE=/usr/bin/cage python -m unittest discover -s tests -p 'test_greeter.py' -v
 ```
 
-Before changing startup, validate the installed greetd daemon, PAM login,
-handoff to Hyprland, and shutdown permission on a spare VT. Keep tty1
-and SSH available. Use a VT without an active compositor or getty user,
-and a transient trial with a separate config. For the trial, use Ctrl+Alt+F1
-to return to the console and stop the trial unit through SSH if needed.
-The notebook's manual desktop remains the current launch path. Restart and shutdown require the greeter account to receive systemd-logind authorization. The isolated tests check the selected action without issuing a system power command.
+For physical review, keep tty1 and SSH available. The next greeter instance
+loads the deployed files. See the [active round](../../project/current-task.md)
+for the previous installed tree and rollback. Real PAM login and power actions
+from the physical greeter are still pending.
