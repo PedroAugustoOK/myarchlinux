@@ -1,10 +1,11 @@
 # Current task — Wi-Fi window redesign
 
 - **Round** `wifi-window-design`
-- **Status** Authorized
+- **Status** Repository preview complete. Physical acceptance open.
 - **Comparison base** `27f8f82252dee0f471aefd889ca91e4ca096d42d` on `main`
-- **Published plan** The commit publishing this entry on `main`
-- **Next action** Rework the Wi-Fi window and verify every supported action in the isolated preview.
+- **Published plan** `94786c95700412df1e2573709d76f2f62a709486` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** Review the light and dark preview, then validate guest sign-in and a provisioned institutional profile on controlled networks before live installation.
 
 ## Owner instruction and authorization
 
@@ -22,6 +23,39 @@ the first-use guidance and saved profile path for institutional networks. Check
 that selecting a same-name network uses the intended security entry. Reuse the
 existing adapters and shell styles. Render light and dark examples and verify
 controls at compact sizes. Deliver as an isolated repository preview.
+
+## Result, verification and review
+
+The [wireless guide](../visual/straight-bar/wireless/README.md#redesigned-wi-fi-window)
+records the action matrix and links the light and dark renders. The window
+keeps the radio switch in its header, exposes the guest portal beside the
+active network, and pins hidden-network and institutional access below the
+scrolling list. IP, gateway and DNS details wrap and support selection. Password
+fields use the same byte and hex rules as supported personal connections and
+clear their contents after submission. Forgetting a profile first focuses the
+option to keep it. Institutional networks guide first-time setup through the
+institution's profile, with a direct link to eduroam CAT.
+
+The list reuses rows by key through signal updates. Association, disconnection
+and forgetting use the selected interface, network name and security key. Equal
+names with different security remain distinct, and an ambiguous exact key is
+reported before the adapter attempts an action. Tab, Enter, Space, list arrows
+and Alt+Left cover keyboard use. The compact viewport keeps the focused row in
+view after layout settles.
+
+Focused Qt tests exercised the window in synthetic sessions, including compact
+pointer use, keyboard traversal, same-name selection and signal updates, portal
+actions, hidden-network validation, password retry and profile removal. The
+private NetworkManager connectivity fixture passed. The 177-test repository run
+reproduced the two documented Island failures and exposed a compact Energy
+scroll regression. The compact scroll adjustment is now scoped to radio panels
+with the fixed footer. The final standalone straight-bar run passed all 87 Qt
+tests, including compact Energy and Wi-Fi. QML lint and `git diff --check`
+passed. The isolated Wayland probe
+passed all 18 panels and the launcher at scales 1, 1.25, 1.5 and 2 with a
+rotated second output. A temporary read-only Quickshell session confirmed the
+installed backend can resolve the active entry through the new key. No live
+Wi-Fi action was exercised. Preview recovery uses the comparison-base revision.
 
 # Previous round — Wi-Fi study and connectivity pilot
 

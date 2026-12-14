@@ -2532,7 +2532,7 @@ TestCase {
 
         const connection = findChild(wifi.contentItem, "wifiConnection")
         verify(connection)
-        tryCompare(connection, "height", 40)
+        tryCompare(connection, "height", 48)
         grabImage(preview.contentItem)
         mouseClick(connection, connection.width / 2, connection.height / 2)
         tryCompare(wifi, "selectedNetwork", wifi.connectedNetwork)
@@ -2628,9 +2628,8 @@ TestCase {
         for (let step = 0; step < 20 && !add.activeFocus; step++)
             keyClick(Qt.Key_Tab)
         compare(add.activeFocus, true)
-        tryVerify(() => viewport.contentY > 0)
-        const addPosition = add.mapToItem(viewport, 0, 0).y
-        verify(addPosition >= 0 && addPosition + add.height <= viewport.height + 1)
+        const footerPosition = add.mapToItem(wifi.contentItem, 0, 0).y
+        verify(footerPosition >= 0 && footerPosition + add.height <= wifi.contentItem.height + 1)
 
         keyClick(Qt.Key_Space)
         tryCompare(wifi, "addingNetwork", true)
@@ -2694,6 +2693,7 @@ TestCase {
             property bool hardwareEnabled: true
             property bool writable: false
             property bool busy: false
+            property bool scanning: false
             property string message
             property string requestedPassword
             property string requestedNetwork
@@ -2702,6 +2702,10 @@ TestCase {
             property bool checkingConnectivity: false
             property int portalOpens: 0
             property int connectivityChecks: 0
+            property int scanRequests: 0
+            property string disconnectedNetwork
+            property string removedNetwork
+            property string hiddenSecurity
             property string interfaceName: "test-wifi"
             property var entries: [
                 { name: "Connected test", connected: true, known: true, signal: 78, security: "Wpa2Psk" },
@@ -2711,6 +2715,15 @@ TestCase {
             function setPower(value) { enabled = value }
             function openPortal() { portalOpens++ }
             function checkConnectivity() { connectivityChecks++; checkingConnectivity = true }
+            function scan() { scanRequests++; scanning = true }
+            function disconnectNetwork(key) { disconnectedNetwork = key }
+            function forgetNetwork(key) { removedNetwork = key }
+            function connectHidden(ssid, security, password) {
+                requestedNetwork = ssid
+                hiddenSecurity = security
+                requestedPassword = password
+                busy = true
+            }
             function connectNetwork(name, password) {
                 requestedNetwork = name
                 requestedPassword = password
@@ -2719,6 +2732,133 @@ TestCase {
                 busy = true
             }
         }
+    }
+
+    function test_wifi_identity_institutional_and_saved_actions() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 352, height: 360 })
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const backend = createTemporaryObject(wifiStatusFixture, test, { writable: true, entries: [
+            { key: "secured", name: "Campus", connected: true, known: true, signal: 83, security: "WPA2", supported: true },
+            { key: "guest", name: "Campus", signal: 55, security: "Aberta", supported: true },
+            { key: "institutional", name: "eduroam", signal: 71, enterprise: true, supported: false, security: "WPA2-Enterprise" }
+        ] })
+        const wifi = findChild(preview, "wifiPanel")
+        wifi.networkStatus = backend
+        wifi.open()
+        tryCompare(wifi, "opened", true)
+        compare(wifi.networks.map(entry => entry.key), ["guest", "institutional"])
+        const row = findChild(wifi.contentItem, "wifiNetwork-Campus")
+        row.forceActiveFocus()
+        tryCompare(row, "activeFocus", true)
+        const institutional = findChild(wifi.contentItem, "wifiNetwork-eduroam")
+        keyClick(Qt.Key_Down)
+        tryCompare(institutional, "activeFocus", true)
+        keyClick(Qt.Key_Up)
+        tryCompare(row, "activeFocus", true)
+        backend.entries = [backend.entries[0], backend.entries[2], Object.assign({}, backend.entries[1], { signal: 44 })]
+        tryCompare(row, "trailing", "44%")
+        compare(row.activeFocus, true)
+        keyClick(Qt.Key_Return)
+        compare(wifi.selectedKey, "guest")
+        compare(wifi.featuredConnected, false)
+        const action = findChild(wifi.contentItem, "wifiNetworkAction")
+        action.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(backend.requestedNetwork, "guest")
+        backend.busy = false
+        keyClick(Qt.Key_Left, Qt.AltModifier)
+        tryCompare(row, "activeFocus", true)
+        institutional.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        tryCompare(wifi, "selectedKey", "institutional")
+        verify(!action.visible)
+        tryVerify(() => findChild(wifi.contentItem, "wifiOpenEduroam").visible)
+        backend.entries = backend.entries.map(entry => entry.key === "institutional"
+            ? Object.assign({}, entry, { known: true, supported: true }) : entry)
+        tryCompare(action, "visible", true)
+        action.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(backend.requestedNetwork, "institutional")
+        compare(backend.requestedPassword, "")
+        backend.busy = false
+        wifi.showOverview()
+
+        const connection = findChild(wifi.contentItem, "wifiConnection")
+        connection.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(wifi.selectedKey, "secured")
+        action.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(backend.disconnectedNetwork, "secured")
+        const forget = findChild(wifi.contentItem, "wifiForget")
+        forget.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(backend.removedNetwork, "")
+        const keep = findChild(wifi.contentItem, "wifiKeepProfile")
+        tryCompare(keep, "activeFocus", true)
+        keyClick(Qt.Key_Return)
+        tryCompare(forget, "activeFocus", true)
+        keyClick(Qt.Key_Return)
+        const remove = findChild(wifi.contentItem, "wifiConfirmForget")
+        remove.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(backend.removedNetwork, "secured")
+        tryCompare(wifi, "selectedNetwork", "")
+    }
+
+    function test_wifi_hidden_validation_and_scan() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 220 })
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const backend = createTemporaryObject(wifiStatusFixture, test, { writable: true })
+        const wifi = findChild(preview, "wifiPanel")
+        wifi.networkStatus = backend
+        wifi.open()
+        tryCompare(wifi, "opened", true)
+        const scan = findChild(wifi.contentItem, "wifiScan")
+        scan.forceActiveFocus()
+        tryCompare(scan, "activeFocus", true)
+        keyClick(Qt.Key_Return)
+        compare(backend.scanRequests, 1)
+        backend.scanning = false
+        const add = findChild(wifi.contentItem, "wifiAddNetwork")
+        add.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        const name = findChild(wifi.contentItem, "wifiNetworkName")
+        tryCompare(name, "activeFocus", true)
+        const security = findChild(wifi.contentItem, "wifiHiddenSecurity")
+        const secret = findChild(wifi.contentItem, "wifiHiddenPassword")
+        const connect = findChild(wifi.contentItem, "wifiHiddenConnect")
+        name.text = "á".repeat(17)
+        verify(!connect.enabled)
+        name.text = "Rede oculta de teste"
+        keyClick(Qt.Key_Return)
+        tryCompare(secret, "activeFocus", true)
+        secret.text = "1234567"
+        verify(!connect.enabled)
+        secret.text = "a".repeat(64)
+        verify(connect.enabled)
+        security.currentIndex = 1
+        tryCompare(secret, "text", "")
+        secret.text = "a".repeat(64)
+        verify(!connect.enabled)
+        security.currentIndex = 3
+        tryCompare(secret, "visible", false)
+        connect.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(backend.requestedNetwork, "Rede oculta de teste")
+        compare(backend.hiddenSecurity, "owe")
+        compare(backend.requestedPassword, "")
+        verify(!name.enabled)
+        backend.busy = false
+        keyClick(Qt.Key_Left, Qt.AltModifier)
+        tryCompare(add, "activeFocus", true)
+        tryCompare(name, "text", "")
     }
 
     function test_wifi_portal_actions() {
@@ -2896,8 +3036,10 @@ TestCase {
         tryCompare(wifi, "enteringPassword", false)
 
         backend.enabled = false
-        backend.available = false
+        backend.hardwareEnabled = false
         backend.writable = false
+        tryCompare(wifi, "disabledMessage", "Bloqueio de hardware ativo.")
+        backend.available = false
         tryCompare(wifi, "radioEnabled", false)
         compare(wifi.disabledTitle, "Wi-Fi indisponível")
         compare(wifi.disabledMessage, "Nenhum adaptador disponível.")

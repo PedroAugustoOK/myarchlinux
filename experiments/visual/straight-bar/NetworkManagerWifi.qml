@@ -15,6 +15,7 @@ QtObject {
     readonly property bool enabled: available && hardwareEnabled && Networking.wifiEnabled
     readonly property bool writable: available && hardwareEnabled
     readonly property bool busy: operation.busy || pendingNetwork !== null
+    readonly property bool scanning: operation.busy && currentAction === "scan"
     readonly property string interfaceName: device?.name ?? ""
     readonly property var connectivity: enabled && device?.connected ? observer.snapshots[interfaceName] ?? null : null
     readonly property bool checkingConnectivity: observer.requestId !== 0
@@ -25,14 +26,16 @@ QtObject {
     readonly property var entries: (networkModel?.values ?? [])
         .filter(network => network.name !== "")
         .map(network => ({
+            key: networkKey(network),
             name: network.name,
             connected: network.connected,
             known: network.known,
             signal: Math.round(network.signalStrength * 100),
+            enterprise: isEnterprise(network),
+            sae: network.security === WifiSecurityType.Sae,
             password: [WifiSecurityType.WpaPsk, WifiSecurityType.Wpa2Psk, WifiSecurityType.Sae].includes(network.security),
-            supported: network.known || [WifiSecurityType.Open, WifiSecurityType.Owe,
-                WifiSecurityType.WpaPsk, WifiSecurityType.Wpa2Psk, WifiSecurityType.Sae].includes(network.security),
-            security: network.security === WifiSecurityType.Open ? qsTr("Aberta") : WifiSecurityType.toString(network.security)
+            supported: canConnect(network),
+            security: securityLabel(network.security)
         }))
         .sort((a, b) => b.signal - a.signal)
 
@@ -101,8 +104,11 @@ QtObject {
     readonly property Connections connectionResult: Connections {
         target: wifi.pendingNetwork
         function onConnectionFailed(reason) {
-            wifi.retryPassword = reason === ConnectionFailReason.NoSecrets || reason === ConnectionFailReason.WifiAuthTimeout
-            wifi.message = wifi.retryPassword ? qsTr("Falha na autenticação. Confira a senha.")
+            const authenticationFailed = reason === ConnectionFailReason.NoSecrets || reason === ConnectionFailReason.WifiAuthTimeout
+            const institutional = wifi.pendingNetwork && wifi.isEnterprise(wifi.pendingNetwork)
+            wifi.retryPassword = authenticationFailed && !institutional
+            wifi.message = authenticationFailed && institutional ? qsTr("Falha na autenticação. Confira o perfil institucional.")
+                : wifi.retryPassword ? qsTr("Falha na autenticação. Confira a senha.")
                 : qsTr("Não foi possível conectar à rede.")
             wifi.pendingNetwork = null
         }
@@ -141,6 +147,44 @@ QtObject {
         }
     }
 
+    function isEnterprise(network: var): bool {
+        return [WifiSecurityType.WpaEap, WifiSecurityType.Wpa2Eap, WifiSecurityType.Wpa3SuiteB192,
+            WifiSecurityType.DynamicWep, WifiSecurityType.Leap].includes(network.security)
+    }
+
+    function canConnect(network: var): bool {
+        return network.known || [WifiSecurityType.Open, WifiSecurityType.Owe,
+            WifiSecurityType.WpaPsk, WifiSecurityType.Wpa2Psk, WifiSecurityType.Sae].includes(network.security)
+    }
+
+    function securityLabel(security: int): string {
+        switch (security) {
+        case WifiSecurityType.Open: return qsTr("Aberta")
+        case WifiSecurityType.Owe: return qsTr("Aberta com criptografia")
+        case WifiSecurityType.WpaPsk: return "WPA Personal"
+        case WifiSecurityType.Wpa2Psk: return "WPA2 Personal"
+        case WifiSecurityType.Sae: return "WPA3 Personal"
+        case WifiSecurityType.WpaEap: return "WPA Enterprise"
+        case WifiSecurityType.Wpa2Eap: return "WPA2 Enterprise"
+        case WifiSecurityType.Wpa3SuiteB192: return "WPA3 Enterprise"
+        case WifiSecurityType.Unknown: return qsTr("Segurança desconhecida")
+        default: return WifiSecurityType.toString(security)
+        }
+    }
+
+    function networkKey(network: var): string {
+        return JSON.stringify([interfaceName, network.name, network.security])
+    }
+
+    function networkForKey(key: string): var {
+        const matches = networkModel?.values.filter(entry => networkKey(entry) === key) ?? []
+        if (matches.length === 1)
+            return matches[0]
+        message = matches.length ? qsTr("Há mais de uma opção com o mesmo nome e segurança.")
+            : qsTr("A rede não está mais disponível.")
+        return null
+    }
+
     function run(action: string, properties: var): void {
         if (!writable || busy)
             return
@@ -172,9 +216,11 @@ QtObject {
         run("hidden", { ssid, security, password })
     }
 
-    function connectNetwork(name: string, password: string): void {
-        const network = networkModel?.values.find(entry => entry.name === name)
-        if (!enabled || busy || !network)
+    function connectNetwork(key: string, password: string): void {
+        if (!enabled || busy)
+            return
+        const network = networkForKey(key)
+        if (!network || !canConnect(network))
             return
         message = ""
         retryPassword = false
@@ -185,17 +231,21 @@ QtObject {
             network.connect()
     }
 
-    function disconnectNetwork(name: string): void {
-        const network = networkModel?.values.find(entry => entry.name === name)
-        if (!busy && network?.connected) {
+    function disconnectNetwork(key: string): void {
+        if (!enabled || busy)
+            return
+        const network = networkForKey(key)
+        if (network?.connected) {
             message = ""
             network.disconnect()
         }
     }
 
-    function forgetNetwork(name: string): void {
-        const network = networkModel?.values.find(entry => entry.name === name)
-        if (!busy && network?.known) {
+    function forgetNetwork(key: string): void {
+        if (!enabled || busy)
+            return
+        const network = networkForKey(key)
+        if (network?.known) {
             message = ""
             network.forget()
         }

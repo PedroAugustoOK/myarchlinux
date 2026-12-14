@@ -13,6 +13,11 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [Wi-Fi window redesign](docs/visual/straight-bar/wireless/README.md#redesigned-wi-fi-window)
+is available for visual review with simulated guest sign-in, hidden-network
+entry, and institutional onboarding guidance. Physical portal and institutional
+profile acceptance remain open.
+
 The [Wi-Fi study](docs/audits/2026-12-14-wifi-study.md) records the notebook
 baseline and an event-driven portal preview. Validate an actual guest portal
 before deployment, then measure LAN throughput and loaded latency before

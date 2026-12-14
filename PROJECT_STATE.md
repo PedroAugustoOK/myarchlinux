@@ -6,6 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Wi-Fi window redesign.** The repository preview has a fixed radio header,
+  compact network list and fixed footer for hidden and institutional Wi-Fi.
+  Guest sign-in, password recovery, saved profile actions and per-family
+  details are available in context. See the
+  [wireless preview](docs/visual/straight-bar/wireless/README.md#redesigned-wi-fi-window).
+
 - **Wi-Fi connectivity pilot.** The notebook's Wi-Fi inventory and gateway
   measurements are recorded. A repository pilot reads per-family connectivity
   and offers a portal action. Real captive-portal acceptance remains open.

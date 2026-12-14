@@ -21,6 +21,7 @@ Button {
     property int trailingPixelSize: 17
     property bool selected: false
     property bool showFocusOutline: true
+    property color focusOutlineColor: DesktopTheme.colors.accent
     property color detailColor: DesktopTheme.colors.muted
     property color textColor: DesktopTheme.colors.foreground
     property color trailingColor: DesktopTheme.colors.accent
@@ -34,7 +35,7 @@ Button {
 
     background: Rectangle {
         color: row.selected ? DesktopTheme.colors.selected : row.down || row.hovered ? DesktopTheme.colors.tile : row.fill
-        border.color: DesktopTheme.colors.accent
+        border.color: row.focusOutlineColor
         border.width: row.activeFocus && row.showFocusOutline ? 2 : 0
 
     }

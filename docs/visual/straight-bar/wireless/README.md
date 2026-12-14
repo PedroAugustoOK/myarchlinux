@@ -3,6 +3,7 @@
 Both panels use square corners, a fixed header and a separate surface under
 their respective bar buttons. The layout is based on the supplied
 [Wi-Fi and Bluetooth sketches](../README.md#wi-fi-and-bluetooth).
+The table preserves the original captures. The current Wi-Fi preview appears below.
 
 | Panel | Overview | Details | Radio off |
 | --- | --- | --- | --- |
@@ -23,11 +24,47 @@ Run `./experiments/visual/straight-bar/run.sh` from the repository root. Open
 either panel and use `Tab` or `Shift+Tab` to move between controls, `Space` to
 activate a focused button, and `Esc` to close the panel. The back arrow restores
 focus to the row that opened the details when that row is still available.
-**Esquecer** appears beside the primary action as a quieter text button. The
-default preview uses in-memory sample data for all actions. The existing opt-in
-service adapters display read-only status.
+The default preview uses in-memory sample data. The opt-in service adapters
+send connection and radio actions to NetworkManager and BlueZ.
 
-## Connectivity preview
+## Redesigned Wi-Fi window
+
+[Overview, guest portal and connection details](wifi-redesign-overview.png) ·
+[Institutional Wi-Fi, hidden network and password retry](wifi-redesign-actions.png)
+
+The 320 px window keeps the radio control in the header and hidden-network
+and institutional access in a fixed footer. The network list scrolls between
+them. Rows show security, saved status and signal when available. The connected
+row opens the details. A guest portal gives the browser action priority, with
+an explicit recheck and per-family connectivity in details. Addresses, gateways
+and link DNS wrap and can be selected. The short disconnected, disabled and
+hardware-blocked states explain the next available action in context.
+
+| Task | Preview behavior |
+| --- | --- |
+| Power and discovery | The radio control follows the adapter. Refresh asks for one scan and the list updates from backend events. |
+| Open or saved network | Select the row and connect. Stable row keys preserve focus during signal updates. The selected interface, SSID and security key identify the action. An ambiguous key is rejected. |
+| Personal network | New secured networks prompt for a masked password. The reveal control, inline retry, submission clearing and byte limits apply to supported security modes. |
+| Hidden network | Enter the exact SSID and choose WPA/WPA2 Personal, WPA3 Personal, open or OWE. |
+| Hotel or guest Wi-Fi | Open the confirmed portal and recheck access. The standalone preview lets reviewers connect to **Visitantes Demo** and simulate completing the login. |
+| University or enterprise Wi-Fi | An existing institutional profile connects through NetworkManager. First-time setup guidance opens eduroam CAT or directs other 802.1X users to their institution's profile. |
+| Connected and saved profiles | Disconnect from details. Forget presents separate keep and remove actions, with focus on keep. |
+
+Use `Tab` and `Shift+Tab` to move between controls, `Up` and `Down` to move in
+the network list, `Enter` or `Space` to activate the focused action, `Alt+Left`
+to go back, and `Esc` to close the window. The fixed footer
+remains available while the list scrolls. When the selected row remains in the
+list, returning to the overview restores its focus. The screenshots are Qt
+renders of synthetic data using the Oráculo light and dark themes.
+
+Run `./experiments/visual/straight-bar/run.sh` and open Wi-Fi to review the
+demo. The repository preview covers the existing NetworkManager controls. An
+institutional profile comes from the institution, and profiles outside the
+device's available-network model need separate management. Real captive portal
+sign-in and institutional association remain acceptance tasks.
+[Quickshell network device model](https://quickshell.org/docs/v0.3.2/types/Quickshell.Networking/NetworkDevice/)
+
+## Connectivity pilot
 
 The repository's NetworkManager adapter includes the
 [Wi-Fi study pilot](../../../audits/2026-12-14-wifi-study.md). Connected Wi-Fi

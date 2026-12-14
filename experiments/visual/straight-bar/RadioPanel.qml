@@ -15,6 +15,9 @@ Popup {
     required property string disabledGlyph
     required property string disabledMessage
     required property Component body
+    property Component footer
+    readonly property bool hasFooter: radioEnabled && !showBack && footer !== null
+    readonly property int layoutGap: footer && parent && parent.height - y < 210 ? ShellStyle.inlineGap : ShellStyle.sectionGap
     property string subtitle
     property bool radioEnabled: true
     property bool radioWritable: true
@@ -25,8 +28,9 @@ Popup {
     property string disabledTitle: title + " desativado"
     readonly property int preferredWidth: 320
     readonly property int panelHeight: Math.min(560, Math.max(172,
-        Math.ceil(padding * 2 + header.implicitHeight + ShellStyle.sectionGap + scroll.bodyHeight
-                  + (status.visible ? status.implicitHeight + ShellStyle.sectionGap : 0))))
+        Math.ceil(padding * 2 + header.implicitHeight + layoutGap + scroll.bodyHeight
+                  + (hasFooter ? footerLoader.contentHeight + layoutGap : 0)
+                  + (status.visible ? status.implicitHeight + layoutGap : 0))))
     readonly property color raised: DesktopTheme.colors.raised
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color muted: DesktopTheme.colors.muted
@@ -54,7 +58,7 @@ Popup {
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
-        spacing: ShellStyle.sectionGap
+        spacing: panel.layoutGap
 
         RowLayout {
             id: header
@@ -70,6 +74,8 @@ Popup {
                 Accessible.name: qsTr("Voltar")
                 fontFamily: panel.fontFamily
                 onClicked: panel.backRequested()
+                Keys.onReturnPressed: click()
+                Keys.onEnterPressed: click()
             }
 
             ColumnLayout {
@@ -138,7 +144,19 @@ Popup {
             Layout.fillWidth: true
             Layout.fillHeight: true
             revealFocus: panel.opened
+            revealLargeItemFromTop: panel.footer !== null
             body: panel.radioEnabled ? panel.body : disabledBody
+        }
+
+        Loader {
+            id: footerLoader
+            readonly property Item footerItem: item as Item
+            readonly property real contentHeight: footerItem?.implicitHeight ?? 0
+            Layout.fillWidth: true
+            Layout.preferredHeight: contentHeight
+            visible: panel.hasFooter
+            active: panel.footer !== null
+            sourceComponent: panel.footer
         }
 
         Text {
