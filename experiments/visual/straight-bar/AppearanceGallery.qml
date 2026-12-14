@@ -16,6 +16,7 @@ Popup {
     property string emptyText: qsTr("Nenhum resultado")
     property string statusText: ""
     property bool canApply: choice !== null && choice.key !== appliedKey
+    property var wallpaperPreviews: null
     signal activated()
     signal appearanceModeRequested(string mode)
 
@@ -38,6 +39,12 @@ Popup {
         return entries.filter(choice => choice.name.toLowerCase().includes(query))
     }
     readonly property var choice: choices[gallery.currentIndex] ?? null
+    readonly property var visibleChoices: {
+        const cell = Math.max(1, gallery.cellHeight)
+        const start = Math.max(0, Math.floor((gallery.contentY - gallery.originY) / cell))
+        const rows = Math.ceil(gallery.height / cell) + 1
+        return choices.slice(start * columns, (start + rows) * columns)
+    }
 
     width: Math.min(680, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - 16)
@@ -234,8 +241,13 @@ Popup {
                                 anchors.fill: parent
                                 anchors.bottomMargin: panel.wallpaperMode ? 0 : 23
                                 visible: panel.wallpaperMode || !!tile.modelData.preview
-                                source: tile.modelData.directory || tile.modelData.video ? "" : (panel.wallpaperMode ? (tile.modelData.source ?? "") : (tile.modelData.preview ?? ""))
+                                source: tile.modelData.directory || tile.modelData.video ? ""
+                                    : !panel.wallpaperMode ? (tile.modelData.preview ?? "")
+                                    : panel.wallpaperPreviews === null ? tile.modelData.source
+                                    : panel.wallpaperPreviews[tile.modelData.previewKey] ?? ""
                                 sourceSize.width: 380
+                                sourceSize.height: panel.wallpaperMode ? 380 : 0
+                                autoTransform: panel.wallpaperMode
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
                             }

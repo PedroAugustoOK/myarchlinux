@@ -13,6 +13,10 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The wallpaper picker uses cached thumbnails and selected desktop wallpapers
+crossfade. The [active round](docs/project/current-task.md) records the
+measured load times and isolated Wayland verification. Physical review is open.
+
 Two-finger tap and the bar's right-click actions are deployed.
 The [active round](docs/project/current-task.md) records live Hyprland
 configuration checks, isolated radio and playback verification, and

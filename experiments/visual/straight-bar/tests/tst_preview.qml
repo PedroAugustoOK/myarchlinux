@@ -1978,6 +1978,35 @@ TestCase {
         verify(Appearance.DesktopTheme.loadDirectories([]))
     }
 
+    function test_wallpaper_crossfade() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../WallpaperTransition.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const sources = [1, 2, 3, 4].map(number => Qt.resolvedUrl(
+            "../../preview/wallpapers/synthetic-" + number + ".png"))
+        const surface = createTemporaryObject(component, test, {
+            width: 320, height: 180, source: sources[0], backgroundColor: "#202020", transitionDuration: 350
+        })
+        const shown = () => String(surface.displayedSource)
+        tryVerify(() => shown() === String(sources[0]))
+        surface.source = sources[1]
+        tryCompare(surface, "transitioning", true)
+        compare(shown(), String(sources[0]))
+        tryVerify(() => surface.pendingFrame.opacity > 0 && surface.pendingFrame.opacity < 1)
+        surface.source = sources[2]
+        surface.source = sources[3]
+        tryVerify(() => shown() === String(sources[3]))
+        verify(!surface.transitioning)
+        compare(surface.pendingFrame, null)
+
+        let failed = false
+        surface.loadFailed.connect(video => failed = !video)
+        surface.source = Qt.resolvedUrl("no-wallpaper.png")
+        tryVerify(() => failed)
+        compare(shown(), String(sources[3]))
+        surface.source = ""
+        tryVerify(() => shown() === "" && !surface.transitioning)
+    }
+
     function test_theme_wallpaper_collections() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

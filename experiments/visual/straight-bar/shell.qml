@@ -394,7 +394,7 @@ ShellRoot {
             id: backgroundWindow
 
             required property ShellScreen modelData
-            readonly property alias videoLoader: wallpaperVideo
+            readonly property var videoLoader: shell.wallpaperIsVideo ? artwork.videoLoader : wallpaperVideo
 
             screen: modelData
             anchors {
@@ -410,23 +410,25 @@ ShellRoot {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             mask: Region {}
 
-            Image {
+            WallpaperTransition {
+                id: artwork
                 anchors.fill: parent
-                asynchronous: true
-                fillMode: Image.PreserveAspectCrop
-                sourceSize.width: Math.ceil(parent.width * backgroundWindow.devicePixelRatio)
-                sourceSize.height: Math.ceil(parent.height * backgroundWindow.devicePixelRatio)
-                source: shell.wallpaperIsVideo ? "" : shell.desktopWallpaper
+                source: shell.desktopWallpaper
+                backgroundColor: DesktopTheme.colors.desktop
+                pixelRatio: backgroundWindow.devicePixelRatio
+                allowAudio: backgroundWindow.modelData === Quickshell.screens[0]
+                suspendVideo: powerService.showing || !!shell.wallpaperFullscreenOutputs[backgroundWindow.modelData.name]
+                onLoadFailed: video => shell.wallpaperVideoError = video ? qsTr("Não foi possível reproduzir o vídeo.")
+                    : qsTr("Não foi possível abrir a imagem.")
             }
 
             Loader {
                 id: wallpaperVideo
                 anchors.fill: parent
-                active: shell.wallpaperMotionActive
+                active: shell.wallpaperMotionActive && !shell.wallpaperIsVideo
                 opacity: (item?.hasVideo ?? false) && (item?.error ?? 1) === 0 ? 1 : 0
                 source: active ? Qt.resolvedUrl("VideoWallpaper.qml") : ""
                 onLoaded: {
-                    item.audible = Qt.binding(() => shell.wallpaperIsVideo && backgroundWindow.modelData === Quickshell.screens[0])
                     item.oneShot = Qt.binding(() => String(shell.wallpaperIntro) !== "")
                     item.suspended = Qt.binding(() => powerService.showing
                         || !!shell.wallpaperFullscreenOutputs[backgroundWindow.modelData.name])
@@ -1413,6 +1415,7 @@ ShellRoot {
                     id: wallpaperPanel
                     parent: wallpapers.contentItem
                     themeCollection: true
+                    wallpaperPreviews: wallpaperCache.thumbnails
                     themeId: DesktopTheme.current
                     artworkDirectory: shell.appearanceArtwork
                     width: parent.width
@@ -1430,6 +1433,13 @@ ShellRoot {
                         desktopSettings.item.sync()
                     }
                 }
+            }
+
+            WallpaperPreviewCache {
+                id: wallpaperCache
+                candidates: wallpaperPanel.thumbnailCandidates
+                themeId: wallpaperPanel.themeId
+                pickerOpen: wallpaperPanel.visible
             }
 
             BarPanelSurface {

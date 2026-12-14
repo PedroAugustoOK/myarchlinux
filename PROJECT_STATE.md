@@ -6,6 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Wallpaper gallery and transitions.** The live picker preloads cached
+  previews for the active theme, and the desktop blends in the next
+  wallpaper once its media is ready. A three-image Qt measurement took
+  31 ms with cached previews and 405 ms with source files. Private
+  Wayland verified selection, persistence and crossfading. See the
+  [active round](docs/project/current-task.md) for evidence and recovery.
+
 - **Touchpad and status actions.** Two-finger tap sends right-click by
   default. The bar's secondary clicks toggle Wi-Fi and Bluetooth or mute
   and restore the available playback outputs. Hyprland settings and the

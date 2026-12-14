@@ -56,9 +56,10 @@ reports an error. A still image also uses a matching `loops/<same-name>.<video-e
 video when present and the machine is not on battery; that loop is muted and
 the still remains the saved wallpaper. A matching `intros/<same-name>.<video-extension>`
 plays once when a still is selected, then hands off to its loop or still; it is
-silent and is not replayed on a shell reload. The exact Omarchy crossfade, fresh
-login intro, and detecting coverage by ordinary windows or external lock screens
-are not implemented. Video playback can consume more power.
+silent and is not replayed on a shell reload. The MyArch crossfade covers
+changes between selected wallpaper files. Companion playback retains its
+existing intro and loop timing. Login intros and coverage by ordinary windows
+or external lock screens remain open. Video playback can consume more power.
 
 A theme's `foot.ini` may override validated Foot color keys only; other options,
 including commands, are ignored. If no theme Foot file exists, a user
@@ -119,12 +120,27 @@ The live wallpaper gallery lists images in the active variant's source directory
 for personal images. For example, create
 `~/.config/myarchlinux/backgrounds/oraculo-dark/` and place PNG, JPEG, WebP or
 BMP images or supported videos there; open the wallpaper picker for Oráculo
-in dark mode to see them. The shell does not create directories or copy, download or
-generate images. Reopen the picker after creating a previously absent folder.
+in dark mode to see them. The collection directories and original files
+remain user-managed. Reopen the picker after creating a previously absent folder.
 The revised gallery displays artwork without filenames, search, folder browsing
 or an Apply button. Select an image or video with the pointer, or use the arrow
 keys and Enter; selection applies after the file is validated. Loading failures
 are reported in the picker. Add personal files through the collection directory.
+The live picker prepares the active theme's first six previews in the
+background and prioritizes the selection and visible rows while open.
+ImageMagick creates previews up to 480 pixels in either dimension. The
+cache in `${XDG_CACHE_HOME:-$HOME/.cache}/myarchlinux/wallpaper-thumbnails/`
+keeps up to 256 previews and 64 MiB, keyed by the original file's
+metadata. The picker can use Qt to load originals if a preview is
+unavailable. It validates and applies the original file.
+[Qt Quick image loading](https://doc.qt.io/qt-6/qml-qtquick-image.html#sourceSize-prop)
+
+Each output keeps its previous wallpaper visible while the selected
+image or video loads. The incoming wallpaper blends in over 280 ms,
+and the previous layer is released after the blend. Rapid selections
+converge on the latest choice. A failed load keeps the previous
+wallpaper visible and reports the error in the picker.
+
 Both appearance pickers use matching width and content-sized rows; larger
 collections scroll. In the theme search field, unmodified arrow keys navigate
 the gallery, while modified arrow keys remain available for text editing.

@@ -1,10 +1,11 @@
 """Exercise looping video and picker validation using a temporary media file."""
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
+from string import Template
 
 ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "experiments/visual/straight-bar"
@@ -20,13 +21,13 @@ class VideoWallpaperTest(unittest.TestCase):
             video = root / "fixture.mp4"
             result = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
                                      "color=c=blue:s=64x64:r=10", "-t", "1", "-c:v", "mpeg4",
-                                     "-y", str(video)], capture_output=True, text=True, timeout=20)
+                                     "-y", str(video)], check=False, capture_output=True, text=True, timeout=20)
             if result.returncode:
                 self.fail(result.stderr)
-            test = '''import QtQuick
+            test = Template('''import QtQuick
 import QtTest
 import QtMultimedia
-import "file:%s" as MyArch
+import "$shell" as MyArch
 TestCase {
     id: root
     name: "VideoWallpaper"
@@ -36,15 +37,15 @@ TestCase {
     function test_valid_and_invalid_selection() {
         picker.open()
         tryCompare(picker, "opened", true)
-        picker.selectFile("%s", false)
+        picker.selectFile("$video", false)
         tryCompare(picker, "selectionReady", true, 10000)
-        picker.selectFile("%s", false)
+        picker.selectFile("$missing", false)
         tryVerify(() => picker.statusText !== "", 10000)
         compare(picker.selectionReady, false)
         picker.close()
     }
     function test_direct_video_selection() {
-        const valid = "%s"
+        const valid = "$video"
         picker.entries = [{key: valid, name: "video", source: valid, video: true}]
         let requested = ""
         picker.wallpaperRequested.connect(source => requested = String(source))
@@ -55,9 +56,9 @@ TestCase {
         compare(requested, valid)
     }
     function test_looping_playback() {
-        const c = Qt.createComponent("%s")
+        const c = Qt.createComponent("$player")
         compare(c.status, Component.Ready, c.errorString())
-        const video = createTemporaryObject(c, root, {wallpaperSource: "%s"})
+        const video = createTemporaryObject(c, root, {wallpaperSource: "$video"})
         verify(video)
         tryCompare(video, "playbackState", MediaPlayer.PlayingState, 10000)
         verify(video.muted)
@@ -68,22 +69,45 @@ TestCase {
         compare(video.error, MediaPlayer.NoError)
     }
     function test_one_shot_finishes() {
-        const c = Qt.createComponent("%s")
-        const video = createTemporaryObject(c, root, {wallpaperSource: "%s", oneShot: true})
+        const c = Qt.createComponent("$player")
+        const video = createTemporaryObject(c, root, {wallpaperSource: "$video", oneShot: true})
         verify(video)
         let finished = false
         video.finished.connect(() => finished = true)
         tryVerify(() => finished, 10000)
     }
+    function test_video_transition() {
+        const c = Qt.createComponent("$transition")
+        compare(c.status, Component.Ready, c.errorString())
+        const still = "$still"
+        const movie = "$video"
+        const display = createTemporaryObject(c, root, {
+            width: 180, height: 140, source: still, backgroundColor: "black", transitionDuration: 400
+        })
+        verify(display)
+        tryVerify(() => String(display.displayedSource) === still)
+        display.source = movie
+        tryCompare(display, "transitioning", true, 10000)
+        compare(String(display.displayedSource), still)
+        tryVerify(() => String(display.displayedSource) === movie)
+        verify(display.videoLoader.item.muted)
+        display.suspendVideo = true
+        tryCompare(display.videoLoader.item, "playbackState", MediaPlayer.PausedState)
+        display.source = still
+        tryCompare(display, "transitioning", true)
+        tryVerify(() => String(display.displayedSource) === still)
+        compare(display.videoLoader, null)
+    }
 }
-''' % (LAB, video.as_uri(), (root / "missing.mp4").as_uri(), video.as_uri(),
-       (LAB / "VideoWallpaper.qml").as_uri(), video.as_uri(),
-       (LAB / "VideoWallpaper.qml").as_uri(), video.as_uri())
+''').substitute(shell=LAB.as_uri(), video=video.as_uri(), missing=(root / "missing.mp4").as_uri(),
+                   player=(LAB / "VideoWallpaper.qml").as_uri(),
+                   transition=(LAB / "WallpaperTransition.qml").as_uri(),
+                   still=(LAB.parent / "preview/wallpapers/synthetic-1.png").as_uri())
             (root / "tst_video.qml").write_text(test)
             env = {**os.environ, "HOME": directory, "XDG_CONFIG_HOME": str(root / "config"),
                    "XDG_CACHE_HOME": str(root / "cache"), "QT_QPA_PLATFORM": "offscreen",
                    "QT_QUICK_BACKEND": "software", "DBUS_SESSION_BUS_ADDRESS": "unix:path=/nonexistent"}
-            run = subprocess.run([str(RUNNER), "-input", str(root)], env=env, text=True,
+            run = subprocess.run([str(RUNNER), "-input", str(root)], env=env, check=False, text=True,
                                  capture_output=True, timeout=30)
             if "module \"QtMultimedia\" is not installed" in run.stdout + run.stderr:
                 self.skipTest("QtMultimedia is not installed")

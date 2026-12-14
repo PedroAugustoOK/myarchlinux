@@ -1,9 +1,11 @@
 # Current task — Wallpaper gallery loading and transitions
 
 - **Round** `wallpaper-gallery-loading-transition`
-- **Status** Authorized
+- **Status** Deployed and verified.
 - **Comparison base** `087f34507ca26a6c6298b86a80c779c7ff972ec1` on `main`
-- **Next action** Implement a viewport-prioritized thumbnail cache and a wallpaper crossfade.
+- **Published plan** `e7666f8edeb1d3487a199db0974858e2e1431871` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner can browse and switch wallpapers with Super+Ctrl+Space on the physical display.
 
 ## Owner instruction
 
@@ -31,6 +33,57 @@ Measure original and cached preview loading under the same conditions.
 Verify keyboard and pointer selection, invalid media, and interrupted
 transitions in tests, then exercise the deployed picker and preserve a
 recovery snapshot before publishing the result.
+
+## Result, verification and review
+
+The active wallpaper catalog stays loaded between picker openings. A
+background helper prepares the first six previews, then prioritizes the
+selected item and viewport on open and during scrolling. Cached files
+use the source identity, size and timestamps for invalidation. The
+gallery validates the original file on activation and falls back to
+Qt image loading if it cannot prepare a thumbnail. The cache is bounded
+to 256 files and 64 MiB.
+
+On Qt 6.12.1 with the software renderer, seven paired runs loading the
+three installed Lula light files into 380-pixel Qt Quick previews gave
+a median 405 ms for originals and 31 ms for cached previews. The files
+read by the gallery fell from 21,334,670 to 656,953 bytes. This
+measurement starts when the test creates the images and ends when all
+three report Ready. Cold thumbnail generation runs ahead of opening
+where possible. In a separate private Hyprland session, the warm picker
+opened with its selection ready in 84 ms on one observed run.
+
+The desktop now waits for incoming still images or playing videos
+and blends them over the visible wallpaper for 280 ms. It retains the
+previous layer until the animation completes and applies the latest
+pending request after a blend. A failed incoming load keeps the
+visible wallpaper. The existing companion intros, loops, audio rules
+and fullscreen suspension remain available.
+
+The private Wayland probe verified prewarming, keyboard activation,
+per-theme persistence of the original file, mixed red/blue pixels
+during a blend, rapid selection, still-to-video and video-to-still
+changes, and an invalid image retaining the previous background.
+Five wallpaper-focused Python tests passed. The straight-bar Qt run
+passed 83 cases, including the new crossfade and existing pointer and
+keyboard picker cases. One Wi-Fi fixture asserted a different panel
+height. The same failure and values were reproduced on the untouched
+comparison revision. Ruff and `git diff --check` passed.
+
+The running Quickshell reloaded the deployed files under the same
+process. The live picker mapped and closed on the current output with
+three active-theme previews already cached. The saved settings matched
+before and after that check. Wallpaper changes were exercised in the
+private compositor.
+
+## Recovery
+
+The previous shell snapshot is at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-8yg09916/straight-bar`.
+Compare later edits before exchanging the installed shell with the snapshot
+using the deployment helper. Touch the watched QML in both trees, then
+verify the Quickshell reload. The preview cache can be regenerated from
+the original files and is independent of the saved per-theme selections.
 
 # Previous round — Touchpad and status icon right-click actions
 
