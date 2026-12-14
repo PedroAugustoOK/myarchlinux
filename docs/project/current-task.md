@@ -1,4 +1,29 @@
-# Current task — Flatpak installer and terminal colors
+# Current task — Flatpak search in localized sessions
+
+- **Round** `flatpak-localized-search`
+- **Status** Authorized
+- **Comparison base** `069f1ce9e2c9f066736bfce204c968e5b900c15c` on `main`
+- **Next action** Apply and verify the Flatpak catalog parsing correction.
+
+## Owner instruction
+
+> a intalação dos pacotes do flatpak ainda não funcionam pois não da busca
+
+The report authorizes fixing the search and checking that search results
+reach the install review. Reproduction with the running Quickshell
+environment found that Flatpak 1.18.6 emits Portuguese JSON member names
+under `pt_BR.UTF-8`. The parser reads the English member names and exits
+with `'origin'` before returning any applications. In a C UTF-8 locale
+the same installed helper returned 3,574 signed Flathub catalog entries.
+
+Use a stable UTF-8 locale only for the subprocess that emits the catalog
+JSON. Exercise both cached and fresh listing, and rerun the real local
+Flatpak fixture in a localized environment. Test the real Flathub search
+and install review on the live Portuguese shell and keep any test
+installation private. Deploy the corrected helper with a recovery copy,
+verify the installed version and publish the result.
+
+# Previous round — Flatpak installer and terminal colors
 
 - **Round** `flatpak-installer-colors`
 - **Status** Deployed and verified.
