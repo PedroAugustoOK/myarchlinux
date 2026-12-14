@@ -1,9 +1,11 @@
 # Current task — Install Omaview as the image viewer
 
 - **Round** `omaview-image-defaults`
-- **Status** Authorized
+- **Status** Completed and installed.
 - **Comparison base** `508ff828f827e4ea3258393889eb816b3f4a01dc` on `main`
-- **Next action** Build the pinned viewer and verify its image format support.
+- **Published plan** `928272f4df10523790f0d3b4f7f3019e3114a4f8` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** Open an image from Nautilus in the normal desktop session.
 
 ## Owner instruction
 
@@ -20,6 +22,47 @@ supported by the installed build, including verified MIME aliases. Back up
 the user's MIME settings and preserve other defaults. Check representative
 decoders, XDG registration and a real graphical open in private Wayland.
 Record the installation, verification and recovery and publish the result.
+
+## Result, verification and recovery
+
+The notebook has the local pacman package `omaview 0.1.2-1` and the signed
+Arch package `kimageformats 6.33.0-1`. No other package was installed or
+upgraded. The Omaview source was the upstream MIT release at
+`4cd158ea43a6e63ae37d69fdc286fda03c5e7902`, with archive SHA-256
+`d118f15c28a049e38cf03758ca355e4b8157a9704afc6df994be25d93fd1e0d1`
+from the Omarchy package recipe. It was built with CMake and Ninja in a
+temporary directory against the currently installed Qt 6.12.1. The package
+contains the upstream binary, icon and MIT notice. Its desktop entry retains
+the native Exec command and publishes only image MIME types. No Omarchy
+package repository or upstream installation script was used.
+[Omaview release](https://github.com/omacom/omaview/tree/v0.1.2) ·
+[Pinned upstream packaging recipe](https://github.com/omacom/omarchy-pkgs/blob/17ae683e93d98c4bdf34085b517625fcc7f0ff13/pkgbuilds/omaview/PKGBUILD)
+
+The user's XDG defaults select `omaview.desktop` for the 18 image types in the
+upstream desktop entry plus the current shared MIME entries for ICO and PGM,
+and compressed SVG. Both the existing keys and 33 queried non-image defaults
+were preserved. The formats tested with Qt's decoder were JPEG, PNG, GIF,
+WebP, BMP, TIFF, SVG, SVGZ, ICO, TGA 2.0, PPM, PGM, PBM, XBM, XPM, HEIF,
+HEIC, AVIF and JPEG XL. An earlier TGA fixture without a usable version 2
+header and footer did not decode reliably. TGA support is limited by the
+installed Qt plugin. No generic gzip or plain-text types were associated.
+
+All 21 image rules resolved to Omaview via `xdg-mime query default`. A clean
+headless Cage session launched PNG, AVIF, HEIC and JPEG XL through `gio open`
+using the deployed settings. The captured window showed the expected image
+pixels for all four. `pacman -Qk omaview` found every installed file.
+Upstream UI and CLI suites passed. The upstream backend suite had 37 passes
+and one failure in `sidecarsAreFoundBesideTheVideo` where subtitle files were
+returned in a different order. A retry with `LC_ALL=C.UTF-8` reproduced it.
+This installation changes image defaults only.
+
+The MIME file, original effective defaults and local package are saved under
+`~/.local/state/myarchlinux/backups/omaview-2oukh2lg/`. To restore the old
+default viewers, compare the live MIME file with that backup and restore the
+saved entries for these image types while preserving later changes. Once no
+default or user workflow needs Omaview, remove the `omaview` package with
+`pacman -R omaview`. Keep `kimageformats` until its other consumers have
+been checked, since Qt applications discover it at runtime.
 
 # Previous round — Centered MyArch login screen
 

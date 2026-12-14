@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Image viewer.** Omaview 0.1.2 is installed and is the default for the
+  verified image types, including HEIC, AVIF and JPEG XL. Private Wayland
+  verified opening through GIO. The [active round](docs/project/current-task.md)
+  records the package source, verification and recovery.
+
 - **Centered login screen.** The greeter on tty3 uses the owner reference,
   IBM Plex Sans and the last applied palette. The clock dot expands after
   authentication. Restart and shutdown require confirmation. Private Wayland
