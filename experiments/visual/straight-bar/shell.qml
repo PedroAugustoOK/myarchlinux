@@ -750,12 +750,23 @@ ShellRoot {
             margins.top: 10
             margins.left: 10
             margins.right: 10
+            color: "transparent"
             implicitHeight: bar.implicitHeight
             exclusiveZone: bar.implicitHeight
             exclusionMode: ExclusionMode.Normal
             WlrLayershell.namespace: "myarch-straight-bar"
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            mask: bar.centeredControls ? centeredBarMask : null
+
+            Region {
+                id: centeredBarMask
+                Region { item: bar.menuSurface; radius: Math.round(bar.height / 2) }
+                Region { item: bar.calendarSurface; radius: Math.round(bar.height / 2) }
+                Region { item: bar.workspaceButtons.visible ? bar.workspaceButtons : null }
+                Region { item: bar.statusButtons }
+                Region { item: bar.extraStatusButtons.visible ? bar.extraStatusButtons : null }
+            }
 
             function toggleLauncher(): void {
                 launcherSurface.toggle()
@@ -806,6 +817,7 @@ ShellRoot {
             TopBar {
                 id: bar
                 anchors.fill: parent
+                centeredControls: shell.desktopAppearance
                 clockDate: systemClock.date
                 activePanel: Object.keys(barWindow.panels).find(name => barWindow.panels[name].visible) ?? ""
                 powerInfo: powerService.info
@@ -937,8 +949,10 @@ ShellRoot {
                         readonly property bool isBarOutput: backdrop.screen === barWindow.screen
                         BarButtonCutout { control: bar.menuButton; barOffset: barMask.origin; onBarOutput: barMask.isBarOutput }
                         BarButtonCutout { control: bar.calendarButton; barOffset: barMask.origin; onBarOutput: barMask.isBarOutput }
-                        BarButtonCutout { control: bar.resourcesButton; barOffset: barMask.origin; onBarOutput: barMask.isBarOutput }
+                        BarButtonCutout { control: bar.resourcesButton; barOffset: barMask.origin; onBarOutput: barMask.isBarOutput && !bar.centeredControls }
                         BarButtonCutout { control: bar.statusButtons; barOffset: barMask.origin; onBarOutput: barMask.isBarOutput }
+                        BarButtonCutout { control: bar.workspaceButtons; barOffset: barMask.origin; onBarOutput: barMask.isBarOutput && bar.centeredControls }
+                        BarButtonCutout { control: bar.extraStatusButtons; barOffset: barMask.origin; onBarOutput: barMask.isBarOutput && bar.centeredControls }
                     }
                     color: barWindow.activeSurface?.dimBackground ? "#55000000" : "transparent"
                     Behavior on color {
@@ -1137,6 +1151,7 @@ ShellRoot {
                     iconFamily: bar.iconFamily
                     availableTargets: Object.keys(barWindow.panels).concat(["launcher"], powerService.actions,
                         powerService.live ? ["logout", "reboot", "poweroff"] : [])
+                    extraStatusRoutes: bar.centeredControls
                     showPreviewShortcuts: false
                     onOpenRequested: target => {
                         if (["logout", "reboot", "poweroff"].includes(target)) {
@@ -1629,6 +1644,7 @@ ShellRoot {
                 preferredWidth: wifiPanel.preferredWidth
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
+                anchorCenterX: bar.centeredControls ? barWindow.margins.left + bar.wifiCenterX : -1
                 preferredHeight: wifiPanel.panelHeight
                 WlrLayershell.namespace: "myarch-wifi"
                 panel: WifiPanel {

@@ -40,6 +40,9 @@ Rectangle {
         twelveHourClock ? "h:mm AP" : "HH:mm")
     property string activePanel
     property bool archMenuEnabled: false
+    property bool centeredControls: false
+    property bool workspacesRevealed: false
+    property bool statusRevealed: false
     property var quickActionAvailable: ({})
     signal panelRequested(string name)
     signal quickActionRequested(string name)
@@ -48,6 +51,30 @@ Rectangle {
     readonly property alias calendarButton: clock
     readonly property alias resourcesButton: resourceIcon
     readonly property alias statusButtons: statusRow
+    readonly property alias workspaceButtons: workspaces
+    readonly property alias extraStatusButtons: extraStatus
+    readonly property alias menuSurface: menuPlate
+    readonly property alias calendarSurface: clockPlate
+    readonly property real wifiCenterX: statusRow.x + implicitHeight / 2
+    readonly property int capsuleGap: 12
+    readonly property bool canExpandStatus: width - (clock.x + clock.width + capsuleGap + implicitHeight)
+        >= 9 * (statusWidth + 4) + horizontalInset
+    readonly property bool workspaceHover: menuHover.hovered || workspaceHoverHandler.hovered
+    readonly property bool expandedStatusHover: statusRailHover.hovered || extraHover.hovered || resourceHover.hovered
+
+    onWorkspaceHoverChanged: if (centeredControls) workspaceReveal.restart()
+    onExpandedStatusHoverChanged: if (centeredControls) statusReveal.restart()
+
+    Timer {
+        id: workspaceReveal
+        interval: bar.workspaceHover ? 160 : 300
+        onTriggered: bar.workspacesRevealed = bar.workspaceHover
+    }
+    Timer {
+        id: statusReveal
+        interval: bar.expandedStatusHover ? 160 : 300
+        onTriggered: bar.statusRevealed = bar.expandedStatusHover
+    }
 
     Timer {
         id: statusHoverDelay
@@ -116,9 +143,9 @@ Rectangle {
     readonly property bool nerdFontAvailable: nerdSymbols.status === FontLoader.Ready || Qt.fontFamilies().includes(terminalFamily)
 
     implicitHeight: 34
-    color: DesktopTheme.colors.bar
+    color: centeredControls ? "transparent" : DesktopTheme.colors.bar
     radius: DesktopTheme.windowRadius
-    border.width: DesktopTheme.windowBorder
+    border.width: centeredControls ? 0 : DesktopTheme.windowBorder
     border.color: DesktopTheme.colors.barAccent
 
     FontLoader {
@@ -135,12 +162,62 @@ Rectangle {
         source: "fonts/MaterialSymbolsRounded-Bar.ttf"
     }
 
+    Rectangle {
+        id: menuPlate
+        objectName: "archCapsule"
+        visible: bar.centeredControls
+        anchors.centerIn: archLogo
+        width: height
+        height: bar.height
+        radius: height / 2
+        color: DesktopTheme.colors.bar
+    }
+
+    Rectangle {
+        id: clockPlate
+        objectName: "clockCapsule"
+        visible: bar.centeredControls
+        anchors.centerIn: clock
+        width: clock.width
+        height: bar.height
+        radius: height / 2
+        color: DesktopTheme.colors.bar
+    }
+
+    Rectangle {
+        objectName: "wifiCapsule"
+        visible: bar.centeredControls
+        x: statusRow.x
+        width: height
+        height: bar.height
+        radius: height / 2
+        color: DesktopTheme.colors.bar
+    }
+
+    Rectangle {
+        visible: bar.centeredControls && workspaces.visible
+        anchors.fill: workspaces
+        radius: height / 2
+        color: DesktopTheme.colors.bar
+    }
+
+    Rectangle {
+        visible: extraStatus.visible
+        x: statusRow.x + bar.height + 2
+        width: extraStatus.x + extraStatus.width - x
+        height: bar.height
+        radius: height / 2
+        color: DesktopTheme.colors.bar
+    }
+
     Text {
         id: archLogo
 
         objectName: "archLogo"
-        anchors.left: parent.left
+        anchors.left: bar.centeredControls ? undefined : parent.left
         anchors.leftMargin: bar.horizontalInset
+        anchors.right: bar.centeredControls ? clock.left : undefined
+        anchors.rightMargin: bar.capsuleGap + (bar.height - width) / 2
         width: bar.compact ? 16 : 24
         height: bar.height
         text: "\uf303"
@@ -160,6 +237,8 @@ Rectangle {
             enabled: bar.archMenuEnabled
             onTapped: bar.panelRequested("archMenu")
         }
+
+        HoverHandler { id: menuHover; enabled: bar.centeredControls }
     }
 
     ListView {
@@ -167,10 +246,15 @@ Rectangle {
 
         objectName: "workspaces"
         readonly property int cellWidth: bar.compact ? 13 : 24
-        anchors.left: archLogo.right
+        anchors.left: bar.centeredControls ? undefined : archLogo.right
         anchors.leftMargin: bar.compact ? 3 : 6
+        anchors.right: bar.centeredControls ? menuPlate.left : undefined
+        anchors.rightMargin: bar.capsuleGap
         height: bar.height
-        width: Math.min(count * cellWidth, Math.max(0, (activityIndicators.visible ? activityIndicators.x : clock.x) - x - 4))
+        width: Math.min(count * cellWidth, Math.max(0, bar.centeredControls
+            ? menuPlate.x - anchors.rightMargin - bar.horizontalInset
+            : (activityIndicators.visible ? activityIndicators.x : clock.x) - x - 4))
+        visible: !bar.centeredControls || (bar.workspacesRevealed && width >= cellWidth)
         orientation: ListView.Horizontal
         boundsBehavior: Flickable.StopAtBounds
         clip: true
@@ -204,6 +288,8 @@ Rectangle {
             if (currentIndex >= 0)
                 positionViewAtIndex(currentIndex, ListView.Contain)
         }
+
+        HoverHandler { id: workspaceHoverHandler; enabled: bar.centeredControls }
 
         WheelHandler {
             target: null
@@ -263,8 +349,12 @@ Rectangle {
 
         objectName: "dateTime"
         anchors.centerIn: parent
+        width: bar.centeredControls ? Math.max(bar.compact ? 76 : 96,
+            timeText.implicitWidth + 2 * (activityIndicators.visible ? activityIndicators.width + 12 : 10))
+            : implicitWidth
         height: bar.height
         spacing: bar.compact ? 4 : 9
+        leftPadding: bar.centeredControls ? (width - timeText.implicitWidth) / 2 : 0
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("Calendário, %1, %2").arg(bar.weekdayName).arg(bar.formattedTime)
@@ -282,6 +372,7 @@ Rectangle {
 
         Text {
             id: dateText
+            visible: !bar.centeredControls
             objectName: "clockDate"
             anchors.verticalCenter: parent.verticalCenter
             text: {
@@ -295,6 +386,7 @@ Rectangle {
         }
 
         Text {
+            id: timeText
             objectName: "clockTime"
             anchors.verticalCenter: parent.verticalCenter
             text: bar.formattedTime
@@ -309,8 +401,8 @@ Rectangle {
     Text {
         id: resourceIcon
         objectName: "resources"
-        anchors.left: clock.right
-        anchors.leftMargin: bar.compact ? 4 : 8
+        x: (bar.centeredControls ? extraStatus.x + trayButton.width : clock.x + clock.width) + (bar.compact ? 4 : 8)
+        visible: !bar.centeredControls || extraStatus.visible
         height: bar.height
         width: bar.statusWidth
         text: "\uf2db"
@@ -326,13 +418,16 @@ Rectangle {
         Keys.onReturnPressed: bar.panelRequested("resources")
         Keys.onEnterPressed: bar.panelRequested("resources")
         Keys.onSpacePressed: bar.panelRequested("resources")
+        HoverHandler { id: resourceHover; enabled: bar.centeredControls }
         TapHandler { onTapped: bar.panelRequested("resources") }
     }
 
     Row {
         id: activityIndicators
         objectName: "activityIndicators"
-        anchors.right: clock.left
+        anchors.left: bar.centeredControls ? clock.left : undefined
+        anchors.leftMargin: 8
+        anchors.right: bar.centeredControls ? undefined : clock.left
         anchors.rightMargin: bar.compact ? 5 : 8
         anchors.verticalCenter: clock.verticalCenter
         spacing: 5
@@ -388,21 +483,37 @@ Rectangle {
         anchors.fill: clock
         anchors.margins: 2
         color: "transparent"
+        radius: bar.centeredControls ? height / 2 : 0
         border.color: bar.activeColor
         visible: clock.activeFocus && (clock.Window.window?.active ?? false) && bar.activePanel !== "calendar"
+    }
+
+    Item {
+        id: extraStatus
+        objectName: "extraStatus"
+        anchors.left: statusRow.right
+        width: trayButton.width + resourceIcon.width + 8
+        height: bar.height
+        visible: bar.centeredControls && bar.canExpandStatus && bar.statusRevealed
+        HoverHandler { id: extraHover; enabled: bar.centeredControls }
     }
 
     Row {
         id: statusRow
         objectName: "statusItems"
-        anchors.right: parent.right
+        anchors.left: bar.centeredControls ? clock.right : undefined
+        anchors.leftMargin: bar.capsuleGap
+        anchors.right: bar.centeredControls ? undefined : parent.right
         anchors.rightMargin: bar.horizontalInset
         anchors.verticalCenter: parent.verticalCenter
+        spacing: bar.centeredControls ? 4 : 0
+        HoverHandler { id: statusRailHover; enabled: bar.centeredControls }
 
         Item {
             id: trayButton
 
             objectName: "systemTray"
+            parent: bar.centeredControls ? extraStatus : statusRow
             width: bar.statusWidth
             height: bar.height
             activeFocusOnTab: true
@@ -446,15 +557,19 @@ Rectangle {
         }
 
         Repeater {
-            model: [
-                { name: "ai", label: qsTr("IA, agente e assinatura"), glyph: "\ue65f" },
-                { name: "notifications", label: qsTr("Notificações"), glyph: "\ue7f5" },
-                { name: "wifi", label: "Wi-Fi", glyph: "\ue63e" },
-                { name: "bluetooth", label: "Bluetooth", glyph: "\ue1a7" },
-                { name: "volume", label: "Volume", glyph: "\ue050" },
-                { name: "monitor", label: "Monitor", glyph: "\uef5b" },
-                { name: "energy", label: qsTr("Energia e bateria"), glyph: "" }
-            ]
+            model: {
+                const wifi = { name: "wifi", label: "Wi-Fi", glyph: "\ue63e" }
+                const items = [
+                    { name: "ai", label: qsTr("IA, agente e assinatura"), glyph: "\ue65f" },
+                    { name: "notifications", label: qsTr("Notificações"), glyph: "\ue7f5" },
+                    wifi,
+                    { name: "bluetooth", label: "Bluetooth", glyph: "\ue1a7" },
+                    { name: "volume", label: "Volume", glyph: "\ue050" },
+                    { name: "monitor", label: "Monitor", glyph: "\uef5b" },
+                    { name: "energy", label: qsTr("Energia e bateria"), glyph: "" }
+                ]
+                return bar.centeredControls ? [wifi].concat(items.filter(item => item !== wifi)) : items
+            }
 
             Text {
                 id: statusItem
@@ -462,8 +577,10 @@ Rectangle {
                 required property var modelData
                 readonly property bool opensPanel: ["ai", "wifi", "bluetooth", "volume", "energy", "monitor", "notifications", "resources"].includes(modelData.name)
                 objectName: modelData.name
-                visible: modelData.name !== "energy" || bar.hasBattery
-                width: modelData.name === "energy" && !bar.hasBattery ? 0 : bar.statusWidth
+                visible: (modelData.name !== "energy" || bar.hasBattery)
+                    && (!bar.centeredControls || modelData.name === "wifi" || extraStatus.visible)
+                width: bar.centeredControls && modelData.name === "wifi" ? bar.height
+                    : modelData.name === "energy" && !bar.hasBattery ? 0 : bar.statusWidth
                 height: bar.height
                 text: {
                     if (modelData.name === "energy") return ""

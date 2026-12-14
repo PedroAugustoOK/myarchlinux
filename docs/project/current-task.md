@@ -1,14 +1,20 @@
 # Current task — Centered Quickshell top controls
 
 - **Round** `centered-quickshell-controls`
-- **Status** Authorized
+- **Status** Deployed and verified.
 - **Comparison base** `84dae8216d09c8a94f84f1277756b09fa70ceba8` on `main`
-- **Next action** Adapt the live top bar to the centered visual reference.
+- **Published plan** `e12d309f862b3a5be1d1dace2485fd19e4fab3fb` on `main`
+- **Delivery** The commit publishing the result below on `main`
+- **Next action** The owner can review the centered bar and hover controls on the physical display.
 
 ## Owner instruction
 
 > em Downloads tem uma prévia do que eu quero que você faça com o quickshell.
 > Só não modifique a logo do arch
+
+The owner confirmed the reference:
+
+> A imagem “fastfetch e blur.png”, com os três controles centralizados no topo
 
 Use the visual file `~/Downloads/fastfetch e blur.png` as the working
 reference. The other recent download, `Omarchy-WiFi-Codex.zip`, is a
@@ -25,6 +31,48 @@ the existing right-click radio and audio actions. Preserve keyboard
 access, theme contrast and panel interactions. Verify the primary layout
 and expanded states in Qt and a private Wayland session, then preserve
 an installed-shell recovery snapshot, deploy and publish.
+
+## Result, verification and review
+
+The running bar shows three centered capsules for the Arch menu, clock
+and Wi-Fi. The original Arch glyph, family, size and palette bindings
+were retained. The clock puts active recording and stay-awake indicators
+inside its capsule and keeps the date in its accessibility label and
+calendar. The active MyArch palette supplies the capsule fill.
+
+Hovering over the Arch button reveals workspaces. Hovering over Wi-Fi
+reveals the status controls and resource button when there is room.
+The Arch menu provides narrow-screen routes for the tray and agent.
+The primary and secondary wireless and audio actions retain their
+existing handlers. The empty strip passes pointer events through, and
+panel backdrops preserve the button cutouts.
+[Quickshell input regions](https://quickshell.org/docs/v0.3.0/types/Quickshell/Region/)
+
+The private Hyprland probe verified dark and light presentation,
+symmetrical positioning, hover reveals, Arch menu, calendar and Wi-Fi
+handoffs, outside dismissal and both directions of the simulated
+right-click radio action. All 85 straight-bar Qt cases passed, including
+centered and narrow geometry, the Arch glyph and font, activity
+indicators inside the clock, and secondary click signals. The live
+Quickshell reloaded under the same process and its installed files
+matched the source. A cropped live readback showed three capsules,
+with the active stay-awake indicator inside the clock. Hyprland
+reported no configuration errors.
+
+The reference SHA-256 is
+`1b3759cf51d59887f9abdcd501119e3c2f4cc068e8cb37e3ffb4a1b6572d3b6e`.
+The original remains in Downloads and includes another desktop's
+personal details, terminal artwork and wallpaper.
+
+## Recovery
+
+The previous shell snapshot is at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-7rkua923/straight-bar`.
+The intermediate centered layout is retained at
+`/usr/local/share/myarchlinux/resource-backups/shortcut-window-7pj0tkc1/straight-bar`.
+Compare later changes, exchange the installed shell with the appropriate
+snapshot using the deployment helper, and touch the watched QML in
+both trees. Verify the Quickshell reload through its log and IPC.
 
 # Previous round — Wallpaper gallery loading and transitions
 

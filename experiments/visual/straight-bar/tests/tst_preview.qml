@@ -2941,6 +2941,53 @@ TestCase {
         compare(toggle.enabled, false)
     }
 
+    function test_centered_top_controls() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 500 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const bar = findChild(preview, "topBar")
+        const logo = findChild(bar, "archLogo")
+        tryCompare(bar, "width", 1100)
+        tryCompare(logo.font, "pixelSize", 17)
+        const original = { glyph: logo.text, color: String(logo.color), font: logo.font.family, size: logo.font.pixelSize }
+        const clock = findChild(bar, "dateTime")
+        const status = bar.statusButtons
+        bar.centeredControls = true
+        tryVerify(() => bar.width === 1100 && clock.x + clock.width / 2 === 550
+            && status.x === clock.x + clock.width + bar.capsuleGap
+            && status.children.some(item => item.objectName === "wifi" && item.x === 0))
+        const wifi = status.children.find(item => item.objectName === "wifi")
+        const volume = status.children.find(item => item.objectName === "volume")
+        const wifiX = status.x + wifi.x
+
+        compare({ glyph: logo.text, color: String(logo.color), font: logo.font.family, size: logo.font.pixelSize }, original)
+        compare(clock.x + clock.width / 2, bar.width / 2)
+        compare(bar.menuSurface.x + bar.menuSurface.width, clock.x - bar.capsuleGap)
+        compare(wifiX, clock.x + clock.width + bar.capsuleGap)
+        compare(findChild(bar, "clockDate").visible, false)
+        compare(volume.visible, false)
+        compare(bar.workspaceButtons.visible, false)
+
+        bar.workspacesRevealed = true
+        bar.statusRevealed = true
+        tryCompare(bar.workspaceButtons, "visible", true)
+        tryCompare(volume, "visible", true)
+        compare(status.x + wifi.x, wifiX)
+        bar.powerInfo = { awake: true }
+        bar.recordingActive = true
+        const activity = findChild(bar, "activityIndicators")
+        const time = findChild(bar, "clockTime")
+        tryCompare(activity, "visible", true)
+        tryVerify(() => activity.x >= clock.x && activity.x + activity.width < clock.x + time.x)
+        preview.width = 320
+        tryCompare(bar, "width", 320)
+        compare(clock.x + clock.width / 2, 160)
+        compare(bar.extraStatusButtons.visible, false)
+    }
+
     function test_status_icon_right_click() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

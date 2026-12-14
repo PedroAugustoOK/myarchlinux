@@ -12,6 +12,7 @@ Popup {
     property var availableTargets: null
     property bool showPreviewShortcuts: true
     property bool captureMode: false
+    property bool extraStatusRoutes: false
     signal openRequested(string target)
 
     readonly property var packageTargets: ["packages", "aur", "flatpak"]
@@ -32,7 +33,10 @@ Popup {
             { title: qsTr("Calendário"), glyph: "\ue878", target: "calendar" },
             { title: qsTr("Notificações"), glyph: "\ue7f5", target: "notifications" },
             { title: qsTr("Captura"), glyph: "\ue3f4", target: "capture" }
-        ] },
+        ].concat(menu.extraStatusRoutes ? [
+            { title: qsTr("Bandeja do sistema"), glyph: "\ue5cc", target: "systemTray" },
+            { title: qsTr("IA, agente e assinatura"), glyph: "\ue65f", target: "ai" }
+        ] : []) },
         { title: qsTr("Configuração"), glyph: "\uf013", nerd: true, children: [
             { title: "Wi-Fi", glyph: "\ue63e", target: "wifi" },
             { title: "Bluetooth", glyph: "\ue1a7", target: "bluetooth" },

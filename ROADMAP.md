@@ -13,6 +13,10 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [centered top controls](docs/project/current-task.md) are deployed,
+with the original Arch mark and hover access to workspaces and status
+controls. Physical acceptance remains open.
+
 The wallpaper picker uses cached thumbnails and selected desktop wallpapers
 crossfade. The [active round](docs/project/current-task.md) records the
 measured load times and isolated Wayland verification. Physical review is open.
