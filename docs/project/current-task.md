@@ -1,4 +1,32 @@
-# Current task — Theme-colored image logo for Fastfetch
+# Current task — Centered MyArch login screen
+
+- **Round** `greeter-centered-clock`
+- **Status** Authorized
+- **Comparison base** `0a44db44fb8ce2e95d7f97fe26f5d2b4758e3563` on `main`
+- **Next action** Implement, verify and deploy the greeter.
+
+## Owner instruction
+
+> Deixei a um novo design para a tela de lofin em Downloads.
+> Vamos trocar a nossa por ela, vamos fazer com que a fonte seja a do sistema e vamos implementar os botões de desligar e reiniciar lá também.
+>
+> Além disso a animação de login será o pontinho do relógio expandindo para toda a tela.
+> A tela de login deve seguir o ultimo tema aplicado.
+
+## Authorized plan
+
+Use the owner's `login_ponto_coral_final.png` reference. The fullscreen layout
+centers the clock and understated login line. The controls outside the dark
+canvas are reference preview controls. Use the system interface font and the
+existing persistent greeter palette for the surface, clock, separator and
+controls. Show restart and shutdown as separate keyboard-accessible controls
+with confirmation. Expand the clock dot after successful authentication and
+send greetd the existing desktop command once the dot covers the screen.
+Verify keyboard, power dispatch, theme reload, and greetd protocol in isolation.
+Back up the installed files and deploy for the next login without restarting
+the active session or exercising the real power commands during verification.
+
+# Previous round — Theme-colored image logo for Fastfetch
 
 - **Round** `fastfetch-image-logo`
 - **Status** Completed and deployed; physical visual review remains open.
