@@ -1,4 +1,34 @@
-# Current task — Live Helium theme integration
+# Current task — Visual coherence across the straight bar and shell surfaces
+
+- **Round** `shell-visual-coherence`
+- **Status** Authorized for design and isolated verification
+- **Comparison base** `813b895a4bd88c28d9e7cb7bffdc37e8189509a7` on `main`
+- **Next action** Capture the baseline and refine the shared icon, type and spacing rules.
+
+## Owner instruction and authorization
+
+> vamos fazer uma série de refinações no design geral do sistema agora.
+> Revise as logos as logos da bar e janelas/menu e veja como podemos deixar-los mais bonitos, atualmente parecem pouco coerentes e não seguem a mesma ordem. A mesma coisa para as fontes e espaçamentos das janelas, que as vezes parecem quebradas e poucos coerentes.
+
+This first design round covers the project-owned straight bar, its central,
+capture and session menus, and the shared layouts used by shell windows.
+The owner authorized visual refinements. Use the fixture and isolated
+Wayland previews for review under the straight-bar design decision.
+
+## Plan
+
+Review the owner references, deployed typography and current QML, and capture
+a representative baseline. Use one rounded icon family for equivalent system
+actions, preserve the Arch mark and existing application artwork, and align
+related menu groups with the established bar order. Define a small set of
+shared text sizes, row and header alignment, and spacing. Apply them to the
+central and session menus, the launcher, and shared or representative status
+and utility surfaces. Preserve navigation, controls, theme colors and fit on
+compact outputs. Check icon coverage, run the existing fixture and geometry
+checks, compare light and dark captures, record remaining design work and
+publish the result.
+
+# Previous round — Live Helium theme integration
 
 - **Round** `helium-theme-sync`
 - **Status** Completed and deployed
