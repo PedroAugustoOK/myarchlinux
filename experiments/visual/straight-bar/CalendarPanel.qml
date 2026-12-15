@@ -18,12 +18,12 @@ Popup {
     readonly property string selectedEvent: eventFor(selectedDate)
     readonly property int daysInMonth: dayAt(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0).getDate()
     readonly property int weekCount: Math.ceil((firstWeekday + daysInMonth) / 7)
-    readonly property int preferredWidth: 304
+    readonly property int preferredWidth: 320
+    readonly property bool compact: width < preferredWidth
     readonly property int preferredHeight: Math.ceil(contentItem.implicitHeight + padding * 2)
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
-    readonly property color eventColor: "#efacbe"
 
     signal clockFormatRequested(bool twelveHour)
     signal dayFocusRequested()
@@ -31,7 +31,7 @@ Popup {
     objectName: "calendarPanel"
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: 10
+    padding: compact ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -79,11 +79,11 @@ Popup {
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
-        spacing: 6
+        spacing: ShellStyle.inlineGap
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 3
+            spacing: ShellStyle.rowGap
 
             Text {
                 objectName: "calendarMonth"
@@ -92,7 +92,7 @@ Popup {
                 text: panel.capitalize(panel.selectedDate.toLocaleDateString(panel.calendarLocale, "MMMM yyyy"))
                 color: panel.foreground
                 font.family: panel.fontFamily
-                font.pixelSize: 16
+                font.pixelSize: ShellStyle.titleSize
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }
@@ -101,7 +101,7 @@ Popup {
                 objectName: "calendarPrevious"
                 text: "‹"
                 Accessible.name: qsTr("Mês anterior")
-                Layout.preferredWidth: 28
+                Layout.preferredWidth: ShellStyle.headingHeight + ShellStyle.inlineGap
                 onClicked: panel.moveMonth(-1)
             }
 
@@ -109,7 +109,7 @@ Popup {
                 objectName: "calendarNext"
                 text: "›"
                 Accessible.name: qsTr("Próximo mês")
-                Layout.preferredWidth: 28
+                Layout.preferredWidth: ShellStyle.headingHeight + ShellStyle.inlineGap
                 onClicked: panel.moveMonth(1)
             }
         }
@@ -124,7 +124,7 @@ Popup {
             revealFocus: panel.opened
 
             body: ColumnLayout {
-                spacing: 8
+                spacing: ShellStyle.inlineGap
 
                 Connections {
                     target: panel
@@ -136,8 +136,8 @@ Popup {
                 GridLayout {
                     Layout.fillWidth: true
                     columns: 7
-                    columnSpacing: 3
-                    rowSpacing: 2
+                    columnSpacing: ShellStyle.rowGap
+                    rowSpacing: ShellStyle.rowGap
 
                     Repeater {
                         model: [qsTr("Dom"), qsTr("Seg"), qsTr("Ter"), qsTr("Qua"), qsTr("Qui"), qsTr("Sex"), qsTr("Sáb")]
@@ -150,7 +150,7 @@ Popup {
                             text: modelData
                             color: panel.secondary
                             font.family: panel.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: ShellStyle.captionSize
                         }
                     }
 
@@ -172,11 +172,11 @@ Popup {
                             objectName: "calendarDay" + index
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
-                            Layout.preferredHeight: 28
+                            Layout.preferredHeight: panel.compact ? ShellStyle.compactMenuRowHeight : ShellStyle.menuRowHeight
                             focusPolicy: selected || activeFocus ? Qt.StrongFocus : Qt.ClickFocus
                             padding: 0
                             Accessible.name: day.toLocaleDateString(panel.calendarLocale, "dddd, d 'de' MMMM 'de' yyyy")
-                            Accessible.description: today ? qsTr("Hoje") : eventTitle
+                            Accessible.description: [today ? qsTr("Hoje") : "", eventTitle].filter(Boolean).join(". ")
                             Accessible.checkable: true
                             Accessible.checked: selected
 
@@ -220,18 +220,18 @@ Popup {
                             background: Rectangle {
                                 color: cell.selected ? DesktopTheme.colors.selected : cell.hovered ? DesktopTheme.colors.tile : "transparent"
                                 border.color: panel.accent
-                                border.width: cell.activeFocus ? 2 : 0
+                                border.width: cell.activeFocus ? ShellStyle.focusStroke : 0
                             }
 
                             contentItem: Text {
                                 text: cell.day.getDate()
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
-                                color: cell.today ? panel.accent : cell.inMonth ? panel.foreground : DesktopTheme.colors.muted
+                                color: cell.selected || cell.inMonth ? panel.foreground : panel.secondary
                                 font.family: panel.fontFamily
                                 font.features: ({ tnum: 1 })
-                                font.pixelSize: 13
-                                font.weight: cell.today || cell.selected ? Font.Medium : Font.Normal
+                                font.pixelSize: ShellStyle.textSize
+                                font.weight: cell.today || cell.selected ? Font.DemiBold : Font.Normal
                             }
 
                             Rectangle {
@@ -240,7 +240,7 @@ Popup {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 width: 8
                                 height: 1
-                                visible: cell.today && !cell.selected
+                                visible: cell.today
                                 color: panel.accent
                             }
 
@@ -252,7 +252,18 @@ Popup {
                                 width: 3
                                 height: 3
                                 visible: cell.eventTitle !== ""
-                                color: panel.eventColor
+                                color: panel.accent
+                            }
+
+                            Rectangle {
+                                objectName: "calendarSelectionMark"
+                                anchors.left: parent.left
+                                anchors.leftMargin: 2 * ShellStyle.focusStroke
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: ShellStyle.focusStroke
+                                height: parent.height / 2
+                                color: panel.accent
+                                visible: cell.selected
                             }
                         }
                     }
@@ -267,8 +278,9 @@ Popup {
                     Accessible.name: qsTr("Evento de exemplo: %1").arg(text)
                     color: panel.secondary
                     font.family: panel.fontFamily
-                    font.pixelSize: 11
-                    elide: Text.ElideRight
+                    font.pixelSize: ShellStyle.captionSize
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
                 }
             }
         }
@@ -301,7 +313,9 @@ Popup {
 
     component CalendarButton: RadioRow {
         fontFamily: panel.fontFamily
-        implicitHeight: 28
+        implicitHeight: ShellStyle.headingHeight
         fill: "transparent"
+        Keys.onEnterPressed: click()
+        Keys.onReturnPressed: click()
     }
 }

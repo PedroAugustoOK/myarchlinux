@@ -1472,7 +1472,7 @@ ShellRoot {
                     parent: calendar.contentItem
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     clockDate: systemClock.date
                     twelveHourClock: bar.twelveHourClock
                     onClockFormatRequested: twelveHour => bar.twelveHourClock = twelveHour
@@ -1616,7 +1616,7 @@ ShellRoot {
                     parent: notifications.contentItem
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }
             }

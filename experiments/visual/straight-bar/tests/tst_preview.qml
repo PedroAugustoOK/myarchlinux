@@ -1751,6 +1751,35 @@ TestCase {
         tryCompare(findChild(preview, "calendarPanel"), "opened", true)
     }
 
+    function test_notification_focus_survives_insertion() {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test,
+                                              { width: 320, height: 240 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const panel = preview.panels.notifications
+        const source = Qt.createQmlObject(
+            "import QtQuick; QtObject { property var recentEntries: []; property bool quiet: false }", test)
+        source.recentEntries = panel.sampleEntries
+        panel.notificationSource = source
+        panel.open()
+        tryCompare(panel, "opened", true)
+        const first = findChild(panel.contentItem, "notificationEntry-wifi")
+        tryCompare(first, "activeFocus", true)
+        keyClick(Qt.Key_Down)
+        const bluetooth = findChild(panel.contentItem, "notificationEntry-bluetooth")
+        tryCompare(bluetooth, "activeFocus", true)
+        keyClick(Qt.Key_Return)
+        compare(panel.selectedEntryId, "bluetooth")
+        source.recentEntries = [{ id: "new", title: "Nova notificação", message: "Exemplo" }].concat(source.recentEntries)
+        tryVerify(() => findChild(panel.contentItem, "notificationEntry-new") !== null)
+        compare(findChild(panel.contentItem, "notificationEntry-bluetooth"), bluetooth)
+        verify(bluetooth.activeFocus)
+        compare(panel.selectedEntryId, "bluetooth")
+        keyClick(Qt.Key_Down)
+        tryCompare(findChild(panel.contentItem, "notificationEntry-update"), "activeFocus", true)
+    }
+
     function test_notifications_history_requested() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
@@ -1796,6 +1825,7 @@ TestCase {
         compare(time.text, "23:27")
         const focusedDay = () => findChild(calendar.contentItem, "calendarDay" + calendar.selectedIndex)
         tryVerify(() => focusedDay().activeFocus)
+        verify(findChild(focusedDay(), "calendarSelectionMark").visible)
         keyClick(Qt.Key_Tab, Qt.ShiftModifier)
         tryCompare(findChild(calendar.contentItem, "calendarNext"), "activeFocus", true)
         keyClick(Qt.Key_Tab)

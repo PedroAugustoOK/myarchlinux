@@ -5,6 +5,14 @@ come first, with only the weeks needed for that month. The clock displays the
 time in the bar. **Hoje** and the 12/24-hour format toggle sit below the grid.
 Weeks start on Sunday. [Original sketch](../README.md#notifications-calendar-and-clock).
 
+[Light and compact dark refinement](refinement.png)
+
+The redesigned grid uses the same keyboard outline and selection mark as the
+menus. The current day keeps its underline when another date is selected.
+The event dot uses the theme accent and the full sample event caption can
+wrap below the grid. The month controls and footer stay in place as the
+calendar body scrolls.
+
 | Preview | Details |
 | --- | --- |
 | [Overview](overview.png) | The current day is focused when opening the panel |

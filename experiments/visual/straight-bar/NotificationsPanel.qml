@@ -45,12 +45,18 @@ Popup {
     readonly property var displayedEntries: showingHistory ? historyEntries : recentEntries
     readonly property string bellGlyph: doNotDisturb ? "\ue7f6" : "\ue7f5"
     readonly property int preferredWidth: 320
+    readonly property bool compact: width < preferredWidth
+    readonly property int avatarSize: compact ? 32 : 40
     readonly property int preferredHeight: Math.ceil(contentItem.implicitHeight + padding * 2)
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
 
     signal entryFocusRequested(int index)
+
+    ListModel { id: entryRows }
+    Component.onCompleted: syncEntryRows()
+    onDisplayedEntriesChanged: syncEntryRows()
 
     Connections {
         target: panel.notificationSource
@@ -63,7 +69,7 @@ Popup {
     objectName: "notificationsPanel"
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: width < 300 ? ShellStyle.compactInset : ShellStyle.panelInset
+    padding: compact ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -77,6 +83,25 @@ Popup {
     onOpened: {
         scroll.resetScroll()
         focusEntry(0)
+    }
+
+    function syncEntryRows(): void {
+        const ids = displayedEntries.map(entry => entry.id)
+        for (let index = 0; index < ids.length; ++index) {
+            let previous = index
+            while (previous < entryRows.count && entryRows.get(previous).entryId !== ids[index])
+                previous++
+            if (previous === entryRows.count)
+                entryRows.insert(index, { entryId: ids[index] })
+            else if (previous !== index)
+                entryRows.move(previous, index, 1)
+        }
+        if (entryRows.count > ids.length)
+            entryRows.remove(ids.length, entryRows.count - ids.length)
+        if (!ids.includes(selectedEntryId))
+            selectedEntryId = ""
+        if (!ids.includes(keyboardEntryId))
+            keyboardEntryId = ""
     }
 
     function focusEntry(index: int) {
@@ -121,7 +146,7 @@ Popup {
 
     function invokeNumber(index: int): bool {
         if (showingHistory) return false
-        const entry = displayedEntries.find(item => item.id === (selectedEntryId || keyboardEntryId))
+        const entry = displayedEntries.find(item => item.id === (keyboardEntryId || selectedEntryId))
         const action = entry?.actions?.[index]
         if (!action) return false
         if (notificationSource) notificationSource.invoke(entry.id, action.key)
@@ -165,6 +190,7 @@ Popup {
                 checkable: true
                 checked: panel.doNotDisturb
                 selected: checked
+                emphasizeSelection: true
                 enabled: panel.fixtureEnabled || !!panel.notificationSource
                 onClicked: {
                     if (panel.notificationSource)
@@ -186,28 +212,31 @@ Popup {
             revealFocus: panel.opened
 
             body: ColumnLayout {
-                spacing: 6
+                spacing: ShellStyle.inlineGap
 
                 Text {
-                    visible: panel.displayedEntries.length > 0 && !panel.displayedEntries[0].bucket
-                    text: panel.showingHistory ? qsTr("Histórico") : qsTr("Recentes")
+                    visible: !panel.showingHistory && panel.displayedEntries.length > 0 && !panel.displayedEntries[0].bucket
+                    text: qsTr("Recentes")
                     color: panel.secondary
                     font.family: panel.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: ShellStyle.captionSize
+                    font.weight: Font.DemiBold
                 }
 
                 Repeater {
-                    model: panel.displayedEntries
+                    model: entryRows
 
                     ColumnLayout {
                         id: row
 
                         required property int index
-                        required property var modelData
-                        readonly property bool expanded: panel.selectedEntryId === modelData.id
+                        required property string entryId
+                        readonly property var modelData: panel.displayedEntries.find(entry => entry.id === entryId) ?? ({})
+                        readonly property bool expanded: panel.selectedEntryId === entryId
 
                         Layout.fillWidth: true
-                        spacing: 4
+                        visible: !!modelData.id
+                        spacing: ShellStyle.rowGap
 
                         Text {
                             Layout.fillWidth: true
@@ -217,7 +246,8 @@ Popup {
                             text: row.modelData.bucket ?? ""
                             color: panel.secondary
                             font.family: panel.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: ShellStyle.captionSize
+                            font.weight: Font.DemiBold
                         }
 
                         NotificationButton {
@@ -225,25 +255,81 @@ Popup {
 
                             objectName: "notificationEntry-" + row.modelData.id
                             Layout.fillWidth: true
-                            implicitHeight: row.expanded ? 46 : row.modelData.progress >= 0 ? 90 : 74
-                            leftPadding: 64
-                            rightPadding: 12
-                            textPixelSize: 14
-                            detailPixelSize: 12
-                            text: row.modelData.title
-                            detail: row.expanded ? "" : row.modelData.message
-                            trailing: row.modelData.time
-                            trailingColor: panel.secondary
-                            trailingPixelSize: 13
+                            implicitHeight: row.expanded ? 48 : row.modelData.progress >= 0 ? 80 : 64
+                            leftPadding: 2 * ShellStyle.rowInset + panel.avatarSize
+                            rightPadding: ShellStyle.rowInset
+                            textPixelSize: ShellStyle.textSize
+                            detailPixelSize: ShellStyle.captionSize
+                            text: row.modelData.title ?? ""
+                            detail: row.expanded ? "" : row.modelData.message ?? ""
+                            trailing: row.modelData.time ?? ""
+                            trailingColor: selected ? panel.foreground : panel.secondary
+                            trailingPixelSize: ShellStyle.captionSize
                             fill: DesktopTheme.colors.tile
                             selected: row.expanded
-                            Accessible.description: qsTr("%1. %2").arg(row.modelData.message).arg(row.modelData.time)
+                            emphasizeSelection: true
+                            Accessible.description: [row.modelData.critical ? qsTr("Crítica") : "",
+                                row.modelData.origin || row.modelData.appName, row.modelData.message,
+                                row.modelData.time].filter(Boolean).join(". ")
                             Accessible.checkable: true
                             Accessible.checked: row.expanded
                             onActiveFocusChanged: if (activeFocus) panel.keyboardEntryId = row.modelData.id
+                            Keys.onUpPressed: event => {
+                                event.accepted = row.index > 0
+                                if (event.accepted)
+                                    panel.entryFocusRequested(row.index - 1)
+                            }
+                            Keys.onDownPressed: event => {
+                                event.accepted = row.index + 1 < panel.displayedEntries.length
+                                if (event.accepted)
+                                    panel.entryFocusRequested(row.index + 1)
+                            }
                             onClicked: {
                                 panel.selectedEntryId = row.expanded ? "" : row.modelData.id
                                 panel.feedback = ""
+                            }
+
+                            contentItem: Item {
+                                Column {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.width
+                                    spacing: ShellStyle.rowGap
+
+                                    Text {
+                                        width: parent.width
+                                        text: entryButton.text
+                                        textFormat: Text.PlainText
+                                        font.family: panel.fontFamily
+                                        font.pixelSize: ShellStyle.textSize
+                                        font.weight: row.expanded ? Font.DemiBold : Font.Normal
+                                        color: panel.foreground
+                                        elide: Text.ElideRight
+                                    }
+
+                                    RowLayout {
+                                        width: parent.width
+                                        spacing: ShellStyle.inlineGap
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: entryButton.detail
+                                            textFormat: Text.PlainText
+                                            font.family: panel.fontFamily
+                                            font.pixelSize: ShellStyle.captionSize
+                                            color: panel.secondary
+                                            elide: Text.ElideRight
+                                        }
+
+                                        Text {
+                                            text: entryButton.trailing
+                                            textFormat: Text.PlainText
+                                            font.family: panel.fontFamily
+                                            font.pixelSize: ShellStyle.captionSize
+                                            color: entryButton.trailingColor
+                                            visible: text !== ""
+                                        }
+                                    }
+                                }
                             }
 
                             Rectangle {
@@ -258,9 +344,10 @@ Popup {
                             NotificationAvatar {
                                 objectName: "notificationAvatar-" + row.modelData.id
                                 anchors.left: parent.left
-                                anchors.leftMargin: 10
+                                anchors.leftMargin: ShellStyle.rowInset
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: 40; height: 40
+                                width: panel.avatarSize
+                                height: width
                                 fontFamily: panel.fontFamily
                                 iconFamily: panel.iconFamily
                                 imageSource: row.modelData.imageSource ?? ""
@@ -274,8 +361,8 @@ Popup {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.bottom: parent.bottom
-                                anchors.leftMargin: 64
-                                anchors.rightMargin: 12
+                                anchors.leftMargin: entryButton.leftPadding
+                                anchors.rightMargin: entryButton.rightPadding
                                 anchors.bottomMargin: 10
                                 height: 4
                                 visible: !row.expanded && row.modelData.progress >= 0
@@ -359,10 +446,12 @@ Popup {
                                     Item { Layout.fillWidth: true }
                                 }
 
-                                RowLayout {
+                                GridLayout {
                                     Layout.fillWidth: true
-                                    spacing: 4
-                                    visible: !panel.showingHistory
+                                    columns: 2
+                                    columnSpacing: ShellStyle.rowGap
+                                    rowSpacing: ShellStyle.rowGap
+                                    visible: !panel.showingHistory && !!row.modelData.id
 
                                     Repeater {
                                         model: row.modelData.actions
@@ -372,6 +461,7 @@ Popup {
                                             required property var modelData
 
                                             objectName: "notificationAction-" + row.modelData.id + "-" + index
+                                            Layout.fillWidth: true
                                             Layout.minimumWidth: 0
                                             text: modelData.label
                                             fill: DesktopTheme.colors.raised
@@ -384,10 +474,9 @@ Popup {
                                         }
                                     }
 
-                                    Item { Layout.fillWidth: true }
-
                                     NotificationButton {
                                         objectName: "notificationArchive-" + row.modelData.id
+                                        Layout.fillWidth: true
                                         text: qsTr("Arquivar")
                                         fill: "transparent"
                                         onClicked: panel.archiveEntry(row.modelData.id)
@@ -422,7 +511,8 @@ Popup {
                     horizontalAlignment: Text.AlignHCenter
                     color: panel.secondary
                     font.family: panel.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: ShellStyle.captionSize
+                    wrapMode: Text.Wrap
                 }
             }
         }
@@ -497,5 +587,7 @@ Popup {
     component NotificationButton: RadioRow {
         fontFamily: panel.fontFamily
         iconFamily: panel.iconFamily
+        Keys.onReturnPressed: click()
+        Keys.onEnterPressed: click()
     }
 }

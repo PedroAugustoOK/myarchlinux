@@ -1,10 +1,11 @@
 # Current task — Notifications and calendar redesign
 
 - **Round** `notifications-calendar-redesign`
-- **Status** Plan published for the visual laboratory.
+- **Status** Notifications and calendar verified in the visual laboratory.
 - **Comparison base** `b70d9297f8e94f387e94f27fbb51eb82b4d93f79` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Inventory notification and calendar interactions and apply the tested shell patterns to both surfaces.
+- **Published plan** `9d3a88222add55726b28f2a0191bd6772015e817` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Apply the patterns to monitor settings and the resource monitor, preserving runtime capabilities and the current entry points.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,27 @@ formatting, and the existing entry points. Refine focus, selection, fixed
 controls, empty states and compact layouts in IBM Plex Mono. Verify the
 changes with fixtures, private D-Bus and Wayland at representative scales.
 Publish the result before starting the next bounded redesign round.
+
+## Result and verification
+
+The [notification preview](../visual/straight-bar/notifications/README.md)
+gives the title a full text line, keeps actions within the card in a compact
+window, and preserves focus and expansion by ID as notices arrive. Up and
+Down move between cards, and numbered actions follow the focused card.
+History, quiet mode, archive, link and code handling use the existing
+service contracts. The [calendar preview](../visual/straight-bar/calendar/README.md)
+separates selected, focused, current and event dates. The month and footer
+controls stay outside the scrolling body.
+
+All 94 straight-bar Qt cases passed, including notification insertion while
+an entry is open, date boundaries and compact keyboard navigation. Private
+Wayland verified the calendar and notification center alongside the other
+panels at 1, 1.25, 1.5 and 2. The private D-Bus notification and launcher
+fixtures passed. QML lint and the staged whitespace check passed. Review
+uses the repository preview.
+
+The full 177-test suite reproduced the two existing Island notification
+failures in resize focus and text geometry, with three skips.
 
 # Previous round — Bluetooth and volume redesign
 

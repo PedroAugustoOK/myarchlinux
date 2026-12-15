@@ -9,8 +9,10 @@ The [launcher](launcher/README.md), [bar and Wi-Fi](bar-and-wifi/README.md),
 and [central and session menus](central-menu.md) are the redesigned reference
 surfaces. Their shared rules live in the
 [design handbook](../../design/README.md). The system controls pass also
-covers [Bluetooth](wireless/README.md#bluetooth-refinement) and
-[volume](volume/README.md). The next controls are notifications and calendar.
+covers [Bluetooth](wireless/README.md#bluetooth-refinement),
+[volume](volume/README.md), [notifications](notifications/README.md) and
+[calendar](calendar/README.md). The larger windows pass begins with monitors
+and resources.
 
 | Pass | Work | Review |
 | --- | --- | --- |

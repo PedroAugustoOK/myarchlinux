@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Notifications and calendar design.** Notifications retain focus while new
+  cards arrive, and the calendar distinguishes today, selected day and sample
+  event. See the [notification](docs/visual/straight-bar/notifications/README.md)
+  and [calendar](docs/visual/straight-bar/calendar/README.md) previews.
+
 - **Bluetooth and volume design.** The visual laboratory now has consistent
   [Bluetooth](docs/visual/straight-bar/wireless/README.md#bluetooth-refinement)
   and [volume](docs/visual/straight-bar/volume/README.md) controls. The

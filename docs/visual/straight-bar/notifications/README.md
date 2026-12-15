@@ -1,5 +1,7 @@
 # Notifications
 
+[Recent notices and compact expanded card](refinement.png)
+
 The bell opens the notification center. Recent cards and the current banner
 identify their source with an application icon, a supplied image, initials for
 recognized messaging applications, or a generic fallback. Cards show progress
@@ -7,6 +9,13 @@ and critical urgency when supplied. The banner shows a count for additional
 recent notices from the same source; the individual entries remain in the
 center. Select a card to read its details and use its application actions.
 The source and images are supplied by applications and are not authenticated.
+
+The redesigned cards give the title its own line, align the time with the
+summary and use a marker to distinguish expansion from keyboard focus.
+Up and Down move between cards. An incoming notification preserves the focus
+and expansion of an existing card by ID. Available actions wrap within the
+card area as needed. The history and archive controls stay below the
+scrolling list.
 
 The live bar automatically enables its notification service if the session
 D-Bus name is free; it never displaces a running service. Use
