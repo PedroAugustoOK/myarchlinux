@@ -1,4 +1,31 @@
-# Current task — Appearance corner style selector
+# Current task — Notebook corner style rollout
+
+- **Round** `notebook-corner-style-rollout`
+- **Status** Installation plan published for the reviewed selector.
+- **Comparison base** Installed shell files matching `e31883a`.
+- **Source revisions** Selector `db80e85` and shared Rounded control geometry `7db4779`.
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Stage and verify the exact notebook candidate in private Wayland.
+
+## Owner instruction and authorization
+
+> aplique no notebook.
+
+## Plan
+
+Deploy the Appearance corner selector and its shared geometry to the
+notebook's installed shell. Apply the relevant QML patches against the
+verified installed baseline so the other laboratory changes and the
+notebook's existing files stay outside this rollout. Preserve the current
+settings and use an atomic exchange with a complete prior shell snapshot.
+
+Review the staged hashes and test the actual candidate including menu
+routing, both styles, setting persistence, reload and rollback in a
+private compositor. Exchange the notebook shell with administrative
+authorization, wait for stable IPC after reload and confirm panel
+navigation. Record the verified files and recovery path.
+
+# Previous round — Appearance corner style selector
 
 - **Round** `appearance-corner-style`
 - **Status** Corner style control verified for the preview and the private native session.
