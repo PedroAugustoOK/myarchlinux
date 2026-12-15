@@ -1,4 +1,25 @@
-# Current task — Wi-Fi window redesign
+# Current task — IBM Plex Mono UI preview
+
+- **Round** `plex-mono-preview`
+- **Status** Authorized
+- **Comparison base** `f51b48b4808673bc251e923a19dbc94b35e1cc0f` on `main`
+- **Published plan** The commit publishing this entry on `main`
+- **Next action** Add and verify a reversible font switch in the standalone preview.
+
+## Owner instruction and authorization
+
+> vamos usar a fonte  mono para testar
+
+## Plan
+
+Use the IBM Plex Mono family already provided by the installed Arch font
+package. Add an opt-in typography comparison to the standalone straight-bar
+preview. Use the same scale, layout, palettes, and text samples in both
+variants and exercise the bar, launcher and Wi-Fi panel. Capture comparable
+light and dark states, note any captions that need more room, and verify
+preview startup and keyboard navigation. Publish the result for visual review.
+
+# Previous round — Wi-Fi window redesign
 
 - **Round** `wifi-window-design`
 - **Status** Repository preview complete. Physical acceptance open.
