@@ -3152,6 +3152,17 @@ TestCase {
         compare(music.value, 46)
         compare(output.value, 69)
         compare(input.value, 79)
+        const musicMute = findChild(volume.contentItem, "volumeAppMute-Música Demo")
+        verify(musicMute && musicMute.visible)
+        musicMute.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(musicMute, "checked", true)
+        compare(music.muted, true)
+        compare(music.value, 46)
+        verify(!findChild(volume.contentItem, "volumeApp-Navegador Demo").muted)
+        keyClick(Qt.Key_Space)
+        tryCompare(musicMute, "checked", false)
+        compare(music.value, 46)
         apps.forceActiveFocus()
         keyClick(Qt.Key_Space)
         tryCompare(music, "visible", false)
@@ -3270,10 +3281,20 @@ TestCase {
         appLevel.focusSlider()
         keyClick(Qt.Key_Right)
         compare(audio.playbackStreams[0].audio.volume, 0.51)
+        tryCompare(appLevel, "sliderFocused", true)
         const appMute = findChild(volume.contentItem, "volumeAppMute-Reprodutor")
         appMute.forceActiveFocus()
         keyClick(Qt.Key_Space)
         compare(audio.playbackStreams[0].audio.muted, true)
+        tryCompare(appMute, "activeFocus", true)
+        const original = audio.playbackStreams[0]
+        audio.playbackStreams = [original, { id: 20, name: "Reprodutor", ready: true, audio: { volume: 0.38, muted: false } }]
+        tryCompare(appMute, "activeFocus", true)
+        audio.playbackStreams = [audio.playbackStreams[1], original]
+        tryCompare(appMute, "activeFocus", true)
+        verify(appMute.checked)
+        audio.playbackStreams = [audio.playbackStreams[0]]
+        tryCompare(findChild(volume.contentItem, "volumeApps"), "activeFocus", true)
         audio.playbackStreams = []
         tryVerify(() => !findChild(volume.contentItem, "volumeApp-Reprodutor"))
 

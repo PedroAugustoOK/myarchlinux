@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Application audio controls.** The [volume fixture](docs/visual/straight-bar/volume/README.md)
+  verifies independent sample mute and stable focus through playback
+  stream changes.
+
 - **Theme authoring review.** The [skill and guide](docs/design/themes.md#preview-and-review)
   check true compact wireless geometry, keyboard visibility and primary
   action contrast across the six curated variants.

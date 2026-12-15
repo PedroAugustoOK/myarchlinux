@@ -30,7 +30,11 @@ steps. Use `Tab` or `Shift+Tab` to move between controls, `Space` to toggle
 mute or expand applications, and `Esc` to close. For device selection, open
 the picker with `Space`, move with the arrow keys, and confirm with `Enter`.
 
-The default preview uses sample devices and levels. The existing PipeWire
+The default preview uses sample devices and levels. Expand **Aplicativos**
+to mute each sample independently or adjust its level. Unmuting restores
+the displayed level. A running stream keeps its focused control when
+the inventory reloads or moves. When that stream ends, keyboard focus
+returns to **Aplicativos**. [Synthetic application mute](application-mute.png) The existing PipeWire
 adapter exposes device selection, independent input and output level and mute,
 and level and mute for ready playback streams. The bar's secondary activation
 and the volume OSD retain their existing routes.

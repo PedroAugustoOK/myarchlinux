@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 import "appearance"
 import "ShellIcons.js" as Icons
 
@@ -32,14 +33,19 @@ Popup {
     property int fixtureOutputIndex: 0
     property int fixtureInputIndex: 0
     property bool showApps: false
-    readonly property var sampleApps: [
-        { name: "Navegador Demo", level: 80, glyph: "\ue80b" },
-        { name: "Música Demo", level: 45, glyph: "\ue405" },
-        { name: "Conversa Demo", level: 100, glyph: "\ue0c9" }
+    property var sampleApps: [
+        { id: 1, name: "Navegador Demo", ready: true, audio: { volume: 0.8, muted: false } },
+        { id: 2, name: "Música Demo", ready: true, audio: { volume: 0.45, muted: false } },
+        { id: 3, name: "Conversa Demo", ready: true, audio: { volume: 1, muted: false } }
     ]
     readonly property var applications: useFixture ? sampleApps : audio?.playbackStreams ?? []
 
     signal initialFocusRequested()
+    signal applicationsFocusRequested()
+
+    ListModel { id: applicationRows }
+    Component.onCompleted: syncApplicationRows()
+    onApplicationsChanged: syncApplicationRows()
 
     objectName: "volumePanel"
     width: Math.min(preferredWidth, parent.width - 16)
@@ -51,6 +57,32 @@ Popup {
     onOpened: {
         scroll.resetScroll()
         initialFocusRequested()
+    }
+
+    function syncApplicationRows(): void {
+        let focused = contentItem?.Window.window?.activeFocusItem
+        while (focused && focused.volumeStreamId === undefined && focused !== contentItem)
+            focused = focused.parent
+        const activeStream = focused?.volumeStreamId
+        const keys = applications.map(stream => stream.id)
+        for (let index = 0; index < keys.length; ++index) {
+            let previous = index
+            while (previous < applicationRows.count && applicationRows.get(previous).streamId !== keys[index])
+                previous++
+            if (previous === applicationRows.count)
+                applicationRows.insert(index, { streamId: keys[index] })
+            else if (previous !== index)
+                applicationRows.move(previous, index, 1)
+        }
+        if (applicationRows.count > keys.length)
+            applicationRows.remove(keys.length, applicationRows.count - keys.length)
+        if (activeStream !== undefined && !keys.includes(activeStream))
+            applicationsFocusRequested()
+    }
+
+    function updateSample(id: int, changes: var): void {
+        sampleApps = sampleApps.map(stream => stream.id === id
+            ? Object.assign({}, stream, { audio: Object.assign({}, stream.audio, changes) }) : stream)
     }
 
     background: PanelFrame {}
@@ -90,6 +122,10 @@ Popup {
                         else if (input.canSelectDevice)
                             input.focusDevice()
                         else if (appsButton.visible)
+                            appsButton.forceActiveFocus()
+                    }
+                    function onApplicationsFocusRequested() {
+                        if (panel.opened && appsButton.visible)
                             appsButton.forceActiveFocus()
                     }
                 }
@@ -226,17 +262,18 @@ Popup {
                     }
 
                     Repeater {
-                        model: panel.applications
+                        model: applicationRows
 
                         ColumnLayout {
                             id: app
 
-                            required property var modelData
-                            readonly property string appName: panel.useFixture ? modelData.name
-                                : modelData.properties?.["application.name"] || modelData.description || modelData.name
-                                    || qsTr("Aplicativo de áudio")
-                            readonly property bool muted: modelData.audio?.muted ?? false
-                            readonly property real level: panel.useFixture ? modelData.level : (modelData.audio?.volume ?? 0) * 100
+                            required property int streamId
+                            readonly property int volumeStreamId: streamId
+                            readonly property var stream: panel.applications.find(item => item.id === streamId)
+                            readonly property string appName: stream?.properties?.["application.name"]
+                                || stream?.description || stream?.name || qsTr("Aplicativo de áudio")
+                            readonly property bool muted: stream?.audio?.muted ?? false
+                            readonly property real level: (stream?.audio?.volume ?? 0) * 100
                             Layout.fillWidth: true
                             spacing: ShellStyle.rowGap
 
@@ -259,8 +296,7 @@ Popup {
                                 spacing: ShellStyle.inlineGap
                                 AudioButton {
                                     objectName: "volumeAppMute-" + app.appName
-                                    visible: !panel.useFixture
-                                    enabled: app.modelData.ready === true
+                                    enabled: app.stream?.ready === true
                                     Layout.preferredWidth: panel.muteButtonWidth
                                     Layout.preferredHeight: panel.muteButtonWidth
                                     glyph: app.muted ? "\ue04f" : "\ue050"
@@ -268,29 +304,27 @@ Popup {
                                     checkable: true
                                     checked: app.muted
                                     selected: app.muted
-                                    onClicked: panel.audio?.setPlaybackMuted(app.modelData.id, !app.muted)
-                                }
-                                Text {
-                                    visible: panel.useFixture
-                                    Layout.preferredWidth: panel.muteButtonWidth
-                                    horizontalAlignment: Text.AlignHCenter
-                                    text: app.modelData.glyph ?? ""
-                                    color: panel.accent
-                                    font.family: panel.iconFamily
-                                    font.pixelSize: 15
+                                    onClicked: {
+                                        if (panel.useFixture)
+                                            panel.updateSample(app.streamId, { muted: !app.muted })
+                                        else
+                                            panel.audio?.setPlaybackMuted(app.streamId, !app.muted)
+                                    }
                                 }
                                 PanelLevel {
                                     fontFamily: panel.fontFamily
                                     objectName: "volumeApp-" + app.appName
                                     Accessible.name: app.appName
                                     square: true
-                                    enabled: panel.useFixture || app.modelData.ready === true
+                                    enabled: app.stream?.ready === true
                                     muted: app.muted
                                     value: app.level
-                                    displayedValue: panel.useFixture ? value : app.level
+                                    displayedValue: app.level
                                     onMoved: {
-                                        if (!panel.useFixture)
-                                            panel.audio?.setPlaybackVolume(app.modelData.id, value)
+                                        if (panel.useFixture)
+                                            panel.updateSample(app.streamId, { volume: value / 100 })
+                                        else
+                                            panel.audio?.setPlaybackVolume(app.streamId, value)
                                     }
                                 }
                             }

@@ -21,6 +21,8 @@ are reference surfaces in the visual laboratory, alongside
 [Bluetooth](docs/visual/straight-bar/wireless/README.md#bluetooth-refinement)
 and [volume](docs/visual/straight-bar/volume/README.md). The Bluetooth
 fixture verifies prompt ownership and focus after consent or code entry.
+The volume fixture verifies independent application mute and focus through
+playback stream updates.
 [Notifications](docs/visual/straight-bar/notifications/README.md) and
 [calendar](docs/visual/straight-bar/calendar/README.md) complete the system
 controls pass in the visual laboratory. The larger-window pass now has

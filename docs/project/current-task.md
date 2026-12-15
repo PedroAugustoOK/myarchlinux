@@ -1,10 +1,11 @@
 # Current task — Volume application controls and focus
 
 - **Round** `volume-application-controls`
-- **Status** Plan published for the visual laboratory.
+- **Status** Application audio focus and inert mute verified.
 - **Comparison base** `24e0777` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Reproduce per-stream focus loss during fixture inventory changes and add inert preview mute.
+- **Published plan** `cb7e0bd` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Verify repeated calendar month navigation around short and leap months, including compact focus and return to today.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,23 @@ slider or mute button across playback list refreshes and reordering.
 Return focus to Applications when a focused stream disappears. Exercise
 duplicate app names, compact scrolling and independent levels. Preserve
 the existing PipeWire commands and verify normal Wayland panel geometry.
+
+## Result and verification
+
+The playback rows retain stream IDs across inventory replacement and
+reordering, so a volume update no longer recreates the focused slider or
+mute button. Removing the focused stream returns focus to Applications.
+Duplicate names retain independent controls by ID. The preview now uses the
+same mute button and slider with inert per-app values. The PipeWire adapter
+and its dispatch methods are unchanged.
+
+The baseline test reproduced lost slider focus during model replacement
+and the missing inert mute in compact and wide previews. The corrected
+fixture passed all 104 Qt cases. It exercises independent mute, unchanged
+level on mute and unmute, duplicate names and focus during reorder and
+removal. QML lint and whitespace checks passed. The private Wayland runner
+passed 18 panels, the launcher, four scales and rotation.
+[Synthetic application mute in light and dark](../visual/straight-bar/volume/application-mute.png)
 
 # Previous round — Wi-Fi guest action and pointer contrast
 
