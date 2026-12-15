@@ -1,4 +1,25 @@
-# Current task — Notification history clear confirmation
+# Current task — Clipboard preview action parity
+
+- **Round** `clipboard-preview-action-parity`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `0e9c55ef8271527a00214ab8314c73e4926ae1ff` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Make the standalone clipboard fixture follow the history clear path and render partial fixture entries safely.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Expose inert bulk clear in the standalone clipboard preview. Match the
+live confirmation, including Shift+Delete, and retain simulated copy and
+single-item removal. Guard optional glyph and accessibility label fields
+in partial UI entries. Verify compact controls, the difference between
+an empty history and empty search, and cancellation and confirmation with
+inert data. Preserve native data storage and paste dispatch.
+
+# Previous round — Notification history clear confirmation
 
 - **Round** `notification-history-confirmation`
 - **Status** Notification history confirmation verified in the visual laboratory.
