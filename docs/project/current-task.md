@@ -1,4 +1,26 @@
-# Current task — Package installer redesign
+# Current task — Shortcut inventory and agent panel redesign
+
+- **Round** `shortcuts-agent-redesign`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `327d6ac074d8b45b23917f321a85043fcb198e64` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Refine compact shortcut rows and their refresh behavior, then check the agent panel's disconnected and illustrative states.
+
+## Owner instruction and authorization
+
+> continue as rodadas até chegar perto do fim do limite de cinco horas.
+
+## Plan
+
+Apply the shared heading, framed search and focused row treatment to the
+shortcut inventory. Keep long descriptions, key combinations and submap names
+readable on narrow displays. Preserve the selected shortcut across inventory
+refresh, retain the read-only adapter, and verify filtering and keyboard
+paging. Clarify the agent connection and account status and keep sample usage
+and simulated actions in the standalone preview. Verify compact scrolling,
+focus, private Wayland placement and the source behavior before publication.
+
+# Previous round — Package installer redesign
 
 - **Round** `package-installer-redesign`
 - **Status** All three installer routes verified in the visual laboratory.
