@@ -1,4 +1,29 @@
-# Current task — Bar, Wi-Fi and theme authoring
+# Current task — Apply the first shell redesign to the notebook
+
+- **Round** `first-shell-redesign-rollout`
+- **Status** Plan published for installed-tree reconciliation and a reversible rollout.
+- **Comparison base** `1c25f1b89d380d3522bc7fc4893092f05a0865fd` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Compare the installed files with the reviewed launcher, bar and Wi-Fi sources and validate the staged upgrade.
+
+## Owner instruction and authorization
+
+> você já consegue ir aplicando as alterações?
+
+The [standing owner authorization](CHATGPT.md#standing-owner-authorization)
+covers this requested MyArch deployment and verification.
+
+## Plan
+
+Apply the first shell design pass to the installed Quickshell session on the
+notebook. Reconcile launcher, bar and Wi-Fi dependencies with the installed
+tree. Preserve local differences and user state. Test the exact staged tree
+in a private compositor. Use the existing atomic snapshot exchange procedure
+with an administrative prompt and a complete recovery copy. Verify live
+reload and the launcher and Wi-Fi entry points through the project IPC.
+Keep actual guest and institutional network association as physical review.
+
+# Previous round — Bar, Wi-Fi and theme authoring
 
 - **Round** `bar-wifi-design-and-theme-authoring`
 - **Status** Repository preview and design guidance complete. Physical review open.
