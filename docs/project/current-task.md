@@ -1,10 +1,10 @@
 # Current task — Deploy the reviewed shell redesign
 
 - **Round** `shell-redesign-rollout`
-- **Status** Plan published. Readiness and installed-tree reconciliation in progress.
+- **Status** Candidate verified. Local administrative authentication is pending.
 - **Comparison base** `e31883a9cc9dfd413327b23af282dc373c4e9298` on `main`
 - **Installed comparison** First rollout at `b338734`, with observed file differences to reconcile.
-- **Next action** Reconcile the installed shell with the reviewed runtime files and test the staged tree and reload in an isolated compositor.
+- **Next action** Complete the open local sudo prompt and verify the shell. Independent design review can proceed against the published source while authentication is pending.
 
 ## Owner instruction and authorization
 
@@ -24,6 +24,22 @@ a staged copy and preserve the complete previous tree. Verify the installed
 hashes, reload log, shell IPC, panel placement and active session state.
 Restore the prior snapshot if the installed shell fails verification. Then
 resume the next bounded design round and record the remaining physical checks.
+
+## Readiness checkpoint
+
+The candidate contains 23 reviewed runtime files from `e31883a`. Fifteen
+installed files matched the first rollout. Seven others matched the earlier
+revision preceding the icon and typography refresh. The Resource panel
+had one local selection fix, whose intent is covered by the current explicit
+PID retention and reset logic. The staged tree starts from the installed
+snapshot and keeps files outside the manifest.
+
+All 99 focused Qt cases passed. The exact staged and installed snapshots
+completed atomic hot reload, rollback and reapplication in private Wayland.
+The staged candidate then passed 18 panels and the launcher at four scales,
+including output rotation. The launch helper is open on the notebook and
+awaits local sudo authentication. The previous installed tree will be
+retained in the MyArch design backups when the exchange occurs.
 
 # Previous round — Cross-shell fixture review
 
