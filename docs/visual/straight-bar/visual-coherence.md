@@ -30,17 +30,19 @@ continues to use its existing compositor scale and theme colors.
 
 [Light comparison](plex-mono-light.png) · [Dark comparison](plex-mono-dark.png)
 
-Run `./experiments/visual/straight-bar/run.sh --mono` to use the installed IBM
-Plex Mono in the standalone preview. The command without `--mono` opens IBM
-Plex Sans. The previews use identical font sizes, content, geometry and icon
-assets. The window title identifies Mono mode and reports when the family is
+Run `./experiments/visual/straight-bar/run.sh` to use the installed IBM Plex
+Mono in the standalone preview. Pass `--sans` to open IBM Plex Sans. The
+comparison captures use identical font sizes, content, geometry and icons.
+The window title identifies Mono mode and reports when the family is
 unavailable. See the [installed font stack](../../project/typography.md).
 
 The wider text is visible in the Wi-Fi panel. At 14 logical px, **Wi-Fi
 institucional** measures approximately 113 px in Sans and 159 px in Mono, with
-123 px available in the 320 px panel. Mono therefore elides that label and the
-connected-row status. Both controls remain usable by keyboard. These renders
-use sample networks and the Oráculo palettes at one logical scale.
+123 px available in the 320 px panel. The renders show that original elision
+and the original connected-row caption, using sample networks and the Oráculo
+palettes. The current preview uses **Institucional** and keeps the signal and
+band in a shorter connection summary that fits at compact widths.
+[Current compact Wi-Fi in light and dark](wireless/wifi-mono-compact.png)
 
 ## Icon font provenance
 

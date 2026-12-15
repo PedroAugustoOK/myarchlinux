@@ -15,7 +15,7 @@ Window {
     readonly property bool levelShortcutsEnabled: !launcher.visible && bar.activePanel === ""
     property int sampleBrightness: 58
     property url sampleWallpaper: ""
-    property bool useMonoText: Qt.application.arguments.includes("--mono")
+    property bool useMonoText: !Qt.application.arguments.includes("--sans")
     readonly property string monoFamily: "IBM Plex Mono"
     readonly property bool monoAvailable: Qt.fontFamilies().includes(monoFamily)
 

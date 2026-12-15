@@ -1,10 +1,14 @@
 # System typography
 
-The approved typography is IBM Plex Sans for general interface text, IBM Plex
+The installed desktop typography is IBM Plex Sans for general interface text, IBM Plex
 Mono for fixed-width text, Material Symbols Rounded for supported shell icons,
 Symbols Nerd Font Mono for Nerd Font glyphs, and Noto Color Emoji for color
 emoji. Colloid remains the application icon theme. The greeter uses IBM Plex
 Sans, with the italic face for the clock.
+
+The [Quickshell design baseline](../decisions/0007-shell-interface-type.md)
+uses IBM Plex Mono in the standalone preview and in the forthcoming shell
+redesign.
 
 ## Installed configuration
 

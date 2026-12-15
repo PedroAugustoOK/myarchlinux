@@ -135,11 +135,8 @@ TestCase {
         const bar = findChild(preview, "topBar")
         const logo = findChild(bar, "archLogo")
         const logoFamily = logo.font.family
-        const original = bar.textFamily
-        compare(original, "IBM Plex Sans")
-
-        preview.useMonoText = true
-        const expected = preview.monoAvailable ? "IBM Plex Mono" : original
+        verify(preview.useMonoText)
+        const expected = preview.monoAvailable ? "IBM Plex Mono" : "IBM Plex Sans"
         tryCompare(bar, "textFamily", expected)
         compare(logo.font.family, logoFamily)
 
@@ -157,6 +154,21 @@ TestCase {
         tryCompare(wifi, "opened", true)
         compare(wifi.fontFamily, expected)
         const connection = findChild(wifi.contentItem, "wifiConnection")
+        const institutional = findChild(wifi.contentItem, "wifiInstitutionalHelp")
+        function labelFits(row, label) {
+            return row.contentItem.children.some(group => group.children.some(
+                item => item.text === label && item.width > 0 && item.truncated === false))
+        }
+        const originalTheme = Appearance.DesktopTheme.current
+        try {
+            for (const theme of ["oraculo-light", "oraculo-dark"]) {
+                Appearance.DesktopTheme.current = theme
+                tryVerify(() => labelFits(connection, connection.detail))
+                tryVerify(() => labelFits(institutional, institutional.text))
+            }
+        } finally {
+            Appearance.DesktopTheme.current = originalTheme
+        }
         tryCompare(connection, "activeFocus", true)
         keyClick(Qt.Key_Return)
         tryCompare(wifi, "selectedNetwork", wifi.connectedNetwork)
@@ -164,7 +176,7 @@ TestCase {
         tryCompare(connection, "activeFocus", true)
 
         preview.useMonoText = false
-        tryCompare(wifi, "fontFamily", original)
+        tryCompare(wifi, "fontFamily", "IBM Plex Sans")
     }
 
     function test_screenrecord_options() {
@@ -3555,7 +3567,7 @@ TestCase {
         const trayGlyph = findChild(preview, "trayGlyph")
         const arch = findChild(preview, "archLogo")
         tryCompare(bar, "width", data.width)
-        tryCompare(bar, "textFamily", "IBM Plex Sans")
+        tryCompare(bar, "textFamily", preview.monoAvailable ? "IBM Plex Mono" : "IBM Plex Sans")
         compare(bar.height, 34)
         compare(bar.radius, 0)
         compare(time.text, "23:27")
@@ -3621,8 +3633,12 @@ TestCase {
         compare(time.text, "11:27 PM")
         tryVerify(() => time.x === date.width + clock.spacing)
         tryCompare(clock, "width", time.width + date.width + clock.spacing)
-        fuzzyCompare(clock.x + clock.width / 2, bar.width / 2, 1)
-        verify(clock.x + clock.width < statuses.x, "12-hour clock and status group overlap")
+        if (clock.x + clock.width / 2 < bar.width / 2 - 1)
+            fuzzyCompare(resourceIcon.x + resourceIcon.width, statuses.x - Appearance.ShellStyle.rowGap, 1)
+        else
+            fuzzyCompare(clock.x + clock.width / 2, bar.width / 2, 1)
+        verify(resourceIcon.x + resourceIcon.width <= statuses.x, "Resource and status groups overlap in 12-hour mode")
+        verify(workspaces.x + workspaces.width <= clock.x, "Workspaces and 12-hour clock overlap")
         verify(workspaces.width >= workspaces.count * workspaces.cellWidth, "sample workspaces are clipped in 12-hour mode")
         bar.clockDate = new Date(2026, 11, 3, 9, 5)
         compare(time.text, "9:05 AM")

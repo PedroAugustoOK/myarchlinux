@@ -84,8 +84,8 @@ RadioPanel {
     readonly property string connectivityStatus: connectionLabel(connectivity?.state ?? "")
     readonly property var networks: entries.filter(entry => keyFor(entry) !== keyFor(currentEntry))
     readonly property string connectionSummary: !networkStatus && demoConnection === "Rede Demo 5G"
-        ? qsTr("Conectado · 96% de sinal · 5 GHz")
-        : Number.isFinite(currentEntry?.signal) ? qsTr("Conectado · %1% de sinal").arg(currentEntry.signal) : qsTr("Conectado")
+        ? qsTr("Conectado · 96% · 5 GHz")
+        : Number.isFinite(currentEntry?.signal) ? qsTr("Conectado · %1%").arg(currentEntry.signal) : qsTr("Conectado")
 
     onBackRequested: confirmingForget ? confirmForget(false) : showOverview()
     onAboutToShow: {
@@ -374,7 +374,8 @@ RadioPanel {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
                 Layout.preferredWidth: 1
-                text: qsTr("Wi-Fi institucional")
+                text: qsTr("Institucional")
+                Accessible.name: qsTr("Wi-Fi institucional")
                 onClicked: {
                     wifi.notice = ""
                     wifi.institutionalHelp = true

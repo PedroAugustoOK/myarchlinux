@@ -1,10 +1,11 @@
 # Current task — Monospaced baseline and shell redesign sequence
 
 - **Round** `shell-redesign-baseline`
-- **Status** Authorized
+- **Status** Typography baseline and redesign plan published for review.
 - **Comparison base** `85410e0386a7df58b4bcb943aa9d5da7d7e3edc0` on `main`
-- **Published plan** The commit publishing this entry on `main`
-- **Next action** Set the standalone preview to IBM Plex Mono, verify the compact Wi-Fi labels, and document the redesign sequence.
+- **Published plan** `2c3e318f70f8d7477a0d9dbde2e56987a30a5bd1` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** Run pass 1 of the redesign in the preview with representative bar, launcher and Wi-Fi states. Review the three compositions before revising shared styles.
 
 ## Owner instruction and authorization
 
@@ -20,6 +21,24 @@ font comparison within the current layout. Verify the entry points and compact
 text in both palettes. Record the accepted typography and propose the order,
 scope and acceptance criteria of the broader redesign, starting with the bar,
 launcher and Wi-Fi. This milestone covers the shared preview and the plan.
+
+## Result, verification and review
+
+[Decision 0007](../decisions/0007-shell-interface-type.md) records IBM Plex Mono
+for the shell redesign. The standalone command opens Mono by default. Use
+`--sans` to compare with Plex Sans, and use the comparison-base revision to
+review the prior preview. The [compact Wi-Fi render](../visual/straight-bar/wireless/wifi-mono-compact.png)
+shows the shorter **Institucional** label and the compact summary of signal and
+band at 304 logical px in Oráculo light and dark. The action's accessible
+name is still **Wi-Fi institucional**.
+
+The [redesign sequence](../visual/straight-bar/redesign-sequence.md) proposes a
+first pass through the three representative surfaces, followed by system
+controls and larger windows. The wider Mono clock text also exercises the
+existing collision avoidance in compact 12-hour mode. Tests require the clock
+to stay centered when it fits and preserve workspace and status clearance when
+it shifts. Both preview commands started offscreen. All 88 straight-bar Qt
+cases, QML lint and `git diff --check` passed.
 
 # Previous round — IBM Plex Mono UI preview
 

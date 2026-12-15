@@ -13,6 +13,11 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The owner selected IBM Plex Mono for the shell design. Start the
+[redesign sequence](docs/visual/straight-bar/redesign-sequence.md) with the bar,
+launcher and Wi-Fi in the standalone preview, then review the shared patterns
+before applying them to the remaining panels.
+
 The [Wi-Fi window redesign](docs/visual/straight-bar/wireless/README.md#redesigned-wi-fi-window)
 is available for visual review with simulated guest sign-in, hidden-network
 entry, and institutional onboarding guidance. Physical portal and institutional

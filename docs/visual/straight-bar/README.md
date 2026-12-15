@@ -18,8 +18,8 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
 ## Established direction
 
 - Build around a straight 26 px top bar with square edges and a simple,
-  keyboard-first visual style. Use IBM Plex Sans for the shell, IBM Plex Mono
-  for the terminal, and Material Symbols Rounded with Nerd symbols for shell icons.
+  keyboard-first visual style. Use [IBM Plex Mono for the shell design](../../decisions/0007-shell-interface-type.md)
+  and Material Symbols Rounded with Nerd symbols for shell icons.
 - Put the Arch mark before the numbered workspaces. Keep workspaces 1–5
   visible, distinguish active, occupied and empty states, and show higher
   numbers while active or occupied.
@@ -43,6 +43,7 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
 [Central menu](central-menu.md) · [Keyboard shortcuts](shortcuts/README.md) · [Live resource monitor](resources/README.md)
 
 [Visual coherence review and comparisons](visual-coherence.md)
+· [Redesign sequence](redesign-sequence.md)
 
 ## Reference index
 
