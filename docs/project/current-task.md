@@ -1,4 +1,25 @@
-# Current task — Compact workspace navigation
+# Current task — Transient notification readability
+
+- **Round** `transient-notification-readability`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `4a3956cffa9487b3bb255ef9cdb80c275e909d5b` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Make urgency and numeric progress readable in the transient banner.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Use the shell text family for notification banners and give critical urgency
+and progress explicit readable cues. Keep grouping, source artwork and button
+behavior. Verify the states and geometry at compact widths with synthetic
+notifications. Exercise the existing notification route with a private
+Wayland compositor and D-Bus service. Keep the current deployment checkpoint
+separate from this laboratory work.
+
+# Previous round — Compact workspace navigation
 
 - **Round** `compact-workspace-navigation`
 - **Status** Compact workspace reflow and keyboard navigation verified.
