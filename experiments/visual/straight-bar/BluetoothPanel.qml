@@ -20,6 +20,7 @@ RadioPanel {
     radioEnabled: bluetoothStatus ? bluetoothStatus.enabled : true
     radioWritable: !bluetoothStatus || (liveControls && !busy)
     statusMessage: bluetoothStatus?.message || notice
+    titleLineLimit: showBack ? 2 : 1
     onPowerRequested: value => {
         if (bluetoothStatus)
             bluetoothStatus.setPower(value)
@@ -36,7 +37,9 @@ RadioPanel {
     property bool confirmingForget: false
     readonly property bool liveControls: bluetoothStatus?.writable === true
     readonly property bool busy: bluetoothStatus?.busy ?? false
-    readonly property string prompt: bluetoothStatus?.prompt ?? ""
+    readonly property bool pairingSelectedDevice: showBack && bluetoothStatus?.pairingDevice === selectedName
+    readonly property string prompt: pairingSelectedDevice ? bluetoothStatus.prompt : ""
+    readonly property bool canAnswerPrompt: prompt !== "" && prompt !== "display"
     readonly property int deviceRowHeight: width < preferredWidth
         ? ShellStyle.compactResultRowHeight : ShellStyle.resultRowHeight
     signal deviceFocusRequested(string deviceName)
@@ -75,7 +78,7 @@ RadioPanel {
         (group.title === qsTr("Próximos") && bluetoothStatus?.scanning))
 
     onBackRequested: {
-        if (bluetoothStatus?.pairingDevice)
+        if (pairingSelectedDevice)
             bluetoothStatus.cancelPairing()
         if (confirmingForget)
             cancelForget()
@@ -228,7 +231,7 @@ RadioPanel {
         if (!device)
             return
         if (bluetoothStatus) {
-            if (bluetoothStatus.pairingDevice) {
+            if (pairingSelectedDevice) {
                 bluetoothStatus.cancelPairing()
                 return
             }
@@ -406,10 +409,34 @@ RadioPanel {
         }
 
         ColumnLayout {
+            id: deviceDetails
             objectName: "bluetoothDetails"
             Layout.fillWidth: true
             visible: bluetooth.showBack
             spacing: ShellStyle.inlineGap
+            property string promptedDevice
+
+            Connections {
+                target: bluetooth
+                function onPromptChanged() {
+                    const device = bluetooth.prompt ? bluetooth.selectedName : deviceDetails.promptedDevice
+                    deviceDetails.promptedDevice = bluetooth.prompt ? device : ""
+                    if (!device)
+                        return
+                    Qt.callLater(() => {
+                        if (!bluetooth.opened || bluetooth.selectedName !== device || bluetooth.confirmingForget)
+                            return
+                        if (pairingPin.visible)
+                            pairingPin.forceActiveFocus()
+                        else if (declinePairing.visible)
+                            declinePairing.forceActiveFocus()
+                        else if (deviceAction.visible && deviceAction.enabled)
+                            deviceAction.forceActiveFocus()
+                        else
+                            bluetooth.focusHeader()
+                    })
+                }
+            }
 
             RadioDetails {
                 visible: !bluetooth.confirmingForget
@@ -460,12 +487,7 @@ RadioPanel {
                         border.width: pairingPin.activeFocus ? ShellStyle.focusStroke : 1
                     }
                     Accessible.name: qsTr("Código de pareamento")
-                    onVisibleChanged: {
-                        if (visible)
-                            forceActiveFocus()
-                        else
-                            clear()
-                    }
+                    onVisibleChanged: if (!visible) clear()
                     onAccepted: {
                         if (acceptableInput)
                             bluetooth.bluetoothStatus.answer(true, text)
@@ -474,16 +496,12 @@ RadioPanel {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    visible: bluetooth.prompt !== "display"
+                    visible: bluetooth.canAnswerPrompt
                     PanelButton {
                         id: declinePairing
                         objectName: "bluetoothPairingDecline"
                         Layout.fillWidth: true
                         text: qsTr("Recusar")
-                        onVisibleChanged: {
-                            if (visible && !pairingPin.visible)
-                                forceActiveFocus()
-                        }
                         Keys.onRightPressed: if (acceptPairing.enabled) acceptPairing.forceActiveFocus()
                         onClicked: bluetooth.bluetoothStatus.answer(false, "")
                     }
@@ -510,13 +528,14 @@ RadioPanel {
             RowLayout {
                 Layout.fillWidth: true
                 visible: !bluetooth.confirmingForget && (!bluetooth.bluetoothStatus || bluetooth.liveControls)
-                    && bluetooth.selectedDevice !== null
+                    && bluetooth.selectedDevice !== null && !bluetooth.canAnswerPrompt
 
                 PanelButton {
+                    id: deviceAction
                     objectName: "bluetoothDeviceAction"
                     Layout.fillWidth: true
-                    enabled: (!bluetooth.busy && !bluetooth.selectedDevice?.blocked) || !!bluetooth.bluetoothStatus?.pairingDevice
-                    text: bluetooth.bluetoothStatus?.pairingDevice ? qsTr("Cancelar pareamento")
+                    enabled: (!bluetooth.busy && !bluetooth.selectedDevice?.blocked) || bluetooth.pairingSelectedDevice
+                    text: bluetooth.pairingSelectedDevice ? qsTr("Cancelar pareamento")
                         : bluetooth.actionLabel(bluetooth.selectedDevice?.state ?? "")
                     fill: bluetooth.raised
                     onClicked: bluetooth.applyDeviceAction(bluetooth.selectedDevice)

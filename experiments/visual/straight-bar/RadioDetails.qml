@@ -21,31 +21,33 @@ ColumnLayout {
             required property var modelData
 
             Layout.fillWidth: true
-            implicitHeight: 36
+            implicitHeight: Math.max(36, label.implicitHeight, value.implicitHeight)
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 0
-                anchors.rightMargin: 0
-                spacing: 8
-
-                Text {
-                    Layout.fillWidth: true
-                    text: line.modelData[0]
-                    color: DesktopTheme.colors.muted
-                    font.family: details.fontFamily
-                    font.pixelSize: 13
-                    elide: Text.ElideRight
-                }
-                Text {
-                    Layout.maximumWidth: line.width * 0.58
-                    text: line.modelData[1]
-                    color: DesktopTheme.colors.foreground
-                    font.family: "monospace"
-                    font.pixelSize: 12
-                    horizontalAlignment: Text.AlignRight
-                    elide: Text.ElideRight
-                }
+            Text {
+                id: label
+                anchors.left: parent.left
+                anchors.right: value.left
+                anchors.rightMargin: ShellStyle.inlineGap
+                anchors.verticalCenter: parent.verticalCenter
+                text: line.modelData[0]
+                textFormat: Text.PlainText
+                color: DesktopTheme.colors.muted
+                font.family: details.fontFamily
+                font.pixelSize: ShellStyle.captionSize
+                wrapMode: Text.Wrap
+            }
+            Text {
+                id: value
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width * 0.58
+                text: line.modelData[1]
+                textFormat: Text.PlainText
+                color: DesktopTheme.colors.foreground
+                font.family: details.fontFamily
+                font.pixelSize: ShellStyle.captionSize
+                horizontalAlignment: Text.AlignRight
+                wrapMode: Text.Wrap
             }
         }
     }

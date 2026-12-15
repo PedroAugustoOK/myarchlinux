@@ -6,6 +6,9 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Bluetooth detail review.** The [compact pairing fixture](docs/visual/straight-bar/wireless/README.md#bluetooth-refinement)
+  covers long device names, prompt ownership and return focus.
+
 - **Status hints on Wayland.** The [pointer review](docs/visual/straight-bar/status-icons.md#hover-hints)
   verified shared typography, output bounds and handoff between hints at
   fractional scale in an isolated compositor.

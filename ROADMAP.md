@@ -19,7 +19,8 @@ launcher, bar and Wi-Fi in the preview and on the notebook. The owner verified
 the launcher and household Wi-Fi. The [central and session menus](docs/visual/straight-bar/central-menu.md)
 are reference surfaces in the visual laboratory, alongside
 [Bluetooth](docs/visual/straight-bar/wireless/README.md#bluetooth-refinement)
-and [volume](docs/visual/straight-bar/volume/README.md).
+and [volume](docs/visual/straight-bar/volume/README.md). The Bluetooth
+fixture verifies prompt ownership and focus after consent or code entry.
 [Notifications](docs/visual/straight-bar/notifications/README.md) and
 [calendar](docs/visual/straight-bar/calendar/README.md) complete the system
 controls pass in the visual laboratory. The larger-window pass now has

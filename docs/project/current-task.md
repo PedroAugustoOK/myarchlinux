@@ -1,10 +1,11 @@
 # Current task — Bluetooth pairing and long device details
 
 - **Round** `bluetooth-pairing-focus-and-details`
-- **Status** Plan published for the visual laboratory.
+- **Status** Bluetooth details and pairing focus verified with synthetic devices.
 - **Comparison base** `447a9fb` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Exercise pairing focus and long device names at compact height using the existing Bluetooth fixture.
+- **Published plan** `fb3fa06` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Bring hidden-network security and exact SSID behavior to the standalone Wi-Fi preview.
 
 ## Owner instruction and authorization
 
@@ -19,6 +20,23 @@ font and plain text in Bluetooth details and shared radio feedback. Give
 long device headings a second line while keeping the back action visible.
 Verify consent, rejection, code entry, compact reading and cancellation
 with synthetic device data.
+
+## Result and verification
+
+The baseline fixture exposed lost action focus after consent. An incoming
+prompt now belongs to its selected device. Consent focuses Decline, code
+entry focuses the input, and completion returns focus to the available
+device action or Back. The reply controls occupy the action row during
+interactive prompts. Display-only prompts retain Cancel Pairing.
+
+The device heading wraps to two lines and details and shared radio feedback
+use plain text. Bluetooth fact values follow the Mono caption role. All 103
+Qt cases passed. This includes compact consent and rejection, positive and
+invalid code entry, prompt ownership when switching between duplicate names,
+and the display-only action. QML lint and whitespace checks passed.
+Private Wayland checked initial panel geometry at four scales and two output
+orientations. Physical pairing is open.
+[Light and dark synthetic capture](../visual/straight-bar/wireless/pairing-compact.png)
 
 # Previous round — Wayland output retirement
 
@@ -93,6 +111,9 @@ it. Both hints stayed in the output, and the Wi-Fi hint used the
 shared Mono font with a two-line synthetic name. The same run passed
 18 panels, four output scales and the rotation check.
 [Native scale 1.5 capture](../visual/straight-bar/status-hint-wayland.png)
+
+The exact status-hint checkout ran 177 Python tests, with the two known
+Island notification failures and three skips.
 
 Physical pointer and display acceptance remains open. This refinement
 is published for the laboratory.

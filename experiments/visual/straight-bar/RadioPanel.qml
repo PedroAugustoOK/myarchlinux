@@ -20,6 +20,7 @@ Popup {
     property real heightBudget: parent ? parent.height - y : 0
     readonly property int layoutGap: footer && heightBudget < 210 ? ShellStyle.inlineGap : ShellStyle.sectionGap
     property string subtitle
+    property int titleLineLimit: 1
     property bool radioEnabled: true
     property bool radioWritable: true
     property bool showBack: false
@@ -86,7 +87,9 @@ Popup {
 
                 PanelTitle {
                     Layout.fillWidth: true
+                    objectName: panel.objectName + "Title"
                     title: panel.title
+                    lineLimit: panel.titleLineLimit
                     glyph: panel.showBack ? "" : panel.glyph
                     fontFamily: panel.fontFamily
                     iconFamily: panel.iconFamily
@@ -96,6 +99,7 @@ Popup {
                     Layout.fillWidth: true
                     Layout.leftMargin: panel.showBack ? 0 : ShellStyle.iconColumn + ShellStyle.inlineGap
                     text: panel.subtitle
+                    textFormat: Text.PlainText
                     visible: text !== ""
                     color: panel.muted
                     font.family: panel.fontFamily
@@ -165,6 +169,7 @@ Popup {
             Layout.fillWidth: true
             visible: panel.statusMessage !== ""
             text: panel.statusMessage
+            textFormat: Text.PlainText
             color: panel.muted
             font.family: panel.fontFamily
             font.pixelSize: ShellStyle.captionSize

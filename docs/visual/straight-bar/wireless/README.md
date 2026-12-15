@@ -106,6 +106,14 @@ uses the same input limits as the existing adapter. Code-entry prompts
 focus the field and consent prompts focus **Recusar**. Forget starts on
 **Manter**, and **Esquecer** applies the removal. Escape or the back action
 also cancels that confirmation. The screenshots use synthetic devices.
+Long device headings use two lines at compact width, with the back button
+beside the heading. Device facts and feedback use literal text. A pairing
+prompt follows its device ID, so another device with the same name cannot
+show the first device's code. After consent, refusal or code entry, focus
+returns to the device action or to Back. A display-only code keeps the
+cancel action available.
+[Compact pairing consent in light and dark](pairing-compact.png)
+
 Physical pairing, reconnection and adapter behavior remain open.
 
 ## Compact proposal for review

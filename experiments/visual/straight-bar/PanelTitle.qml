@@ -10,6 +10,7 @@ RowLayout {
     required property string fontFamily
     property string iconFamily
     property string glyph
+    property int lineLimit: 1
 
     spacing: ShellStyle.inlineGap
     implicitHeight: Math.max(ShellStyle.headingHeight, label.implicitHeight)
@@ -33,6 +34,8 @@ RowLayout {
         Layout.alignment: Qt.AlignVCenter
         text: heading.title
         textFormat: Text.PlainText
+        wrapMode: heading.lineLimit > 1 ? Text.Wrap : Text.NoWrap
+        maximumLineCount: heading.lineLimit
         elide: Text.ElideRight
         color: DesktopTheme.colors.foreground
         font.family: heading.fontFamily

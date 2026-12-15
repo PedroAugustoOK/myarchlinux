@@ -3878,11 +3878,19 @@ TestCase {
         compare(bluetooth.radioEnabled, true)
 
         backend.writable = true
+        const deviceName = "<b>Teclado da bancada com perfil longo</b>"
         backend.entries = backend.entries.concat([
-            { id: "fixture-A", name: "Nearby", known: false },
-            { id: "fixture-B", name: "Nearby", known: false }
+            { id: "fixture-A", name: deviceName, known: false },
+            { id: "fixture-B", name: deviceName, known: false }
         ])
         bluetooth.showDevice("fixture-B")
+        const title = findChild(bluetooth.contentItem, "bluetoothPanelTitle")
+        const titleLabel = title.children.find(child => child.text === deviceName)
+        const back = findChild(bluetooth.contentItem, "bluetoothPanelBack")
+        verify(titleLabel)
+        tryCompare(titleLabel, "lineCount", 2)
+        compare(titleLabel.textFormat, Text.PlainText)
+        verify(back.visible && back.activeFocus)
         const pair = findChild(bluetooth.contentItem, "bluetoothDeviceAction")
         pair.forceActiveFocus()
         keyClick(Qt.Key_Space)
@@ -3890,10 +3898,24 @@ TestCase {
         const accept = findChild(bluetooth.contentItem, "bluetoothPairingAccept")
         const decline = findChild(bluetooth.contentItem, "bluetoothPairingDecline")
         tryCompare(decline, "activeFocus", true)
+        verify(!pair.visible)
         keyClick(Qt.Key_Right)
         tryCompare(accept, "activeFocus", true)
         keyClick(Qt.Key_Space)
         compare(backend.lastAction, "confirmed")
+        tryCompare(pair, "activeFocus", true)
+
+        backend.pairingDevice = "fixture-B"
+        backend.prompt = "confirm"
+        tryCompare(decline, "activeFocus", true)
+        bluetooth.showDevice("fixture-A")
+        compare(bluetooth.prompt, "")
+        verify(!accept.visible && back.activeFocus)
+        bluetooth.showDevice("fixture-B")
+        tryCompare(decline, "activeFocus", true)
+        keyClick(Qt.Key_Return)
+        compare(backend.lastAction, "rejected")
+        tryCompare(pair, "activeFocus", true)
 
         backend.pairingDevice = "fixture-B"
         backend.prompt = "passkey"
@@ -3906,6 +3928,15 @@ TestCase {
         compare(backend.lastPin, "012345")
         compare(backend.lastAction, "confirmed")
         compare(pin.text, "")
+        tryCompare(pair, "activeFocus", true)
+
+        backend.pairingDevice = "fixture-B"
+        backend.prompt = "display"
+        tryCompare(pair, "activeFocus", true)
+        compare(pair.text, "Cancelar pareamento")
+        verify(!accept.visible)
+        backend.prompt = ""
+        backend.pairingDevice = ""
 
         backend.entries = [{ name: "Connected test", connected: false }]
         tryCompare(bluetooth, "connectedCount", 0)
