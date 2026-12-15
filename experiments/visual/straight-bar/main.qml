@@ -78,9 +78,10 @@ Window {
         audioMuted: volume.fixtureMuted
         audioState: "available"
         audioLevel: volume.fixtureOutputLevel
-        wifiState: "connected"
-        wifiNetworkName: "Rede Demo 5G"
-        wifiStrength: 72
+        wifiState: !wifi.radioEnabled ? "off" : wifi.connectedNetwork ? "connected" : "disconnected"
+        wifiNeedsLogin: wifi.portalRequired
+        wifiNetworkName: wifi.connectedNetwork
+        wifiStrength: wifi.currentEntry?.signal ?? -1
         bluetoothState: "connected"
         notificationCount: notifications.recentEntries.length
         trayCount: tray.itemCount

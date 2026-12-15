@@ -1,5 +1,7 @@
 # MyArch theme system
 
+To build and render a candidate, use the [theme authoring guide](../../../design/themes.md).
+
 ## Selection and behavior
 
 The picker displays Lula, Oráculo and Veredas, each with a light and a dark

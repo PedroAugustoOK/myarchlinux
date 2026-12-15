@@ -1,10 +1,11 @@
 # Current task — Bar, Wi-Fi and theme authoring
 
 - **Round** `bar-wifi-design-and-theme-authoring`
-- **Status** Plan published for implementation in the visual laboratory.
+- **Status** Repository preview and design guidance complete. Physical review open.
 - **Comparison base** `00e1d1fddce674528d1214a51fffcde4b94cd840` on `main`
-- **Published plan** The commit introducing this round on `main`
-- **Next action** Apply the launcher’s interaction rules to the bar and Wi-Fi, then validate the design and theme-authoring workflow.
+- **Published plan** `3adda538e13de8976f0d83ca39b1bcab7ca98e28` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Inventory the central and session menu actions, keyboard paths and confirmation states, then apply the shared patterns to those two menus in the visual laboratory.
 
 ## Owner instruction and authorization
 
@@ -26,6 +27,35 @@ reviewing MyArch themes using the existing directory format and an isolated
 review workflow. Keep the curated picker and installed session outside this
 round’s changes. Test the affected entry points and record the evidence and
 the next design surface.
+
+## Result, verification and review
+
+The [design handbook](../design/README.md) records the shared philosophy and
+rules, and points to the launcher, bar and Wi-Fi as reference surfaces. The
+[theme-authoring skill](../../.agents/skills/create-myarch-theme/SKILL.md)
+uses the same repository resolver as the shell and renders candidates with
+temporary slots in a private, offscreen Qt process. The review command checks
+variant IDs and resolved modes, reports compatibility and contrast findings,
+and emits six captures per variant. The skill front matter validator passed.
+The command produced 12 captures for Oráculo and another 12 for a new synthetic
+pair. The negative controls rejected invalid TOML, mismatched modes and a
+nonempty capture directory. Qt captures cover shell roles. Foot and other
+application behavior use their existing integration tests and review paths.
+
+The [bar and Wi-Fi evidence](../visual/straight-bar/bar-and-wifi/README.md)
+shows the new focus and open-panel states, compact guest sign-in, and the
+current connection style in Oráculo light and dark. All 91 straight-bar Qt
+cases passed, including keyboard activation and focus restoration, radio,
+hidden, institutional, saved and guest Wi-Fi flows in fixtures. Private
+Wayland verified the launcher and 18 panels at scales 1, 1.25, 1.5 and 2,
+output rotation, and activation through a disposable application catalog.
+QML lint, the generated theme-catalog check and local guide links passed.
+The full 177-test suite reproduced the two existing Island notification
+failures in child focus on resize and text geometry, with three skips.
+
+Delivery is in the visual laboratory. Use the comparison base for the earlier
+design. Review the notebook display, real captive portals and institutional
+network association separately from the fixture results.
 
 # Previous round — Launcher redesign and shared interaction rules
 

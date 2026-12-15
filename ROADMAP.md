@@ -13,11 +13,13 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
-The owner selected IBM Plex Mono for the shell design. Start the
-[redesign sequence](docs/visual/straight-bar/redesign-sequence.md) with the
-[launcher reference and rules](docs/visual/straight-bar/launcher/README.md),
-then apply those patterns to the bar and Wi-Fi in the standalone preview before
-expanding to the remaining panels.
+The owner selected IBM Plex Mono for the shell design. The first
+[redesign pass](docs/visual/straight-bar/redesign-sequence.md) covers the
+launcher, bar and Wi-Fi in the standalone preview. Apply the
+[shell patterns](docs/design/shell.md) next to the central and session menus.
+Review the first pass on the physical notebook. The
+[theme authoring workflow](docs/design/themes.md) is available for new design
+candidates.
 
 The [Wi-Fi window redesign](docs/visual/straight-bar/wireless/README.md#redesigned-wi-fi-window)
 is available for visual review with simulated guest sign-in, hidden-network

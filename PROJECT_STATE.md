@@ -6,6 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Design handbook and theme authoring.** The new [design guide](docs/design/README.md)
+  gathers shell rules, review steps and the repository skill for theme agents.
+  The [bar and Wi-Fi pass](docs/visual/straight-bar/bar-and-wifi/README.md)
+  applies the launcher’s state hierarchy in the visual laboratory. The next
+  controls are the central and session menus.
+
 - **Launcher redesign.** The first reference surface establishes shared rules
   for type, alignment, search, selection and feedback. Its preview and private
   application activation results are in the

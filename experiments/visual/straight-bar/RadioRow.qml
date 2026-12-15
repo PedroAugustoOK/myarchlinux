@@ -20,6 +20,7 @@ Button {
     property color glyphColor: DesktopTheme.colors.accent
     property int trailingPixelSize: 17
     property bool selected: false
+    property bool emphasizeSelection: false
     property bool showFocusOutline: true
     property color focusOutlineColor: DesktopTheme.colors.accent
     property color detailColor: DesktopTheme.colors.muted
@@ -36,8 +37,18 @@ Button {
     background: Rectangle {
         color: row.selected ? DesktopTheme.colors.selected : row.down || row.hovered ? DesktopTheme.colors.tile : row.fill
         border.color: row.focusOutlineColor
-        border.width: row.activeFocus && row.showFocusOutline ? 2 : 0
+        border.width: row.activeFocus && row.showFocusOutline ? ShellStyle.focusStroke : 0
 
+        Rectangle {
+            objectName: "radioSelectionMarker"
+            anchors.left: parent.left
+            anchors.leftMargin: 2 * ShellStyle.focusStroke
+            anchors.verticalCenter: parent.verticalCenter
+            height: parent.height - 2 * ShellStyle.rowInset
+            width: ShellStyle.focusStroke
+            color: row.glyphColor
+            visible: row.selected && row.emphasizeSelection
+        }
     }
 
     contentItem: RowLayout {
@@ -66,6 +77,7 @@ Button {
                 color: row.textColor
                 font.family: row.fontFamily
                 font.pixelSize: row.textPixelSize
+                font.weight: row.selected && row.emphasizeSelection ? Font.DemiBold : Font.Normal
                 horizontalAlignment: row.textAlignment
                 elide: Text.ElideRight
             }

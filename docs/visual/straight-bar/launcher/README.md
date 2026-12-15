@@ -34,23 +34,9 @@ that finishes after dismissal cannot close a newly opened launcher.
 
 ## Rules established for other shell surfaces
 
-The launcher is the first implementation of the shared rules. Use them when
-reviewing the [next surfaces](../redesign-sequence.md).
-
-| Area | Rule |
-| --- | --- |
-| Purpose and order | Lead with the control that starts the task. In the launcher the search field also identifies the window. Add a title when it improves orientation. Put contextual feedback and short keyboard help below the content. |
-| Typography | Use IBM Plex Mono for shell text with the approved Sans fallback. Start with 14 logical px for actions and result names, 12 for supporting text and 17 for headings when needed. Use weight as well as size to distinguish the primary line. Keep application artwork and interface glyphs in their own roles. |
-| Layout | Use the existing square themed frame, 16 px panel inset and 12 px compact inset, with 8 px between adjacent sections. Align the text of search and list rows on the same rail. Keep the active input anchored as content changes. |
-| Input and rows | Use 44 px for the reference search and two-line result rows, and 40 px in the compact layout. Preserve enough room for a full primary control at small heights. Give long labels a second line when it improves identification. Keep secondary information conditional. |
-| Focus, selection and hover | Show the actual focus with a 2 px accent outline. Use a tinted row and a leading marker for keyboard selection; hover uses a quieter tint without moving selection. The selected caption uses a readable foreground over the tint. Verify the text against the background it actually uses, including selection. |
-| Feedback | Use text to describe empty, loading, busy and error states. Preserve entered data and focus when recovery is possible. Offer retry or clear only where the action applies. Use the theme's error role alongside the message. |
-| Keyboard and data | Open with a predictable focus, expose every visible action by keyboard, and keep stable IDs separate from display labels. Render catalog text as plain text. Recheck compact layouts, long localized names, both color modes and shell output scales before sharing a component. |
-
-The [shared sizes](../../../../experiments/visual/straight-bar/appearance/ShellStyle.qml)
-and [framed search field](../../../../experiments/visual/straight-bar/PanelSearch.qml)
-are available to the next panel design. Apply the layout rules to the needs
-of each surface when it is refactored.
+The launcher is the first reference for the [shared shell patterns](../../../design/shell.md).
+Those patterns cover typography, layout, focus, selection, feedback and
+compact states for the [next surfaces](../redesign-sequence.md).
 
 ## Verification
 

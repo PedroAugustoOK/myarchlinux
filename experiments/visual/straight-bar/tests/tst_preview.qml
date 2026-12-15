@@ -165,6 +165,7 @@ TestCase {
         tryCompare(wifi, "opened", true)
         compare(wifi.fontFamily, expected)
         const connection = findChild(wifi.contentItem, "wifiConnection")
+        verify(findChild(connection.background, "radioSelectionMarker").visible)
         const institutional = findChild(wifi.contentItem, "wifiInstitutionalHelp")
         function labelFits(row, label) {
             return row.contentItem.children.some(group => group.children.some(
@@ -2683,7 +2684,9 @@ TestCase {
 
         const connection = findChild(wifi.contentItem, "wifiConnection")
         verify(connection)
-        tryCompare(connection, "height", 48)
+        const expectedRowHeight = data.width === 320 ? Appearance.ShellStyle.compactResultRowHeight
+                                                      : Appearance.ShellStyle.resultRowHeight
+        tryCompare(connection, "height", expectedRowHeight)
         grabImage(preview.contentItem)
         mouseClick(connection, connection.width / 2, connection.height / 2)
         tryCompare(wifi, "selectedNetwork", wifi.connectedNetwork)
@@ -3027,6 +3030,8 @@ TestCase {
         tryCompare(wifi, "opened", true)
         const open = findChild(wifi.contentItem, "wifiOpenPortal")
         const check = findChild(wifi.contentItem, "wifiCheckConnectivity")
+        const bar = findChild(preview, "topBar")
+        verify(bar.wifiNeedsLogin)
         tryCompare(open, "activeFocus", true)
         keyClick(Qt.Key_Space)
         compare(backend.portalOpens, 1)
@@ -3037,6 +3042,7 @@ TestCase {
 
         backend.connectivity = { state: "disabled", portalUrl: "", canCheck: false }
         tryCompare(open, "visible", false)
+        verify(!bar.wifiNeedsLogin)
         compare(findChild(wifi.contentItem, "wifiConnection").detail, "Verificação de internet desativada")
         backend.connectivity = { state: "full", portalUrl: "", canCheck: true }
         backend.checkingConnectivity = false
@@ -3476,6 +3482,41 @@ TestCase {
         verify(signal.visible && signal.width <= wifi.width)
     }
 
+    function test_bar_focus_and_panel_selection() {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")),
+                                              test, { width: 320, height: 480 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const bar = findChild(preview, "topBar")
+        bar.menuButton.forceActiveFocus()
+        verify(findChild(bar.menuButton, "barPanelFocus").visible)
+        keyClick(Qt.Key_Return)
+        tryCompare(bar, "activePanel", "archMenu")
+        verify(findChild(bar.menuButton, "barPanelMarker").visible)
+        keyClick(Qt.Key_Escape)
+        tryCompare(bar, "activePanel", "")
+
+        const wifi = bar.statusButtons.children.find(item => item.objectName === "wifi")
+        const bluetooth = bar.statusButtons.children.find(item => item.objectName === "bluetooth")
+        wifi.forceActiveFocus()
+        const focus = findChild(wifi, "barPanelFocus")
+        const marker = findChild(wifi, "barPanelMarker")
+        verify(focus.visible)
+        verify(!marker.visible)
+        mouseMove(bluetooth)
+        verify(focus.visible)
+        verify(!findChild(bluetooth, "barPanelMarker").visible)
+        keyClick(Qt.Key_Return)
+        tryCompare(preview.panels.wifi, "opened", true)
+        verify(!focus.visible)
+        verify(marker.visible)
+        keyClick(Qt.Key_Escape)
+        tryCompare(preview.panels.wifi, "visible", false)
+        tryCompare(focus, "visible", true)
+        verify(!marker.visible)
+    }
+
     function test_workspace_states_and_wheel() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
@@ -3727,8 +3768,8 @@ TestCase {
         tryCompare(calendar, "visible", false)
         keyClick(Qt.Key_T)
         compare(time.text, "11:27 PM")
-        tryVerify(() => time.x === date.width + clock.spacing)
-        tryCompare(clock, "width", time.width + date.width + clock.spacing)
+        tryVerify(() => time.x === date.width + time.parent.spacing)
+        tryCompare(clock, "width", time.width + date.width + time.parent.spacing)
         if (clock.x + clock.width / 2 < bar.width / 2 - 1)
             fuzzyCompare(resourceIcon.x + resourceIcon.width, statuses.x - Appearance.ShellStyle.rowGap, 1)
         else

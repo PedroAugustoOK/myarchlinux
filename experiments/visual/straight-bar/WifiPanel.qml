@@ -9,6 +9,8 @@ RadioPanel {
     id: wifi
 
     objectName: "wifiPanel"
+    readonly property int networkRowHeight: width < preferredWidth
+        ? ShellStyle.compactResultRowHeight : ShellStyle.resultRowHeight
     radioName: "Wi-Fi"
     title: addingNetwork ? qsTr("Rede oculta") : institutionalHelp ? qsTr("Wi-Fi institucional")
         : selectedNetwork ? displayName(selectedNetwork) : radioName
@@ -400,14 +402,15 @@ RadioPanel {
             id: connectedRow
             objectName: "wifiConnection"
             Layout.fillWidth: true
-            Layout.preferredHeight: 48
+            Layout.preferredHeight: wifi.networkRowHeight
             visible: !wifi.showBack && wifi.connectedNetwork !== ""
             text: wifi.displayName(wifi.connectedNetwork)
             detail: wifi.connectivityStatus && wifi.connectivity?.state !== "full" ? wifi.connectivityStatus : wifi.connectionSummary
-            detailColor: wifi.portalRequired ? DesktopTheme.colors.warning : wifi.muted
+            detailColor: wifi.foreground
             glyph: Icons.wifi
             trailing: "›"
             selected: true
+            emphasizeSelection: true
             Accessible.description: detail + ". " + qsTr("Abrir detalhes da conexão")
             onClicked: wifi.showNetwork(wifi.connectedNetwork, wifi.keyFor(wifi.currentEntry))
 
@@ -522,6 +525,7 @@ RadioPanel {
                     readonly property var entry: wifi.networks.find(item => wifi.keyFor(item) === networkKey)
                     objectName: "wifiNetwork-" + (entry?.name ?? "")
                     Layout.fillWidth: true
+                    Layout.preferredHeight: wifi.networkRowHeight
                     visible: !!entry
                     text: wifi.displayName(entry?.name ?? "")
                     detail: wifi.networkDescription(entry)
@@ -883,7 +887,7 @@ RadioPanel {
     component PanelButton: RadioRow {
         fontFamily: wifi.fontFamily
         iconFamily: wifi.iconFamily
-        textPixelSize: 14
+        textPixelSize: ShellStyle.textSize
         glyphPixelSize: 19
         glyphColor: selected ? wifi.accent : wifi.muted
         focusOutlineColor: fill === wifi.accent ? DesktopTheme.colors.frame : wifi.accent

@@ -5,9 +5,10 @@ after comparing it with Plex Sans. The standalone preview is the working
 baseline. Take layout, typography and interaction decisions together on three
 representative surfaces before applying them across the shell.
 
-The [launcher redesign](launcher/README.md) is the first completed reference
-surface and records the rules for the remaining work. Use it to review the
-bar and Wi-Fi next.
+The [launcher](launcher/README.md) and [bar and Wi-Fi](bar-and-wifi/README.md)
+are the first redesigned reference surfaces. Their shared rules live in the
+[design handbook](../../design/README.md). The next review starts with the
+central and session menus.
 
 | Pass | Work | Review |
 | --- | --- | --- |

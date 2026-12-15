@@ -86,6 +86,8 @@ Rectangle {
     readonly property int statusWidth: compact ? 14 : 27
     readonly property int clockStatusGap: compact ? 4 : ShellStyle.inlineGap
     readonly property color foreground: DesktopTheme.colors.barText
+    readonly property color hoverFill: Qt.tint(DesktopTheme.colors.bar,
+        Qt.rgba(foreground.r, foreground.g, foreground.b, 0.06))
     // Keep theme hues while making small bar text readable on its actual surfaces.
     function luminance(color: color): real {
         const linear = value => value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4)
@@ -148,16 +150,26 @@ Rectangle {
         width: bar.compact ? 16 : 24
         height: bar.height
         text: "\uf303"
-        color: bar.readable(Qt.color("#a4d5f2"), [DesktopTheme.colors.bar])
+        color: bar.readable(Qt.color("#a4d5f2"), bar.activePanel === "archMenu"
+            ? [DesktopTheme.colors.selected] : [DesktopTheme.colors.bar])
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         font.family: nerdSymbols.status === FontLoader.Ready ? nerdSymbols.name : bar.terminalFamily
         font.pixelSize: bar.compact ? 14 : 17
+        activeFocusOnTab: bar.archMenuEnabled
         Accessible.role: bar.archMenuEnabled ? Accessible.Button : Accessible.StaticText
         Accessible.name: "Menu MyArchLinux"
         Accessible.onPressAction: {
             if (bar.archMenuEnabled)
                 bar.panelRequested("archMenu")
+        }
+        Keys.onReturnPressed: if (bar.archMenuEnabled) bar.panelRequested("archMenu")
+        Keys.onEnterPressed: if (bar.archMenuEnabled) bar.panelRequested("archMenu")
+        Keys.onSpacePressed: if (bar.archMenuEnabled) bar.panelRequested("archMenu")
+
+        PanelHighlight {
+            visible: bar.archMenuEnabled
+            selected: bar.activePanel === "archMenu"
         }
 
         TapHandler {
@@ -241,6 +253,14 @@ Rectangle {
             Keys.onSpacePressed: bar.workspaceRequested(modelData)
 
             TapHandler { onTapped: bar.workspaceRequested(cell.modelData) }
+            HoverHandler { id: workspaceHover }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 3
+                z: -1
+                color: bar.hoverFill
+                visible: workspaceHover.hovered && cell.modelData !== bar.activeWorkspace
+            }
             Rectangle {
                 objectName: "workspaceOccupiedLine"
                 anchors.left: parent.left
@@ -258,11 +278,12 @@ Rectangle {
                 visible: cell.activeFocus
                 color: "transparent"
                 border.color: bar.activeColor
+                border.width: ShellStyle.focusStroke
             }
         }
     }
 
-    Row {
+    Item {
         id: clock
 
         objectName: "dateTime"
@@ -271,7 +292,7 @@ Rectangle {
         anchors.horizontalCenterOffset: Math.min(0, statusRow.x - resourceIcon.width
             - bar.clockStatusGap - ShellStyle.rowGap - (bar.width + implicitWidth) / 2)
         height: bar.height
-        spacing: bar.compact ? 4 : 9
+        implicitWidth: clockLabels.implicitWidth
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("Calendário, %1, %2").arg(bar.weekdayName).arg(bar.formattedTime)
@@ -287,29 +308,40 @@ Rectangle {
         Keys.onEnterPressed: requestCalendar()
         Keys.onSpacePressed: requestCalendar()
 
-        Text {
-            id: dateText
-            objectName: "clockDate"
-            anchors.verticalCenter: parent.verticalCenter
-            text: {
-                const locale = Qt.locale("pt_BR")
-                const weekday = bar.clockDate.toLocaleDateString(locale, bar.compact ? "ddd" : "dddd")
-                return weekday.charAt(0).toLocaleUpperCase() + weekday.slice(1)
-            }
-            color: bar.activePanel === "calendar" ? bar.activeColor : bar.emptyColor
-            font.family: bar.textFamily
-            font.pixelSize: bar.compact ? 11 : 12
+        PanelHighlight {
+            outlineName: "clockFocusOutline"
+            selected: bar.activePanel === "calendar"
         }
 
-        Text {
-            objectName: "clockTime"
-            anchors.verticalCenter: parent.verticalCenter
-            text: bar.formattedTime
-            color: bar.activePanel === "calendar" ? bar.activeColor : bar.foreground
-            font.family: bar.textFamily
-            font.features: ({ tnum: 1 })
-            font.pixelSize: bar.compact ? 11 : 14
-            font.weight: Font.Medium
+        Row {
+            id: clockLabels
+            anchors.centerIn: parent
+            height: parent.height
+            spacing: bar.compact ? 4 : 9
+
+            Text {
+                objectName: "clockDate"
+                anchors.verticalCenter: parent.verticalCenter
+                text: {
+                    const locale = Qt.locale("pt_BR")
+                    const weekday = bar.clockDate.toLocaleDateString(locale, bar.compact ? "ddd" : "dddd")
+                    return weekday.charAt(0).toLocaleUpperCase() + weekday.slice(1)
+                }
+                color: bar.activePanel === "calendar" ? bar.activeColor : bar.emptyColor
+                font.family: bar.textFamily
+                font.pixelSize: bar.compact ? 11 : 12
+            }
+
+            Text {
+                objectName: "clockTime"
+                anchors.verticalCenter: parent.verticalCenter
+                text: bar.formattedTime
+                color: bar.activePanel === "calendar" ? bar.activeColor : bar.foreground
+                font.family: bar.textFamily
+                font.features: ({ tnum: 1 })
+                font.pixelSize: bar.compact ? 11 : 14
+                font.weight: Font.Medium
+            }
         }
     }
 
@@ -321,7 +353,7 @@ Rectangle {
         height: bar.height
         width: bar.statusWidth
         text: Icons.resources
-        color: activeFocus || bar.activePanel === "resources" ? bar.activeColor : bar.foreground
+        color: bar.activePanel === "resources" ? bar.activeColor : bar.foreground
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         font.family: bar.iconFamily
@@ -334,6 +366,7 @@ Rectangle {
         Keys.onEnterPressed: bar.panelRequested("resources")
         Keys.onSpacePressed: bar.panelRequested("resources")
         TapHandler { onTapped: bar.panelRequested("resources") }
+        PanelHighlight { selected: bar.activePanel === "resources" }
     }
 
     Row {
@@ -390,15 +423,6 @@ Rectangle {
         }
     }
 
-    Rectangle {
-        objectName: "clockFocusOutline"
-        anchors.fill: clock
-        anchors.margins: 2
-        color: "transparent"
-        border.color: bar.activeColor
-        visible: clock.activeFocus && (clock.Window.window?.active ?? false) && bar.activePanel !== "calendar"
-    }
-
     Row {
         id: statusRow
         objectName: "statusItems"
@@ -423,6 +447,8 @@ Rectangle {
             Keys.onEnterPressed: bar.panelRequested("systemTray")
             Keys.onSpacePressed: bar.panelRequested("systemTray")
 
+            PanelHighlight { selected: bar.activePanel === "systemTray" }
+
             HoverHandler {
                 id: trayHover
                 onHoveredChanged: {
@@ -437,7 +463,7 @@ Rectangle {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: trayHover.hovered ? -3 : 0
                 text: "<"
-                color: trayButton.activeFocus || bar.activePanel === "systemTray" ? bar.activeColor : bar.foreground
+                color: bar.activePanel === "systemTray" ? bar.activeColor : bar.foreground
                 font.family: bar.textFamily
                 font.pixelSize: 15
                 Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: 120 } }
@@ -484,7 +510,7 @@ Rectangle {
                         return Icons.bluetoothOff
                     return modelData.glyph
                 }
-                color: activeFocus || bar.activePanel === modelData.name ? bar.activeColor : bar.foreground
+                color: bar.activePanel === modelData.name ? bar.activeColor : bar.foreground
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.family: bar.iconFamily
@@ -529,6 +555,7 @@ Rectangle {
                 Keys.onReturnPressed: bar.panelRequested(modelData.name)
                 Keys.onEnterPressed: bar.panelRequested(modelData.name)
                 Keys.onSpacePressed: bar.panelRequested(modelData.name)
+                PanelHighlight { selected: bar.activePanel === statusItem.modelData.name }
                 BatteryIcon {
                     anchors.centerIn: parent
                     width: bar.compact ? 15 : 19
@@ -641,6 +668,40 @@ Rectangle {
                     onTapped: bar.quickActionRequested(statusItem.modelData.name)
                 }
             }
+        }
+    }
+
+    component PanelHighlight: Rectangle {
+        id: highlight
+        required property bool selected
+        property string outlineName: "barPanelFocus"
+        anchors.fill: parent
+        anchors.leftMargin: bar.compact ? 0 : 2
+        anchors.rightMargin: anchors.leftMargin
+        anchors.topMargin: 3
+        anchors.bottomMargin: 3
+        z: -1
+        color: selected ? DesktopTheme.colors.selected : hover.hovered ? bar.hoverFill : "transparent"
+        HoverHandler { id: hover }
+
+        Rectangle {
+            objectName: highlight.outlineName
+            anchors.fill: parent
+            color: "transparent"
+            border.color: bar.activeColor
+            border.width: ShellStyle.focusStroke
+            visible: (highlight.parent?.activeFocus ?? false) && (highlight.Window.window?.active ?? false)
+                     && bar.activePanel === ""
+        }
+
+        Rectangle {
+            objectName: "barPanelMarker"
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: ShellStyle.focusStroke
+            color: bar.activeColor
+            visible: highlight.selected
         }
     }
 }

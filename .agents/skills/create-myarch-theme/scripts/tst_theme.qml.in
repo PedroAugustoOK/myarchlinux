@@ -1,0 +1,75 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtTest
+import $appearance as Appearance
+
+TestCase {
+    id: review
+    name: "MyArchThemeReview"
+    when: windowShown
+    readonly property var entries: ($entries)
+    readonly property string output: $output
+
+    function test_palette_data() {
+        return entries.map(entry => ({ tag: entry.id, entry }))
+    }
+
+    function test_palette(data) {
+        const slot = "oraculo-" + data.entry.colors.mode
+        verify(Appearance.DesktopTheme.loadDirectories([{
+            id: slot, name: data.entry.id, bundled: true, artwork: 1, colors: data.entry.colors
+        }]))
+        Appearance.DesktopTheme.current = slot
+        compare(Appearance.DesktopTheme.colors.frame, data.entry.colors.frame)
+        const component = Qt.createComponent($preview)
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, review, { width: 1100, height: 620 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        verify(preview.monoAvailable, "IBM Plex Mono is required for the reference captures")
+
+        const bar = findChild(preview, "topBar")
+        const wifi = preview.panels.wifi
+        const launcher = findChild(preview, "straightBarLauncher")
+        tryCompare(bar, "width", 1100)
+        mouseMove(preview.contentItem, 2, preview.height - 2)
+        const wifiStatus = bar.statusButtons.children.find(item => item.objectName === "wifi")
+        wifiStatus.forceActiveFocus()
+        tryCompare(wifiStatus, "activeFocus", true)
+        save(bar, data.tag, "bar")
+        preview.openLauncher()
+        tryCompare(launcher, "opened", true)
+        save(launcher.background.parent, data.tag, "launcher")
+        launcher.close()
+        tryCompare(launcher, "visible", false)
+
+        for (const width of [1100, 320]) {
+            preview.width = width
+            tryCompare(bar, "width", width)
+            wifi.demoConnection = "Rede Demo 5G"
+            preview.togglePanel("wifi")
+            tryCompare(wifi, "opened", true)
+            save(wifi.background.parent, data.tag, width === 320 ? "wifi-compact" : "wifi")
+            if (width === 320) {
+                wifi.showNetwork("Visitantes Demo")
+                const connect = findChild(wifi.contentItem, "wifiNetworkAction")
+                tryCompare(connect, "visible", true)
+                connect.click()
+                tryCompare(bar, "wifiNeedsLogin", true)
+                tryCompare(findChild(wifi.contentItem, "wifiOpenPortal"), "activeFocus", true)
+                save(bar, data.tag, "bar-compact")
+                save(wifi.background.parent, data.tag, "wifi-portal")
+            }
+            wifi.close()
+            tryCompare(wifi, "visible", false)
+        }
+    }
+
+    function save(item, tag, surface) {
+        const file = output + "/" + tag + "-" + surface + ".png"
+        let saved = false
+        verify(item.grabToImage(result => { saved = result.saveToFile(file) }), file)
+        tryVerify(() => saved, 5000, file)
+    }
+}

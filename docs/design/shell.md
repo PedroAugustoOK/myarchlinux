@@ -1,0 +1,32 @@
+# Shell patterns
+
+These patterns grew out of the launcher, bar and Wi-Fi. Apply them according
+to the task each surface supports. The [design scope](../decisions/0003-straight-bar-design-scope.md)
+defines the phase and the [typography decision](../decisions/0007-shell-interface-type.md)
+records the accepted family.
+
+| Area | Pattern |
+| --- | --- |
+| Purpose and order | Lead with the control or state the user needs first. Search identifies the launcher. The Wi-Fi header holds the radio control, and the connection leads its list. Add headings only where they improve orientation. |
+| Typography | Use IBM Plex Mono for redesigned shell text, with the approved Sans fallback. Start with 14 logical px for actions and results, 12 for supporting text, and 17 for headings. Use weight to distinguish the primary line. Preserve application artwork and interface glyphs as separate roles. Use tabular figures for the clock. |
+| Frame and alignment | Use the square themed frame, 16 px panel inset and 12 px compact inset where space requires it. Start with an 8 px inline gap. Align search and results on the same text rail. Keep frequent controls in stable positions when the body changes or scrolls. |
+| Rows and inputs | Use 44 px for a reference search input or a two-line row, and 40 px in the compact layout. Keep the primary control reachable at short heights. Wrap or reword long visible labels when it improves identification, and retain the full accessible name. Secondary captions should help the user distinguish items or decide what to do. |
+| Focus, selection and hover | Use a 2 px outline for keyboard focus. Mark selection or the open panel with a tint and a leading or lower line. Give hover a quieter tint and preserve the current selection. Evaluate text and glyphs against the surfaces on which they actually render. |
+| Feedback | Use readable text for empty, loading, busy and error states. Keep entered data and restore focus when recovery is possible. Put the action by the state it resolves, as with guest sign-in. Pair the semantic warning or error role with a message or symbol. |
+| Keyboard and data | Give every visible action a keyboard path, predictable initial focus, and a way back. Preserve selection by stable ID and restore focus after returning from details. Render catalog and network labels as plain text. |
+
+The shared measurements live in [ShellStyle.qml](../../experiments/visual/straight-bar/appearance/ShellStyle.qml).
+The [launcher](../visual/straight-bar/launcher/README.md) and
+[bar and Wi-Fi](../visual/straight-bar/bar-and-wifi/README.md) show how the
+same selection and focus rules fit different surfaces.
+
+## Review a surface
+
+Exercise pointer and keyboard entry, activate each existing action through
+its usual entry point, and verify focus after dismissal, errors and returns.
+Include empty data, long Portuguese labels, equal display names and
+unavailable actions where the surface encounters them. Review matched fixture
+states in light and dark, normal and compact layouts. For a change to the bar
+or panel geometry, run the private Wayland scale and rotation checks. Record
+the fixtures, measurements, rendered evidence and open physical checks in the
+active round. See the [validation environments](../project/CHATGPT.md#validation-environments).

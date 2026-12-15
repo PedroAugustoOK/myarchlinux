@@ -29,6 +29,8 @@ send connection and radio actions to NetworkManager and BlueZ.
 
 ## Redesigned Wi-Fi window
 
+[Current bar and Wi-Fi refinement](../bar-and-wifi/README.md)
+
 [Overview, guest portal and connection details](wifi-redesign-overview.png) ·
 [Institutional Wi-Fi, hidden network and password retry](wifi-redesign-actions.png)
 
