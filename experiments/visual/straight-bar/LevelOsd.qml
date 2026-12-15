@@ -14,12 +14,13 @@ PanelFrame {
     property int percentage: 0
     property bool muted: false
     property string statusMessage
+    property bool unavailable: false
     readonly property string reading: statusMessage || (muted ? qsTr("Mudo") : qsTr("%1%").arg(percentage))
     readonly property color accent: DesktopTheme.colors.accent
 
     objectName: "levelOsd"
     implicitWidth: 320
-    implicitHeight: 54
+    implicitHeight: Math.max(54, readingLabel.implicitHeight + 20)
     border.color: DesktopTheme.colors.border
     visible: showing
     Accessible.role: Accessible.Indicator
@@ -27,31 +28,30 @@ PanelFrame {
     Accessible.description: reading
 
     function showVolume(value: real, isMuted: bool) {
-        showLevel(value, false, isMuted)
+        showLevel(value, false, isMuted, "", false)
     }
 
     function showPlaybackMute(isMuted: bool): void {
-        showLevel(0, false, isMuted)
-        statusMessage = isMuted ? qsTr("Som do sistema silenciado") : qsTr("Som do sistema restaurado")
+        showLevel(0, false, isMuted,
+            isMuted ? qsTr("Som do sistema silenciado") : qsTr("Som do sistema restaurado"), false)
     }
 
     function showBrightness(value: real) {
-        showLevel(value, true, false)
+        showLevel(value, true, false, "", false)
     }
 
     function showBrightnessError(reason: string): void {
-        showLevel(0, true, false)
-        statusMessage = reason === "write-failed" ? qsTr("Não foi possível ajustar o brilho")
-            : qsTr("Controle de brilho indisponível")
+        showLevel(0, true, false, reason === "write-failed" ? qsTr("Não foi possível ajustar o brilho")
+            : qsTr("Controle de brilho indisponível"), true)
     }
 
     function showVolumeError(): void {
-        showLevel(0, false, false)
-        statusMessage = qsTr("Controle de volume indisponível")
+        showLevel(0, false, false, qsTr("Controle de volume indisponível"), true)
     }
 
-    function showLevel(value: real, brightness: bool, isMuted: bool) {
-        statusMessage = ""
+    function showLevel(value: real, brightness: bool, isMuted: bool, message: string, failed: bool) {
+        statusMessage = message
+        unavailable = failed
         percentage = Math.max(0, Math.min(100, Math.round(value)))
         showingBrightness = brightness
         muted = isMuted
@@ -76,7 +76,7 @@ PanelFrame {
         Text {
             objectName: "levelOsdIcon"
             text: osd.showingBrightness ? "\ue518" : osd.muted ? "\ue04f" : "\ue050"
-            color: DesktopTheme.colors.foreground
+            color: osd.unavailable ? DesktopTheme.colors.warning : DesktopTheme.colors.foreground
             font.family: osd.iconFamily
             font.pixelSize: 24
         }
@@ -116,12 +116,15 @@ PanelFrame {
         }
 
         Text {
+            id: readingLabel
             objectName: "levelOsdReading"
             Layout.fillWidth: osd.statusMessage !== ""
             Layout.preferredWidth: osd.statusMessage ? implicitWidth : 42
+            Layout.minimumWidth: osd.statusMessage ? 0 : 42
             horizontalAlignment: osd.statusMessage ? Text.AlignLeft : Text.AlignRight
-            elide: Text.ElideRight
+            wrapMode: osd.statusMessage ? Text.Wrap : Text.NoWrap
             text: osd.reading
+            textFormat: Text.PlainText
             color: DesktopTheme.colors.foreground
             font.family: osd.fontFamily
             font.features: ({ tnum: 1 })

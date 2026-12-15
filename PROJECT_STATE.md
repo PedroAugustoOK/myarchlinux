@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Power and level feedback design.** The [power panel](docs/visual/straight-bar/power/README.md#power-panel-refinement)
+  keeps the battery summary visible as controls scroll. F4 uses the same
+  layout with synthetic data. The [level OSD](docs/visual/straight-bar/osd/README.md#level-feedback-refinement)
+  wraps status text and separates hardware errors from regular readings.
+
 - **Capture and recording design.** The [capture preview](docs/visual/straight-bar/capture.md#capture-and-recording-refinement)
   includes inert image, text, color and recording actions. The recording panel
   presents the controller's selection and active recording states.

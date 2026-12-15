@@ -34,8 +34,11 @@ use a separate transaction review with stable marks. The
 [shortcut inventory](docs/visual/straight-bar/shortcuts/README.md) and
 [agent panel](docs/visual/straight-bar/agent/README.md) have compact references.
 [Capture and recording](docs/visual/straight-bar/capture.md#capture-and-recording-refinement)
-have an inert preview and controller state views. Continue with the power
-window and level OSD. The
+have an inert preview and controller state views. The
+[power window](docs/visual/straight-bar/power/README.md#power-panel-refinement)
+and [level OSD](docs/visual/straight-bar/osd/README.md#level-feedback-refinement)
+preserve controls and keep status and errors readable. Continue with the
+status tray. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 

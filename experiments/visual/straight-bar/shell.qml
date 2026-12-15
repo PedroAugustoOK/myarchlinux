@@ -935,7 +935,7 @@ ShellRoot {
                 LevelOsd {
                     id: levelOsd
                     anchors.fill: parent
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }
             }
@@ -1709,16 +1709,16 @@ ShellRoot {
                 id: energy
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
-                preferredWidth: 384
-                preferredHeight: (powerService.info.percent === undefined ? 210 : 326)
-                    + (powerService.info.error ? 32 : 0)
+                preferredWidth: powerPanel.preferredWidth
+                preferredHeight: powerPanel.preferredHeight
                 WlrLayershell.namespace: "myarch-energy"
                 panel: PowerPanel {
+                    id: powerPanel
                     parent: energy.contentItem
                     width: parent.width
                     height: parent.height
                     dataSource: powerService.info
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                     onRequested: action => powerService.request(action)
                 }

@@ -2,11 +2,23 @@
 
 The live battery panel follows the square variant of the [December 12 owner reference](owner-energy-reference-2026-12.png). Its charging bar and mode selector show actual UPower and TuneD values. The charge row offers a percentage slider on recognized adjustable hardware, a toggle for a fixed UPower preset, or no control when unsupported. Stay awake, one-time full charge and recent history are in the secondary menu, opened with the three dots, right-click or Shift+F10. See the [live power guide](../../../project/notebook-power.md).
 
-The following captures describe the older fixture preview.
+## Power panel refinement
 
 Run `./experiments/visual/straight-bar/run.sh`. Press `F4` for Energy and
 Battery or `F5` for Session. The surfaces are separate and centered.
-The controls use sample data and simulate session actions in the preview.
+F4 uses the same layout as the live power panel with sample data. Battery
+percentage, source and charge status stay above the scrolling controls.
+Power profiles have text labels and a separate keyboard focus outline.
+
+The battery example starts at 72% with an adjustable sample charge limit
+of 80%. Use Left and Right to move across the profiles, Enter to apply one,
+and Tab to reach the charge slider. The extra options include a sample
+without a battery. It preserves the selected profile and hides the charge
+controls. Charge, profile and session actions are simulated.
+
+[Power panel, compact view and extra actions](refinement.png)
+
+## Earlier captures
 
 | Capture | What it shows |
 | --- | --- |
@@ -17,18 +29,14 @@ The controls use sample data and simulate session actions in the preview.
 | [Compact Energy](compact-energy.png) | A charging sample at 320 × 220 |
 | [Compact Session](compact-session.png) | The bottom action in view after keyboard scrolling |
 
-Energy opens with focus on the profile. Use `Tab` to reach the charge
-limit and the sample state switch. The battery example starts at 72% and
-shows an adjustable sample charge limit of 80%. The desktop example keeps
-the selected profile and hides the battery limit.
-
 In Session, use the arrows or `Home` and `End` to move between actions.
 Press `Enter` to select. Sign-out, restart and shutdown ask for confirmation.
 `Esc` returns to the originating row from confirmation and closes the
 menu from the action list.
 
 [Owner's reference images](../README.md#power-battery-and-session-actions) ·
-[Energy component](../../../../experiments/visual/straight-bar/EnergyPanel.qml) ·
+[Power component](../../../../experiments/visual/straight-bar/PowerPanel.qml) ·
+[Earlier fixture](../../../../experiments/visual/straight-bar/EnergyPanel.qml) ·
 [Session component](../../../../experiments/visual/straight-bar/SessionPanel.qml)
 
 The bundled Material Symbols Rounded subset retains the previous 30

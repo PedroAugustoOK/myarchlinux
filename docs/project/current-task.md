@@ -1,10 +1,11 @@
 # Current task — Power and level feedback redesign
 
 - **Round** `power-level-osd-redesign`
-- **Status** Plan published for the visual laboratory.
+- **Status** Power and level feedback verified in the visual laboratory.
 - **Comparison base** `94ecd76828515bc63e06886417f041526275bd96` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Keep the battery summary visible during compact control navigation and bring the current power panel into F4 with inert data.
+- **Published plan** `e53fecc1c0f94249826166b15b9a543810314183` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Refine status-tray keyboard navigation, unavailable rows and the standalone example, then review remaining cross-shell consistency.
 
 ## Owner instruction and authorization
 
@@ -20,6 +21,23 @@ brightness and volume OSD's feedback at compact widths while preserving the
 slider appearance, timing and click-through behavior. Verify battery and AC
 fixtures, keyboard and pointer actions, and private Wayland presentation
 with existing helper interfaces.
+
+## Result and verification
+
+The [power window](../visual/straight-bar/power/README.md#power-panel-refinement)
+keeps battery, source and charge status above the scrolling control area.
+The three profile labels differentiate the applied state from keyboard
+focus. The F4 preview uses the native panel with inert battery and AC
+examples and preserves profile and threshold choices across them. The
+[OSD](../visual/straight-bar/osd/README.md#level-feedback-refinement) wraps
+status messages while preserving the track, handle, timer and IPC behavior.
+
+The focused Qt preview passed all 98 cases, including compact power focus,
+profile and threshold operations, the AC example and full error feedback.
+QML lint and whitespace checks passed. The private Wayland probe passed 18
+panels and launcher placement at scale 1, 1.25, 1.5 and 2, plus output
+rotation. The full suite reproduced the two recorded Island notification
+failures and three skips.
 
 # Previous round — Capture and recording redesign
 

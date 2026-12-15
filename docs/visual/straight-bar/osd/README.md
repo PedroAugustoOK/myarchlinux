@@ -9,6 +9,14 @@ current reading and restarts the 1.6-second display timer. The surface
 accepts no keyboard focus and uses a click-through region in Quickshell.
 [Owner's sketch](../README.md#volume-and-brightness-osd-and-clipboard).
 
+## Level feedback refinement
+
+Errors and playback mute confirmations wrap their full text at compact
+widths. Unavailable controls use the theme's warning color on the icon.
+Numeric readings keep the existing track and outlined handle. The next
+successful reading clears the warning style and starts a fresh timeout.
+[Compact reading and failed-adjustment feedback](feedback-refinement.png)
+
 | Preview | Details |
 | --- | --- |
 | [Volume](volume.png) | An example output level |

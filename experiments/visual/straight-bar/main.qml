@@ -15,6 +15,12 @@ Window {
     })
     readonly property bool levelShortcutsEnabled: !launcher.visible && bar.activePanel === ""
     property int sampleBrightness: 58
+    property bool samplePowerDesktop: false
+    property var samplePower: ({
+        percent: 72, state: 1, source: "ac", seconds: 8040, limit: true, end: 80, chargeMinimum: 30,
+        profile: "balanced", profiles: ["power-saver", "balanced", "performance"],
+        health: 97, history: [{value: 70}, {value: 71}, {value: 72}]
+    })
     property url sampleWallpaper: ""
     property string sampleRecordingState: "idle"
     property string captureFeedback: ""
@@ -68,6 +74,22 @@ Window {
         captureFeedbackTimer.restart()
     }
 
+    function updateSamplePower(action: string) {
+        const info = samplePower
+        if (action === "example") {
+            samplePowerDesktop = !samplePowerDesktop
+        } else if (info.profiles.includes(action)) {
+            samplePower = Object.assign({}, info, {profile: action})
+        } else if (action.startsWith("charge:")) {
+            const end = Number(action.slice(7))
+            samplePower = Object.assign({}, info, {end, limit: end < 100})
+        } else if (action === "awake") {
+            samplePower = Object.assign({}, info, {awake: !info.awake})
+        } else if (action === "once" || action === "limit") {
+            samplePower = Object.assign({}, info, {once: action === "once"})
+        }
+    }
+
     Image {
         anchors.fill: parent
         asynchronous: true
@@ -86,6 +108,7 @@ Window {
         audioMuted: volume.fixtureMuted
         audioState: "available"
         audioLevel: volume.fixtureOutputLevel
+        powerInfo: energy.dataSource
         wifiState: !wifi.radioEnabled ? "off" : wifi.connectedNetwork ? "connected" : "disconnected"
         wifiNeedsLogin: wifi.portalRequired
         wifiNetworkName: wifi.connectedNetwork
@@ -202,7 +225,7 @@ Window {
         onActivated: bar.panelRequested("energy")
     }
 
-    EnergyPanel {
+    PowerPanel {
         id: energy
 
         parent: preview.contentItem
@@ -210,6 +233,12 @@ Window {
         y: Math.round((parent.height - height) / 2)
         fontFamily: bar.textFamily
         iconFamily: bar.iconFamily
+        dataSource: preview.samplePowerDesktop
+            ? {source: "ac", profile: preview.samplePower.profile, profiles: preview.samplePower.profiles,
+                awake: preview.samplePower.awake}
+            : preview.samplePower
+        allowExample: true
+        onRequested: action => preview.updateSamplePower(action)
     }
 
     Shortcut {
