@@ -12,7 +12,7 @@ QML_TESTS = ROOT / "experiments" / "visual" / "straight-bar" / "tests"
 
 
 class StraightBarPreviewTest(unittest.TestCase):
-    def test_offscreen_preview(self):
+    def run_preview(self, source, heading):
         if not RUNNER.is_file():
             self.skipTest("Qt 6 qmltestrunner unavailable")
 
@@ -36,13 +36,21 @@ class StraightBarPreviewTest(unittest.TestCase):
                 "QT_SCALE_FACTOR": "1",
             }
             result = run_qt_tests(
-                [str(RUNNER), "-input", str(QML_TESTS)],
+                [str(RUNNER), "-input", str(source)],
                 cwd=ROOT,
                 env=environment,
                 timeout=30,
-                heading="Straight-bar Qt Quick Test output",
+                heading=heading,
             )
 
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertIn("PASS   : qmltestrunner::StraightBarStyle::test_preview(wide)", result.stdout)
         self.assertNotRegex(result.stdout, r"\b(?:TypeError|ReferenceError|Binding loop)\b")
+        return result.stdout
+
+    def test_offscreen_preview(self):
+        output = self.run_preview(QML_TESTS, "Straight-bar Qt Quick Test output")
+        self.assertIn("PASS   : qmltestrunner::StraightBarStyle::test_preview(wide)", output)
+
+    def test_surface_matrix(self):
+        output = self.run_preview(QML_TESTS / "SurfaceMatrix.qml", "Straight-bar surface matrix output")
+        self.assertIn("StraightBarSurfaceMatrix::test_surfaces(veredas-dark-320-r12)", output)

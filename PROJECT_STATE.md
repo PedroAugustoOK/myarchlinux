@@ -6,59 +6,43 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Calendar navigation.** The [compact examples](docs/visual/straight-bar/calendar/README.md)
-  show the selected day returning after a shorter month.
+- **Reviewed shell on the notebook.** The 23 installed files match
+  `e31883a`. The [deployment record](docs/project/current-task.md#previous-round--deploy-the-reviewed-shell-redesign)
+  includes live panel checks and the rollback snapshot. The owner verified
+  household Wi-Fi and the launcher.
 
-- **Application audio controls.** The [volume fixture](docs/visual/straight-bar/volume/README.md)
-  verifies independent sample mute and stable focus through playback
-  stream changes.
+- **Current laboratory.** The [cross-shell review](docs/visual/straight-bar/redesign-review.md#december-handoff-review)
+  covers 22 panels and the launcher in all six curated variants, two sizes
+  and sharp and rounded geometry. It records the separate physical
+  acceptance queue. The preview continues to use IBM Plex Mono.
 
-- **Theme authoring review.** The [skill and guide](docs/design/themes.md#preview-and-review)
-  check true compact wireless geometry, keyboard visibility and primary
-  action contrast across the six curated variants.
+- **Wireless and device controls.** The [Wi-Fi reference](docs/visual/straight-bar/wireless/README.md#redesigned-wi-fi-window)
+  covers compact guest sign-in, hidden-network security and institutional
+  guidance. The [Bluetooth fixture](docs/visual/straight-bar/wireless/README.md#bluetooth-refinement)
+  preserves pairing focus by device, and the
+  [volume fixture](docs/visual/straight-bar/volume/README.md) covers independent
+  app mute and stream refresh. The [calendar example](docs/visual/straight-bar/calendar/README.md)
+  shows repeated month navigation through a shorter month.
 
-- **Wi-Fi setup preview.** The [wireless reference](docs/visual/straight-bar/wireless/README.md#redesigned-wi-fi-window)
-  exercises hidden-network security, exact SSID handling and distinct
-  eduroam and other institutional guidance with inert data. The compact
-  guest portal opens with its action visible and preserves label contrast
-  through hover, press and focus.
+- **Bar and transient surfaces.** The [workspace strip](docs/visual/straight-bar/workspaces.md)
+  retains its active or focused workspace through reflow. The
+  [status tray and hints](docs/visual/straight-bar/status-icons.md) cover item
+  identity and fractional-scale pointer handoff. The
+  [notification reference](docs/visual/straight-bar/notifications/README.md#transient-banner-refinement)
+  covers readable banners and explicit history clearing. The
+  [output retirement probe](docs/visual/straight-bar/monitors/README.md#output-retirement)
+  verifies preserved wallpaper playback and panel teardown in private Wayland.
 
-- **Bluetooth detail review.** The [compact pairing fixture](docs/visual/straight-bar/wireless/README.md#bluetooth-refinement)
-  covers long device names, prompt ownership and return focus.
+- **Design and theme authoring.** The [design guide](docs/design/README.md)
+  covers shared controls and component references. The
+  [theme-authoring workflow](docs/design/themes.md#preview-and-review)
+  includes compact wireless captures and primary action contrast. The
+  [palette comparison](docs/visual/straight-bar/contrast-review.md)
+  records selected caption contrast, and the
+  [paired preview](docs/visual/straight-bar/visual-coherence.md#rounded-control-preview)
+  shows the rounded control treatment.
 
-- **Status hints on Wayland.** The [pointer review](docs/visual/straight-bar/status-icons.md#hover-hints)
-  verified shared typography, output bounds and handoff between hints at
-  fractional scale in an isolated compositor.
-
-- **Transient notification design.** The [banner preview](docs/visual/straight-bar/notifications/README.md#transient-banner-refinement)
-  shows urgency and progress in text and distinguishes the passive battery
-  notice from application notifications.
-  Clearing archived notifications requires an explicit confirmation.
-
-- **Compact workspace review.** The [workspace strip](docs/visual/straight-bar/workspaces.md)
-  retains the active or focused workspace through compact reflow, and
-  supports arrow and endpoint navigation through the visible strip.
-
-- **Reviewed shell redesign deployed.** The notebook runs the 23 reviewed
-  runtime files from `e31883a`. Live shell reload, installed hashes and
-  eight panel routes passed. The [round record](docs/project/current-task.md#previous-round--deploy-the-reviewed-shell-redesign)
-  includes the recovery snapshot.
-
-- **Rounded controls design.** The [paired preview](docs/visual/straight-bar/visual-coherence.md#rounded-control-preview)
-  covers the launcher, shared input and row controls and the level OSD.
-
-- **Selected caption contrast.** The [comparison](docs/visual/straight-bar/contrast-review.md)
-  records repaired contrast on selected rows and active power profiles in
-  the six curated palettes.
-
-- **Cross-shell design review.** The [review matrix](docs/visual/straight-bar/redesign-review.md)
-  verified 22 panels and the launcher in six curated themes and two preview
-  sizes. Physical acceptance remains open for the workflows listed there.
-
-- **Status tray design.** The [tray preview](docs/visual/straight-bar/status-icons.md#status-tray-refinement)
-  exercises keyboard navigation, menu access and unavailable items with an
-  inert example. Keyboard actions follow item identity after reordering,
-  and the example can be opened from an empty drawer with Enter.
+### Earlier project milestones
 
 - **Power and level feedback design.** The [power panel](docs/visual/straight-bar/power/README.md#power-panel-refinement)
   keeps the battery summary visible as controls scroll. F4 uses the same

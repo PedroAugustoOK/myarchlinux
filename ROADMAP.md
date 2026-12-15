@@ -48,7 +48,8 @@ has keyboard controls, stable item identity and inert examples. The
 [status hints](docs/visual/straight-bar/status-icons.md#hover-hints) now
 have isolated native pointer and fractional-scale checks. The
 [cross-shell review](docs/visual/straight-bar/redesign-review.md) records
-the curated fixture tests and the physical acceptance queue. Its reviewed
+the curated fixture tests and the physical acceptance queue. The current
+matrix checks 552 surface configurations across sharp and rounded frames. Its reviewed
 runtime at `e31883a` is installed and passed live reload and panel checks.
 The
 [rounded control preview](docs/visual/straight-bar/visual-coherence.md#rounded-control-preview)

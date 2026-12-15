@@ -2,8 +2,8 @@
 
 This review covers the project-owned straight bar and its standalone windows
 on the [review base](https://github.com/PedroAugustoOK/myarchlinux/commit/438061bd07cde7c8a3b1d1fc577f6c29a559fbca).
-The [active round](../../project/current-task.md) records the small compact
-capture adjustment found during the review and its delivery revision.
+The [original fixture round](../../project/current-task.md#previous-round--cross-shell-fixture-review)
+records the compact capture adjustment found during that review.
 
 ## Automated coverage
 
@@ -35,6 +35,37 @@ rotation. Additional private fixture rounds exercised the three installer
 routes and the recording controller. The full-suite results and known
 Island notification failures are recorded in the active round.
 
+## December handoff review
+
+The runtime design at `e442bd4` was checked with the same 22 panels and
+launcher at 1100 × 620 and 320 × 220, with frame radii of 0 and 12 and
+a square bar. Each of the 24 configurations opened and dismissed all
+23 surfaces with Escape, for 552 checks across Lula, Oráculo and Veredas.
+The matrix asserts dimensions and containment of the initial surface.
+Action-specific coverage lives in the focused Qt cases and private Wayland
+probes.
+
+Run the repeatable [surface matrix](../../../experiments/visual/straight-bar/tests/SurfaceMatrix.qml)
+from the repository root:
+
+```sh
+python -m unittest discover -s tests -p test_straight_bar_preview.py -k surface_matrix -v
+```
+
+Remove `-k surface_matrix` to include the 104 focused Qt cases. Both
+commands run with temporary HOME and XDG state, unreachable D-Bus
+addresses and offscreen software rendering. The private Wayland runner
+was also checked at four scales with output rotation, private notification
+delivery and a disposable launcher entry. The overall 178-test run carried
+the same two historical Island notification failures and three skips.
+Both straight-bar suites passed in that run.
+
+The notebook remains on reviewed deployment `e31883a`. A read-only
+comparison confirmed all 23 files from that rollout. Later design rounds
+are published as laboratory changes. The
+[deployment record](../../project/current-task.md#previous-round--deploy-the-reviewed-shell-redesign)
+links the previous installed snapshot and records rollback verification.
+
 ## Repeat the review
 
 1. Start the [standalone preview](../../../README.md#run-the-straight-bar-preview)
@@ -48,10 +79,6 @@ Island notification failures are recorded in the active round.
    repeat the private Wayland runner and record the tested scale and revision.
 
 ## Physical acceptance
-
-The notebook runs the 23 reviewed shell files from `e31883a`. The
-[deployment record](../../project/current-task.md#previous-round--deploy-the-reviewed-shell-redesign)
-links the snapshot and records the live smoke checks.
 
 - The owner confirmed home Wi-Fi and the launcher. Guest portal login and
   institutional authentication still need an available physical network.

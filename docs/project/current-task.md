@@ -1,10 +1,11 @@
 # Current task — Cross-shell design handoff review
 
 - **Round** `cross-shell-design-handoff`
-- **Status** Plan published for comparison and documentation.
+- **Status** Published design handoff with verified runtime and installation boundaries.
 - **Comparison base** `e442bd4` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Run the matrix for all standalone panels and the launcher, and reconcile the two active revisions.
+- **Published plan** `3bc5684` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Record physical guest portal and institutional Wi-Fi acceptance when those networks are available. The handoff lists the remaining hardware and real-application checks.
 
 ## Owner instruction and authorization
 
@@ -19,6 +20,36 @@ the focused Qt suite and exact runtime revision. Recheck the reviewed
 installed file hashes by reading the notebook installation. Publish the
 validation boundary, replayable commands, recovery link and physical
 acceptance queue in the project handoff and design review.
+
+## Result and verification
+
+The laboratory runtime at `e442bd4` opened and dismissed 22 panels and the
+launcher in 24 configurations. The matrix crosses 1100 × 620 and 320 × 220,
+the six curated variants, and sharp and rounded panel frames with a square
+bar. All 552 checks passed. The [repeatable matrix command](../visual/straight-bar/redesign-review.md#december-handoff-review)
+runs independently of the 104 focused Qt cases, which also passed. Changed
+QML was linted in each round, and the final Python runner compiled.
+
+The full checkout ran 178 Python tests. The two historical Island
+notification failures remain `test_notification_child_focus_on_resize`
+and `test_bounds_and_text_limits`. Three tests were skipped. The focused
+straight-bar suite and repeatable matrix passed in the same run.
+
+The private Wayland checks opened 18 panels and the launcher at scales
+1, 1.25, 1.5 and 2, preserved a rotated output and verified private
+notifications and launcher activation. Output retirement with video and a
+mapped calendar passed its separate media-enabled probe.
+
+All 23 installed rollout files matched `e31883a` in a read-only comparison.
+The notebook runs that reviewed revision. The repository also carries the
+later laboratory rounds. The existing rollback snapshot and the live
+checks are in the [deployment record](#previous-round--deploy-the-reviewed-shell-redesign).
+
+The [design handoff](../visual/straight-bar/redesign-review.md#december-handoff-review)
+contains the reproducible checks and physical acceptance queue. The
+[authoring guide](../design/themes.md) and
+[theme skill](../../.agents/skills/create-myarch-theme/SKILL.md) describe
+the candidate review workflow.
 
 # Previous round — Tray action identity and empty focus
 

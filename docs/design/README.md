@@ -22,7 +22,7 @@ makes them useful.
 | [Capture and recording](../visual/straight-bar/capture.md#capture-and-recording-refinement) | Capture destinations, audio choices and controller feedback with inert fixtures. |
 | [Power](../visual/straight-bar/power/README.md#power-panel-refinement) and [level feedback](../visual/straight-bar/osd/README.md#level-feedback-refinement) | Pinned device readings, labeled profiles and readable transient feedback. |
 | [Status tray](../visual/straight-bar/status-icons.md#status-tray-refinement) | Lists with activation, context menus and unavailable items. |
-| [Cross-shell review](../visual/straight-bar/redesign-review.md) | Geometry coverage, the six curated variants and physical acceptance checks. |
+| [Cross-shell review](../visual/straight-bar/redesign-review.md#december-handoff-review) | Repeatable 552-check matrix across both geometries, six curated variants and physical acceptance checks. |
 | [Workspace strip](../visual/straight-bar/workspaces.md) | Responsive strip bounds, focused and active workspaces, and keyboard movement. |
 | [Theme-authoring skill](../../.agents/skills/create-myarch-theme/SKILL.md) | The repository workflow for an agent asked to create or refine a theme. |
 
