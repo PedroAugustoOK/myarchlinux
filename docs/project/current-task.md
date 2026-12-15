@@ -1,4 +1,25 @@
-# Current task — Transient notification readability
+# Current task — Notification history clear confirmation
+
+- **Round** `notification-history-confirmation`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `c2e95f11c3be34d9ef170f14d13a5efa1d371134` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Open a confirmation with the safe choice focused before calling the existing clear-history action.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Match the clipboard history confirmation pattern for irreversible clearing
+in the notification center. Keep archive and history navigation available
+through their existing paths. Focus Keep on entry and restore the original
+control after cancellation. Clear history only on an explicit confirmation.
+Verify compact geometry, live-source dispatch through an inert adapter,
+cancellation and keyboard paths. Use private notification fixtures.
+
+# Previous round — Transient notification readability
 
 - **Round** `transient-notification-readability`
 - **Status** Transient banner states verified in the visual laboratory.
