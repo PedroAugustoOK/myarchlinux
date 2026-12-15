@@ -1,4 +1,25 @@
-# Current task — Bluetooth and volume redesign
+# Current task — Notifications and calendar redesign
+
+- **Round** `notifications-calendar-redesign`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `b70d9297f8e94f387e94f27fbb51eb82b4d93f79` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Inventory notification and calendar interactions and apply the tested shell patterns to both surfaces.
+
+## Owner instruction and authorization
+
+> continue as rodadas até chegar perto do fim do limite de cinco horas.
+
+## Plan
+
+Complete the system controls pass with notifications and calendar. Keep
+notification operations and privacy behavior, calendar navigation, local date
+formatting, and the existing entry points. Refine focus, selection, fixed
+controls, empty states and compact layouts in IBM Plex Mono. Verify the
+changes with fixtures, private D-Bus and Wayland at representative scales.
+Publish the result before starting the next bounded redesign round.
+
+# Previous round — Bluetooth and volume redesign
 
 - **Round** `bluetooth-volume-redesign`
 - **Status** Bluetooth and volume redesign complete in the visual laboratory.
