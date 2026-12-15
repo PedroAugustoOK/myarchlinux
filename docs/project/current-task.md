@@ -1,4 +1,26 @@
-# Current task — Theme-authoring compact review
+# Current task — Wi-Fi guest action and pointer contrast
+
+- **Round** `wifi-portal-and-primary-action`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `9c835f7` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Reproduce the compact portal clipping and measure the primary action during pointer hover and press.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Lead with the portal action when sign-in is required. Preserve access to
+connection details and recheck while placing the initial keyboard focus
+without scrolling away the first content. Keep Wi-Fi primary action text
+readable through hover, press and focus with all six curated variants.
+Verify pointer and keyboard paths in the compressed preview and run private
+Wayland geometry checks. Native portal discovery and dispatch keep their
+existing adapters.
+
+# Previous round — Theme-authoring compact review
 
 - **Round** `theme-authoring-compact-review`
 - **Status** Theme-authoring review verified across the three curated pairs.
