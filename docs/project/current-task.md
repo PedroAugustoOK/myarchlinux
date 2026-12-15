@@ -1,4 +1,25 @@
-# Current task — Calendar day across month navigation
+# Current task — Tray action identity and empty focus
+
+- **Round** `tray-action-identity`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `8903405` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Reproduce tray keyboard and context action targeting during a private inventory refresh.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Resolve pointer and keyboard actions by the selected tray item's ID.
+Verify that a context-menu anchor belongs to the same item and make the
+empty example reachable with the keyboard. Preserve guarded activation,
+native menu dispatch and selection across reordering. Verify removed items,
+duplicate labels, keyboard and pointer routes, and compact and native
+window geometry.
+
+# Previous round — Calendar day across month navigation
 
 - **Round** `calendar-month-navigation`
 - **Status** Calendar end-of-month navigation verified.
