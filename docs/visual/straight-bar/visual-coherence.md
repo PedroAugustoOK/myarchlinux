@@ -55,6 +55,11 @@ The font was regenerated with FontTools 4.60.1 by subsetting the pinned
 variable font to the union of those sets, with its four axes and default
 settings preserved. The repository's adjacent Apache 2.0 license matches
 the upstream license. The font retains Google's copyright record.
+The launcher round adds `folder` (`U+E2C7`), `calculate` (`U+EA5F`),
+`terminal` (`U+EB8E`) and `text_snippet` (`U+F1C6`) from that pinned revision,
+using FontTools 4.60.1 again on the union of the previous character map and
+these four code points. Verification compared all 69 previous glyphs and
+advances at the default axes and one non-default axis combination.
 [Pinned font](https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf) ·
 [Pinned license](https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/LICENSE)
 

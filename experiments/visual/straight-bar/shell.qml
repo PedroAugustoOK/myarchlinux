@@ -969,7 +969,7 @@ ShellRoot {
                 externalDismiss: true
                 barClearance: barWindow.margins.top + bar.height + 8
                 sessionCatalog: Quickshell.env("MYARCH_LAUNCHER") === "session"
-                fontFamily: bar.textFamily
+                fontFamily: ShellStyle.monoAvailable ? ShellStyle.monoFamily : bar.textFamily
                 onVisibleChanged: {
                     if (visible) {
                         for (const surface of Object.values(barWindow.panels))

@@ -1,10 +1,11 @@
 # Current task — Launcher redesign and shared interaction rules
 
 - **Round** `launcher-design-foundation`
-- **Status** Authorized
+- **Status** Launcher reference complete in the repository. Physical review open.
 - **Comparison base** `323a8445370b9d34abe9f31c89fe7dd9821cbf08` on `main`
-- **Published plan** The commit publishing this entry on `main`
-- **Next action** Redesign the launcher through its standalone and isolated Quickshell entry points, then validate the design rules against those flows.
+- **Published plan** `d9d0da9cebce1e774b36372917e1406a37202141` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** Review the launcher reference at the notebook's normal scale and apply its established layout and interaction rules to the bar's workspace, clock and status groups.
 
 ## Owner instruction and authorization
 
@@ -22,6 +23,34 @@ surface and use shared QML measurements and styles where the design is ready to
 reuse. Render the design in light, dark and compact conditions. Record the
 interaction and visual rules the other panels should follow. Delivery is a
 repository preview with an isolated runtime check.
+
+## Result, verification and review
+
+The [launcher guide](../visual/straight-bar/launcher/README.md) documents the
+shared rules for IBM Plex Mono, input height, alignment, keyboard focus,
+selection, hover, feedback and compact layouts. It links the light, dark and
+compact captures. The redesign anchors the search as results shrink, ranks
+name matches ahead of metadata, folds Portuguese accents, preserves a
+selected desktop ID through catalog updates, and separates loading, empty,
+retry and activation states. Long names can wrap and identical labels show
+the desktop ID as a secondary line. The existing Gio application catalog and
+launch helper remain the source of real activation.
+
+All 90 straight-bar Qt cases passed, including search ranking, catalog
+updates, duplicate names, retries, long labels, focus, all paired palettes
+and compact activation. Seven desktop-entry helper tests passed. Private
+Wayland passed the launcher and 18 panels at scales 1, 1.25, 1.5 and 2 and
+preserved output rotation. The integrated bar and launcher-only entry points
+both matched an accented title from an unaccented query and launched only a
+marker in the disposable catalog. The full 177-test run reported three skips
+and the two documented Island notification failures. Previously mapped icon
+outlines and advances matched before and after the subset update at the default
+and a non-default axis combination. QML lint of the changed standalone
+components and `git diff --check` passed.
+
+The new panel is in the repository and runs in the standalone preview. Runtime
+validation used disposable sessions. The comparison-base commit provides the
+previous design for review or recovery.
 
 # Previous round — Monospaced baseline and shell redesign sequence
 

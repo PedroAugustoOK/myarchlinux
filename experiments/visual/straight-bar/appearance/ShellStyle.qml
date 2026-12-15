@@ -1,7 +1,9 @@
 pragma Singleton
-import QtQml
+import QtQuick
 
 QtObject {
+    readonly property string monoFamily: "IBM Plex Mono"
+    readonly property bool monoAvailable: Qt.fontFamilies().includes(monoFamily)
     readonly property int titleSize: 17
     readonly property int textSize: 14
     readonly property int captionSize: 12
@@ -16,4 +18,9 @@ QtObject {
     readonly property int menuRowHeight: 36
     readonly property int compactMenuRowHeight: 29
     readonly property int headingHeight: 28
+    readonly property int searchHeight: 44
+    readonly property int compactSearchHeight: 40
+    readonly property int resultRowHeight: 44
+    readonly property int compactResultRowHeight: 40
+    readonly property int focusStroke: 2
 }

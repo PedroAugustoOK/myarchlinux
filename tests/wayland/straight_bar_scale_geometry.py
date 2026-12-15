@@ -51,7 +51,7 @@ def stop(process):
             process.wait()
 
 
-def run(labwc_root, render_node, notification_fixture=False):
+def run(labwc_root, render_node, notification_fixture=False, launcher_fixture=False):
     labwc = labwc_root / "usr/bin/labwc"
     if not labwc.is_file() or not render_node.is_char_device():
         raise ValueError("Provide an extracted Labwc tree and a DRM render node")
@@ -72,6 +72,16 @@ def run(labwc_root, render_node, notification_fixture=False):
             "MYARCH_POWER": "disabled", "MYARCH_LAUNCHER": "session", "MYARCH_MONITORS": "hyprland",
             "MYARCH_NOTIFICATIONS": "disabled", "QS_DISABLE_FILE_WATCHER": "1",
         }
+        if launcher_fixture:
+            catalog = base / "catalog" / "applications"
+            catalog.mkdir(parents=True)
+            empty_catalog = base / "empty-catalog"
+            empty_catalog.mkdir()
+            env.update(XDG_DATA_HOME=str(catalog.parent), XDG_DATA_DIRS=str(empty_catalog))
+            marker = base / "launcher-activated"
+            (catalog / "org.myarch.LauncherProbe.desktop").write_text(
+                "[Desktop Entry]\nType=Application\nName=Edição isolada\n"
+                f"Exec=/usr/bin/touch {marker}\nTerminal=false\n", encoding="utf-8")
         multimedia_root = os.environ.get("MYARCH_TEST_MULTIMEDIA_ROOT")
         if multimedia_root:
             env.update(LD_LIBRARY_PATH=str(Path(multimedia_root) / "usr/lib"),
@@ -269,7 +279,8 @@ else:
                 panelX: panel?.x, panelY: panel?.y, panelWidth: panel?.width, panelHeight: panel?.height,
                 monitorPreferredHeight: name === "monitor" ? panel?.preferredHeight : 0,
                 monitorPending: name === "monitor" ? panel?.pending : false,
-                launcherStatus: name === "launcher" ? panel?.statusText : "" })
+                launcherStatus: name === "launcher" ? panel?.statusText : "",
+                launcherResults: name === "launcher" ? panel?.results?.length : 0 })
         }
         function draftScale(value: real): bool {
             const panel = shell.currentBar?.panels.monitor.panel
@@ -339,6 +350,14 @@ else:
 
         try:
             wait_for("bar", lambda: "myarch-straight-bar" in layers())
+            if launcher_fixture:
+                ipc("launcher", "toggle")
+                wait_for("launcher catalog", lambda: geometry("launcher").get("opened")
+                         and geometry("launcher").get("launcherResults") == 1)
+                command("wtype", "edicao isolada", "-s", "100", "-k", "Return")
+                wait_for("disposable launcher marker", marker.is_file)
+                wait_for("launcher closed after activation", lambda: "myarch-launcher" not in layers())
+                print("Private launcher matched an accented title and activated the disposable desktop entry", flush=True)
             if multimedia_root:
                 fixture_video = base / "private-wallpaper.mp4"
                 subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
@@ -743,5 +762,7 @@ if __name__ == "__main__":
     parser.add_argument("--render-node", type=Path, default=Path("/dev/dri/renderD128"))
     parser.add_argument("--notification-fixture", action="store_true",
                         help="start a private D-Bus and verify notification delivery")
+    parser.add_argument("--launcher-fixture", action="store_true",
+                        help="use a disposable XDG catalog and verify keyboard activation")
     options = parser.parse_args()
-    run(options.labwc_root.resolve(), options.render_node.resolve(), options.notification_fixture)
+    run(options.labwc_root.resolve(), options.render_node.resolve(), options.notification_fixture, options.launcher_fixture)

@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Launcher redesign.** The first reference surface establishes shared rules
+  for type, alignment, search, selection and feedback. Its preview and private
+  application activation results are in the
+  [launcher guide](docs/visual/straight-bar/launcher/README.md).
+
 - **Monospaced redesign baseline.** The standalone preview uses IBM Plex Mono
   by default, with `--sans` for comparison. The compact Wi-Fi labels from the
   font study now fit. The [redesign sequence](docs/visual/straight-bar/redesign-sequence.md)

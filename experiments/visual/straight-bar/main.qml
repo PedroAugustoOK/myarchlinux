@@ -16,8 +16,8 @@ Window {
     property int sampleBrightness: 58
     property url sampleWallpaper: ""
     property bool useMonoText: !Qt.application.arguments.includes("--sans")
-    readonly property string monoFamily: "IBM Plex Mono"
-    readonly property bool monoAvailable: Qt.fontFamilies().includes(monoFamily)
+    readonly property string monoFamily: ShellStyle.monoFamily
+    readonly property bool monoAvailable: ShellStyle.monoAvailable
 
     width: 1100
     height: 620
@@ -166,8 +166,7 @@ Window {
         id: launcher
 
         parent: preview.contentItem
-        x: Math.round((parent.width - width) / 2)
-        y: Math.round((parent.height - height) / 2)
+        topClearance: bar.height + preview.windowGap
         fontFamily: bar.textFamily
     }
 

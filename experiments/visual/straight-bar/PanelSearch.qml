@@ -10,6 +10,7 @@ TextField {
     required property string textFamily
     required property string iconFamily
     property bool filled: false
+    property bool framed: false
     property int iconInset: filled ? ShellStyle.rowInset : 2
 
     implicitHeight: 32
@@ -27,6 +28,8 @@ TextField {
             anchors.fill: parent
             visible: search.filled
             color: DesktopTheme.colors.tile
+            border.width: search.framed ? (search.activeFocus ? ShellStyle.focusStroke : 1) : 0
+            border.color: search.activeFocus ? DesktopTheme.colors.accent : DesktopTheme.colors.divider
         }
         Text {
             x: search.iconInset
@@ -41,7 +44,7 @@ TextField {
             anchors.bottom: parent.bottom
             width: parent.width
             height: search.activeFocus ? 2 : 1
-            visible: !search.filled || search.activeFocus
+            visible: !search.framed && (!search.filled || search.activeFocus)
             color: search.activeFocus ? DesktopTheme.colors.accent : DesktopTheme.colors.divider
         }
     }

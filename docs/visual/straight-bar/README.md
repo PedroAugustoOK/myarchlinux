@@ -44,6 +44,7 @@ that font or use the mockup to run the shell. [Tabler Icons license](https://git
 
 [Visual coherence review and comparisons](visual-coherence.md)
 · [Redesign sequence](redesign-sequence.md)
+· [Launcher and shared design rules](launcher/README.md)
 
 ## Reference index
 

@@ -5,6 +5,10 @@ after comparing it with Plex Sans. The standalone preview is the working
 baseline. Take layout, typography and interaction decisions together on three
 representative surfaces before applying them across the shell.
 
+The [launcher redesign](launcher/README.md) is the first completed reference
+surface and records the rules for the remaining work. Use it to review the
+bar and Wi-Fi next.
+
 | Pass | Work | Review |
 | --- | --- | --- |
 | 1. Bar, launcher and Wi-Fi | Refine an always-visible status bar, a search surface and a settings panel. Record the patterns for headers, rows, icons, focus and primary actions in the shared QML components. | Compare the same tasks and data in light and dark, including the compact layout. |

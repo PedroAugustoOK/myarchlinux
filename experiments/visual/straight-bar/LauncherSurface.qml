@@ -51,8 +51,6 @@ PanelWindow {
         id: launcher
 
         parent: surface.contentItem
-        x: Math.round((parent.width - width) / 2)
-        y: Math.max(surface.barClearance, Math.round((parent.height - height) / 2))
         topClearance: surface.barClearance
         fontFamily: surface.fontFamily
         desktopApplications: surface.sessionCatalog || surface.desktopProfile ? surface.desktopApps : null
@@ -61,7 +59,9 @@ PanelWindow {
                 return name
             return Quickshell.iconPath(name, true)
         }
-        catalogStatus: surface.catalogError || (!surface.catalogReady ? qsTr("Loading apps…") : "")
+        catalogLoading: desktopMode && !surface.catalogReady && !surface.catalogError
+        catalogError: surface.catalogError
+        onCatalogRetryRequested: surface.retryCatalogNow()
         onClosed: surface.visible = false
         onActivationRequested: app => {
             if (!desktopMode)
@@ -88,12 +88,12 @@ PanelWindow {
                     surface.catalogReady = true
                     surface.catalogError = ""
                 } catch (error) {
-                    surface.catalogError = qsTr("Could not load apps")
+                    surface.catalogError = qsTr("Falha ao carregar aplicativos")
                 }
             }
         }
         onExited: {
-            surface.catalogError = qsTr("Could not load apps")
+            surface.catalogError = qsTr("Falha ao carregar aplicativos")
             retryCatalog.restart()
         }
     }
@@ -107,6 +107,16 @@ PanelWindow {
         id: launch
 
         onExited: (code, status) => launcher.finishActivation(code === 0 && status === 0)
+    }
+
+    function retryCatalogNow(): void {
+        retryCatalog.stop()
+        if (catalog.running) {
+            catalog.running = false
+        } else {
+            catalogError = ""
+            catalog.running = true
+        }
     }
 
     function toggle(): void {

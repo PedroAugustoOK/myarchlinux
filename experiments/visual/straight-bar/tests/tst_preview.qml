@@ -115,13 +115,24 @@ TestCase {
         keyClick(Qt.Key_F2)
         tryCompare(launcher, "opened", true)
         const search = findChild(launcher.contentItem, "straightLauncherInput")
-        for (const entry of Appearance.DesktopTheme.names) {
-            Appearance.DesktopTheme.current = entry.key
-            compare(String(search.color), Appearance.DesktopTheme.colors.foreground)
-            compare(String(search.placeholderTextColor), Appearance.DesktopTheme.colors.muted)
-            compare(String(search.selectionColor), Appearance.DesktopTheme.colors.selected)
+        const bar = findChild(preview, "topBar")
+        const list = findChild(launcher.contentItem, "straightLauncherResults")
+        tryVerify(() => list.itemAtIndex(0) !== null)
+        const caption = findChild(list.itemAtIndex(0), "launcherResultDetail")
+        const originalTheme = Appearance.DesktopTheme.current
+        try {
+            for (const entry of Appearance.DesktopTheme.names) {
+                Appearance.DesktopTheme.current = entry.key
+                const colors = Appearance.DesktopTheme.colors
+                compare(String(search.color), colors.foreground)
+                compare(String(search.placeholderTextColor), colors.muted)
+                compare(String(search.selectionColor), colors.selected)
+                verify(bar.contrast(search.placeholderTextColor, Qt.color(colors.tile)) >= 4.5)
+                verify(bar.contrast(caption.color, Qt.color(colors.selected)) >= 4.5)
+            }
+        } finally {
+            Appearance.DesktopTheme.current = originalTheme
         }
-        Appearance.DesktopTheme.current = "oraculo-dark"
     }
 
     function test_mono_preview_inherits_interface_font() {
@@ -315,13 +326,13 @@ TestCase {
         const search = findChild(launcher.contentItem, "straightLauncherInput")
         const results = findChild(launcher.contentItem, "straightLauncherResults")
         tryCompare(search, "activeFocus", true)
-        compare(search.text, "fire")
-        compare(results.count, 2)
+        compare(search.text, "")
+        compare(results.count, launcher.fixtureApplications.length)
         compare(results.currentIndex, 0)
-        compare(launcher.width, Math.min(440, data.width - 16))
-        compare(launcher.height, 148)
+        compare(launcher.width, Math.min(512, data.width - 16))
+        compare(launcher.height, launcher.expandedHeight)
         fuzzyCompare(launcher.x + launcher.width / 2, data.width / 2, 1)
-        fuzzyCompare(launcher.y + launcher.height / 2, preview.height / 2, 1)
+        verify(launcher.y >= bar.height + preview.windowGap)
         verify(launcher.x >= 8 && launcher.x + launcher.width <= data.width - 8)
         mouseMove(preview.contentItem, 4, 4)
         mouseClick(preview.contentItem, 4, 4)
@@ -331,6 +342,11 @@ TestCase {
         tryCompare(search, "activeFocus", true)
         compare(results.currentIndex, 0)
 
+        const searchY = launcher.y
+        for (const key of [Qt.Key_F, Qt.Key_I, Qt.Key_R, Qt.Key_E])
+            keyClick(key)
+        tryCompare(results, "count", 2)
+        compare(launcher.y, searchY)
         keyClick(Qt.Key_Down)
         compare(results.currentIndex, 1)
         keyClick(Qt.Key_Up)
@@ -346,6 +362,8 @@ TestCase {
         keyClick(Qt.Key_T)
         compare(search.text, "t")
         compare(bar.twelveHourClock, false)
+        keyClick(Qt.Key_Z)
+        keyClick(Qt.Key_Z)
         tryCompare(results, "count", 0)
         keyClick(Qt.Key_Return)
         compare(launcher.visible, true)
@@ -363,12 +381,15 @@ TestCase {
 
         keyClick(Qt.Key_F2)
         tryCompare(search, "activeFocus", true)
-        compare(search.text, "fire")
+        compare(search.text, "")
         keyClick(Qt.Key_F2)
         tryCompare(launcher, "visible", false)
 
         keyClick(Qt.Key_F2)
         tryVerify(() => launcher.opened && results.itemAtIndex(0) !== null)
+        search.text = "firefox"
+        tryCompare(results, "count", 1)
+        tryVerify(() => results.itemAtIndex(0) !== null)
         const first = results.itemAtIndex(0)
         mouseClick(first, first.width / 2, first.height / 2)
         tryCompare(launcher, "visible", false)
@@ -390,7 +411,7 @@ TestCase {
         tryCompare(launcher, "opened", true)
         const list = findChild(launcher.contentItem, "straightLauncherResults")
         compare(list.count, 15)
-        compare(list.height, 360)
+        compare(list.height, 10 * launcher.rowHeight)
         compare(launcher.visibleRows, 10)
         for (let index = 0; index < 12; index++)
             keyClick(Qt.Key_Down)
@@ -399,7 +420,7 @@ TestCase {
         const search = findChild(launcher.contentItem, "straightLauncherInput")
         search.text = "App 14"
         compare(list.count, 1)
-        compare(launcher.visibleRows, 1)
+        compare(launcher.visibleRows, 2)
     }
 
     function test_launcher_metadata_search() {
@@ -459,12 +480,12 @@ TestCase {
         keyClick(Qt.Key_Return)
         compare(requests, ["broken.desktop"])
         compare(launcher.activating, true)
-        compare(launcher.statusText, "")
+        compare(launcher.statusText, "Abrindo Focus Broken…")
         compare(launcher.height, heightBeforeActivation)
         compare(launcher.opened, true)
 
         launcher.finishActivation(false)
-        compare(launcher.statusText, "Could not open Focus Broken")
+        compare(launcher.statusText, "Falha ao abrir Focus Broken")
         compare(search.text, "f")
         compare(search.activeFocus, true)
         keyClick(Qt.Key_Down)
@@ -484,8 +505,83 @@ TestCase {
         tryCompare(launcher, "visible", false)
         keyClick(Qt.Key_F2)
         tryCompare(launcher, "opened", true)
+        compare(launcher.activating, true)
         launcher.finishActivation(true)
         compare(launcher.opened, true)
+    }
+
+    function test_launcher_rank_accents_and_catalog_selection() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 300 })
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const launcher = findChild(preview, "straightBarLauncher")
+        const entries = [
+            { id: "catalog.desktop", name: "Catálogo", keywords: "edição" },
+            { id: "interior.desktop", name: "Mesa de edição" },
+            { id: "prefix.desktop", name: "Edição de fotos" },
+            { id: "exact.desktop", name: "Edição" },
+            { id: "second.desktop", name: "Edição" }
+        ]
+        launcher.desktopApplications = entries
+        keyClick(Qt.Key_F2)
+        tryCompare(launcher, "opened", true)
+        const search = findChild(launcher.contentItem, "straightLauncherInput")
+        const list = findChild(launcher.contentItem, "straightLauncherResults")
+        const clear = findChild(launcher.contentItem, "launcherClear")
+        tryCompare(search, "activeFocus", true)
+        search.text = "edicao"
+        tryCompare(list, "count", 5)
+        compare(launcher.results.map(app => app.id), ["exact.desktop", "second.desktop", "prefix.desktop", "interior.desktop", "catalog.desktop"])
+        compare(launcher.resultDetail(launcher.results[1]), "second.desktop")
+        keyClick(Qt.Key_Down)
+        compare(launcher.results[list.currentIndex].id, "second.desktop")
+        launcher.desktopApplications = [entries[4], entries[3], entries[1], entries[2], entries[0]]
+        tryCompare(list, "currentIndex", 0)
+        compare(launcher.results[list.currentIndex].id, "second.desktop")
+        launcher.desktopApplications = entries.slice(0, -1)
+        tryCompare(list, "count", 4)
+        compare(launcher.results[list.currentIndex].id, "exact.desktop")
+        search.text = "ausente"
+        tryVerify(() => findChild(launcher.contentItem, "straightLauncherEmpty").visible)
+        compare(list.currentIndex, -1)
+        clear.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        tryCompare(search, "text", "")
+        tryCompare(search, "activeFocus", true)
+        compare(list.count, 4)
+    }
+
+    function test_launcher_catalog_feedback_and_retry() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 240 })
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const launcher = findChild(preview, "straightBarLauncher")
+        launcher.desktopApplications = []
+        launcher.catalogLoading = true
+        let retries = 0
+        launcher.catalogRetryRequested.connect(() => retries++)
+        keyClick(Qt.Key_F2)
+        tryCompare(launcher, "opened", true)
+        compare(launcher.emptyTitle, "Carregando aplicativos…")
+        const retry = findChild(launcher.contentItem, "launcherRetryCatalog")
+        verify(!retry.visible)
+        launcher.catalogLoading = false
+        launcher.catalogError = "Falha ao carregar aplicativos"
+        tryCompare(retry, "visible", true)
+        retry.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(retries, 1)
+        launcher.catalogError = ""
+        launcher.desktopApplications = [{ id: "ok.desktop", name: "Editor de fotografia e ilustração digital" }]
+        const list = findChild(launcher.contentItem, "straightLauncherResults")
+        tryCompare(list, "count", 1)
+        const title = findChild(list.itemAtIndex(0), "launcherResultTitle")
+        tryCompare(title, "maximumLineCount", 2)
+        compare(title.text, "Editor de fotografia e ilustração digital")
     }
 
     function test_wireless_data() {

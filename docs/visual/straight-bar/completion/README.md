@@ -8,7 +8,7 @@ and carries the Arch mark, workspaces, clock and status controls.
 | Surface | Open from the standalone preview | Design evidence |
 | --- | --- | --- |
 | Arch menu | Arch mark or `F11` | [Centered window and categories](../installer-menu/README.md#arch-menu) |
-| Launcher | `F2` | [Comparison](../minimal/launcher.png) |
+| Launcher | `F2` | [Redesign and shared rules](../launcher/README.md) |
 | Clipboard | `F3` | [Clipboard design](../clipboard/README.md) |
 | Energy and Battery | `F4` | [Charging and desktop examples](../power/README.md) |
 | Session | `F5` | [Menu and confirmation](../power/README.md) |

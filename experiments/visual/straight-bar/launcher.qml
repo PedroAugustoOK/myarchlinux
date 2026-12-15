@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "appearance"
 
 ShellRoot {
     FontLoader {
@@ -16,7 +17,7 @@ ShellRoot {
 
         screen: Quickshell.screens[0] ?? null
         sessionCatalog: true
-        fontFamily: plex.name
+        fontFamily: ShellStyle.monoAvailable ? ShellStyle.monoFamily : plex.name
     }
 
     IpcHandler {
