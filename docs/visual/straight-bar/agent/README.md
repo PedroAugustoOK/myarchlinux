@@ -4,14 +4,18 @@ The IA button opens a square panel with the agent and subscription status.
 The default view shows a disconnected agent and an unlinked account. In the
 standalone Qt preview, **Exemplo** shows an illustrative running agent and
 plan, including used percentages and renewal labels for the five-hour and
-weekly windows. These values are sample data, and the experimental Quickshell
-host displays the disconnected view.
+weekly windows. The native Quickshell host displays the disconnected view.
 
-Two icons sit at the right of the IA heading. The play icon, **Iniciar Codex**,
+In the standalone preview, two icons sit at the right of the IA heading.
+The play icon, **Iniciar Codex**,
 previews launching in `~/Documents/IAs/Codex`. The pencil,
 **Editar AGENTS.md**, previews opening `~/Documents/IAs/Codex/AGENTS.md`.
 The controls have hover tooltips and accessible names. Both show local
-simulation feedback below the panel content.
+simulation feedback below the panel content. The native view shows the
+connection and account statuses without simulated controls or a fixture path.
+Both states keep their primary status text above any secondary usage labels.
+
+[Redesigned compact example and disconnected states](refinement.png)
 
 | Preview | Details |
 | --- | --- |

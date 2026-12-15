@@ -16,14 +16,16 @@ covers [Bluetooth](wireless/README.md#bluetooth-refinement),
 [clipboard](clipboard/README.md), [emoji](emoji/README.md), and the
 [appearance pickers](themes/theme-system.md). The
 [package windows](installer-menu/README.md#installer-refinement) complete the
-pass with separate browsing and review states. Continue with keyboard
-shortcuts and the agent panel.
+pass with separate browsing and review states. The utilities pass covers
+[keyboard shortcuts](shortcuts/README.md) and the [agent panel](agent/README.md).
+Continue with capture and recording.
 
 | Pass | Work | Review |
 | --- | --- | --- |
 | 1. Bar, launcher and Wi-Fi | Refine an always-visible status bar, a search surface and a settings panel. Record the patterns for headers, rows, icons, focus and primary actions in the shared QML components. | Compare the same tasks and data in light and dark, including the compact layout. |
 | 2. System controls | Apply the validated patterns to the central and session menus, Bluetooth, volume, notifications and calendar. | Exercise hover, keyboard and pointer, disabled states, progress, errors and confirmations where the workflow uses them. |
 | 3. Larger windows | Extend the patterns to monitors, resources, clipboard, the appearance pickers and package windows. Give long content enough room and keep controls that users need repeatedly in a predictable place. | Check long Portuguese labels, lists and search, reading order and keyboard focus at representative widths and output scales. |
+| 4. Utilities and feedback | Refine shortcut lookup, agent status, capture, recording and the remaining power and status surfaces. | Verify long key combinations, unavailable controls, focus handoff and feedback with inert fixtures. |
 
 ## First pass in practice
 

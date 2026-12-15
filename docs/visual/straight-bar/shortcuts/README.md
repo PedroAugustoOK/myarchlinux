@@ -2,9 +2,17 @@
 
 Open **Configuração → Atalhos de teclado** in the central menu. The centered
 window follows the owner's sharp reference, adapted to the active MyArch theme.
-Type to filter either the key combination or description; Up and Down select a
-row and scroll it into view. Escape closes the window. The entries are
-informational and never execute an action when selected.
+Type to filter by key combination, description or submap. The search accepts
+unaccented words and key combinations with or without spaces around plus signs.
+Up and Down select a row and scroll it into view. Page Up and Page Down move
+through the list, and Ctrl+Home or Ctrl+End jump to either end. Escape closes
+the window. The entries are informational and never execute an action when
+selected.
+
+The [redesigned compact preview](refinement.png) stacks the description,
+submap and key combination so long labels can wrap. Wide windows use
+separate description and key columns. Inventory updates retain the selected
+entry by its displayed fields while the entry is present.
 
 ![Synthetic shortcuts window](preview.png)
 

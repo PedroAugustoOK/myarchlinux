@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "appearance"
+import "ShellIcons.js" as Icons
 
 Popup {
     id: panel
@@ -23,41 +24,37 @@ Popup {
     ]
 
     objectName: "agentPanel"
-    width: Math.min(320, parent.width - 16)
-    height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: 12
+    width: parent ? Math.min(320, parent.width - 16) : 320
+    height: parent ? Math.min(preferredHeight, parent.height - y - 8) : preferredHeight
+    padding: ShellStyle.compactInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
     onAboutToShow: actionFeedback = ""
     onOpened: {
         scroll.resetScroll()
-        startButton.forceActiveFocus()
+        if (allowExample)
+            startButton.forceActiveFocus()
+        else
+            scroll.forceActiveFocus()
     }
+    onAllowExampleChanged: if (opened && !allowExample) scroll.forceActiveFocus()
 
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
-        spacing: 8
+        spacing: ShellStyle.inlineGap
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: ShellStyle.inlineGap
 
-            Text {
-                text: "\ue65f"
-                color: panel.accent
-                font.family: panel.iconFamily
-                font.pixelSize: 19
-            }
-
-            Text {
+            PanelTitle {
                 Layout.fillWidth: true
-                text: qsTr("IA")
-                color: panel.foreground
-                font.family: panel.fontFamily
-                font.weight: Font.Medium
-                font.pixelSize: 17
+                title: qsTr("IA")
+                iconFamily: panel.iconFamily
+                fontFamily: panel.fontFamily
+                glyph: Icons.ai
             }
 
             AgentAction {
@@ -93,7 +90,8 @@ Popup {
             background: Rectangle {
                 color: "transparent"
                 border.color: panel.accent
-                border.width: scroll.activeFocus ? 2 : 0
+                border.width: scroll.activeFocus && (panel.allowExample || scroll.bodyHeight > scroll.height)
+                    ? ShellStyle.focusStroke : 0
                 z: 1
             }
 
@@ -127,13 +125,11 @@ Popup {
                         anchors.margins: 9
                         spacing: 9
 
-                        Text {
+                        StatusText {
                             Layout.fillWidth: true
                             text: qsTr("Uso do plano")
                             color: panel.foreground
-                            font.family: panel.fontFamily
-                            font.pixelSize: 13
-                            font.weight: Font.Medium
+                            font.weight: Font.DemiBold
                         }
 
                         Repeater {
@@ -172,7 +168,7 @@ Popup {
                                     Accessible.name: limit.modelData.title
 
                                     background: Rectangle {
-                                        color: DesktopTheme.colors.border
+                                        color: DesktopTheme.colors.divider
                                     }
 
                                     contentItem: Item {
@@ -197,6 +193,7 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
+            visible: panel.allowExample
             spacing: 6
 
             StatusText {
@@ -213,11 +210,12 @@ Popup {
 
                 objectName: "agentExample"
                 visible: panel.allowExample
-                text: checked ? qsTr("Exemplo ativo") : qsTr("Exemplo")
+                text: qsTr("Exemplo")
                 Accessible.name: qsTr("Exibir dados de exemplo")
                 checkable: true
                 selected: checked
-                fill: "transparent"
+                emphasizeSelection: true
+                fill: DesktopTheme.colors.tile
                 fontFamily: panel.fontFamily
                 onClicked: scroll.resetScroll()
             }
@@ -230,6 +228,7 @@ Popup {
         required property string label
         required property string glyph
 
+        visible: panel.allowExample
         implicitWidth: 32
         implicitHeight: 32
         padding: 0
@@ -239,7 +238,7 @@ Popup {
         ToolTip.text: label
 
         background: Rectangle {
-            color: action.hovered || action.down ? DesktopTheme.colors.raised : "transparent"
+            color: action.hovered || action.down ? DesktopTheme.colors.raised : DesktopTheme.colors.tile
             border.color: panel.accent
             border.width: action.activeFocus ? 2 : 0
         }
@@ -257,7 +256,7 @@ Popup {
     component StatusText: Text {
         color: panel.secondary
         font.family: panel.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: ShellStyle.captionSize
         elide: Text.ElideRight
     }
 
@@ -270,14 +269,7 @@ Popup {
 
         Layout.fillWidth: true
         implicitHeight: textRows.implicitHeight + 14
-        color: "transparent"
-
-        Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: 1
-            color: DesktopTheme.colors.divider
-        }
+        color: DesktopTheme.colors.tile
 
         ColumnLayout {
             id: textRows
@@ -287,18 +279,14 @@ Popup {
             anchors.rightMargin: 9
             anchors.topMargin: 7
             anchors.bottomMargin: 7
-            spacing: 2
+            spacing: 4
 
             RowLayout {
                 Layout.fillWidth: true
 
-                Text {
+                StatusText {
                     Layout.fillWidth: true
                     text: card.title
-                    color: panel.foreground
-                    font.family: panel.fontFamily
-                    font.weight: Font.Medium
-                    font.pixelSize: 13
                 }
 
                 StatusText {
@@ -311,6 +299,8 @@ Popup {
             StatusText {
                 Layout.fillWidth: true
                 text: card.status
+                color: panel.foreground
+                font.pixelSize: ShellStyle.textSize
             }
         }
     }

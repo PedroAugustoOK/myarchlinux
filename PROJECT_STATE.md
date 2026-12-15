@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Shortcuts and agent design.** The [shortcut inventory](docs/visual/straight-bar/shortcuts/README.md)
+  keeps long bindings and submap names readable and preserves selection across
+  refreshes. The [agent preview](docs/visual/straight-bar/agent/README.md)
+  makes the disconnected statuses visible and keeps sample actions in Qt.
+
 - **Package installer design.** The [installer preview](docs/visual/straight-bar/installer-menu/README.md#installer-refinement)
   keeps source, search and marked rows readable, gives review the full
   window, and restores the query and marks when the user returns to browsing.

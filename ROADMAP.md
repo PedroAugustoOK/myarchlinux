@@ -30,8 +30,10 @@ The [clipboard](docs/visual/straight-bar/clipboard/README.md) and
 patterns. The [appearance pickers](docs/visual/straight-bar/themes/theme-system.md)
 now use those patterns for applied and browsed items. The
 [package windows](docs/visual/straight-bar/installer-menu/README.md#installer-refinement)
-use a separate transaction review with stable marks. Continue with keyboard
-shortcuts and the agent panel. The
+use a separate transaction review with stable marks. The
+[shortcut inventory](docs/visual/straight-bar/shortcuts/README.md) and
+[agent panel](docs/visual/straight-bar/agent/README.md) have compact references.
+Continue with capture and recording. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 

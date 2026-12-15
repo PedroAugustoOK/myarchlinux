@@ -1,10 +1,11 @@
 # Current task — Shortcut inventory and agent panel redesign
 
 - **Round** `shortcuts-agent-redesign`
-- **Status** Plan published for the visual laboratory.
+- **Status** Shortcut and agent refinements verified in the visual laboratory.
 - **Comparison base** `327d6ac074d8b45b23917f321a85043fcb198e64` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Refine compact shortcut rows and their refresh behavior, then check the agent panel's disconnected and illustrative states.
+- **Published plan** `4d4f4e072c9d3ac0bf8748c4f2c4c542424d51d2` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Bring the capture and recording flows into the standalone preview and refine their audio choices and feedback.
 
 ## Owner instruction and authorization
 
@@ -19,6 +20,26 @@ refresh, retain the read-only adapter, and verify filtering and keyboard
 paging. Clarify the agent connection and account status and keep sample usage
 and simulated actions in the standalone preview. Verify compact scrolling,
 focus, private Wayland placement and the source behavior before publication.
+
+## Result and verification
+
+The [shortcut window](../visual/straight-bar/shortcuts/README.md) uses framed
+search, wrapping compact rows and a visible submap label. It supports accent
+folding and search with or without spaces around the plus sign. Refresh keeps
+the selected shortcut when it remains in the inventory. Identical rows remain
+separately navigable. The read-only adapter and three-second polling were
+preserved.
+
+The [agent panel](../visual/straight-bar/agent/README.md) gives connection and
+account status more emphasis, with the disconnected native state showing
+only those statuses. Simulated actions, the fixture path and sample usage
+remain available in the standalone preview.
+
+All 98 focused Qt cases passed, including shortcut reorder, duplicate rows,
+keyboard paging, long labels and both agent states. Lint and whitespace
+checks passed. Private Wayland covered 18 panels and the launcher at scales
+1, 1.25, 1.5 and 2, plus output rotation. The full suite reproduced the two
+recorded Island notification failures and three skips.
 
 # Previous round — Package installer redesign
 

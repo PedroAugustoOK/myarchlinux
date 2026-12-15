@@ -992,17 +992,44 @@ TestCase {
         compare(list.count, 3)
         keyClick(Qt.Key_Down)
         compare(list.currentIndex, 1)
+        const entries = panel.entries
+        const selectedKey = panel.selectedKey
+        panel.entries = [entries[0], entries[2], entries[1], entries[1]]
+        tryCompare(list, "currentIndex", 2)
+        compare(panel.selectedKey, selectedKey)
+        keyClick(Qt.Key_Down)
+        compare(list.currentIndex, 3)
+        compare(panel.selectedKey, selectedKey)
+        keyClick(Qt.Key_Home, Qt.ControlModifier)
+        compare(list.currentIndex, 0)
+        keyClick(Qt.Key_End, Qt.ControlModifier)
+        compare(list.currentIndex, 3)
+        keyClick(Qt.Key_PageUp)
+        verify(list.currentIndex < 3)
+        panel.entries = entries
         search.text = "arquivos"
         tryCompare(list, "count", 1)
         compare(panel.filteredEntries[0].keys, "SUPER + SHIFT + F")
-        panel.entries = [{ keys: "SUPER + X", description: "<b>não é HTML</b>", submap: "" }]
+        panel.entries = [{ keys: "SUPER + CTRL + SHIFT + LEFT",
+            description: "<b>Área de trabalho e configuração de janelas</b>", submap: "organização" }]
         tryCompare(list, "count", 0)
-        search.clear()
+        search.text = "super+ctrl"
+        tryCompare(list, "count", 1)
+        search.text = "organizacao"
         tryCompare(list, "count", 1)
         tryVerify(() => list.itemAtIndex(0) !== null)
-        compare(findChild(list.itemAtIndex(0), "shortcutDescription").textFormat, Text.PlainText)
+        const description = findChild(list.itemAtIndex(0), "shortcutDescription")
+        const keys = findChild(list.itemAtIndex(0), "shortcutKeys")
+        compare(description.textFormat, Text.PlainText)
+        if (data.width === 320) {
+            tryVerify(() => description.lineCount > 1)
+            verify(keys.mapToItem(list.itemAtIndex(0), 0, 0).y > description.y)
+        }
         search.text = "não existe"
         compare(list.count, 0)
+        panel.liveError = "Atalhos indisponíveis"
+        const feedback = findChild(panel.contentItem, "shortcutFeedback")
+        tryCompare(feedback, "text", "Atalhos indisponíveis")
         keyClick(Qt.Key_Escape)
         tryCompare(panel, "visible", false)
     }
@@ -2154,6 +2181,13 @@ TestCase {
         tryCompare(aiIcon, "activeFocus", true)
         keyClick(Qt.Key_Return)
         tryCompare(agent, "opened", true)
+        agent.allowExample = false
+        tryCompare(scroll, "activeFocus", true)
+        compare(start.visible, false)
+        compare(edit.visible, false)
+        compare(example.visible, false)
+        compare(feedback.visible, false)
+        compare(usage.visible, false)
 
         mouseClick(wifiIcon)
         tryCompare(wifi, "opened", true)
