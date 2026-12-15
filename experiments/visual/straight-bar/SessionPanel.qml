@@ -25,22 +25,24 @@ Popup {
         { action: "poweroff", label: qsTr("Desligar"), glyph: Icons.poweroff, prompt: qsTr("Desligar o computador?") }
     ]
     property int pendingIndex: -1
+    property int focusedActionIndex: -1
     property string feedback: ""
+    property bool feedbackIsError: false
     property Repeater actionRows
     readonly property bool confirming: pendingIndex >= 0
-    readonly property int preferredWidth: 308
-    readonly property int rowHeight: (parent?.height ?? 600) < 260
-        ? ShellStyle.compactMenuRowHeight : ShellStyle.menuRowHeight
+    readonly property int preferredWidth: 320
+    property bool compact: (parent?.height ?? 600) < 260
+    readonly property int rowHeight: compact ? ShellStyle.compactMenuRowHeight : ShellStyle.menuRowHeight
     readonly property int listHeight: actions.length * rowHeight
         + (actions.length - 1) * ShellStyle.rowGap + 2 * ShellStyle.inlineGap
-    readonly property int preferredHeight: (confirming ? 132
-        : 2 * padding + ShellStyle.headingHeight + ShellStyle.inlineGap + listHeight)
+    readonly property int preferredHeight: 2 * padding + ShellStyle.headingHeight + ShellStyle.inlineGap
+        + (confirming ? confirmBox.implicitHeight : listHeight)
         + (feedback !== "" || !live ? feedbackLabel.implicitHeight + 1 + 2 * ShellStyle.inlineGap : 0)
 
     objectName: "sessionPanel"
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - 16)
-    padding: ShellStyle.compactInset
+    padding: compact || width < preferredWidth ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     modal: true
     dim: false
@@ -48,7 +50,9 @@ Popup {
 
     onAboutToShow: {
         pendingIndex = -1
+        focusedActionIndex = -1
         feedback = ""
+        feedbackIsError = false
     }
     onClosed: requestedAction = ""
     onOpened: {
@@ -60,21 +64,35 @@ Popup {
             activateAction(index)
     }
 
+    onAvailableActionsChanged: {
+        if (!opened)
+            return
+        if (confirming && !actionAvailable(pendingIndex))
+            cancelButton.forceActiveFocus()
+        else if (!confirming && !actionAvailable(focusedActionIndex))
+            Qt.callLater(() => { if (opened && !confirming) focusAction(0, 1) })
+    }
+
+    function actionAvailable(index: int): bool {
+        return !!actions[index] && (availableActions === null || availableActions.includes(actions[index].action))
+    }
+
     function focusAction(index: int, step: int) {
         if (!actionRows?.count)
             return
         const count = actionRows.count
         for (let offset = 0; offset < count; ++offset) {
             const candidate = (index + offset * step + count * 2) % count
-            if (availableActions === null || availableActions.includes(actions[candidate].action)) {
-                actionRows.itemAt(candidate)?.row.forceActiveFocus()
+            if (actionAvailable(candidate)) {
+                actionRows.itemAt(candidate)?.forceActiveFocus()
                 return
             }
         }
+        contentItem.forceActiveFocus()
     }
 
     function activateAction(index: int) {
-        if (!actions[index] || (availableActions !== null && !availableActions.includes(actions[index].action)))
+        if (!actionAvailable(index))
             return
         if (actions[index].prompt !== "") {
             pendingIndex = index
@@ -85,6 +103,7 @@ Popup {
     }
 
     function showResult(index: int) {
+        feedbackIsError = false
         if (live)
             actionRequested(actions[index].action)
         else
@@ -96,7 +115,7 @@ Popup {
         if (index < 0)
             return
         pendingIndex = -1
-        if (confirmed)
+        if (confirmed && actionAvailable(index))
             showResult(index)
         focusAction(index, 1)
     }
@@ -114,6 +133,7 @@ Popup {
                 event.accepted = false
             }
         }
+        Keys.onLeftPressed: if (!panel.confirming) panel.close()
 
         PanelTitle {
             Layout.fillWidth: true
@@ -140,11 +160,10 @@ Popup {
                     model: panel.actions
                     Component.onCompleted: panel.actionRows = rows
 
-                    delegate: Item {
+                    delegate: FocusScope {
                         id: entry
                         required property int index
                         required property var modelData
-                        readonly property alias row: actionRow
                         Layout.fillWidth: true
                         implicitHeight: panel.rowHeight + (index === 2 || index === 4 ? ShellStyle.inlineGap : 0)
 
@@ -154,7 +173,7 @@ Popup {
                             anchors.leftMargin: ShellStyle.rowInset
                             anchors.rightMargin: ShellStyle.rowInset
                             anchors.top: parent.top
-                            visible: index === 2 || index === 4
+                            visible: entry.index === 2 || entry.index === 4
                             height: 1
                             color: DesktopTheme.colors.divider
                         }
@@ -162,6 +181,7 @@ Popup {
                         RadioRow {
                             id: actionRow
                             objectName: "sessionAction" + entry.index
+                            focus: true
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.bottom: parent.bottom
@@ -170,11 +190,16 @@ Popup {
                             iconFamily: panel.iconFamily
                             glyph: entry.modelData.glyph
                             text: entry.modelData.label
-                            opacity: panel.availableActions === null || panel.availableActions.includes(entry.modelData.action) ? 1 : 0.5
-                            trailing: panel.availableActions !== null && !panel.availableActions.includes(entry.modelData.action) ? qsTr("Indisponível") : ""
+                            enabled: panel.actionAvailable(entry.index)
+                            textColor: enabled ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
+                            glyphColor: enabled ? DesktopTheme.colors.accent : DesktopTheme.colors.muted
+                            trailing: enabled ? "" : qsTr("Indisponível")
+                            trailingColor: DesktopTheme.colors.muted
                             trailingPixelSize: ShellStyle.captionSize
+                            Accessible.description: trailing
                             selected: activeFocus
-                            showFocusOutline: false
+                            emphasizeSelection: true
+                            onActiveFocusChanged: if (activeFocus) panel.focusedActionIndex = entry.index
                             Keys.onUpPressed: panel.focusAction(entry.index - 1, -1)
                             Keys.onDownPressed: panel.focusAction(entry.index + 1, 1)
                             Keys.onRightPressed: panel.activateAction(entry.index)
@@ -196,10 +221,11 @@ Popup {
         }
 
         ColumnLayout {
+            id: confirmBox
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            Layout.alignment: Qt.AlignTop
             visible: panel.confirming
-            spacing: 10
+            spacing: ShellStyle.inlineGap
 
             Text {
                 objectName: "sessionPrompt"
@@ -208,20 +234,25 @@ Popup {
                 color: DesktopTheme.colors.foreground
                 font.family: panel.fontFamily
                 font.pixelSize: ShellStyle.titleSize
-                wrapMode: Text.WordWrap
+                wrapMode: Text.Wrap
             }
 
             RowLayout {
+                Layout.fillWidth: true
+                spacing: ShellStyle.inlineGap
+
                 RadioRow {
                     id: cancelButton
 
                     objectName: "sessionCancel"
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: panel.rowHeight
                     fontFamily: panel.fontFamily
                     text: qsTr("Cancelar")
+                    textAlignment: Text.AlignHCenter
                     selected: activeFocus
-                    showFocusOutline: false
-                    Keys.onRightPressed: confirmButton.forceActiveFocus()
+                    Keys.onRightPressed: if (confirmButton.enabled) confirmButton.forceActiveFocus()
                     Keys.onLeftPressed: panel.finishConfirmation(false)
                     Keys.onReturnPressed: panel.finishConfirmation(false)
                     Keys.onEnterPressed: panel.finishConfirmation(false)
@@ -232,19 +263,19 @@ Popup {
                     id: confirmButton
                     objectName: "sessionConfirm"
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: panel.rowHeight
                     fontFamily: panel.fontFamily
-                    text: qsTr("Confirmar")
-                    textColor: DesktopTheme.colors.error
-                    selected: activeFocus
-                    showFocusOutline: false
+                    text: panel.confirming ? panel.actions[panel.pendingIndex].label : ""
+                    textAlignment: Text.AlignHCenter
+                    enabled: panel.actionAvailable(panel.pendingIndex)
+                    textColor: enabled ? DesktopTheme.colors.error : DesktopTheme.colors.muted
                     Keys.onLeftPressed: cancelButton.forceActiveFocus()
                     Keys.onReturnPressed: panel.finishConfirmation(true)
                     Keys.onEnterPressed: panel.finishConfirmation(true)
                     onClicked: panel.finishConfirmation(true)
                 }
             }
-
-            Item { Layout.fillHeight: true }
         }
 
         Rectangle {
@@ -261,9 +292,10 @@ Popup {
             Layout.fillWidth: true
             text: panel.feedback || (panel.live ? "" : qsTr("Prévia · ações simuladas"))
             visible: text !== ""
-            color: DesktopTheme.colors.muted
+            color: panel.feedbackIsError ? DesktopTheme.colors.error : DesktopTheme.colors.muted
             font.family: panel.fontFamily
             font.pixelSize: ShellStyle.captionSize
+            wrapMode: Text.Wrap
         }
     }
 }

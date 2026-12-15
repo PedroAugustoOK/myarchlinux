@@ -31,6 +31,9 @@ send connection and radio actions to NetworkManager and BlueZ.
 
 [Current bar and Wi-Fi refinement](../bar-and-wifi/README.md)
 
+The owner verified the installed design on household Wi-Fi. Guest sign-in
+and institutional profiles still need physical network acceptance.
+
 [Overview, guest portal and connection details](wifi-redesign-overview.png) ·
 [Institutional Wi-Fi, hidden network and password retry](wifi-redesign-actions.png)
 

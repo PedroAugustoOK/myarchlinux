@@ -6,17 +6,20 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Central and session menu redesign.** The [menu guide](docs/visual/straight-bar/central-menu.md)
+  shows shared focus and selection patterns, available actions and explicit
+  confirmation in the visual laboratory.
+
 - **First shell redesign deployed.** The notebook now uses the current bar,
-  launcher and Wi-Fi designs with IBM Plex Mono. Live Quickshell reload and
-  the launcher and Wi-Fi entry points passed. The
+  launcher and Wi-Fi designs with IBM Plex Mono. The owner verified the
+  launcher and household Wi-Fi. The
   [active round](docs/project/current-task.md) records recovery and the
   remaining physical network checks.
 
 - **Design handbook and theme authoring.** The new [design guide](docs/design/README.md)
   gathers shell rules, review steps and the repository skill for theme agents.
   The [bar and Wi-Fi pass](docs/visual/straight-bar/bar-and-wifi/README.md)
-  applies the launcher’s state hierarchy in the visual laboratory. The next
-  controls are the central and session menus.
+  applies the launcher’s state hierarchy across the first redesign pass.
 
 - **Launcher redesign.** The first reference surface establishes shared rules
   for type, alignment, search, selection and feedback. Its preview and private

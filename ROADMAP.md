@@ -15,9 +15,10 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 The owner selected IBM Plex Mono for the shell design. The first
 [redesign pass](docs/visual/straight-bar/redesign-sequence.md) covers the
-launcher, bar and Wi-Fi in the preview and on the notebook. Apply the
-[shell patterns](docs/design/shell.md) next to the central and session menus.
-Review the first pass on the physical notebook. The
+launcher, bar and Wi-Fi in the preview and on the notebook. The owner verified
+the launcher and household Wi-Fi. The [central and session menus](docs/visual/straight-bar/central-menu.md)
+are the next reference surfaces in the visual laboratory. Continue the system
+controls pass with Bluetooth and volume. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 

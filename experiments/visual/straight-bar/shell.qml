@@ -116,9 +116,10 @@ ShellRoot {
         stdout: StdioCollector { id: sessionOperationOutput }
         onExited: (code, status) => {
             if (!sourcePanel) return
-            if (code !== 0 || (command[1] === "dispatch" && sessionOperationOutput.text.trim() !== "ok"))
+            if (code !== 0 || (command[1] === "dispatch" && sessionOperationOutput.text.trim() !== "ok")) {
+                sourcePanel.feedbackIsError = true
                 sourcePanel.feedback = qsTr("Não foi possível concluir a ação.")
-            else
+            } else
                 sourcePanel.close()
             sourcePanel = null
         }
@@ -1144,7 +1145,7 @@ ShellRoot {
                     width: parent.width
                     height: parent.height
                     compact: archMenu.screen.height < 260
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                     availableTargets: Object.keys(barWindow.panels).concat(["launcher"], powerService.actions,
                         powerService.live ? ["logout", "reboot", "poweroff"] : [])
@@ -1247,7 +1248,8 @@ ShellRoot {
                     parent: session.contentItem
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    compact: session.screen.height < 260
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                     live: powerService.live
                     availableActions: powerService.live ? powerService.actions.concat(["logout", "reboot", "poweroff"]) : []
@@ -1259,6 +1261,7 @@ ShellRoot {
                         }
                         const args = SessionCommands.command(action)
                         if (args.length === 0 || sessionOperation.running) {
+                            feedbackIsError = true
                             feedback = qsTr("Ação indisponível.")
                             return
                         }

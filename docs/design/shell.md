@@ -20,6 +20,12 @@ The [launcher](../visual/straight-bar/launcher/README.md) and
 [bar and Wi-Fi](../visual/straight-bar/bar-and-wifi/README.md) show how the
 same selection and focus rules fit different surfaces.
 
+In command menus, mark unavailable actions with a reason or availability
+label and skip them in keyboard navigation. For actions that end a session,
+name the action on the confirmation button, focus Cancel first, and restore
+focus to the action when the user backs out. See the
+[central and session menu reference](../visual/straight-bar/central-menu.md).
+
 ## Review a surface
 
 Exercise pointer and keyboard entry, activate each existing action through

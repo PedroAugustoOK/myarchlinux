@@ -332,11 +332,15 @@ Window {
         y: Math.round((parent.height - height) / 2)
         fontFamily: bar.textFamily
         iconFamily: bar.iconFamily
-        availableTargets: Object.keys(preview.panels).concat(["launcher"])
+        availableTargets: Object.keys(preview.panels).concat(["launcher"],
+            session.actions.filter(entry => entry.action !== "hibernate").map(entry => entry.action))
         onOpenRequested: target => {
             if (target === "launcher")
                 preview.openLauncher()
-            else
+            else if (session.actions.some(entry => entry.action === target)) {
+                session.requestedAction = target
+                preview.togglePanel("session")
+            } else
                 preview.togglePanel(target)
         }
     }

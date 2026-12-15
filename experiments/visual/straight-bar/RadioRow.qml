@@ -22,6 +22,7 @@ Button {
     property bool selected: false
     property bool emphasizeSelection: false
     property bool showFocusOutline: true
+    property bool outlineFocused: activeFocus
     property color focusOutlineColor: DesktopTheme.colors.accent
     property color detailColor: DesktopTheme.colors.muted
     property color textColor: DesktopTheme.colors.foreground
@@ -37,7 +38,7 @@ Button {
     background: Rectangle {
         color: row.selected ? DesktopTheme.colors.selected : row.down || row.hovered ? DesktopTheme.colors.tile : row.fill
         border.color: row.focusOutlineColor
-        border.width: row.activeFocus && row.showFocusOutline ? ShellStyle.focusStroke : 0
+        border.width: row.outlineFocused && row.showFocusOutline ? ShellStyle.focusStroke : 0
 
         Rectangle {
             objectName: "radioSelectionMarker"

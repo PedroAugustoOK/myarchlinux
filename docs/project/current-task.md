@@ -1,10 +1,11 @@
 # Current task — Central and session menu redesign
 
 - **Round** `central-session-menu-redesign`
-- **Status** Plan published for the visual laboratory.
+- **Status** Redesigned menus and verification published for preview review.
 - **Comparison base** `b3387349b5389fa6091d7ce79e41a8d4a9b3a308` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Inventory and refine the central menu and session action list, then exercise confirmation in isolation.
+- **Published plan** `477374d6281646d73c7d7b5a52f50ba0b9820d30` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Review the central and session menus in the preview, then apply the same design patterns to Bluetooth and volume.
 
 ## Owner instruction and authorization
 
@@ -21,6 +22,33 @@ capability checks. Refine row alignment, focus, unavailable actions and the
 confirmation sequence in both palettes and at compact sizes. Exercise every
 existing menu route in fixtures, use private Wayland for the native windows,
 and validate logout, restart and poweroff with inert commands.
+
+## Result, verification and review
+
+The [central and session menu reference](../visual/straight-bar/central-menu.md)
+records the supported actions and includes light, dark, compact and
+before-and-after evidence. The menus use IBM Plex Mono, selection markers,
+and focus outlines within the square themed frame. Deferred and unavailable
+actions have visible labels, while enabled rows preserve their original
+routes. First-letter selection now handles accented Portuguese labels.
+
+Logout, restart and poweroff keep explicit confirmation with **Cancelar**
+focused first. The second button names the requested action. Cancellation
+returns focus to that action when available. If a capability disappears
+during confirmation, focus returns to **Cancelar** and the original request
+cannot dispatch. The preview exposes these routes with simulated data.
+
+All 92 straight-bar Qt cases passed, including all available central menu
+routes in the fixture, compact keyboard navigation, and capability changes
+during confirmation. Private Wayland verified 18 panels and the launcher at
+scales 1, 1.25, 1.5 and 2, preserved rotation, and exercised all three guarded
+session commands with an inert process. A separate isolated probe copied the
+notebook's installed files and passed the transition to the redesigned menu
+components by hot reload. QML lint, local evidence links and `git diff --check`
+passed. The delivery in this round is the repository preview.
+
+The full suite ran 177 tests. It reproduced the two existing Island
+notification failures in resize focus and text geometry, with three skips.
 
 # Previous round — Apply the first shell redesign to the notebook
 

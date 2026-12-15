@@ -5,10 +5,11 @@ after comparing it with Plex Sans. The standalone preview is the working
 baseline. Take layout, typography and interaction decisions together on three
 representative surfaces before applying them across the shell.
 
-The [launcher](launcher/README.md) and [bar and Wi-Fi](bar-and-wifi/README.md)
-are the first redesigned reference surfaces. Their shared rules live in the
-[design handbook](../../design/README.md). The next review starts with the
-central and session menus.
+The [launcher](launcher/README.md), [bar and Wi-Fi](bar-and-wifi/README.md),
+and [central and session menus](central-menu.md) are the redesigned reference
+surfaces. Their shared rules live in the
+[design handbook](../../design/README.md). The next controls are Bluetooth
+and volume.
 
 | Pass | Work | Review |
 | --- | --- | --- |

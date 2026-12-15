@@ -1260,6 +1260,75 @@ TestCase {
         return [{ tag: "wide", width: 800, height: 600 }, { tag: "compact", width: 320, height: 220 }]
     }
 
+    function test_central_menu_routes_and_session_capabilities() {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test,
+                                              { width: 320, height: 260 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const menu = preview.panels.archMenu
+        const session = preview.panels.session
+        let dispatched = []
+        menu.openRequested.connect(target => dispatched.push(target))
+        const entries = menu.rootEntries.reduce((all, entry) => all.concat(entry.children ?? [entry]), [])
+        const available = entries.filter(entry => menu.isAvailable(entry))
+        verify(available.length >= 20)
+        for (const entry of available) {
+            preview.togglePanel("archMenu")
+            tryCompare(menu, "opened", true)
+            const group = menu.rootEntries.findIndex(root => root.children?.some(item => item.target === entry.target))
+            if (group >= 0)
+                menu.openEntry(group)
+            menu.openEntry(menu.entries.findIndex(item => item.target === entry.target))
+            tryCompare(menu, "visible", false)
+            compare(dispatched[dispatched.length - 1], entry.target)
+            if (["logout", "reboot", "poweroff"].includes(entry.target)) {
+                tryCompare(session, "confirming", true)
+                const cancel = findChild(session.contentItem, "sessionCancel")
+                const confirm = findChild(session.contentItem, "sessionConfirm")
+                tryCompare(cancel, "activeFocus", true)
+                compare(confirm.text, entry.title)
+                keyClick(Qt.Key_Return)
+                compare(session.confirming, false)
+                compare(session.feedback, "")
+            }
+        }
+        compare(dispatched, available.map(entry => entry.target))
+
+        preview.togglePanel("archMenu")
+        tryCompare(menu, "opened", true)
+        menu.openEntry(2)
+        const list = findChild(menu.contentItem, "archMenuList")
+        list.currentIndex = 1
+        keyClick(Qt.Key_A)
+        compare(list.currentIndex, 0)
+        menu.close()
+        tryCompare(menu, "visible", false)
+
+        session.availableActions = ["logout", "poweroff"]
+        preview.togglePanel("session")
+        tryCompare(session, "opened", true)
+        const logout = findChild(session.contentItem, "sessionAction4")
+        const shutdown = findChild(session.contentItem, "sessionAction6")
+        const disabled = findChild(session.contentItem, "sessionAction5")
+        tryCompare(logout, "activeFocus", true)
+        verify(!disabled.enabled)
+        keyClick(Qt.Key_Down)
+        tryCompare(shutdown, "activeFocus", true)
+        keyClick(Qt.Key_Return)
+        const cancel = findChild(session.contentItem, "sessionCancel")
+        const confirm = findChild(session.contentItem, "sessionConfirm")
+        tryCompare(cancel, "activeFocus", true)
+        keyClick(Qt.Key_Right)
+        tryCompare(confirm, "activeFocus", true)
+        session.availableActions = ["logout"]
+        tryCompare(cancel, "activeFocus", true)
+        verify(!confirm.enabled)
+        session.finishConfirmation(true)
+        compare(session.feedback, "")
+        tryCompare(logout, "activeFocus", true)
+    }
+
     function test_menu_navigation_review(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
@@ -1294,7 +1363,7 @@ TestCase {
         const confirm = findChild(session.contentItem, "sessionConfirm")
         preview.togglePanel("session")
         tryCompare(first, "activeFocus", true)
-        verify(!first.showFocusOutline)
+        compare(first.background.border.width, Appearance.ShellStyle.focusStroke)
         compare(first.textPixelSize, 14)
         if (data.height >= 600) {
             const scroll = findChild(session.contentItem, "sessionScroll")
@@ -1309,6 +1378,8 @@ TestCase {
         tryVerify(() => confirm.mapToItem(session.contentItem, 0, confirm.height).y <= session.contentItem.height + 1)
         keyClick(Qt.Key_Right)
         tryCompare(confirm, "activeFocus", true)
+        compare(confirm.text, "Desligar")
+        compare(confirm.background.border.width, Appearance.ShellStyle.focusStroke)
         keyClick(Qt.Key_Left)
         tryCompare(cancel, "activeFocus", true)
         keyClick(Qt.Key_Left)

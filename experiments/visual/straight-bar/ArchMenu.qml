@@ -54,7 +54,7 @@ Popup {
             { title: qsTr("Proteção de tela"), glyph: Icons.screensaver, target: "screensaver", unavailable: menu.availableTargets === null },
             { title: qsTr("Bloquear"), glyph: Icons.lock, target: "lock", unavailable: menu.availableTargets === null },
             { title: qsTr("Suspender"), glyph: Icons.suspend, separator: true, target: "suspend", unavailable: menu.availableTargets === null },
-            { title: menu.availableTargets && !menu.availableTargets.includes("hibernate") ? qsTr("Hibernar · sem retomada") : qsTr("Hibernar"), glyph: Icons.hibernate, target: "hibernate", unavailable: menu.availableTargets === null },
+            { title: qsTr("Hibernar"), glyph: Icons.hibernate, target: "hibernate", unavailable: menu.availableTargets === null },
             { title: qsTr("Sair"), glyph: Icons.logout, separator: true, target: "logout", unavailable: menu.availableTargets === null },
             { title: qsTr("Reiniciar"), glyph: Icons.reboot, target: "reboot", unavailable: menu.availableTargets === null },
             { title: qsTr("Desligar"), glyph: Icons.poweroff, target: "poweroff", unavailable: menu.availableTargets === null }
@@ -62,10 +62,14 @@ Popup {
     ]
     readonly property var rootEntries: menuEntries
     function isAvailable(entry): bool {
-        return !entry.unavailable && (!!entry.children || availableTargets === null || availableTargets.includes(entry.target))
+        return !!entry && !entry.unavailable
+            && (!!entry.children || availableTargets === null || availableTargets.includes(entry.target))
+    }
+    function initialLetter(text: string): string {
+        return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().charAt(0)
     }
     readonly property var entries: groupIndex < 0 ? rootEntries : rootEntries[groupIndex].children
-    readonly property int preferredWidth: 308
+    readonly property int preferredWidth: captureMode ? 308 : 320
     readonly property int rowHeight: compact ? ShellStyle.compactMenuRowHeight : ShellStyle.menuRowHeight
     readonly property int groupGap: ShellStyle.inlineGap
     // Keep the window steady when switching between the root and submenus.
@@ -78,16 +82,20 @@ Popup {
     objectName: "archMenu"
     width: Math.min(preferredWidth, (parent?.width ?? preferredWidth + 16) - 16)
     height: Math.min(preferredHeight, (parent?.height ?? preferredHeight + 16) - 16)
-    padding: ShellStyle.compactInset
+    padding: compact || captureMode || width < preferredWidth ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
     onAboutToShow: {
         groupIndex = -1
-        list.currentIndex = 0
+        list.moveAvailable(-1, 1)
         list.positionViewAtBeginning()
     }
     onOpened: list.forceActiveFocus()
+    onAvailableTargetsChanged: {
+        if (opened && !isAvailable(entries[list.currentIndex]))
+            list.moveAvailable(list.currentIndex, 1)
+    }
 
     function openEntry(index: int) {
         const entry = entries[index]
@@ -169,6 +177,7 @@ Popup {
                 Accessible.name: qsTr("Voltar")
                 onClicked: menu.goBack()
                 Keys.onReturnPressed: menu.goBack()
+                Keys.onEnterPressed: menu.goBack()
             }
 
             PanelTitle {
@@ -199,6 +208,7 @@ Popup {
             Keys.onReturnPressed: menu.openEntry(currentIndex)
             Keys.onEnterPressed: menu.openEntry(currentIndex)
             Keys.onRightPressed: menu.openEntry(currentIndex)
+            Keys.onSpacePressed: menu.openEntry(currentIndex)
             Keys.onUpPressed: moveAvailable(currentIndex, -1)
             Keys.onDownPressed: moveAvailable(currentIndex, 1)
             Keys.onPressed: event => {
@@ -213,11 +223,11 @@ Popup {
                 if (event.text.length !== 1 || event.text.toUpperCase() === event.text.toLowerCase()
                         || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
                     return
-                const initial = event.text.toLocaleLowerCase()
+                const initial = menu.initialLetter(event.text)
                 for (let step = 1; step <= count; ++step) {
                     const index = (currentIndex + step + count) % count
                     const entry = menu.entries[index]
-                    if (menu.isAvailable(entry) && entry.title.toLocaleLowerCase().startsWith(initial)) {
+                    if (menu.isAvailable(entry) && menu.initialLetter(entry.title) === initial) {
                         currentIndex = index
                         event.accepted = true
                         return
@@ -242,6 +252,7 @@ Popup {
                         return
                     }
                 }
+                currentIndex = -1
             }
 
             function revealSelection() {
@@ -254,6 +265,7 @@ Popup {
                 id: entryRow
                 required property int index
                 required property var modelData
+                readonly property bool available: menu.isAvailable(modelData)
                 width: list.width
                 height: menu.rowHeight + (modelData.separator ? menu.groupGap : 0)
                 Rectangle {
@@ -276,15 +288,23 @@ Popup {
                     iconFamily: menu.iconFamily
                     text: entryRow.modelData.title
                     glyph: entryRow.modelData.glyph
-                    showFocusOutline: false
-                    trailing: !menu.isAvailable(entryRow.modelData) ? (entryRow.modelData.unavailable ? qsTr("Em breve") : qsTr("Indisponível"))
+                    enabled: entryRow.available
+                    textColor: enabled ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
+                    glyphColor: enabled ? DesktopTheme.colors.accent : DesktopTheme.colors.muted
+                    trailingColor: enabled && entryRow.modelData.children ? DesktopTheme.colors.accent
+                        : selected ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
+                    trailing: !enabled ? (entryRow.modelData.unavailable && !entryRow.modelData.target
+                        ? qsTr("Em breve") : qsTr("Indisponível"))
                         : entryRow.modelData.children ? "›"
                         : menu.showPreviewShortcuts || menu.packageTargets.includes(entryRow.modelData.target)
                         ? entryRow.modelData.shortcut ?? "" : ""
                     trailingPixelSize: entryRow.modelData.children ? ShellStyle.iconSize : ShellStyle.captionSize
-                    selected: entryRow.ListView.isCurrentItem
-                    opacity: menu.isAvailable(entryRow.modelData) ? 1 : 0.5
+                    selected: enabled && entryRow.ListView.isCurrentItem
+                    emphasizeSelection: true
+                    outlineFocused: list.activeFocus && selected
                     focusPolicy: Qt.NoFocus
+                    Accessible.role: Accessible.MenuItem
+                    Accessible.description: trailing === "›" ? qsTr("Abrir submenu") : trailing
                     onClicked: menu.openEntry(entryRow.index)
                 }
             }
