@@ -1,4 +1,25 @@
-# Current task — Wi-Fi guest action and pointer contrast
+# Current task — Volume application controls and focus
+
+- **Round** `volume-application-controls`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `24e0777` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Reproduce per-stream focus loss during fixture inventory changes and add inert preview mute.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Make the standalone application mute controls behave like the live
+controls with inert levels and stable sample identities. Keep the focused
+slider or mute button across playback list refreshes and reordering.
+Return focus to Applications when a focused stream disappears. Exercise
+duplicate app names, compact scrolling and independent levels. Preserve
+the existing PipeWire commands and verify normal Wayland panel geometry.
+
+# Previous round — Wi-Fi guest action and pointer contrast
 
 - **Round** `wifi-portal-and-primary-action`
 - **Status** Compact guest layout and primary action contrast verified.
