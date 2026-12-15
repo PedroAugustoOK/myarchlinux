@@ -1,4 +1,26 @@
-# Current task — Bluetooth pairing and long device details
+# Current task — Wi-Fi hidden and institutional preview
+
+- **Round** `wifi-hidden-and-institutional-preview`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `f8bd7e4` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Verify hidden-network security controls and institution-specific guidance at compact width.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Expose the existing hidden-network security choices and password validation
+in the standalone preview. Preserve the exact SSID, show the selected
+security on the inert saved row, and clear the sample secret on submission
+or departure. Distinguish eduroam guidance from other 802.1X profiles.
+Make the institutional link demonstrable in the standalone preview and
+preserve its native behavior. Verify name and secret validation, focus,
+compact geometry and existing portal actions. Use private fixtures only.
+
+# Previous round — Bluetooth pairing and long device details
 
 - **Round** `bluetooth-pairing-focus-and-details`
 - **Status** Bluetooth details and pairing focus verified with synthetic devices.
