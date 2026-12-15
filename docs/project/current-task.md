@@ -1,4 +1,25 @@
-# Current task — Rounded controls in the visual laboratory
+# Current task — Selected-row contrast review
+
+- **Round** `selected-row-contrast-review`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `7db477989fd4ff435713bf7e8e493cf9362950e1` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Verify selected caption and focus contrast against all six curated palettes.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Use the repository theme review to compare existing palettes, then check
+the roles actually used on selected controls. Resolve measured small-text
+gaps by applying the existing foreground role to selected captions and
+active profile names. Retain the selection fill, accent markers and focus
+outlines. Verify at compact sizes and in the curated light and dark variants.
+The reviewed notebook rollout remains a separate staged revision.
+
+# Previous round — Rounded controls in the visual laboratory
 
 - **Round** `rounded-core-controls-preview`
 - **Status** Both preview geometries verified. The notebook rollout is awaiting local authentication.
