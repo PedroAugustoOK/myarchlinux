@@ -1,4 +1,25 @@
-# Current task — Clipboard preview action parity
+# Current task — Status hint geometry and pointer handoff
+
+- **Round** `status-hint-geometry-review`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `abe5e1e46e42d4bbb06d6332e091bfa8b5a86d45` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Compare status hint layout and pointer transitions in the standalone and private native shells.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Use the shell font in native status hints and keep the first line visible
+when output height constrains multiline status text. Preserve hover delay,
+plain text and the click-through surface. Verify wrapping and bounds in Qt,
+then exercise pointer entry, status changes and dismissal at fractional
+scale with an isolated virtual pointer. Record actual native evidence
+without using the notebook's pointer or private network names.
+
+# Previous round — Clipboard preview action parity
 
 - **Round** `clipboard-preview-action-parity`
 - **Status** Standalone clipboard clear and compact footer verified.
@@ -69,7 +90,8 @@ verify Escape and Keep cancellation, and an inert live-style backend
 verifies that confirmation dispatches exactly once and leaves recent
 entries available. The private Wayland notification fixture passed the
 D-Bus, reload, fullscreen and history checks at four output scales.
-QML lint and whitespace checks passed.
+QML lint and whitespace checks passed. An exact-revision checkout finished
+the 177-test suite with the two recorded Island failures and three skips.
 
 # Previous round — Transient notification readability
 
