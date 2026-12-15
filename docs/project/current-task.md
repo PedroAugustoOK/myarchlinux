@@ -1,4 +1,24 @@
-# Current task — Volume application controls and focus
+# Current task — Calendar day across month navigation
+
+- **Round** `calendar-month-navigation`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `4077f58` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Reproduce January to February to March navigation with the selected day at the end of the month.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Preserve the chosen day through repeated month changes and clamp only the
+displayed date within a shorter month. A deliberate day move, date click
+or Today starts a new day choice. Preserve the selected row and visible
+keyboard focus at compact height. Verify leap and common years, keyboard
+and header routes, and leaving or reopening the panel.
+
+# Previous round — Volume application controls and focus
 
 - **Round** `volume-application-controls`
 - **Status** Application audio focus and inert mute verified.
