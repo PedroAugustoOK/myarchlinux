@@ -60,10 +60,10 @@ delivery and a disposable launcher entry. The overall 178-test run carried
 the same two historical Island notification failures and three skips.
 Both straight-bar suites passed in that run.
 
-The notebook remains on reviewed deployment `e31883a`. A read-only
-comparison confirmed all 23 files from that rollout. Later design rounds
-are published as laboratory changes. The
-[deployment record](../../project/current-task.md#previous-round--deploy-the-reviewed-shell-redesign)
+The notebook uses reviewed deployment `e31883a` as its baseline, with a
+selective update for the corner-style menu and controls. The
+[latest rollout record](../../project/current-task.md) details that
+update. The [original deployment record](../../project/current-task.md#previous-round--deploy-the-reviewed-shell-redesign)
 links the previous installed snapshot and records rollback verification.
 
 ## Repeat the review

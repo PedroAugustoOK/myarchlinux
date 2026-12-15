@@ -25,7 +25,8 @@ style, and switching styles preserves the current palette and wallpaper.
 To return to the compositor radius, remove the `cornerStyle` entry while
 the MyArch session is stopped.
 
-[The corner control in both styles](appearance-corners.png)
+[The corner control in both styles](appearance-corners.png) ·
+[The installed notebook selector](appearance-corners-notebook.png)
 
 The paired dark captures show the launcher, volume and brightness OSD.
 The compact light pair shows the launcher and OSD at 320 × 220.

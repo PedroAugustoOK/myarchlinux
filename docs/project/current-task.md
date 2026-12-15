@@ -1,11 +1,12 @@
 # Current task — Notebook corner style rollout
 
 - **Round** `notebook-corner-style-rollout`
-- **Status** Installation plan published for the reviewed selector.
+- **Status** Corner selector deployed and verified on the notebook.
 - **Comparison base** Installed shell files matching `e31883a`.
 - **Source revisions** Selector `db80e85` and shared Rounded control geometry `7db4779`.
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Stage and verify the exact notebook candidate in private Wayland.
+- **Published plan** `7d5d3ee` on `main`
+- **Delivery** The commit publishing this rollout record on `main`.
+- **Next action** Record owner feedback on the selected corner style during daily use.
 
 ## Owner instruction and authorization
 
@@ -24,6 +25,34 @@ routing, both styles, setting persistence, reload and rollback in a
 private compositor. Exchange the notebook shell with administrative
 authorization, wait for stable IPC after reload and confirm panel
 navigation. Record the verified files and recovery path.
+
+## Deployment, verification and recovery
+
+The notebook received 11 updated QML files. The deployment patches combined
+the native corner selector from `db80e85` with shared Rounded geometry
+from `7db4779` on top of the verified `e31883a` files. A post-install
+comparison matched the 11 candidate hashes and all 179 other entries in
+the original directory. The user's corner preference and active palette
+matched the pre-install values.
+
+The candidate in private Wayland passed the atomic exchange, rollback and
+reapplication. It exercised both styles through the menu, persisted both
+choices, reloaded with Rounded, and passed checks for the 18 panels and
+launcher at four scales with a second rotated output. The notebook
+reloaded, settled on its existing palette and opened the launcher.
+The compositor diagnostics were unchanged. A clipped live capture showed
+**Aparência → Cantos** with Sharp active.
+[Notebook menu capture](../visual/straight-bar/appearance-corners-notebook.png)
+
+The previous shell is saved at
+`/usr/local/share/myarchlinux/design-backups/corner-style-2zk_bxcu/straight-bar`.
+The 11 affected files in that snapshot match their pre-install hashes.
+Compare later edits before using the
+[atomic exchange procedure](../visual/straight-bar/themes/theme-system.md#validation-and-recovery)
+with that snapshot's parent and `names = ('straight-bar',)`. Verify the
+shell IPC and launcher after it settles. The corner preference is stored
+separately in the user's MyArch settings, with recovery described in the
+[appearance guide](../visual/straight-bar/visual-coherence.md#rounded-control-preview).
 
 # Previous round — Appearance corner style selector
 

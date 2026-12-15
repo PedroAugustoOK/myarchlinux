@@ -6,10 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-- **Reviewed shell on the notebook.** The 23 installed files match
-  `e31883a`. The [deployment record](docs/project/current-task.md#previous-round--deploy-the-reviewed-shell-redesign)
-  includes live panel checks and the rollback snapshot. The owner verified
-  household Wi-Fi and the launcher.
+- **Reviewed shell on the notebook.** The `e31883a` rollout is the
+  installed baseline, with a selective corner-style update in 11 QML
+  files. The [active round](docs/project/current-task.md) records the live
+  checks and rollback snapshot. The owner previously verified household
+  Wi-Fi and the launcher.
 
 - **Current laboratory.** The [cross-shell review](docs/visual/straight-bar/redesign-review.md#december-handoff-review)
   covers 22 panels and the launcher in all six curated variants, two sizes
@@ -42,8 +43,8 @@ maps the design, tests and evidence.
   [paired preview](docs/visual/straight-bar/visual-coherence.md#rounded-control-preview)
   shows the rounded control treatment.
 
-- **Corner style selector.** **Aparência → Cantos** switches the laboratory
-  shell between Sharp and Rounded. The native session retains the preference
+- **Corner style selector.** **Aparência → Cantos** switches the
+  notebook shell and preview between Sharp and Rounded. The native session retains the preference
   across reloads. [Menu and geometry reference](docs/visual/straight-bar/visual-coherence.md#rounded-control-preview)
 
 ### Earlier project milestones
