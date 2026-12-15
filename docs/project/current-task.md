@@ -1,10 +1,11 @@
 # Current task — Cross-shell fixture review
 
 - **Round** `shell-fixture-review`
-- **Status** Plan published for the visual laboratory.
+- **Status** Cross-shell fixture review complete. Physical acceptance is open.
 - **Comparison base** `438061bd07cde7c8a3b1d1fc577f6c29a559fbca` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Measure panel entry, escape and window bounds across the curated theme pairs and both preview sizes.
+- **Published plan** `fcd907b81ccf29e1605c14eda86cf28cb21a5464` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Use the physical acceptance matrix to review notebook interaction, starting with Wi-Fi guest and institutional access when a suitable network is available. In the laboratory, reproduce any owner findings at the matching scale.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,27 @@ coverage and compare a small set of representative captures. Fix a bounded
 in-scope issue if found and repeat the affected checks. Summarize which
 workflows still need a physical session and publish the checkpoint before
 the current five-hour window renews.
+
+## Result and verification
+
+The [review matrix](../visual/straight-bar/redesign-review.md) covers 22
+standalone panels and the launcher across six curated variants at 1100 × 620
+and 320 × 220, for 276 checks. Each profile also exercised package review focus
+and the shutdown confirmation return path. The compact capture menu now fits
+all four choices and captions at 320 × 220. The final matrix passed after the
+adjustment. The focused Qt suite passed 99 cases, including the compact row
+bounds regression. QML lint and whitespace checks passed.
+
+Private Wayland verified 18 panels and launcher placement at scales
+1, 1.25, 1.5 and 2, plus output rotation. The completed 177-test run on
+the review base reproduced the two recorded Island notification failures
+and three skips. The full-suite repeat for the compact capture adjustment
+received SIGTERM during the Island preview. The focused suite, visual
+matrix and private Wayland checks ran on the adjusted revision.
+
+Institutional Wi-Fi, captive portals, real application notifications and
+tray items, recording and notebook hardware remain in the physical
+acceptance queue.
 
 # Previous round — Status tray redesign
 
@@ -53,7 +75,8 @@ The focused Qt preview passed all 98 cases, including asynchronous population,
 disabled rows, right-click, keyboard menus, fixture activation and inventory
 reorder. Lint and whitespace checks passed. Private Wayland covered 18
 panels and the launcher at scales 1, 1.25, 1.5 and 2, including the tray
-and output rotation. The full suite was still running at this checkpoint.
+and output rotation. The full 177-test suite reproduced the two recorded
+Island notification failures and three skips.
 
 # Previous round — Power and level feedback redesign
 

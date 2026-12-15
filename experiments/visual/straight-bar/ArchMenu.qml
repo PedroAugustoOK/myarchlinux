@@ -70,13 +70,16 @@ Popup {
     }
     readonly property var entries: groupIndex < 0 ? rootEntries : rootEntries[groupIndex].children
     readonly property int preferredWidth: 320
-    readonly property int rowHeight: captureMode ? (compact ? 36 : 46)
+    readonly property bool compactCapture: captureMode && compact
+    readonly property int rowHeight: captureMode ? (compact ? 38 : 46)
         : compact ? ShellStyle.compactMenuRowHeight : ShellStyle.menuRowHeight
     readonly property int groupGap: ShellStyle.inlineGap
-    readonly property int headingGap: captureMode && compact ? 6 : ShellStyle.inlineGap
+    readonly property int headingHeight: compactCapture ? 26 : ShellStyle.headingHeight
+    readonly property int headingGap: compactCapture ? 4 : ShellStyle.inlineGap
+    readonly property int rowGap: compactCapture ? 1 : ShellStyle.rowGap
     // Keep the window steady when switching between the root and submenus.
-    readonly property int preferredHeight: 2 * padding + ShellStyle.headingHeight + headingGap
-        + rootEntries.length * rowHeight + (rootEntries.length - 1) * ShellStyle.rowGap
+    readonly property int preferredHeight: 2 * padding + headingHeight + headingGap
+        + rootEntries.length * rowHeight + (rootEntries.length - 1) * rowGap
         + rootEntries.filter(entry => entry.separator).length * groupGap
     property bool compact: (parent?.height ?? 600) < 260
     property int groupIndex: -1
@@ -84,7 +87,7 @@ Popup {
     objectName: "archMenu"
     width: Math.min(preferredWidth, (parent?.width ?? preferredWidth + 16) - 16)
     height: Math.min(preferredHeight, (parent?.height ?? preferredHeight + 16) - 16)
-    padding: captureMode && compact ? 10
+    padding: compactCapture ? 9
         : compact || captureMode || width < preferredWidth ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
@@ -189,6 +192,7 @@ Popup {
             PanelTitle {
                 objectName: "archMenuHeading"
                 Layout.fillWidth: true
+                implicitHeight: menu.headingHeight
                 title: menu.groupIndex < 0 ? (menu.captureMode ? qsTr("Captura") : "MyArch")
                     : menu.rootEntries[menu.groupIndex].title
                 glyph: menu.captureMode ? Icons.capture : ""
@@ -204,7 +208,7 @@ Popup {
             Layout.fillWidth: true
             Layout.fillHeight: true
             model: menu.entries
-            spacing: ShellStyle.rowGap
+            spacing: menu.rowGap
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             highlightMoveDuration: 0
@@ -290,7 +294,7 @@ Popup {
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     height: menu.rowHeight
-                    topPadding: menu.captureMode && menu.compact ? 2 : 4
+                    topPadding: menu.compactCapture ? 2 : 4
                     bottomPadding: topPadding
                     fontFamily: menu.fontFamily
                     iconFamily: menu.iconFamily

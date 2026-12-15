@@ -12,10 +12,14 @@ TestCase {
         return [ { tag: "wide", width: 1100 }, { tag: "compact", width: 320 } ]
     }
 
-    function test_capture_menu() {
+    function test_capture_menu_data() {
+        return test_wireless_data()
+    }
+
+    function test_capture_menu(data) {
         const windowComponent = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(windowComponent.status, Component.Ready, windowComponent.errorString())
-        const preview = createTemporaryObject(windowComponent, test, { width: 800, height: 600 })
+        const preview = createTemporaryObject(windowComponent, test, { width: data.width, height: data.height })
         verify(preview)
         preview.requestActivate()
         tryCompare(preview, "active", true)
@@ -27,6 +31,10 @@ TestCase {
         tryCompare(menu, "opened", true)
         const captureList = findChild(menu.contentItem, "archMenuList")
         tryCompare(captureList, "activeFocus", true)
+        tryVerify(() => {
+            const last = captureList.itemAtIndex(3)
+            return last && last.mapToItem(captureList, 0, last.height).y <= captureList.height + 1
+        })
         keyClick(Qt.Key_Down)
         tryCompare(captureList, "currentIndex", 1)
         keyClick(Qt.Key_Down)

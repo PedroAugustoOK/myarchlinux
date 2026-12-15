@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Cross-shell design review.** The [review matrix](docs/visual/straight-bar/redesign-review.md)
+  verified 22 panels and the launcher in six curated themes and two preview
+  sizes. Physical acceptance remains open for the workflows listed there.
+
 - **Status tray design.** The [tray preview](docs/visual/straight-bar/status-icons.md#status-tray-refinement)
   exercises keyboard navigation, menu access and unavailable items with an
   inert example. Real StatusNotifier menus remain attached to their rows.

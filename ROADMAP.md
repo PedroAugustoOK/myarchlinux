@@ -39,7 +39,9 @@ have an inert preview and controller state views. The
 and [level OSD](docs/visual/straight-bar/osd/README.md#level-feedback-refinement)
 keep status and errors readable. The
 [status tray](docs/visual/straight-bar/status-icons.md#status-tray-refinement)
-has keyboard controls and inert examples. Continue with cross-shell review. The
+has keyboard controls and inert examples. The
+[cross-shell review](docs/visual/straight-bar/redesign-review.md) records
+the curated fixture tests and the physical acceptance queue. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 

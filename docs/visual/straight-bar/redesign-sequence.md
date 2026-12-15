@@ -22,8 +22,9 @@ It now includes [capture and recording](capture.md#capture-and-recording-refinem
 [Power](power/README.md#power-panel-refinement) and
 [level feedback](osd/README.md#level-feedback-refinement) extend the same
 patterns to hardware controls. The [status tray](status-icons.md#status-tray-refinement)
-adds keyboard navigation and explicit menu availability. Continue with
-consistency review across the redesigned surfaces.
+adds keyboard navigation and explicit menu availability. The
+[cross-shell review](redesign-review.md) records compact and wide coverage
+and the remaining physical checks.
 
 | Pass | Work | Review |
 | --- | --- | --- |
