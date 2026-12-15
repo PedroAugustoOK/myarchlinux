@@ -20,14 +20,15 @@ Button {
     property color glyphColor: DesktopTheme.colors.accent
     property int trailingPixelSize: 17
     property bool selected: false
+    property bool primaryAction: false
     property bool emphasizeSelection: false
     property bool showFocusOutline: true
     property bool outlineFocused: activeFocus
-    property color focusOutlineColor: DesktopTheme.colors.accent
+    property color focusOutlineColor: primaryAction ? DesktopTheme.colors.frame : DesktopTheme.colors.accent
     property color detailColor: selected ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
-    property color textColor: DesktopTheme.colors.foreground
+    property color textColor: primaryAction ? DesktopTheme.colors.frame : DesktopTheme.colors.foreground
     property color trailingColor: DesktopTheme.colors.accent
-    property color fill: "transparent"
+    property color fill: primaryAction ? DesktopTheme.colors.accent : "transparent"
 
     implicitHeight: detail ? 42 : 32
     topPadding: 4
@@ -37,9 +38,14 @@ Button {
 
     background: Rectangle {
         radius: ShellStyle.controlRadius
-        color: row.selected ? DesktopTheme.colors.selected : row.down || row.hovered ? DesktopTheme.colors.tile : row.fill
+        color: row.selected ? DesktopTheme.colors.selected
+            : !row.primaryAction && (row.down || row.hovered) ? DesktopTheme.colors.tile : row.fill
         border.color: row.focusOutlineColor
-        border.width: row.outlineFocused && row.showFocusOutline ? ShellStyle.focusStroke : 0
+        border.width: {
+            if ((row.outlineFocused && row.showFocusOutline) || (row.primaryAction && row.down))
+                return ShellStyle.focusStroke
+            return row.primaryAction && row.enabled && row.hovered ? 1 : 0
+        }
 
         Rectangle {
             objectName: "radioSelectionMarker"

@@ -1,10 +1,11 @@
 # Current task — Wi-Fi guest action and pointer contrast
 
 - **Round** `wifi-portal-and-primary-action`
-- **Status** Plan published for the visual laboratory.
+- **Status** Compact guest layout and primary action contrast verified.
 - **Comparison base** `9c835f7` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Reproduce the compact portal clipping and measure the primary action during pointer hover and press.
+- **Published plan** `343a2d7` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Exercise per-application mute in the volume preview and observe focus while playback streams refresh.
 
 ## Owner instruction and authorization
 
@@ -19,6 +20,27 @@ readable through hover, press and focus with all six curated variants.
 Verify pointer and keyboard paths in the compressed preview and run private
 Wayland geometry checks. Native portal discovery and dispatch keep their
 existing adapters.
+
+## Result and verification
+
+The guest sign-in status sits under the Wi-Fi heading, and the portal button
+leads the scrollable area. Initial focus leaves the viewport at its origin
+at 320 by 220. The recheck and the connected row remain available with Tab
+and scrolling. The connection row continues to open network details.
+
+The previous shared hover and press style paired the frame-colored label
+with the tile, which gives 1.05:1 to 1.20:1 across the curated palettes.
+The Wi-Fi primary actions retain their accent fill through hover and press,
+and use the frame-colored border for interaction. Their label and focus
+contrast range is 4.62:1 to 7.63:1. The same role covers hidden-network and
+connection actions.
+
+All 104 Qt cases passed, including measured hover, press and focus with
+each curated variant, compact portal focus without initial scrolling, and
+recheck dispatch to the synthetic backend. QML lint and whitespace checks
+passed. The private Wayland run covered four scales, 18 panels, the launcher
+and rotation. A real guest network remains open for physical acceptance.
+[Before and after at 320 by 220](../visual/straight-bar/wireless/portal-compact-refinement.png)
 
 # Previous round — Theme-authoring compact review
 

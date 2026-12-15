@@ -41,7 +41,9 @@ The 320 px window keeps the radio control in the header and hidden-network
 and institutional access in a fixed footer. The network list scrolls between
 them. Rows show security, saved status and signal when available. The connected
 row opens the details. A guest portal gives the browser action priority, with
-an explicit recheck and per-family connectivity in details. Addresses, gateways
+an explicit recheck and per-family connectivity in details. At compact
+height, the sign-in status sits in the header and the portal action starts
+the scrolling body. The action remains readable on hover and press. Addresses, gateways
 and link DNS wrap and can be selected. The short disconnected, disabled and
 hardware-blocked states explain the next available action in context.
 
@@ -67,7 +69,8 @@ demo. The repository preview covers the existing NetworkManager controls. An
 institutional profile comes from the institution, and profiles outside the
 device's available-network model need separate management. Real captive portal
 sign-in and institutional association remain acceptance tasks.
-[Compact hidden-network and eduroam fixtures](hidden-eduroam-preview.png)
+[Compact hidden-network and eduroam fixtures](hidden-eduroam-preview.png) ·
+[Guest portal before and after at compact height](portal-compact-refinement.png)
 [Quickshell network device model](https://quickshell.org/docs/v0.3.2/types/Quickshell.Networking/NetworkDevice/)
 
 ## Connectivity pilot

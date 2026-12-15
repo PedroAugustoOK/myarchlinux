@@ -12,7 +12,9 @@ maps the design, tests and evidence.
 
 - **Wi-Fi setup preview.** The [wireless reference](docs/visual/straight-bar/wireless/README.md#redesigned-wi-fi-window)
   exercises hidden-network security, exact SSID handling and distinct
-  eduroam and other institutional guidance with inert data.
+  eduroam and other institutional guidance with inert data. The compact
+  guest portal opens with its action visible and preserves label contrast
+  through hover, press and focus.
 
 - **Bluetooth detail review.** The [compact pairing fixture](docs/visual/straight-bar/wireless/README.md#bluetooth-refinement)
   covers long device names, prompt ownership and return focus.

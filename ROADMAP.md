@@ -64,7 +64,8 @@ and eduroam guidance at 320 by 220.
 The [Wi-Fi window redesign](docs/visual/straight-bar/wireless/README.md#redesigned-wi-fi-window)
 is available for visual review with simulated guest sign-in, hidden-network
 entry with security and passphrase checks, and institutional onboarding
-guidance for eduroam and other 802.1X networks. Physical portal and
+guidance for eduroam and other 802.1X networks. The guest action and
+its hover contrast are verified at compact height. Physical portal and
 institutional profile acceptance remain open.
 
 The [Wi-Fi study](docs/audits/2026-12-14-wifi-study.md) records the notebook

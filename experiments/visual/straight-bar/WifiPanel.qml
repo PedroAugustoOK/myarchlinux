@@ -15,6 +15,7 @@ RadioPanel {
     title: addingNetwork ? qsTr("Rede oculta") : institutionalHelp ? qsTr("Wi-Fi institucional")
         : selectedNetwork ? displayName(selectedNetwork) : radioName
     subtitle: selectedNetwork ? networkDescription(selectedEntry)
+        : !showBack && portalRequired ? connectivityStatus
         : !showBack && (networkStatus?.wired?.length ?? 0) > 0 ? qsTr("Ethernet conectada") : ""
     glyph: Icons.wifi
     disabledGlyph: "\ue648"
@@ -397,35 +398,6 @@ RadioPanel {
     body: ColumnLayout {
         spacing: ShellStyle.inlineGap
 
-        PanelButton {
-            id: connectedRow
-            objectName: "wifiConnection"
-            Layout.fillWidth: true
-            Layout.preferredHeight: wifi.networkRowHeight
-            visible: !wifi.showBack && wifi.connectedNetwork !== ""
-            text: wifi.displayName(wifi.connectedNetwork)
-            detail: wifi.connectivityStatus && wifi.connectivity?.state !== "full" ? wifi.connectivityStatus : wifi.connectionSummary
-            detailColor: wifi.foreground
-            glyph: Icons.wifi
-            trailing: "›"
-            selected: true
-            emphasizeSelection: true
-            Accessible.description: detail + ". " + qsTr("Abrir detalhes da conexão")
-            onClicked: wifi.showNetwork(wifi.connectedNetwork, wifi.keyFor(wifi.currentEntry))
-
-            Connections {
-                target: wifi
-                function onOpened() {
-                    if (connectedRow.visible && !wifi.connectivity?.portalUrl)
-                        connectedRow.forceActiveFocus()
-                }
-                function onOverviewFocusRequested(key, fromAddForm, fromInstitutionalHelp) {
-                    if (connectedRow.visible && key === wifi.keyFor(wifi.currentEntry) && !wifi.connectivity?.portalUrl)
-                        connectedRow.forceActiveFocus()
-                }
-            }
-        }
-
         ColumnLayout {
             Layout.fillWidth: true
             visible: wifi.featuredConnected && !wifi.addingNetwork && !wifi.institutionalHelp
@@ -445,8 +417,7 @@ RadioPanel {
                 visible: !!wifi.connectivity?.portalUrl
                 enabled: wifi.networkStatus?.openingPortal !== true
                 text: enabled ? qsTr("Abrir portal de acesso") : qsTr("Abrindo portal…")
-                fill: wifi.accent
-                textColor: DesktopTheme.colors.frame
+                primaryAction: true
                 trailing: "↗"
                 trailingColor: textColor
                 onClicked: wifi.requestPortal()
@@ -474,6 +445,36 @@ RadioPanel {
                 text: !wifi.networkStatus ? qsTr("Simular login concluído")
                     : enabled ? qsTr("Verificar acesso à internet") : qsTr("Verificando acesso…")
                 onClicked: wifi.recheck()
+            }
+        }
+
+        PanelButton {
+            id: connectedRow
+            objectName: "wifiConnection"
+            Layout.fillWidth: true
+            Layout.preferredHeight: wifi.networkRowHeight
+            visible: !wifi.showBack && wifi.connectedNetwork !== ""
+            text: wifi.displayName(wifi.connectedNetwork)
+            detail: wifi.connectivityStatus && !wifi.portalRequired && wifi.connectivity?.state !== "full"
+                ? wifi.connectivityStatus : wifi.connectionSummary
+            detailColor: wifi.foreground
+            glyph: Icons.wifi
+            trailing: "›"
+            selected: true
+            emphasizeSelection: true
+            Accessible.description: detail + ". " + qsTr("Abrir detalhes da conexão")
+            onClicked: wifi.showNetwork(wifi.connectedNetwork, wifi.keyFor(wifi.currentEntry))
+
+            Connections {
+                target: wifi
+                function onOpened() {
+                    if (connectedRow.visible && !wifi.connectivity?.portalUrl)
+                        connectedRow.forceActiveFocus()
+                }
+                function onOverviewFocusRequested(key, fromAddForm, fromInstitutionalHelp) {
+                    if (connectedRow.visible && key === wifi.keyFor(wifi.currentEntry) && !wifi.connectivity?.portalUrl)
+                        connectedRow.forceActiveFocus()
+                }
             }
         }
 
@@ -608,8 +609,8 @@ RadioPanel {
                     visible: wifi.featuredConnected || wifi.selectedEntry?.supported !== false
                     enabled: !wifi.busy && (!wifi.enteringPassword || passwordField.acceptable)
                     text: wifi.featuredConnected ? qsTr("Desconectar") : wifi.busy ? qsTr("Conectando…") : qsTr("Conectar")
-                    fill: wifi.featuredConnected ? wifi.raised : wifi.accent
-                    textColor: wifi.featuredConnected ? wifi.foreground : DesktopTheme.colors.frame
+                    primaryAction: !wifi.featuredConnected
+                    fill: primaryAction ? wifi.accent : wifi.raised
                     textAlignment: Text.AlignHCenter
                     Accessible.description: !enabled && wifi.enteringPassword && !wifi.busy ? qsTr("Informe uma senha válida.") : ""
                     onClicked: {
@@ -810,8 +811,7 @@ RadioPanel {
                 Layout.fillWidth: true
                 enabled: hiddenForm.ready
                 text: wifi.busy ? qsTr("Conectando…") : wifi.networkStatus ? qsTr("Conectar") : qsTr("Adicionar à prévia")
-                fill: wifi.accent
-                textColor: DesktopTheme.colors.frame
+                primaryAction: true
                 textAlignment: Text.AlignHCenter
                 onClicked: hiddenForm.submit()
             }
@@ -898,10 +898,10 @@ RadioPanel {
     component PanelButton: RadioRow {
         fontFamily: wifi.fontFamily
         iconFamily: wifi.iconFamily
+        hoverEnabled: true
         textPixelSize: ShellStyle.textSize
         glyphPixelSize: 19
         glyphColor: selected ? wifi.accent : wifi.muted
-        focusOutlineColor: fill === wifi.accent ? DesktopTheme.colors.frame : wifi.accent
         implicitHeight: detail ? 40 : 34
         Keys.onReturnPressed: click()
         Keys.onEnterPressed: click()

@@ -8,6 +8,13 @@ TestCase {
     name: "StraightBarStyle"
     when: windowShown
 
+    function contrast(a, b) {
+        function linear(x) { return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4) }
+        function luminance(c) { return 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b) }
+        const first = luminance(a), second = luminance(b)
+        return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
+    }
+
     function test_preview_data() {
         return [ { tag: "wide", width: 1100 }, { tag: "compact", width: 320 } ]
     }
@@ -3681,7 +3688,7 @@ TestCase {
     function test_wifi_portal_actions() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
-        const preview = createTemporaryObject(component, test, { width: 640, height: 700 })
+        const preview = createTemporaryObject(component, test, { width: 320, height: 220 })
         preview.requestActivate()
         tryCompare(preview, "active", true)
         const backend = createTemporaryObject(wifiStatusFixture, test)
@@ -3693,12 +3700,18 @@ TestCase {
         tryCompare(wifi, "opened", true)
         const open = findChild(wifi.contentItem, "wifiOpenPortal")
         const check = findChild(wifi.contentItem, "wifiCheckConnectivity")
+        const connected = findChild(wifi.contentItem, "wifiConnection")
+        const viewport = findChild(wifi.contentItem, "wifiPanelScroll").contentItem
         const bar = findChild(preview, "topBar")
         verify(bar.wifiNeedsLogin)
         tryCompare(open, "activeFocus", true)
+        tryCompare(viewport, "contentY", 0)
+        tryVerify(() => open.mapToItem(viewport, 0, open.height).y <= viewport.height + 1)
+        verify(open.mapToItem(viewport, 0, 0).y < connected.mapToItem(viewport, 0, 0).y)
         keyClick(Qt.Key_Space)
         compare(backend.portalOpens, 1)
-        check.forceActiveFocus()
+        keyClick(Qt.Key_Tab)
+        tryCompare(check, "activeFocus", true)
         keyClick(Qt.Key_Space)
         compare(backend.connectivityChecks, 1)
         verify(!check.enabled)
@@ -3712,6 +3725,36 @@ TestCase {
         wifi.showNetwork("Connected test")
         tryCompare(check, "visible", true)
         verify(check.enabled)
+    }
+
+    function test_wifi_primary_action_pointer_contrast() {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test,
+                                              { width: 320, height: 220 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const wifi = preview.panels.wifi
+        wifi.demoConnection = "Visitantes Demo"
+        wifi.open()
+        tryCompare(wifi, "opened", true)
+        const open = findChild(wifi.contentItem, "wifiOpenPortal")
+        const previous = Appearance.DesktopTheme.current
+        for (const theme of ["lula-light", "oraculo-light", "veredas-light", "lula-dark", "oraculo-dark", "veredas-dark"]) {
+            Appearance.DesktopTheme.current = theme
+            mouseMove(preview.contentItem, 2, preview.height - 2)
+            verify(contrast(open.textColor, open.background.color) >= 4.5, theme + " at rest")
+            mouseMove(open, open.width / 2, open.height / 2)
+            tryCompare(open, "hovered", true)
+            verify(contrast(open.textColor, open.background.color) >= 4.5, theme + " hovered")
+            mousePress(open, open.width / 2, open.height / 2)
+            tryCompare(open, "down", true)
+            verify(contrast(open.textColor, open.background.color) >= 4.5, theme + " pressed")
+            mouseRelease(open, open.width / 2, open.height / 2)
+            tryCompare(open, "activeFocus", true)
+            verify(contrast(open.background.border.color, open.background.color) >= 3, theme + " focus")
+        }
+        Appearance.DesktopTheme.current = previous
+        verify(wifi.demoPortalOpened)
     }
 
     function test_status_panel_compact_widths() {
@@ -4450,14 +4493,6 @@ TestCase {
         const workspaces = findChild(preview, "workspaces")
         bar.activeWorkspace = 2
         bar.occupiedWorkspaces = [1, 2]
-        function luminance(c) {
-            function linear(x) { return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4) }
-            return 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b)
-        }
-        function ratio(a, b) {
-            const first = luminance(a), second = luminance(b)
-            return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
-        }
         const original = Appearance.DesktopTheme.current
         for (const name of ["lula-light", "oraculo-light", "veredas-light", "lula-dark", "oraculo-dark", "veredas-dark"]) {
             Appearance.DesktopTheme.current = name
@@ -4465,8 +4500,8 @@ TestCase {
             const selected = Qt.color(Appearance.DesktopTheme.colors.selected)
             for (const text of [date.color, logo.color, awake.indicatorColor, recording.color,
                                 bar.foreground, bar.emptyColor, bar.activeColor])
-                verify(ratio(text, background) >= 4.49, name + " bar " + text)
-            verify(ratio(bar.activeColor, selected) >= 4.49, name + " selected workspace")
+                verify(contrast(text, background) >= 4.49, name + " bar " + text)
+            verify(contrast(bar.activeColor, selected) >= 4.49, name + " selected workspace")
             tryVerify(() => workspaces.itemAtIndex(0) !== null)
             compare(workspaces.itemAtIndex(0).opacity, 1)
             compare(String(findChild(workspaces.itemAtIndex(0), "workspaceOccupiedLine").color), String(bar.emptyColor))
