@@ -15,6 +15,10 @@ Popup {
     readonly property bool useFixture: fixtureEnabled && !audio
     readonly property bool audioUnavailable: !useFixture && !audio
     readonly property bool muted: audio?.muted ?? (useFixture && fixtureMuted)
+    readonly property int preferredWidth: 320
+    readonly property bool compact: width < preferredWidth
+    readonly property int muteButtonWidth: 36
+    readonly property int sectionSpacing: compact ? ShellStyle.inlineGap : ShellStyle.sectionGap
     readonly property int preferredHeight: Math.ceil(padding * 2 + header.implicitHeight + ShellStyle.sectionGap + scroll.bodyHeight)
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color mutedText: DesktopTheme.colors.muted
@@ -38,9 +42,9 @@ Popup {
     signal initialFocusRequested()
 
     objectName: "volumePanel"
-    width: Math.min(320, parent.width - 16)
+    width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: width < 300 ? ShellStyle.compactInset : ShellStyle.panelInset
+    padding: compact ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -69,10 +73,10 @@ Popup {
             objectName: "volumeScroll"
             Layout.fillWidth: true
             Layout.fillHeight: true
-            revealFocus: panel.opened
+            revealFocus: panel.opened && availableHeight > 0
 
             body: ColumnLayout {
-                spacing: 10
+                spacing: panel.sectionSpacing
 
                 Connections {
                     target: panel
@@ -81,23 +85,31 @@ Popup {
                             output.focusLevel()
                         else if (input.available)
                             input.focusLevel()
+                        else if (output.canSelectDevice)
+                            output.focusDevice()
+                        else if (input.canSelectDevice)
+                            input.focusDevice()
+                        else if (appsButton.visible)
+                            appsButton.forceActiveFocus()
                     }
                 }
 
                 Rectangle {
                     objectName: "volumeUnavailable"
                     Layout.fillWidth: true
-                    implicitHeight: notice.implicitHeight + 20
+                    implicitHeight: notice.implicitHeight + 2 * ShellStyle.rowInset
                     color: panel.tile
                     visible: panel.audioUnavailable
 
                     Text {
                         id: notice
                         anchors.fill: parent
-                        anchors.margins: 10
+                        anchors.margins: ShellStyle.rowInset
                         text: qsTr("PipeWire indisponível")
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
                         font.family: panel.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: ShellStyle.captionSize
                         color: panel.mutedText
                     }
                 }
@@ -117,7 +129,6 @@ Popup {
                     muteObjectName: "volumeMute"
                     available: panel.useFixture || panel.audio?.outputAvailable === true
                     muted: panel.muted
-                    showMute: true
                     devices: panel.useFixture ? ["Fones Demo", "Alto-falantes Demo"] : panel.audio?.outputNames ?? []
                     deviceIndex: panel.useFixture ? panel.fixtureOutputIndex : panel.audio?.outputIndex ?? -1
                     level: panel.useFixture ? panel.fixtureOutputLevel : panel.audio?.outputVolume ?? 0
@@ -141,6 +152,8 @@ Popup {
                     }
                 }
 
+                PanelDivider { visible: !panel.audioUnavailable }
+
                 AudioSection {
                     id: input
 
@@ -156,7 +169,6 @@ Popup {
                     muteObjectName: "volumeInputMute"
                     available: panel.useFixture || panel.audio?.inputAvailable === true
                     muted: panel.useFixture ? panel.fixtureMicMuted : panel.audio?.inputMuted ?? false
-                    showMute: true
                     devices: panel.useFixture ? ["Microfone Demo", "Microfone USB Demo"] : panel.audio?.inputNames ?? []
                     deviceIndex: panel.useFixture ? panel.fixtureInputIndex : panel.audio?.inputIndex ?? -1
                     level: panel.useFixture ? panel.fixtureInputLevel : panel.audio?.inputVolume ?? 0
@@ -180,67 +192,77 @@ Popup {
                     }
                 }
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: 1
-                    visible: !panel.audioUnavailable
-                    color: DesktopTheme.colors.divider
-                }
+                PanelDivider { visible: !panel.audioUnavailable }
 
                 AudioButton {
+                    id: appsButton
                     objectName: "volumeApps"
                     Layout.fillWidth: true
                     visible: !panel.audioUnavailable
                     text: qsTr("Aplicativos")
-                    textPixelSize: 14
-                    implicitHeight: 40
-                    leftPadding: 0
-                    rightPadding: 0
+                    implicitHeight: panel.compact ? ShellStyle.compactResultRowHeight : ShellStyle.resultRowHeight
                     trailing: panel.showApps ? "▴" : "▾"
                     checkable: true
                     checked: panel.showApps
+                    selected: checked
+                    emphasizeSelection: true
+                    Accessible.description: checked ? qsTr("Recolher níveis por aplicativo") : qsTr("Mostrar níveis por aplicativo")
                     onClicked: panel.showApps = checked
                 }
 
                 ColumnLayout {
                     visible: !panel.audioUnavailable && panel.showApps
                     Layout.fillWidth: true
-                    spacing: 4
+                    spacing: ShellStyle.inlineGap
 
                     Text {
+                        Layout.fillWidth: true
                         visible: panel.applications.length === 0
                         text: qsTr("Nenhum aplicativo reproduzindo áudio")
                         font.family: panel.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: ShellStyle.captionSize
                         color: panel.mutedText
+                        wrapMode: Text.Wrap
                     }
 
                     Repeater {
                         model: panel.applications
 
-                        Rectangle {
+                        ColumnLayout {
                             id: app
 
                             required property var modelData
                             readonly property string appName: panel.useFixture ? modelData.name
                                 : modelData.properties?.["application.name"] || modelData.description || modelData.name
+                                    || qsTr("Aplicativo de áudio")
                             readonly property bool muted: modelData.audio?.muted ?? false
                             readonly property real level: panel.useFixture ? modelData.level : (modelData.audio?.volume ?? 0) * 100
                             Layout.fillWidth: true
-                            implicitHeight: 34
-                            color: "transparent"
+                            spacing: ShellStyle.rowGap
+
+                            Text {
+                                objectName: "volumeAppName"
+                                Layout.fillWidth: true
+                                Layout.leftMargin: panel.muteButtonWidth + ShellStyle.inlineGap
+                                text: app.appName
+                                textFormat: Text.PlainText
+                                color: panel.foreground
+                                font.family: panel.fontFamily
+                                font.pixelSize: ShellStyle.captionSize
+                                wrapMode: Text.Wrap
+                                maximumLineCount: 2
+                                elide: Text.ElideRight
+                            }
 
                             RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 8
-                                anchors.rightMargin: 8
-                                spacing: 7
-
+                                Layout.fillWidth: true
+                                spacing: ShellStyle.inlineGap
                                 AudioButton {
                                     objectName: "volumeAppMute-" + app.appName
                                     visible: !panel.useFixture
                                     enabled: app.modelData.ready === true
-                                    Layout.preferredWidth: 34
+                                    Layout.preferredWidth: panel.muteButtonWidth
+                                    Layout.preferredHeight: panel.muteButtonWidth
                                     glyph: app.muted ? "\ue04f" : "\ue050"
                                     Accessible.name: (app.muted ? qsTr("Reativar %1") : qsTr("Silenciar %1")).arg(app.appName)
                                     checkable: true
@@ -250,18 +272,12 @@ Popup {
                                 }
                                 Text {
                                     visible: panel.useFixture
+                                    Layout.preferredWidth: panel.muteButtonWidth
+                                    horizontalAlignment: Text.AlignHCenter
                                     text: app.modelData.glyph ?? ""
                                     color: panel.accent
                                     font.family: panel.iconFamily
                                     font.pixelSize: 15
-                                }
-                                Text {
-                                    Layout.preferredWidth: 105
-                                    text: app.appName
-                                    color: panel.foreground
-                                    font.family: panel.fontFamily
-                                    font.pixelSize: 12
-                                    elide: Text.ElideRight
                                 }
                                 PanelLevel {
                                     fontFamily: panel.fontFamily
@@ -288,6 +304,8 @@ Popup {
     component AudioButton: RadioRow {
         fontFamily: panel.fontFamily
         iconFamily: panel.iconFamily
+        Keys.onReturnPressed: click()
+        Keys.onEnterPressed: click()
     }
 
     component AudioSection: ColumnLayout {
@@ -304,7 +322,6 @@ Popup {
         required property string muteObjectName
         required property bool available
         required property bool muted
-        required property bool showMute
         required property var devices
         required property int deviceIndex
         required property real level
@@ -314,30 +331,37 @@ Popup {
         signal muteRequested()
 
         Layout.fillWidth: true
-        spacing: 6
+        spacing: ShellStyle.rowGap
+        readonly property bool canSelectDevice: devicePicker.enabled
 
         function focusLevel() {
             volumeLevel.focusSlider()
         }
 
+        function focusDevice() {
+            devicePicker.forceActiveFocus()
+        }
+
         Text {
+            Layout.fillWidth: true
             text: section.muted ? qsTr("%1 · Mudo").arg(section.title) : section.title
             font.family: panel.fontFamily
-            font.pixelSize: 14
+            font.pixelSize: ShellStyle.captionSize
+            font.weight: Font.DemiBold
             color: panel.mutedText
         }
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: ShellStyle.inlineGap
 
             AudioButton {
                 objectName: section.muteObjectName
-                visible: section.showMute
                 enabled: section.available
-                Layout.preferredWidth: 34
-                leftPadding: 8
-                rightPadding: 8
+                Layout.preferredWidth: panel.muteButtonWidth
+                Layout.preferredHeight: panel.muteButtonWidth
+                leftPadding: ShellStyle.inlineGap
+                rightPadding: ShellStyle.inlineGap
                 glyph: section.glyph
                 glyphColor: section.muted ? panel.mutedText : DesktopTheme.colors.muted
                 glyphPixelSize: 19
@@ -359,6 +383,7 @@ Popup {
                 Accessible.name: section.levelLabel
                 square: true
                 muted: section.muted
+                showLevelWhenMuted: true
                 enabled: section.available
                 opacity: enabled ? 1 : 0.52
                 value: section.level
@@ -368,9 +393,11 @@ Popup {
         }
 
         PanelPicker {
-            Layout.leftMargin: 42
+            id: devicePicker
+            Layout.leftMargin: panel.muteButtonWidth + ShellStyle.inlineGap
+            filled: enabled
+            markSelection: true
             fontFamily: panel.fontFamily
-            font.pixelSize: 14
             objectName: "volume" + section.direction + "Device"
             Accessible.name: section.deviceLabel
             model: section.devices

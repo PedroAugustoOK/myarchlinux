@@ -12,6 +12,7 @@ makes them useful.
 | [Launcher](../visual/straight-bar/launcher/README.md) | The search and list reference, including compact text and failure states. |
 | [Bar and wireless](../visual/straight-bar/bar-and-wifi/README.md) | Status, focus, a settings list and a captive-portal action. |
 | [Central and session menus](../visual/straight-bar/central-menu.md) | Stable navigation, unavailable commands and confirmation with cancel focused first. |
+| [Bluetooth](../visual/straight-bar/wireless/README.md#bluetooth-refinement) and [volume](../visual/straight-bar/volume/README.md) | Connected and muted states, device choice, pairing and compact media controls. |
 | [Theme-authoring skill](../../.agents/skills/create-myarch-theme/SKILL.md) | The repository workflow for an agent asked to create or refine a theme. |
 
 Read the [active round](../project/current-task.md) for the next surface and

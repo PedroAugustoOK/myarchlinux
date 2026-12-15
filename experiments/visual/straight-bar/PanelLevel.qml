@@ -16,6 +16,7 @@ RowLayout {
     property real displayedValue: slider.value
     property bool square: false
     property bool muted: false
+    property bool showLevelWhenMuted: false
     readonly property alias sliderFocused: slider.activeFocus
     signal moved()
 
@@ -75,7 +76,8 @@ RowLayout {
 
     Text {
         Layout.preferredWidth: 41
-        text: level.square && !level.enabled ? "—" : level.muted ? qsTr("mudo") : Math.round(level.displayedValue) + "%"
+        text: level.square && !level.enabled ? "—"
+            : level.muted && !level.showLevelWhenMuted ? qsTr("mudo") : Math.round(level.displayedValue) + "%"
         horizontalAlignment: Text.AlignRight
         color: level.foreground
         font.family: level.fontFamily

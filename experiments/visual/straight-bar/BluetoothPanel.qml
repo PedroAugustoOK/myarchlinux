@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 import "appearance"
 import "ShellIcons.js" as Icons
 
@@ -10,8 +11,7 @@ RadioPanel {
 
     objectName: "bluetoothPanel"
     radioName: "Bluetooth"
-    title: selectedDevice ? qsTr("Detalhes do dispositivo") : radioName
-    subtitle: selectedDevice ? selectedDevice.name : ""
+    title: selectedDevice?.name ?? radioName
     glyph: Icons.bluetooth
     disabledGlyph: "\ue1a9"
     disabledTitle: bluetoothStatus && !bluetoothStatus.available ? qsTr("Bluetooth indisponível") : qsTr("Bluetooth desativado")
@@ -19,7 +19,7 @@ RadioPanel {
         : bluetoothStatus.available ? qsTr("O rádio está desligado.") : qsTr("Nenhum adaptador disponível.")
     radioEnabled: bluetoothStatus ? bluetoothStatus.enabled : true
     radioWritable: !bluetoothStatus || (liveControls && !busy)
-    statusMessage: bluetoothStatus?.message ?? ""
+    statusMessage: bluetoothStatus?.message || notice
     onPowerRequested: value => {
         if (bluetoothStatus)
             bluetoothStatus.setPower(value)
@@ -27,6 +27,8 @@ RadioPanel {
             radioEnabled = value
     }
     showBack: selectedDevice !== null
+    padding: width < preferredWidth ? ShellStyle.compactInset : ShellStyle.panelInset
+    closePolicy: confirmingForget ? Popup.NoAutoClose : Popup.CloseOnEscape
 
     property var bluetoothStatus: null
     property string selectedName
@@ -35,7 +37,10 @@ RadioPanel {
     readonly property bool liveControls: bluetoothStatus?.writable === true
     readonly property bool busy: bluetoothStatus?.busy ?? false
     readonly property string prompt: bluetoothStatus?.prompt ?? ""
+    readonly property int deviceRowHeight: width < preferredWidth
+        ? ShellStyle.compactResultRowHeight : ShellStyle.resultRowHeight
     signal deviceFocusRequested(string deviceName)
+    signal forgetFocusRequested(bool confirming)
     property var demoDevices: [
         { name: "Fones Aurora", kind: "Fones de ouvido", state: "connected", glyph: "\uf01f", battery: 82 },
         { name: "Fones Mini", kind: "Fones de ouvido", state: "connected", glyph: "\uf003", battery: 64 },
@@ -61,29 +66,39 @@ RadioPanel {
         : demoDevices
     readonly property var selectedDevice: devices.find(device => deviceKey(device) === selectedName) ?? null
     readonly property int connectedCount: devices.filter(device => device.state === "connected").length
+    readonly property var knownDevices: devices.filter(device => device.state !== "available")
+    readonly property var nearbyDevices: devices.filter(device => device.state === "available")
     readonly property var deviceGroups: [
-        { title: qsTr("Conhecidos"), devices: devices.filter(device => device.state !== "available") },
-        { title: qsTr("Próximos"), devices: devices.filter(device => device.state === "available") }
+        { title: qsTr("Conhecidos"), devices: knownDevices },
+        { title: qsTr("Próximos"), devices: nearbyDevices }
     ].filter(group => group.devices.length > 0 ||
         (group.title === qsTr("Próximos") && bluetoothStatus?.scanning))
 
     onBackRequested: {
         if (bluetoothStatus?.pairingDevice)
             bluetoothStatus.cancelPairing()
-        showOverview()
+        if (confirmingForget)
+            cancelForget()
+        else
+            showOverview()
     }
     onClosed: {
         bluetoothStatus?.endDiscovery?.()
         bluetoothStatus?.cancelPairing?.()
     }
-    onDevicesChanged: Qt.callLater(resetMissingDevice)
+    ListModel { id: knownRows }
+    ListModel { id: nearbyRows }
+    Component.onCompleted: syncDevices()
+    onDevicesChanged: syncDevices()
     onAboutToShow: {
         notice = ""
         selectedName = ""
+        confirmingForget = false
     }
     onRadioEnabledChanged: {
         if (!radioEnabled) {
             selectedName = ""
+            confirmingForget = false
             notice = ""
         }
     }
@@ -99,6 +114,41 @@ RadioPanel {
     function resetMissingDevice(): void {
         if (selectedName && !selectedDevice)
             showOverview()
+    }
+
+    function syncDeviceRows(model: ListModel, entries: var): void {
+        const keys = entries.map(device => deviceKey(device))
+        for (let index = 0; index < keys.length; ++index) {
+            let previous = index
+            while (previous < model.count && model.get(previous).deviceId !== keys[index])
+                previous++
+            if (previous === model.count)
+                model.insert(index, { deviceId: keys[index] })
+            else if (previous !== index)
+                model.move(previous, index, 1)
+        }
+        if (model.count > keys.length)
+            model.remove(keys.length, model.count - keys.length)
+    }
+
+    function syncDevices(): void {
+        const focused = contentItem?.Window.window?.activeFocusItem
+        const key = focused?.bluetoothDeviceKey
+        syncDeviceRows(knownRows, devices.filter(device => device.state !== "available"))
+        syncDeviceRows(nearbyRows, devices.filter(device => device.state === "available"))
+        if (key && contentItem?.Window.window?.activeFocusItem !== focused)
+            restoreDeviceFocus(key)
+        Qt.callLater(resetMissingDevice)
+    }
+
+    function focusAdjacentDevice(key: string, offset: int): bool {
+        const keys = knownDevices.concat(nearbyDevices).map(device => deviceKey(device))
+        const current = keys.indexOf(key)
+        const next = key === "" ? 0 : current + offset
+        if ((key !== "" && current < 0) || next < 0 || next >= keys.length)
+            return false
+        deviceFocusRequested(keys[next])
+        return true
     }
 
     function restoreDeviceFocus(name: string) {
@@ -121,6 +171,26 @@ RadioPanel {
         notice = ""
         resetScroll()
         focusHeader()
+    }
+
+    function cancelForget(): void {
+        confirmingForget = false
+        Qt.callLater(() => { if (showBack && !confirmingForget) forgetFocusRequested(false) })
+    }
+
+    function requestForget(): void {
+        confirmingForget = true
+        Qt.callLater(() => { if (showBack && confirmingForget) forgetFocusRequested(true) })
+    }
+
+    function forgetSelectedDevice(): void {
+        if (!confirmingForget || !selectedDevice || busy || (bluetoothStatus && !liveControls))
+            return
+        if (bluetoothStatus)
+            bluetoothStatus.deviceAction(deviceKey(selectedDevice), "forget")
+        else
+            demoDevices = demoDevices.filter(device => deviceKey(device) !== selectedName)
+        showOverview()
     }
 
     function stateLabel(device: var): string {
@@ -186,31 +256,39 @@ RadioPanel {
     }
 
     body: ColumnLayout {
-        spacing: 10
+        spacing: ShellStyle.inlineGap
+
+        Keys.onEscapePressed: event => {
+            if (bluetooth.confirmingForget)
+                bluetooth.cancelForget()
+            else
+                event.accepted = false
+        }
 
         ColumnLayout {
             Layout.fillWidth: true
             visible: !bluetooth.showBack
-            spacing: 8
+            spacing: ShellStyle.rowGap
 
             RowLayout {
                 Layout.fillWidth: true
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Conhecidos")
+                    text: bluetooth.knownDevices.length ? qsTr("Conhecidos") : qsTr("Dispositivos")
                     color: bluetooth.muted
                     font.family: bluetooth.fontFamily
-                    font.pixelSize: 16
+                    font.pixelSize: ShellStyle.captionSize
+                    font.weight: Font.DemiBold
                 }
                 PanelButton {
                     objectName: "bluetoothScan"
                     visible: !bluetooth.bluetoothStatus || bluetooth.liveControls
-                    implicitHeight: 32
-                    textPixelSize: 14
-                    text: bluetooth.bluetoothStatus?.scanning ? qsTr("Parar") : qsTr("Buscar")
-                    glyph: "\uef7a"
+                    implicitHeight: 34
+                    text: bluetooth.bluetoothStatus?.scanning ? qsTr("Parar busca") : qsTr("Buscar")
+                    glyph: Icons.update
                     glyphColor: bluetooth.accent
                     Accessible.name: bluetooth.bluetoothStatus?.scanning ? qsTr("Parar busca") : qsTr("Buscar dispositivos")
+                    Keys.onDownPressed: event => event.accepted = bluetooth.focusAdjacentDevice("", 1)
                     onClicked: {
                         if (bluetooth.bluetoothStatus) {
                             bluetooth.bluetoothStatus.toggleDiscovery()
@@ -223,96 +301,89 @@ RadioPanel {
             }
 
             Repeater {
-                model: bluetooth.deviceGroups
+                model: 2
 
                 ColumnLayout {
                     id: group
 
-                    required property var modelData
+                    required property int index
+                    readonly property bool nearby: index === 1
+                    readonly property ListModel rows: nearby ? nearbyRows : knownRows
                     Layout.fillWidth: true
-                    spacing: 4
+                    visible: rows.count > 0 || nearby && bluetooth.bluetoothStatus?.scanning === true
+                    spacing: ShellStyle.rowGap
+
+                    PanelDivider { visible: group.nearby && knownRows.count > 0 }
 
                     RowLayout {
                         Layout.fillWidth: true
-                        visible: group.modelData.title !== qsTr("Conhecidos")
+                        visible: group.nearby
 
                         Text {
                             Layout.fillWidth: true
-                            text: group.modelData.title
+                            text: bluetooth.bluetoothStatus?.scanning ? qsTr("Buscando dispositivos…") : qsTr("Próximos")
                             color: bluetooth.muted
                             font.family: bluetooth.fontFamily
-                            font.pixelSize: 16
-                        }
-                    }
-
-                    Rectangle {
-                        id: scanTrack
-                        Layout.fillWidth: true
-                        implicitHeight: 2
-                        visible: group.modelData.title === qsTr("Próximos") && (bluetooth.bluetoothStatus?.scanning ?? false)
-                        color: bluetooth.raised
-
-                        Rectangle {
-                            id: scanIndicator
-                            width: parent.width / 3
-                            height: parent.height
-                            color: bluetooth.accent
-                            SequentialAnimation on x {
-                                running: scanTrack.visible
-                                loops: Animation.Infinite
-                                NumberAnimation { from: 0; to: scanTrack.width - scanIndicator.width; duration: 1100 }
-                                NumberAnimation { from: scanTrack.width - scanIndicator.width; to: 0; duration: 1100 }
-                            }
+                            font.pixelSize: ShellStyle.captionSize
+                            font.weight: Font.DemiBold
                         }
                     }
 
                     Repeater {
-                        model: group.modelData.devices
+                        model: group.rows
 
                         RowLayout {
                             id: deviceRow
-                            required property var modelData
-                            readonly property bool connected: modelData.state === "connected"
-                            readonly property bool hasBattery: connected && modelData.battery !== undefined
+                            required property string deviceId
+                            readonly property var device: bluetooth.devices.find(item => bluetooth.deviceKey(item) === deviceId)
+                            readonly property bool connected: device?.state === "connected"
+                            readonly property bool hasBattery: connected && device?.battery !== undefined
 
                             Layout.fillWidth: true
-                            spacing: 4
+                            visible: !!device
+                            spacing: ShellStyle.rowGap
 
                             PanelButton {
                                 id: detailsButton
-                                objectName: "bluetoothDevice-" + deviceRow.modelData.name
+                                readonly property string bluetoothDeviceKey: deviceRow.deviceId
+                                objectName: "bluetoothDevice-" + (deviceRow.device?.name ?? "")
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
-                                text: deviceRow.modelData.name
-                                detail: ["connecting", "failed"].includes(deviceRow.modelData.state) ? bluetooth.stateLabel(deviceRow.modelData) : ""
-                                detailColor: bluetooth.stateColor(deviceRow.modelData.state)
-                                glyph: deviceRow.modelData.glyph
+                                Layout.preferredHeight: bluetooth.deviceRowHeight
+                                text: deviceRow.device?.name ?? ""
+                                detail: deviceRow.connected ? qsTr("Conectado")
+                                    : deviceRow.device ? bluetooth.stateLabel(deviceRow.device) : ""
+                                detailColor: selected ? bluetooth.foreground : bluetooth.stateColor(deviceRow.device?.state ?? "")
+                                glyph: deviceRow.device?.glyph ?? ""
                                 enabled: !bluetooth.bluetoothStatus || bluetooth.liveControls
-                                trailing: deviceRow.hasBattery ? deviceRow.modelData.battery + "%" : ""
-                                trailingColor: bluetooth.accent
+                                trailing: deviceRow.hasBattery ? deviceRow.device.battery + "%" : ""
+                                trailingColor: bluetooth.foreground
+                                trailingPixelSize: ShellStyle.captionSize
                                 selected: deviceRow.connected
-                                Accessible.description: bluetooth.stateLabel(deviceRow.modelData)
-                                onClicked: bluetooth.showDevice(bluetooth.deviceKey(deviceRow.modelData))
+                                emphasizeSelection: true
+                                Accessible.description: deviceRow.device ? bluetooth.stateLabel(deviceRow.device) : ""
+                                Keys.onUpPressed: event => event.accepted = bluetooth.focusAdjacentDevice(deviceRow.deviceId, -1)
+                                Keys.onDownPressed: event => event.accepted = bluetooth.focusAdjacentDevice(deviceRow.deviceId, 1)
+                                onClicked: bluetooth.showDevice(deviceRow.deviceId)
 
                                 Connections {
                                     target: bluetooth
                                     function onDeviceFocusRequested(deviceName) {
-                                        if (detailsButton.enabled && deviceName === bluetooth.deviceKey(deviceRow.modelData))
+                                        if (detailsButton.enabled && deviceName === deviceRow.deviceId)
                                             detailsButton.forceActiveFocus()
                                     }
                                 }
                             }
 
                             PanelButton {
-                                objectName: "bluetoothRetry-" + deviceRow.modelData.name
+                                objectName: "bluetoothRetry-" + (deviceRow.device?.name ?? "")
                                 Layout.fillHeight: true
-                                visible: !bluetooth.bluetoothStatus && deviceRow.modelData.state === "failed"
-                                text: qsTr("Tentar novamente")
-                                Accessible.name: qsTr("Tentar novamente: %1").arg(deviceRow.modelData.name)
+                                visible: !bluetooth.bluetoothStatus && deviceRow.device?.state === "failed"
+                                text: qsTr("Repetir")
+                                Accessible.name: qsTr("Tentar novamente: %1").arg(deviceRow.device?.name ?? "")
                                 onClicked: {
-                                    const name = deviceRow.modelData.name
-                                    bluetooth.applyDeviceAction(deviceRow.modelData)
-                                    bluetooth.restoreDeviceFocus(name)
+                                    bluetooth.applyDeviceAction(deviceRow.device)
+                                    bluetooth.restoreDeviceFocus(deviceRow.deviceId)
                                 }
                             }
                         }
@@ -328,47 +399,28 @@ RadioPanel {
                     ? qsTr("Nenhum dispositivo conhecido ou conectado.") : qsTr("Nenhum dispositivo na prévia.")
                 color: bluetooth.muted
                 font.family: bluetooth.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: ShellStyle.captionSize
                 wrapMode: Text.WordWrap
             }
 
-            Text {
-                Layout.fillWidth: true
-                visible: bluetooth.notice !== ""
-                text: bluetooth.notice
-                color: bluetooth.muted
-                font.family: bluetooth.fontFamily
-                font.pixelSize: 11
-                wrapMode: Text.WordWrap
-            }
         }
 
         ColumnLayout {
             objectName: "bluetoothDetails"
             Layout.fillWidth: true
             visible: bluetooth.showBack
-            spacing: 8
-
-            PanelButton {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 40
-                text: bluetooth.selectedDevice?.name ?? ""
-                detail: bluetooth.selectedDevice?.state === "connected" ? qsTr("Conectado")
-                    : bluetooth.selectedDevice ? bluetooth.stateLabel(bluetooth.selectedDevice) : ""
-                detailColor: bluetooth.stateColor(bluetooth.selectedDevice?.state ?? "")
-                glyph: bluetooth.selectedDevice?.glyph ?? bluetooth.glyph
-                fill: bluetooth.raised
-                enabled: false
-            }
+            spacing: ShellStyle.inlineGap
 
             RadioDetails {
+                visible: !bluetooth.confirmingForget
                 fontFamily: bluetooth.fontFamily
                 entries: bluetooth.deviceFacts(bluetooth.selectedDevice)
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
-                visible: bluetooth.prompt !== ""
+                visible: !bluetooth.confirmingForget && bluetooth.prompt !== ""
+                spacing: ShellStyle.inlineGap
 
                 Text {
                     Layout.fillWidth: true
@@ -382,8 +434,10 @@ RadioPanel {
                         default: return qsTr("Autorizar este pedido de pareamento?")
                         }
                     }
+                    textFormat: Text.PlainText
                     wrapMode: Text.Wrap
                     font.family: bluetooth.fontFamily
+                    font.pixelSize: ShellStyle.textSize
                     color: bluetooth.foreground
                 }
 
@@ -393,7 +447,18 @@ RadioPanel {
                     Layout.fillWidth: true
                     visible: bluetooth.prompt === "pin" || bluetooth.prompt === "passkey"
                     maximumLength: bluetooth.prompt === "passkey" ? 6 : 16
+                    implicitHeight: bluetooth.deviceRowHeight
                     echoMode: TextInput.Password
+                    font.family: bluetooth.fontFamily
+                    font.pixelSize: ShellStyle.textSize
+                    validator: RegularExpressionValidator {
+                        regularExpression: bluetooth.prompt === "passkey" ? /^[0-9]{1,6}$/ : /^.{1,16}$/
+                    }
+                    background: Rectangle {
+                        color: DesktopTheme.colors.tile
+                        border.color: pairingPin.activeFocus ? bluetooth.accent : DesktopTheme.colors.border
+                        border.width: pairingPin.activeFocus ? ShellStyle.focusStroke : 1
+                    }
                     Accessible.name: qsTr("Código de pareamento")
                     onVisibleChanged: {
                         if (visible)
@@ -402,33 +467,41 @@ RadioPanel {
                             clear()
                     }
                     onAccepted: {
-                        if (text)
+                        if (acceptableInput)
                             bluetooth.bluetoothStatus.answer(true, text)
                     }
                 }
 
                 RowLayout {
+                    Layout.fillWidth: true
                     visible: bluetooth.prompt !== "display"
                     PanelButton {
-                        objectName: "bluetoothPairingAccept"
-                        text: qsTr("Confirmar")
-                        enabled: !pairingPin.visible || pairingPin.text !== ""
+                        id: declinePairing
+                        objectName: "bluetoothPairingDecline"
+                        Layout.fillWidth: true
+                        text: qsTr("Recusar")
                         onVisibleChanged: {
                             if (visible && !pairingPin.visible)
                                 forceActiveFocus()
                         }
-                        onClicked: bluetooth.bluetoothStatus.answer(true, pairingPin.text)
+                        Keys.onRightPressed: if (acceptPairing.enabled) acceptPairing.forceActiveFocus()
+                        onClicked: bluetooth.bluetoothStatus.answer(false, "")
                     }
                     PanelButton {
-                        text: qsTr("Recusar")
-                        onClicked: bluetooth.bluetoothStatus.answer(false, "")
+                        id: acceptPairing
+                        objectName: "bluetoothPairingAccept"
+                        Layout.fillWidth: true
+                        text: qsTr("Confirmar")
+                        enabled: !pairingPin.visible || pairingPin.acceptableInput
+                        Keys.onLeftPressed: declinePairing.forceActiveFocus()
+                        onClicked: bluetooth.bluetoothStatus.answer(true, pairingPin.text)
                     }
                 }
             }
 
             PanelButton {
                 Layout.fillWidth: true
-                visible: bluetooth.liveControls && bluetooth.selectedDevice?.known === true
+                visible: !bluetooth.confirmingForget && bluetooth.liveControls && bluetooth.selectedDevice?.known === true
                 enabled: !bluetooth.busy
                 text: bluetooth.selectedDevice?.trusted ? qsTr("Revogar confiança") : qsTr("Confiar no dispositivo")
                 onClicked: bluetooth.bluetoothStatus.toggleTrust(bluetooth.selectedDevice.id)
@@ -436,7 +509,8 @@ RadioPanel {
 
             RowLayout {
                 Layout.fillWidth: true
-                visible: (!bluetooth.bluetoothStatus || bluetooth.liveControls) && bluetooth.selectedDevice !== null
+                visible: !bluetooth.confirmingForget && (!bluetooth.bluetoothStatus || bluetooth.liveControls)
+                    && bluetooth.selectedDevice !== null
 
                 PanelButton {
                     objectName: "bluetoothDeviceAction"
@@ -448,23 +522,64 @@ RadioPanel {
                     onClicked: bluetooth.applyDeviceAction(bluetooth.selectedDevice)
                 }
                 PanelButton {
+                    id: forgetButton
+                    objectName: "bluetoothForget"
                     visible: bluetooth.selectedDevice?.state !== "available"
                     enabled: !bluetooth.busy
-                    text: bluetooth.confirmingForget ? qsTr("Confirmar remoção") : qsTr("Esquecer")
-                    fill: "transparent"
+                    text: qsTr("Esquecer")
                     textColor: DesktopTheme.colors.error
-                    onClicked: {
-                        if (bluetooth.bluetoothStatus) {
-                            if (!bluetooth.confirmingForget) {
-                                bluetooth.confirmingForget = true
-                                return
-                            }
-                            bluetooth.bluetoothStatus.deviceAction(bluetooth.selectedDevice.id, "forget")
-                            bluetooth.showOverview()
-                            return
+                    onClicked: bluetooth.requestForget()
+                    Connections {
+                        target: bluetooth
+                        function onForgetFocusRequested(confirming) {
+                            if (!confirming && forgetButton.visible && forgetButton.enabled)
+                                forgetButton.forceActiveFocus()
                         }
-                        bluetooth.demoDevices = bluetooth.demoDevices.filter(device => device.name !== bluetooth.selectedName)
-                        bluetooth.showOverview()
+                    }
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                visible: bluetooth.confirmingForget
+                spacing: ShellStyle.inlineGap
+
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("Esquecer este dispositivo?")
+                    font.family: bluetooth.fontFamily
+                    font.pixelSize: ShellStyle.textSize
+                    color: bluetooth.foreground
+                    wrapMode: Text.Wrap
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    PanelButton {
+                        id: keepDevice
+                        objectName: "bluetoothKeep"
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        text: qsTr("Manter")
+                        onClicked: bluetooth.cancelForget()
+                        Keys.onRightPressed: if (removeDevice.enabled) removeDevice.forceActiveFocus()
+                        Connections {
+                            target: bluetooth
+                            function onForgetFocusRequested(confirming) {
+                                if (confirming && keepDevice.visible)
+                                    keepDevice.forceActiveFocus()
+                            }
+                        }
+                    }
+                    PanelButton {
+                        id: removeDevice
+                        objectName: "bluetoothConfirmForget"
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        text: qsTr("Esquecer")
+                        enabled: !bluetooth.busy && (!bluetooth.bluetoothStatus || bluetooth.liveControls)
+                        textColor: enabled ? DesktopTheme.colors.error : bluetooth.muted
+                        Keys.onLeftPressed: keepDevice.forceActiveFocus()
+                        onClicked: bluetooth.forgetSelectedDevice()
                     }
                 }
             }
@@ -474,9 +589,11 @@ RadioPanel {
     component PanelButton: RadioRow {
         fontFamily: bluetooth.fontFamily
         iconFamily: bluetooth.iconFamily
-        textPixelSize: 14
-        glyphPixelSize: 19
+        textPixelSize: ShellStyle.textSize
+        glyphPixelSize: ShellStyle.iconSize
         glyphColor: selected ? bluetooth.accent : bluetooth.muted
-        implicitHeight: detail ? 46 : 38
+        implicitHeight: 34
+        Keys.onReturnPressed: click()
+        Keys.onEnterPressed: click()
     }
 }

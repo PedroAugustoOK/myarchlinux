@@ -89,6 +89,25 @@ again when its existing connectivity preference is enabled.
   defines the selectable list rows, and [RadioDetails.qml](../../../../experiments/visual/straight-bar/RadioDetails.qml)
   defines the label and value layout used in details.
 
+## Bluetooth refinement
+
+[Connected devices, details and removal confirmation](bluetooth-redesign.png)
+
+The device list uses the Wi-Fi row measurements, shared focus outline and
+connected marker. It shows battery percentage when BlueZ reports it.
+Up and Down move through both device groups. Opening details uses the
+device name as the heading. Returning restores focus by device ID, even
+when that device moved between known and nearby. Search and retry are
+reachable from the device list.
+
+The details keep pair, connect, disconnect, trust and forget controls.
+Pairing shows the message for the current prompt. A numeric passkey field
+uses the same input limits as the existing adapter. Code-entry prompts
+focus the field and consent prompts focus **Recusar**. Forget starts on
+**Manter**, and **Esquecer** applies the removal. Escape or the back action
+also cancels that confirmation. The screenshots use synthetic devices.
+Physical pairing, reconnection and adapter behavior remain open.
+
 ## Compact proposal for review
 
 The [compact Wi-Fi and Bluetooth proposal](compact-proposal.png) is a static,

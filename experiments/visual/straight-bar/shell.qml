@@ -1674,9 +1674,10 @@ ShellRoot {
                     bluetoothStatus: bluetoothBackend.active
                         ? bluetoothBackend.item ?? ({ available: false, enabled: false, entries: [] }) : null
                     parent: bluetooth.contentItem
+                    heightBudget: bluetooth.screen.height - bluetooth.barHeight - 8
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }
             }
@@ -1710,7 +1711,7 @@ ShellRoot {
             BarPanelSurface {
                 id: volume
 
-                preferredWidth: 320
+                preferredWidth: volumePanel.preferredWidth
                 screen: barWindow.screen
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredHeight: volumePanel.preferredHeight
@@ -1723,7 +1724,7 @@ ShellRoot {
                     parent: volume.contentItem
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }
             }

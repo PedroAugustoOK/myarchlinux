@@ -6,6 +6,16 @@ percentage next to the slider. The mute buttons preserve the previous level
 and show a muted icon and status. Application levels are grouped under the
 collapsed **Aplicativos** section.
 
+[Redesigned volume panel with compact and expanded states](redesign.png)
+
+The redesign aligns the output and microphone controls, keeps the last level
+visible during mute, and gives longer app names a full caption above the
+slider. In a device picker the currently applied device keeps its marker
+while the keyboard moves through possible choices. The panel initially focuses
+the output slider when available, with input and device-picker fallbacks.
+The fixed header and focus-aware scroll area keep controls usable on a
+compact viewport.
+
 | Preview | Details |
 | --- | --- |
 | [Overview](overview.png) | Output and microphone with the output slider focused |
@@ -20,9 +30,10 @@ steps. Use `Tab` or `Shift+Tab` to move between controls, `Space` to toggle
 mute or expand applications, and `Esc` to close. For device selection, open
 the picker with `Space`, move with the arrow keys, and confirm with `Enter`.
 
-The default preview uses sample devices and levels. Microphone mute and
-per-application levels are preview actions. The existing opt-in PipeWire
-pilot provides device selection, output and input level, and output mute.
+The default preview uses sample devices and levels. The existing PipeWire
+adapter exposes device selection, independent input and output level and mute,
+and level and mute for ready playback streams. The bar's secondary activation
+and the volume OSD retain their existing routes.
 [Pilot guide](../runtime-pilots.md).
 
 ## Where to edit

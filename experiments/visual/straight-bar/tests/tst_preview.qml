@@ -2535,6 +2535,9 @@ TestCase {
         const picker = findChild(volume.contentItem, "volumeOutputDevice")
         const output = findChild(volume.contentItem, "volumeOutput")
         tryCompare(output, "sliderFocused", true)
+        const scroll = findChild(volume.contentItem, "volumeScroll")
+        tryCompare(scroll.contentItem, "contentY", 0)
+        verify(picker.markSelection)
         grabImage(preview.contentItem)
         picker.forceActiveFocus()
         keyClick(Qt.Key_Space)
@@ -2562,7 +2565,6 @@ TestCase {
         compare(volume.muted, false)
 
         const micMute = findChild(volume.contentItem, "volumeInputMute")
-        const scroll = findChild(volume.contentItem, "volumeScroll")
         for (let step = 0; step < 8 && !micMute.activeFocus; step++)
             keyClick(Qt.Key_Tab)
         compare(micMute.activeFocus, true)
@@ -2586,22 +2588,25 @@ TestCase {
         const apps = findChild(volume.contentItem, "volumeApps")
         const music = findChild(volume.contentItem, "volumeApp-Música Demo")
         verify(!music.visible)
-        if (data.height > 220) {
-            keyClick(Qt.Key_Tab)
-            tryCompare(findChild(volume.contentItem, "volumeInputDevice"), "activeFocus", true)
-            keyClick(Qt.Key_Tab)
-            tryCompare(apps, "activeFocus", true)
-            keyClick(Qt.Key_Space)
-            tryCompare(music, "visible", true)
-            music.focusSlider()
-            keyClick(Qt.Key_Right)
-            compare(music.value, 46)
-            compare(output.value, 69)
-            compare(input.value, 79)
-            apps.forceActiveFocus()
-            keyClick(Qt.Key_Space)
-            tryCompare(music, "visible", false)
-        }
+        keyClick(Qt.Key_Tab)
+        tryCompare(findChild(volume.contentItem, "volumeInputDevice"), "activeFocus", true)
+        keyClick(Qt.Key_Tab)
+        tryCompare(apps, "activeFocus", true)
+        keyClick(Qt.Key_Space)
+        tryCompare(music, "visible", true)
+        music.focusSlider()
+        const viewport = scroll.contentItem
+        tryVerify(() => {
+            const position = music.mapToItem(viewport, 0, 0).y
+            return position >= -1 && position + music.height <= viewport.height + 1
+        })
+        keyClick(Qt.Key_Right)
+        compare(music.value, 46)
+        compare(output.value, 69)
+        compare(input.value, 79)
+        apps.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(music, "visible", false)
 
         if (data.height === 220) {
             grabImage(preview.contentItem)
@@ -3288,6 +3293,7 @@ TestCase {
             property string code
             property string pairingDevice
             property string lastAction
+            property string lastPin
             property var entries: [
                 { name: "Connected test", connected: true },
                 { name: "Known test", connected: false }
@@ -3299,8 +3305,9 @@ TestCase {
                 prompt = "confirm"
                 code = "012345"
             }
-            function answer(accept) {
+            function answer(accept, code) {
                 lastAction = accept ? "confirmed" : "rejected"
+                lastPin = code
                 pairingDevice = ""
                 prompt = ""
             }
@@ -3340,9 +3347,24 @@ TestCase {
         keyClick(Qt.Key_Space)
         compare(backend.lastAction, "pair fixture-B")
         const accept = findChild(bluetooth.contentItem, "bluetoothPairingAccept")
+        const decline = findChild(bluetooth.contentItem, "bluetoothPairingDecline")
+        tryCompare(decline, "activeFocus", true)
+        keyClick(Qt.Key_Right)
         tryCompare(accept, "activeFocus", true)
         keyClick(Qt.Key_Space)
         compare(backend.lastAction, "confirmed")
+
+        backend.pairingDevice = "fixture-B"
+        backend.prompt = "passkey"
+        const pin = findChild(bluetooth.contentItem, "bluetoothPairingPin")
+        tryCompare(pin, "activeFocus", true)
+        pin.text = "12a"
+        verify(!accept.enabled)
+        pin.text = "012345"
+        keyClick(Qt.Key_Return)
+        compare(backend.lastPin, "012345")
+        compare(backend.lastAction, "confirmed")
+        compare(pin.text, "")
 
         backend.entries = [{ name: "Connected test", connected: false }]
         tryCompare(bluetooth, "connectedCount", 0)
@@ -3357,6 +3379,60 @@ TestCase {
         backend.writable = false
         tryCompare(bluetooth, "disabledTitle", "Bluetooth indisponível")
         compare(toggle.enabled, false)
+    }
+
+    function test_bluetooth_keyboard_identity_and_forget() {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test,
+                                              { width: 320, height: 220 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const bluetooth = preview.panels.bluetooth
+        bluetooth.demoDevices = [
+            { id: "known", name: "Fones do escritório", state: "connected", battery: 78 },
+            { id: "nearby", name: "Teclado", state: "available" }
+        ]
+        bluetooth.open()
+        tryCompare(bluetooth, "opened", true)
+        tryVerify(() => findChild(bluetooth.contentItem, "bluetoothDevice-Fones do escritório") !== null)
+        const known = findChild(bluetooth.contentItem, "bluetoothDevice-Fones do escritório")
+        known.forceActiveFocus()
+        bluetooth.demoDevices = [{ id: "known", name: "Fones do escritório", state: "connected", battery: 60 },
+                                 bluetooth.demoDevices[1]]
+        tryCompare(known, "trailing", "60%")
+        verify(known.activeFocus)
+        keyClick(Qt.Key_Down)
+        const nearby = findChild(bluetooth.contentItem, "bluetoothDevice-Teclado")
+        tryCompare(nearby, "activeFocus", true)
+        bluetooth.demoDevices = [bluetooth.demoDevices[0], { id: "nearby", name: "Teclado", state: "paired" }]
+        tryVerify(() => findChild(bluetooth.contentItem, "bluetoothDevice-Teclado").activeFocus)
+        keyClick(Qt.Key_Return)
+        tryCompare(bluetooth, "selectedName", "nearby")
+        const forget = findChild(bluetooth.contentItem, "bluetoothForget")
+        const keep = findChild(bluetooth.contentItem, "bluetoothKeep")
+        const remove = findChild(bluetooth.contentItem, "bluetoothConfirmForget")
+        forget.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        tryCompare(keep, "activeFocus", true)
+        keyClick(Qt.Key_Escape)
+        tryCompare(forget, "activeFocus", true)
+        compare(bluetooth.demoDevices.length, 2)
+        keyClick(Qt.Key_Return)
+        tryCompare(keep, "activeFocus", true)
+        keyClick(Qt.Key_Right)
+        tryCompare(remove, "activeFocus", true)
+        keyClick(Qt.Key_Return)
+        tryCompare(bluetooth, "selectedName", "")
+        compare(bluetooth.demoDevices.map(device => device.id), ["known"])
+        verify(bluetooth.opened)
+
+        bluetooth.showDevice("known")
+        bluetooth.requestForget()
+        tryCompare(keep, "activeFocus", true)
+        bluetooth.radioEnabled = false
+        compare(bluetooth.confirmingForget, false)
+        keyClick(Qt.Key_Escape)
+        tryCompare(bluetooth, "visible", false)
     }
 
     function test_status_icon_right_click() {

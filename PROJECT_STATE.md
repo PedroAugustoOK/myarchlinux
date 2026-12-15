@@ -6,6 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Bluetooth and volume design.** The visual laboratory now has consistent
+  [Bluetooth](docs/visual/straight-bar/wireless/README.md#bluetooth-refinement)
+  and [volume](docs/visual/straight-bar/volume/README.md) controls. The
+  keyboard path includes pairing, device removal and app audio. Physical
+  device review remains open.
+
 - **Central and session menu redesign.** The [menu guide](docs/visual/straight-bar/central-menu.md)
   shows shared focus and selection patterns, available actions and explicit
   confirmation in the visual laboratory.

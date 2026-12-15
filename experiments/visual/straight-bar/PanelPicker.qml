@@ -11,6 +11,7 @@ ComboBox {
     property bool filled: false
     property bool underline: true
     property bool alignRight: false
+    property bool markSelection: false
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color accent: DesktopTheme.colors.accent
 
@@ -29,7 +30,7 @@ ComboBox {
 
     background: Rectangle {
         color: picker.filled ? DesktopTheme.colors.tile : "transparent"
-        border.width: picker.activeFocus ? 2 : 0
+        border.width: picker.activeFocus ? ShellStyle.focusStroke : 0
         border.color: picker.accent
 
         Rectangle {
@@ -43,7 +44,8 @@ ComboBox {
 
     contentItem: Text {
         text: picker.displayText
-        color: picker.foreground
+        textFormat: Text.PlainText
+        color: picker.markSelection && !picker.enabled ? DesktopTheme.colors.muted : picker.foreground
         font: picker.font
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: picker.alignRight ? Text.AlignRight : Text.AlignLeft
@@ -64,15 +66,21 @@ ComboBox {
 
         required property int index
         required property string modelData
+        readonly property bool applied: index === picker.currentIndex
 
         width: picker.popup.availableWidth
-        implicitHeight: 30
+        implicitHeight: picker.markSelection ? ShellStyle.menuRowHeight : 30
+        Binding on leftPadding {
+            when: picker.markSelection
+            value: ShellStyle.rowInset + 4
+        }
         text: modelData
         font: picker.font
         highlighted: picker.highlightedIndex === index
 
         contentItem: Text {
             text: option.text
+            textFormat: Text.PlainText
             font: option.font
             color: picker.foreground
             elide: Text.ElideRight
@@ -80,7 +88,25 @@ ComboBox {
         }
 
         background: Rectangle {
-            color: option.highlighted || option.hovered ? DesktopTheme.colors.selected : "transparent"
+            color: {
+                if (option.highlighted || (picker.markSelection && option.applied))
+                    return DesktopTheme.colors.selected
+                if (option.hovered)
+                    return picker.markSelection ? DesktopTheme.colors.tile : DesktopTheme.colors.selected
+                return "transparent"
+            }
+            border.color: picker.accent
+            border.width: picker.markSelection && option.highlighted ? ShellStyle.focusStroke : 0
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.leftMargin: 2 * ShellStyle.focusStroke
+                anchors.verticalCenter: parent.verticalCenter
+                width: ShellStyle.focusStroke
+                height: parent.height - 2 * ShellStyle.rowInset
+                color: picker.accent
+                visible: picker.markSelection && option.applied
+            }
         }
     }
 

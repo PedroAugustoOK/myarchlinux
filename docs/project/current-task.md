@@ -1,10 +1,11 @@
 # Current task — Bluetooth and volume redesign
 
 - **Round** `bluetooth-volume-redesign`
-- **Status** Plan published for the visual laboratory.
+- **Status** Bluetooth and volume redesign complete in the visual laboratory.
 - **Comparison base** `1c0b1df2e4542d8e11f343905a96afd1bf825d52` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Inventory the Bluetooth and volume controls and exercise the redesigned surfaces in fixtures.
+- **Published plan** `dd1e8439b1a8c2674901fd7b798d89f623af224c` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Review the Bluetooth and volume previews, then inventory notification and calendar actions for the next design round.
 
 ## Owner instruction and authorization
 
@@ -19,6 +20,35 @@ Bluetooth pairing and unavailable states understandable and audio controls
 reachable in compact layouts. Check pointer and keyboard paths, shared shell
 palettes, synthetic and adapter fixtures, then validate panel placement and
 scale in private Wayland. Record comparable previews and the next surface.
+
+## Result, verification and review
+
+The [Bluetooth reference](../visual/straight-bar/wireless/README.md#bluetooth-refinement)
+shows the connected marker, device details and removal confirmation. Rows
+retain focus by device ID during telemetry and group updates. Up and Down
+work across both groups. Pairing starts on **Recusar** for consent prompts
+and on the code field for PIN and passkey prompts. Forget starts on
+**Manter** and can be cancelled with Escape or Back.
+
+The [volume reference](../visual/straight-bar/volume/README.md) shows the
+stacked input, output and per-app controls in IBM Plex Mono. Digital readouts
+retain the stored channel level during mute. Device pickers mark the applied
+choice independently of keyboard highlighting. The initial focus follows
+the available audio controls. Compact scrolling reveals the focused slider
+and preserves the fixed header. Bar quick actions, OSD routing and the BlueZ
+and PipeWire adapter operations keep their existing entry points.
+
+All 93 straight-bar Qt cases passed, including BlueZ and PipeWire adapter
+fixtures, stable Bluetooth focus, passkey validation, removal cancellation,
+and compact app slider navigation. Private Wayland passed 18 panels and
+the launcher at scales 1, 1.25, 1.5 and 2, and preserved output rotation.
+A second private probe loaded a copy of the installed shell and passed the
+hot reload to the current components. QML lint and `git diff --check`
+passed. Delivery is a repository preview. Physical Bluetooth pairing,
+reconnection and audio-device switching remain open.
+
+The full 177-test suite reproduced the two existing Island notification
+failures in resize focus and text geometry, with three skips.
 
 # Previous round — Central and session menu redesign
 

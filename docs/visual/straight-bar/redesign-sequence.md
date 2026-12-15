@@ -8,8 +8,9 @@ representative surfaces before applying them across the shell.
 The [launcher](launcher/README.md), [bar and Wi-Fi](bar-and-wifi/README.md),
 and [central and session menus](central-menu.md) are the redesigned reference
 surfaces. Their shared rules live in the
-[design handbook](../../design/README.md). The next controls are Bluetooth
-and volume.
+[design handbook](../../design/README.md). The system controls pass also
+covers [Bluetooth](wireless/README.md#bluetooth-refinement) and
+[volume](volume/README.md). The next controls are notifications and calendar.
 
 | Pass | Work | Review |
 | --- | --- | --- |
