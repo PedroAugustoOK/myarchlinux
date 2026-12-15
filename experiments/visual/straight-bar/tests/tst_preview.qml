@@ -1491,6 +1491,44 @@ TestCase {
         tryCompare(session, "visible", false)
     }
 
+    function test_clipboard_live_selection_and_clear_confirmation() {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test,
+                                              { width: 320, height: 230 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const panel = preview.panels.clipboard
+        panel.live = true
+        const first = { id: "first", title: "Primeiro", detail: "Texto", text: "Exemplo" }
+        const second = { id: "second", title: "Área", detail: "Texto", text: "Segundo" }
+        panel.replaceEntries([first, second])
+        let clears = 0
+        panel.clearRequested.connect(() => clears++)
+        preview.togglePanel("clipboard")
+        const search = findChild(panel.contentItem, "clipboardSearch")
+        tryCompare(search, "activeFocus", true)
+        keyClick(Qt.Key_Down)
+        compare(panel.selectedEntry.id, "second")
+        panel.replaceEntries([{ id: "new", title: "Novo", text: "Entrada" }, first, second])
+        compare(panel.selectedEntry.id, "second")
+        search.text = "area"
+        compare(panel.filteredEntries.map(entry => entry.id), ["second"])
+        keyClick(Qt.Key_Delete, Qt.ShiftModifier)
+        tryCompare(panel, "confirmClear", true)
+        const keep = findChild(panel.contentItem, "clipboardKeepHistory")
+        const confirm = findChild(panel.contentItem, "clipboardConfirmClear")
+        tryCompare(keep, "activeFocus", true)
+        keyClick(Qt.Key_Escape)
+        tryCompare(search, "activeFocus", true)
+        compare(clears, 0)
+        keyClick(Qt.Key_Delete, Qt.ShiftModifier)
+        tryCompare(keep, "activeFocus", true)
+        keyClick(Qt.Key_Right)
+        tryCompare(confirm, "activeFocus", true)
+        keyClick(Qt.Key_Return)
+        compare(clears, 1)
+    }
+
     function test_clipboard(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

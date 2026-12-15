@@ -25,7 +25,9 @@ and [volume](docs/visual/straight-bar/volume/README.md).
 controls pass in the visual laboratory. The larger-window pass now has
 [monitors](docs/visual/straight-bar/monitors/README.md) and
 [resources](docs/visual/straight-bar/resources/README.md) references.
-Continue with clipboard and emoji. The
+The [clipboard](docs/visual/straight-bar/clipboard/README.md) and
+[emoji](docs/visual/straight-bar/emoji/README.md) pickers carry the same search
+patterns. Continue with the appearance pickers. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 

@@ -1,5 +1,12 @@
 # Emoji picker design
 
+[Categories and compact search](refinement.png)
+
+The refreshed preview uses a framed search field, a category selection
+marker and a separate outline when the grid has keyboard focus. The footer
+keeps the selected emoji name visible. The emoji catalog and copy simulation
+use the existing preview data.
+
 The centered picker adapts the [owner's sketch](../README.md#emoji-picker)
 to the straight-bar design. It uses a square graphite frame, an icon rail
 for categories, and a lavender edge on the selected emoji. The footer

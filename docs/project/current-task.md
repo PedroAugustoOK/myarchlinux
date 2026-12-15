@@ -1,10 +1,11 @@
 # Current task — Clipboard and emoji redesign
 
 - **Round** `clipboard-emoji-redesign`
-- **Status** Plan published for the visual laboratory.
+- **Status** Clipboard and emoji refinements verified in the visual laboratory.
 - **Comparison base** `81571ca15453a43dab2098d8e4b95f59980a56e4` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Refine clipboard search, preview and confirmation, and align both pickers with the shared keyboard patterns.
+- **Published plan** `10ad529f1d3796ccc78bc448a41a37040a83206b4` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Refine theme and wallpaper selection, preserving the curated theme list and the existing wallpaper application pipeline.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,28 @@ and compact controls. Preserve clipboard selection when the live history
 refreshes, and give bulk clearing an explicit choice and a safe initial
 focus. Exercise filtering, image preview, copy, removal, confirmation and
 emoji navigation with synthetic data and private runtime checks.
+
+## Result and verification
+
+The [clipboard preview](../visual/straight-bar/clipboard/README.md) uses
+framed search and a selected-row marker. The live history update preserves
+selection by ID while the item remains in the filtered results. Clearing
+opens a separate confirmation with **Manter** focused and Escape returns
+to search. Existing storage, sensitive event filtering, preview fetching,
+copy and paste continue through the same backend calls. The
+[emoji preview](../visual/straight-bar/emoji/README.md) uses the shared search
+field, keeps category and grid selection distinct from keyboard focus, and
+accepts Space from the focused grid.
+
+All 96 straight-bar Qt cases passed. Coverage includes clipboard refresh,
+accented search, clear cancellation and confirmation, and emoji keyboard
+navigation. Private Wayland loaded a synthetic PNG clipboard preview and
+checked the panels at scales 1, 1.25, 1.5 and 2, including output rotation.
+QML lint and staged whitespace checks passed. The redesigns are available
+in the repository preview.
+
+The full 177-test suite reproduced the two existing Island notification
+failures and three skips.
 
 # Previous round — Monitors and resources redesign
 

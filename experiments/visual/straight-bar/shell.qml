@@ -1524,7 +1524,7 @@ ShellRoot {
                     parent: clipboard.contentItem
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }
             }
@@ -1582,7 +1582,7 @@ ShellRoot {
                         try {
                             const snapshot = JSON.parse(line)
                             if (!Array.isArray(snapshot)) throw new Error("Invalid clipboard history")
-                            clipboardPanel.entries = snapshot
+                            clipboardPanel.replaceEntries(snapshot)
                             if (clipboardPanel.feedback === qsTr("Histórico indisponível"))
                                 clipboardPanel.feedback = ""
                         } catch (error) { clipboardPanel.feedback = qsTr("Histórico indisponível") }

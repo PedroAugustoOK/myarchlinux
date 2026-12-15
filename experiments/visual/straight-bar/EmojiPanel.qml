@@ -10,7 +10,7 @@ Popup {
 
     required property string fontFamily
     required property string iconFamily
-    readonly property bool compact: height < 260
+    readonly property bool compact: height < 260 || width < 360
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
@@ -32,7 +32,7 @@ Popup {
     objectName: "emojiPanel"
     width: Math.min(408, parent.width - 16)
     height: Math.min(344, parent.height - 16)
-    padding: compact ? 8 : 12
+    padding: compact ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -89,7 +89,7 @@ Popup {
 
         ColumnLayout {
             Layout.alignment: Qt.AlignVCenter
-            spacing: panel.compact ? 1 : 4
+            spacing: panel.compact ? 1 : ShellStyle.rowGap
 
             Repeater {
                 model: panel.categories
@@ -103,7 +103,7 @@ Popup {
 
                     objectName: "emojiCategory" + index
                     implicitWidth: panel.compact ? 26 : 34
-                    implicitHeight: panel.compact ? 22 : 32
+                    implicitHeight: panel.compact ? 21 : ShellStyle.headingHeight + ShellStyle.rowInset
                     Accessible.name: modelData.label
                     Accessible.checkable: true
                     Accessible.checked: chosen
@@ -118,12 +118,14 @@ Popup {
                     background: Rectangle {
                         color: categoryButton.chosen ? DesktopTheme.colors.selected : categoryButton.hovered ? DesktopTheme.colors.tile : "transparent"
                         border.color: panel.accent
-                        border.width: categoryButton.activeFocus ? 2 : 0
+                        border.width: categoryButton.activeFocus ? ShellStyle.focusStroke : 0
 
                         Rectangle {
                             anchors.left: parent.left
-                            width: 2
-                            height: parent.height
+                            anchors.leftMargin: 2 * ShellStyle.focusStroke
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: ShellStyle.focusStroke
+                            height: parent.height / 2
                             visible: categoryButton.chosen
                             color: panel.accent
                         }
@@ -152,41 +154,22 @@ Popup {
             Layout.fillHeight: true
             spacing: panel.compact ? 4 : 7
 
-            TextField {
+            PanelSearch {
                 id: search
 
                 objectName: "emojiSearch"
                 Layout.fillWidth: true
-                implicitHeight: panel.compact ? 28 : 34
-                leftPadding: 26
+                implicitHeight: panel.compact ? ShellStyle.menuRowHeight : ShellStyle.searchHeight
+                filled: true
+                framed: true
                 placeholderText: qsTr("Buscar emoji")
-                placeholderTextColor: panel.secondary
-                Accessible.name: placeholderText
-                font.family: panel.fontFamily
-                font.pixelSize: 13
-                color: panel.foreground
+                textFamily: panel.fontFamily
+                iconFamily: panel.iconFamily
                 Keys.onUpPressed: panel.moveSelection(-panel.columns)
                 Keys.onDownPressed: panel.moveSelection(panel.columns)
                 Keys.onPressed: event => panel.handleCategoryKey(event)
                 onAccepted: panel.copySelection()
 
-                background: Item {
-                    Text {
-                        x: 3
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "\uef7a"
-                        color: panel.accent
-                        font.family: panel.iconFamily
-                        font.pixelSize: 17
-                    }
-
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        height: search.activeFocus ? 2 : 1
-                        color: search.activeFocus ? panel.accent : panel.separator
-                    }
-                }
             }
 
             Item {
@@ -222,6 +205,7 @@ Popup {
                     Keys.onPressed: event => panel.handleCategoryKey(event)
                     Keys.onReturnPressed: panel.copySelection()
                     Keys.onEnterPressed: panel.copySelection()
+                    Keys.onSpacePressed: panel.copySelection()
 
                     function revealSelection() {
                         if (currentIndex >= 0 && visible) {
@@ -254,13 +238,15 @@ Popup {
                             anchors.fill: parent
                             anchors.margins: 2
                             color: emoji.selected ? DesktopTheme.colors.selected : emoji.hovered ? DesktopTheme.colors.tile : "transparent"
-                            border.width: emoji.selected && grid.activeFocus ? 2 : 0
+                            border.width: emoji.selected && grid.activeFocus ? ShellStyle.focusStroke : 0
                             border.color: panel.accent
 
                             Rectangle {
                                 anchors.left: parent.left
-                                width: 2
-                                height: parent.height
+                                anchors.leftMargin: 2 * ShellStyle.focusStroke
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: ShellStyle.focusStroke
+                                height: parent.height / 2
                                 visible: emoji.selected
                                 color: panel.accent
                             }

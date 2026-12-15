@@ -1,5 +1,15 @@
 # Clipboard history and universal shortcuts
 
+[Clipboard preview in light and compact dark](refinement.png) ·
+[Clear confirmation with synthetic data](confirmation.png)
+
+The redesigned history uses the shared search field and selected-row marker.
+Live refreshes preserve a selected item by ID while it remains in the filtered
+list. Search folds accents, and compact windows keep the preview and copy
+controls below the list. **Limpar** or **Shift+Delete** opens an explicit
+choice with focus on **Manter**. **Esc** cancels the confirmation and returns
+to search.
+
 The current MyArch session opens clipboard history with **Super+Ctrl+V**
 or **Acionar → Área de transferência** in the central menu. The panel lists
 recent text and PNG images, filters while typing, and supports arrow navigation.

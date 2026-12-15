@@ -35,8 +35,9 @@ Popup {
     ]
     property var entries: live ? [] : fixtureEntries
     readonly property var filteredEntries: {
-        const query = search.text.trim().toLowerCase()
-        const matching = entries.filter(entry => [entry.title, entry.detail, entry.text ?? ""].join(" ").toLowerCase().includes(query))
+        const query = searchable(search.text.trim())
+        const matching = entries.filter(entry => !query || searchable([entry.title, entry.detail, entry.text ?? ""]
+            .join(" ")).includes(query))
         return live ? matching.slice(0, 50) : matching
     }
     readonly property var selectedEntry: filteredEntries[selectedIndex] ?? null
@@ -47,9 +48,9 @@ Popup {
     objectName: "clipboardPanel"
     width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - 16)
-    padding: wide ? 12 : 8
+    padding: wide ? ShellStyle.panelInset : ShellStyle.compactInset
     focus: true
-    closePolicy: Popup.CloseOnEscape
+    closePolicy: confirmClear ? Popup.NoAutoClose : Popup.CloseOnEscape
 
     onAboutToShow: {
         search.clear()
@@ -59,6 +60,36 @@ Popup {
         confirmClear = false
     }
     onOpened: search.forceActiveFocus()
+
+    function searchable(text: string): string {
+        return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    }
+
+    function replaceEntries(snapshot: var): void {
+        const currentId = selectedEntry?.id
+        const previousIndex = selectedIndex
+        entries = snapshot
+        const replacement = currentId ? filteredEntries.findIndex(entry => entry.id === currentId) : -1
+        selectedIndex = replacement >= 0 ? replacement : Math.max(0, Math.min(previousIndex, filteredEntries.length - 1))
+        if (replacement < 0)
+            showingDetails = false
+    }
+
+    function requestClearConfirmation(): void {
+        if (!live || entries.length === 0)
+            return
+        confirmClear = true
+        keepButton.forceActiveFocus()
+    }
+
+    function finishClear(confirmed: bool): void {
+        if (!confirmClear)
+            return
+        confirmClear = false
+        if (confirmed && live && entries.length > 0)
+            clearRequested()
+        search.forceActiveFocus()
+    }
 
     function moveSelection(offset: int) {
         if (filteredEntries.length > 0)
@@ -91,22 +122,27 @@ Popup {
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
-        spacing: panel.wide ? 8 : 5
+        spacing: panel.wide ? ShellStyle.inlineGap : ShellStyle.rowGap + 2
 
-        TextField {
+        Keys.onEscapePressed: event => {
+            event.accepted = panel.confirmClear
+            if (event.accepted)
+                panel.finishClear(false)
+        }
+
+        PanelSearch {
             id: search
 
             objectName: "clipboardSearch"
             Layout.fillWidth: true
-            implicitHeight: 34
-            leftPadding: 5
-            rightPadding: 5
-            placeholderText: qsTr("Buscar na área de transferência")
-            placeholderTextColor: panel.secondary
-            Accessible.name: placeholderText
-            font.family: panel.fontFamily
-            font.pixelSize: 13
-            color: panel.foreground
+            implicitHeight: panel.wide ? ShellStyle.searchHeight : ShellStyle.compactSearchHeight
+            filled: true
+            framed: true
+            enabled: !panel.confirmClear
+            placeholderText: qsTr("Buscar no histórico")
+            Accessible.name: qsTr("Buscar na área de transferência")
+            textFamily: panel.fontFamily
+            iconFamily: panel.iconFamily
             onTextChanged: {
                 panel.selectedIndex = 0
                 panel.showingDetails = false
@@ -133,26 +169,19 @@ Popup {
             }
             Keys.onDeletePressed: event => {
                 if ((event.modifiers & Qt.ShiftModifier) && panel.live)
-                    panel.confirmClear = true
+                    panel.requestClearConfirmation()
                 else
                     panel.removeSelection()
                 event.accepted = true
             }
 
-            background: Item {
-                Rectangle {
-                    anchors.bottom: parent.bottom
-                    width: parent.width
-                    height: search.activeFocus ? 2 : 1
-                    color: search.activeFocus ? panel.accent : DesktopTheme.colors.border
-                }
-            }
         }
 
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 8
+            enabled: !panel.confirmClear
 
             Item {
                 Layout.fillWidth: true
@@ -189,7 +218,9 @@ Popup {
                         text: modelData.title
                         detail: modelData.image ? modelData.detail : ""
                         glyph: modelData.glyph
+                        implicitHeight: panel.wide ? ShellStyle.resultRowHeight : ShellStyle.compactResultRowHeight
                         selected: panel.selectedIndex === index
+                        emphasizeSelection: true
                         focusPolicy: Qt.NoFocus
                         Accessible.checkable: true
                         Accessible.checked: selected
@@ -266,7 +297,8 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 5
+            visible: !panel.confirmClear
+            spacing: ShellStyle.rowGap
 
             Text {
                 objectName: "clipboardFeedback"
@@ -289,15 +321,9 @@ Popup {
             ClipboardButton {
                 objectName: "clipboardClear"
                 visible: panel.live
-                text: panel.confirmClear ? qsTr("Confirmar limpeza") : qsTr("Limpar")
-                onClicked: {
-                    if (panel.confirmClear) {
-                        panel.confirmClear = false
-                        panel.clearRequested()
-                    } else {
-                        panel.confirmClear = true
-                    }
-                }
+                enabled: panel.entries.length > 0
+                text: qsTr("Limpar")
+                onClicked: panel.requestClearConfirmation()
             }
 
             ClipboardButton {
@@ -315,11 +341,54 @@ Popup {
                 onClicked: panel.copySelection()
             }
         }
+
+        ColumnLayout {
+            visible: panel.confirmClear
+            Layout.fillWidth: true
+            spacing: ShellStyle.rowGap
+
+            Text {
+                Layout.fillWidth: true
+                text: qsTr("Limpar todo o histórico?")
+                color: panel.foreground
+                font.family: panel.fontFamily
+                font.pixelSize: ShellStyle.captionSize
+                wrapMode: Text.Wrap
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: ShellStyle.inlineGap
+                ClipboardButton {
+                    id: keepButton
+                    objectName: "clipboardKeepHistory"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    textAlignment: Text.AlignHCenter
+                    text: qsTr("Manter")
+                    Keys.onRightPressed: clearButton.forceActiveFocus()
+                    onClicked: panel.finishClear(false)
+                }
+                ClipboardButton {
+                    id: clearButton
+                    objectName: "clipboardConfirmClear"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    textAlignment: Text.AlignHCenter
+                    text: qsTr("Limpar")
+                    textColor: DesktopTheme.colors.error
+                    Keys.onLeftPressed: keepButton.forceActiveFocus()
+                    onClicked: panel.finishClear(true)
+                }
+            }
+        }
     }
 
     component ClipboardButton: RadioRow {
         fontFamily: panel.fontFamily
         iconFamily: panel.iconFamily
         fill: "transparent"
+        Keys.onReturnPressed: click()
+        Keys.onEnterPressed: click()
     }
 }
