@@ -1,4 +1,31 @@
-# Current task — Cross-shell fixture review
+# Current task — Deploy the reviewed shell redesign
+
+- **Round** `shell-redesign-rollout`
+- **Status** Plan published. Readiness and installed-tree reconciliation in progress.
+- **Comparison base** `e31883a9cc9dfd413327b23af282dc373c4e9298` on `main`
+- **Installed comparison** First rollout at `b338734`, with observed file differences to reconcile.
+- **Next action** Reconcile the installed shell with the reviewed runtime files and test the staged tree and reload in an isolated compositor.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+The request authorizes deployment of the reviewed MyArch shell changes and
+continuation of bounded design rounds. The installed shell remains the
+rollout boundary.
+
+## Plan
+
+Compare runtime files with the installed baseline and preserve local
+differences. Verify the reviewed commit with focused Qt tests and exercise
+the exact reconciled tree, including atomic hot reload and rollback, in a
+private compositor. On success, atomically exchange the notebook shell with
+a staged copy and preserve the complete previous tree. Verify the installed
+hashes, reload log, shell IPC, panel placement and active session state.
+Restore the prior snapshot if the installed shell fails verification. Then
+resume the next bounded design round and record the remaining physical checks.
+
+# Previous round — Cross-shell fixture review
 
 - **Round** `shell-fixture-review`
 - **Status** Cross-shell fixture review complete. Physical acceptance is open.
