@@ -1,4 +1,27 @@
-# Current task — Appearance pickers redesign
+# Current task — Package installer redesign
+
+- **Round** `package-installer-redesign`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `cca77606e19346e4912a1d7c2830f1314da63886` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Refine package browsing and review on all three source routes, then verify the confirmation flow without installing packages.
+
+## Owner instruction and authorization
+
+> continue as rodadas até chegar perto do fim do limite de cinco horas.
+
+## Plan
+
+Apply the shared heading, search and selection patterns to official packages,
+AUR and Flatpak, keeping source and selected targets readable in wide and
+compact views. Give the review a dedicated view, distinguish selected targets
+and resolved operations, and restore focus when leaving it. Keep the
+native catalog, recipe and transaction interfaces in place. Exercise the
+same view with inert fixture review, including cancellation, blocked
+transactions and confirmation. Check keyboard and pointer use, package helper
+regressions and private Wayland placement before publication.
+
+# Previous round — Appearance pickers redesign
 
 - **Round** `appearance-pickers-redesign`
 - **Status** Theme and wallpaper refinements verified in the visual laboratory.
