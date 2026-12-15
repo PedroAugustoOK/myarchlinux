@@ -1,4 +1,28 @@
-# Current task — Apply the first shell redesign to the notebook
+# Current task — Central and session menu redesign
+
+- **Round** `central-session-menu-redesign`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `b3387349b5389fa6091d7ce79e41a8d4a9b3a308` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Inventory and refine the central menu and session action list, then exercise confirmation in isolation.
+
+## Owner instruction and authorization
+
+> não consigo validar as redes wifi institucionais, mas consegui testar as de casa, tudo certo.
+> o launcher também está funcionado.
+>
+> Ótimo trabalho, continue assim.
+
+## Plan
+
+Carry the approved shell patterns into the central and session menus in the
+visual laboratory. Preserve existing routes, keyboard shortcuts and session
+capability checks. Refine row alignment, focus, unavailable actions and the
+confirmation sequence in both palettes and at compact sizes. Exercise every
+existing menu route in fixtures, use private Wayland for the native windows,
+and validate logout, restart and poweroff with inert commands.
+
+# Previous round — Apply the first shell redesign to the notebook
 
 - **Round** `first-shell-redesign-rollout`
 - **Status** Deployed and verified on the notebook. Physical review open.
@@ -50,6 +74,9 @@ The isolated snapshot exchange and rollback restored all 19 paths from the
 original rollout rehearsal. QML lint and `git diff --check` passed.
 Physical notebook appearance, guest sign-in and institutional association
 remain to be verified.
+
+The owner confirmed the launcher and household Wi-Fi during normal use. They
+could not validate institutional Wi-Fi. Real guest sign-in also remains open.
 
 ## Recovery
 
