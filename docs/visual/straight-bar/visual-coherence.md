@@ -9,6 +9,22 @@ palette and preserve their keyboard actions.
 [Before and after in Veredas Light](visual-coherence-comparison.png) ·
 [Oráculo Dark preview](visual-coherence-dark.png)
 
+## Rounded control preview
+
+Run `./experiments/visual/straight-bar/run.sh --rounded` to review a
+12-pixel frame radius beneath the square bar. The sharp preview is the
+default. Both use the same layout, accent, actions and focus width. Search
+fields, rows, pickers and level controls use a smaller radius derived from
+the effective window radius. The launcher selection marker leaves room
+for its corners.
+
+The paired dark captures show the launcher, volume and brightness OSD.
+The compact light pair shows the launcher and OSD at 320 × 220.
+The left image in each pair is sharp and the right image is rounded.
+The sharp dark captures matched the baseline pixel for pixel.
+
+[Dark comparison](rounded-controls.png) · [Compact light comparison](rounded-controls-compact.png)
+
 ## Findings and changes
 
 | Observed at `813b895` | Refinement |

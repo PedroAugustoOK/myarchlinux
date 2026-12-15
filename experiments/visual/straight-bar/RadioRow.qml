@@ -36,6 +36,7 @@ Button {
     rightPadding: ShellStyle.rowInset
 
     background: Rectangle {
+        radius: ShellStyle.controlRadius
         color: row.selected ? DesktopTheme.colors.selected : row.down || row.hovered ? DesktopTheme.colors.tile : row.fill
         border.color: row.focusOutlineColor
         border.width: row.outlineFocused && row.showFocusOutline ? ShellStyle.focusStroke : 0

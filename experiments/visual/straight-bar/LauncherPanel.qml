@@ -225,6 +225,7 @@ Popup {
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
+                    radius: ShellStyle.controlRadius
                     color: clearButton.hovered ? DesktopTheme.colors.selected : "transparent"
                     border.width: clearButton.activeFocus ? ShellStyle.focusStroke : 0
                     border.color: DesktopTheme.colors.accent
@@ -277,12 +278,15 @@ Popup {
                     onClicked: launcher.activate(index)
 
                     background: Rectangle {
+                        radius: ShellStyle.controlRadius
                         color: result.selected ? DesktopTheme.colors.selected
                             : result.hovered ? DesktopTheme.colors.tile : "transparent"
                         Rectangle {
                             visible: result.selected
+                            anchors.verticalCenter: parent.verticalCenter
                             width: ShellStyle.focusStroke
-                            height: parent.height
+                            height: parent.height - 2 * ShellStyle.controlRadius
+                            radius: Math.min(ShellStyle.controlRadius, width / 2)
                             color: DesktopTheme.colors.accent
                         }
                     }

@@ -25,6 +25,7 @@ Window {
     property string sampleRecordingState: "idle"
     property string previewFeedback: ""
     property bool useMonoText: !Qt.application.arguments.includes("--sans")
+    readonly property bool roundedPreview: Qt.application.arguments.includes("--rounded")
     readonly property string monoFamily: ShellStyle.monoFamily
     readonly property bool monoAvailable: ShellStyle.monoAvailable
 
@@ -36,6 +37,7 @@ Window {
     color: DesktopTheme.colors.desktop
     title: "MyArchLinux — Straight Top Bar Preview" + (useMonoText
         ? (monoAvailable ? " · " + monoFamily : qsTr(" · IBM Plex Mono indisponível")) : "")
+    Component.onCompleted: if (roundedPreview) DesktopTheme.windowRadius = 12
 
     function adjustVolume(step: int) {
         volume.fixtureOutputLevel = Math.max(0, Math.min(100, volume.fixtureOutputLevel + step))
@@ -103,6 +105,7 @@ Window {
         textFamilyOverride: preview.useMonoText && preview.monoAvailable ? preview.monoFamily : ""
         width: parent.width
         height: implicitHeight
+        radius: preview.roundedPreview ? 0 : DesktopTheme.windowRadius
         activePanel: Object.keys(preview.panels).find(name => preview.panels[name].visible) ?? ""
         notificationsMuted: notifications.doNotDisturb
         audioMuted: volume.fixtureMuted

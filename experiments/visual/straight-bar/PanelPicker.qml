@@ -29,6 +29,7 @@ ComboBox {
     palette.highlightedText: picker.foreground
 
     background: Rectangle {
+        radius: ShellStyle.controlRadius
         color: picker.filled ? DesktopTheme.colors.tile : "transparent"
         border.width: picker.activeFocus ? ShellStyle.focusStroke : 0
         border.color: picker.accent
@@ -88,6 +89,7 @@ ComboBox {
         }
 
         background: Rectangle {
+            radius: ShellStyle.controlRadius
             color: {
                 if (option.highlighted || (picker.markSelection && option.applied))
                     return DesktopTheme.colors.selected

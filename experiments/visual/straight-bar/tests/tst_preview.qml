@@ -102,6 +102,57 @@ TestCase {
         keyClick(Qt.Key_Return)
     }
 
+    function test_rounded_core_controls_preserve_bounds_and_focus() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 220 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const previousRadius = Appearance.DesktopTheme.windowRadius
+        try {
+            Appearance.DesktopTheme.windowRadius = 0
+            preview.openLauncher()
+            const launcher = findChild(preview, "straightBarLauncher")
+            tryCompare(launcher, "opened", true)
+            const search = findChild(launcher.contentItem, "straightLauncherInput")
+            const frame = findChild(search, "panelSearchFrame")
+            tryCompare(search, "activeFocus", true)
+            compare(frame.radius, 0)
+            const bounds = [launcher.x, launcher.y, launcher.width, launcher.height]
+            Appearance.DesktopTheme.windowRadius = 12
+            tryCompare(frame, "radius", 6)
+            compare(launcher.background.radius, 12)
+            compare([launcher.x, launcher.y, launcher.width, launcher.height], bounds)
+            verify(search.activeFocus)
+            keyClick(Qt.Key_Escape)
+            tryCompare(launcher, "visible", false)
+
+            preview.togglePanel("capture")
+            const capture = preview.panels.capture
+            tryCompare(capture, "opened", true)
+            const list = findChild(capture.contentItem, "archMenuList")
+            tryCompare(list, "activeFocus", true)
+            tryVerify(() => list.itemAtIndex(0) !== null)
+            const row = findChild(list.itemAtIndex(0), "archMenuRow")
+            compare(row.background.radius, 6)
+            compare(row.background.border.width, 2)
+            keyClick(Qt.Key_Escape)
+            const osd = findChild(preview, "levelOsd")
+            osd.showBrightness(62)
+            const track = findChild(osd, "levelOsdTrack")
+            const handle = findChild(osd, "levelOsdHandle")
+            compare(track.radius, 3)
+            compare(handle.radius, 6)
+            compare(osd.reading, "62%")
+            Appearance.DesktopTheme.windowRadius = 0
+            tryCompare(handle, "radius", 0)
+            compare(track.radius, 0)
+        } finally {
+            Appearance.DesktopTheme.windowRadius = previousRadius
+        }
+    }
+
     function test_custom_theme_validation_and_retry() {
         const original = Appearance.DesktopTheme.names.length
         const palette = JSON.parse(JSON.stringify(Appearance.DesktopTheme.palettes["oraculo-dark"]))

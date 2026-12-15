@@ -42,6 +42,8 @@ keep status and errors readable. The
 has keyboard controls and inert examples. The
 [cross-shell review](docs/visual/straight-bar/redesign-review.md) records
 the curated fixture tests and the physical acceptance queue. The
+[rounded control preview](docs/visual/straight-bar/visual-coherence.md#rounded-control-preview)
+now covers the launcher, shared controls and level feedback. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 

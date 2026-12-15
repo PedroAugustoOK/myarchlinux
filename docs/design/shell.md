@@ -16,6 +16,9 @@ records the accepted family.
 | Keyboard and data | Give every visible action a keyboard path, predictable initial focus, and a way back. Preserve selection by stable ID and restore focus after returning from details. Render catalog and network labels as plain text. |
 
 The shared measurements live in [ShellStyle.qml](../../experiments/visual/straight-bar/appearance/ShellStyle.qml).
+The [rounded control preview](../visual/straight-bar/visual-coherence.md#rounded-control-preview)
+uses a radius of up to 6 px on controls while preserving the action layout
+and focus stroke of the sharp preview.
 The [launcher](../visual/straight-bar/launcher/README.md) and
 [bar and Wi-Fi](../visual/straight-bar/bar-and-wifi/README.md) show how the
 same selection and focus rules fit different surfaces.

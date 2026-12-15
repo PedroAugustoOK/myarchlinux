@@ -23,4 +23,5 @@ QtObject {
     readonly property int resultRowHeight: 44
     readonly property int compactResultRowHeight: 40
     readonly property int focusStroke: 2
+    readonly property int controlRadius: Math.min(6, DesktopTheme.windowRadius)
 }

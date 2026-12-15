@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Rounded controls design.** The [paired preview](docs/visual/straight-bar/visual-coherence.md#rounded-control-preview)
+  covers the launcher, shared input and row controls and the level OSD.
+  The reviewed notebook rollout is staged for local authentication.
+
 - **Cross-shell design review.** The [review matrix](docs/visual/straight-bar/redesign-review.md)
   verified 22 panels and the launcher in six curated themes and two preview
   sizes. Physical acceptance remains open for the workflows listed there.

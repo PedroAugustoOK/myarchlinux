@@ -1,10 +1,11 @@
 # Current task — Rounded controls in the visual laboratory
 
 - **Round** `rounded-core-controls-preview`
-- **Status** Plan published. The reviewed notebook rollout is independently awaiting local authentication.
+- **Status** Both preview geometries verified. The notebook rollout is awaiting local authentication.
 - **Comparison base** `bdc80601140a1c650b3644529afe1682f34bb326` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Compare the sharp and rounded reference controls in the standalone review environment.
+- **Published plan** `7109873bbe690bdecc7782f91c253d122dede36e` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Review the existing shell palettes for text and focus contrast against actual control surfaces, then fix evidenced gaps within the visual laboratory.
 
 ## Owner instruction and authorization
 
@@ -19,6 +20,21 @@ focus. Keep the square preview, surface placement, actions and color roles
 consistent. Verify both shapes, including compact layouts and focus, and
 capture the same fixture states for comparison. Keep the rollout candidate
 at its already reviewed revision pending local authentication.
+
+## Result and verification
+
+The [rounded review](../visual/straight-bar/visual-coherence.md#rounded-control-preview)
+adds `--rounded` to the standalone preview while keeping its bar square.
+Shared search, rows, pickers and levels use at most a 6 px control radius,
+with the same keyboard focus thickness. The launcher, volume and level OSD
+have paired dark captures. Compact light captures include the launcher and
+level OSD. The three sharp dark captures matched the baseline pixel for pixel.
+
+All 100 focused Qt cases passed. The additional case checked frame and
+control geometry, bounds and keyboard focus at 320 × 220. The CLI flag
+started in a scoped Qt process. QML lint and whitespace checks passed.
+Private Wayland covered 18 panels and the launcher at four scales with
+output rotation. The full suite repeat is running separately.
 
 # Previous round — Deploy the reviewed shell redesign
 
@@ -60,7 +76,8 @@ All 99 focused Qt cases passed. The exact staged and installed snapshots
 completed atomic hot reload, rollback and reapplication in private Wayland.
 The staged candidate then passed 18 panels and the launcher at four scales,
 including output rotation. The launch helper is open on the notebook and
-awaits local sudo authentication. The previous installed tree will be
+awaits local sudo authentication. The full 177-test rollout suite finished
+with the two recorded Island notification failures and three skips. The previous installed tree will be
 retained in the MyArch design backups when the exchange occurs.
 
 # Previous round — Cross-shell fixture review

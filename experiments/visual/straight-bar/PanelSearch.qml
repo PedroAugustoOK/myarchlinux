@@ -25,8 +25,10 @@ TextField {
 
     background: Item {
         Rectangle {
+            objectName: "panelSearchFrame"
             anchors.fill: parent
             visible: search.filled
+            radius: ShellStyle.controlRadius
             color: DesktopTheme.colors.tile
             border.width: search.framed ? (search.activeFocus ? ShellStyle.focusStroke : 1) : 0
             border.color: search.activeFocus ? DesktopTheme.colors.accent : DesktopTheme.colors.divider

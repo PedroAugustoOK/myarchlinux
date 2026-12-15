@@ -93,12 +93,14 @@ PanelFrame {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
                 height: 6
+                radius: Math.min(ShellStyle.controlRadius, height / 2)
                 color: DesktopTheme.colors.border
 
                 Rectangle {
                     objectName: "levelOsdFill"
                     width: parent.width * osd.percentage / 100
                     height: parent.height
+                    radius: parent.radius
                     color: osd.muted ? DesktopTheme.colors.muted : osd.accent
                 }
             }
@@ -108,6 +110,7 @@ PanelFrame {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 12
                 height: 12
+                radius: ShellStyle.controlRadius
                 x: (parent.width - width) * osd.percentage / 100
                 color: DesktopTheme.colors.frame
                 border.color: osd.muted ? DesktopTheme.colors.muted : osd.accent

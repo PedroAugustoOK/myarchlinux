@@ -42,13 +42,13 @@ RowLayout {
             y: (slider.height - height) / 2
             width: slider.availableWidth
             height: level.square ? 6 : 5
-            radius: level.square ? 0 : height / 2
+            radius: level.square ? Math.min(ShellStyle.controlRadius, height / 2) : height / 2
             color: DesktopTheme.colors.border
 
             Rectangle {
                 width: parent.width * slider.visualPosition
                 height: parent.height
-                radius: level.square ? 0 : height / 2
+                radius: parent.radius
                 color: level.muted ? DesktopTheme.colors.muted : level.accent
             }
         }
@@ -58,7 +58,7 @@ RowLayout {
             y: (slider.height - height) / 2
             width: 12
             height: 12
-            radius: level.square ? 0 : width / 2
+            radius: level.square ? ShellStyle.controlRadius : width / 2
             color: DesktopTheme.colors.frame
             border.color: level.muted ? DesktopTheme.colors.muted : level.accent
             border.width: 2
@@ -66,6 +66,7 @@ RowLayout {
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: -3
+                radius: ShellStyle.controlRadius ? parent.radius + 3 : 0
                 visible: level.square && slider.activeFocus
                 color: "transparent"
                 border.color: level.accent
