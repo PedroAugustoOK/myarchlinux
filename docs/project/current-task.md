@@ -1,4 +1,26 @@
-# Current task — Shortcut inventory and agent panel redesign
+# Current task — Capture and recording redesign
+
+- **Round** `capture-recording-redesign`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `32bf8e7c2c2aee568d21398abb37da1fa1fcc9ba` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Build the capture and recording fixture flows, then verify keyboard handoff and controller state in isolation.
+
+## Owner instruction and authorization
+
+> continue as rodadas até chegar perto do fim do limite de cinco horas.
+
+## Plan
+
+Bring capture and recording into the standalone preview with inert screenshot,
+OCR, color and recording actions. Clarify the capture destinations and audio
+choices, and show the selecting and recording states provided by the existing
+controller. Use the same stop command already used by the keyboard workflow.
+Keep one-step audio selection and existing screenshot and clipboard
+integrations. Verify compact controls, focus, preview feedback and controller
+routing with synthetic data, plus private Wayland placement.
+
+# Previous round — Shortcut inventory and agent panel redesign
 
 - **Round** `shortcuts-agent-redesign`
 - **Status** Shortcut and agent refinements verified in the visual laboratory.
