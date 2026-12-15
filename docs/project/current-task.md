@@ -1,4 +1,25 @@
-# Current task — Selected-row contrast review
+# Current task — Compact workspace navigation
+
+- **Round** `compact-workspace-navigation`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `ffd6f48b298460dcf229dea53ea248e368934a9f` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Keep the selected or keyboard-focused workspace visible as the strip changes width.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Fix the reproduced loss of the active workspace when a wide bar is narrowed
+or activity indicators appear. Keep workspace labels within their allotted
+strip and reveal focused rows during keyboard navigation. Preserve the
+existing click, wheel and selection behavior. Verify the compact bar with
+many workspaces, large workspace numbers, both activity indicators and the
+12-hour clock. Review the same states in isolated Qt and private Wayland.
+
+# Previous round — Selected-row contrast review
 
 - **Round** `selected-row-contrast-review`
 - **Status** Selected captions and applied profiles verified in the visual laboratory.
