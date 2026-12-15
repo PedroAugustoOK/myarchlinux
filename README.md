@@ -19,7 +19,8 @@ From the repository root in a graphical session with Qt 6 Quick and Controls ins
 The preview uses the installed IBM Plex Mono. Pass `--sans` to compare with
 IBM Plex Sans. [Light and dark typography comparisons](docs/visual/straight-bar/visual-coherence.md#monospaced-type-preview)
 and [redesign sequence](docs/visual/straight-bar/redesign-sequence.md).
-Pass `--rounded` to compare rounded panels and controls beneath the square bar.
+Open **Aparência → Cantos** to switch between Sharp and Rounded. Pass
+`--rounded` to start the preview with rounded panels and controls.
 [Sharp and rounded comparisons](docs/visual/straight-bar/visual-coherence.md#rounded-control-preview)
 
 Press `F2` for the centered launcher, `F3` for clipboard history, `F4` for

@@ -124,7 +124,7 @@ Rectangle {
 
     implicitHeight: 34
     color: DesktopTheme.colors.bar
-    radius: DesktopTheme.windowRadius
+    radius: DesktopTheme.cornerStyle === "" ? DesktopTheme.compositorRadius : 0
     border.width: DesktopTheme.windowBorder
     border.color: DesktopTheme.colors.barAccent
 

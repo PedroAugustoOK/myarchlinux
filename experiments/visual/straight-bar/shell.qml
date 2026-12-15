@@ -193,7 +193,7 @@ ShellRoot {
                     if (Number.isInteger(result.border) && result.border >= 0 && result.border <= 20
                             && Number.isInteger(result.radius) && result.radius >= 0 && result.radius <= 100) {
                         DesktopTheme.windowBorder = result.border
-                        DesktopTheme.windowRadius = result.radius
+                        DesktopTheme.compositorRadius = result.radius
                     }
                 } catch (error) {
                     console.warn("Cannot read Hyprland window design")
@@ -389,6 +389,8 @@ ShellRoot {
             location: String(QtCore.StandardPaths.writableLocation(QtCore.StandardPaths.GenericConfigLocation))
                 + "/myarchlinux/desktop.ini"
             Component.onCompleted: {
+                const style = value("cornerStyle", "")
+                DesktopTheme.cornerStyle = style === "sharp" || style === "rounded" ? style : ""
                 if (Quickshell.env("MYARCH_NOTIFICATIONS") === "disabled" && value("nativeNotifications", false))
                     notificationGate.running = true
                 shell.selectedWallpaper = value("wallpaper", "")
@@ -1167,9 +1169,18 @@ ShellRoot {
                     compact: archMenu.screen.height < 260
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
+                    allowCornerStyle: shell.desktopAppearance
                     availableTargets: Object.keys(barWindow.panels).concat(["launcher"], powerService.actions,
                         powerService.live ? ["logout", "reboot", "poweroff"] : [])
                     showPreviewShortcuts: false
+                    onCornerStyleRequested: style => {
+                        const settings = desktopSettings.item
+                        if (!settings)
+                            return
+                        DesktopTheme.cornerStyle = style
+                        settings.setValue("cornerStyle", style)
+                        settings.sync()
+                    }
                     onOpenRequested: target => {
                         if (["logout", "reboot", "poweroff"].includes(target)) {
                             sessionPanel.requestedAction = target

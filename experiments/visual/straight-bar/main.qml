@@ -25,7 +25,6 @@ Window {
     property string sampleRecordingState: "idle"
     property string previewFeedback: ""
     property bool useMonoText: !Qt.application.arguments.includes("--sans")
-    readonly property bool roundedPreview: Qt.application.arguments.includes("--rounded")
     readonly property string monoFamily: ShellStyle.monoFamily
     readonly property bool monoAvailable: ShellStyle.monoAvailable
 
@@ -37,7 +36,7 @@ Window {
     color: DesktopTheme.colors.desktop
     title: "MyArchLinux — Straight Top Bar Preview" + (useMonoText
         ? (monoAvailable ? " · " + monoFamily : qsTr(" · IBM Plex Mono indisponível")) : "")
-    Component.onCompleted: if (roundedPreview) DesktopTheme.windowRadius = 12
+    Component.onCompleted: DesktopTheme.cornerStyle = Qt.application.arguments.includes("--rounded") ? "rounded" : ""
 
     function adjustVolume(step: int) {
         volume.fixtureOutputLevel = Math.max(0, Math.min(100, volume.fixtureOutputLevel + step))
@@ -105,7 +104,6 @@ Window {
         textFamilyOverride: preview.useMonoText && preview.monoAvailable ? preview.monoFamily : ""
         width: parent.width
         height: implicitHeight
-        radius: preview.roundedPreview ? 0 : DesktopTheme.windowRadius
         activePanel: Object.keys(preview.panels).find(name => preview.panels[name].visible) ?? ""
         notificationsMuted: notifications.doNotDisturb
         audioMuted: volume.fixtureMuted
@@ -374,8 +372,10 @@ Window {
         y: Math.round((parent.height - height) / 2)
         fontFamily: bar.textFamily
         iconFamily: bar.iconFamily
+        allowCornerStyle: true
         availableTargets: Object.keys(preview.panels).concat(["launcher"],
             session.actions.filter(entry => entry.action !== "hibernate").map(entry => entry.action))
+        onCornerStyleRequested: style => DesktopTheme.cornerStyle = style
         onOpenRequested: target => {
             if (target === "launcher")
                 preview.openLauncher()

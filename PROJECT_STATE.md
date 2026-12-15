@@ -42,6 +42,10 @@ maps the design, tests and evidence.
   [paired preview](docs/visual/straight-bar/visual-coherence.md#rounded-control-preview)
   shows the rounded control treatment.
 
+- **Corner style selector.** **Aparência → Cantos** switches the laboratory
+  shell between Sharp and Rounded. The native session retains the preference
+  across reloads. [Menu and geometry reference](docs/visual/straight-bar/visual-coherence.md#rounded-control-preview)
+
 ### Earlier project milestones
 
 - **Power and level feedback design.** The [power panel](docs/visual/straight-bar/power/README.md#power-panel-refinement)

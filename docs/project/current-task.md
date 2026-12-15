@@ -1,10 +1,11 @@
 # Current task — Appearance corner style selector
 
 - **Round** `appearance-corner-style`
-- **Status** Plan published for the straight-bar laboratory.
+- **Status** Corner style control verified for the preview and the private native session.
 - **Comparison base** `5f54c11` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Add and verify the corner style control in both shell hosts.
+- **Published plan** `44a332a` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Include the selector in the next reviewed notebook rollout and verify the saved choice on the physical desktop.
 
 ## Owner instruction and authorization
 
@@ -20,6 +21,33 @@ defaults for native installations with no saved choice. Store the native
 preference in MyArch's desktop settings and keep preview choices in memory.
 Verify compact and wide interaction, native persistence with private XDG
 state and output scale geometry. Publish the feature for the laboratory.
+
+## Result and verification
+
+**Aparência → Cantos** shows the active style. Activating the row changes
+the panel and control geometry in place and retains menu focus. Sharp
+uses a zero radius and Rounded uses 12 logical pixels on panels and up
+to 6 on shared controls. The bar stays square for both explicit choices.
+Palette selection retains the corner style.
+
+The standalone preview keeps the choice in memory and accepts
+`--rounded` for its starting style. The native host saves `cornerStyle`
+in MyArch's `desktop.ini`. With an absent or unrecognized value, it uses
+the effective Hyprland radius, as in the earlier host.
+
+The focused Qt run passed all 104 cases, including wide and compact
+keyboard and pointer selection, and the matrix passed its 552 surface
+checks. The isolated Wayland test started with a nonzero compositor
+radius, switched to Sharp and Rounded through the menu, verified both
+saved values, and reloaded the shell with Rounded still active. It opened
+18 panels and the launcher at four scales and passed output rotation. The
+read-only notebook shell comparison still matches the installed `e31883a`
+revision. The selector is published for the laboratory. See [the menu comparison](../visual/straight-bar/visual-coherence.md#rounded-control-preview).
+
+The complete suite ran 178 tests with the two historical Island
+notification failures and three skips. Both straight-bar Qt suites passed
+in the same run. Whitespace checks and QML lint on the menu, bar and
+preview host passed.
 
 # Previous round — Cross-shell design handoff review
 

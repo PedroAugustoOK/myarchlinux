@@ -208,6 +208,11 @@ else:
                 .map(output => output.modelData.name).sort())
         }
         function reloadShell(): void { Qt.callLater(() => Quickshell.reload(false)) }
+        function cornerState(): string {
+            const bar = shell.currentBar
+            return JSON.stringify({style: DesktopTheme.cornerStyle, radius: DesktopTheme.windowRadius,
+                barRadius: bar?.testBar.radius, compositorRadius: DesktopTheme.compositorRadius})
+        }
         function notificationView(): string {
             const surface = shell.focusedBar?.panels.notifications
             return JSON.stringify({visible: surface?.visible ?? false, history: surface?.panel.showingHistory ?? false})
@@ -325,7 +330,8 @@ else:
 '''
         shell.write_text(source.replace("    SystemClock {", hook + "\n    SystemClock {", 1))
         config = base / "hyprland.lua"
-        config.write_text('hl.config({ animations = { enabled = false }, xwayland = { enabled = false } })\n')
+        config.write_text('hl.config({ animations = { enabled = false }, xwayland = { enabled = false }, '
+                          'decoration = { rounding = 4 } })\n')
         start(["Hyprland", "-c", str(config)], "hyprland", {**env, "WAYLAND_DISPLAY": parent_socket.name})
         child_socket = wait_for("private nested socket", lambda: next(
             (entry for entry in (base / "runtime").glob("wayland-*")
@@ -359,6 +365,28 @@ else:
 
         try:
             wait_for("bar", lambda: "myarch-straight-bar" in layers())
+            def corner_state():
+                return json.loads(ipc("geometryTest", "cornerState"))
+
+            wait_for("compositor-derived geometry before choosing a style", lambda: corner_state()
+                     == {"style": "", "radius": 4, "barRadius": 4, "compositorRadius": 4})
+            assert ipc("panel", "toggle", "archMenu") == "true"
+            wait_for("corner style menu", lambda: geometry("archMenu").get("opened"))
+            command("wtype", "-k", "Home", "-k", "Down", "-k", "Return", "-s", "100", "-k", "End", "-k", "Return")
+            wait_for("sharp selection", lambda: corner_state()
+                     == {"style": "sharp", "radius": 0, "barRadius": 0, "compositorRadius": 4})
+            settings = base / "config/myarchlinux/desktop.ini"
+            assert "cornerStyle=sharp" in settings.read_text()
+            assert geometry("archMenu")["opened"]
+            command("wtype", "-k", "Return")
+            rounded = {"style": "rounded", "radius": 12, "barRadius": 0, "compositorRadius": 4}
+            wait_for("rounded selection", lambda: corner_state() == rounded)
+            assert "cornerStyle=rounded" in settings.read_text()
+            ipc("geometryTest", "reloadShell")
+            wait_for("saved rounded style after reload", lambda: PANELS["archMenu"] not in layers()
+                     and corner_state() == rounded)
+            print("Corner style followed the compositor default, switched in the menu and survived reload", flush=True)
+
             if launcher_fixture:
                 ipc("launcher", "toggle")
                 wait_for("launcher catalog", lambda: geometry("launcher").get("opened")

@@ -6,7 +6,10 @@ QtObject {
     id: theme
     // Effective compositor frame geometry, refreshed by the live shell.
     property int windowBorder: 2
-    property int windowRadius: 0
+    property int compositorRadius: 0
+    property string cornerStyle: ""
+    readonly property int windowRadius: cornerStyle === "rounded" ? 12
+        : cornerStyle === "sharp" ? 0 : compositorRadius
     property string current: "oraculo-dark"
     property var customThemes: []
     property var directoryThemes: []

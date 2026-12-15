@@ -13,9 +13,12 @@ Popup {
     property var availableTargets: null
     property bool showPreviewShortcuts: true
     property bool captureMode: false
+    property bool allowCornerStyle: false
     signal openRequested(string target)
+    signal cornerStyleRequested(string style)
 
     readonly property var packageTargets: ["packages", "aur", "flatpak"]
+    readonly property bool roundedCorners: DesktopTheme.windowRadius > 0
     readonly property var menuEntries: captureMode ? [
         { title: qsTr("Capturar tela"), detail: qsTr("Selecionar e editar uma imagem"), glyph: Icons.screenshot, target: "screenshot" },
         { title: qsTr("Gravar tela"), detail: qsTr("Escolher o áudio e a região"), glyph: Icons.record, target: "record" },
@@ -25,7 +28,8 @@ Popup {
         { title: qsTr("Aplicativos"), glyph: Icons.apps, target: "launcher" },
         { title: qsTr("Aparência"), glyph: Icons.palette, separator: true, children: [
             { title: qsTr("Temas"), glyph: Icons.theme, target: "themes" },
-            { title: qsTr("Papéis de parede"), glyph: Icons.wallpaper, target: "wallpapers" }
+            { title: qsTr("Papéis de parede"), glyph: Icons.wallpaper, target: "wallpapers" },
+            ...(menu.allowCornerStyle ? [{ title: qsTr("Cantos"), glyph: Icons.palette, target: "cornerStyle" }] : [])
         ] },
         { title: qsTr("Acionar"), glyph: Icons.actions, children: [
             { title: qsTr("Área de transferência"), glyph: Icons.clipboard, target: "clipboard", shortcut: "F3" },
@@ -63,7 +67,8 @@ Popup {
     readonly property var rootEntries: menuEntries
     function isAvailable(entry): bool {
         return !!entry && !entry.unavailable
-            && (!!entry.children || availableTargets === null || availableTargets.includes(entry.target))
+            && (!!entry.children || (entry.target === "cornerStyle" && allowCornerStyle)
+                || availableTargets === null || availableTargets.includes(entry.target))
     }
     function initialLetter(text: string): string {
         return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().charAt(0)
@@ -111,6 +116,10 @@ Popup {
             groupIndex = index
             list.moveAvailable(-1, 1)
             list.positionViewAtBeginning()
+        } else if (entry.target === "cornerStyle") {
+            list.currentIndex = index
+            list.forceActiveFocus()
+            cornerStyleRequested(roundedCorners ? "sharp" : "rounded")
         } else if (captureMode) {
             close()
             Qt.callLater(() => menu.openRequested(entry.target))
@@ -308,6 +317,7 @@ Popup {
                         : selected ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
                     trailing: !enabled ? (entryRow.modelData.unavailable && !entryRow.modelData.target
                         ? qsTr("Em breve") : qsTr("Indisponível"))
+                        : entryRow.modelData.target === "cornerStyle" ? (menu.roundedCorners ? "Rounded" : "Sharp")
                         : entryRow.modelData.children ? "›"
                         : menu.showPreviewShortcuts || menu.packageTargets.includes(entryRow.modelData.target)
                         ? entryRow.modelData.shortcut ?? "" : ""
@@ -317,7 +327,9 @@ Popup {
                     outlineFocused: list.activeFocus && selected
                     focusPolicy: Qt.NoFocus
                     Accessible.role: Accessible.MenuItem
-                    Accessible.description: detail || (trailing === "›" ? qsTr("Abrir submenu") : trailing)
+                    Accessible.description: entryRow.modelData.target === "cornerStyle"
+                        ? qsTr("Estilo %1. Ative para alternar.").arg(trailing)
+                        : detail || (trailing === "›" ? qsTr("Abrir submenu") : trailing)
                     onClicked: menu.openEntry(entryRow.index)
                 }
             }

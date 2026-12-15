@@ -20,7 +20,6 @@ TestCase {
 
     function test_surfaces(data) {
         Appearance.DesktopTheme.current = data.theme
-        Appearance.DesktopTheme.windowRadius = data.radius
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
         const preview = createTemporaryObject(component, review, {
@@ -29,7 +28,9 @@ TestCase {
         verify(preview)
         preview.requestActivate()
         tryCompare(preview, "active", true)
-        findChild(preview.contentItem, "topBar").radius = 0
+        Appearance.DesktopTheme.cornerStyle = data.radius === 12 ? "rounded" : "sharp"
+        compare(Appearance.DesktopTheme.windowRadius, data.radius)
+        compare(findChild(preview.contentItem, "topBar").radius, 0)
 
         const surfaces = Object.keys(preview.panels)
         compare(surfaces.length, 22)

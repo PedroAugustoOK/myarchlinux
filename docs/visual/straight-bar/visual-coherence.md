@@ -11,12 +11,21 @@ palette and preserve their keyboard actions.
 
 ## Rounded control preview
 
-Run `./experiments/visual/straight-bar/run.sh --rounded` to review a
-12-pixel frame radius beneath the square bar. The sharp preview is the
-default. Both use the same layout, accent, actions and focus width. Search
-fields, rows, pickers and level controls use a smaller radius derived from
-the effective window radius. The launcher selection marker leaves room
-for its corners.
+Open the Arch menu and choose **Aparência → Cantos**. The row shows the
+current style. Click it or press Enter or Space to switch in place. Sharp
+uses square corners. Rounded uses a 12-pixel panel radius and up to 6
+pixels on shared controls. The bar stays square in both explicit styles.
+
+The preview starts in Sharp and supports `--rounded` as its starting style.
+The native MyArch session saves an explicit choice in the `cornerStyle`
+entry of `$XDG_CONFIG_HOME/myarchlinux/desktop.ini`, with
+`~/.config/myarchlinux/desktop.ini` as the default path. Until a choice is
+saved, it uses Hyprland's effective radius. Switching palettes preserves the
+style, and switching styles preserves the current palette and wallpaper.
+To return to the compositor radius, remove the `cornerStyle` entry while
+the MyArch session is stopped.
+
+[The corner control in both styles](appearance-corners.png)
 
 The paired dark captures show the launcher, volume and brightness OSD.
 The compact light pair shows the launcher and OSD at 320 × 220.

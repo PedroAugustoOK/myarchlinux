@@ -116,9 +116,9 @@ TestCase {
         verify(preview)
         preview.requestActivate()
         tryCompare(preview, "active", true)
-        const previousRadius = Appearance.DesktopTheme.windowRadius
+        const previousStyle = Appearance.DesktopTheme.cornerStyle
         try {
-            Appearance.DesktopTheme.windowRadius = 0
+            Appearance.DesktopTheme.cornerStyle = "sharp"
             preview.openLauncher()
             const launcher = findChild(preview, "straightBarLauncher")
             tryCompare(launcher, "opened", true)
@@ -127,7 +127,7 @@ TestCase {
             tryCompare(search, "activeFocus", true)
             compare(frame.radius, 0)
             const bounds = [launcher.x, launcher.y, launcher.width, launcher.height]
-            Appearance.DesktopTheme.windowRadius = 12
+            Appearance.DesktopTheme.cornerStyle = "rounded"
             tryCompare(frame, "radius", 6)
             compare(launcher.background.radius, 12)
             compare([launcher.x, launcher.y, launcher.width, launcher.height], bounds)
@@ -152,11 +152,11 @@ TestCase {
             compare(track.radius, 3)
             compare(handle.radius, 6)
             compare(osd.reading, "62%")
-            Appearance.DesktopTheme.windowRadius = 0
+            Appearance.DesktopTheme.cornerStyle = "sharp"
             tryCompare(handle, "radius", 0)
             compare(track.radius, 0)
         } finally {
-            Appearance.DesktopTheme.windowRadius = previousRadius
+            Appearance.DesktopTheme.cornerStyle = previousStyle
         }
     }
 
@@ -1619,7 +1619,7 @@ TestCase {
         let dispatched = []
         menu.openRequested.connect(target => dispatched.push(target))
         const entries = menu.rootEntries.reduce((all, entry) => all.concat(entry.children ?? [entry]), [])
-        const available = entries.filter(entry => menu.isAvailable(entry))
+        const available = entries.filter(entry => entry.target !== "cornerStyle" && menu.isAvailable(entry))
         verify(available.length >= 20)
         for (const entry of available) {
             preview.togglePanel("archMenu")
@@ -2708,6 +2708,28 @@ TestCase {
         keyClick(Qt.Key_F11)
         tryCompare(menu, "opened", true)
         menu.openEntry(menu.entries.findIndex(entry => entry.title === "Aparência"))
+        const list = findChild(menu.contentItem, "archMenuList")
+        tryCompare(list, "activeFocus", true)
+        keyClick(Qt.Key_End)
+        const cornerRow = () => findChild(list.itemAtIndex(list.currentIndex), "archMenuRow")
+        tryVerify(() => cornerRow()?.text === "Cantos")
+        compare(cornerRow().trailing, "Sharp")
+        keyClick(Qt.Key_Return)
+        tryCompare(cornerRow(), "trailing", "Rounded")
+        compare(menu.background.radius, 12)
+        compare(cornerRow().background.radius, 6)
+        compare(findChild(preview, "topBar").radius, 0)
+        verify(menu.opened && list.activeFocus)
+        keyClick(Qt.Key_Left)
+        keyClick(Qt.Key_Right)
+        keyClick(Qt.Key_End)
+        tryVerify(() => cornerRow()?.text === "Cantos")
+        compare(cornerRow().trailing, "Rounded")
+        mouseClick(cornerRow())
+        tryCompare(cornerRow(), "trailing", "Sharp")
+        compare(menu.background.radius, 0)
+        keyClick(Qt.Key_Space)
+        tryCompare(menu.background, "radius", 12)
         menu.openEntry(0)
         const themes = findChild(preview, "themePicker")
         tryCompare(themes, "opened", true)
@@ -2723,6 +2745,7 @@ TestCase {
         search.text = "oráculo"
         keyClick(Qt.Key_Return)
         compare(themes.appliedKey, "oraculo-dark")
+        compare(themes.background.radius, 12)
 
         preview.togglePanel("wallpapers")
         const wallpapers = findChild(preview, "wallpaperPicker")

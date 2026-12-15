@@ -37,6 +37,13 @@ when changing a theme and when applying it again at shell startup.
 It disables window shadows in light mode and enables them in dark mode.
 The selected mode is saved with the semantic palette for compositor reloads.
 
+## Corner style
+
+**Aparência → Cantos** switches the shell between Sharp and Rounded.
+The native session saves this preference independently of the theme and
+wallpaper. The [visual reference](../visual-coherence.md#rounded-control-preview)
+shows both styles and the preview controls.
+
 ## Directory themes and Omarchy compatibility
 
 The selectable catalog currently consists exclusively of the six owner-supplied
