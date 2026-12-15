@@ -18,9 +18,17 @@ The source image remains local because independent redistribution rights have
 not been established.
 
 Click a number to switch. Scrolling over the workspace group moves through
-the displayed numbers, stopping at either end. Keyboard workspace shortcuts
-remain unchanged. On a narrow bar the list can scroll to keep the active
-workspace visible.
+the available numbers, stopping at either end. With a workspace number
+focused, Left and Right move focus, Home and End jump to the endpoints, and
+Enter or Space switches to the focused workspace. The global workspace
+shortcuts still use the compositor's bindings.
+
+The [compact strip review](workspace-reflow.png) compares the same
+320-pixel fixture before and after a width change. The strip shows complete
+cells and reveals the current keyboard focus or active workspace as the
+prefix scrolls away. Workspace labels can expand for three-digit numbers.
+The right column keeps workspace 15 visible with the date, status icons
+and both activity indicators.
 
 Workspace hover previews have been removed at the owner's request. Hovering a
 workspace does not show window titles or a preview; click, keyboard and wheel

@@ -1,10 +1,11 @@
 # Current task — Compact workspace navigation
 
 - **Round** `compact-workspace-navigation`
-- **Status** Plan published for the visual laboratory.
+- **Status** Compact workspace reflow and keyboard navigation verified.
 - **Comparison base** `ffd6f48b298460dcf229dea53ea248e368934a9f` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Keep the selected or keyboard-focused workspace visible as the strip changes width.
+- **Published plan** `63e1a99c6a939c8840b5296629f9ce5f7a537655` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Refine transient notification typography, urgency and progress feedback with private fixtures.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,22 @@ strip and reveal focused rows during keyboard navigation. Preserve the
 existing click, wheel and selection behavior. Verify the compact bar with
 many workspaces, large workspace numbers, both activity indicators and the
 12-hour clock. Review the same states in isolated Qt and private Wayland.
+
+## Result and verification
+
+The [workspace strip](../visual/straight-bar/workspaces.md) now reveals the
+active workspace when available width changes, or the focused workspace
+during keyboard navigation. Complete cells remain separate from the clock
+and activity indicators. Arrow keys, Home and End move focus independently
+of activation, and large workspace numbers get enough room in the strip.
+
+The prior fixture placed workspace 15 at x=182 in a compact strip only 89
+pixels wide. The revised viewport kept the selected label fully visible,
+including with both activity indicators and a 12-hour clock. All 102
+focused Qt cases passed, including a resize to 320 pixels, labels with three
+digits and keyboard navigation across both endpoints. The private Wayland
+probe passed four scales and rotation, and a temporary native hook verified
+workspace 123 on a 320-pixel bar. The full suite repeat is running separately.
 
 # Previous round — Selected-row contrast review
 
@@ -53,8 +70,8 @@ Palette values and adapters are preserved.
 The repository theme review resolved and rendered all six variants. Qt
 passed 101 focused cases, including the clipboard caption, shortcut keys
 and submap, package source and active power profile in the affected dark
-and light fixtures. QML lint and whitespace checks passed, and the full
-suite repeat is running separately.
+and light fixtures. QML lint and whitespace checks passed. The full
+177-test run reproduced the two Island notification failures and three skips.
 
 # Previous round — Rounded controls in the visual laboratory
 

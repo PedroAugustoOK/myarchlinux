@@ -4159,6 +4159,50 @@ TestCase {
         verify(!findChild(list.itemAtIndex(5), "workspaceOccupiedLine").visible)
     }
 
+    function test_workspace_cursor_remains_visible_after_compact_reflow() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 380 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const bar = findChild(preview, "topBar")
+        const workspaces = findChild(preview, "workspaces")
+        bar.occupiedWorkspaces = [2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 105, 123]
+        bar.activeWorkspace = 123
+        tryCompare(workspaces, "currentIndex", workspaces.count - 1)
+
+        function fullyVisible(index) {
+            const item = workspaces.itemAtIndex(index)
+            if (!item || item.contentWidth > item.width)
+                return false
+            const left = item.mapToItem(workspaces, 0, 0).x
+            return left >= -0.5 && left + item.width <= workspaces.width + 0.5
+        }
+
+        preview.width = 320
+        tryCompare(bar, "width", 320)
+        tryVerify(() => fullyVisible(workspaces.currentIndex))
+        bar.recordingActive = true
+        bar.powerInfo = { percent: 72, awake: true }
+        bar.twelveHourClock = true
+        tryVerify(() => fullyVisible(workspaces.currentIndex))
+        const activity = findChild(bar, "activityIndicators")
+        verify(workspaces.x + workspaces.width < activity.x)
+
+        workspaces.itemAtIndex(workspaces.currentIndex).forceActiveFocus()
+        keyClick(Qt.Key_Home)
+        tryVerify(() => fullyVisible(0) && workspaces.itemAtIndex(0).activeFocus)
+        keyClick(Qt.Key_Right)
+        tryVerify(() => fullyVisible(1) && workspaces.itemAtIndex(1).activeFocus)
+        compare(bar.activeWorkspace, 123)
+        keyClick(Qt.Key_Space)
+        tryCompare(bar, "activeWorkspace", 2)
+        keyClick(Qt.Key_End)
+        tryVerify(() => fullyVisible(workspaces.count - 1) && workspaces.itemAtIndex(workspaces.count - 1).activeFocus)
+        keyClick(Qt.Key_Return)
+        tryCompare(bar, "activeWorkspace", 123)
+    }
+
     function test_workspace_activation() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

@@ -187,13 +187,18 @@ Rectangle {
         id: workspaces
 
         objectName: "workspaces"
-        readonly property int cellWidth: bar.compact ? 13 : 24
+        readonly property int cellWidth: Math.max(bar.compact ? 13 : 24,
+            Math.ceil(workspaceDigits.advanceWidth(String(bar.visibleWorkspaces[count - 1] ?? 5))) + 2)
+        readonly property real availableWidth: Math.max(0, (activityIndicators.visible ? activityIndicators.x : clock.x) - x - 4)
+        property int focusedWorkspace: 0
         anchors.left: archLogo.right
         anchors.leftMargin: bar.compact ? 3 : 6
         height: bar.height
-        width: Math.min(count * cellWidth, Math.max(0, (activityIndicators.visible ? activityIndicators.x : clock.x) - x - 4))
+        width: Math.min(count * cellWidth, availableWidth < cellWidth ? availableWidth : Math.floor(availableWidth / cellWidth) * cellWidth)
         orientation: ListView.Horizontal
         boundsBehavior: Flickable.StopAtBounds
+        snapMode: ListView.SnapToItem
+        keyNavigationEnabled: false
         clip: true
         model: bar.visibleWorkspaces
         currentIndex: bar.visibleWorkspaces.indexOf(bar.activeWorkspace)
@@ -221,9 +226,31 @@ Rectangle {
                 color: bar.activeColor
             }
         }
-        onCurrentIndexChanged: {
-            if (currentIndex >= 0)
-                positionViewAtIndex(currentIndex, ListView.Contain)
+        onCurrentIndexChanged: Qt.callLater(revealPreferred)
+        onWidthChanged: Qt.callLater(revealPreferred)
+        onCellWidthChanged: Qt.callLater(revealPreferred)
+
+        function reveal(index: int) {
+            if (index >= 0 && index < count)
+                positionViewAtIndex(index, ListView.Contain)
+        }
+
+        function revealPreferred() {
+            const focused = bar.visibleWorkspaces.indexOf(focusedWorkspace)
+            reveal(focused >= 0 ? focused : currentIndex)
+        }
+
+        function moveFocus(index: int) {
+            const target = Math.max(0, Math.min(count - 1, index))
+            reveal(target)
+            forceLayout()
+            itemAtIndex(target)?.forceActiveFocus()
+        }
+
+        FontMetrics {
+            id: workspaceDigits
+            font.family: bar.barTextFamily
+            font.pixelSize: bar.compact ? 11 : 13
         }
 
         WheelHandler {
@@ -234,6 +261,7 @@ Rectangle {
         delegate: Text {
             id: cell
 
+            required property int index
             required property int modelData
             width: workspaces.cellWidth
             height: bar.height
@@ -253,6 +281,23 @@ Rectangle {
             Accessible.checkable: true
             Accessible.checked: modelData === bar.activeWorkspace
             Accessible.onPressAction: bar.workspaceRequested(modelData)
+            onActiveFocusChanged: {
+                if (activeFocus) {
+                    workspaces.focusedWorkspace = modelData
+                    workspaces.reveal(index)
+                } else if (workspaces.focusedWorkspace === modelData) {
+                    workspaces.focusedWorkspace = 0
+                    Qt.callLater(workspaces.revealPreferred)
+                }
+            }
+            Keys.onLeftPressed: workspaces.moveFocus(index - 1)
+            Keys.onRightPressed: workspaces.moveFocus(index + 1)
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Home || event.key === Qt.Key_End) {
+                    workspaces.moveFocus(event.key === Qt.Key_Home ? 0 : workspaces.count - 1)
+                    event.accepted = true
+                }
+            }
             Keys.onReturnPressed: bar.workspaceRequested(modelData)
             Keys.onEnterPressed: bar.workspaceRequested(modelData)
             Keys.onSpacePressed: bar.workspaceRequested(modelData)

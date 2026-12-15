@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Compact workspace review.** The [workspace strip](docs/visual/straight-bar/workspaces.md)
+  retains the active or focused workspace through compact reflow, and
+  supports arrow and endpoint navigation through the visible strip.
+
 - **Reviewed shell redesign deployed.** The notebook runs the 23 reviewed
   runtime files from `e31883a`. Live shell reload, installed hashes and
   eight panel routes passed. The [round record](docs/project/current-task.md#previous-round--deploy-the-reviewed-shell-redesign)

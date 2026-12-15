@@ -48,6 +48,8 @@ The
 now covers the launcher, shared controls and level feedback. The
 [selected-row contrast review](docs/visual/straight-bar/contrast-review.md)
 records the curated palette findings and the corrected caption roles. The
+[workspace strip](docs/visual/straight-bar/workspaces.md) preserves the active
+workspace when the bar narrows around activity indicators. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 
