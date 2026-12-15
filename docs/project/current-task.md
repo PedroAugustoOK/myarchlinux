@@ -1,4 +1,26 @@
-# Current task — Deploy the reviewed shell redesign
+# Current task — Rounded controls in the visual laboratory
+
+- **Round** `rounded-core-controls-preview`
+- **Status** Plan published. The reviewed notebook rollout is independently awaiting local authentication.
+- **Comparison base** `bdc80601140a1c650b3644529afe1682f34bb326` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Compare the sharp and rounded reference controls in the standalone review environment.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Expose a standalone rounded review option for the approved visual reference
+set. In the launcher and the shared search, row, picker and level controls,
+use the existing effective radius to align rounded surfaces and keyboard
+focus. Keep the square preview, surface placement, actions and color roles
+consistent. Verify both shapes, including compact layouts and focus, and
+capture the same fixture states for comparison. Keep the rollout candidate
+at its already reviewed revision pending local authentication.
+
+# Previous round — Deploy the reviewed shell redesign
 
 - **Round** `shell-redesign-rollout`
 - **Status** Candidate verified. Local administrative authentication is pending.
