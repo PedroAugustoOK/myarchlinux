@@ -1,4 +1,25 @@
-# Current task — Clipboard and emoji redesign
+# Current task — Appearance pickers redesign
+
+- **Round** `appearance-pickers-redesign`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `b756c61e841872dbd12d8e8d247c37c10961a47b` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Refine the shared appearance gallery and verify stable navigation in the curated themes and wallpaper collections.
+
+## Owner instruction and authorization
+
+> continue as rodadas até chegar perto do fim do limite de cinco horas.
+
+## Plan
+
+Apply the shell interaction patterns to the theme and wallpaper galleries.
+Preserve the curated theme pairs, theme application and retry behavior,
+wallpaper validation and cached thumbnails. Distinguish the applied item,
+keyboard cursor and hover, keep selection by key on collection updates,
+and refine the mode controls and compact gallery. Verify both pickers with
+fixtures and private Wayland before publishing this round.
+
+# Previous round — Clipboard and emoji redesign
 
 - **Round** `clipboard-emoji-redesign`
 - **Status** Clipboard and emoji refinements verified in the visual laboratory.
