@@ -317,6 +317,16 @@ Popup {
                                         : modeButton.hovered ? DesktopTheme.colors.frame : "transparent"
                                     border.color: DesktopTheme.colors.accent
                                     border.width: modeButton.activeFocus ? ShellStyle.focusStroke : 0
+
+                                    Rectangle {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        anchors.bottom: parent.bottom
+                                        anchors.bottomMargin: 3
+                                        width: parent.width - 2 * ShellStyle.rowInset
+                                        height: ShellStyle.focusStroke
+                                        color: DesktopTheme.colors.accent
+                                        visible: modeButton.modelData === panel.info.profile
+                                    }
                                 }
                                 contentItem: Text {
                                     text: panel.names[modeButton.modelData]
@@ -325,7 +335,7 @@ Popup {
                                     font.weight: modeButton.modelData === panel.info.profile ? Font.DemiBold : Font.Normal
                                     horizontalAlignment: Text.AlignHCenter
                                     verticalAlignment: Text.AlignVCenter
-                                    color: modeButton.modelData === panel.info.profile ? DesktopTheme.colors.accent : DesktopTheme.colors.foreground
+                                    color: DesktopTheme.colors.foreground
                                 }
                             }
                         }

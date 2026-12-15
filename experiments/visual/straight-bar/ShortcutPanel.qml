@@ -192,7 +192,7 @@ Popup {
                                 visible: Boolean(row.modelData.submap)
                                 text: qsTr("Modo · %1").arg(row.modelData.submap)
                                 textFormat: Text.PlainText
-                                color: DesktopTheme.colors.muted
+                                color: row.selected ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
                                 font.family: panel.fontFamily
                                 font.pixelSize: ShellStyle.captionSize
                                 wrapMode: Text.Wrap
@@ -208,7 +208,7 @@ Popup {
                             text: row.modelData.keys
                             textFormat: Text.PlainText
                             horizontalAlignment: panel.compact ? Text.AlignLeft : Text.AlignRight
-                            color: row.selected ? DesktopTheme.colors.accent : DesktopTheme.colors.muted
+                            color: row.selected ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
                             font.family: panel.fontFamily
                             font.pixelSize: ShellStyle.captionSize
                             wrapMode: Text.Wrap

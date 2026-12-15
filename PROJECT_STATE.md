@@ -14,6 +14,10 @@ maps the design, tests and evidence.
 - **Rounded controls design.** The [paired preview](docs/visual/straight-bar/visual-coherence.md#rounded-control-preview)
   covers the launcher, shared input and row controls and the level OSD.
 
+- **Selected caption contrast.** The [comparison](docs/visual/straight-bar/contrast-review.md)
+  records repaired contrast on selected rows and active power profiles in
+  the six curated palettes.
+
 - **Cross-shell design review.** The [review matrix](docs/visual/straight-bar/redesign-review.md)
   verified 22 panels and the launcher in six curated themes and two preview
   sizes. Physical acceptance remains open for the workflows listed there.

@@ -547,10 +547,12 @@ Popup {
                                 Accessible.name: qsTr("Já instalado")
                             }
                             PackageLabel {
+                                objectName: "packageResultSource"
                                 visible: !panel.showsRecipe && resultsList.width >= 185
                                 text: panel.flatpakSource && row.modelData.branch !== "stable"
                                     ? row.modelData.branch : row.modelData.repository
                                 Layout.maximumWidth: 78
+                                color: row.selected ? panel.foreground : panel.secondary
                                 elide: Text.ElideRight
                                 font.pixelSize: 11
                             }

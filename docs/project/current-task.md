@@ -1,10 +1,11 @@
 # Current task — Selected-row contrast review
 
 - **Round** `selected-row-contrast-review`
-- **Status** Plan published for the visual laboratory.
+- **Status** Selected captions and applied profiles verified in the visual laboratory.
 - **Comparison base** `7db477989fd4ff435713bf7e8e493cf9362950e1` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Verify selected caption and focus contrast against all six curated palettes.
+- **Published plan** `70ace4893c386a26322b3dc492eb7e767ac90778` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Review workspace labels and keyboard visibility at compact widths, including active workspaces outside the leading group.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,21 @@ gaps by applying the existing foreground role to selected captions and
 active profile names. Retain the selection fill, accent markers and focus
 outlines. Verify at compact sizes and in the curated light and dark variants.
 The notebook runs the previously reviewed deployment revision.
+
+## Result and verification
+
+The [paired evidence](../visual/straight-bar/contrast-review.md) records
+measured contrast across the six curated palettes and actual selection fills.
+The affected captions used muted text as low as 3.39:1 or accent text as low
+as 3.35:1. The existing foreground role is at least 6.85:1 on those fills.
+The applied power profile keeps an accent marker apart from keyboard focus.
+Palette values and adapters are preserved.
+
+The repository theme review resolved and rendered all six variants. Qt
+passed 101 focused cases, including the clipboard caption, shortcut keys
+and submap, package source and active power profile in the affected dark
+and light fixtures. QML lint and whitespace checks passed, and the full
+suite repeat is running separately.
 
 # Previous round — Rounded controls in the visual laboratory
 
@@ -55,7 +71,8 @@ All 100 focused Qt cases passed. The additional case checked frame and
 control geometry, bounds and keyboard focus at 320 × 220. The CLI flag
 started in a scoped Qt process. QML lint and whitespace checks passed.
 Private Wayland covered 18 panels and the launcher at four scales with
-output rotation. The full suite repeat is running separately.
+output rotation. The full 177-test suite reproduced the two recorded
+Island notification failures and three skips.
 
 # Previous round — Deploy the reviewed shell redesign
 

@@ -24,7 +24,7 @@ Button {
     property bool showFocusOutline: true
     property bool outlineFocused: activeFocus
     property color focusOutlineColor: DesktopTheme.colors.accent
-    property color detailColor: DesktopTheme.colors.muted
+    property color detailColor: selected ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
     property color textColor: DesktopTheme.colors.foreground
     property color trailingColor: DesktopTheme.colors.accent
     property color fill: "transparent"

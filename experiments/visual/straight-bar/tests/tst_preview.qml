@@ -153,6 +153,70 @@ TestCase {
         }
     }
 
+    function test_selected_captions_use_foreground() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        const preview = createTemporaryObject(component, test, { width: 320, height: 360 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const previousTheme = Appearance.DesktopTheme.current
+        try {
+            for (const theme of ["lula-dark", "veredas-light"]) {
+                Appearance.DesktopTheme.current = theme
+                const ink = String(Appearance.DesktopTheme.colors.foreground)
+                const quietInk = String(Appearance.DesktopTheme.colors.muted)
+
+                preview.togglePanel("clipboard")
+                const clipboard = preview.panels.clipboard
+                tryCompare(clipboard, "opened", true)
+                const history = findChild(clipboard.contentItem, "clipboardHistory")
+                tryVerify(() => history.itemAtIndex(0) !== null)
+                const imageEntry = history.itemAtIndex(0)
+                verify(imageEntry.selected)
+                compare(String(imageEntry.detailColor), ink)
+                keyClick(Qt.Key_Down)
+                tryCompare(imageEntry, "selected", false)
+                compare(String(imageEntry.detailColor), quietInk)
+                clipboard.close()
+
+                const shortcuts = preview.panels.shortcuts
+                shortcuts.entries = [{ keys: "SUPER + A", description: "Ação", submap: "exemplo" }]
+                preview.togglePanel("shortcuts")
+                tryCompare(shortcuts, "opened", true)
+                const bindings = findChild(shortcuts.contentItem, "shortcutList")
+                tryVerify(() => bindings.itemAtIndex(0) !== null)
+                const shortcut = bindings.itemAtIndex(0)
+                compare(String(findChild(shortcut, "shortcutKeys").color), ink)
+                compare(String(findChild(shortcut, "shortcutSubmap").color), ink)
+                shortcuts.close()
+
+                preview.togglePanel("packages")
+                const packages = preview.panels.packages
+                tryCompare(packages, "opened", true)
+                const results = findChild(packages.contentItem, "packageResults")
+                tryVerify(() => results.itemAtIndex(0) !== null)
+                const repository = findChild(results.itemAtIndex(0), "packageResultSource")
+                verify(repository.visible)
+                compare(String(repository.color), ink)
+                packages.close()
+
+                preview.togglePanel("energy")
+                const energy = preview.panels.energy
+                tryCompare(energy, "opened", true)
+                const balanced = findChild(energy.contentItem, "powerProfile-balanced")
+                tryCompare(balanced, "activeFocus", true)
+                verify(balanced.Accessible.checked)
+                compare(String(balanced.contentItem.color), ink)
+                keyClick(Qt.Key_Left)
+                tryCompare(balanced, "activeFocus", false)
+                verify(balanced.Accessible.checked)
+                energy.close()
+            }
+        } finally {
+            Appearance.DesktopTheme.current = previousTheme
+        }
+    }
+
     function test_custom_theme_validation_and_retry() {
         const original = Appearance.DesktopTheme.names.length
         const palette = JSON.parse(JSON.stringify(Appearance.DesktopTheme.palettes["oraculo-dark"]))

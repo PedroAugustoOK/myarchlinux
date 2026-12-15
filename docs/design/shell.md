@@ -19,6 +19,9 @@ The shared measurements live in [ShellStyle.qml](../../experiments/visual/straig
 The [rounded control preview](../visual/straight-bar/visual-coherence.md#rounded-control-preview)
 uses a radius of up to 6 px on controls while preserving the action layout
 and focus stroke of the sharp preview.
+The [selected-row contrast review](../visual/straight-bar/contrast-review.md)
+uses foreground for small text on selection fills and accent for focus and
+selection markers.
 The [launcher](../visual/straight-bar/launcher/README.md) and
 [bar and Wi-Fi](../visual/straight-bar/bar-and-wifi/README.md) show how the
 same selection and focus rules fit different surfaces.

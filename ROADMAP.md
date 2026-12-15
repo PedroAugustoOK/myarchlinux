@@ -46,6 +46,8 @@ runtime at `e31883a` is installed and passed live reload and panel checks.
 The
 [rounded control preview](docs/visual/straight-bar/visual-coherence.md#rounded-control-preview)
 now covers the launcher, shared controls and level feedback. The
+[selected-row contrast review](docs/visual/straight-bar/contrast-review.md)
+records the curated palette findings and the corrected caption roles. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 
