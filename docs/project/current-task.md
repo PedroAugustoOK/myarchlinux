@@ -1,4 +1,26 @@
-# Current task — Tray action identity and empty focus
+# Current task — Cross-shell design handoff review
+
+- **Round** `cross-shell-design-handoff`
+- **Status** Plan published for comparison and documentation.
+- **Comparison base** `e442bd4` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Run the matrix for all standalone panels and the launcher, and reconcile the two active revisions.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Review the finished laboratory rounds together at regular and compact
+sizes, across the six curated variants and both sharp and rounded panel
+geometry. Check each surface's bounds and Escape dismissal, alongside
+the focused Qt suite and exact runtime revision. Recheck the reviewed
+installed file hashes by reading the notebook installation. Publish the
+validation boundary, replayable commands, recovery link and physical
+acceptance queue in the project handoff and design review.
+
+# Previous round — Tray action identity and empty focus
 
 - **Round** `tray-action-identity`
 - **Status** Tray keyboard and pointer routes verified against stale selection and removal.
