@@ -67,6 +67,25 @@ node. See [Hyprland monitor configuration](https://wiki.hypr.land/0.55.0/configu
 and [Quickshell PanelWindow](https://quickshell.org/docs/v0.3.0/types/Quickshell/PanelWindow/)
 for the underlying compositor and window semantics.
 
+## Output retirement
+
+The nested runner reproduced a wallpaper binding reading `name` after
+the screen was invalidated on the `3618eeb` comparison checkout. Direct
+and companion wallpaper video now share an output-aware suspension state.
+The bar selects a delegate only while its screen remains valid.
+
+The checked run removed the original virtual output while its calendar was
+open and both outputs played a generated video. The surviving output
+retained the bar, live wallpaper and its primary audio setting. The old
+calendar and dismiss surface disappeared, and the remaining output opened
+all 18 panels and the launcher through four scales. A second output still
+accepted an independent scale change while rotated.
+
+Use the scaling command above with `MYARCH_TEST_MULTIMEDIA_ROOT=/` when
+Qt Multimedia and FFmpeg are installed, or point it to a compatible private
+multimedia tree. The media and Wayland sockets are generated for the test.
+Physical dock removal remains open.
+
 ## Where to edit
 
 - [MonitorPanel.qml](../../../../experiments/visual/straight-bar/MonitorPanel.qml)

@@ -1,10 +1,11 @@
 # Current task — Wayland output retirement
 
 - **Round** `wayland-output-retirement`
-- **Status** Plan published for the visual laboratory.
+- **Status** Output retirement verified in private Wayland.
 - **Comparison base** `7868d19` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Reproduce the missing screen reference during private output removal.
+- **Published plan** `3618eeb` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Verify Bluetooth pairing focus on completion and the readability of long device names.
 
 ## Owner instruction and authorization
 
@@ -17,6 +18,23 @@ output. Guard the affected wallpaper and bar delegates through retirement
 while keeping existing output assignment, video policies and geometry.
 Require a reproducible failure before changing runtime code, and verify
 that the surviving output still scales, rotates and opens its panels.
+
+## Result and verification
+
+The private runner reproduced the baseline `name` read from a retired
+screen in `shell.qml`. Wallpaper video now shares one suspension binding
+for direct video and companion loops. Retiring screens suspend playback
+while the living layers retain their existing fullscreen and power policy.
+Bar selection skips instances whose output has already retired.
+
+The regression test removes the original private output with a calendar
+and video mapped. Its calendar and dismiss backdrop disappear, and the
+surviving bar and wallpaper remain available. It verifies playback on both
+outputs and playback with audio enabled on the surviving primary output.
+The same runner checked four scales, 18 panels, rotation, video fullscreen
+pause, and companion-loop power behavior. Python compilation and whitespace
+checks passed. The [monitor evidence](../visual/straight-bar/monitors/README.md#output-retirement)
+records the lab setup and remaining physical check.
 
 # Previous round — Status hint geometry and pointer handoff
 

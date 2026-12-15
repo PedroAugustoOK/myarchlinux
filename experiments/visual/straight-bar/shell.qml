@@ -14,8 +14,10 @@ ShellRoot {
     id: shell
 
     readonly property ShellScreen barScreen: Quickshell.screens[0] ?? null
-    readonly property var currentBar: Array.from(outputs.instances).find(window => window.modelData === shell.barScreen)
-    readonly property var focusedBar: Array.from(outputs.instances).find(window => window.modelData.name === Hyprland.focusedMonitor?.name) ?? currentBar
+    readonly property var currentBar: barScreen
+        ? Array.from(outputs.instances).find(window => window.modelData === shell.barScreen) : null
+    readonly property var focusedBar: Array.from(outputs.instances).find(window => window.modelData
+        && window.modelData.name === Hyprland.focusedMonitor?.name) ?? currentBar
     readonly property bool desktopAppearance: Quickshell.env("MYARCH_LAUNCHER") === "session"
     property bool notificationsEnabled: Quickshell.env("MYARCH_NOTIFICATIONS") === "native"
     property var notificationFullscreen: null
@@ -405,6 +407,8 @@ ShellRoot {
 
             required property ShellScreen modelData
             readonly property var videoLoader: shell.wallpaperIsVideo ? artwork.videoLoader : wallpaperVideo
+            readonly property bool suspendVideo: !modelData || powerService.showing
+                || !!shell.wallpaperFullscreenOutputs[modelData.name]
 
             screen: modelData
             anchors {
@@ -427,7 +431,7 @@ ShellRoot {
                 backgroundColor: DesktopTheme.colors.desktop
                 pixelRatio: backgroundWindow.devicePixelRatio
                 allowAudio: backgroundWindow.modelData === Quickshell.screens[0]
-                suspendVideo: powerService.showing || !!shell.wallpaperFullscreenOutputs[backgroundWindow.modelData.name]
+                suspendVideo: backgroundWindow.suspendVideo
                 onLoadFailed: video => shell.wallpaperVideoError = video ? qsTr("Não foi possível reproduzir o vídeo.")
                     : qsTr("Não foi possível abrir a imagem.")
             }
@@ -440,8 +444,7 @@ ShellRoot {
                 source: active ? Qt.resolvedUrl("VideoWallpaper.qml") : ""
                 onLoaded: {
                     item.oneShot = Qt.binding(() => String(shell.wallpaperIntro) !== "")
-                    item.suspended = Qt.binding(() => powerService.showing
-                        || !!shell.wallpaperFullscreenOutputs[backgroundWindow.modelData.name])
+                    item.suspended = Qt.binding(() => backgroundWindow.suspendVideo)
                     item.wallpaperSource = Qt.binding(() => shell.wallpaperMotion)
                 }
                 onStatusChanged: if (status === Loader.Error)

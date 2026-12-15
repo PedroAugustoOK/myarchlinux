@@ -72,7 +72,9 @@ network tuning.
 
 The wallpaper picker uses cached thumbnails and selected desktop wallpapers
 crossfade. The [active round](docs/project/current-task.md) records the
-measured load times and isolated Wayland verification. Physical review is open.
+measured load times and isolated Wayland verification. The
+[output retirement check](docs/visual/straight-bar/monitors/README.md#output-retirement)
+now covers active video, panel teardown and the surviving bar. Physical review is open.
 
 Two-finger tap and the bar's right-click actions are deployed.
 The [active round](docs/project/current-task.md) records live Hyprland

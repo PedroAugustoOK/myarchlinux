@@ -69,7 +69,9 @@ maps the design, tests and evidence.
 
 - **Monitors and resources design.** The [monitors](docs/visual/straight-bar/monitors/README.md)
   and [resource monitor](docs/visual/straight-bar/resources/README.md)
-  previews refine output drafts, process selection and narrow layouts.
+  previews refine output drafts, process selection and narrow layouts. The
+  [output retirement probe](docs/visual/straight-bar/monitors/README.md#output-retirement)
+  verifies survivor geometry and wallpaper playback after private output removal.
 
 - **Notifications and calendar design.** Notifications retain focus while new
   cards arrive, and the calendar distinguishes today, selected day and sample

@@ -202,6 +202,11 @@ else:
                 videoSource: String(loader?.item?.wallpaperSource ?? ""),
                 saved: String(shell.selectedWallpaper), error: shell.wallpaperVideoError})
         }
+        function playingWallpapers(): string {
+            return JSON.stringify(Array.from(wallpaperOutputs.instances)
+                .filter(output => output.modelData && output.videoLoader?.item?.playbackState === 1)
+                .map(output => output.modelData.name).sort())
+        }
         function reloadShell(): void { Qt.callLater(() => Quickshell.reload(false)) }
         function notificationView(): string {
             const surface = shell.focusedBar?.panels.notifications
@@ -337,10 +342,14 @@ else:
         def monitors():
             return {item["name"]: item for item in json.loads(command("hyprctl", "-j", "monitors"))}
 
+        def layers_by_output():
+            return {
+                name: {item["namespace"]: item for level in output["levels"].values() for item in level}
+                for name, output in json.loads(command("hyprctl", "-j", "layers")).items()
+            }
+
         def layers():
-            data = json.loads(command("hyprctl", "-j", "layers"))
-            return {item["namespace"]: item for output in data.values()
-                    for level in output["levels"].values() for item in level}
+            return {name: item for output in layers_by_output().values() for name, item in output.items()}
 
         def ipc(*args):
             return command("quickshell", "ipc", "-p", str(shell), "call", *args)
@@ -623,9 +632,33 @@ else:
             assert command("hyprctl", "output", "create", "headless", "eDP-PROBE") == "ok"
             wait_for("headless output", lambda: "eDP-PROBE" in monitors())
             assert command("hyprctl", "eval", 'hl.monitor({ output = "eDP-PROBE", mode = "1920x1080@60", position = "0x0", scale = 1 })') == "ok"
+            def wallpapers_on_both_outputs():
+                outputs = layers_by_output()
+                return set(outputs) == {original, "eDP-PROBE"} and all(
+                    "myarch-wallpaper" in layers for layers in outputs.values())
+
+            wait_for("wallpaper on both outputs", wallpapers_on_both_outputs)
+            if multimedia_root:
+                ipc("geometryTest", "setWallpaper", fixture_video.as_uri())
+                wait_for("video on both outputs", lambda: json.loads(ipc("geometryTest", "playingWallpapers"))
+                         == sorted([original, "eDP-PROBE"]))
+            assert ipc("panel", "toggle", "calendar") == "true"
+            wait_for("calendar on retiring output", lambda: PANELS["calendar"] in layers_by_output().get(original, {}))
             assert command("hyprctl", "output", "remove", original) == "ok"
-            wait_for("bar on isolated output", lambda: set(monitors()) == {"eDP-PROBE"}
-                     and "myarch-straight-bar" in layers())
+            def retired_output_is_clear():
+                outputs = layers_by_output()
+                if set(outputs) != {"eDP-PROBE"}:
+                    return False
+                remaining = outputs["eDP-PROBE"]
+                return ({"myarch-straight-bar", "myarch-wallpaper"} <= remaining.keys()
+                        and PANELS["calendar"] not in remaining and "myarch-panel-dismiss" not in remaining)
+
+            wait_for("bar and wallpaper on surviving output", retired_output_is_clear)
+            if multimedia_root:
+                wait_for("video continues on surviving output", lambda: json.loads(ipc("geometryTest", "playingWallpapers"))
+                         == ["eDP-PROBE"] and not json.loads(ipc("geometryTest", "videoStatus"))["muted"])
+                ipc("geometryTest", "setWallpaper", "")
+            print("Retired output released its panel and backdrop; surviving output kept bar and wallpaper", flush=True)
             initial = monitors()["eDP-PROBE"]
             assert ipc("panel", "toggle", "clipboard") == "true"
             wait_for("private image preview", lambda: ipc("geometryTest", "clipboardPreview") == "true")
@@ -743,6 +776,7 @@ else:
             print("scale change preserved mode, position and rotation on second output", flush=True)
             shell_log = (base / "shell.log").read_text(errors="replace")
             assert 'Binding loop detected for property "panelHeight"' not in shell_log
+            assert "Cannot read property 'name' of null" not in shell_log
             if shutil.which("swaylock"):
                 # This is the disposable compositor's last operation. Never use the host socket.
                 assert (base / "runtime" / env["WAYLAND_DISPLAY"]).is_socket()
