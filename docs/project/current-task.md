@@ -1,4 +1,27 @@
-# Current task — IBM Plex Mono UI preview
+# Current task — Monospaced baseline and shell redesign sequence
+
+- **Round** `shell-redesign-baseline`
+- **Status** Authorized
+- **Comparison base** `85410e0386a7df58b4bcb943aa9d5da7d7e3edc0` on `main`
+- **Published plan** The commit publishing this entry on `main`
+- **Next action** Set the standalone preview to IBM Plex Mono, verify the compact Wi-Fi labels, and document the redesign sequence.
+
+## Owner instruction and authorization
+
+> gostei dela, vamos usar.
+>
+> Como vamos fazer a reformulação da UI?
+
+## Plan
+
+Promote IBM Plex Mono to the design preview default and retain a way to open
+the earlier Sans comparison. Resolve the two clipped Wi-Fi captions from the
+font comparison within the current layout. Verify the entry points and compact
+text in both palettes. Record the accepted typography and propose the order,
+scope and acceptance criteria of the broader redesign, starting with the bar,
+launcher and Wi-Fi. This milestone covers the shared preview and the plan.
+
+# Previous round — IBM Plex Mono UI preview
 
 - **Round** `plex-mono-preview`
 - **Status** Repository preview ready for visual review.
