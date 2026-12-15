@@ -1,10 +1,11 @@
 # Current task — Transient notification readability
 
 - **Round** `transient-notification-readability`
-- **Status** Plan published for the visual laboratory.
+- **Status** Transient banner states verified in the visual laboratory.
 - **Comparison base** `4a3956cffa9487b3bb255ef9cdb80c275e909d5b` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Make urgency and numeric progress readable in the transient banner.
+- **Published plan** `605b0033a28571d0434756f4dacb61d20a2bba54` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Add explicit confirmation for clearing notification history and preserve focus on cancellation.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,22 @@ behavior. Verify the states and geometry at compact widths with synthetic
 notifications. Exercise the existing notification route with a private
 Wayland compositor and D-Bus service. Keep the current deployment checkpoint
 separate from this laboratory work.
+
+## Result and verification
+
+The [banner refinement](../visual/straight-bar/notifications/README.md#transient-banner-refinement)
+uses the shell font, a readable urgency label, and a numeric progress value.
+The accessible description includes those states and the source group count.
+Two lines fit in the ordinary message area. The low-battery notice is passive,
+which keeps its input from activating a different application notification.
+Private fixture captures cover grouped, progress and urgent examples.
+
+All 102 focused Qt cases passed, including the progress clamp, passive
+activation guard and two-line fit at a compact width. QML lint and
+whitespace checks passed. The private Wayland notification fixture
+exercised D-Bus, reload, fullscreen, maximized and history behavior
+and checked four scales plus output rotation. The full suite check is running
+separately.
 
 # Previous round — Compact workspace navigation
 
@@ -55,7 +72,8 @@ including with both activity indicators and a 12-hour clock. All 102
 focused Qt cases passed, including a resize to 320 pixels, labels with three
 digits and keyboard navigation across both endpoints. The private Wayland
 probe passed four scales and rotation, and a temporary native hook verified
-workspace 123 on a 320-pixel bar. The full suite repeat is running separately.
+workspace 123 on a 320-pixel bar. The completed 177-test suite reproduced
+the two recorded Island failures and three skips.
 
 # Previous round — Selected-row contrast review
 

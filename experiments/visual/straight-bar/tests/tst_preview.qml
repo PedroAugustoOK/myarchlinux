@@ -409,22 +409,49 @@ TestCase {
         const component = Qt.createComponent(Qt.resolvedUrl("../NotificationBanner.qml"))
         compare(component.status, Component.Ready, component.errorString())
         const banner = createTemporaryObject(component, test,
-            { parent: preview.contentItem, width: 320, height: 82, fontFamily: "sans-serif", title: "Download", message: "File" })
+            { parent: preview.contentItem, x: 24, y: 58, z: 3, width: 304,
+                fontFamily: "sans-serif", title: "Download", message: "Arquivo" })
         verify(banner)
+        banner.height = Qt.binding(() => banner.implicitHeight)
         const progress = findChild(banner, "notificationBannerProgress")
+        const progressValue = findChild(banner, "notificationBannerProgressValue")
         const count = findChild(banner, "notificationGroupCount")
+        const urgency = findChild(banner, "notificationBannerUrgency")
         verify(progress)
         verify(count)
         compare(count.visible, false)
+        compare(urgency.visible, false)
         banner.groupCount = 3
         tryCompare(count, "visible", true)
         compare(count.text, "+3")
         compare(progress.visible, false)
         banner.progress = 50
         compare(progress.visible, true)
+        compare(progressValue.text, "50%")
         tryVerify(() => Math.abs(progress.children[0].width - progress.width / 2) < 1)
         banner.progress = 150
         tryVerify(() => Math.abs(progress.children[0].width - progress.width) < 1)
+        compare(progressValue.text, "100%")
+        tryVerify(() => progressValue.mapToItem(banner, progressValue.width, progressValue.height).x
+            <= banner.width && progressValue.mapToItem(banner, 0, progressValue.height).y <= banner.height)
+        banner.critical = true
+        tryCompare(urgency, "visible", true)
+        verify(banner.Accessible.description.includes("Urgente"))
+        verify(banner.Accessible.description.includes("100%"))
+        let activations = 0
+        banner.activated.connect(() => ++activations)
+        mouseClick(banner)
+        compare(activations, 1)
+        banner.interactive = false
+        mouseClick(banner)
+        banner.Accessible.pressAction()
+        compare(activations, 1)
+        compare(banner.Accessible.role, Accessible.AlertMessage)
+        banner.width = 352
+        banner.progress = -1
+        banner.message = "Resumo com palavras que precisam de duas linhas no aviso."
+        const message = findChild(banner, "notificationBannerMessage")
+        tryCompare(message, "lineCount", 2)
     }
 
     function test_appearance_pickers() {

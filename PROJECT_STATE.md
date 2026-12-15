@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Transient notification design.** The [banner preview](docs/visual/straight-bar/notifications/README.md#transient-banner-refinement)
+  shows urgency and progress in text and distinguishes the passive battery
+  notice from application notifications.
+
 - **Compact workspace review.** The [workspace strip](docs/visual/straight-bar/workspaces.md)
   retains the active or focused workspace through compact reflow, and
   supports arrow and endpoint navigation through the visible strip.

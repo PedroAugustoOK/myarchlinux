@@ -1010,18 +1010,19 @@ ShellRoot {
                 NotificationBanner {
                     id: bannerContent
                     anchors.fill: parent
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                     imageSource: lowBattery.running ? "" : (notificationBackend.item?.bannerEntry?.imageSource ?? "")
                     iconSource: lowBattery.running ? "" : (notificationBackend.item?.bannerEntry?.iconSource ?? "")
                     initials: lowBattery.running ? "" : (notificationBackend.item?.bannerEntry?.initials ?? "")
                     glyph: lowBattery.running ? "\ue1a3" : "\ue7f5"
                     critical: lowBattery.running || (notificationBackend.item?.bannerEntry?.critical ?? false)
+                    interactive: !lowBattery.running
                     groupCount: lowBattery.running ? 0 : (notificationBackend.item?.bannerGroupCount ?? 0)
                     onActivated: notificationBackend.item?.activateBanner()
                     onHoverChanged: hovered => notificationBackend.item?.setBannerHovered(hovered)
                     title: lowBattery.running ? qsTr("Bateria baixa") : notificationBackend.item?.banner?.summary || notificationBackend.item?.banner?.appName || ""
-                    message: lowBattery.running ? qsTr("%1% · Conecte o carregador").arg(powerService.info.percent) : (notificationBackend.item?.bannerEntry?.message ?? "")
+                    message: lowBattery.running ? qsTr("Conecte o carregador") : (notificationBackend.item?.bannerEntry?.message ?? "")
                     progress: lowBattery.running ? powerService.info.percent : typeof notificationBackend.item?.banner?.hints?.value === "number"
                         ? notificationBackend.item.banner.hints.value : -1
                 }

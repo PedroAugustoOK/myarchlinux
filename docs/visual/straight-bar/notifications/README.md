@@ -17,6 +17,19 @@ and expansion of an existing card by ID. Available actions wrap within the
 card area as needed. The history and archive controls stay below the
 scrolling list.
 
+## Transient banner refinement
+
+The banner uses the shell text family, displays **Urgente** for a critical
+notice and shows a numeric percentage beside the progress track. An
+accessible description includes urgency, progress and the number of other
+notices from the source. Two message lines fit in the ordinary banner.
+The low-battery notice is informational. Its pointer interaction is
+disabled, so it cannot activate or pause a different notification.
+
+[Grouped, progress and urgent fixture banners](banner-refinement.png)
+
+## Live notification service
+
 The live bar automatically enables its notification service if the session
 D-Bus name is free; it never displaces a running service. Use
 `run_live.py --no-notifications` to opt out. **Não perturbe** and true
