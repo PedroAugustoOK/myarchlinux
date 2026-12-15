@@ -1,4 +1,27 @@
-# Current task — Capture and recording redesign
+# Current task — Power and level feedback redesign
+
+- **Round** `power-level-osd-redesign`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `94ecd76828515bc63e06886417f041526275bd96` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Keep the battery summary visible during compact control navigation and bring the current power panel into F4 with inert data.
+
+## Owner instruction and authorization
+
+> continue as rodadas até chegar perto do fim do limite de cinco horas.
+
+## Plan
+
+Refine the native power panel and use it for the F4 fixture. Keep charge and
+source visible while the control area scrolls, label the power profiles and
+differentiate focus from the applied selection. Preserve existing
+capabilities, threshold behavior, and the extra action menu. Improve the
+brightness and volume OSD's feedback at compact widths while preserving the
+slider appearance, timing and click-through behavior. Verify battery and AC
+fixtures, keyboard and pointer actions, and private Wayland presentation
+with existing helper interfaces.
+
+# Previous round — Capture and recording redesign
 
 - **Round** `capture-recording-redesign`
 - **Status** Capture and recording flows verified in the visual laboratory.
