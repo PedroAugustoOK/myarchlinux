@@ -1,4 +1,25 @@
-# Current task — Wi-Fi hidden and institutional preview
+# Current task — Theme-authoring compact review
+
+- **Round** `theme-authoring-compact-review`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `b475252` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Measure the current reviewer captures and review the candidate palette role pairs.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Use the repository theme-authoring skill to improve review of the same
+temporary candidate slots. Exercise the true 320 by 220 preview and add
+short wireless captures for portal, hidden-network and eduroam states.
+Check contrast of primary action labels and focus where the shell actually
+uses the colors, keeping findings advisory. Verify the three curated pairs
+as private candidates and document how an agent should read the outputs.
+
+# Previous round — Wi-Fi hidden and institutional preview
 
 - **Round** `wifi-hidden-and-institutional-preview`
 - **Status** Hidden network and institutional variants verified in the visual laboratory.
