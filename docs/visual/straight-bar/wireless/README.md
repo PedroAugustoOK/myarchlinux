@@ -50,9 +50,9 @@ hardware-blocked states explain the next available action in context.
 | Power and discovery | The radio control follows the adapter. Refresh asks for one scan and the list updates from backend events. |
 | Open or saved network | Select the row and connect. Stable row keys preserve focus during signal updates. The selected interface, SSID and security key identify the action. An ambiguous key is rejected. |
 | Personal network | New secured networks prompt for a masked password. The reveal control, inline retry, submission clearing and byte limits apply to supported security modes. |
-| Hidden network | Enter the exact SSID and choose WPA/WPA2 Personal, WPA3 Personal, open or OWE. |
+| Hidden network | Enter the exact SSID and choose WPA/WPA2 Personal, WPA3 Personal, open or OWE. The standalone form saves an inert sample row with its selected security and clears the password. |
 | Hotel or guest Wi-Fi | Open the confirmed portal and recheck access. The standalone preview lets reviewers connect to **Visitantes Demo** and simulate completing the login. |
-| University or enterprise Wi-Fi | An existing institutional profile connects through NetworkManager. First-time setup guidance opens eduroam CAT or directs other 802.1X users to their institution's profile. |
+| University or enterprise Wi-Fi | An existing institutional profile connects through NetworkManager. First-time eduroam setup links to CAT in the native shell and displays its address in the preview. Other 802.1X rows direct users to their institution's IT team. |
 | Connected and saved profiles | Disconnect from details. Forget presents separate keep and remove actions, with focus on keep. |
 
 Use `Tab` and `Shift+Tab` to move between controls, `Up` and `Down` to move in
@@ -67,6 +67,7 @@ demo. The repository preview covers the existing NetworkManager controls. An
 institutional profile comes from the institution, and profiles outside the
 device's available-network model need separate management. Real captive portal
 sign-in and institutional association remain acceptance tasks.
+[Compact hidden-network and eduroam fixtures](hidden-eduroam-preview.png)
 [Quickshell network device model](https://quickshell.org/docs/v0.3.2/types/Quickshell.Networking/NetworkDevice/)
 
 ## Connectivity pilot

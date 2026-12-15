@@ -1,10 +1,11 @@
 # Current task — Wi-Fi hidden and institutional preview
 
 - **Round** `wifi-hidden-and-institutional-preview`
-- **Status** Plan published for the visual laboratory.
+- **Status** Hidden network and institutional variants verified in the visual laboratory.
 - **Comparison base** `f8bd7e4` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Verify hidden-network security controls and institution-specific guidance at compact width.
+- **Published plan** `d4ec22f` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Extend the theme-authoring skill review to true compact height and the newly available wireless states.
 
 ## Owner instruction and authorization
 
@@ -19,6 +20,28 @@ or departure. Distinguish eduroam guidance from other 802.1X profiles.
 Make the institutional link demonstrable in the standalone preview and
 preserve its native behavior. Verify name and secret validation, focus,
 compact geometry and existing portal actions. Use private fixtures only.
+
+## Result and verification
+
+The hidden-network preview exposes four security modes and follows the
+same byte and passphrase checks as the native form. Its saved sample row
+retains the exact SSID and the selected security. Duplicate names leave
+the form open, and sample passwords are cleared after submission and
+never enter the sample model. The existing native adapter remains the
+connection authority.
+
+The eduroam row shows the specific profile and resource. Other 802.1X
+rows direct the user to institutional IT. The standalone guide shows the
+resource address inside the panel. The native guide opens the same eduroam
+URL as before.
+
+All 103 Qt cases passed. Tests cover keyboard selection of OWE, manual
+security and passphrase rejection, exact leading and trailing spaces,
+duplicate handling, return focus, distinct institutional routes and portaled
+connectivity. QML lint and whitespace checks passed. The isolated Wayland
+runner passed 18 panels, launcher, four scales and rotation. Physical
+guest and institutional networks remain open for acceptance.
+[Synthetic hidden and eduroam states](../visual/straight-bar/wireless/hidden-eduroam-preview.png)
 
 # Previous round — Bluetooth pairing and long device details
 

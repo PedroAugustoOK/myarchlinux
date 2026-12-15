@@ -306,7 +306,9 @@ RadioPanel {
     }
 
     function openEduroam(): void {
-        if (!Qt.openUrlExternally("https://cat.eduroam.org/"))
+        if (!networkStatus)
+            notice = qsTr("Guia disponível em cat.eduroam.org.")
+        else if (!Qt.openUrlExternally("https://cat.eduroam.org/"))
             notice = qsTr("Abra cat.eduroam.org no navegador.")
     }
 
@@ -316,11 +318,8 @@ RadioPanel {
             Qt.callLater(() => forgetFocusRequested(confirmation))
     }
 
-    function rememberNetwork(name: string) {
-        const trimmedName = name.trim()
-        if (!trimmedName || demoNetworks.some(entry => entry.name === trimmedName))
-            return
-        demoNetworks = demoNetworks.concat({ name: trimmedName, known: true, security: qsTr("Aberta") })
+    function rememberNetwork(name: string, security: string): void {
+        demoNetworks = demoNetworks.concat({ name, known: true, security })
         showOverview()
         notice = qsTr("Rede adicionada à prévia.")
     }
@@ -570,6 +569,8 @@ RadioPanel {
 
             WifiInstitutionalInstructions {
                 visible: wifi.selectedEntry?.enterprise === true && !wifi.selectedEntry.known
+                networkName: wifi.selectedNetwork
+                preview: !wifi.networkStatus
                 fontFamily: wifi.fontFamily
                 onOpenRequested: wifi.openEduroam()
             }
@@ -721,17 +722,18 @@ RadioPanel {
             readonly property string security: securityValues[hiddenSecurity.currentIndex] ?? ""
             readonly property bool validName: wifi.byteLength(networkName.text) > 0 && wifi.byteLength(networkName.text) <= 32
                 && !networkName.text.includes("\0")
-            readonly property bool ready: validName && !wifi.busy && (!hiddenPassword.visible || hiddenPassword.acceptable)
+            readonly property bool duplicate: !wifi.networkStatus && wifi.demoNetworks.some(entry => entry.name === networkName.text)
+            readonly property bool ready: validName && !duplicate && !wifi.busy
+                && (!wifi.networkStatus || wifi.liveControls) && (!hiddenPassword.visible || hiddenPassword.acceptable)
 
             function submit() {
-                if (wifi.networkStatus) {
-                    if (!ready || !wifi.liveControls)
-                        return
+                if (!ready)
+                    return
+                if (wifi.networkStatus)
                     wifi.connectHidden(networkName.text, security, hiddenPassword.secret)
-                    hiddenPassword.clearSecret()
-                } else if (ready) {
-                    wifi.rememberNetwork(networkName.text)
-                }
+                else
+                    wifi.rememberNetwork(networkName.text, hiddenSecurity.currentText)
+                hiddenPassword.clearSecret()
             }
 
             onVisibleChanged: {
@@ -765,7 +767,7 @@ RadioPanel {
                 implicitHeight: 38
                 leftPadding: ShellStyle.rowInset
                 onAccepted: {
-                    if (hiddenForm.validName && !hiddenForm.ready && hiddenPassword.visible)
+                    if (hiddenForm.validName && !hiddenForm.duplicate && hiddenPassword.visible && !hiddenPassword.acceptable)
                         hiddenPassword.focusInput()
                     else
                         hiddenForm.submit()
@@ -781,21 +783,24 @@ RadioPanel {
                 text: qsTr("O nome precisa ter até 32 bytes.")
                 color: DesktopTheme.colors.error
             }
+            SecondaryLabel {
+                visible: hiddenForm.duplicate
+                text: qsTr("Esta rede já está na prévia.")
+            }
             PanelPicker {
                 id: hiddenSecurity
                 objectName: "wifiHiddenSecurity"
-                visible: !!wifi.networkStatus
                 enabled: !wifi.busy
                 fontFamily: wifi.fontFamily
                 filled: true
                 Accessible.name: qsTr("Segurança da rede oculta")
-                model: ["WPA/WPA2 Personal", "WPA3 Personal", qsTr("Aberta"), qsTr("Aberta com criptografia (OWE)")]
+                model: ["WPA/WPA2 Personal", "WPA3 Personal", qsTr("Aberta"), qsTr("Aberta criptografada (OWE)")]
                 onCurrentIndexChanged: if (hiddenPassword) hiddenPassword.clearSecret()
             }
             PasswordField {
                 id: hiddenPassword
                 objectName: "wifiHiddenPassword"
-                visible: !!wifi.networkStatus && ["wpa-psk", "sae"].includes(hiddenForm.security)
+                visible: ["wpa-psk", "sae"].includes(hiddenForm.security)
                 enabled: !wifi.busy
                 allowsHex: hiddenForm.security === "wpa-psk"
                 onAccepted: hiddenForm.submit()
@@ -803,8 +808,7 @@ RadioPanel {
             PanelButton {
                 objectName: "wifiHiddenConnect"
                 Layout.fillWidth: true
-                enabled: hiddenForm.ready && (wifi.networkStatus ? wifi.liveControls
-                    : !!networkName.text.trim() && !wifi.demoNetworks.some(entry => entry.name === networkName.text.trim()))
+                enabled: hiddenForm.ready
                 text: wifi.busy ? qsTr("Conectando…") : wifi.networkStatus ? qsTr("Conectar") : qsTr("Adicionar à prévia")
                 fill: wifi.accent
                 textColor: DesktopTheme.colors.frame
@@ -816,6 +820,7 @@ RadioPanel {
         WifiInstitutionalInstructions {
             visible: wifi.institutionalHelp
             actionObjectName: "wifiOpenEduroamGuide"
+            preview: !wifi.networkStatus
             fontFamily: wifi.fontFamily
             onOpenRequested: wifi.openEduroam()
         }

@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Wi-Fi setup preview.** The [wireless reference](docs/visual/straight-bar/wireless/README.md#redesigned-wi-fi-window)
+  exercises hidden-network security, exact SSID handling and distinct
+  eduroam and other institutional guidance with inert data.
+
 - **Bluetooth detail review.** The [compact pairing fixture](docs/visual/straight-bar/wireless/README.md#bluetooth-refinement)
   covers long device names, prompt ownership and return focus.
 

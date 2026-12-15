@@ -62,8 +62,9 @@ candidates.
 
 The [Wi-Fi window redesign](docs/visual/straight-bar/wireless/README.md#redesigned-wi-fi-window)
 is available for visual review with simulated guest sign-in, hidden-network
-entry, and institutional onboarding guidance. Physical portal and institutional
-profile acceptance remain open.
+entry with security and passphrase checks, and institutional onboarding
+guidance for eduroam and other 802.1X networks. Physical portal and
+institutional profile acceptance remain open.
 
 The [Wi-Fi study](docs/audits/2026-12-14-wifi-study.md) records the notebook
 baseline and the event-driven portal observer included in the redesign
