@@ -15,6 +15,9 @@ Window {
     readonly property bool levelShortcutsEnabled: !launcher.visible && bar.activePanel === ""
     property int sampleBrightness: 58
     property url sampleWallpaper: ""
+    property bool useMonoText: Qt.application.arguments.includes("--mono")
+    readonly property string monoFamily: "IBM Plex Mono"
+    readonly property bool monoAvailable: Qt.fontFamilies().includes(monoFamily)
 
     width: 1100
     height: 620
@@ -22,7 +25,8 @@ Window {
     minimumHeight: 220
     visible: true
     color: DesktopTheme.colors.desktop
-    title: "MyArchLinux — Straight Top Bar Preview"
+    title: "MyArchLinux — Straight Top Bar Preview" + (useMonoText
+        ? (monoAvailable ? " · " + monoFamily : qsTr(" · IBM Plex Mono indisponível")) : "")
 
     function adjustVolume(step: int) {
         volume.fixtureOutputLevel = Math.max(0, Math.min(100, volume.fixtureOutputLevel + step))
@@ -66,6 +70,7 @@ Window {
     TopBar {
         id: bar
         objectName: "topBar"
+        textFamilyOverride: preview.useMonoText && preview.monoAvailable ? preview.monoFamily : ""
         width: parent.width
         height: implicitHeight
         activePanel: Object.keys(preview.panels).find(name => preview.panels[name].visible) ?? ""

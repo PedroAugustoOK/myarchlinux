@@ -113,7 +113,8 @@ Rectangle {
     readonly property color emptyColor: readable(Qt.color(DesktopTheme.colors.muted), [DesktopTheme.colors.bar])
     readonly property color indicatorColor: contrast(Qt.color("#e4e3e8"), Qt.color(DesktopTheme.colors.bar)) >= 4.5
         ? Qt.color("#e4e3e8") : foreground
-    readonly property string textFamily: plexRegular.name
+    property string textFamilyOverride
+    readonly property string textFamily: textFamilyOverride || plexRegular.name
     readonly property string iconFamily: materialSymbols.name
     readonly property string terminalFamily: "Symbols Nerd Font Mono"
     readonly property bool nerdFontAvailable: nerdSymbols.status === FontLoader.Ready || Qt.fontFamilies().includes(terminalFamily)

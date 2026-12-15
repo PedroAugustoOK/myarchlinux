@@ -1,10 +1,11 @@
 # Current task — IBM Plex Mono UI preview
 
 - **Round** `plex-mono-preview`
-- **Status** Authorized
+- **Status** Repository preview ready for visual review.
 - **Comparison base** `f51b48b4808673bc251e923a19dbc94b35e1cc0f` on `main`
-- **Published plan** The commit publishing this entry on `main`
-- **Next action** Add and verify a reversible font switch in the standalone preview.
+- **Published plan** `31feffb473ca23862964a73375e0159aab7f494a` on `main`
+- **Delivery** The commit publishing this result on `main`
+- **Next action** Review the light and dark comparisons on the target display and decide where monospaced text belongs before adjusting widths or density.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,23 @@ preview. Use the same scale, layout, palettes, and text samples in both
 variants and exercise the bar, launcher and Wi-Fi panel. Capture comparable
 light and dark states, note any captions that need more room, and verify
 preview startup and keyboard navigation. Publish the result for visual review.
+
+## Result, verification and review
+
+The [standalone command](../../README.md#run-the-straight-bar-preview) accepts
+`--mono`. It selects the installed IBM Plex Mono for the preview's shared
+interface text. The running desktop continues to use its approved typography.
+The [comparisons](../visual/straight-bar/visual-coherence.md#monospaced-type-preview)
+show the bar, launcher and Wi-Fi in Oráculo light and dark with identical styles
+and contents. At 14 logical px the institutional Wi-Fi label measures about
+113 px in Sans and 159 px in Mono against a 123 px slot. It remains operable
+with the keyboard when the text is elided. Use the regular preview command to
+return to Sans.
+
+All 88 straight-bar Qt tests passed, including shared font selection, launcher
+and Wi-Fi keyboard navigation at 320 px, and preservation of the Arch glyph
+font. The normal launcher command started offscreen in Mono mode. QML lint and
+`git diff --check` passed. Physical readability and density review are open.
 
 # Previous round — Wi-Fi window redesign
 

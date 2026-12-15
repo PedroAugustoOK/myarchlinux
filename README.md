@@ -16,6 +16,10 @@ From the repository root in a graphical session with Qt 6 Quick and Controls ins
 ./experiments/visual/straight-bar/run.sh
 ```
 
+Pass `--mono` to compare IBM Plex Mono with the default IBM Plex Sans in the
+preview. The monospaced option uses the installed IBM Plex family. [Light and
+dark typography comparisons](docs/visual/straight-bar/visual-coherence.md#monospaced-type-preview).
+
 Press `F2` for the centered launcher, `F3` for clipboard history, `F4` for
 energy and battery, `F5` for session actions, `F6` for the emoji picker,
 or `F7` for the resource monitor. `F8` opens Official Packages, `F9` AUR,

@@ -26,6 +26,22 @@ use 29 px rows. The window inset is normally 16 px and drops to 12 px
 where space is limited. These are logical QML dimensions. The shell
 continues to use its existing compositor scale and theme colors.
 
+## Monospaced type preview
+
+[Light comparison](plex-mono-light.png) · [Dark comparison](plex-mono-dark.png)
+
+Run `./experiments/visual/straight-bar/run.sh --mono` to use the installed IBM
+Plex Mono in the standalone preview. The command without `--mono` opens IBM
+Plex Sans. The previews use identical font sizes, content, geometry and icon
+assets. The window title identifies Mono mode and reports when the family is
+unavailable. See the [installed font stack](../../project/typography.md).
+
+The wider text is visible in the Wi-Fi panel. At 14 logical px, **Wi-Fi
+institucional** measures approximately 113 px in Sans and 159 px in Mono, with
+123 px available in the 320 px panel. Mono therefore elides that label and the
+connected-row status. Both controls remain usable by keyboard. These renders
+use sample networks and the Oráculo palettes at one logical scale.
+
 ## Icon font provenance
 
 The revised `MaterialSymbolsRounded-Bar.ttf` is a subset of the same upstream

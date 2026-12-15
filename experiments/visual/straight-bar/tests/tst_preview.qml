@@ -124,6 +124,49 @@ TestCase {
         Appearance.DesktopTheme.current = "oraculo-dark"
     }
 
+    function test_mono_preview_inherits_interface_font() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 400 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+
+        const bar = findChild(preview, "topBar")
+        const logo = findChild(bar, "archLogo")
+        const logoFamily = logo.font.family
+        const original = bar.textFamily
+        compare(original, "IBM Plex Sans")
+
+        preview.useMonoText = true
+        const expected = preview.monoAvailable ? "IBM Plex Mono" : original
+        tryCompare(bar, "textFamily", expected)
+        compare(logo.font.family, logoFamily)
+
+        keyClick(Qt.Key_F2)
+        const launcher = findChild(preview, "straightBarLauncher")
+        tryCompare(launcher, "opened", true)
+        const search = findChild(launcher.contentItem, "straightLauncherInput")
+        tryCompare(search, "activeFocus", true)
+        compare(search.font.family, expected)
+        keyClick(Qt.Key_Escape)
+        tryCompare(launcher, "visible", false)
+
+        preview.togglePanel("wifi")
+        const wifi = findChild(preview, "wifiPanel")
+        tryCompare(wifi, "opened", true)
+        compare(wifi.fontFamily, expected)
+        const connection = findChild(wifi.contentItem, "wifiConnection")
+        tryCompare(connection, "activeFocus", true)
+        keyClick(Qt.Key_Return)
+        tryCompare(wifi, "selectedNetwork", wifi.connectedNetwork)
+        keyClick(Qt.Key_Left, Qt.AltModifier)
+        tryCompare(connection, "activeFocus", true)
+
+        preview.useMonoText = false
+        tryCompare(wifi, "fontFamily", original)
+    }
+
     function test_screenrecord_options() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

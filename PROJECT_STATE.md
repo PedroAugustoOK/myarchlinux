@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **IBM Plex Mono preview.** The standalone preview accepts `--mono` for an
+  isolated comparison with IBM Plex Sans. The [light and dark renders](docs/visual/straight-bar/visual-coherence.md#monospaced-type-preview)
+  cover the bar, launcher and Wi-Fi. The wider text elides some Wi-Fi labels.
+
 - **Wi-Fi window redesign.** The repository preview has a fixed radio header,
   compact network list and fixed footer for hidden and institutional Wi-Fi.
   Guest sign-in, password recovery, saved profile actions and per-family
