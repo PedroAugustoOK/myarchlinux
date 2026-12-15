@@ -22,8 +22,10 @@ are reference surfaces in the visual laboratory, alongside
 and [volume](docs/visual/straight-bar/volume/README.md).
 [Notifications](docs/visual/straight-bar/notifications/README.md) and
 [calendar](docs/visual/straight-bar/calendar/README.md) complete the system
-controls pass in the visual laboratory. Continue with monitors and resources.
-The
+controls pass in the visual laboratory. The larger-window pass now has
+[monitors](docs/visual/straight-bar/monitors/README.md) and
+[resources](docs/visual/straight-bar/resources/README.md) references.
+Continue with clipboard and emoji. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 

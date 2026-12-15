@@ -1,10 +1,11 @@
 # Current task — Monitors and resources redesign
 
 - **Round** `monitors-resources-redesign`
-- **Status** Plan published for the visual laboratory.
+- **Status** Monitor and resource refinements verified in the visual laboratory.
 - **Comparison base** `c9765bcdce5e0d6da0382d84641ab801dcc064f5` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Refine monitor draft actions and the resource view without changing the live backends.
+- **Published plan** `7cae647069df6690ee88d8acf1cd6bb9b5d8cdc7` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Apply the design rules to the clipboard history and emoji picker, with particular attention to compact search and content previews.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,27 @@ controls and draft actions, and resource search, sorting and selection.
 Preserve existing output capability boundaries, draft behavior, selection
 by output or process ID, and the sampler lifecycle. Validate long output
 names, compact controls, live fixtures and private Wayland geometry.
+
+## Result and verification
+
+The [monitor refinement](../visual/straight-bar/monitors/README.md) marks
+output selection, keyboard focus and pending drafts separately. Output tiles
+retain their identity when connector order changes. Apply and Discard stay
+in the header. The [resource refinement](../visual/straight-bar/resources/README.md)
+uses the shared search field for process names and PIDs, normalizes accents,
+and separates the overview and process list on narrow displays. Sorting
+and telemetry updates preserve the selected PID where it remains present.
+
+All 95 straight-bar Qt cases passed, including output reorder, deferred
+scale application, accented process search and the tall narrow layout.
+Private Wayland covered 18 panels and the launcher at scales 1, 1.25, 1.5
+and 2. It exercised a display draft and discard with unchanged layer
+geometry, output rotation, and resource sampler start, stop and reopen in
+the synthetic fixture. QML lint and whitespace checks passed. Review uses
+the repository preview.
+
+The full 177-test suite reproduced the two recorded Island notification
+failures and three skips.
 
 # Previous round — Notifications and calendar redesign
 

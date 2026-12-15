@@ -53,7 +53,7 @@ ComboBox {
     }
 
     indicator: Text {
-        visible: picker.enabled || !picker.filled
+        visible: picker.enabled || (!picker.filled && !picker.markSelection)
         x: picker.width - width - ShellStyle.rowInset
         y: (picker.height - height) / 2
         text: "▾"

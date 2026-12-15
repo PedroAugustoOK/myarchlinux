@@ -1355,7 +1355,7 @@ ShellRoot {
                     parent: resources.contentItem
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                     live: true
                 }
@@ -1763,7 +1763,7 @@ ShellRoot {
                     parent: monitor.contentItem
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }
             }

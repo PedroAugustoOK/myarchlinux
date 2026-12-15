@@ -1,5 +1,13 @@
 # Monitors panel design
 
+[Output selection and scale draft in light and compact dark](refinement.png)
+
+The revised panel keeps Apply and Discard in the header while an output has
+a draft. In the diagram a short line identifies the selected output, the
+outline follows keyboard focus, and a dot indicates a pending change. Output
+tiles retain connector identity through updates and reordering. Read-only
+values remain visible alongside the shared selection picker.
+
 The December 2026 owner reference, `painel_monitores_minimalista_rounded_sharp.png`,
 is kept locally in Downloads (SHA-256
 `39b4f043779a41ff11ee40eccdea864c4681914a089920c943e87bc55d6ec789`).

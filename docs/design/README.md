@@ -14,6 +14,7 @@ makes them useful.
 | [Central and session menus](../visual/straight-bar/central-menu.md) | Stable navigation, unavailable commands and confirmation with cancel focused first. |
 | [Bluetooth](../visual/straight-bar/wireless/README.md#bluetooth-refinement) and [volume](../visual/straight-bar/volume/README.md) | Connected and muted states, device choice, pairing and compact media controls. |
 | [Notifications](../visual/straight-bar/notifications/README.md) and [calendar](../visual/straight-bar/calendar/README.md) | Stable focus during incoming updates, distinct date states and controls outside the scrolling body. |
+| [Monitors](../visual/straight-bar/monitors/README.md) and [resources](../visual/straight-bar/resources/README.md) | Draft settings, output identity, searchable tables and split views for narrow windows. |
 | [Theme-authoring skill](../../.agents/skills/create-myarch-theme/SKILL.md) | The repository workflow for an agent asked to create or refine a theme. |
 
 Read the [active round](../project/current-task.md) for the next surface and

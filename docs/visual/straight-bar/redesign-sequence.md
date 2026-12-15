@@ -11,8 +11,9 @@ surfaces. Their shared rules live in the
 [design handbook](../../design/README.md). The system controls pass also
 covers [Bluetooth](wireless/README.md#bluetooth-refinement),
 [volume](volume/README.md), [notifications](notifications/README.md) and
-[calendar](calendar/README.md). The larger windows pass begins with monitors
-and resources.
+[calendar](calendar/README.md). The larger windows pass covers
+[monitors](monitors/README.md) and [resources](resources/README.md) and
+continues with clipboard and emoji.
 
 | Pass | Work | Review |
 | --- | --- | --- |

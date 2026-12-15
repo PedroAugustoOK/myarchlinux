@@ -10,7 +10,7 @@ Popup {
 
     required property string fontFamily
     required property string iconFamily
-    readonly property bool compact: height < 350
+    readonly property bool compact: height < 350 || width < 400
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color separator: DesktopTheme.colors.divider
@@ -29,9 +29,9 @@ Popup {
     ]
     readonly property var processes: live ? (snapshot?.processes ?? []) : fixtureProcesses
     readonly property var filteredProcesses: {
-        const query = search.text.trim().toLowerCase()
+        const query = searchable(search.text.trim())
         const direction = descending ? -1 : 1
-        return processes.filter(process => process.name.toLowerCase().includes(query)
+        return processes.filter(process => !query || searchable(process.name).includes(query)
             || String(process.pid).includes(query)).sort((left, right) => {
             const order = sortKey === "name" ? left.name.localeCompare(right.name)
                 : left[sortKey] - right[sortKey]
@@ -66,17 +66,17 @@ Popup {
             search.forceActiveFocus()
     }
     onFilteredProcessesChanged: {
-        if (!live) {
-            resetSelection()
-        } else {
-            const index = filteredProcesses.findIndex(entry => entry.pid === selectedPid)
-            processList.currentIndex = index >= 0 ? index : (filteredProcesses.length ? 0 : -1)
-            syncSelectedPid()
-        }
+        const index = filteredProcesses.findIndex(entry => entry.pid === selectedPid)
+        processList.currentIndex = index >= 0 ? index : (filteredProcesses.length ? 0 : -1)
+        syncSelectedPid()
     }
     onCompactChanged: {
         if (opened)
             showProcesses(showingProcesses)
+    }
+
+    function searchable(text: string): string {
+        return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     }
 
     function resetSelection() {
@@ -167,11 +167,20 @@ Popup {
             }
 
             MetricLabel {
-                text: panel.live ? (panel.liveError || (!panel.snapshot ? qsTr("Carregando…")
-                    : panel.snapshot.processTotal > panel.processes.length
-                        ? qsTr("%1 de %2 processos").arg(panel.processes.length).arg(panel.snapshot.processTotal) : ""))
-                    : qsTr("Dados de exemplo")
+                text: panel.live ? (!panel.snapshot && !panel.liveError ? qsTr("Carregando…")
+                    : (panel.snapshot?.processTotal ?? 0) > panel.processes.length
+                        ? qsTr("%1 de %2 processos").arg(panel.processes.length).arg(panel.snapshot.processTotal) : "")
+                    : panel.compact ? qsTr("Prévia") : qsTr("Dados de exemplo")
+                visible: text !== "" && !panel.liveError
             }
+        }
+
+        MetricLabel {
+            Layout.fillWidth: true
+            visible: panel.liveError !== ""
+            text: panel.liveError
+            color: DesktopTheme.colors.error
+            wrapMode: Text.Wrap
         }
 
         RowLayout {
@@ -188,6 +197,7 @@ Popup {
                 fontFamily: panel.fontFamily
                 text: qsTr("Visão geral")
                 selected: !panel.showingProcesses
+                emphasizeSelection: true
                 onClicked: panel.showProcesses(false)
                 Keys.onReturnPressed: panel.showProcesses(false)
                 Keys.onEnterPressed: panel.showProcesses(false)
@@ -200,6 +210,7 @@ Popup {
                 fontFamily: panel.fontFamily
                 text: qsTr("Processos")
                 selected: panel.showingProcesses
+                emphasizeSelection: true
                 onClicked: panel.showProcesses(true)
                 Keys.onReturnPressed: panel.showProcesses(true)
                 Keys.onEnterPressed: panel.showProcesses(true)
@@ -296,39 +307,19 @@ Popup {
             visible: !panel.compact || panel.showingProcesses
             spacing: panel.compact ? 2 : 5
 
-            TextField {
+            PanelSearch {
                 id: search
 
                 objectName: "resourceSearch"
                 Layout.fillWidth: true
-                implicitHeight: panel.compact ? 24 : 32
-                leftPadding: 26
+                implicitHeight: panel.compact ? ShellStyle.compactMenuRowHeight : ShellStyle.compactSearchHeight
+                filled: true
+                framed: true
                 placeholderText: qsTr("Buscar processo ou PID")
-                placeholderTextColor: panel.secondary
-                Accessible.name: placeholderText
-                font.family: panel.fontFamily
-                font.pixelSize: 13
-                color: panel.foreground
+                textFamily: panel.fontFamily
+                iconFamily: panel.iconFamily
                 Keys.onUpPressed: panel.moveSelection(-1)
                 Keys.onDownPressed: panel.moveSelection(1)
-
-                background: Item {
-                    Text {
-                        x: 3
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "\uef7a"
-                        font.family: panel.iconFamily
-                        font.pixelSize: 15
-                        color: panel.accent
-                    }
-
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        height: search.activeFocus ? 2 : 1
-                        color: search.activeFocus ? panel.accent : panel.separator
-                    }
-                }
             }
 
             RowLayout {
@@ -400,6 +391,8 @@ Popup {
                         leftPadding: 8
                         rightPadding: 8
                         focusPolicy: Qt.NoFocus
+                        Accessible.checkable: true
+                        Accessible.checked: selected
                         Accessible.name: qsTr("%1, PID %2, CPU %3, RAM %4").arg(modelData.name)
                             .arg(modelData.pid).arg(panel.formatPercent(modelData.cpu)).arg(panel.formatMemory(modelData.ram))
                         onClicked: {
@@ -410,6 +403,15 @@ Popup {
                         background: Rectangle {
                             color: processRow.selected ? DesktopTheme.colors.selected : processRow.hovered ? DesktopTheme.colors.tile : "transparent"
 
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.leftMargin: ShellStyle.rowGap
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: ShellStyle.focusStroke
+                                height: parent.height / 2
+                                color: panel.accent
+                                visible: processRow.selected
+                            }
                         }
 
                         contentItem: RowLayout {
@@ -432,16 +434,19 @@ Popup {
                             MetricLabel {
                                 Layout.preferredWidth: panel.pidWidth
                                 text: processRow.modelData.pid
+                                color: processRow.selected ? panel.foreground : panel.secondary
                                 horizontalAlignment: Text.AlignRight
                             }
                             MetricLabel {
                                 Layout.preferredWidth: panel.cpuWidth
                                 text: panel.formatPercent(processRow.modelData.cpu)
+                                color: processRow.selected ? panel.foreground : panel.secondary
                                 horizontalAlignment: Text.AlignRight
                             }
                             MetricLabel {
                                 Layout.preferredWidth: panel.ramWidth
                                 text: panel.formatMemory(processRow.modelData.ram)
+                                color: processRow.selected ? panel.foreground : panel.secondary
                                 horizontalAlignment: Text.AlignRight
                             }
                         }
@@ -571,7 +576,7 @@ Popup {
 
         background: Rectangle {
             color: header.hovered ? DesktopTheme.colors.tile : "transparent"
-            border.width: header.activeFocus ? 1 : 0
+            border.width: header.activeFocus ? ShellStyle.focusStroke : 0
             border.color: panel.accent
         }
     }

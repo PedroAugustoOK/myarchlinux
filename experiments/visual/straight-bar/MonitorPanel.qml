@@ -17,6 +17,8 @@ Popup {
     property string scaleMessage: ""
     signal scaleRequested(string output, real scale)
     readonly property bool isPreview: monitorStatus === null
+    readonly property int preferredWidth: 320
+    readonly property bool compact: width < preferredWidth
     readonly property int preferredHeight: Math.ceil(padding * 2 + Math.max(32, header.implicitHeight) + 12
         + (display ? scroll.bodyHeight : emptyState.implicitHeight))
     readonly property color foreground: DesktopTheme.colors.foreground
@@ -79,10 +81,13 @@ Popup {
     property bool identifying: false
     signal displayFocusRequested(int index)
 
+    ListModel { id: outputRows }
+    Component.onCompleted: syncOutputs()
+
     objectName: "monitorPanel"
-    width: Math.min(320, parent.width - 16)
+    width: Math.min(preferredWidth, parent.width - 16)
     height: Math.min(preferredHeight, parent.height - y - 8)
-    padding: width < 300 ? ShellStyle.compactInset : ShellStyle.panelInset
+    padding: compact ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -99,6 +104,22 @@ Popup {
     onDisplaysChanged: {
         if (pendingOutput && !displays.some(output => output.port === pendingOutput && output.scales?.includes(pendingScale)))
             pendingOutput = ""
+        syncOutputs()
+    }
+
+    function syncOutputs(): void {
+        const ports = displays.map(output => output.port)
+        for (let index = 0; index < ports.length; ++index) {
+            let previous = index
+            while (previous < outputRows.count && outputRows.get(previous).outputPort !== ports[index])
+                previous++
+            if (previous === outputRows.count)
+                outputRows.insert(index, { outputPort: ports[index] })
+            else if (previous !== index)
+                outputRows.move(previous, index, 1)
+        }
+        if (outputRows.count > ports.length)
+            outputRows.remove(ports.length, outputRows.count - ports.length)
     }
 
     function selectDisplay(index: int) {
@@ -192,7 +213,7 @@ Popup {
                 objectName: "monitorTitle"
                 Layout.fillWidth: true
                 title: qsTr("Monitores")
-                glyph: Icons.monitor
+                glyph: panel.compact && actions.visible ? "" : Icons.monitor
                 fontFamily: panel.fontFamily
                 iconFamily: panel.iconFamily
             }
@@ -200,7 +221,7 @@ Popup {
             RowLayout {
                 id: actions
                 objectName: "monitorActions"
-                spacing: 6
+                spacing: ShellStyle.rowGap
                 visible: panel.pending || opacity > 0
                 enabled: panel.pending
                 opacity: panel.pending ? 1 : 0
@@ -213,6 +234,9 @@ Popup {
                     objectName: "monitorRevert"
                     Layout.preferredWidth: 82
                     text: qsTr("Descartar")
+                    textPixelSize: ShellStyle.captionSize
+                    leftPadding: 4
+                    rightPadding: 4
                     fill: "transparent"
                     textAlignment: Text.AlignHCenter
                     onClicked: {
@@ -226,13 +250,16 @@ Popup {
                     objectName: "monitorApply"
                     Layout.preferredWidth: 70
                     text: qsTr("Aplicar")
+                    textPixelSize: ShellStyle.captionSize
+                    leftPadding: 4
+                    rightPadding: 4
                     textAlignment: Text.AlignHCenter
                     textColor: enabled ? DesktopTheme.colors.frame : panel.secondary
                     enabled: panel.pending && (panel.isPreview || (panel.liveScaleEnabled && !panel.scaleChanging))
                     background: Rectangle {
-                        color: !applyButton.enabled ? panel.tile : panel.accent
-                        border.color: panel.foreground
-                        border.width: applyButton.activeFocus ? 2 : 0
+                        color: applyButton.enabled ? panel.accent : panel.tile
+                        border.color: DesktopTheme.colors.frame
+                        border.width: applyButton.activeFocus ? ShellStyle.focusStroke : 0
                     }
                     onClicked: {
                         panel.applyDraft()
@@ -252,6 +279,8 @@ Popup {
 
             StatusLabel {
                 anchors.centerIn: parent
+                width: parent.width - 2 * ShellStyle.rowInset
+                horizontalAlignment: Text.AlignHCenter
                 text: qsTr("Nenhuma saída disponível.")
             }
         }
@@ -283,13 +312,14 @@ Popup {
                         spacing: 8
 
                         Repeater {
-                            model: panel.displays
+                            model: outputRows
 
                             Button {
                                 id: screenTile
 
                                 required property int index
-                                required property var modelData
+                                required property string outputPort
+                                readonly property var output: panel.displays.find(entry => entry.port === outputPort)
                                 readonly property bool selected: panel.selectedDisplay === index
                                 readonly property bool hasDraft: panel.hasChanges(index)
 
@@ -297,7 +327,7 @@ Popup {
                                 implicitWidth: 128
                                 implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
                                 padding: 4
-                                Accessible.name: qsTr("Monitor %1, %2").arg(index + 1).arg(modelData.port)
+                                Accessible.name: qsTr("Monitor %1, %2").arg(index + 1).arg(outputPort)
                                 Accessible.description: hasDraft ? qsTr("Alterações pendentes") : ""
                                 Accessible.checkable: true
                                 Accessible.checked: selected
@@ -306,6 +336,8 @@ Popup {
                                 Keys.onRightPressed: panel.selectDisplay(index + 1)
                                 Keys.onUpPressed: panel.selectDisplay(index - diagram.columns)
                                 Keys.onDownPressed: panel.selectDisplay(index + diagram.columns)
+                                Keys.onEnterPressed: panel.selectDisplay(index)
+                                Keys.onReturnPressed: panel.selectDisplay(index)
 
                                 Connections {
                                     target: panel
@@ -315,7 +347,12 @@ Popup {
                                     }
                                 }
 
-                                background: Item {}
+                                background: Rectangle {
+                                    color: screenTile.selected ? DesktopTheme.colors.selected
+                                        : screenTile.hovered ? DesktopTheme.colors.raised : "transparent"
+                                    border.color: panel.accent
+                                    border.width: screenTile.activeFocus ? ShellStyle.focusStroke : 0
+                                }
 
                                 Rectangle {
                                     anchors.top: parent.top
@@ -336,7 +373,7 @@ Popup {
                                         color: DesktopTheme.colors.frame
                                         opacity: 1
                                         border.width: 2
-                                        border.color: screenTile.selected || screenTile.activeFocus || panel.identifying
+                                        border.color: screenTile.selected || panel.identifying
                                             ? panel.accent : DesktopTheme.colors.border
 
                                         Text {
@@ -344,8 +381,16 @@ Popup {
                                             text: String(screenTile.index + 1)
                                             font.family: panel.fontFamily
                                             font.pixelSize: panel.identifying ? 20 : 18
-                                            color: panel.accent
+                                            color: panel.foreground
                                         }
+                                    }
+                                    Rectangle {
+                                        objectName: "monitorSelectionMark"
+                                        Layout.alignment: Qt.AlignHCenter
+                                        implicitWidth: 14
+                                        implicitHeight: ShellStyle.focusStroke
+                                        color: panel.accent
+                                        opacity: screenTile.selected ? 1 : 0
                                     }
                                     StatusLabel {
                                         objectName: "monitorDisplayName" + screenTile.index
@@ -354,8 +399,9 @@ Popup {
                                         Layout.preferredHeight: Math.ceil(monitorCaption.lineSpacing * 2)
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
-                                        text: screenTile.modelData.name || screenTile.modelData.port
+                                        text: screenTile.output?.name || screenTile.outputPort
                                         textFormat: Text.PlainText
+                                        color: screenTile.selected ? panel.foreground : panel.secondary
                                         wrapMode: Text.Wrap
                                         maximumLineCount: 2
                                         elide: Text.ElideRight
@@ -471,6 +517,7 @@ Popup {
                         Layout.fillWidth: true
                         text: panel.identifying ? qsTr("Ocultar números") : qsTr("Identificar")
                         selected: panel.identifying
+                    emphasizeSelection: true
                         checkable: true
                         checked: panel.identifying
                         onClicked: panel.identifying = checked
@@ -497,9 +544,12 @@ Popup {
 
     component MonitorButton: RadioRow {
         fontFamily: panel.fontFamily
+        Keys.onEnterPressed: click()
+        Keys.onReturnPressed: click()
     }
 
     component StatusLabel: Text {
+        textFormat: Text.PlainText
         color: panel.secondary
         font.family: panel.fontFamily
         font.pixelSize: ShellStyle.captionSize
@@ -531,11 +581,11 @@ Popup {
 
             objectName: setting.objectName + "Picker"
             Layout.fillWidth: false
-            Layout.preferredWidth: 170
-            filled: false
+            Layout.preferredWidth: panel.compact ? 158 : 170
+            filled: setting.enabled
+            markSelection: true
             underline: false
             alignRight: true
-            opacity: setting.enabled ? 1 : 0.65
             fontFamily: panel.fontFamily
             Accessible.name: setting.label
             Accessible.description: setting.enabled ? "" : qsTr("Somente leitura nesta sessão")

@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Monitors and resources design.** The [monitors](docs/visual/straight-bar/monitors/README.md)
+  and [resource monitor](docs/visual/straight-bar/resources/README.md)
+  previews refine output drafts, process selection and narrow layouts.
+
 - **Notifications and calendar design.** Notifications retain focus while new
   cards arrive, and the calendar distinguishes today, selected day and sample
   event. See the [notification](docs/visual/straight-bar/notifications/README.md)

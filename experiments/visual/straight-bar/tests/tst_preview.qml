@@ -1094,7 +1094,7 @@ TestCase {
         const search = findChild(panel.contentItem, "resourceSearch")
         const list = findChild(panel.contentItem, "resourceProcessList")
         panel.live = true
-        const first = {name: "first", pid: 1, cpu: 5, ram: 10, glyph: ""}
+        const first = {name: "Relatório", pid: 1, cpu: 5, ram: 10, glyph: ""}
         const second = {name: "second", pid: 2, cpu: 2, ram: 20, glyph: ""}
         panel.snapshot = {processes: [first, second]}
         keyClick(Qt.Key_F7)
@@ -1112,7 +1112,7 @@ TestCase {
         compare(panel.filteredProcesses[list.currentIndex].pid, 2)
         compare(panel.selectedPid, 2)
         search.forceActiveFocus()
-        search.text = "first"
+        search.text = "relatorio"
         compare(panel.filteredProcesses[list.currentIndex].pid, 1)
         compare(panel.selectedPid, 1)
         search.text = "none"
@@ -1129,6 +1129,27 @@ TestCase {
         tryCompare(panel, "opened", true)
         compare(list.currentIndex, 0)
         compare(panel.selectedPid, 2)
+    }
+
+    function test_resource_tall_narrow_layout() {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")),
+                                              test, { width: 320, height: 540 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const panel = preview.panels.resources
+        preview.togglePanel("resources")
+        tryCompare(panel, "opened", true)
+        verify(panel.compact)
+        const overview = findChild(panel.contentItem, "resourceOverviewButton")
+        const search = findChild(panel.contentItem, "resourceSearch")
+        const list = findChild(panel.contentItem, "resourceProcessList")
+        tryCompare(overview, "activeFocus", true)
+        keyClick(Qt.Key_Tab, Qt.ControlModifier)
+        tryCompare(search, "activeFocus", true)
+        search.text = "quickshell"
+        tryCompare(list, "count", 1)
+        compare(panel.selectedPid, 1042)
     }
 
     function test_emoji(data) {
@@ -2146,8 +2167,12 @@ TestCase {
         tryCompare(status, "visible", false)
 
         monitor.selectDisplay(1)
+        const second = findChild(monitor.contentItem, "monitorDisplay1")
+        tryCompare(second, "activeFocus", true)
         monitor.monitorStatus = monitor.monitorStatus.slice().reverse()
         compare(monitor.display.port, "TEST-1")
+        compare(findChild(monitor.contentItem, "monitorDisplay0"), second)
+        verify(second.activeFocus)
         compare(scale.model, ["100%", "200%"])
         monitor.monitorStatus = []
         tryCompare(findChild(monitor.contentItem, "monitorUnavailable"), "visible", true)
@@ -2331,6 +2356,7 @@ TestCase {
         verify(!apply.visible && !revert.visible)
         keyClick(Qt.Key_Right)
         tryCompare(screenTwo, "activeFocus", true)
+        compare(findChild(screenTwo, "monitorSelectionMark").opacity, 1)
         compare(monitor.display.port, "HDMI-A-1")
         compare(brightness.value, 65)
         compare(refresh.currentText, "75 Hz")

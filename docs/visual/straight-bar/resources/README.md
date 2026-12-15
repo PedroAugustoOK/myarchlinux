@@ -1,5 +1,13 @@
 # System Resource Monitor
 
+[Overview and compact process search](refinement.png)
+
+The process view uses the shared search field and keeps the selected PID
+marked when sorting or refreshing. Search folds accents in process names and
+still accepts a PID. Narrow displays use separate overview and process views,
+including tall, narrow windows. CPU, GPU, RAM, disk and network data retain
+their existing definitions and sampling behavior.
+
 The square monitor follows the owner's December resource reference and the
 active MyArch theme. Open it from the microchip icon to the right of the clock.
 The panel appears below the icon, constrained to the screen, or through **Configuração → Monitor de recursos** in the
