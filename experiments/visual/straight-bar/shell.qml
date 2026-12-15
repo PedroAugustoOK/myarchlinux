@@ -815,6 +815,7 @@ ShellRoot {
             TopBar {
                 id: bar
                 anchors.fill: parent
+                barTextFamily: ShellStyle.monoAvailable ? ShellStyle.monoFamily : bar.textFamily
                 clockDate: systemClock.date
                 activePanel: Object.keys(barWindow.panels).find(name => barWindow.panels[name].visible) ?? ""
                 powerInfo: powerService.info
@@ -969,7 +970,7 @@ ShellRoot {
                 externalDismiss: true
                 barClearance: barWindow.margins.top + bar.height + 8
                 sessionCatalog: Quickshell.env("MYARCH_LAUNCHER") === "session"
-                fontFamily: ShellStyle.monoAvailable ? ShellStyle.monoFamily : bar.textFamily
+                fontFamily: bar.barTextFamily
                 onVisibleChanged: {
                     if (visible) {
                         for (const surface of Object.values(barWindow.panels))
@@ -1641,9 +1642,10 @@ ShellRoot {
                     networkStatus: wifiBackend.active ? wifiBackend.item ?? unavailableWifi : null
                     backendLoadFailed: wifiBackend.active && wifiBackend.status === Loader.Error
                     parent: wifi.contentItem
+                    heightBudget: wifi.screen.height - wifi.barHeight - 8
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }
             }

@@ -6,6 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **First shell redesign deployed.** The notebook now uses the current bar,
+  launcher and Wi-Fi designs with IBM Plex Mono. Live Quickshell reload and
+  the launcher and Wi-Fi entry points passed. The
+  [active round](docs/project/current-task.md) records recovery and the
+  remaining physical network checks.
+
 - **Design handbook and theme authoring.** The new [design guide](docs/design/README.md)
   gathers shell rules, review steps and the repository skill for theme agents.
   The [bar and Wi-Fi pass](docs/visual/straight-bar/bar-and-wifi/README.md)
@@ -22,7 +28,7 @@ maps the design, tests and evidence.
   font study now fit. The [redesign sequence](docs/visual/straight-bar/redesign-sequence.md)
   starts with the bar, launcher and Wi-Fi.
 
-- **Wi-Fi window redesign.** The repository preview has a fixed radio header,
+- **Wi-Fi window redesign.** The preview and installed shell have a fixed radio header,
   compact network list and fixed footer for hidden and institutional Wi-Fi.
   Guest sign-in, password recovery, saved profile actions and per-family
   details are available in context. See the

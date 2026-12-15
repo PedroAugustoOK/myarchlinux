@@ -741,6 +741,8 @@ else:
             fields = ("width", "height", "x", "y", "transform")
             assert tuple(before[key] for key in fields) == tuple(after[key] for key in fields), (before, after)
             print("scale change preserved mode, position and rotation on second output", flush=True)
+            shell_log = (base / "shell.log").read_text(errors="replace")
+            assert 'Binding loop detected for property "panelHeight"' not in shell_log
             if shutil.which("swaylock"):
                 # This is the disposable compositor's last operation. Never use the host socket.
                 assert (base / "runtime" / env["WAYLAND_DISPLAY"]).is_socket()

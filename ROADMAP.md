@@ -15,7 +15,7 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 The owner selected IBM Plex Mono for the shell design. The first
 [redesign pass](docs/visual/straight-bar/redesign-sequence.md) covers the
-launcher, bar and Wi-Fi in the standalone preview. Apply the
+launcher, bar and Wi-Fi in the preview and on the notebook. Apply the
 [shell patterns](docs/design/shell.md) next to the central and session menus.
 Review the first pass on the physical notebook. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
@@ -27,9 +27,10 @@ entry, and institutional onboarding guidance. Physical portal and institutional
 profile acceptance remain open.
 
 The [Wi-Fi study](docs/audits/2026-12-14-wifi-study.md) records the notebook
-baseline and an event-driven portal preview. Validate an actual guest portal
-before deployment, then measure LAN throughput and loaded latency before
-considering network tuning.
+baseline and the event-driven portal observer included in the redesign
+rollout. Validate guest sign-in and institutional association on real
+networks. Measure LAN throughput and loaded latency before considering
+network tuning.
 
 The wallpaper picker uses cached thumbnails and selected desktop wallpapers
 crossfade. The [active round](docs/project/current-task.md) records the

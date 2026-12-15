@@ -38,3 +38,10 @@ The comparison base is `00e1d1fddce674528d1214a51fffcde4b94cd840`. The
 [wireless redesign](../wireless/wifi-redesign-overview.png) preserve the
 previous visual treatment. The current round and checks are recorded in
 the [published handoff](../../../project/current-task.md).
+
+## Notebook rollout
+
+The installed bar, launcher and Wi-Fi use IBM Plex Mono with a Sans fallback.
+The installed shell uses the real desktop catalog and NetworkManager adapter.
+The [rollout record](../../../project/current-task.md) lists the checks,
+backup, and pending physical acceptance.

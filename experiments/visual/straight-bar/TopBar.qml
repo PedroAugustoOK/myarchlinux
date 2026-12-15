@@ -117,6 +117,7 @@ Rectangle {
         ? Qt.color("#e4e3e8") : foreground
     property string textFamilyOverride
     readonly property string textFamily: textFamilyOverride || plexRegular.name
+    property string barTextFamily: textFamily
     readonly property string iconFamily: materialSymbols.name
     readonly property string terminalFamily: "Symbols Nerd Font Mono"
     readonly property bool nerdFontAvailable: nerdSymbols.status === FontLoader.Ready || Qt.fontFamilies().includes(terminalFamily)
@@ -167,7 +168,11 @@ Rectangle {
         Keys.onEnterPressed: if (bar.archMenuEnabled) bar.panelRequested("archMenu")
         Keys.onSpacePressed: if (bar.archMenuEnabled) bar.panelRequested("archMenu")
 
-        PanelHighlight {
+        BarControlHighlight {
+            compact: bar.compact
+            ink: bar.activeColor
+            hoverFill: bar.hoverFill
+            allowFocus: bar.activePanel === ""
             visible: bar.archMenuEnabled
             selected: bar.activePanel === "archMenu"
         }
@@ -239,7 +244,7 @@ Rectangle {
             opacity: 1
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            font.family: bar.textFamily
+            font.family: bar.barTextFamily
             font.pixelSize: bar.compact ? 11 : 13
             font.weight: modelData === bar.activeWorkspace ? Font.Medium : Font.Normal
             activeFocusOnTab: true
@@ -308,7 +313,11 @@ Rectangle {
         Keys.onEnterPressed: requestCalendar()
         Keys.onSpacePressed: requestCalendar()
 
-        PanelHighlight {
+        BarControlHighlight {
+            compact: bar.compact
+            ink: bar.activeColor
+            hoverFill: bar.hoverFill
+            allowFocus: bar.activePanel === ""
             outlineName: "clockFocusOutline"
             selected: bar.activePanel === "calendar"
         }
@@ -328,7 +337,7 @@ Rectangle {
                     return weekday.charAt(0).toLocaleUpperCase() + weekday.slice(1)
                 }
                 color: bar.activePanel === "calendar" ? bar.activeColor : bar.emptyColor
-                font.family: bar.textFamily
+                font.family: bar.barTextFamily
                 font.pixelSize: bar.compact ? 11 : 12
             }
 
@@ -337,7 +346,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 text: bar.formattedTime
                 color: bar.activePanel === "calendar" ? bar.activeColor : bar.foreground
-                font.family: bar.textFamily
+                font.family: bar.barTextFamily
                 font.features: ({ tnum: 1 })
                 font.pixelSize: bar.compact ? 11 : 14
                 font.weight: Font.Medium
@@ -366,7 +375,13 @@ Rectangle {
         Keys.onEnterPressed: bar.panelRequested("resources")
         Keys.onSpacePressed: bar.panelRequested("resources")
         TapHandler { onTapped: bar.panelRequested("resources") }
-        PanelHighlight { selected: bar.activePanel === "resources" }
+        BarControlHighlight {
+            compact: bar.compact
+            ink: bar.activeColor
+            hoverFill: bar.hoverFill
+            allowFocus: bar.activePanel === ""
+            selected: bar.activePanel === "resources"
+        }
     }
 
     Row {
@@ -447,7 +462,13 @@ Rectangle {
             Keys.onEnterPressed: bar.panelRequested("systemTray")
             Keys.onSpacePressed: bar.panelRequested("systemTray")
 
-            PanelHighlight { selected: bar.activePanel === "systemTray" }
+            BarControlHighlight {
+                compact: bar.compact
+                ink: bar.activeColor
+                hoverFill: bar.hoverFill
+                allowFocus: bar.activePanel === ""
+                selected: bar.activePanel === "systemTray"
+            }
 
             HoverHandler {
                 id: trayHover
@@ -464,7 +485,7 @@ Rectangle {
                 anchors.horizontalCenterOffset: trayHover.hovered ? -3 : 0
                 text: "<"
                 color: bar.activePanel === "systemTray" ? bar.activeColor : bar.foreground
-                font.family: bar.textFamily
+                font.family: bar.barTextFamily
                 font.pixelSize: 15
                 Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: 120 } }
             }
@@ -555,7 +576,13 @@ Rectangle {
                 Keys.onReturnPressed: bar.panelRequested(modelData.name)
                 Keys.onEnterPressed: bar.panelRequested(modelData.name)
                 Keys.onSpacePressed: bar.panelRequested(modelData.name)
-                PanelHighlight { selected: bar.activePanel === statusItem.modelData.name }
+                BarControlHighlight {
+                    compact: bar.compact
+                    ink: bar.activeColor
+                    hoverFill: bar.hoverFill
+                    allowFocus: bar.activePanel === ""
+                    selected: bar.activePanel === statusItem.modelData.name
+                }
                 BatteryIcon {
                     anchors.centerIn: parent
                     width: bar.compact ? 15 : 19
@@ -612,7 +639,7 @@ Rectangle {
                     objectName: "statusMarker"
                     anchors.right: parent.right; anchors.rightMargin: 1
                     anchors.bottom: parent.bottom; anchors.bottomMargin: 5
-                    font.family: bar.textFamily; font.pixelSize: 10; font.weight: Font.DemiBold
+                    font.family: bar.barTextFamily; font.pixelSize: 10; font.weight: Font.DemiBold
                     color: bar.foreground
                     text: statusItem.modelData.name === "wifi" && (bar.wifiState === "disconnected" || bar.wifiNeedsLogin) ? "!" : "?"
                     visible: (statusItem.modelData.name === "wifi" && (bar.wifiNeedsLogin
@@ -671,37 +698,4 @@ Rectangle {
         }
     }
 
-    component PanelHighlight: Rectangle {
-        id: highlight
-        required property bool selected
-        property string outlineName: "barPanelFocus"
-        anchors.fill: parent
-        anchors.leftMargin: bar.compact ? 0 : 2
-        anchors.rightMargin: anchors.leftMargin
-        anchors.topMargin: 3
-        anchors.bottomMargin: 3
-        z: -1
-        color: selected ? DesktopTheme.colors.selected : hover.hovered ? bar.hoverFill : "transparent"
-        HoverHandler { id: hover }
-
-        Rectangle {
-            objectName: highlight.outlineName
-            anchors.fill: parent
-            color: "transparent"
-            border.color: bar.activeColor
-            border.width: ShellStyle.focusStroke
-            visible: (highlight.parent?.activeFocus ?? false) && (highlight.Window.window?.active ?? false)
-                     && bar.activePanel === ""
-        }
-
-        Rectangle {
-            objectName: "barPanelMarker"
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: ShellStyle.focusStroke
-            color: bar.activeColor
-            visible: highlight.selected
-        }
-    }
 }

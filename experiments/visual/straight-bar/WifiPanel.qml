@@ -339,7 +339,7 @@ RadioPanel {
 
     footer: ColumnLayout {
         spacing: ShellStyle.rowGap
-        Divider {}
+        PanelDivider {}
 
         RowLayout {
             Layout.fillWidth: true
@@ -483,7 +483,7 @@ RadioPanel {
             visible: !wifi.showBack
             spacing: ShellStyle.rowGap
 
-            Divider {}
+            PanelDivider {}
 
             RowLayout {
                 Layout.fillWidth: true
@@ -568,8 +568,10 @@ RadioPanel {
             visible: wifi.selectedNetwork !== ""
             spacing: ShellStyle.inlineGap
 
-            InstitutionalInstructions {
+            WifiInstitutionalInstructions {
                 visible: wifi.selectedEntry?.enterprise === true && !wifi.selectedEntry.known
+                fontFamily: wifi.fontFamily
+                onOpenRequested: wifi.openEduroam()
             }
             SecondaryLabel {
                 visible: wifi.selectedEntry?.supported === false && !wifi.selectedEntry.enterprise
@@ -686,12 +688,14 @@ RadioPanel {
                 }
             }
 
-            Facts {
+            WifiFacts {
+                fontFamily: wifi.fontFamily
                 entries: wifi.selectedNetwork && wifi.selectedEntry ? wifi.networkFacts() : []
                 visible: !wifi.enteringPassword && !wifi.confirmingForget && entries.length > 0
             }
 
-            Facts {
+            WifiFacts {
+                fontFamily: wifi.fontFamily
                 objectName: "wifiLinkMetrics"
                 visible: !wifi.networkStatus && wifi.featuredConnected && wifi.showDemoDiagnostics
                 entries: [[qsTr("Velocidade do link"), "866 Mb/s"], [qsTr("Ping"), "18 ms"], [qsTr("Perda"), "0%"]]
@@ -809,9 +813,11 @@ RadioPanel {
             }
         }
 
-        InstitutionalInstructions {
+        WifiInstitutionalInstructions {
             visible: wifi.institutionalHelp
             actionObjectName: "wifiOpenEduroamGuide"
+            fontFamily: wifi.fontFamily
+            onOpenRequested: wifi.openEduroam()
         }
     }
 
@@ -914,67 +920,4 @@ RadioPanel {
         wrapMode: Text.Wrap
     }
 
-    component Divider: Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: 1
-        color: DesktopTheme.colors.divider
-    }
-
-    component Facts: ColumnLayout {
-        id: facts
-        required property var entries
-        Layout.fillWidth: true
-        spacing: 5
-
-        Divider {}
-
-        Repeater {
-            model: facts.entries
-            RowLayout {
-                id: fact
-                required property var modelData
-                Layout.fillWidth: true
-                spacing: ShellStyle.inlineGap
-
-                SecondaryLabel {
-                    Layout.preferredWidth: 82
-                    Layout.alignment: Qt.AlignTop
-                    text: fact.modelData[0]
-                }
-                TextEdit {
-                    Layout.preferredWidth: 138
-                    Layout.minimumWidth: 0
-                    Layout.fillWidth: true
-                    text: fact.modelData[1]
-                    textFormat: TextEdit.PlainText
-                    readOnly: true
-                    selectByMouse: true
-                    wrapMode: TextEdit.Wrap
-                    horizontalAlignment: TextEdit.AlignRight
-                    color: wifi.foreground
-                    selectionColor: wifi.accent
-                    selectedTextColor: DesktopTheme.colors.frame
-                    font.family: "monospace"
-                    font.pixelSize: ShellStyle.captionSize
-                }
-            }
-        }
-    }
-
-    component InstitutionalInstructions: ColumnLayout {
-        id: instructions
-        property string actionObjectName: "wifiOpenEduroam"
-        Layout.fillWidth: true
-        spacing: ShellStyle.inlineGap
-        SecondaryLabel {
-            text: qsTr("Para eduroam, instale o perfil da sua instituição antes de conectar. Para outras redes 802.1X, solicite o perfil à TI.")
-        }
-        PanelButton {
-            objectName: instructions.actionObjectName
-            Layout.fillWidth: true
-            text: qsTr("Abrir eduroam CAT")
-            trailing: "↗"
-            onClicked: wifi.openEduroam()
-        }
-    }
 }

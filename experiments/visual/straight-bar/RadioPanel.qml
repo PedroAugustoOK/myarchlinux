@@ -17,7 +17,8 @@ Popup {
     required property Component body
     property Component footer
     readonly property bool hasFooter: radioEnabled && !showBack && footer !== null
-    readonly property int layoutGap: footer && parent && parent.height - y < 210 ? ShellStyle.inlineGap : ShellStyle.sectionGap
+    property real heightBudget: parent ? parent.height - y : 0
+    readonly property int layoutGap: footer && heightBudget < 210 ? ShellStyle.inlineGap : ShellStyle.sectionGap
     property string subtitle
     property bool radioEnabled: true
     property bool radioWritable: true
@@ -37,7 +38,7 @@ Popup {
     readonly property color accent: DesktopTheme.colors.accent
 
     width: Math.min(preferredWidth, parent.width - 16)
-    height: Math.min(panelHeight, parent.height - y - 8)
+    height: Math.max(0, Math.min(panelHeight, heightBudget - 8))
     padding: width < 300 ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape

@@ -1,10 +1,11 @@
 # Current task — Apply the first shell redesign to the notebook
 
 - **Round** `first-shell-redesign-rollout`
-- **Status** Plan published for installed-tree reconciliation and a reversible rollout.
+- **Status** Deployed and verified on the notebook. Physical review open.
 - **Comparison base** `1c25f1b89d380d3522bc7fc4893092f05a0865fd` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Compare the installed files with the reviewed launcher, bar and Wi-Fi sources and validate the staged upgrade.
+- **Published plan** `2ecbdc82e65af8a156b17a57c8421b8717e591d2` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Review typography on the notebook. Continue the next design round with an action inventory for the central and session menus.
 
 ## Owner instruction and authorization
 
@@ -22,6 +23,44 @@ in a private compositor. Use the existing atomic snapshot exchange procedure
 with an administrative prompt and a complete recovery copy. Verify live
 reload and the launcher and Wi-Fi entry points through the project IPC.
 Keep actual guest and institutional network association as physical review.
+
+## Result, verification and review
+
+The notebook uses IBM Plex Mono in the bar, launcher and Wi-Fi. The bar keeps
+the installed 34 px height. The Wi-Fi window uses the session's NetworkManager
+adapter, including the portal observer and saved institutional profile path.
+The rollout reconciled 23 shell files and left the runtime tree's other files
+in place. Live checks compared the installed hashes, confirmed the running
+Quickshell had reloaded, opened and dismissed the launcher and the 320 × 394
+Wi-Fi panel by IPC, and verified the active theme, active network interfaces
+and Wi-Fi observer. Hyprland reported no configuration errors.
+
+The first live reload rejected new inline QML types and retained the prior
+configuration. Regular QML components fixed that transition. Private Wayland
+reproduced the original installed version using its verified file hashes,
+then passed the atomic hot reload to the new components. The next live
+reload exposed a panel height binding loop. The Wi-Fi host now supplies the
+height available on the output independently of the panel's preferred size.
+The final live reload and panel checks ran without those QML errors.
+
+All 91 straight-bar Qt cases and the private NetworkManager D-Bus event test
+passed. Private Wayland passed 18 panels and the launcher at scales 1, 1.25,
+1.5 and 2, preserved output rotation, and checked for the height regression.
+The isolated snapshot exchange and rollback restored all 19 paths from the
+original rollout rehearsal. QML lint and `git diff --check` passed.
+Physical notebook appearance, guest sign-in and institutional association
+remain to be verified.
+
+## Recovery
+
+The complete pre-rollout snapshot is
+`/usr/local/share/myarchlinux/design-backups/shortcut-window-jh6ftx2s/straight-bar`.
+The two subsequent exchanges retained the intermediate trees separately.
+Compare the installed tree with the snapshot and keep later changes before a
+rollback. Use the
+[atomic exchange and reload procedure](../visual/straight-bar/themes/theme-system.md#validation-and-recovery)
+with the pre-rollout backup directory and `names = ('straight-bar',)`.
+Verify the running bar and both panel IPC routes after any exchange.
 
 # Previous round — Bar, Wi-Fi and theme authoring
 
