@@ -58,7 +58,8 @@ workspace when the bar narrows around activity indicators. The
 identifies urgency and progress in the preview, and clearing notification
 history has an explicit confirmation. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
-candidates.
+candidates. Its compact capture now covers the portal, hidden-network form
+and eduroam guidance at 320 by 220.
 
 The [Wi-Fi window redesign](docs/visual/straight-bar/wireless/README.md#redesigned-wi-fi-window)
 is available for visual review with simulated guest sign-in, hidden-network

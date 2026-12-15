@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Theme authoring review.** The [skill and guide](docs/design/themes.md#preview-and-review)
+  check true compact wireless geometry, keyboard visibility and primary
+  action contrast across the six curated variants.
+
 - **Wi-Fi setup preview.** The [wireless reference](docs/visual/straight-bar/wireless/README.md#redesigned-wi-fi-window)
   exercises hidden-network security, exact SSID handling and distinct
   eduroam and other institutional guidance with inert data.

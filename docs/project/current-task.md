@@ -1,10 +1,11 @@
 # Current task — Theme-authoring compact review
 
 - **Round** `theme-authoring-compact-review`
-- **Status** Plan published for the visual laboratory.
+- **Status** Theme-authoring review verified across the three curated pairs.
 - **Comparison base** `b475252` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Measure the current reviewer captures and review the candidate palette role pairs.
+- **Published plan** `f3737aa` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Review primary Wi-Fi action contrast on pointer hover and place the compact guest action within the initial viewport.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,29 @@ short wireless captures for portal, hidden-network and eduroam states.
 Check contrast of primary action labels and focus where the shell actually
 uses the colors, keeping findings advisory. Verify the three curated pairs
 as private candidates and document how an agent should read the outputs.
+
+## Result and verification
+
+The authoring review now sets both dimensions of the 320 by 220 preview.
+The earlier Oráculo compact Wi-Fi captures were 304 by 374 and 304 by 416
+pixels for overview and portal. The four short Wi-Fi states now fit in
+304 by 170, with keyboard focus revealing the hidden form's submit action
+when it scrolls. The reviewer captures overview, portal, hidden network
+and eduroam, alongside the regular bar and launcher.
+
+Contrast findings include the frame-colored primary label on the accent
+and the raw bar accent against the regular and selected bar surfaces.
+The three curated pairs generated 48 images in private slots. All six
+variants passed the primary label target. The raw bar accent fell below
+4.5:1 in four role pairs, and capture verified the shell's rendered colors.
+ANSI 0 remains a background-like advisory in each curated variant. A
+synthetic low-contrast input emitted the expected primary and bar findings.
+All 11 directory theme tests passed. Whitespace checks passed.
+[Oráculo compact capture matrix](../visual/straight-bar/themes/compact-review.png)
+
+The short portal capture revealed that initial focus scrolls most of the
+connection row off the top of the body. The next round will compare the
+guest action above the connected row and measure pointer contrast.
 
 # Previous round — Wi-Fi hidden and institutional preview
 

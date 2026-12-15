@@ -56,11 +56,17 @@ python .agents/skills/create-myarch-theme/scripts/review_theme.py /path/to/varia
 Python 3.11 or newer is required. Captures also use Qt 6 Quick Test and IBM
 Plex Mono. The review loads the real directory resolver, compares the
 resolved shell roles and Foot text, selection and ANSI colors, and can render
-the bar, launcher and Wi-Fi with synthetic data. It includes a compact guest
-portal state. Contrast findings are advisory. Review small text at 4.5:1 and
-focus outlines at 3:1 against the surrounding surface. Check the actual use
-of ANSI colors with terminal content, including the background-like ANSI
-slots. Parser failures or incorrect pair naming fail the command.
+the bar, launcher and Wi-Fi with synthetic data. The 320 by 220 preview
+covers the Wi-Fi overview, guest portal, hidden-network form and eduroam
+guide. In the short form, follow the keyboard focus to check fields that
+continue below the visible frame. Contrast findings are advisory. Review
+small text at 4.5:1, including frame-colored labels on the accent, and focus
+outlines at 3:1 against the surrounding surface. The raw bar accent checks
+show where MyArch needs to adapt the workspace color for readability.
+Check the actual use of ANSI colors with terminal content, including the
+background-like ANSI slots. Parser failures or incorrect pair naming fail
+the command.
+[Compact wireless captures from the Oráculo pair](../visual/straight-bar/themes/compact-review.png)
 
 Compare the pair for text hierarchy, focus, selection, muted information
 and error colors. Verify terminal output, artwork and any requested

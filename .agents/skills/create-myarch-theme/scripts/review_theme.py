@@ -26,12 +26,14 @@ def luminance(color):
 def review_contrast(palette):
     for ink, surface, threshold in (
         ("barText", "bar", 4.5),
+        ("barAccent", "bar", 4.5),
+        ("barAccent", "selected", 4.5),
         ("foreground", "frame", 4.5),
         ("foreground", "tile", 4.5),
         ("foreground", "selected", 4.5),
         ("muted", "frame", 4.5),
         ("muted", "tile", 4.5),
-        ("accent", "frame", 3),
+        ("frame", "accent", 4.5),
         ("accent", "tile", 3),
         ("accent", "selected", 3),
         ("warning", "frame", 4.5),

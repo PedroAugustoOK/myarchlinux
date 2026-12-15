@@ -46,24 +46,65 @@ TestCase {
 
         for (const width of [1100, 320]) {
             preview.width = width
+            preview.height = width === 320 ? 220 : 620
             tryCompare(bar, "width", width)
             wifi.demoConnection = "Rede Demo 5G"
             preview.togglePanel("wifi")
             tryCompare(wifi, "opened", true)
+            verifyFits(wifi, preview)
             save(wifi.background.parent, data.tag, width === 320 ? "wifi-compact" : "wifi")
             if (width === 320) {
+                const add = findChild(wifi.contentItem, "wifiAddNetwork")
+                add.click()
+                tryCompare(wifi, "addingNetwork", true)
+                const name = findChild(wifi.contentItem, "wifiNetworkName")
+                tryCompare(name, "activeFocus", true)
+                name.text = "Rede oculta de teste"
+                verifyFits(wifi, preview)
+                save(wifi.background.parent, data.tag, "wifi-hidden")
+                keyClick(Qt.Key_Return)
+                const password = findChild(wifi.contentItem, "wifiHiddenPassword")
+                tryCompare(password, "activeFocus", true)
+                password.text = "senha-da-previa"
+                const submit = findChild(wifi.contentItem, "wifiHiddenConnect")
+                for (let step = 0; step < 4 && !submit.activeFocus; ++step)
+                    keyClick(Qt.Key_Tab)
+                tryCompare(submit, "activeFocus", true)
+                const viewport = findChild(wifi.contentItem, "wifiPanelScroll").contentItem
+                tryVerify(() => {
+                    const top = submit.mapToItem(viewport, 0, 0).y
+                    return top >= -1 && top + submit.height <= viewport.height + 1
+                })
+                wifi.showOverview()
+                tryCompare(add, "activeFocus", true)
+
+                wifi.showNetwork("eduroam")
+                const guide = findChild(wifi.contentItem, "wifiOpenEduroam")
+                tryCompare(guide, "visible", true)
+                guide.forceActiveFocus()
+                tryCompare(guide, "activeFocus", true)
+                verifyFits(wifi, preview)
+                save(wifi.background.parent, data.tag, "wifi-eduroam")
+                wifi.showOverview()
+
                 wifi.showNetwork("Visitantes Demo")
                 const connect = findChild(wifi.contentItem, "wifiNetworkAction")
                 tryCompare(connect, "visible", true)
                 connect.click()
                 tryCompare(bar, "wifiNeedsLogin", true)
                 tryCompare(findChild(wifi.contentItem, "wifiOpenPortal"), "activeFocus", true)
+                verifyFits(wifi, preview)
                 save(bar, data.tag, "bar-compact")
                 save(wifi.background.parent, data.tag, "wifi-portal")
             }
             wifi.close()
             tryCompare(wifi, "visible", false)
         }
+    }
+
+    function verifyFits(panel, preview) {
+        tryVerify(() => panel.width > 0 && panel.height > 0 && panel.x >= 0 && panel.y >= 0
+            && panel.x + panel.width <= preview.width && panel.y + panel.height <= preview.height)
     }
 
     function save(item, tag, surface) {

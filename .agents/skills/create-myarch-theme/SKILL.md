@@ -27,9 +27,12 @@ of the directory resolver and adapters for the requested integrations.
    ```
 
    Omit `--pair` for a requested single variant. Resolve parser errors and
-   inspect compatibility and contrast findings. Review the bar, launcher,
-   Wi-Fi, portal and compact captures in both modes. Inspect the terminal
-   colors and any requested app or wallpaper integration separately.
+   inspect compatibility and contrast findings. Review the bar and launcher
+   at regular size, and use the 320 by 220 Wi-Fi captures to check the guest
+   portal, hidden-network form and eduroam guide in both modes. Follow the
+   keyboard focus through the compact form when controls continue below the
+   visible frame. Inspect terminal colors and any requested app or wallpaper
+   integration separately.
 4. Deliver the variant directories, review evidence, provenance, and the
    integration results that were actually verified. Describe the remaining
    visual or adapter checks. Candidate previews use temporary slots in a
