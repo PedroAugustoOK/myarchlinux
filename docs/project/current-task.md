@@ -1,4 +1,25 @@
-# Current task — Notifications and calendar redesign
+# Current task — Monitors and resources redesign
+
+- **Round** `monitors-resources-redesign`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `c9765bcdce5e0d6da0382d84641ab801dcc064f5` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Refine monitor draft actions and the resource view without changing the live backends.
+
+## Owner instruction and authorization
+
+> continue as rodadas até chegar perto do fim do limite de cinco horas.
+
+## Plan
+
+Begin the larger windows pass with monitors and resources. Improve the
+distinction between focused and selected outputs, readability of display
+controls and draft actions, and resource search, sorting and selection.
+Preserve existing output capability boundaries, draft behavior, selection
+by output or process ID, and the sampler lifecycle. Validate long output
+names, compact controls, live fixtures and private Wayland geometry.
+
+# Previous round — Notifications and calendar redesign
 
 - **Round** `notifications-calendar-redesign`
 - **Status** Notifications and calendar verified in the visual laboratory.
