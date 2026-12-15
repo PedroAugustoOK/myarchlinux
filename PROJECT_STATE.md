@@ -6,9 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Reviewed shell redesign deployed.** The notebook runs the 23 reviewed
+  runtime files from `e31883a`. Live shell reload, installed hashes and
+  eight panel routes passed. The [round record](docs/project/current-task.md#previous-round--deploy-the-reviewed-shell-redesign)
+  includes the recovery snapshot.
+
 - **Rounded controls design.** The [paired preview](docs/visual/straight-bar/visual-coherence.md#rounded-control-preview)
   covers the launcher, shared input and row controls and the level OSD.
-  The reviewed notebook rollout is staged for local authentication.
 
 - **Cross-shell design review.** The [review matrix](docs/visual/straight-bar/redesign-review.md)
   verified 22 panels and the launcher in six curated themes and two preview

@@ -49,6 +49,10 @@ Island notification failures are recorded in the active round.
 
 ## Physical acceptance
 
+The notebook runs the 23 reviewed shell files from `e31883a`. The
+[deployment record](../../project/current-task.md#previous-round--deploy-the-reviewed-shell-redesign)
+links the snapshot and records the live smoke checks.
+
 - The owner confirmed home Wi-Fi and the launcher. Guest portal login and
   institutional authentication still need an available physical network.
   [Wireless review](wireless/README.md#redesigned-wi-fi-window)

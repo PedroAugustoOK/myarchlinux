@@ -17,7 +17,7 @@ the roles actually used on selected controls. Resolve measured small-text
 gaps by applying the existing foreground role to selected captions and
 active profile names. Retain the selection fill, accent markers and focus
 outlines. Verify at compact sizes and in the curated light and dark variants.
-The reviewed notebook rollout remains a separate staged revision.
+The notebook runs the previously reviewed deployment revision.
 
 # Previous round — Rounded controls in the visual laboratory
 
@@ -60,10 +60,11 @@ output rotation. The full suite repeat is running separately.
 # Previous round — Deploy the reviewed shell redesign
 
 - **Round** `shell-redesign-rollout`
-- **Status** Candidate verified. Local administrative authentication is pending.
+- **Status** Deployed and verified on the notebook. Physical acceptance is open.
 - **Comparison base** `e31883a9cc9dfd413327b23af282dc373c4e9298` on `main`
 - **Installed comparison** First rollout at `b338734`, with observed file differences to reconcile.
-- **Next action** Complete the open local sudo prompt and verify the shell. Independent design review can proceed against the published source while authentication is pending.
+- **Delivery** Deployment record published on `main`.
+- **Next action** Try the deployed controls on the notebook. Record physical network, hardware and real-application findings against the review matrix.
 
 ## Owner instruction and authorization
 
@@ -96,10 +97,30 @@ snapshot and keeps files outside the manifest.
 All 99 focused Qt cases passed. The exact staged and installed snapshots
 completed atomic hot reload, rollback and reapplication in private Wayland.
 The staged candidate then passed 18 panels and the launcher at four scales,
-including output rotation. The launch helper is open on the notebook and
-awaits local sudo authentication. The full 177-test rollout suite finished
-with the two recorded Island notification failures and three skips. The previous installed tree will be
-retained in the MyArch design backups when the exchange occurs.
+including output rotation. The launch helper requested local sudo
+authentication. The full 177-test rollout suite finished with the two
+recorded Island notification failures and three skips.
+
+## Deployment, verification and recovery
+
+The notebook runs the 23 updated files from the `e31883a` rollout. The
+first exchange completed, but a theme IPC check sampled an empty reply
+during a reload and triggered rollback. The initial installed hashes were
+restored. The verifier then waited for the theme IPC to return a settled state.
+The retry passed the installed hash comparison and live checks for the
+launcher, Wi-Fi, central menu, shortcuts, notifications, power, recording
+and tray. The 34 px bar returned, theme and active interfaces matched
+baseline, and Hyprland configuration diagnostics remained clear.
+
+The pre-rollout shell resides in
+`/usr/local/share/myarchlinux/design-backups/shortcut-window-uxse9w3y/straight-bar`.
+Preserve later changes and compare the installation before rollback. Use
+the [atomic exchange and reload procedure](../visual/straight-bar/themes/theme-system.md#validation-and-recovery)
+with that snapshot's parent and `names = ('straight-bar',)`. Allow the
+theme IPC to settle and verify the bar and launcher after exchange. The
+initial rollback used the same file manifest and verified all restored hashes.
+Physical Wi-Fi, hardware and real-application routes remain in the
+[acceptance queue](../visual/straight-bar/redesign-review.md#physical-acceptance).
 
 # Previous round — Cross-shell fixture review
 
