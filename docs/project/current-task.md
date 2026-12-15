@@ -1,4 +1,26 @@
-# Current task — Wayland output retirement
+# Current task — Bluetooth pairing and long device details
+
+- **Round** `bluetooth-pairing-focus-and-details`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `447a9fb` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Exercise pairing focus and long device names at compact height using the existing Bluetooth fixture.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Review the keyboard handoff after pairing consent and code entry. Keep the
+user on the selected device with an actionable focus target after a prompt
+closes, and show a prompt only for its owning device. Use the common Mono
+font and plain text in Bluetooth details and shared radio feedback. Give
+long device headings a second line while keeping the back action visible.
+Verify consent, rejection, code entry, compact reading and cancellation
+with synthetic device data.
+
+# Previous round — Wayland output retirement
 
 - **Round** `wayland-output-retirement`
 - **Status** Output retirement verified in private Wayland.
