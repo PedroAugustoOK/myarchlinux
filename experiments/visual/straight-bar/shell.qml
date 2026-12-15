@@ -230,15 +230,24 @@ ShellRoot {
     }
 
     property string recordingMessage: ""
-    property bool recordingActive: false
+    property string recordingState: "idle"
+    readonly property bool recordingActive: recordingState === "recording"
+
+    function requestRecordingToggle(showWhenIdle: bool): void {
+        if (recordingToggle.running)
+            return
+        recordingToggle.showWhenIdle = showWhenIdle
+        recordingToggle.running = true
+    }
+
     Process {
         id: recordingStatus
         command: ["/usr/bin/python3", Quickshell.shellDir + "/screenrecord.py", "status", "--watch"]
         running: shell.desktopAppearance
         stdout: SplitParser {
-            onRead: line => shell.recordingActive = line.trim() === "recording"
+            onRead: line => shell.recordingState = line.trim()
         }
-        onExited: (code, status) => shell.recordingActive = false
+        onExited: (code, status) => shell.recordingState = "idle"
     }
     Timer {
         interval: 5000
@@ -617,11 +626,16 @@ ShellRoot {
 
     Process {
         id: recordingToggle
+        property bool showWhenIdle: true
         command: ["/usr/bin/python3", Quickshell.shellDir + "/screenrecord.py", "toggle"]
         stdout: StdioCollector { id: recordingResult }
         onExited: (code, status) => {
-            if (code === 0 && recordingResult.text.trim() === "idle")
+            if (code !== 0 || status !== 0) {
+                shell.recordingMessage = qsTr("Controle de gravação indisponível.")
+                recordingNoticeTimer.restart()
+            } else if (recordingToggle.showWhenIdle && recordingResult.text.trim() === "idle") {
                 shell.currentBar?.togglePanel("record", true)
+            }
         }
     }
 
@@ -649,10 +663,7 @@ ShellRoot {
             shell.recordingMessage = message
             recordingNoticeTimer.restart()
         }
-        function toggle(): void {
-            if (!recordingToggle.running)
-                recordingToggle.running = true
-        }
+        function toggle(): void { shell.requestRecordingToggle(true) }
     }
 
     IpcHandler {
@@ -1040,8 +1051,9 @@ ShellRoot {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.margins: 14
                         text: shell.recordingMessage
+                        textFormat: Text.PlainText
                         color: DesktopTheme.colors.foreground
-                        font.family: bar.textFamily
+                        font.family: bar.barTextFamily
                         font.pixelSize: 13
                         wrapMode: Text.WordWrap
                     }
@@ -1055,14 +1067,18 @@ ShellRoot {
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 centered: true
                 verticallyCentered: true
-                preferredWidth: 340
-                preferredHeight: 228
+                preferredWidth: recordPanel.preferredWidth
+                preferredHeight: recordPanel.choosingAudio ? recordPanel.preferredHeight : recordPanel.preferredStatusHeight
                 WlrLayershell.namespace: "myarch-screenrecord"
                 panel: ScreenRecordPanel {
+                    id: recordPanel
                     parent: record.contentItem
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
+                    iconFamily: bar.iconFamily
+                    recordingState: shell.recordingState
+                    onStopRequested: shell.requestRecordingToggle(false)
                     onRequested: (mode, audio) => Quickshell.execDetached([
                         "/usr/bin/python3", Quickshell.shellDir + "/screenrecord.py",
                         "start", mode, audio
@@ -1111,7 +1127,7 @@ ShellRoot {
                     parent: capture.contentItem
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                     captureMode: true
                     compact: (capture.screen?.height ?? 600) < 300

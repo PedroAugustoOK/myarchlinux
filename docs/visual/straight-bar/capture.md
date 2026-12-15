@@ -5,6 +5,23 @@ the recording control in the straight-bar runtime. These bindings and the
 Quickshell files must be deployed together. The notebook's installed
 runtime is `/usr/local/share/myarchlinux/experiments/visual/`.
 
+## Capture and recording refinement
+
+In the standalone preview, press **F12** or open **Acionar → Captura**.
+The four actions show their destinations. Image capture, text recognition
+and color selection show inert feedback. Selecting a recording audio mode
+starts an illustrative recording and shows the bar indicator. Reopen
+**Gravar tela** to see the status and stop the example.
+
+The redesigned Quickshell panel reads the controller’s existing states.
+It shows **Cancelar seleção** while the selector is open and
+**Encerrar gravação** while recording. Both actions use the existing
+controller command. Escape closes the panel and leaves the current operation
+in progress. Audio selection still opens the real region selector in the
+native shell.
+
+[Capture menu, audio choices and recording state](capture-refinement.png)
+
 ## Use
 
 Press **Super+Ctrl+C** to open the centered capture menu. It is also available
@@ -16,8 +33,8 @@ captures to memory with Grim and recognizes text with Tesseract. The screen
 is live while selecting, so moving content may change before it is captured. Successful, nonempty text is copied with
 wl-copy. **Selecionar cor** opens Hyprpicker and copies the selected color in
 hexadecimal. Escape cancels selection without changing the clipboard. OCR and
-color selection are serialized. The menu closes before selecting. Its action icons use the installed Nerd Font,
-and the recording options use a themed audio switch and keyboard-focus rows.
+color selection are serialized. The menu closes before selecting. The
+redesigned panels use the shared Material Symbols and keyboard-focus rows.
 
 The default OCR languages are Portuguese and English (`por+eng`). Set
 `MYARCH_OCR_LANGS` in the graphical session environment to choose installed

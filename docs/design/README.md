@@ -19,6 +19,7 @@ makes them useful.
 | [Appearance pickers](../visual/straight-bar/themes/theme-system.md) | Applied and browsed items, compact galleries and preparation feedback. |
 | [Package installer](../visual/straight-bar/installer-menu/README.md#installer-refinement) | Source identity, marked targets, transaction review and blocked confirmation. |
 | [Keyboard shortcuts](../visual/straight-bar/shortcuts/README.md) and [agent panel](../visual/straight-bar/agent/README.md) | Long shortcut combinations, read-only inventories and compact connection states. |
+| [Capture and recording](../visual/straight-bar/capture.md#capture-and-recording-refinement) | Capture destinations, audio choices and controller feedback with inert fixtures. |
 | [Theme-authoring skill](../../.agents/skills/create-myarch-theme/SKILL.md) | The repository workflow for an agent asked to create or refine a theme. |
 
 Read the [active round](../project/current-task.md) for the next surface and

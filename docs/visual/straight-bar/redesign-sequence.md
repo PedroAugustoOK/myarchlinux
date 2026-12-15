@@ -18,7 +18,8 @@ covers [Bluetooth](wireless/README.md#bluetooth-refinement),
 [package windows](installer-menu/README.md#installer-refinement) complete the
 pass with separate browsing and review states. The utilities pass covers
 [keyboard shortcuts](shortcuts/README.md) and the [agent panel](agent/README.md).
-Continue with capture and recording.
+It now includes [capture and recording](capture.md#capture-and-recording-refinement).
+Continue with the power window and level OSD.
 
 | Pass | Work | Review |
 | --- | --- | --- |

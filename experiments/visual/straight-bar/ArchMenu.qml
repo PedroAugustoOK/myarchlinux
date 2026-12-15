@@ -17,10 +17,10 @@ Popup {
 
     readonly property var packageTargets: ["packages", "aur", "flatpak"]
     readonly property var menuEntries: captureMode ? [
-        { title: qsTr("Capturar tela"), glyph: Icons.screenshot, target: "screenshot" },
-        { title: qsTr("Gravar tela"), glyph: Icons.record, target: "record" },
-        { title: qsTr("Copiar texto"), glyph: Icons.scanText, target: "text" },
-        { title: qsTr("Selecionar cor"), glyph: Icons.colorPicker, target: "color" }
+        { title: qsTr("Capturar tela"), detail: qsTr("Selecionar e editar uma imagem"), glyph: Icons.screenshot, target: "screenshot" },
+        { title: qsTr("Gravar tela"), detail: qsTr("Escolher o áudio e a região"), glyph: Icons.record, target: "record" },
+        { title: qsTr("Copiar texto"), detail: qsTr("Reconhecer texto na tela"), glyph: Icons.scanText, target: "text" },
+        { title: qsTr("Selecionar cor"), detail: qsTr("Copiar o código hexadecimal"), glyph: Icons.colorPicker, target: "color" }
     ] : [
         { title: qsTr("Aplicativos"), glyph: Icons.apps, target: "launcher" },
         { title: qsTr("Aparência"), glyph: Icons.palette, separator: true, children: [
@@ -69,11 +69,13 @@ Popup {
         return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().charAt(0)
     }
     readonly property var entries: groupIndex < 0 ? rootEntries : rootEntries[groupIndex].children
-    readonly property int preferredWidth: captureMode ? 308 : 320
-    readonly property int rowHeight: compact ? ShellStyle.compactMenuRowHeight : ShellStyle.menuRowHeight
+    readonly property int preferredWidth: 320
+    readonly property int rowHeight: captureMode ? (compact ? 36 : 46)
+        : compact ? ShellStyle.compactMenuRowHeight : ShellStyle.menuRowHeight
     readonly property int groupGap: ShellStyle.inlineGap
+    readonly property int headingGap: captureMode && compact ? 6 : ShellStyle.inlineGap
     // Keep the window steady when switching between the root and submenus.
-    readonly property int preferredHeight: 2 * padding + ShellStyle.headingHeight + ShellStyle.inlineGap
+    readonly property int preferredHeight: 2 * padding + ShellStyle.headingHeight + headingGap
         + rootEntries.length * rowHeight + (rootEntries.length - 1) * ShellStyle.rowGap
         + rootEntries.filter(entry => entry.separator).length * groupGap
     property bool compact: (parent?.height ?? 600) < 260
@@ -82,7 +84,8 @@ Popup {
     objectName: "archMenu"
     width: Math.min(preferredWidth, (parent?.width ?? preferredWidth + 16) - 16)
     height: Math.min(preferredHeight, (parent?.height ?? preferredHeight + 16) - 16)
-    padding: compact || captureMode || width < preferredWidth ? ShellStyle.compactInset : ShellStyle.panelInset
+    padding: captureMode && compact ? 10
+        : compact || captureMode || width < preferredWidth ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     closePolicy: Popup.CloseOnEscape
 
@@ -105,6 +108,9 @@ Popup {
             groupIndex = index
             list.moveAvailable(-1, 1)
             list.positionViewAtBeginning()
+        } else if (captureMode) {
+            close()
+            Qt.callLater(() => menu.openRequested(entry.target))
         } else if (!showPreviewShortcuts && packageTargets.includes(entry.target)) {
             openPackageRoute(entry.target)
         } else {
@@ -152,7 +158,7 @@ Popup {
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
-        spacing: ShellStyle.inlineGap
+        spacing: menu.headingGap
 
         Keys.onEscapePressed: {
             if (menu.groupIndex >= 0)
@@ -204,7 +210,7 @@ Popup {
             highlightMoveDuration: 0
             keyNavigationEnabled: false
             Accessible.role: Accessible.List
-            Accessible.name: qsTr("Menu MyArchLinux")
+            Accessible.name: menu.captureMode ? qsTr("Ações de captura") : qsTr("Menu MyArchLinux")
             Keys.onReturnPressed: menu.openEntry(currentIndex)
             Keys.onEnterPressed: menu.openEntry(currentIndex)
             Keys.onRightPressed: menu.openEntry(currentIndex)
@@ -284,9 +290,12 @@ Popup {
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     height: menu.rowHeight
+                    topPadding: menu.captureMode && menu.compact ? 2 : 4
+                    bottomPadding: topPadding
                     fontFamily: menu.fontFamily
                     iconFamily: menu.iconFamily
                     text: entryRow.modelData.title
+                    detail: entryRow.modelData.detail ?? ""
                     glyph: entryRow.modelData.glyph
                     enabled: entryRow.available
                     textColor: enabled ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
@@ -304,7 +313,7 @@ Popup {
                     outlineFocused: list.activeFocus && selected
                     focusPolicy: Qt.NoFocus
                     Accessible.role: Accessible.MenuItem
-                    Accessible.description: trailing === "›" ? qsTr("Abrir submenu") : trailing
+                    Accessible.description: detail || (trailing === "›" ? qsTr("Abrir submenu") : trailing)
                     onClicked: menu.openEntry(entryRow.index)
                 }
             }

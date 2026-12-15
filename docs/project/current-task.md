@@ -1,10 +1,11 @@
 # Current task — Capture and recording redesign
 
 - **Round** `capture-recording-redesign`
-- **Status** Plan published for the visual laboratory.
+- **Status** Capture and recording flows verified in the visual laboratory.
 - **Comparison base** `32bf8e7c2c2aee568d21398abb37da1fa1fcc9ba` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Build the capture and recording fixture flows, then verify keyboard handoff and controller state in isolation.
+- **Published plan** `56788f823ec13efd420975f759218acc27d2df55` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Refine the power window, converge the power fixture on the native layout, and make level OSD feedback readable on narrow displays.
 
 ## Owner instruction and authorization
 
@@ -19,6 +20,24 @@ controller. Use the same stop command already used by the keyboard workflow.
 Keep one-step audio selection and existing screenshot and clipboard
 integrations. Verify compact controls, focus, preview feedback and controller
 routing with synthetic data, plus private Wayland placement.
+
+## Result and verification
+
+The [capture preview](../visual/straight-bar/capture.md#capture-and-recording-refinement)
+opens from the central menu and F12, with inert image, OCR, color and recording
+actions. Capture rows describe their destinations and release focus before
+dispatch. The recording panel retains direct audio selection and uses the
+controller's selecting and recording states to show the appropriate exit
+action. The existing controller and capture helpers are unchanged.
+
+The focused Qt runner passed all 98 cases, including actual preview menu
+handoff, screenshot/OCR/color simulation, both recording states and
+keyboard and pointer actions. QML lint and whitespace checks passed. The
+private Wayland geometry probe covered 18 panels and the launcher at four
+scales and verified output rotation. An extended temporary probe supplied
+an inert recording controller and verified idle, selecting, recording
+and stop. The full suite reproduced the two recorded Island notification
+failures and three skips.
 
 # Previous round — Shortcut inventory and agent panel redesign
 

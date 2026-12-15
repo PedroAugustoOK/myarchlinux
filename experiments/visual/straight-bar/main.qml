@@ -10,11 +10,14 @@ Window {
     readonly property int windowGap: 8
     readonly property var panels: ({
         archMenu, themes, wallpapers, packages, aur, flatpak, calendar, clipboard, energy, session, emoji, resources, shortcuts,
+        capture, record,
         wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray
     })
     readonly property bool levelShortcutsEnabled: !launcher.visible && bar.activePanel === ""
     property int sampleBrightness: 58
     property url sampleWallpaper: ""
+    property string sampleRecordingState: "idle"
+    property string captureFeedback: ""
     property bool useMonoText: !Qt.application.arguments.includes("--sans")
     readonly property string monoFamily: ShellStyle.monoFamily
     readonly property bool monoAvailable: ShellStyle.monoAvailable
@@ -46,7 +49,7 @@ Window {
     }
 
     function togglePanel(name: string) {
-        if (launcher.visible && ["archMenu", "packages", "aur", "flatpak", "calendar", "clipboard",
+        if (launcher.visible && ["archMenu", "packages", "aur", "flatpak", "calendar", "clipboard", "capture", "record",
                 "energy", "session", "emoji", "resources", "shortcuts", "notifications", "ai", "themes", "wallpapers"].includes(name))
             launcher.close()
         const target = panels[name]
@@ -58,6 +61,11 @@ Window {
             target.close()
         else
             target.open()
+    }
+
+    function showCaptureFeedback(message: string) {
+        captureFeedback = message
+        captureFeedbackTimer.restart()
     }
 
     Image {
@@ -83,6 +91,7 @@ Window {
         wifiNetworkName: wifi.connectedNetwork
         wifiStrength: wifi.currentEntry?.signal ?? -1
         bluetoothState: "connected"
+        recordingActive: preview.sampleRecordingState === "recording"
         notificationCount: notifications.recentEntries.length
         trayCount: tray.itemCount
         onWorkspaceRequested: workspace => bar.activeWorkspace = workspace
@@ -343,6 +352,83 @@ Window {
                 preview.togglePanel("session")
             } else
                 preview.togglePanel(target)
+        }
+    }
+
+    Shortcut {
+        sequence: "F12"
+        context: Qt.ApplicationShortcut
+        onActivated: preview.togglePanel("capture")
+    }
+
+    ArchMenu {
+        id: capture
+        objectName: "captureMenu"
+        parent: preview.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+        captureMode: true
+        onOpenRequested: target => {
+            if (target === "record")
+                preview.togglePanel("record")
+            else if (target === "screenshot")
+                preview.showCaptureFeedback(qsTr("Captura de imagem simulada"))
+            else if (target === "text")
+                preview.showCaptureFeedback(qsTr("Reconhecimento de texto simulado"))
+            else if (target === "color")
+                preview.showCaptureFeedback(qsTr("Seleção de cor simulada"))
+        }
+    }
+
+    ScreenRecordPanel {
+        id: record
+        parent: preview.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+        recordingState: preview.sampleRecordingState
+        onRequested: (mode, audio) => {
+            preview.sampleRecordingState = "recording"
+            const option = audioOptions.find(entry => entry.value === audio)
+            preview.showCaptureFeedback(qsTr("Gravação simulada · %1").arg(option.label))
+        }
+        onStopRequested: {
+            preview.showCaptureFeedback(preview.sampleRecordingState === "selecting"
+                ? qsTr("Seleção simulada cancelada") : qsTr("Gravação simulada encerrada"))
+            preview.sampleRecordingState = "idle"
+        }
+    }
+
+    Timer {
+        id: captureFeedbackTimer
+        interval: 3500
+        onTriggered: preview.captureFeedback = ""
+    }
+
+    PanelFrame {
+        objectName: "captureFeedback"
+        visible: preview.captureFeedback !== ""
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: preview.windowGap
+        width: Math.min(440, parent.width - 2 * preview.windowGap)
+        height: captureMessage.implicitHeight + 2 * ShellStyle.compactInset
+        z: 1
+
+        Text {
+            id: captureMessage
+            anchors.fill: parent
+            anchors.margins: ShellStyle.compactInset
+            text: preview.captureFeedback
+            textFormat: Text.PlainText
+            color: DesktopTheme.colors.foreground
+            font.family: bar.textFamily
+            font.pixelSize: ShellStyle.captionSize
+            verticalAlignment: Text.AlignVCenter
+            wrapMode: Text.Wrap
         }
     }
 

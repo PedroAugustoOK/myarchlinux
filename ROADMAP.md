@@ -33,7 +33,9 @@ now use those patterns for applied and browsed items. The
 use a separate transaction review with stable marks. The
 [shortcut inventory](docs/visual/straight-bar/shortcuts/README.md) and
 [agent panel](docs/visual/straight-bar/agent/README.md) have compact references.
-Continue with capture and recording. The
+[Capture and recording](docs/visual/straight-bar/capture.md#capture-and-recording-refinement)
+have an inert preview and controller state views. Continue with the power
+window and level OSD. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 

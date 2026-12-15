@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Capture and recording design.** The [capture preview](docs/visual/straight-bar/capture.md#capture-and-recording-refinement)
+  includes inert image, text, color and recording actions. The recording panel
+  presents the controller's selection and active recording states.
+
 - **Shortcuts and agent design.** The [shortcut inventory](docs/visual/straight-bar/shortcuts/README.md)
   keeps long bindings and submap names readable and preserves selection across
   refreshes. The [agent preview](docs/visual/straight-bar/agent/README.md)
