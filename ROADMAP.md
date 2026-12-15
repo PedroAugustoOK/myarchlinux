@@ -27,7 +27,8 @@ controls pass in the visual laboratory. The larger-window pass now has
 [resources](docs/visual/straight-bar/resources/README.md) references.
 The [clipboard](docs/visual/straight-bar/clipboard/README.md) and
 [emoji](docs/visual/straight-bar/emoji/README.md) pickers carry the same search
-patterns. The [appearance pickers](docs/visual/straight-bar/themes/theme-system.md)
+patterns. The standalone clipboard exercises the clear confirmation with
+sample data. The [appearance pickers](docs/visual/straight-bar/themes/theme-system.md)
 now use those patterns for applied and browsed items. The
 [package windows](docs/visual/straight-bar/installer-menu/README.md#installer-refinement)
 use a separate transaction review with stable marks. The

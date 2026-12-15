@@ -60,7 +60,8 @@ maps the design, tests and evidence.
 - **Clipboard and emoji design.** The [clipboard](docs/visual/straight-bar/clipboard/README.md)
   and [emoji](docs/visual/straight-bar/emoji/README.md) previews use framed
   search and distinct selection states. The clipboard preview preserves
-  selection through refresh, with confirmation for clearing history.
+  selection through refresh and demonstrates the clear confirmation with
+  the standalone sample history.
 
 - **Monitors and resources design.** The [monitors](docs/visual/straight-bar/monitors/README.md)
   and [resource monitor](docs/visual/straight-bar/resources/README.md)

@@ -18,7 +18,7 @@ Popup {
 
     property bool live: false
     property var livePreview: ({})
-    readonly property var displayedEntry: live && livePreview.id === selectedEntry?.id ? livePreview : selectedEntry
+    readonly property var displayedEntry: live && selectedEntry && livePreview.id === selectedEntry.id ? livePreview : selectedEntry
     signal copyRequested(string identifier, bool paste)
     signal clearRequested()
     property bool confirmClear: false
@@ -76,7 +76,7 @@ Popup {
     }
 
     function requestClearConfirmation(): void {
-        if (!live || entries.length === 0)
+        if (entries.length === 0)
             return
         confirmClear = true
         keepButton.forceActiveFocus()
@@ -86,8 +86,12 @@ Popup {
         if (!confirmClear)
             return
         confirmClear = false
-        if (confirmed && live && entries.length > 0)
-            clearRequested()
+        if (confirmed && entries.length > 0) {
+            if (live)
+                clearRequested()
+            else
+                replaceEntries([])
+        }
         search.forceActiveFocus()
     }
 
@@ -168,7 +172,7 @@ Popup {
                 }
             }
             Keys.onDeletePressed: event => {
-                if ((event.modifiers & Qt.ShiftModifier) && panel.live)
+                if (event.modifiers & Qt.ShiftModifier)
                     panel.requestClearConfirmation()
                 else
                     panel.removeSelection()
@@ -215,16 +219,16 @@ Popup {
                         required property int index
                         required property var modelData
                         width: history.width
-                        text: modelData.title
-                        detail: modelData.image ? modelData.detail : ""
-                        glyph: modelData.glyph
+                        text: modelData.title || (modelData.image ? qsTr("Imagem") : qsTr("Texto"))
+                        detail: modelData.image ? modelData.detail ?? "" : ""
+                        glyph: modelData.glyph || (modelData.image ? "\ue3f4" : "\ue873")
                         implicitHeight: panel.wide ? ShellStyle.resultRowHeight : ShellStyle.compactResultRowHeight
                         selected: panel.selectedIndex === index
                         emphasizeSelection: true
                         focusPolicy: Qt.NoFocus
                         Accessible.checkable: true
                         Accessible.checked: selected
-                        Accessible.description: modelData.detail
+                        Accessible.description: modelData.detail ?? ""
 
                         onClicked: {
                             panel.selectedIndex = row.index
@@ -311,29 +315,28 @@ Popup {
                 font.pixelSize: 11
             }
 
-            ClipboardButton {
+            ClipboardAction {
                 objectName: "clipboardTogglePreview"
                 visible: !panel.wide && panel.selectedEntry !== null
                 text: panel.showingDetails ? qsTr("Voltar") : qsTr("Prévia")
                 onClicked: panel.showingDetails = !panel.showingDetails
             }
 
-            ClipboardButton {
+            ClipboardAction {
                 objectName: "clipboardClear"
-                visible: panel.live
                 enabled: panel.entries.length > 0
                 text: qsTr("Limpar")
                 onClicked: panel.requestClearConfirmation()
             }
 
-            ClipboardButton {
+            ClipboardAction {
                 objectName: "clipboardRemove"
                 text: qsTr("Remover")
                 enabled: panel.selectedEntry !== null
                 onClicked: panel.removeSelection()
             }
 
-            ClipboardButton {
+            ClipboardAction {
                 objectName: "clipboardCopy"
                 text: qsTr("Copiar")
                 textColor: enabled ? panel.accent : panel.secondary
@@ -359,7 +362,7 @@ Popup {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: ShellStyle.inlineGap
-                ClipboardButton {
+                ClipboardAction {
                     id: keepButton
                     objectName: "clipboardKeepHistory"
                     Layout.fillWidth: true
@@ -369,7 +372,7 @@ Popup {
                     Keys.onRightPressed: clearButton.forceActiveFocus()
                     onClicked: panel.finishClear(false)
                 }
-                ClipboardButton {
+                ClipboardAction {
                     id: clearButton
                     objectName: "clipboardConfirmClear"
                     Layout.fillWidth: true
@@ -390,5 +393,10 @@ Popup {
         fill: "transparent"
         Keys.onReturnPressed: click()
         Keys.onEnterPressed: click()
+    }
+
+    component ClipboardAction: ClipboardButton {
+        Layout.minimumWidth: 0
+        textPixelSize: panel.wide ? ShellStyle.textSize : ShellStyle.captionSize
     }
 }

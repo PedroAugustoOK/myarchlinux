@@ -10,6 +10,10 @@ controls below the list. **Limpar** or **Shift+Delete** opens an explicit
 choice with focus on **Manter**. **Esc** cancels the confirmation and returns
 to search.
 
+The standalone **F3** preview uses the same clear confirmation with its
+sample history. Copy and removal act on the fixture, and a cleared history
+has its own empty state. [Compact actions, confirmation and empty history](preview-clear.png)
+
 The current MyArch session opens clipboard history with **Super+Ctrl+V**
 or **Acionar → Área de transferência** in the central menu. The panel lists
 recent text and PNG images, filters while typing, and supports arrow navigation.
@@ -17,7 +21,7 @@ The centered window prefers 768 × 500 logical pixels and fits smaller screens;
 the history list scrolls when its contents exceed the available height.
 Enter restores and attempts to paste the selected item. Shift+Enter and the
 **Copiar** button restore it without pasting. Delete or **Remover** deletes
-one item. Shift+Delete or **Limpar**, followed by **Confirmar limpeza**,
+one item. Shift+Delete or **Limpar**, followed by the confirmation's **Limpar**,
 removes all entries. Escape closes the panel.
 
 Universal shortcuts use Super+C and Super+V. The Hyprland Lua module sends

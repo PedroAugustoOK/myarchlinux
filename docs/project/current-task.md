@@ -1,10 +1,11 @@
 # Current task — Clipboard preview action parity
 
 - **Round** `clipboard-preview-action-parity`
-- **Status** Plan published for the visual laboratory.
+- **Status** Standalone clipboard clear and compact footer verified.
 - **Comparison base** `0e9c55ef8271527a00214ab8314c73e4926ae1ff` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Make the standalone clipboard fixture follow the history clear path and render partial fixture entries safely.
+- **Published plan** `607b9da967b512b94299b4589725ca871ad0b489` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Review status hint layout and typography in the native Wayland host, including constrained text and pointer handoff.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,21 @@ single-item removal. Guard optional glyph and accessibility label fields
 in partial UI entries. Verify compact controls, the difference between
 an empty history and empty search, and cancellation and confirmation with
 inert data. Preserve native data storage and paste dispatch.
+
+## Result and verification
+
+The [standalone clipboard](../visual/straight-bar/clipboard/README.md)
+uses the same confirmation entry points as the live panel. Shift+Delete
+opens the safe choice even when search has no matches. The fixture clears
+its own entries after confirmation, and distinguishes empty search from
+empty history. Its four actions fit at compact widths. Partial entries
+retain a readable type and icon without QML undefined-string warnings.
+
+All 103 focused Qt cases passed. Clipboard coverage includes wide and
+compact interaction, an inert clear request, cancellation, filtering and
+footer bounds. QML lint and whitespace checks passed. The private Wayland
+probe loaded a synthetic PNG preview and passed four output scales plus
+rotation.
 
 # Previous round — Notification history clear confirmation
 
@@ -90,8 +106,8 @@ All 102 focused Qt cases passed, including the progress clamp, passive
 activation guard and two-line fit at a compact width. QML lint and
 whitespace checks passed. The private Wayland notification fixture
 exercised D-Bus, reload, fullscreen, maximized and history behavior
-and checked four scales plus output rotation. The full suite check is running
-separately.
+and checked four scales plus output rotation. The full 177-test check
+finished with the two recorded Island failures and three skips.
 
 # Previous round — Compact workspace navigation
 
