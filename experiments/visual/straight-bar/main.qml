@@ -133,7 +133,7 @@ Window {
         message: bar.hoveredStatusText
         maximumWidth: Math.max(1, Math.min(280, preview.width - 16))
         width: implicitWidth
-        height: implicitHeight
+        height: Math.min(implicitHeight, Math.max(1, preview.height - y - 8))
         x: Math.max(8, Math.min(preview.width - width - 8, Math.round(bar.hoveredStatusX - width / 2)))
         y: bar.height + 8
         visible: bar.statusTooltipReady && message !== "" && bar.activePanel === ""

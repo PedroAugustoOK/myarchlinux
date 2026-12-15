@@ -1,10 +1,11 @@
 # Current task — Status hint geometry and pointer handoff
 
 - **Round** `status-hint-geometry-review`
-- **Status** Plan published for the visual laboratory.
+- **Status** Native status hint geometry and input verified.
 - **Comparison base** `abe5e1e46e42d4bbb06d6332e091bfa8b5a86d45` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Compare status hint layout and pointer transitions in the standalone and private native shells.
+- **Published plan** `a9900d386937e51b2e8bcb4cdedfbac5ef3ecf25` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Audit native output retirement for screen references during wallpaper and bar teardown.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,23 @@ plain text and the click-through surface. Verify wrapping and bounds in Qt,
 then exercise pointer entry, status changes and dismissal at fractional
 scale with an isolated virtual pointer. Record actual native evidence
 without using the notebook's pointer or private network names.
+
+## Result and verification
+
+Native and standalone hints use the common caption size and bar font.
+Long plain text starts at the top inset when constrained by the output.
+The native Wi-Fi hint tolerates an adapter with no entry model.
+
+All 103 Qt cases passed. QML lint and whitespace checks passed. A
+virtual pointer on a private Labwc output at scale 1.5 triggered the
+Wi-Fi hint, opened its panel, moved to the volume hint and dismissed
+it. Both hints stayed in the output, and the Wi-Fi hint used the
+shared Mono font with a two-line synthetic name. The same run passed
+18 panels, four output scales and the rotation check.
+[Native scale 1.5 capture](../visual/straight-bar/status-hint-wayland.png)
+
+Physical pointer and display acceptance remains open. This refinement
+is published for the laboratory.
 
 # Previous round — Clipboard preview action parity
 

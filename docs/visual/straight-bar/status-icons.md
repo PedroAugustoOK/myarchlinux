@@ -91,10 +91,12 @@ font advances. Long text wraps without a line-count limit; the available screen
 height still bounds the surface.
 
 The offscreen preview checks the delay, transitions, text updates, focus,
-clamping and panel-open behavior. An isolated headless Cage attempt could not
-initialize Quickshell's layer-shell integration, so it did not establish
-compositor placement. The live shell loaded the new surface, but the actual
-pointer interaction and visual result remain for physical review.
+clamping and panel-open behavior. When the output constrains the hint height,
+the first line stays at the top inset. A virtual pointer in a private Labwc
+session at scale 1.5 opened the Wi-Fi hint, dismissed it by opening the panel,
+then showed and dismissed the volume hint. The connected network name used
+the bar's Mono family and stayed within the output. Physical readability
+remains for owner review. [Synthetic native capture](status-hint-wayland.png)
 
 Before installation, the prior `TopBar.qml` and `shell.qml` were byte-compared
 with the copies at

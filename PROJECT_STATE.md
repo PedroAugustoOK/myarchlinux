@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Status hints on Wayland.** The [pointer review](docs/visual/straight-bar/status-icons.md#hover-hints)
+  verified shared typography, output bounds and handoff between hints at
+  fractional scale in an isolated compositor.
+
 - **Transient notification design.** The [banner preview](docs/visual/straight-bar/notifications/README.md#transient-banner-refinement)
   shows urgency and progress in text and distinguishes the passive battery
   notice from application notifications.

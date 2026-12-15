@@ -4033,6 +4033,9 @@ TestCase {
         verify(longLabel.paintedWidth <= longLabel.width + 0.01)
         verify(longLabel.paintedHeight <= longHint.height - 16 + 0.01)
         compare(longLabel.truncated, false)
+        longHint.height = 36
+        verify(longLabel.paintedHeight > longHint.height)
+        compare(longLabel.y, 8)
     }
 
     function test_status_tooltip_hover() {

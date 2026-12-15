@@ -18,14 +18,15 @@ PanelFrame {
         objectName: "statusTooltipText"
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 8
         anchors.leftMargin: 10
         anchors.rightMargin: 10
         text: hint.message
         textFormat: Text.PlainText
         color: DesktopTheme.colors.foreground
         font.family: hint.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: ShellStyle.captionSize
         wrapMode: Text.Wrap
     }
 }

@@ -41,6 +41,8 @@ and [level OSD](docs/visual/straight-bar/osd/README.md#level-feedback-refinement
 keep status and errors readable. The
 [status tray](docs/visual/straight-bar/status-icons.md#status-tray-refinement)
 has keyboard controls and inert examples. The
+[status hints](docs/visual/straight-bar/status-icons.md#hover-hints) now
+have isolated native pointer and fractional-scale checks. The
 [cross-shell review](docs/visual/straight-bar/redesign-review.md) records
 the curated fixture tests and the physical acceptance queue. Its reviewed
 runtime at `e31883a` is installed and passed live reload and panel checks.

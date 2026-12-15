@@ -846,10 +846,10 @@ ShellRoot {
                     : !wifiBackend.item.enabled ? "off" : wifiBackend.item.device?.connected ? "connected" : "disconnected"
                 wifiNeedsLogin: ["portal", "partial-portal"].includes(wifiBackend.item?.connectivity?.state)
                 wifiNetworkName: wifiState === "connected"
-                    ? (wifiBackend.item.entries.find(entry => entry.connected)?.name ?? "") : ""
+                    ? (wifiBackend.item?.entries?.find(entry => entry.connected)?.name ?? "") : ""
                 wifiStrength: {
                     if (wifiState !== "connected") return -1
-                    const signal = wifiBackend.item.entries.find(entry => entry.connected)?.signal
+                    const signal = wifiBackend.item?.entries?.find(entry => entry.connected)?.signal
                     return Number.isFinite(signal) ? Math.max(0, Math.min(100, signal)) : -1
                 }
                 bluetoothState: !bluetoothBackend.item ? "unknown" : !bluetoothBackend.item.available ? "unavailable"
@@ -913,7 +913,7 @@ ShellRoot {
                     id: statusTooltip
                     anchors.fill: parent
                     maximumWidth: Math.max(1, Math.min(280, statusTooltipWindow.screen.width - 16))
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     message: bar.hoveredStatusText
                 }
             }
