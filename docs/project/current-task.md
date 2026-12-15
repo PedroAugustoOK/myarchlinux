@@ -1,4 +1,29 @@
-# Current task — Monospaced baseline and shell redesign sequence
+# Current task — Launcher redesign and shared interaction rules
+
+- **Round** `launcher-design-foundation`
+- **Status** Authorized
+- **Comparison base** `323a8445370b9d34abe9f31c89fe7dd9821cbf08` on `main`
+- **Published plan** The commit publishing this entry on `main`
+- **Next action** Redesign the launcher through its standalone and isolated Quickshell entry points, then validate the design rules against those flows.
+
+## Owner instruction and authorization
+
+> começa com o redesign completo de algo, nele já estabeleça as regras para o resto. Leve o tempo que for.
+
+## Plan
+
+Use the launcher as the first complete reference surface. Keep the square
+centered panel, theme palettes and existing application catalog. Establish a
+clear input, result list, keyboard controls and feedback for empty, loading and
+failed states. Improve search ordering and support Portuguese accents. Verify
+key and pointer selection, long labels, compact layouts, catalog updates and
+actual activation in a disposable profile. Apply IBM Plex Mono to the reference
+surface and use shared QML measurements and styles where the design is ready to
+reuse. Render the design in light, dark and compact conditions. Record the
+interaction and visual rules the other panels should follow. Delivery is a
+repository preview with an isolated runtime check.
+
+# Previous round — Monospaced baseline and shell redesign sequence
 
 - **Round** `shell-redesign-baseline`
 - **Status** Typography baseline and redesign plan published for review.
