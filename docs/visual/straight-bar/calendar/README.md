@@ -11,7 +11,11 @@ The redesigned grid uses the same keyboard outline and selection mark as the
 menus. The current day keeps its underline when another date is selected.
 The event dot uses the theme accent and the full sample event caption can
 wrap below the grid. The month controls and footer stay in place as the
-calendar body scrolls.
+calendar body scrolls. Consecutive month navigation retains the chosen
+day where possible. From January 31, February displays its last day and
+March returns to the 31st. Selecting a different day, moving by one day
+or week, or returning to Today starts a new choice.
+[Example through leap February and March](month-navigation.png)
 
 | Preview | Details |
 | --- | --- |

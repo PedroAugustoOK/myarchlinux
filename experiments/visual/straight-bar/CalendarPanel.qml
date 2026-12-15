@@ -12,6 +12,7 @@ Popup {
     required property bool twelveHourClock
     property bool showSampleEvents: false
     property date selectedDate: dayAt(clockDate.getFullYear(), clockDate.getMonth(), clockDate.getDate())
+    property int preferredDay: selectedDate.getDate()
     readonly property var calendarLocale: Qt.locale("pt_BR")
     readonly property int firstWeekday: dayAt(selectedDate.getFullYear(), selectedDate.getMonth(), 1).getDay()
     readonly property int selectedIndex: firstWeekday + selectedDate.getDate() - 1
@@ -61,19 +62,24 @@ Popup {
             ? qsTr("Proclamação da República") : ""
     }
 
-    function selectToday() {
-        selectedDate = dayAt(clockDate.getFullYear(), clockDate.getMonth(), clockDate.getDate())
+    function selectDay(day: date): void {
+        preferredDay = day.getDate()
+        selectedDate = day
     }
 
-    function moveDays(offset: int) {
-        selectedDate = dayAt(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + offset)
+    function selectToday(): void {
+        selectDay(dayAt(clockDate.getFullYear(), clockDate.getMonth(), clockDate.getDate()))
+    }
+
+    function moveDays(offset: int): void {
+        selectDay(dayAt(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + offset))
     }
 
     function moveMonth(offset: int) {
         const year = selectedDate.getFullYear()
         const month = selectedDate.getMonth() + offset
         const lastDay = dayAt(year, month + 1, 0).getDate()
-        selectedDate = dayAt(year, month, Math.min(selectedDate.getDate(), lastDay))
+        selectedDate = dayAt(year, month, Math.min(preferredDay, lastDay))
     }
 
     background: PanelFrame {}
@@ -213,7 +219,7 @@ Popup {
                             }
 
                             onClicked: {
-                                panel.selectedDate = day
+                                panel.selectDay(day)
                                 panel.dayFocusRequested()
                             }
 

@@ -6,6 +6,9 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Calendar navigation.** The [compact examples](docs/visual/straight-bar/calendar/README.md)
+  show the selected day returning after a shorter month.
+
 - **Application audio controls.** The [volume fixture](docs/visual/straight-bar/volume/README.md)
   verifies independent sample mute and stable focus through playback
   stream changes.

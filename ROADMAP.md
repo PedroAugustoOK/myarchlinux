@@ -25,7 +25,8 @@ The volume fixture verifies independent application mute and focus through
 playback stream updates.
 [Notifications](docs/visual/straight-bar/notifications/README.md) and
 [calendar](docs/visual/straight-bar/calendar/README.md) complete the system
-controls pass in the visual laboratory. The larger-window pass now has
+controls pass in the visual laboratory. Month navigation keeps the chosen
+day through shorter months. The larger-window pass now has
 [monitors](docs/visual/straight-bar/monitors/README.md) and
 [resources](docs/visual/straight-bar/resources/README.md) references.
 The [clipboard](docs/visual/straight-bar/clipboard/README.md) and

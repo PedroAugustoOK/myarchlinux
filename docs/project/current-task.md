@@ -1,10 +1,11 @@
 # Current task — Calendar day across month navigation
 
 - **Round** `calendar-month-navigation`
-- **Status** Plan published for the visual laboratory.
+- **Status** Calendar end-of-month navigation verified.
 - **Comparison base** `4077f58` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Reproduce January to February to March navigation with the selected day at the end of the month.
+- **Published plan** `3ca8e90` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Exercise tray activation by item identity while the inventory changes and verify focus when the last actionable item disappears.
 
 ## Owner instruction and authorization
 
@@ -17,6 +18,22 @@ displayed date within a shorter month. A deliberate day move, date click
 or Today starts a new day choice. Preserve the selected row and visible
 keyboard focus at compact height. Verify leap and common years, keyboard
 and header routes, and leaving or reopening the panel.
+
+## Result and verification
+
+The baseline selected March 29 after paging from January 31 through
+February 2028. The calendar keeps the chosen day through both keyboard
+and header month changes. Leap February displays the 29th, common
+February the 28th, and March returns to the 31st. Arrow movement, an
+explicit date click, Today and reopening establish a new day choice.
+
+All 104 Qt cases passed, including wide and compact date navigation,
+header focus, scrolling to the selected date and return to Today. QML
+lint and whitespace checks passed. The isolated Wayland runner passed
+18 panels, launcher, four scales and rotation. The exact pre-audio guest
+portal revision `24e0777` also ran all 177 Python tests with the same two
+historical Island notification failures and three skips.
+[February and March at compact width](../visual/straight-bar/calendar/month-navigation.png)
 
 # Previous round — Volume application controls and focus
 
