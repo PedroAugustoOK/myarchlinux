@@ -1,10 +1,11 @@
 # Current task — Package installer redesign
 
 - **Round** `package-installer-redesign`
-- **Status** Plan published for the visual laboratory.
+- **Status** All three installer routes verified in the visual laboratory.
 - **Comparison base** `cca77606e19346e4912a1d7c2830f1314da63886` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Refine package browsing and review on all three source routes, then verify the confirmation flow without installing packages.
+- **Published plan** `98833a067a1666deb7f1f8a503b6cf691b783396` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Refine the compact shortcut inventory and the disconnected and example states of the agent panel.
 
 ## Owner instruction and authorization
 
@@ -20,6 +21,23 @@ native catalog, recipe and transaction interfaces in place. Exercise the
 same view with inert fixture review, including cancellation, blocked
 transactions and confirmation. Check keyboard and pointer use, package helper
 regressions and private Wayland placement before publication.
+
+## Result and verification
+
+The [installer preview](../visual/straight-bar/installer-menu/README.md#installer-refinement)
+uses a dedicated heading for each source, framed search, a marked-target
+count and a separate review view. Review displays conflicts before the
+operations and keeps its content when the catalog refreshes. Returning
+restores query, marks and focus. The standalone preview exercises the same
+flow with inert confirmation. The native installer helpers are unchanged.
+
+The focused Qt preview passed 98 cases. Package coverage includes keyboard
+and pointer review, cancellation, catalog disappearance, blocked launch and
+the separate confirmation. QML lint and whitespace checks passed. The
+private Wayland geometry probe passed all 18 standard panels and the launcher.
+An extended temporary copy with an inert package helper checked the three
+installer routes and review at scales 1, 1.25, 1.5 and 2. The full suite
+reproduced the two recorded Island failures and three skips.
 
 # Previous round — Appearance pickers redesign
 

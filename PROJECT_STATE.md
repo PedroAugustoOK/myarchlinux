@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Package installer design.** The [installer preview](docs/visual/straight-bar/installer-menu/README.md#installer-refinement)
+  keeps source, search and marked rows readable, gives review the full
+  window, and restores the query and marks when the user returns to browsing.
+
 - **Appearance pickers.** The [theme and wallpaper preview](docs/visual/straight-bar/themes/theme-system.md)
   distinguishes applied and browsed items, keeps the candidate through
   collection updates and shows file preparation feedback.

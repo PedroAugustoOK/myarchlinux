@@ -678,6 +678,57 @@ TestCase {
         return test_wireless_data()
     }
 
+    function test_package_review_blocks_unavailable_transaction() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 360 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const packages = preview.panels.packages
+        packages.live = true
+        const search = findChild(packages.contentItem, "packageSearch")
+        const details = findChild(packages.contentItem, "packageDetails")
+        const action = findChild(packages.contentItem, "packageInstall")
+        let requests = 0
+        let launches = 0
+        packages.launchRequested.connect(() => ++launches)
+        packages.reviewRequested.connect(() => {
+            ++requests
+            packages.review = {
+                rows: [packages.selection, { name: "yyjson", repository: "extra", version: "0.12.0", download: 8192 }],
+                conflicts: requests === 1 ? ["fastfetch · fastfetch-git"] : [],
+                canLaunch: requests > 1,
+                toolsReady: true
+            }
+        })
+        preview.togglePanel("packages")
+        tryCompare(search, "activeFocus", true)
+        search.text = "fastfetch"
+        keyClick(Qt.Key_Return)
+        tryCompare(details, "activeFocus", true)
+        tryCompare(action, "enabled", false)
+        const warning = findChild(details, "packageReviewWarning")
+        tryCompare(warning, "visible", true)
+        verify(warning.text.includes("fastfetch-git"))
+        const catalog = packages.catalog
+        packages.catalog = []
+        tryCompare(details, "visible", true)
+        compare(packages.reviewRows.length, 2)
+        keyClick(Qt.Key_Return)
+        compare(launches, 0)
+        packages.catalog = catalog
+        keyClick(Qt.Key_Escape)
+        tryCompare(search, "activeFocus", true)
+        compare(search.text, "fastfetch")
+        compare(packages.marked, ["extra/fastfetch"])
+        keyClick(Qt.Key_Return)
+        tryCompare(action, "enabled", true)
+        tryCompare(warning, "visible", false)
+        keyClick(Qt.Key_Return)
+        compare(launches, 1)
+    }
+
     function test_installers_and_arch_menu_data() {
         return test_wireless_data()
     }
@@ -755,6 +806,17 @@ TestCase {
         keyClick(Qt.Key_B, Qt.AltModifier)
         tryCompare(recipe, "visible", false)
         keyClick(Qt.Key_Return)
+        tryVerify(() => aur.review !== null)
+        tryCompare(details, "activeFocus", true)
+        compare(aur.reviewRows.map(entry => entry.name), ["fastfetch-git"])
+        compare(list.visible, false)
+        keyClick(Qt.Key_Escape)
+        tryCompare(aurSearch, "activeFocus", true)
+        compare(aur.marked, ["fastfetch-git"])
+        keyClick(Qt.Key_Return)
+        tryCompare(details, "activeFocus", true)
+        keyClick(Qt.Key_Return)
+        tryCompare(aurSearch, "activeFocus", true)
         compare(aur.marked.length, 0)
         compare(feedback.text, "Simulação concluída · 1 pacote")
 
@@ -771,6 +833,13 @@ TestCase {
         compare(flatpak.results.length, 1)
         compare(flatpak.selection.repository, "Flathub")
         compare(flatpak.selection.name, "GIMP")
+        const flatpakInstall = findChild(flatpak.contentItem, "packageInstall")
+        mouseClick(flatpakInstall)
+        tryVerify(() => flatpak.review !== null)
+        const back = findChild(flatpak.contentItem, "packageBack")
+        mouseClick(back)
+        tryCompare(flatpakSearch, "activeFocus", true)
+        compare(flatpak.marked, ["GIMP"])
         keyClick(Qt.Key_F9)
         tryCompare(flatpak, "visible", false)
         tryCompare(aurSearch, "activeFocus", true)

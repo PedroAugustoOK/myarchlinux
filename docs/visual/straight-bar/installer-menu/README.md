@@ -26,6 +26,24 @@ The window displays up to 250 matches. Exact names and prefixes rank first.
 The selected result retains its position when the local catalog refreshes.
 The active list or detail view has an accent indicator.
 
+### Installer refinement
+
+The laboratory preview gives the source its own heading, leaves the framed
+search at full width and places the controls below the results. The current
+row has a marker, and each checked box identifies a target included in the
+review. Narrow windows switch between the list and details with a labeled
+button. AUR recipe inspection remains available by keyboard and pointer.
+
+Review spans the window and hides the search and results. Conflicts and
+unavailable tools appear before the operation list. Each operation names its
+source and identifies a selected target, dependency or Flatpak runtime. Escape
+or **Voltar** restores search focus and preserves the query and marks. The
+standalone preview opens the same review step with sample rows and an inert
+final confirmation.
+
+[Official search and compact AUR review](refinement.png) ·
+[Compact PKGBUILD preview](recipe-refinement.png)
+
 ### Live sources and installation
 
 - **Official packages.** The shell consults the configured local pacman

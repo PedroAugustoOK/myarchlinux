@@ -316,6 +316,7 @@ Window {
         fontFamily: bar.textFamily
         iconFamily: bar.iconFamily
         catalog: PackageSamples.flatpak
+        flatpakSource: true
     }
 
     Shortcut {

@@ -14,7 +14,10 @@ covers [Bluetooth](wireless/README.md#bluetooth-refinement),
 [calendar](calendar/README.md). The larger windows pass covers
 [monitors](monitors/README.md), [resources](resources/README.md),
 [clipboard](clipboard/README.md), [emoji](emoji/README.md), and the
-[appearance pickers](themes/theme-system.md). Continue with package windows.
+[appearance pickers](themes/theme-system.md). The
+[package windows](installer-menu/README.md#installer-refinement) complete the
+pass with separate browsing and review states. Continue with keyboard
+shortcuts and the agent panel.
 
 | Pass | Work | Review |
 | --- | --- | --- |

@@ -28,8 +28,10 @@ controls pass in the visual laboratory. The larger-window pass now has
 The [clipboard](docs/visual/straight-bar/clipboard/README.md) and
 [emoji](docs/visual/straight-bar/emoji/README.md) pickers carry the same search
 patterns. The [appearance pickers](docs/visual/straight-bar/themes/theme-system.md)
-now use those patterns for applied and browsed items. Continue with package
-windows. The
+now use those patterns for applied and browsed items. The
+[package windows](docs/visual/straight-bar/installer-menu/README.md#installer-refinement)
+use a separate transaction review with stable marks. Continue with keyboard
+shortcuts and the agent panel. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 

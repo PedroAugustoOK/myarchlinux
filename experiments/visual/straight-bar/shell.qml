@@ -1182,7 +1182,7 @@ ShellRoot {
                     source: "official"
                     outputName: packages.screen.name
                     terminalHeightLimit: barWindow.packageTerminalHeight
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }
             }
@@ -1205,7 +1205,7 @@ ShellRoot {
                     source: "aur"
                     outputName: aur.screen.name
                     terminalHeightLimit: barWindow.packageTerminalHeight
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }
             }
@@ -1228,7 +1228,7 @@ ShellRoot {
                     source: "flatpak"
                     outputName: flatpak.screen.name
                     terminalHeightLimit: barWindow.packageTerminalHeight
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }
             }
