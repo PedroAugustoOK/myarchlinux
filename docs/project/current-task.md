@@ -1,4 +1,24 @@
-# Current task — Status hint geometry and pointer handoff
+# Current task — Wayland output retirement
+
+- **Round** `wayland-output-retirement`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `7868d19` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Reproduce the missing screen reference during private output removal.
+
+## Owner instruction and authorization
+
+> se elas estiverem prontas, aplique e continue o trabalho com a próxima janela de cinco horas.
+
+## Plan
+
+Check native screen references while Hyprland removes a private virtual
+output. Guard the affected wallpaper and bar delegates through retirement
+while keeping existing output assignment, video policies and geometry.
+Require a reproducible failure before changing runtime code, and verify
+that the surviving output still scales, rotates and opens its panels.
+
+# Previous round — Status hint geometry and pointer handoff
 
 - **Round** `status-hint-geometry-review`
 - **Status** Native status hint geometry and input verified.
