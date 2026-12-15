@@ -1,4 +1,26 @@
-# Current task — Central and session menu redesign
+# Current task — Bluetooth and volume redesign
+
+- **Round** `bluetooth-volume-redesign`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `1c0b1df2e4542d8e11f343905a96afd1bf825d52` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Inventory the Bluetooth and volume controls and exercise the redesigned surfaces in fixtures.
+
+## Owner instruction and authorization
+
+> continue os trabalhos.
+
+## Plan
+
+Continue the system controls pass with the Bluetooth and volume panels.
+Preserve the existing adapter operations, shortcuts, right-click actions and
+volume OSD. Apply the shared typography, focus and row hierarchy, keeping
+Bluetooth pairing and unavailable states understandable and audio controls
+reachable in compact layouts. Check pointer and keyboard paths, shared shell
+palettes, synthetic and adapter fixtures, then validate panel placement and
+scale in private Wayland. Record comparable previews and the next surface.
+
+# Previous round — Central and session menu redesign
 
 - **Round** `central-session-menu-redesign`
 - **Status** Redesigned menus and verification published for preview review.
