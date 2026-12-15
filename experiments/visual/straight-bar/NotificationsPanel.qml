@@ -17,6 +17,7 @@ Popup {
     readonly property bool doNotDisturb: notificationSource?.quiet ?? fixtureQuiet
     property bool showingHistory: false
     property bool requestHistory: false
+    property bool confirmingClearHistory: false
     property string keyboardEntryId: ""
     property string selectedEntryId
     property string feedback
@@ -74,6 +75,7 @@ Popup {
     closePolicy: Popup.CloseOnEscape
 
     onAboutToShow: {
+        confirmingClearHistory = false
         showingHistory = requestHistory
         requestHistory = false
         selectedEntryId = ""
@@ -106,7 +108,7 @@ Popup {
 
     function focusEntry(index: int) {
         Qt.callLater(() => {
-            if (!panel.opened)
+            if (!panel.opened || panel.confirmingClearHistory)
                 return
             quietButton.forceActiveFocus()
             if (panel.displayedEntries.length > 0)
@@ -138,10 +140,36 @@ Popup {
     }
 
     function showHistoryView() {
+        confirmingClearHistory = false
         showingHistory = true
         selectedEntryId = ""
         scroll.resetScroll()
         focusEntry(0)
+    }
+
+    function requestClearHistory() {
+        if (showingHistory && historyEntries.length) {
+            confirmingClearHistory = true
+            keepHistoryButton.forceActiveFocus()
+        }
+    }
+
+    function finishClearHistory(confirmed: bool) {
+        if (!confirmingClearHistory)
+            return
+        confirmingClearHistory = false
+        if (confirmed && showingHistory && historyEntries.length) {
+            if (notificationSource)
+                notificationSource.clearHistory()
+            else
+                clearedEntryIds = clearedEntryIds.concat(historyEntries.map(entry => entry.id))
+            selectedEntryId = ""
+            historyButton.forceActiveFocus()
+        } else if (clearHistoryButton.visible) {
+            clearHistoryButton.forceActiveFocus()
+        } else {
+            historyButton.forceActiveFocus()
+        }
     }
 
     function invokeNumber(index: int): bool {
@@ -158,6 +186,12 @@ Popup {
 
     contentItem: ColumnLayout {
         spacing: 8
+
+        Keys.onEscapePressed: event => {
+            event.accepted = panel.confirmingClearHistory
+            if (event.accepted)
+                panel.finishClearHistory(false)
+        }
 
         Keys.onPressed: event => {
             if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9 && panel.invokeNumber(event.key - Qt.Key_1))
@@ -181,6 +215,7 @@ Popup {
                 id: quietButton
 
                 objectName: "notificationsQuiet"
+                visible: !panel.confirmingClearHistory
                 text: ""
                 glyph: Icons.notificationsOff
                 iconFamily: panel.iconFamily
@@ -206,6 +241,7 @@ Popup {
             id: scroll
 
             objectName: "notificationsScroll"
+            visible: !panel.confirmingClearHistory
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredHeight: scroll.bodyHeight
@@ -521,7 +557,7 @@ Popup {
             objectName: "notificationsFeedback"
             Layout.fillWidth: true
             Layout.leftMargin: 8
-            visible: panel.feedback !== ""
+            visible: !panel.confirmingClearHistory && panel.feedback !== ""
             text: panel.feedback
             color: panel.accent
             font.family: panel.fontFamily
@@ -542,6 +578,7 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
+            visible: !panel.confirmingClearHistory
 
             NotificationButton {
                 objectName: "notificationsArchiveAll"
@@ -552,18 +589,12 @@ Popup {
             }
 
             NotificationButton {
+                id: clearHistoryButton
                 objectName: "notificationsClearHistory"
                 text: qsTr("Limpar histórico")
                 fill: "transparent"
                 visible: panel.showingHistory && panel.historyEntries.length > 0
-                onClicked: {
-                    if (panel.notificationSource)
-                        panel.notificationSource.clearHistory()
-                    else
-                        panel.clearedEntryIds = panel.clearedEntryIds.concat(panel.archivedEntryIds)
-                    panel.selectedEntryId = ""
-                    historyButton.forceActiveFocus()
-                }
+                onClicked: panel.requestClearHistory()
             }
 
             Item { Layout.fillWidth: true }
@@ -579,6 +610,50 @@ Popup {
                     panel.selectedEntryId = ""
                     panel.feedback = ""
                     scroll.resetScroll()
+                }
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            visible: panel.confirmingClearHistory
+            spacing: ShellStyle.inlineGap
+
+            Text {
+                Layout.fillWidth: true
+                text: qsTr("Limpar todo o histórico?")
+                color: panel.foreground
+                font.family: panel.fontFamily
+                font.pixelSize: ShellStyle.textSize
+                wrapMode: Text.Wrap
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: ShellStyle.inlineGap
+
+                NotificationButton {
+                    id: keepHistoryButton
+                    objectName: "notificationsKeepHistory"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: qsTr("Manter")
+                    textAlignment: Text.AlignHCenter
+                    Keys.onRightPressed: if (confirmClearButton.enabled) confirmClearButton.forceActiveFocus()
+                    onClicked: panel.finishClearHistory(false)
+                }
+
+                NotificationButton {
+                    id: confirmClearButton
+                    objectName: "notificationsConfirmClearHistory"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    enabled: panel.historyEntries.length > 0
+                    text: qsTr("Limpar")
+                    textColor: DesktopTheme.colors.error
+                    textAlignment: Text.AlignHCenter
+                    Keys.onLeftPressed: keepHistoryButton.forceActiveFocus()
+                    onClicked: panel.finishClearHistory(true)
                 }
             }
         }

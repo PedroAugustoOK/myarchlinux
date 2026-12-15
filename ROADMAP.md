@@ -51,7 +51,8 @@ records the curated palette findings and the corrected caption roles. The
 [workspace strip](docs/visual/straight-bar/workspaces.md) preserves the active
 workspace when the bar narrows around activity indicators. The
 [transient notification banner](docs/visual/straight-bar/notifications/README.md#transient-banner-refinement)
-identifies urgency and progress in the preview. The
+identifies urgency and progress in the preview, and clearing notification
+history has an explicit confirmation. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 

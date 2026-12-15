@@ -2132,6 +2132,23 @@ TestCase {
         verify(clearHistory.visible)
         clearHistory.forceActiveFocus()
         keyClick(Qt.Key_Space)
+        const keepHistory = findChild(panel.contentItem, "notificationsKeepHistory")
+        const confirmClear = findChild(panel.contentItem, "notificationsConfirmClearHistory")
+        tryCompare(keepHistory, "activeFocus", true)
+        compare(panel.displayedEntries.length, 5)
+        keyClick(Qt.Key_Escape)
+        tryCompare(clearHistory, "activeFocus", true)
+        verify(panel.visible)
+        keyClick(Qt.Key_Space)
+        tryCompare(keepHistory, "activeFocus", true)
+        keyClick(Qt.Key_Space)
+        tryCompare(clearHistory, "activeFocus", true)
+        compare(panel.displayedEntries.length, 5)
+        keyClick(Qt.Key_Space)
+        tryCompare(keepHistory, "activeFocus", true)
+        keyClick(Qt.Key_Right)
+        tryCompare(confirmClear, "activeFocus", true)
+        keyClick(Qt.Key_Space)
         compare(panel.displayedEntries.length, 0)
         compare(panel.recentEntries.length, 0)
         keyClick(Qt.Key_Escape)
@@ -2144,6 +2161,48 @@ TestCase {
         mouseClick(findChild(bar, "dateTime"))
         tryCompare(panel, "visible", false)
         tryCompare(findChild(preview, "calendarPanel"), "opened", true)
+    }
+
+    function test_notification_history_confirmation_dispatches_once() {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test,
+                                              { width: 320, height: 220 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const panel = preview.panels.notifications
+        const backend = Qt.createQmlObject(`
+            import QtQuick
+            QtObject {
+                property var recentEntries: []
+                property var historyEntries: []
+                property int calls: 0
+                function clearHistory() {
+                    calls++
+                    historyEntries = []
+                }
+            }
+        `, preview)
+        backend.historyEntries = [panel.sampleEntries[0]]
+        backend.recentEntries = [panel.sampleEntries[1]]
+        panel.notificationSource = backend
+        panel.requestHistory = true
+        preview.togglePanel("notifications")
+        tryCompare(panel, "opened", true)
+        const clearHistory = findChild(panel.contentItem, "notificationsClearHistory")
+        mouseClick(clearHistory)
+        const keepHistory = findChild(panel.contentItem, "notificationsKeepHistory")
+        tryCompare(keepHistory, "activeFocus", true)
+        compare(backend.calls, 0)
+        compare(backend.historyEntries.length, 1)
+        const confirm = findChild(panel.contentItem, "notificationsConfirmClearHistory")
+        mouseClick(confirm)
+        compare(backend.calls, 1)
+        compare(backend.historyEntries.length, 0)
+        compare(backend.recentEntries.length, 1)
+        tryCompare(findChild(panel.contentItem, "notificationsHistory"), "activeFocus", true)
+        verify(!confirm.visible)
+        keyClick(Qt.Key_Escape)
+        tryCompare(panel, "visible", false)
     }
 
     function test_notification_focus_survives_insertion() {

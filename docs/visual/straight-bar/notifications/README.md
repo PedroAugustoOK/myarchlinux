@@ -17,6 +17,11 @@ and expansion of an existing card by ID. Available actions wrap within the
 card area as needed. The history and archive controls stay below the
 scrolling list.
 
+**Limpar histórico** opens a confirmation with **Manter** focused.
+Escape cancels and returns focus to the clear-history control. Confirming
+clears the archived entries and returns focus to **Recentes**.
+[Compact and light confirmation](history-confirmation.png)
+
 ## Transient banner refinement
 
 The banner uses the shell text family, displays **Urgente** for a critical

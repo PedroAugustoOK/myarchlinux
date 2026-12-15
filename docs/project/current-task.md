@@ -1,10 +1,11 @@
 # Current task — Notification history clear confirmation
 
 - **Round** `notification-history-confirmation`
-- **Status** Plan published for the visual laboratory.
+- **Status** Notification history confirmation verified in the visual laboratory.
 - **Comparison base** `c2e95f11c3be34d9ef170f14d13a5efa1d371134` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Open a confirmation with the safe choice focused before calling the existing clear-history action.
+- **Published plan** `644f07a19dc003670671babb271b467dff095d94` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Bring live clipboard confirmation and safe optional-entry metadata fallbacks into the standalone fixture review.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,20 @@ through their existing paths. Focus Keep on entry and restore the original
 control after cancellation. Clear history only on an explicit confirmation.
 Verify compact geometry, live-source dispatch through an inert adapter,
 cancellation and keyboard paths. Use private notification fixtures.
+
+## Result and verification
+
+The [history confirmation](../visual/straight-bar/notifications/README.md)
+starts on **Manter**, returns focus to **Limpar histórico** when canceled,
+and focuses **Recentes** after an explicit clear. The existing backend
+removes archived entries through its existing command.
+
+All 103 focused Qt cases passed. The wide and compact history cases
+verify Escape and Keep cancellation, and an inert live-style backend
+verifies that confirmation dispatches exactly once and leaves recent
+entries available. The private Wayland notification fixture passed the
+D-Bus, reload, fullscreen and history checks at four output scales.
+QML lint and whitespace checks passed.
 
 # Previous round — Transient notification readability
 

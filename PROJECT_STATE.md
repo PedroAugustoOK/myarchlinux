@@ -9,6 +9,7 @@ maps the design, tests and evidence.
 - **Transient notification design.** The [banner preview](docs/visual/straight-bar/notifications/README.md#transient-banner-refinement)
   shows urgency and progress in text and distinguishes the passive battery
   notice from application notifications.
+  Clearing archived notifications requires an explicit confirmation.
 
 - **Compact workspace review.** The [workspace strip](docs/visual/straight-bar/workspaces.md)
   retains the active or focused workspace through compact reflow, and
