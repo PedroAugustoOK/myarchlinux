@@ -16,6 +16,7 @@ makes them useful.
 | [Notifications](../visual/straight-bar/notifications/README.md) and [calendar](../visual/straight-bar/calendar/README.md) | Stable focus during incoming updates, distinct date states and controls outside the scrolling body. |
 | [Monitors](../visual/straight-bar/monitors/README.md) and [resources](../visual/straight-bar/resources/README.md) | Draft settings, output identity, searchable tables and split views for narrow windows. |
 | [Clipboard](../visual/straight-bar/clipboard/README.md) and [emoji](../visual/straight-bar/emoji/README.md) | Search-first pickers, fixed actions, stable history selection and bulk confirmation. |
+| [Appearance pickers](../visual/straight-bar/themes/theme-system.md) | Applied and browsed items, compact galleries and preparation feedback. |
 | [Theme-authoring skill](../../.agents/skills/create-myarch-theme/SKILL.md) | The repository workflow for an agent asked to create or refine a theme. |
 
 Read the [active round](../project/current-task.md) for the next surface and

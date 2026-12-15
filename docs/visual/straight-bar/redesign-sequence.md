@@ -13,8 +13,8 @@ covers [Bluetooth](wireless/README.md#bluetooth-refinement),
 [volume](volume/README.md), [notifications](notifications/README.md) and
 [calendar](calendar/README.md). The larger windows pass covers
 [monitors](monitors/README.md), [resources](resources/README.md),
-[clipboard](clipboard/README.md) and [emoji](emoji/README.md), and continues
-with the appearance pickers.
+[clipboard](clipboard/README.md), [emoji](emoji/README.md), and the
+[appearance pickers](themes/theme-system.md). Continue with package windows.
 
 | Pass | Work | Review |
 | --- | --- | --- |

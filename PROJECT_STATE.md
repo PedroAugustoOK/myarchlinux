@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Appearance pickers.** The [theme and wallpaper preview](docs/visual/straight-bar/themes/theme-system.md)
+  distinguishes applied and browsed items, keeps the candidate through
+  collection updates and shows file preparation feedback.
+
 - **Clipboard and emoji design.** The [clipboard](docs/visual/straight-bar/clipboard/README.md)
   and [emoji](docs/visual/straight-bar/emoji/README.md) previews use framed
   search and distinct selection states. The clipboard preview preserves

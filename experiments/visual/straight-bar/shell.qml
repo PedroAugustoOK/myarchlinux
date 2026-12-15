@@ -1408,7 +1408,7 @@ ShellRoot {
                     artworkDirectory: shell.appearanceArtwork
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                     onThemeRequested: name => shell.applyTheme(name)
                     onModeRequested: mode => shell.applyTheme(DesktopTheme.family + "-" + mode)
@@ -1435,7 +1435,7 @@ ShellRoot {
                     artworkDirectory: shell.appearanceArtwork
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                     wallpaper: shell.desktopWallpaper
                     playbackError: shell.wallpaperVideoError

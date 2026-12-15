@@ -1,10 +1,11 @@
 # Current task — Appearance pickers redesign
 
 - **Round** `appearance-pickers-redesign`
-- **Status** Plan published for the visual laboratory.
+- **Status** Theme and wallpaper refinements verified in the visual laboratory.
 - **Comparison base** `b756c61e841872dbd12d8e8d247c37c10961a47b` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Refine the shared appearance gallery and verify stable navigation in the curated themes and wallpaper collections.
+- **Published plan** `cfe4bf144f33ca6b98205544449f669674e2858f` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Refine official package, AUR and Flatpak browse and review layouts using fixtures, preserving the existing transaction backend.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,22 @@ wallpaper validation and cached thumbnails. Distinguish the applied item,
 keyboard cursor and hover, keep selection by key on collection updates,
 and refine the mode controls and compact gallery. Verify both pickers with
 fixtures and private Wayland before publishing this round.
+
+## Result and verification
+
+The [appearance pickers](../visual/straight-bar/themes/theme-system.md#picker-refinement)
+use a framed search field, an applied check and a separate keyboard cursor.
+The cursor follows the same item by key as a collection refreshes. Wallpaper
+preparation remains visible until the existing backend returns. The curated
+theme pairs and apply and retry flows were preserved. Review uses the
+repository preview and the wide and compact fixture captures.
+
+The focused Qt runner passed all 97 cases, including cursor retention, accent
+normalization and the fallback after catalog removal. QML lint passed for the
+gallery and wallpaper picker. The isolated Wayland runner covered all 18
+panels and the launcher at scales 1, 1.25, 1.5 and 2 with output rotation.
+The full 177-test suite reproduced the two recorded Island notification
+failures and three skips.
 
 # Previous round — Clipboard and emoji redesign
 

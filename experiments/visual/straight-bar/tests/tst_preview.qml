@@ -305,6 +305,38 @@ TestCase {
         tryCompare(wallpaper, "opened", false)
     }
 
+    function test_appearance_cursor_survives_catalog_refresh() {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test,
+                                              { width: 320, height: 260 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const blue = { key: "blue", name: "Céu" }
+        const green = { key: "green", name: "Verde" }
+        const gold = { key: "gold", name: "Ouro" }
+        const panel = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../AppearanceGallery.qml")), test,
+            { parent: preview.contentItem, fontFamily: preview.monoFamily, iconFamily: "sans-serif",
+              wallpaperMode: false, entries: [blue, green], appliedKey: "blue" })
+        verify(panel)
+        panel.open()
+        tryCompare(panel, "opened", true)
+        const search = findChild(panel.contentItem, "appearanceSearch")
+        tryCompare(search, "activeFocus", true)
+        compare(panel.choice.key, "blue")
+        keyClick(Qt.Key_Right)
+        compare(panel.choice.key, "green")
+        panel.entries = [gold, green, blue]
+        compare(panel.choice.key, "green")
+        compare(panel.selectionIndex, 1)
+        search.text = "ceu"
+        compare(panel.choices.map(item => item.key), ["blue"])
+        compare(panel.choice.key, "blue")
+        search.clear()
+        panel.entries = [gold, green]
+        compare(panel.choice.key, "gold")
+        compare(panel.selectionIndex, 0)
+    }
+
     function test_launcher_data() {
         return test_preview_data()
     }
@@ -2267,9 +2299,8 @@ TestCase {
         preview.togglePanel("wallpapers")
         tryCompare(wallpapers, "opened", true)
         compare(wallpapers.choice.key, String(source))
-        wallGallery.currentIndex = 0
         tryVerify(() => wallGallery.itemAtIndex(0) !== null)
-        const clicked = wallpapers.choice.source
+        const clicked = wallpapers.choices[0].source
         mouseClick(wallGallery.itemAtIndex(0))
         tryCompare(wallpapers, "visible", false)
         compare(String(preview.sampleWallpaper), String(clicked))

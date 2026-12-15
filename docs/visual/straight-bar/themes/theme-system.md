@@ -1,5 +1,14 @@
 # MyArch theme system
 
+[Theme and wallpaper picker refinement](picker-refinement.png)
+
+The galleries distinguish the current theme or wallpaper with a check mark,
+the keyboard candidate with an outline and hover with a quieter border.
+Theme search accepts names with or without accents. The Claro and Escuro
+controls show the current mode. The wallpaper picker keeps the candidate
+by key when entries update and shows feedback while a requested file is
+preparing to apply. The captures use synthetic wallpaper artwork.
+
 To build and render a candidate, use the [theme authoring guide](../../../design/themes.md).
 
 ## Selection and behavior

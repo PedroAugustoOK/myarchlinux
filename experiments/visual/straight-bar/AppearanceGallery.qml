@@ -17,15 +17,16 @@ Popup {
     property string statusText: ""
     property bool canApply: choice !== null && choice.key !== appliedKey
     property var wallpaperPreviews: null
+    property string selectedKey: ""
     signal activated()
     signal appearanceModeRequested(string mode)
 
     readonly property bool compact: width < 340 || height < 170
     readonly property int columns: width < 340 ? 2 : 3
     readonly property int visibleRows: Math.min(2, Math.max(1, Math.ceil(choices.length / columns)))
-    readonly property int basePadding: width < 340 ? 8 : 12
-    readonly property int headerHeight: width < 340 ? 26 : 34
-    readonly property int baseSpacing: width < 340 ? 4 : 8
+    readonly property int basePadding: width < 340 ? ShellStyle.compactInset : ShellStyle.panelInset
+    readonly property int headerHeight: width < 340 ? ShellStyle.menuRowHeight + 5 : ShellStyle.searchHeight
+    readonly property int baseSpacing: ShellStyle.inlineGap
     readonly property int themeCellHeight: Math.max(62, Math.floor(Math.floor((width - 2 * basePadding) / columns) * 0.65) + 23)
     readonly property int preferredHeight: 2 * basePadding + headerHeight + baseSpacing
         + visibleRows * themeCellHeight + (statusText !== "" ? 20 : 0)
@@ -35,10 +36,11 @@ Popup {
     readonly property color accent: DesktopTheme.colors.accent
 
     readonly property var choices: {
-        const query = wallpaperMode ? "" : search.text.trim().toLowerCase()
-        return entries.filter(choice => choice.name.toLowerCase().includes(query))
+        const query = wallpaperMode ? "" : searchable(search.text.trim())
+        return entries.filter(choice => !query || searchable(choice.name).includes(query))
     }
-    readonly property var choice: choices[gallery.currentIndex] ?? null
+    readonly property int selectionIndex: choices.findIndex(item => item.key === selectedKey)
+    readonly property var choice: choices[selectionIndex] ?? null
     readonly property var visibleChoices: {
         const cell = Math.max(1, gallery.cellHeight)
         const start = Math.max(0, Math.floor((gallery.contentY - gallery.originY) / cell))
@@ -46,22 +48,26 @@ Popup {
         return choices.slice(start * columns, (start + rows) * columns)
     }
 
-    width: Math.min(680, parent.width - 16)
-    height: Math.min(preferredHeight, parent.height - 16)
-    padding: compact ? 8 : 12
+    width: Math.max(0, Math.min(680, (parent?.width ?? 696) - 16))
+    height: Math.max(0, Math.min(preferredHeight, (parent?.height ?? preferredHeight + 16) - 16))
+    padding: basePadding
     closePolicy: Popup.CloseOnEscape
     focus: true
 
-    onAboutToShow: {
-        resetSearch()
-        const appliedIndex = choices.findIndex(choice => choice.key === appliedKey)
-        gallery.currentIndex = Math.max(appliedIndex, gallery.currentIndex)
-    }
+    onAboutToShow: resetSearch()
     onOpened: wallpaperMode ? gallery.forceActiveFocus() : search.forceActiveFocus()
     onChoicesChanged: {
-        const appliedIndex = choices.findIndex(choice => choice.key === appliedKey)
-        gallery.currentIndex = choices.length ? Math.max(0, appliedIndex) : -1
-        gallery.positionViewAtBeginning()
+        if (!choices.some(item => item.key === selectedKey))
+            selectAppliedOrFirst()
+    }
+
+    function searchable(value: string): string {
+        return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    }
+
+    function selectAppliedOrFirst() {
+        const appliedIndex = choices.findIndex(item => item.key === appliedKey)
+        selectedKey = choices[Math.max(0, appliedIndex)]?.key ?? ""
     }
 
     function moveSelection(offset: int) {
@@ -73,7 +79,7 @@ Popup {
             return
         if (offset === columns && Math.floor(index / columns) === Math.floor((choices.length - 1) / columns))
             return
-        gallery.currentIndex = Math.max(0, Math.min(choices.length - 1, target))
+        selectedKey = choices[Math.max(0, Math.min(choices.length - 1, target))].key
     }
 
     function navigate(event): void {
@@ -94,7 +100,7 @@ Popup {
 
     function resetSearch() {
         search.clear()
-        gallery.currentIndex = choices.length ? 0 : -1
+        selectAppliedOrFirst()
         gallery.positionViewAtBeginning()
     }
 
@@ -106,19 +112,20 @@ Popup {
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
-        spacing: panel.compact ? 4 : 8
+        spacing: panel.baseSpacing
 
         RowLayout {
             Layout.fillWidth: true
             visible: !panel.wallpaperMode
-            spacing: 8
+            spacing: ShellStyle.inlineGap
             PanelSearch {
                 id: search
                 objectName: "appearanceSearch"
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                implicitHeight: panel.compact ? 26 : 34
+                implicitHeight: panel.headerHeight
                 filled: !panel.wallpaperMode
+                framed: true
                 textFamily: panel.fontFamily
                 iconFamily: panel.iconFamily
                 placeholderText: panel.wallpaperMode ? qsTr("Buscar papel de parede") : qsTr("Buscar tema")
@@ -127,38 +134,42 @@ Popup {
             }
             RowLayout {
                 visible: !panel.wallpaperMode
-                spacing: 0
-                Button {
+                spacing: ShellStyle.rowGap
+                RadioRow {
                     objectName: "appearanceLightMode"
-                    Layout.preferredWidth: panel.width < 340 ? 26 : 32
-                    Layout.preferredHeight: panel.compact ? 26 : 34
-                    focusPolicy: Qt.StrongFocus
+                    Layout.preferredWidth: panel.compact ? 55 : 72
+                    Layout.preferredHeight: panel.headerHeight
+                    text: qsTr("Claro")
+                    textAlignment: Text.AlignHCenter
+                    fontFamily: panel.fontFamily
+                    textPixelSize: ShellStyle.captionSize
+                    leftPadding: 4
+                    rightPadding: 4
+                    selected: DesktopTheme.mode === "light"
                     Accessible.name: qsTr("Modo claro")
                     Accessible.checkable: true
-                    Accessible.checked: DesktopTheme.mode === "light"
+                    Accessible.checked: selected
                     onClicked: panel.appearanceModeRequested("light")
-                    background: Rectangle { color: DesktopTheme.mode === "light" ? DesktopTheme.colors.selected : DesktopTheme.colors.tile }
-                    contentItem: Text { text: "☼"; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; color: DesktopTheme.mode === "light" ? panel.accent : panel.secondary; font.pixelSize: 17 }
+                    Keys.onEnterPressed: click()
+                    Keys.onReturnPressed: click()
                 }
-                Rectangle {
-                    Layout.preferredWidth: panel.width < 340 ? 48 : 66
-                    Layout.preferredHeight: panel.compact ? 26 : 34
-                    color: DesktopTheme.colors.selected
-                    Text { anchors.centerIn: parent; text: DesktopTheme.mode === "light" ? qsTr("☼ Claro") : qsTr("☾ Escuro"); color: panel.accent; font.family: panel.fontFamily; font.pixelSize: panel.width < 340 ? 10 : 12 }
-                    Accessible.role: Accessible.StaticText
-                    Accessible.name: DesktopTheme.mode === "light" ? qsTr("Modo claro ativo") : qsTr("Modo escuro ativo")
-                }
-                Button {
+                RadioRow {
                     objectName: "appearanceDarkMode"
-                    Layout.preferredWidth: panel.width < 340 ? 26 : 32
-                    Layout.preferredHeight: panel.compact ? 26 : 34
-                    focusPolicy: Qt.StrongFocus
+                    Layout.preferredWidth: panel.compact ? 62 : 72
+                    Layout.preferredHeight: panel.headerHeight
+                    text: qsTr("Escuro")
+                    textAlignment: Text.AlignHCenter
+                    fontFamily: panel.fontFamily
+                    textPixelSize: ShellStyle.captionSize
+                    leftPadding: 4
+                    rightPadding: 4
+                    selected: DesktopTheme.mode === "dark"
                     Accessible.name: qsTr("Modo escuro")
                     Accessible.checkable: true
-                    Accessible.checked: DesktopTheme.mode === "dark"
+                    Accessible.checked: selected
                     onClicked: panel.appearanceModeRequested("dark")
-                    background: Rectangle { color: DesktopTheme.mode === "dark" ? DesktopTheme.colors.selected : DesktopTheme.colors.tile }
-                    contentItem: Text { text: "☾"; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; color: DesktopTheme.mode === "dark" ? panel.accent : panel.secondary; font.pixelSize: 17 }
+                    Keys.onEnterPressed: click()
+                    Keys.onReturnPressed: click()
                 }
             }
         }
@@ -173,6 +184,7 @@ Popup {
                 objectName: "appearanceGallery"
                 anchors.fill: parent
                 model: panel.choices
+                currentIndex: panel.selectionIndex
                 cellWidth: Math.floor(width / panel.columns)
                 cellHeight: panel.themeCellHeight + (panel.wallpaperMode
                     ? Math.floor((panel.headerHeight + panel.baseSpacing) / panel.visibleRows) : 0)
@@ -186,6 +198,7 @@ Popup {
                 Keys.onPressed: event => panel.navigate(event)
                 Keys.onReturnPressed: panel.activateSelection()
                 Keys.onEnterPressed: panel.activateSelection()
+                Keys.onSpacePressed: panel.activateSelection()
                 ScrollBar.vertical: ScrollBar {}
                 onCurrentIndexChanged: Qt.callLater(revealSelection)
                 onHeightChanged: Qt.callLater(revealSelection)
@@ -213,7 +226,7 @@ Popup {
                     Accessible.checked: active
                     Accessible.selected: selected
                     onClicked: {
-                        gallery.currentIndex = index
+                        panel.selectedKey = modelData.key
                         panel.activateSelection()
                         if (panel.wallpaperMode)
                             gallery.forceActiveFocus()
@@ -328,9 +341,12 @@ Popup {
                                     anchors.leftMargin: 6
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: tile.modelData.name
-                                    color: tile.selected ? panel.accent : panel.foreground
+                                    color: panel.foreground
                                     font.family: panel.fontFamily
-                                    font.pixelSize: 11
+                                    font.pixelSize: ShellStyle.captionSize
+                                    textFormat: Text.PlainText
+                                    width: parent.width - 12
+                                    elide: Text.ElideRight
                                 }
                             }
 
@@ -341,7 +357,8 @@ Popup {
                                 width: 16
                                 height: 16
                                 color: panel.accent
-                                visible: tile.active && panel.wallpaperMode
+                                objectName: "appearanceAppliedMarker"
+                                visible: tile.active
 
                                 Text {
                                     anchors.centerIn: parent
@@ -355,8 +372,8 @@ Popup {
                             Rectangle {
                                 anchors.fill: parent
                                 color: "transparent"
-                                border.width: tile.selected || tile.hovered ? 2 : 0
-                                border.color: panel.accent
+                                border.width: tile.selected ? ShellStyle.focusStroke : tile.hovered ? 1 : 0
+                                border.color: tile.selected ? panel.accent : panel.secondary
                             }
                         }
                     }

@@ -27,7 +27,9 @@ controls pass in the visual laboratory. The larger-window pass now has
 [resources](docs/visual/straight-bar/resources/README.md) references.
 The [clipboard](docs/visual/straight-bar/clipboard/README.md) and
 [emoji](docs/visual/straight-bar/emoji/README.md) pickers carry the same search
-patterns. Continue with the appearance pickers. The
+patterns. The [appearance pickers](docs/visual/straight-bar/themes/theme-system.md)
+now use those patterns for applied and browsed items. Continue with package
+windows. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 

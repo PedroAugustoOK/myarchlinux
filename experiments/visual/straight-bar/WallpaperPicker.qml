@@ -57,10 +57,13 @@ AppearanceGallery {
     statusText: playbackError || (isVideo(selection) && videoPreview.status === Loader.Error
         ? qsTr("Reprodução de vídeo indisponível.") : isVideo(selection) && (videoPreview.item?.error ?? 0) !== 0
         ? qsTr("Não foi possível abrir o vídeo.") : preview.status === Image.Error ? qsTr("Não foi possível abrir a imagem.")
-        : "")
+        : pendingSelection !== "" ? qsTr("Preparando papel de parede…") : "")
     onChoiceChanged: {
-        pendingSelection = ""
-        selection = choice ? choice.source : ""
+        const nextSource = choice?.source ?? ""
+        if (String(selection) !== String(nextSource)) {
+            pendingSelection = ""
+            selection = nextSource
+        }
     }
     onSelectionReadyChanged: if (selectionReady && pendingSelection !== "") Qt.callLater(confirmPending)
     onClosed: pendingSelection = ""
