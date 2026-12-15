@@ -1,4 +1,25 @@
-# Current task — Power and level feedback redesign
+# Current task — Status tray redesign
+
+- **Round** `status-tray-redesign`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `56edab1c495db8ec52c8cf5a78aa0f5d3191137f` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Make status-tray rows navigable by keyboard and give the standalone preview inert menu and activation examples.
+
+## Owner instruction and authorization
+
+> continue as rodadas até chegar perto do fim do limite de cinco horas.
+
+## Plan
+
+Use the shared title and focused-row treatment in the system tray. Make
+keyboard entry, list movement, activation and context menus discoverable.
+Preserve the selected item as StatusNotifier items change and skip
+unavailable rows. Keep the current adapter and context-menu anchor, and add
+inert examples to the standalone preview. Verify empty, unavailable and
+populated states, keyboard and pointer paths, and private Wayland placement.
+
+# Previous round — Power and level feedback redesign
 
 - **Round** `power-level-osd-redesign`
 - **Status** Power and level feedback verified in the visual laboratory.
