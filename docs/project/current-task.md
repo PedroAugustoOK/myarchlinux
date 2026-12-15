@@ -1,4 +1,27 @@
-# Current task — Cross-shell design handoff review
+# Current task — Appearance corner style selector
+
+- **Round** `appearance-corner-style`
+- **Status** Plan published for the straight-bar laboratory.
+- **Comparison base** `5f54c11` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Add and verify the corner style control in both shell hosts.
+
+## Owner instruction and authorization
+
+> crie um opção em aparência para poder trocar entre sharp e rounded.
+
+## Plan
+
+Add one Corners row to the existing Appearance menu. Show the current
+style and let pointer and keyboard activation switch between Sharp and
+Rounded in place. Use the shared panel and control geometry, with a square
+bar for either explicit choice. Keep the existing compositor-derived
+defaults for native installations with no saved choice. Store the native
+preference in MyArch's desktop settings and keep preview choices in memory.
+Verify compact and wide interaction, native persistence with private XDG
+state and output scale geometry. Publish the feature for the laboratory.
+
+# Previous round — Cross-shell design handoff review
 
 - **Round** `cross-shell-design-handoff`
 - **Status** Published design handoff with verified runtime and installation boundaries.
