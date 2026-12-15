@@ -16,6 +16,7 @@ Popup {
     property bool backendLoadFailed: false
     signal menuRequested(var item, Item anchorItem)
     property string selectedId: ""
+    property var selectedItem: null
     readonly property var displayedItems: example.checked ? exampleItems : items ?? []
     readonly property int itemCount: displayedItems.length
     readonly property bool hasMenus: displayedItems.some(item => item.hasMenu)
@@ -29,8 +30,7 @@ Popup {
     closePolicy: Popup.CloseOnEscape
     onOpened: {
         restoreSelection()
-        if (itemCount)
-            list.forceActiveFocus()
+        focusSelection()
     }
     onDisplayedItemsChanged: {
         if (opened)
@@ -40,8 +40,17 @@ Popup {
     function refreshList() {
         const hadSelection = selectedId !== ""
         restoreSelection()
-        if (opened && !hadSelection && selectedId && !example.activeFocus)
+        if (opened && (!selectedItem || (!hadSelection && !example.activeFocus)))
+            focusSelection()
+    }
+
+    function focusSelection(): void {
+        if (selectedItem)
             list.forceActiveFocus()
+        else if (example.visible)
+            example.forceActiveFocus()
+        else
+            contentItem.forceActiveFocus()
     }
 
     function available(item): bool {
@@ -50,7 +59,8 @@ Popup {
 
     function choose(index: int) {
         list.currentIndex = index
-        selectedId = displayedItems[index]?.id ?? ""
+        selectedItem = displayedItems[index] ?? null
+        selectedId = selectedItem?.id ?? ""
         if (index >= 0)
             list.positionViewAtIndex(index, ListView.Contain)
     }
@@ -67,25 +77,34 @@ Popup {
     }
 
     function restoreSelection() {
-        const index = displayedItems.findIndex(item => item.id === selectedId && available(item))
-        if (index >= 0)
+        const index = indexFor(selectedItem ?? { id: selectedId })
+        if (available(displayedItems[index]))
             choose(index)
         else
             move(-1, 1)
     }
 
-    function activate(index: int, menuOnly: bool) {
-        const item = displayedItems[index]
-        if (!available(item))
+    function indexFor(item: var): int {
+        const exact = displayedItems.indexOf(item)
+        if (exact >= 0 || !item?.id)
+            return exact
+        const matches = displayedItems.filter(entry => entry.id === item.id)
+        return matches.length === 1 ? displayedItems.indexOf(matches[0]) : -1
+    }
+
+    function activate(item: var, menuOnly: bool) {
+        const index = indexFor(item)
+        const entry = displayedItems[index]
+        if (!available(entry))
             return
         choose(index)
-        if (menuOnly || item.onlyMenu) {
+        if (menuOnly || entry.onlyMenu) {
             list.forceLayout()
             const anchor = list.itemAtIndex(index)
-            if (item.hasMenu && anchor)
-                menuRequested(item, anchor)
+            if (entry.hasMenu && anchor?.objectName === "trayEntry-" + entry.id)
+                menuRequested(entry, anchor)
         } else {
-            item.activate()
+            entry.activate()
             close()
         }
     }
@@ -116,8 +135,10 @@ Popup {
                 onClicked: {
                     panel.restoreSelection()
                     if (checked)
-                        list.forceActiveFocus()
+                        panel.focusSelection()
                 }
+                Keys.onReturnPressed: click()
+                Keys.onEnterPressed: click()
             }
         }
         Label {
@@ -153,15 +174,15 @@ Popup {
                 activeFocusOnTab: true
                 Accessible.role: Accessible.List
                 Accessible.name: qsTr("Aplicativos na bandeja")
-                Keys.onUpPressed: panel.move(currentIndex < 0 ? 0 : currentIndex, -1)
-                Keys.onDownPressed: panel.move(currentIndex, 1)
-                Keys.onReturnPressed: event => { if (!event.isAutoRepeat) panel.activate(currentIndex, false) }
-                Keys.onEnterPressed: event => { if (!event.isAutoRepeat) panel.activate(currentIndex, false) }
-                Keys.onSpacePressed: event => { if (!event.isAutoRepeat) panel.activate(currentIndex, false) }
+                Keys.onUpPressed: panel.move(Math.max(0, panel.indexFor(panel.selectedItem)), -1)
+                Keys.onDownPressed: panel.move(panel.indexFor(panel.selectedItem), 1)
+                Keys.onReturnPressed: event => { if (!event.isAutoRepeat) panel.activate(panel.selectedItem, false) }
+                Keys.onEnterPressed: event => { if (!event.isAutoRepeat) panel.activate(panel.selectedItem, false) }
+                Keys.onSpacePressed: event => { if (!event.isAutoRepeat) panel.activate(panel.selectedItem, false) }
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier))) {
                         if (!event.isAutoRepeat)
-                            panel.activate(currentIndex, true)
+                            panel.activate(panel.selectedItem, true)
                         event.accepted = true
                     } else if (event.key === Qt.Key_Home || event.key === Qt.Key_End) {
                         panel.move(event.key === Qt.Key_Home ? -1 : 0, event.key === Qt.Key_Home ? 1 : -1)
@@ -188,14 +209,14 @@ Popup {
                     focusPolicy: Qt.NoFocus
                     onClicked: {
                         list.forceActiveFocus()
-                        panel.activate(index, false)
+                        panel.activate(modelData, false)
                     }
                     TapHandler {
                         enabled: row.hasMenu
                         acceptedButtons: Qt.RightButton
                         onTapped: {
                             list.forceActiveFocus()
-                            panel.activate(row.index, true)
+                            panel.activate(row.modelData, true)
                         }
                     }
 

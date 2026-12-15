@@ -3038,11 +3038,14 @@ TestCase {
         tray.items = []
         compare(empty.text, "Nenhum aplicativo na bandeja")
         tray.items = [
-            { id: "menu", title: "Menu-only app", icon: "", onlyMenu: true, activate: () => calls.push("menu") },
+            { id: "menu", title: "Tray probe", icon: "", onlyMenu: true, activate: () => calls.push("menu") },
             { id: "probe", title: "Tray probe", icon: "", hasMenu: true, onlyMenu: false, activate: () => calls.push("probe") }
         ]
         const list = findChild(tray.contentItem, "trayItems")
         tryCompare(list, "count", 2)
+        const example = findChild(tray.contentItem, "trayExample")
+        tryCompare(example, "activeFocus", true)
+        keyClick(Qt.Key_Tab)
         tryCompare(list, "activeFocus", true)
         tryVerify(() => list.itemAtIndex(1) !== null)
         const menu = list.itemAtIndex(0)
@@ -3054,9 +3057,12 @@ TestCase {
         mouseClick(row, row.width / 2, row.height / 2, Qt.RightButton)
         compare(menuCalls, [["probe", "trayEntry-probe"]])
         tryCompare(list, "activeFocus", true)
+        list.currentIndex = 0
+        compare(tray.selectedId, "probe")
         keyClick(Qt.Key_F10, Qt.ShiftModifier)
-        compare(menuCalls.length, 2)
+        compare(menuCalls, [["probe", "trayEntry-probe"], ["probe", "trayEntry-probe"]])
         compare(calls, [])
+        list.currentIndex = 0
         keyClick(Qt.Key_Space)
         compare(calls, ["probe"])
         tryCompare(tray, "visible", false)
@@ -3073,11 +3079,14 @@ TestCase {
         compare(calls, ["probe"])
         compare(tray.opened, true)
 
+        const removed = tray.items[0]
         tray.items = []
+        tray.activate(removed, true)
+        compare(menuCalls.length, 3)
         tryCompare(list, "count", 0)
         compare(findChild(tray.contentItem, "trayEmpty").visible, true)
-        const example = findChild(tray.contentItem, "trayExample")
-        mouseClick(example)
+        tryCompare(example, "activeFocus", true)
+        keyClick(Qt.Key_Return)
         tryCompare(list, "count", 3)
         tryCompare(list, "activeFocus", true)
         compare(tray.selectedId, "sync")

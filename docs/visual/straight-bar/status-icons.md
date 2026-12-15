@@ -23,10 +23,15 @@ Open the tray from the bar. Up and Down move through available items.
 Home and End jump to the first or last available item. Enter or Space
 opens an application or its menu when the item offers only a menu. Right-click,
 Shift+F10 and the Menu key open the current item's context menu where
-available. The drawer retains selection by item ID when the inventory refreshes.
+available. The drawer retains the selected item when rows move and
+recovers by unique ID when the inventory replaces its values. Activation
+uses that identity, and the context menu checks the row anchor after
+layout. Duplicate display names can refer to different items.
 
 The standalone tray opens empty. **Exemplo** supplies three inert items for
-trying activation, context-menu feedback and unavailable rows. The experimental
+trying activation, context-menu feedback and unavailable rows. The empty
+preview focuses **Exemplo**, which can be opened with Enter. When a live
+item arrives, Tab moves from the example control to the list. The experimental
 host uses the existing StatusNotifier inventory and anchors an application's
 menu to its row. [Empty and populated drawer captures](tray-refinement.png)
 

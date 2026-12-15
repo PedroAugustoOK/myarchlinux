@@ -44,7 +44,7 @@ have an inert preview and controller state views. The
 and [level OSD](docs/visual/straight-bar/osd/README.md#level-feedback-refinement)
 keep status and errors readable. The
 [status tray](docs/visual/straight-bar/status-icons.md#status-tray-refinement)
-has keyboard controls and inert examples. The
+has keyboard controls, stable item identity and inert examples. The
 [status hints](docs/visual/straight-bar/status-icons.md#hover-hints) now
 have isolated native pointer and fractional-scale checks. The
 [cross-shell review](docs/visual/straight-bar/redesign-review.md) records

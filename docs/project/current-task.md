@@ -1,10 +1,11 @@
 # Current task — Tray action identity and empty focus
 
 - **Round** `tray-action-identity`
-- **Status** Plan published for the visual laboratory.
+- **Status** Tray keyboard and pointer routes verified against stale selection and removal.
 - **Comparison base** `8903405` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Reproduce tray keyboard and context action targeting during a private inventory refresh.
+- **Published plan** `a4f89cb` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Rerun the cross-shell compact matrix and reconcile the installed revision and published handoff.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,23 @@ empty example reachable with the keyboard. Preserve guarded activation,
 native menu dispatch and selection across reordering. Verify removed items,
 duplicate labels, keyboard and pointer routes, and compact and native
 window geometry.
+
+## Result and verification
+
+Keyboard and pointer actions resolve the selected item independently of
+the delegate index. A current item reference takes precedence, with a
+unique item ID as fallback when QML presents the row as a separate value.
+Context opening checks the anchor against the resolved entry after layout.
+An empty drawer focuses the example when available. An incoming item
+leaves the example focused until the user chooses the list.
+
+The baseline fixture lost the menu route with mismatched visual and logical
+indices. All 104 Qt cases passed after the change, including duplicate
+labels, stale index, reordering, unavailable or removed items, menu-only
+activation, and Enter on the empty example. QML lint and whitespace checks
+passed. The isolated Wayland runner checked 18 panels, four scales and
+rotation. Real StatusNotifier application menus remain open for acceptance.
+[Tray workflows](../visual/straight-bar/status-icons.md#status-tray-refinement)
 
 # Previous round — Calendar day across month navigation
 
