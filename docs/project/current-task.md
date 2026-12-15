@@ -1,4 +1,33 @@
-# Current task — Launcher redesign and shared interaction rules
+# Current task — Bar, Wi-Fi and theme authoring
+
+- **Round** `bar-wifi-design-and-theme-authoring`
+- **Status** Plan published for implementation in the visual laboratory.
+- **Comparison base** `00e1d1fddce674528d1214a51fffcde4b94cd840` on `main`
+- **Published plan** The commit introducing this round on `main`
+- **Next action** Apply the launcher’s interaction rules to the bar and Wi-Fi, then validate the design and theme-authoring workflow.
+
+## Owner instruction and authorization
+
+> então comece a trabalhar.
+> Crie uma parte nova no repo para documentar e eu poder continuar o trabalho depois com a mesma filosofia e regras estabelecidas por ti.
+>
+> Além disso vamos criar um documento skill pra agentes poderem criar temas perfeitamente em nosso SO.
+>
+> Tudo isso vamos fazendo e aprimorando ao longo do tempo.
+
+## Plan
+
+Bring the launcher’s visual and keyboard rules to the bar and Wi-Fi in the
+visual laboratory. Preserve the existing workspace, status, connection and
+settings actions and verify the flat layout at normal and compact widths in
+light and dark palettes. Establish a design section that explains how to carry
+these rules into another surface. Add a repository skill for authoring and
+reviewing MyArch themes using the existing directory format and an isolated
+review workflow. Keep the curated picker and installed session outside this
+round’s changes. Test the affected entry points and record the evidence and
+the next design surface.
+
+# Previous round — Launcher redesign and shared interaction rules
 
 - **Round** `launcher-design-foundation`
 - **Status** Launcher reference complete in the repository. Physical review open.
@@ -688,7 +717,7 @@ or power policy change was needed.
 
 ## Owner instruction and authorization
 
-> cheguei a conclusão de que não quero logo com ascii, o que seria bom? um png? com um arquivo de imagem é possível fazer com que a logo mude de cor pelo tema? 
+> cheguei a conclusão de que não quero logo com ascii, o que seria bom? um png? com um arquivo de imagem é possível fazer com que a logo mude de cor pelo tema?
 >
 > Você consegue colocar uma logo em alta qualidade?
 
