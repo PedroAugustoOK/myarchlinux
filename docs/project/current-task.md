@@ -1,4 +1,25 @@
-# Current task — Status tray redesign
+# Current task — Cross-shell fixture review
+
+- **Round** `shell-fixture-review`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `438061bd07cde7c8a3b1d1fc577f6c29a559fbca` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Measure panel entry, escape and window bounds across the curated theme pairs and both preview sizes.
+
+## Owner instruction and authorization
+
+> continue as rodadas até chegar perto do fim do limite de cinco horas.
+
+## Plan
+
+Check the standalone panels and launcher in all six curated appearance
+variants at 1100 × 620 and 320 × 220 logical pixels. Record the resulting
+coverage and compare a small set of representative captures. Fix a bounded
+in-scope issue if found and repeat the affected checks. Summarize which
+workflows still need a physical session and publish the checkpoint before
+the current five-hour window renews.
+
+# Previous round — Status tray redesign
 
 - **Round** `status-tray-redesign`
 - **Status** Status-tray refinements verified in the visual laboratory.
