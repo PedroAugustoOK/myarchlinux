@@ -37,8 +37,9 @@ use a separate transaction review with stable marks. The
 have an inert preview and controller state views. The
 [power window](docs/visual/straight-bar/power/README.md#power-panel-refinement)
 and [level OSD](docs/visual/straight-bar/osd/README.md#level-feedback-refinement)
-preserve controls and keep status and errors readable. Continue with the
-status tray. The
+keep status and errors readable. The
+[status tray](docs/visual/straight-bar/status-icons.md#status-tray-refinement)
+has keyboard controls and inert examples. Continue with cross-shell review. The
 [theme authoring workflow](docs/design/themes.md) is available for new design
 candidates.
 

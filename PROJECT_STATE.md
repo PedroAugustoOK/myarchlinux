@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Status tray design.** The [tray preview](docs/visual/straight-bar/status-icons.md#status-tray-refinement)
+  exercises keyboard navigation, menu access and unavailable items with an
+  inert example. Real StatusNotifier menus remain attached to their rows.
+
 - **Power and level feedback design.** The [power panel](docs/visual/straight-bar/power/README.md#power-panel-refinement)
   keeps the battery summary visible as controls scroll. F4 uses the same
   layout with synthetic data. The [level OSD](docs/visual/straight-bar/osd/README.md#level-feedback-refinement)

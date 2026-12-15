@@ -21,6 +21,7 @@ makes them useful.
 | [Keyboard shortcuts](../visual/straight-bar/shortcuts/README.md) and [agent panel](../visual/straight-bar/agent/README.md) | Long shortcut combinations, read-only inventories and compact connection states. |
 | [Capture and recording](../visual/straight-bar/capture.md#capture-and-recording-refinement) | Capture destinations, audio choices and controller feedback with inert fixtures. |
 | [Power](../visual/straight-bar/power/README.md#power-panel-refinement) and [level feedback](../visual/straight-bar/osd/README.md#level-feedback-refinement) | Pinned device readings, labeled profiles and readable transient feedback. |
+| [Status tray](../visual/straight-bar/status-icons.md#status-tray-refinement) | Lists with activation, context menus and unavailable items. |
 | [Theme-authoring skill](../../.agents/skills/create-myarch-theme/SKILL.md) | The repository workflow for an agent asked to create or refine a theme. |
 
 Read the [active round](../project/current-task.md) for the next surface and

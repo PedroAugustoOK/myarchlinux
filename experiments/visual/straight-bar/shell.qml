@@ -1833,7 +1833,8 @@ ShellRoot {
                     parent: tray.contentItem
                     width: parent.width
                     height: parent.height
-                    fontFamily: bar.textFamily
+                    fontFamily: bar.barTextFamily
+                    iconFamily: bar.iconFamily
                     onMenuRequested: (item, anchorItem) => {
                         if (!item.menu)
                             return

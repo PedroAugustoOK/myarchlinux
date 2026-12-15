@@ -17,6 +17,19 @@ indicators. The resource monitor samples only while open; it does not indicate
 usage in the bar. IA and Monitors were explicitly excluded from this round.
 No icon claims a connection or a reading when the adapter does not supply one.
 
+## Status tray refinement
+
+Open the tray from the bar. Up and Down move through available items.
+Home and End jump to the first or last available item. Enter or Space
+opens an application or its menu when the item offers only a menu. Right-click,
+Shift+F10 and the Menu key open the current item's context menu where
+available. The drawer retains selection by item ID when the inventory refreshes.
+
+The standalone tray opens empty. **Exemplo** supplies three inert items for
+trying activation, context-menu feedback and unavailable rows. The experimental
+host uses the existing StatusNotifier inventory and anchors an application's
+menu to its row. [Empty and populated drawer captures](tray-refinement.png)
+
 ## Right-click actions
 
 Left-click opens the panel. Right-click on **Wi-Fi** or **Bluetooth** toggles

@@ -23,7 +23,7 @@ Window {
     })
     property url sampleWallpaper: ""
     property string sampleRecordingState: "idle"
-    property string captureFeedback: ""
+    property string previewFeedback: ""
     property bool useMonoText: !Qt.application.arguments.includes("--sans")
     readonly property string monoFamily: ShellStyle.monoFamily
     readonly property bool monoAvailable: ShellStyle.monoAvailable
@@ -69,9 +69,9 @@ Window {
             target.open()
     }
 
-    function showCaptureFeedback(message: string) {
-        captureFeedback = message
-        captureFeedbackTimer.restart()
+    function showPreviewFeedback(message: string) {
+        previewFeedback = message
+        previewFeedbackTimer.restart()
     }
 
     function updateSamplePower(action: string) {
@@ -403,11 +403,11 @@ Window {
             if (target === "record")
                 preview.togglePanel("record")
             else if (target === "screenshot")
-                preview.showCaptureFeedback(qsTr("Captura de imagem simulada"))
+                preview.showPreviewFeedback(qsTr("Captura de imagem simulada"))
             else if (target === "text")
-                preview.showCaptureFeedback(qsTr("Reconhecimento de texto simulado"))
+                preview.showPreviewFeedback(qsTr("Reconhecimento de texto simulado"))
             else if (target === "color")
-                preview.showCaptureFeedback(qsTr("Seleção de cor simulada"))
+                preview.showPreviewFeedback(qsTr("Seleção de cor simulada"))
         }
     }
 
@@ -422,36 +422,36 @@ Window {
         onRequested: (mode, audio) => {
             preview.sampleRecordingState = "recording"
             const option = audioOptions.find(entry => entry.value === audio)
-            preview.showCaptureFeedback(qsTr("Gravação simulada · %1").arg(option.label))
+            preview.showPreviewFeedback(qsTr("Gravação simulada · %1").arg(option.label))
         }
         onStopRequested: {
-            preview.showCaptureFeedback(preview.sampleRecordingState === "selecting"
+            preview.showPreviewFeedback(preview.sampleRecordingState === "selecting"
                 ? qsTr("Seleção simulada cancelada") : qsTr("Gravação simulada encerrada"))
             preview.sampleRecordingState = "idle"
         }
     }
 
     Timer {
-        id: captureFeedbackTimer
+        id: previewFeedbackTimer
         interval: 3500
-        onTriggered: preview.captureFeedback = ""
+        onTriggered: preview.previewFeedback = ""
     }
 
     PanelFrame {
-        objectName: "captureFeedback"
-        visible: preview.captureFeedback !== ""
+        objectName: "previewFeedback"
+        visible: preview.previewFeedback !== ""
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: preview.windowGap
         width: Math.min(440, parent.width - 2 * preview.windowGap)
-        height: captureMessage.implicitHeight + 2 * ShellStyle.compactInset
+        height: previewMessage.implicitHeight + 2 * ShellStyle.compactInset
         z: 1
 
         Text {
-            id: captureMessage
+            id: previewMessage
             anchors.fill: parent
             anchors.margins: ShellStyle.compactInset
-            text: preview.captureFeedback
+            text: preview.previewFeedback
             textFormat: Text.PlainText
             color: DesktopTheme.colors.foreground
             font.family: bar.textFamily
@@ -566,6 +566,14 @@ Window {
         x: parent.width - width - preview.windowGap
         y: bar.height + preview.windowGap
         fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+        exampleItems: [
+            {id: "sync", title: qsTr("Sincronização de arquivos"), hasMenu: true, onlyMenu: true},
+            {id: "notes", title: qsTr("Notas"), hasMenu: true,
+                activate: () => preview.showPreviewFeedback(qsTr("Abertura de Notas simulada"))},
+            {id: "updates", title: qsTr("Atualizações em espera"), onlyMenu: true, hasMenu: false}
+        ]
+        onMenuRequested: (item, anchorItem) => preview.showPreviewFeedback(qsTr("Menu simulado · %1").arg(item.title || item.id))
     }
 
     Grid {

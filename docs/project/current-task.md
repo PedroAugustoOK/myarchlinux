@@ -1,10 +1,11 @@
 # Current task — Status tray redesign
 
 - **Round** `status-tray-redesign`
-- **Status** Plan published for the visual laboratory.
+- **Status** Status-tray refinements verified in the visual laboratory.
 - **Comparison base** `56edab1c495db8ec52c8cf5a78aa0f5d3191137f` on `main`
-- **Published plan** The commit introducing this round on `main`.
-- **Next action** Make status-tray rows navigable by keyboard and give the standalone preview inert menu and activation examples.
+- **Published plan** `1ac46ba7c273ad9835eec7f11d36e03ffe84f671` on `main`
+- **Delivery** The commit publishing this result on `main`.
+- **Next action** Run a cross-shell review of the redesigned surfaces with the curated theme pairs and compact and wide fixtures.
 
 ## Owner instruction and authorization
 
@@ -18,6 +19,20 @@ Preserve the selected item as StatusNotifier items change and skip
 unavailable rows. Keep the current adapter and context-menu anchor, and add
 inert examples to the standalone preview. Verify empty, unavailable and
 populated states, keyboard and pointer paths, and private Wayland placement.
+
+## Result and verification
+
+The [status tray](../visual/straight-bar/status-icons.md#status-tray-refinement)
+supports keyboard focus, arrow and endpoint navigation, activation and
+context-menu shortcuts. It retains selection by ID, skips unavailable rows
+and focuses a populated list when items arrive. The standalone preview adds
+inert examples. The native StatusNotifier menu anchor still uses the row.
+
+The focused Qt preview passed all 98 cases, including asynchronous population,
+disabled rows, right-click, keyboard menus, fixture activation and inventory
+reorder. Lint and whitespace checks passed. Private Wayland covered 18
+panels and the launcher at scales 1, 1.25, 1.5 and 2, including the tray
+and output rotation. The full suite was still running at this checkpoint.
 
 # Previous round — Power and level feedback redesign
 

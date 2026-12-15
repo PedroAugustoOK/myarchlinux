@@ -21,7 +21,9 @@ pass with separate browsing and review states. The utilities pass covers
 It now includes [capture and recording](capture.md#capture-and-recording-refinement).
 [Power](power/README.md#power-panel-refinement) and
 [level feedback](osd/README.md#level-feedback-refinement) extend the same
-patterns to hardware controls. Continue with the status tray.
+patterns to hardware controls. The [status tray](status-icons.md#status-tray-refinement)
+adds keyboard navigation and explicit menu availability. Continue with
+consistency review across the redesigned surfaces.
 
 | Pass | Work | Review |
 | --- | --- | --- |
