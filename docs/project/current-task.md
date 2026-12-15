@@ -1,4 +1,25 @@
-# Current task — Monitors and resources redesign
+# Current task — Clipboard and emoji redesign
+
+- **Round** `clipboard-emoji-redesign`
+- **Status** Plan published for the visual laboratory.
+- **Comparison base** `81571ca15453a43dab2098d8e4b95f59980a56e4` on `main`
+- **Published plan** The commit introducing this round on `main`.
+- **Next action** Refine clipboard search, preview and confirmation, and align both pickers with the shared keyboard patterns.
+
+## Owner instruction and authorization
+
+> continue as rodadas até chegar perto do fim do limite de cinco horas.
+
+## Plan
+
+Refine the clipboard history and emoji picker without changing storage,
+paste dispatch or the emoji catalog. Use framed search, clear selected states
+and compact controls. Preserve clipboard selection when the live history
+refreshes, and give bulk clearing an explicit choice and a safe initial
+focus. Exercise filtering, image preview, copy, removal, confirmation and
+emoji navigation with synthetic data and private runtime checks.
+
+# Previous round — Monitors and resources redesign
 
 - **Round** `monitors-resources-redesign`
 - **Status** Monitor and resource refinements verified in the visual laboratory.
