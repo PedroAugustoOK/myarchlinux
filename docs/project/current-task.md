@@ -13,6 +13,10 @@
 >
 > Precisamos ver o que em nosso sistema pode estar hardcoded para o galaxybook2. Vamos precisar deixar perfeito para rodar em qualquer maquina.
 
+The owner selected the migration method during the audit.
+
+> Instalação limpa do Arch e recuperação pelo Git
+
 ## Plan
 
 Prioritize the machine change ahead of the notebook keyring pilot. Inspect
@@ -24,7 +28,8 @@ AMD/ThinkPad and missing-device cases in isolation. Provide a repeatable
 read-only check and recovery guidance for resuming development on another
 Arch host. Review the diff, run the repository suite and record limitations.
 No live deployment, boot changes, migration of personal data or hardware
-writes. Physical target acceptance requires the new host.
+writes. Verify reconstruction of the selectively deployed session from Git
+for a clean Arch install. Physical target acceptance requires the new host.
 
 # Previous round — Disposable login and encrypted storage integration
 
