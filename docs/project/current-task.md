@@ -1,4 +1,32 @@
-# Current task — Keyring and disk encryption study
+# Current task — Disposable login and encrypted storage integration
+
+- **Round** `disposable-login-and-encrypted-storage`
+- **Status** Authorized integration and validation in disposable Arch environments.
+- **Comparison base** `3f46fe6` on `main`
+- **Published plan** The commit publishing this plan on `main`.
+- **Next action** Build an isolated Arch guest and exercise the real greetd PAM and LUKS2 recovery paths.
+
+## Owner instruction and authorization
+
+> faça a integração e a validação
+
+## Plan
+
+Implement the pilot described in the study and its review. In a disposable
+Arch environment, integrate GNOME Keyring through the real greetd PAM
+service, use a protected Login collection as the default and check that a
+synthetic item survives separate password logins. Exercise a rejected
+login and a valid login when the optional keyring module is unavailable.
+
+Validate LUKS2 independently on new virtual media. Test both unlock paths,
+an invalid credential, access to the decrypted filesystem and recovery
+from protected test copies. Use UEFI boot where available and distinguish
+guest boot, filesystem unlock and recovery from notebook acceptance.
+Keep the integration and scripts scoped to disposable data. Record the
+candidate PAM policy, dependencies, evidence and remaining acceptance in
+the repository. The installed notebook remains outside deployment scope.
+
+# Previous round — Keyring and disk encryption study
 
 - **Round** `keyring-and-encryption-study`
 - **Status** Notebook inventory and both synthetic studies verified.
