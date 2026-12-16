@@ -1,4 +1,31 @@
-# Current task — Notebook corner style rollout
+# Current task — Keyring and disk encryption study
+
+- **Round** `keyring-and-encryption-study`
+- **Status** Authorized read-only audit and isolated verification.
+- **Comparison base** `bab5b7a` on `main`
+- **Published plan** The commit publishing this plan on `main`.
+- **Next action** Compare the supplied studies with the notebook's login and storage layers.
+
+## Owner instruction and authorization
+
+> vamos continuar o trabalho, você tem permissão total para fazer tudo.
+
+> Veja as pastas de estudo de keyring e criptografia em Downloads.
+
+## Plan
+
+Review both supplied Omarchy studies, their collectors and their recorded
+laboratory results. Compare the keyring claims with the MyArch greeter,
+effective PAM policy and passive Secret Service state. Check filesystem,
+block layer, swap and firmware metadata without collecting identifiers or
+credential values. Report gaps separately from confirmed observations.
+
+Review the sandbox boundaries and repeat the synthetic tests where the
+required tools can be isolated. Publish a sanitized audit with the source
+revision, reproducible observations, candidate acceptance criteria and the
+next bounded step. Keep live migration and boot design as separate proposals.
+
+# Previous round — Notebook corner style rollout
 
 - **Round** `notebook-corner-style-rollout`
 - **Status** Corner selector deployed and verified on the notebook.
