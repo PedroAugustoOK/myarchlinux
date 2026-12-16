@@ -54,6 +54,17 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(second['processes'][0]['cpu'], 50)
         self.assertEqual(second['cpuHistory'], [20])
 
+    def test_amd_sensors_and_nonzero_drm_index(self):
+        hwmon = self.sysfs / 'class/hwmon'
+        self.write(hwmon / 'hwmon0/name', 'k10temp')
+        self.write(hwmon / 'hwmon0/temp2_label', 'Tctl')
+        self.write(hwmon / 'hwmon0/temp2_input', '51100')
+        self.write(hwmon / 'hwmon7/name', 'amdgpu')
+        self.write(hwmon / 'hwmon7/temp1_input', '44700')
+        self.write(self.sysfs / 'class/drm/card2/device/gpu_busy_percent', '21')
+        result = self.sampler.sample(1)
+        self.assertEqual((result['cpuTemp'], result['gpuTemp'], result['gpu']), (51.1, 44.7, 21))
+
     def test_gpu_and_pid_reuse_and_bad_fields(self):
         self.write(self.sysfs / 'class/drm/card0/device/gpu_busy_percent', '37\n')
         self.sampler.sample(1)

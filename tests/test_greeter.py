@@ -9,6 +9,7 @@ import struct
 import subprocess
 import tempfile
 import time
+import tomllib
 import unittest
 
 SOURCE = Path(__file__).resolve().parents[1] / "experiments/visual/greeter"
@@ -34,6 +35,15 @@ PROBE = """    IpcHandler {
 
 class GreeterTest(unittest.TestCase):
     def test_denial_retry_multiple_prompts_and_session_launch(self):
+        self.exercise_login(preset=True)
+
+    def test_manual_account_on_fresh_install(self):
+        command = tomllib.loads((SOURCE / "greetd.toml.example").read_text())["default_session"]["command"]
+        self.assertNotIn("MYARCH_GREETER_USER=", command)
+        self.assertNotIn("XKB_DEFAULT_", command)
+        self.exercise_login(preset=False)
+
+    def exercise_login(self, preset):
         cage = os.environ.get("MYARCH_TEST_CAGE")
         quickshell = shutil.which("quickshell")
         if not quickshell:
@@ -72,6 +82,8 @@ class GreeterTest(unittest.TestCase):
                 "MYARCH_TEST_POWER_LOG": str(power_log),
                 "DBUS_SESSION_BUS_ADDRESS": f"unix:path={private / 'no-session-bus'}",
             }
+            if not preset:
+                env.pop("MYARCH_GREETER_USER")
             command = [quickshell, "-p", str(shell)]
             if cage:
                 env.update(QT_QPA_PLATFORM="wayland", WLR_BACKENDS="headless",
@@ -115,6 +127,9 @@ class GreeterTest(unittest.TestCase):
                                 self.fail(f"Expected {expected}, received {status}")
 
                             create = {"type": "create_session", "username": "myarch-test"}
+                            if not preset:
+                                wait_status(accepting=True, secret=False)
+                                call("submit", "myarch-test")
                             self.assertEqual(receive(), create)
                             wait_status(accent="#cbb8f4", transitioning=False)
                             replacement = palette.with_suffix(".tmp")

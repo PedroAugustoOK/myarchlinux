@@ -330,11 +330,11 @@ print(json.dumps(out))
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--labwc-root", type=Path, required=True)
-    parser.add_argument("--render-node", type=Path, default=Path("/dev/dri/renderD128"))
     parser.add_argument("--capture-dir", type=Path, help="save synthetic screenshots")
     parser.add_argument("--icons-root", type=Path, help="test folder overlays using the installed Colloid base")
     parser.add_argument("--private-bus", action="store_true", help=argparse.SUPPRESS)
-    options = parser.parse_args()
+    from probe_args import parse_options
+    options = parse_options(parser)
     if not options.private_bus:
         command = ["dbus-run-session", "--", sys.executable, __file__,
                    "--labwc-root", str(options.labwc_root.resolve()),

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def run(labwc_root, profile, trials, recorder=None, capture=None,
-        quickshell=Path("/usr/bin/quickshell"), require_matched_qt=False, panels_only=False):
+        quickshell=Path("/usr/bin/quickshell"), require_matched_qt=False, panels_only=False, *, render_node):
     with tempfile.TemporaryDirectory(prefix="dr-", dir="/tmp") as temporary, ExitStack() as cleanup:
         base = Path(temporary)
         dirs = {key: base / name for key, name in {
@@ -73,7 +73,7 @@ def run(labwc_root, profile, trials, recorder=None, capture=None,
         start([str(labwc_root / "usr/bin/labwc")], "parent", {
             **env, "LD_LIBRARY_PATH": str(labwc_root / "usr/lib"), "WLR_BACKENDS": "headless",
             "WLR_HEADLESS_OUTPUTS": "1", "WLR_RENDERER": "gles2",
-            "WLR_RENDER_DRM_DEVICE": "/dev/dri/renderD128",
+            "WLR_RENDER_DRM_DEVICE": str(render_node),
         })
         parent = wait_for("private parent output", event_path)
         config = base / "hyprland.lua"
@@ -184,10 +184,11 @@ if __name__ == "__main__":
     parser.add_argument("--quickshell", type=Path, default=Path("/usr/bin/quickshell"))
     parser.add_argument("--require-matched-qt", action="store_true")
     parser.add_argument("--panels-only", action="store_true", help="alternate Wi-Fi and Bluetooth instead of launching apps")
-    args = parser.parse_args()
+    from probe_args import parse_options
+    args = parse_options(parser)
     if bool(args.recorder) != bool(args.capture) or (args.capture and args.capture.exists()):
         parser.error("--recorder and a new --capture file must be specified together")
     if args.panels_only and args.recorder:
         parser.error("--panels-only cannot be combined with --recorder")
     run(args.labwc_root, args.profile, args.trials, args.recorder, args.capture,
-        args.quickshell.resolve(), args.require_matched_qt, args.panels_only)
+        args.quickshell.resolve(), args.require_matched_qt, args.panels_only, render_node=args.render_node)

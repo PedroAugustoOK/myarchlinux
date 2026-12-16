@@ -89,6 +89,7 @@ def battery(bus):
     if end is not None:
         result.update(chargeDevice=native, chargeMinimum=30, limit=end < 100, end=end)
     elif obj and item.get("ChargeThresholdSupported"):
+        result["upowerSlot"] = native if re.fullmatch(r"BAT[0-9]+", native) else "system"
         result["limit"] = bool(item["ChargeThresholdEnabled"])
         end = int(item.get("ChargeEndThreshold", 0))
         if 0 < end <= 100:
@@ -106,13 +107,27 @@ def notify(message):
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def charge_control(data):
+    if "chargeDevice" in data:
+        return "samsung:" + data["chargeDevice"]
+    if "upowerSlot" in data:
+        return "upower:" + data["upowerSlot"]
+    return None
+
+
+def charging_once(state, data):
+    # An unscoped legacy flag must never start a write on another controller.
+    control = charge_control(data)
+    return control is not None and state.get("once") == control
+
+
 def automatic(state, data):
     """Derive transitions without inferring the power source from charge rate."""
     low = data.get("state") == 2 and data.get("percent", 100) <= 10
     alert = low and not state.get("low")
     if low or data.get("state") in (1, 4) or data.get("percent", 0) > 12:
         state["low"] = low
-    restore = state.get("once") and (data.get("source") == "battery"
+    restore = charging_once(state, data) and (data.get("source") == "battery"
                                      or data.get("state") == 4 or data.get("percent") == 100)
     return alert, restore
 
@@ -210,7 +225,7 @@ class Service:
             resume = saved if saved and saved < 100 else 80
             target = resume if restore or not data["limit"] else 100
         elif initial and saved is not None:
-            target = 100 if self.state.get("once") else saved
+            target = 100 if charging_once(self.state, data) else saved
         else:
             return
         if target != data["end"]:
@@ -223,7 +238,7 @@ class Service:
             preferences[native] = saved if action == "once" else target
             self.state["charge"] = preferences
         if restore or action in ("limit", "once") or action.startswith("charge:"):
-            self.state["once"] = action == "once"
+            self.state["once"] = charge_control(data) if action == "once" else False
 
     def refresh(self, action=""):
         self.error = ""
@@ -290,13 +305,13 @@ class Service:
                 enable = bool(restore or (action == "limit" and not data["limit"]))
                 device.EnableChargeThreshold(enable, dbus_interface=UP + ".Device", timeout=5)
                 confirmed, _ = battery(self.bus)
-                if confirmed.get("limit") != enable:
+                if confirmed.get("limit") != enable or charge_control(confirmed) != charge_control(data):
                     raise ValueError()
                 data.update(confirmed)
-                self.state["once"] = not enable and action == "once"
+                self.state["once"] = charge_control(data) if action == "once" else False
         except (dbus.DBusException, KeyError, ValueError, OSError, subprocess.SubprocessError):
             self.error = "Confira a bateria e a permissão de carga"
-        data["once"] = bool(self.state.get("once"))
+        data["once"] = charging_once(self.state, data)
         try:
             obj = self.bus.get_object(PP, "/net/hadess/PowerProfiles")
             props = properties(obj, PP)
@@ -304,10 +319,11 @@ class Service:
             data["profile"] = props["ActiveProfile"]
             if "source" in data:
                 desired = action if action in KNOWN else None
-                if not desired and self.previous != data["source"]:
-                    desired = self.state.get(data["source"])
                 if desired and desired not in data["profiles"]:
                     raise ValueError()
+                if not desired and self.previous != data["source"]:
+                    # A replacement profile provider may expose a smaller set.
+                    desired = self.state.get(data["source"])
                 if desired in data["profiles"]:
                     obj.Set(PP, "ActiveProfile", dbus.String(desired), dbus_interface=dbus.PROPERTIES_IFACE, timeout=4)
                     data["profile"] = properties(obj, PP)["ActiveProfile"]

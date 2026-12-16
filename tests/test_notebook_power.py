@@ -23,13 +23,21 @@ class NotebookPower(unittest.TestCase):
         for level in (9, 11, 10):
             data["percent"] = level
             self.assertFalse(power.automatic(state, data)[0])
-        state["once"] = True
+        data["upowerSlot"] = "BAT1"
+        state["once"] = "upower:BAT1"
         data.update(source="ac", state=1, percent=81)
         self.assertFalse(power.automatic(state, data)[1])
         data["state"] = 4
         self.assertTrue(power.automatic(state, data)[1])
         data.update(source="battery", state=2, percent=9)
         self.assertEqual(power.automatic(state, data), (True, True))
+
+    def test_once_never_restores_on_a_different_controller(self):
+        data = dict(source="battery", state=2, percent=65, upowerSlot="BAT0")
+        for other in (True, "samsung:BAT0", "upower:BAT1"):
+            self.assertFalse(power.automatic({"once": other}, data)[1])
+        self.assertTrue(power.automatic({"once": "upower:BAT0"}, data)[1])
+        self.assertFalse(power.charging_once({"once": "upower:BAT0"}, {}))
 
     def test_failed_lock_prevents_sleep(self):
         with patch.object(power, "notify"), patch.object(power.subprocess, "run") as lock, \
@@ -67,7 +75,7 @@ class NotebookPower(unittest.TestCase):
     def test_profiles_follow_source_and_one_time_charge_restores(self):
         from types import SimpleNamespace
 
-        status = dict(source="ac", lid=False, percent=85, state=1, limit=True, end=80)
+        status = dict(source="ac", lid=False, percent=85, state=1, limit=True, end=80, upowerSlot="BAT1")
         device = Mock()
         device.EnableChargeThreshold.side_effect = lambda flag, **kw: status.update(limit=flag)
         props = dict(Profiles=[dict(Profile=item) for item in power.KNOWN], ActiveProfile="balanced")
@@ -85,6 +93,15 @@ class NotebookPower(unittest.TestCase):
                 patch.object(power, "CONFIG", Path(folder)/"idle.json"), patch("builtins.print"), \
                 patch.object(power, "battery", return_value=(status, device)), \
                 patch.object(power, "properties", return_value=props):
+            service.state["ac"] = "performance"
+            props["Profiles"].pop()
+            service.refresh()
+            self.assertEqual(service.error, "")
+            profiles.Set.assert_not_called()
+            service.refresh("performance")
+            self.assertTrue(service.error)
+            profiles.Set.assert_not_called()
+            props["Profiles"].append(dict(Profile="performance"))
             service.refresh("performance")
             self.assertEqual(service.state["ac"], "performance")
             service.refresh("once")
@@ -134,6 +151,12 @@ class NotebookPower(unittest.TestCase):
             self.assertIsNone(power.adjustable_threshold("BAT0"))
             with self.assertRaises(ValueError):
                 apply(["BAT0", "75"])
+            # Paired attributes alone do not prove a compatible write policy.
+            (supply / "charge_control_start_threshold").write_text("75")
+            self.assertIsNone(power.adjustable_threshold("BAT0"))
+            with self.assertRaises(ValueError):
+                apply(["BAT0", "70"])
+            self.assertEqual(end.read_text(), "100")
             (supply / "extensions/samsung-galaxybook").symlink_to(supply)
             for args in (["BAT0", "29"], ["BAT0", "101"], ["../BAT0", "80"], ["BAT0", "-1"], ["BAT0"]):
                 with self.assertRaises(ValueError):

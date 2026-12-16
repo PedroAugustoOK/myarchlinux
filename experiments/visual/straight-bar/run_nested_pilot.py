@@ -35,7 +35,7 @@ def parent_socket():
             path = Path(os.environ["XDG_RUNTIME_DIR"]) / path
         if path.is_absolute() and path.is_socket():
             return path
-    raise RuntimeError("A local Wayland window is required. Run this from a terminal on the Omarchy desktop.")
+    raise RuntimeError("A local Wayland window is required. Run this from a terminal in a Wayland desktop session.")
 
 
 def check_dependencies():
@@ -184,13 +184,11 @@ def main():
         return sandbox_main(sys.argv[1])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="check prerequisites without opening a window")
-    parser.add_argument("--render-node", type=Path, default=Path("/dev/dri/renderD128"))
-    options = parser.parse_args()
+    from render_node import parse_options
+    options = parse_options(parser)
     socket = parent_socket()
     check_dependencies()
-    node = options.render_node.resolve()
-    if node.parent != Path("/dev/dri") or not node.name.startswith("renderD") or not node.is_char_device():
-        raise RuntimeError(f"Invalid render node: {node}. Select a /dev/dri/renderD* device with --render-node.")
+    node = options.render_node
     mode = "check" if options.check else "run"
     return subprocess.call(sandbox_command(socket, node, mode))
 

@@ -8,8 +8,8 @@ from pathlib import Path
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--labwc-root', required=True, type=Path)
-parser.add_argument('--render-node', default='/dev/dri/renderD128')
-args = parser.parse_args()
+from probe_args import parse_options
+args = parse_options(parser)
 protocol = Path(__file__).parent / 'protocols/wlr-virtual-pointer-unstable-v1.xml'
 with tempfile.TemporaryDirectory(prefix='smart-select-') as d:
     root=Path(d); runtime=root/'run'; runtime.mkdir(mode=0o700)
@@ -39,7 +39,7 @@ int main(int argc,char **argv) {
  zwlr_virtual_pointer_v1_destroy(p); zwlr_virtual_pointer_manager_v1_destroy(manager); wl_display_disconnect(d); return 0;
 }''')
     subprocess.run(['cc','-D_DEFAULT_SOURCE','-o',str(root/'pointer'),str(root/'pointer.c'),str(root/'virtual.c'),'-lwayland-client'],check=True)
-    env={**os.environ,'HOME':d,'XDG_CONFIG_HOME':str(root/'config'),'XDG_RUNTIME_DIR':str(runtime),'DBUS_SESSION_BUS_ADDRESS':'unix:path='+d+'/none','DBUS_SYSTEM_BUS_ADDRESS':'unix:path='+d+'/none','LD_LIBRARY_PATH':str(args.labwc_root / 'usr/lib'),'WLR_BACKENDS':'headless','WLR_HEADLESS_OUTPUTS':'1','WLR_RENDERER':'gles2','WLR_RENDER_DRM_DEVICE':args.render_node}
+    env={**os.environ,'HOME':d,'XDG_CONFIG_HOME':str(root/'config'),'XDG_RUNTIME_DIR':str(runtime),'DBUS_SESSION_BUS_ADDRESS':'unix:path='+d+'/none','DBUS_SYSTEM_BUS_ADDRESS':'unix:path='+d+'/none','LD_LIBRARY_PATH':str(args.labwc_root / 'usr/lib'),'WLR_BACKENDS':'headless','WLR_HEADLESS_OUTPUTS':'1','WLR_RENDERER':'gles2','WLR_RENDER_DRM_DEVICE':str(args.render_node)}
     compositor=subprocess.Popen([str(args.labwc_root / 'usr/bin/labwc')],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         for _ in range(100):

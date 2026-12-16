@@ -126,6 +126,6 @@ def run(labwc_root, render_node):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--labwc-root", type=Path, required=True)
-    parser.add_argument("--render-node", type=Path, default=Path("/dev/dri/renderD128"))
-    options = parser.parse_args()
+    from probe_args import parse_options
+    options = parse_options(parser)
     run(options.labwc_root.resolve(), options.render_node.resolve())

@@ -200,8 +200,8 @@ if __name__ == "__main__":
     else:
         parser = argparse.ArgumentParser(description=__doc__)
         parser.add_argument("--labwc-root", type=Path, help="root of an extracted Labwc dependency tree")
-        parser.add_argument("--render-node", type=Path, default=Path("/dev/dri/renderD128"))
         try:
-            sys.exit(run_in_namespace(parser.parse_args()))
+            from probe_args import parse_options
+            sys.exit(run_in_namespace(parse_options(parser)))
         except ValueError as error:
             parser.error(str(error))
