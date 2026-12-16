@@ -6,9 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-**Immediate priority:** [Notebook portability](docs/project/current-task.md) for the move from
-Galaxy Book2 to ThinkPad T14 Gen 5 AMD. Resume the keyring pilot separately
-after establishing the development environment.
+**Next priority** is the [clean Arch handoff](docs/project/machine-handoff.md)
+on the ThinkPad T14 Gen 5 AMD. The [portability audit](docs/audits/2026-12-16-notebook-portability.md)
+verified Git reconstruction of 197 selected Galaxy Book2 files. Run
+`python -B tools/check-portability.py` on the new machine before setup.
+Physical acceptance and the later keyring pilot remain open.
 
 - **Disposable security integration.** The [Arch VM pilot](docs/audits/2026-12-15-disposable-login-and-luks.md)
   verified greetd password login with a protected default Login collection,
@@ -19,7 +21,7 @@ after establishing the development environment.
   compares the supplied Omarchy studies with the notebook and reproduces
   both synthetic labs.
 
-- **Reviewed shell on the notebook.** The `e31883a` rollout is the
+- **Reviewed shell on the Galaxy Book2.** The `e31883a` rollout is the
   installed baseline, with a selective corner-style update in 11 QML
   files. The [active round](docs/project/current-task.md) records the live
   checks and rollback snapshot. The owner previously verified household

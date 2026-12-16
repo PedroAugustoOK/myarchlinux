@@ -1,6 +1,8 @@
 # Clean Arch reinstall and MyArch recovery
 
-Recover the project from the GitHub tag `pre-arch-reinstall-2026-12-08`.
+For the current move, use the [machine handoff](machine-handoff.md) on
+`main`. This earlier recovery record uses the historical GitHub tag
+`pre-arch-reinstall-2026-12-08`.
 The repository contains the straight-bar source and references, Island
 research, accepted system decisions, scripts, verification and handoff.
 The personal backup has a separate destination outside the notebook.

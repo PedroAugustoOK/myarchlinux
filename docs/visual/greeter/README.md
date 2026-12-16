@@ -39,7 +39,11 @@ See the [theme guide](../straight-bar/themes/theme-system.md).
 The installed greetd daemon starts the root-owned runtime under
 `/usr/local/share/myarchlinux/experiments/visual/greeter/` in Cage on tty3.
 The [example](../../../experiments/visual/greeter/greetd.toml.example) is for
-a separate VT trial. The greeter needs Quickshell, Cage, greetd, Hyprland and
+a separate VT trial. It prompts for the account and inherits the keyboard
+defaults. For a local preset, review `MYARCH_GREETER_USER`, `XKB_DEFAULT_LAYOUT`
+and `XKB_DEFAULT_MODEL` in the command's environment. The `greeter` service
+account remains separate. The installed Galaxy Book2 has explicit settings
+for the login account and Brazilian keyboard. The greeter needs Quickshell, Cage, greetd, Hyprland and
 the system IBM Plex Sans family. See the [typography guide](../../project/typography.md).
 
 Run the shared view without a login service or power commands.

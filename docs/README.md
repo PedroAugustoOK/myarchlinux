@@ -3,7 +3,7 @@
 | Area | Location and purpose |
 |---|---|
 | Current direction | [Project state](../PROJECT_STATE.md), [active round](project/current-task.md), [roadmap](../ROADMAP.md) and [design scope](decisions/0003-straight-bar-design-scope.md). |
-| Clean reinstall | [Private backup, recovery tag and first-boot handoff](project/arch-reinstall.md). |
+| Clean reinstall | [Clean Arch machine handoff](project/machine-handoff.md), [portability findings](audits/2026-12-16-notebook-portability.md) and [earlier reinstall](project/arch-reinstall.md). |
 | Credential storage and disk encryption | [Reference studies and notebook inventory](audits/2026-12-15-keyring-and-encryption-study.md), [disposable Arch integration and recovery](audits/2026-12-15-disposable-login-and-luks.md). |
 | Hyprland | [Layered configuration, shortcuts, application choices and recovery](project/hyprland-configuration.md). |
 | Straight-bar design | [Owner-supplied visual references](visual/straight-bar/README.md) and the [Qt preview](../README.md#run-the-straight-bar-preview). Panel and bar QML are in [the straight-bar experiment](../experiments/visual/straight-bar). |

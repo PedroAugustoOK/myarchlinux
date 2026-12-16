@@ -9,6 +9,21 @@ With several system batteries it uses the aggregate and omits charge controls.
 A desktop without a battery keeps available profiles in the keyboard and menu panel.
 Use Left and Right to focus an available profile and Enter or Space to apply it.
 
+## Moving between machines
+
+Start with fresh local state. Keep the old `power.json` in the private
+backup. The current adapter scopes a one-time request to its controller
+and battery slot (or the system UPower fallback). This cannot distinguish
+two machines with the same controller and slot. A legacy boolean has no
+controller identity and cannot authorize a one-time restoration. End any
+pending full-charge override and verify the intended limit before upgrading
+or rolling back. The Samsung slider still restores a saved percentage per
+slot. A saved profile unavailable from the new provider leaves its current
+profile unchanged. An explicit unsupported selection reports an error.
+
+On the ThinkPad, inspect the [hardware inventory](machine-handoff.md) and
+UPower capabilities first. Leave the optional Samsung helper uninstalled.
+
 ## Charge controls
 
 - On an adjustable battery, drag the slider or press Tab and use the arrow keys. Changes settle for 200 ms after input. At 100% the cap is off. The shell reads back the driver value and stores confirmed choices per battery slot in the power state file. The adapter restores the choice on startup. It does not continuously override other power tools.

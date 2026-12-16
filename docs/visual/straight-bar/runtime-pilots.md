@@ -101,8 +101,11 @@ window or press Ctrl+C in the launch terminal to end the pilot.
 
 The runner expects Hyprland with Lua configuration support, Quickshell, Qt 6
 Quick and Controls, Python PyGObject with GioUnix, Bubblewrap, and `unshare`.
-It uses `/dev/dri/renderD128` by default. Use `--render-node` on both
-commands if the parent compositor uses a different render node.
+The pilot and the seven DRM-based scripts in `tests/wayland` select the
+only accessible render character device. With multiple accessible nodes,
+supply `--render-node` on both commands for the intended device. With none,
+check the driver and seat permissions. The [inventory](../../project/machine-handoff.md)
+lists accessible nodes without opening a graphics context.
 
 The runner uses the parent Wayland socket to display the nested window.
 Within the namespace it uses a temporary home, its own Wayland and Hyprland

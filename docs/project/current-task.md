@@ -1,9 +1,12 @@
 # Current task — Notebook portability and development handoff
 
 - **Round** `notebook-portability`
-- **Status** Authorized
+- **Status** Completed for the source audit and Git recovery. Physical acceptance pending.
 - **Comparison base** `6df71c4` on `main`
-- **Next action** Codex audits the deployed and versioned hardware assumptions before the ThinkPad handoff.
+- **Published plan** `a6b4132`, clean-install scope `5ccd585`
+- **Implementation** `ca6c68e` and `2cc39fb` on `main`
+- **Delivery** The commit publishing this review and the [clean Arch handoff](machine-handoff.md).
+- **Next action** After the owner boots the ThinkPad and clones `main`, Codex runs `python -B tools/check-portability.py` there, verifies console, Git and network access, and plans the first target-specific setup from the gaps. Keep the keyring pilot separate.
 
 ## Owner instruction and authorization
 
@@ -30,6 +33,35 @@ Arch host. Review the diff, run the repository suite and record limitations.
 No live deployment, boot changes, migration of personal data or hardware
 writes. Verify reconstruction of the selectively deployed session from Git
 for a clean Arch install. Physical target acceptance requires the new host.
+
+## Result and review
+
+The [portability audit](../audits/2026-12-16-notebook-portability.md)
+separates the old account, keyboard and monitor overrides from reusable
+defaults and the restricted Samsung charge helper. The greeter example
+accepts manual accounts, private graphics probes select accessible render
+nodes, and power restoration checks the controller and available profiles.
+No installed configuration changed. The ThinkPad has not been inspected.
+
+On the Galaxy Book2, the inventory ran without elevation. A fresh GitHub
+clone updated to `2cc39fb` reproduced the bytes and owner execute bits of
+197 selected installed files from Git alone. The first comparison exposed
+three script mode differences, corrected in the staging tool. This is a
+comparison tree. System installation and personal data recovery remain
+separate. Review against `6df71c4` found no need to widen firmware access.
+
+`python -m unittest discover -s tests -v` ran 184 cases in a private export
+during implementation. Three Minflair-dependent checks skipped and three
+failed. The two previously recorded Island failures were
+`test_notification_child_focus_on_resize` and `test_bounds_and_text_limits`.
+The AMD fixture had retained an Intel package label. Replacing that label
+with Tdie made the Tctl preference test pass. Both straight-bar suites
+passed (104 and 26 Qt cases). The full run preceded the additional unbound
+PCI test and final fixture correction. A fresh-clone rerun at `2cc39fb`
+passed all 23 focused tests in test_portability, test_greeter,
+test_notebook_power, test_system_metrics and test_straight_bar_backlight.
+Shell syntax, eight graphics command help checks and whitespace checks
+passed. No live Wayland or firmware operations were exercised.
 
 # Previous round — Disposable login and encrypted storage integration
 

@@ -8,6 +8,9 @@ index the owner's previews and the established visual direction. The
 [Island laboratory](experiments/visual/preview/README.md) is retained for
 learning Quickshell and QML.
 
+For a new notebook, start with the [clean Arch handoff](docs/project/machine-handoff.md)
+and run `python -B tools/check-portability.py` from the clone.
+
 ## Run the straight-bar preview
 
 From the repository root in a graphical session with Qt 6 Quick and Controls installed, run:
