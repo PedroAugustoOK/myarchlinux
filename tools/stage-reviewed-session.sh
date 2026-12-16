@@ -2,6 +2,7 @@
 # Rebuild the December 15 notebook session from published sources for comparison.
 # No root, deployment, user settings, old themes or generated files.
 set -euo pipefail
+umask 077
 cd -- "$(dirname -- "$0")/.."
 base=e31883a9cc9dfd413327b23af282dc373c4e9298
 geometry=7db477989fd4ff435713bf7e8e493cf9362950e1
@@ -24,4 +25,6 @@ for revision in "$geometry" "$selector"; do
         ":(exclude)$bar/tests" ":(exclude)$bar/main.qml" \
         | (cd "$stage" && git apply -)
 done
+# The reviewed installation also marked these three scripts executable.
+chmod u+x "$stage/$bar"/{theme_catalog.py,shortcut_inventory.py,appearance/generate_theme_catalog.py}
 printf '%s\n' "$stage"

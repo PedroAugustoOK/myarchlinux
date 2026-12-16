@@ -57,6 +57,7 @@ class MetricsTest(unittest.TestCase):
     def test_amd_sensors_and_nonzero_drm_index(self):
         hwmon = self.sysfs / 'class/hwmon'
         self.write(hwmon / 'hwmon0/name', 'k10temp')
+        self.write(hwmon / 'hwmon0/temp1_label', 'Tdie')
         self.write(hwmon / 'hwmon0/temp2_label', 'Tctl')
         self.write(hwmon / 'hwmon0/temp2_input', '51100')
         self.write(hwmon / 'hwmon7/name', 'amdgpu')
