@@ -4,6 +4,10 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Development phases
 
+**Immediate priority:** [Notebook portability](docs/project/current-task.md) for the move from
+Galaxy Book2 to ThinkPad T14 Gen 5 AMD. Resume the keyring pilot separately
+after establishing the development environment.
+
 1. **Minflair reverse engineering — learning reference:** use the inspected source and behavior to study Quickshell and QML.
 2. **Island Visual v1 — learning laboratory:** the preserved preview has experimental coverage of all eleven named panels. The [visual specification](docs/visual/minflair-visual-specification.md#current-island-visual-v1-evidence) summarizes the measured contracts and open review choices. The quality gate remains open.
 3. **Project-owned Quickshell design — updated owner references:** the [December redesign](docs/visual/straight-bar/redesign-2026-12/README.md) maps all nine new reference images to current surfaces, notes fixture-only controls and records remaining differences. The [complete design index](docs/visual/straight-bar/completion/README.md) maps the broader set and shortcuts. Review uses the [standalone Qt preview](README.md#run-the-straight-bar-preview). The [first visual coherence pass](docs/visual/straight-bar/visual-coherence.md) covers the bar, central and session menus, shared controls and representative windows. Owner review and the remaining window styles are open.

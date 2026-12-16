@@ -1,4 +1,32 @@
-# Current task — Disposable login and encrypted storage integration
+# Current task — Notebook portability and development handoff
+
+- **Round** `notebook-portability`
+- **Status** Authorized
+- **Comparison base** `6df71c4` on `main`
+- **Next action** Codex audits the deployed and versioned hardware assumptions before the ThinkPad handoff.
+
+## Owner instruction and authorization
+
+> temos uma tarefa de última hora para fazer.
+>
+> Vou trocar de notebook agora, precisaremos continuar nosso desenvolvimento em um thinkpad t14 gen 5 amd.
+>
+> Precisamos ver o que em nosso sistema pode estar hardcoded para o galaxybook2. Vamos precisar deixar perfeito para rodar em qualquer maquina.
+
+## Plan
+
+Prioritize the machine change ahead of the notebook keyring pilot. Inspect
+versioned runtime code, relevant local defaults and deployment assumptions
+read-only. Distinguish hardware capabilities, personal overrides, test data
+and historical evidence. Address reproducible portability gaps in the
+repository, preserve safe fallbacks and exercise representative Samsung,
+AMD/ThinkPad and missing-device cases in isolation. Provide a repeatable
+read-only check and recovery guidance for resuming development on another
+Arch host. Review the diff, run the repository suite and record limitations.
+No live deployment, boot changes, migration of personal data or hardware
+writes. Physical target acceptance requires the new host.
+
+# Previous round — Disposable login and encrypted storage integration
 
 - **Round** `disposable-login-and-encrypted-storage`
 - **Status** Login and LUKS2 recovery validated in a disposable Arch VM.

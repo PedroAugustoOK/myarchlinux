@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+**Immediate priority:** [Notebook portability](docs/project/current-task.md) for the move from
+Galaxy Book2 to ThinkPad T14 Gen 5 AMD. Resume the keyring pilot separately
+after establishing the development environment.
+
 - **Disposable security integration.** The [Arch VM pilot](docs/audits/2026-12-15-disposable-login-and-luks.md)
   verified greetd password login with a protected default Login collection,
   cold boots from a LUKS2 root, and header and file recovery on a virtual
