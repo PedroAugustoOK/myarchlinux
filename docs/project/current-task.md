@@ -1,10 +1,11 @@
 # Current task — Disposable login and encrypted storage integration
 
 - **Round** `disposable-login-and-encrypted-storage`
-- **Status** Authorized integration and validation in disposable Arch environments.
+- **Status** Login and LUKS2 recovery validated in a disposable Arch VM.
 - **Comparison base** `3f46fe6` on `main`
-- **Published plan** The commit publishing this plan on `main`.
-- **Next action** Build an isolated Arch guest and exercise the real greetd PAM and LUKS2 recovery paths.
+- **Published plan** `700a331` on `main`
+- **Delivery** The commit publishing the fixtures and result on `main`.
+- **Next action** Prepare a reversible notebook keyring pilot by checking the existing collection, the effective greetd policy and console recovery.
 
 ## Owner instruction and authorization
 
@@ -25,6 +26,26 @@ guest boot, filesystem unlock and recovery from notebook acceptance.
 Keep the integration and scripts scoped to disposable data. Record the
 candidate PAM policy, dependencies, evidence and remaining acceptance in
 the repository. The installed notebook remains outside deployment scope.
+
+## Result and review
+
+The [integration audit](../audits/2026-12-15-disposable-login-and-luks.md)
+records the dedicated PAM service, the guest construction and the four
+completed QEMU phases. The daily UEFI boot rejected an invalid disk
+credential and started Arch from the mapped root. The real greetd daemon
+rejected an incorrect account password. Two valid logins unlocked the
+default Login collection and recovered the same libsecret item with
+different provider processes. The valid login also worked with the optional
+keyring module removed in the VM. A separate boot used the recovery
+credential. On a cloned image, a header and file from the independent
+encrypted backup restored access and the original file checksum.
+
+Shell syntax, Python and TOML parsing, and whitespace checks passed. The
+repository suite ran 178 tests in a temporary export of `700a331`. Both
+straight-bar checks passed, the two historical Island notification failures
+recurred, and three tests were skipped. The integration scripts were
+exercised separately in the guest. Notebook packages, PAM and storage were
+outside the deployment scope.
 
 # Previous round — Keyring and disk encryption study
 

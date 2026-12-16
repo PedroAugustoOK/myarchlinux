@@ -13,11 +13,11 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
-The [keyring and disk encryption audit](docs/audits/2026-12-15-keyring-and-encryption-study.md)
-reproduced the synthetic collection and header recovery results. Next,
-verify greetd and a protected default Login collection together in a
-disposable Arch login. A separate UEFI virtual machine can validate LUKS2
-boot and recovery for a fresh installation.
+The [disposable Arch pilot](docs/audits/2026-12-15-disposable-login-and-luks.md)
+verified greetd with a protected default Login collection, LUKS2 cold boots
+with independent credentials, and recovery on a virtual copy. Prepare a
+reversible notebook keyring pilot as a separate round. Physical credential
+and boot acceptance, signed boot and any storage migration remain open.
 
 The owner selected IBM Plex Mono for the shell design. The first
 [redesign pass](docs/visual/straight-bar/redesign-sequence.md) covers the

@@ -1,0 +1,11 @@
+[terminal]
+vt = 1
+
+[general]
+source_profile = false
+service = "myarch-keyring"
+
+[default_session]
+command = "/usr/bin/python /opt/myarch-security/keyring.py greeter"
+user = "greeter"
+service = "greetd"
