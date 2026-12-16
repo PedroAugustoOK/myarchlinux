@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+- **Keyring and disk encryption study.** The [audit](docs/audits/2026-12-15-keyring-and-encryption-study.md)
+  compares the supplied Omarchy studies with the notebook and reproduces
+  both synthetic labs. The next proposed pilot tests a password login and
+  protected Login collection with greetd in a disposable Arch environment.
+
 - **Reviewed shell on the notebook.** The `e31883a` rollout is the
   installed baseline, with a selective corner-style update in 11 QML
   files. The [active round](docs/project/current-task.md) records the live

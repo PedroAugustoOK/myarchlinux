@@ -1,10 +1,11 @@
 # Current task — Keyring and disk encryption study
 
 - **Round** `keyring-and-encryption-study`
-- **Status** Authorized read-only audit and isolated verification.
+- **Status** Notebook inventory and both synthetic studies verified.
 - **Comparison base** `bab5b7a` on `main`
-- **Published plan** The commit publishing this plan on `main`.
-- **Next action** Compare the supplied studies with the notebook's login and storage layers.
+- **Published plan** `089fa1b` on `main`
+- **Delivery** The commit publishing the audit and results on `main`.
+- **Next action** Test a password login through greetd with a protected, default Login collection in a disposable Arch environment.
 
 ## Owner instruction and authorization
 
@@ -24,6 +25,31 @@ Review the sandbox boundaries and repeat the synthetic tests where the
 required tools can be isolated. Publish a sanitized audit with the source
 revision, reproducible observations, candidate acceptance criteria and the
 next bounded step. Keep live migration and boot design as separate proposals.
+
+## Result and review
+
+The [audit](../audits/2026-12-15-keyring-and-encryption-study.md) maps the
+notebook's greetd login, passive service discovery and storage checks to
+the supplied Omarchy reference. The inputs stayed in Downloads. The public
+record contains the commands and observations needed for the next pilot
+without publishing credential data or raw host records.
+
+Both labs passed syntax checks. The LUKS2 laboratory matched all five
+expected keyslot and passphrase states. All four keyring cases matched
+the supplied JSON after binding the verified Arch daemon and libraries
+from temporary storage into the private sandbox. The keyring laboratory
+exercised the daemon directly. It leaves greetd PAM and application
+credential integration open. The storage laboratory leaves boot,
+backup restoration and notebook migration open.
+
+The repository suite ran 178 tests in a temporary export of `089fa1b`.
+Three tests were skipped. It reproduced the known Island failures in
+`test_notification_child_focus_on_resize` and `test_bounds_and_text_limits`.
+The straight-bar surface matrix passed. The straight-bar offscreen preview
+reached the runner's 30-second deadline with no failed Qt assertion in the
+partial output. A focused rerun with a temporary 60-second diagnostic
+deadline passed all 104 Qt cases in 30.3 seconds. No runtime source or
+test code changed in this round.
 
 # Previous round — Notebook corner style rollout
 

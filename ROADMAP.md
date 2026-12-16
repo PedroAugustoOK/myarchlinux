@@ -13,6 +13,12 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Defect register
 
+The [keyring and disk encryption audit](docs/audits/2026-12-15-keyring-and-encryption-study.md)
+reproduced the synthetic collection and header recovery results. Next,
+verify greetd and a protected default Login collection together in a
+disposable Arch login. A separate UEFI virtual machine can validate LUKS2
+boot and recovery for a fresh installation.
+
 The owner selected IBM Plex Mono for the shell design. The first
 [redesign pass](docs/visual/straight-bar/redesign-sequence.md) covers the
 launcher, bar and Wi-Fi in the preview and on the notebook. The owner verified

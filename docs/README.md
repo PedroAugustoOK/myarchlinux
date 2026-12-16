@@ -4,6 +4,7 @@
 |---|---|
 | Current direction | [Project state](../PROJECT_STATE.md), [active round](project/current-task.md), [roadmap](../ROADMAP.md) and [design scope](decisions/0003-straight-bar-design-scope.md). |
 | Clean reinstall | [Private backup, recovery tag and first-boot handoff](project/arch-reinstall.md). |
+| Credential storage and disk encryption | [Omarchy studies, notebook inventory and isolated recovery tests](audits/2026-12-15-keyring-and-encryption-study.md). |
 | Hyprland | [Layered configuration, shortcuts, application choices and recovery](project/hyprland-configuration.md). |
 | Straight-bar design | [Owner-supplied visual references](visual/straight-bar/README.md) and the [Qt preview](../README.md#run-the-straight-bar-preview). Panel and bar QML are in [the straight-bar experiment](../experiments/visual/straight-bar). |
 | Design handbook | [Shell patterns, illustrated references and theme authoring](design/README.md). |
