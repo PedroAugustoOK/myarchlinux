@@ -1,0 +1,94 @@
+# ThinkPad keyring and storage readiness
+
+Baseline `ce535e4`, local plan `5f91f46`. The owner supplied two ZIPs under
+Downloads/Cripto. Both passed ZIP integrity checks. Each includes one
+report, one Python collector, one shell lab and one JSON evidence file.
+These are reference studies. No recovery media, disk image or backup was
+part of either archive. The [initial comparison](2026-12-15-keyring-and-encryption-study.md)
+and [disposable Arch pilot](2026-12-15-disposable-login-and-luks.md) remain
+the earlier evidence. No collector ran on the ThinkPad.
+
+## Reproduction
+
+Reviewed the two scripts and ran Bash syntax checks before isolated
+execution. Both used an unprivileged account, private Bubblewrap namespaces,
+temporary storage and generated credentials. Compared parsed output with
+each archive's `laboratorio` records.
+
+- The stock cryptography lab matched all five records with cryptsetup
+  2.8.9. It created a temporary 48 MiB file and two copies with no host
+  block devices, mounts or mappings. Only A worked initially, then both
+  credentials, then only B. Restoring the earlier header to a copy
+  reauthorized A. Restoring the later one to another copy authorized B.
+  This tests header recovery only.
+- Fetched Arch GNOME Keyring 51.1 and GCR 3.41.2 into private staging.
+  Verified detached signatures with gpgv against the distributed Arch
+  keyring and checked signer fingerprints against its revocation list.
+  For this test only, exposed the extracted daemon and its GCK and GCR
+  libraries read-only under a private path. Adjusted the host executable
+  precheck, private search paths and absent D-Bus configuration directory.
+  Kept the four scenarios, private buses and assertions unchanged.
+  All four records matched. The text collection retained a literal test
+  marker. The protected Login collection did not. A pre-existing text
+  default still received new writes after Login creation. Switching the
+  alias changed the destination of later writes and left old items in
+  place. This lab exercises the daemon directly, outside PAM.
+
+## Login preflight and rollback
+
+The active greetd 0.10.3 service reads `/etc/greetd/myarch.toml` on tty3.
+The stock PAM chain includes system-local-login, system-login and
+system-auth. The inspected stack lacks GNOME Keyring hooks. libsecret
+was present. The provider package was absent. The session bus listed no
+owned or activatable Secret Service and the standard user keyring
+directories were absent. No credential contents were read. The independent
+tty1 getty was active and enabled. A physical console login remains untested.
+
+A private candidate used the [guest PAM rules](../../experiments/integration/security/greetd-keyring.pam)
+in a separate `myarch-keyring` service. The candidate sets
+`general.service` to that service and pins `default_session.service` to
+`greetd` for the greeter. Parsed TOML equality after removing these two
+settings verified the original session command, account, terminal and
+all remaining settings. Retained the host's profile behavior. The stock
+PAM services stay unchanged. The two optional hooks use the existing
+login password and start the daemon through PAM.
+[GNOME Keyring PAM integration](https://wiki.gnome.org/Projects/GnomeKeyring/Pam)
+
+Before deployment, recheck the host and provider state, preserve the
+greetd configuration and service selection, and verify the package
+transaction. The Arch package's install hook globally enables a user
+socket. This affects future sessions. Record the previous socket state.
+Install the PAM service first and switch the greetd configuration last.
+Avoid restarting the active graphical session. After the next fresh
+greetd start and password login, confirm the default alias is Login
+and already unlocked without a second prompt. Use a disposable item
+across sessions. Check browser, Flatpak and NetworkManager separately.
+The proposed hooks do not change the password-change stack. A password
+change after enrollment needs a separate keyring synchronization check.
+
+For rollback from tty1, restore the saved original TOML before retiring
+the added PAM service. Use a planned fresh start after saving work.
+Review user socket state and package consumers before any removal.
+Preserve user collections. Do not create a passwordless default.
+
+## Storage boundary
+
+The root and home Btrfs subvolumes resolve directly to the same internal
+partition. The EFI mount is FAT. The active swap device is zram. The
+booted manager is systemd-boot. Firmware reported Secure Boot disabled.
+No independent backup or rescue medium was verified. The earlier VM used
+ext4 and its test credentials and KDF costs apply only to that lab.
+
+1. Preserve local commits, uncommitted work, user data, the keyring,
+   required system configuration and boot files in a protected external
+   backup. Verify a restore on separate storage and compare checksums.
+2. Independently boot a rescue medium on this ThinkPad and verify keyboard,
+   storage visibility, Btrfs and LUKS2 support, and access to the backup.
+3. Rehearse the actual Btrfs layout, early unlock, systemd-boot entries and
+   fallback in disposable media. Check independent daily and recovery
+   unlocks, a rejected credential, cold boots and a protected header
+   restore on a copy. Rehearse a failed boot update and rollback.
+4. Decide the physical migration method and obtain explicit approval for
+   its data-loss risks only after these checks. Do not reuse a password
+   exposed in conversation. Protect earlier header copies as sensitive
+   authorization material. [cryptsetup precautions](https://man.archlinux.org/man/cryptsetup-reencrypt.8.en)

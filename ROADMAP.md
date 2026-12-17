@@ -33,8 +33,9 @@ the notebook. Verify Flatpak discovery after the next graphical login.
 
 The [disposable Arch pilot](docs/audits/2026-12-15-disposable-login-and-luks.md)
 verified greetd with a protected default Login collection, LUKS2 cold boots
-with independent credentials, and recovery on a virtual copy. Prepare a
-reversible notebook keyring pilot as a separate round. Physical credential
+with independent credentials, and recovery on a virtual copy. The [ThinkPad preflight](docs/audits/2026-12-16-thinkpad-security-readiness.md)
+validated a private greetd configuration. Confirm the physical keyring
+pilot scope before changing the login path. Physical credential
 and boot acceptance, signed boot and any storage migration remain open.
 
 The owner selected IBM Plex Mono for the shell design. The first

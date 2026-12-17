@@ -2,8 +2,10 @@
 
 - **Round** `thinkpad-security-readiness`
 - **Comparison base** Local main `ce535e4`. Remote main `b8840d2`.
-- **Status** Local plan under the publication hold.
-- **Next action** Check the supplied studies, compare isolated results and prepare a reversible keyring pilot. Keep physical device acceptance from the last round open.
+- **Status** Local review complete. The physical login change awaits the owner's scope decision.
+- **Local plan** `5f91f46`. Publication remains on hold.
+- **Delivery** Local commit recording the readiness checks.
+- **Next action** Confirm whether the owner wants the staged approach applied to greetd. If approved, recheck the PAM path and provider state and back up the current configuration before installation. Physical device acceptance remains open.
 
 ## Owner instruction and scope
 
@@ -22,6 +24,15 @@ Validate the candidate greetd configuration against the installed settings
 in staging. Record recovery and the separate LUKS2 requirements. Confirm
 the intended login scope with the owner before changing PAM. No access to
 stored credentials, real disk operations, service restart or publication.
+
+## Result and review
+
+The [ThinkPad readiness report](../audits/2026-12-16-thinkpad-security-readiness.md)
+records both ZIP reviews, the five LUKS2 and four keyring matches and
+the staged TOML comparison. No provider, login, storage or boot changes
+were made. The console service is available. Physical login and backup
+recovery still need validation. The prior VM results do not validate
+this Btrfs installation. Remote main was read at `b8840d2`. No push.
 
 # Previous round — Complete the ThinkPad migration repairs
 

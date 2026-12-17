@@ -27,6 +27,11 @@ below refer to the Galaxy Book2. Keep the keyring pilot separate.
   13.1.0-1 is installed. Both combined upgrades and the diff menu were
   verified in the saved and effective configuration. AUR lookup passed.
 
+- **ThinkPad security readiness.** Both [supplied labs](docs/audits/2026-12-16-thinkpad-security-readiness.md)
+  matched all nine reference cases. The private login candidate preserved
+  the existing greeter settings. Keyring deployment awaits scope confirmation.
+  Btrfs storage migration needs independent rescue and restore evidence.
+
 - **Disposable security integration.** The [Arch VM pilot](docs/audits/2026-12-15-disposable-login-and-luks.md)
   verified greetd password login with a protected default Login collection,
   cold boots from a LUKS2 root, and header and file recovery on a virtual
