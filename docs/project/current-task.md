@@ -1,4 +1,40 @@
-# Current task — ThinkPad clean Arch inventory
+# Current task — Persistent ThinkPad graphical login
+
+- **Round** `thinkpad-graphical-login`
+- **Comparison base** `cceaee8` on local main. Last remote main `b8840d2`.
+- **Status** Planned locally under the owner's publication hold.
+- **Next action** Inspect and test the login stack before enabling it.
+
+## Owner instruction and authorization
+
+> reiniciei e caí de novo no tty, o que falta configurar?
+
+> termine de configurar tudo que falta parra podermos continuar o desenvolvimento do sistema.
+
+> Manter os commits locais por enquanto
+
+## Plan
+
+Complete the missing graphical login and development session after the
+console trial. Install greetd and Cage, review the actual systemd and
+PAM defaults, address the Quickshell build warning using the previous
+Arch rebuild procedure where possible and check portal startup. Stage
+the tested session revision and greeter as root-owned files. Preserve
+tty1, select tty3 and the Brazilian layout, use the local account preset
+with password authentication, and connect the existing palette adapter.
+Verify isolated greeter, configuration, permissions, runtime and package
+checks. Test the real greeter separately from tty1, then enable graphical
+startup if verified. Do not reboot, submit credentials to the greeter,
+change keyring, firmware, disk or network policy, or publish.
+Record recovery, acceptance limits and the exact next check.
+
+Keep the packaged configuration and snapshots before replacing defaults.
+If the greeter fails before a desktop login, return to tty1, disable and
+stop greetd, restore the saved config and service overrides, reload
+systemd and use the existing `~/m` fallback. Do not stop an authenticated
+desktop or remove packages as a rollback shortcut.
+
+# Previous round — ThinkPad clean Arch inventory
 
 - **Round** `thinkpad-first-boot`
 - **Comparison base** `b8840d2` on `main`
