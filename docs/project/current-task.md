@@ -1,4 +1,29 @@
-# Current task — Complete the ThinkPad migration repairs
+# Current task — ThinkPad keyring and storage readiness
+
+- **Round** `thinkpad-security-readiness`
+- **Comparison base** Local main `ce535e4`. Remote main `b8840d2`.
+- **Status** Local plan under the publication hold.
+- **Next action** Check the supplied studies, compare isolated results and prepare a reversible keyring pilot. Keep physical device acceptance from the last round open.
+
+## Owner instruction and scope
+
+> a criptografia e keyring já estão implementados?
+
+> deixei em downloads o qye será necessário
+
+> Manter os commits locais por enquanto
+
+## Plan
+
+Check both archives and review the supplied lab code. Use only disposable
+test data and compare results with the supplied JSON. Check the actual
+provider, login policy, recovery console, storage and boot prerequisites.
+Validate the candidate greetd configuration against the installed settings
+in staging. Record recovery and the separate LUKS2 requirements. Confirm
+the intended login scope with the owner before changing PAM. No access to
+stored credentials, real disk operations, service restart or publication.
+
+# Previous round — Complete the ThinkPad migration repairs
 
 - **Round** `thinkpad-migration-repairs`
 - **Comparison base** `b3e7da0`. Remote main remains at `b8840d2`.
