@@ -1,4 +1,26 @@
-# Current task — Restore yay on the ThinkPad
+# Current task — ThinkPad migration audit
+
+- **Round** `thinkpad-migration-audit`
+- **Comparison base** `7c7be2c` on local main. Remote main `b8840d2`.
+- **Status** Planned locally under the owner's publication hold.
+- **Next action** Check the running session and installed consumers.
+
+## Owner instruction and authorization
+
+> verifique o mais pode estar quebrado
+
+> Manter os commits locais por enquanto
+
+## Plan
+
+Audit the migrated notebook read-only. Check the installed session against
+Git, services, packages, effective shortcut targets, integration dependencies
+and development tools. Exercise repository tests with private state.
+Distinguish reproduced failures, missing prerequisites, optional differences
+and physical checks. Record evidence and prioritized next steps. Do not
+install, change settings, trigger hardware actions or publish.
+
+# Previous round — Restore yay on the ThinkPad
 
 - **Round** `thinkpad-yay`
 - **Comparison base** `0ace799` on local main. Remote main remains at `b8840d2`.
