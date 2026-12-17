@@ -2,16 +2,18 @@
 
 - **Round** `thinkpad-security-readiness`
 - **Comparison base** Local main `ce535e4`. Remote main `b8840d2`.
-- **Status** Local review complete. The physical login change awaits the owner's scope decision.
+- **Status** Owner authorized the login change after the local review at `08d222b`.
 - **Local plan** `5f91f46`. Publication remains on hold.
 - **Delivery** Local commit recording the readiness checks.
-- **Next action** Confirm whether the owner wants the staged approach applied to greetd. If approved, recheck the PAM path and provider state and back up the current configuration before installation. Physical device acceptance remains open.
+- **Next action** Recheck the PAM path and provider state, back up the configuration and apply the reviewed optional greetd integration. Physical device acceptance remains open.
 
 ## Owner instruction and scope
 
 > a criptografia e keyring já estão implementados?
 
 > deixei em downloads o qye será necessário
+
+> Configurar o GNOME Keyring no login e preparar o plano do LUKS2 sem modificar o disco
 
 > Manter os commits locais por enquanto
 
@@ -24,6 +26,16 @@ Validate the candidate greetd configuration against the installed settings
 in staging. Record recovery and the separate LUKS2 requirements. Confirm
 the intended login scope with the owner before changing PAM. No access to
 stored credentials, real disk operations, service restart or publication.
+
+## Authorized deployment
+
+Follow the [preflight and rollback](../audits/2026-12-16-thinkpad-security-readiness.md#login-preflight-and-rollback).
+Install the reviewed Arch provider and GCR, then the separate optional
+PAM service and the tested service selection. Keep the greeter and
+console on their stock paths. Validate files, inclusion order, socket
+and rescue path. Avoid restarting the active session or creating a
+collection outside a fresh password login. Leave disk encryption at the
+planning stage and keep all commits local.
 
 ## Result and review
 
