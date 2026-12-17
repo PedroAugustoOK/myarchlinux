@@ -1,4 +1,36 @@
-# Current task — ThinkPad migration audit
+# Current task — Complete the ThinkPad migration repairs
+
+- **Round** `thinkpad-migration-repairs`
+- **Comparison base** `b3e7da0`. Remote main remains at `b8840d2`.
+- **Status** Planned locally under the publication hold.
+- **Next action** Back up affected user settings and restore the audited paths.
+
+## Owner instruction and authorization
+
+> arrume tudo, você tem permissão para fazer tudo.
+
+> Manter os commits locais por enquanto
+
+## Plan
+
+Repair the [migration audit](../audits/2026-12-16-thinkpad-migration-audit.md)
+findings. Review and install the missing desktop, capture, playback and
+Flatpak requirements. Recover Omasnap, Omaview, Colloid and per-user
+artwork from reviewed sources with their license boundaries. Restore
+terminal, browser and file manager integration, repository Git identity,
+the pinned Quickshell MCP and project LazyVim setup. Resolve the music
+role with the owner or use a reversible local player default. Investigate
+and fix the isolated Island regressions without changing the active bar.
+
+Preserve originals and working configuration before changes. Avoid
+unrelated upgrades, live screen recording, credential changes, session
+interruption and remote publication. Validate package files, role and
+helper resolution, isolated launches, themes, development tools and the
+test suite. Record remaining physical checks and recovery. Restore only
+changed configuration from its private backup if a trial fails. Review
+package consumers before any rollback. Keep the previous login path.
+
+# Previous round — ThinkPad migration audit
 
 - **Round** `thinkpad-migration-audit`
 - **Comparison base** `7c7be2c` on local main. Remote main `b8840d2`.
