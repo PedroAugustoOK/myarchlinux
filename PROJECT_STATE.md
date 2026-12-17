@@ -15,6 +15,10 @@ restart. Physical input and audio review remain open. Keep tty1 for recovery.
 Continue from local main under the publication hold. Older deployments
 below refer to the Galaxy Book2. Keep the keyring pilot separate.
 
+- **ThinkPad package management.** [yay](docs/project/arch-reinstall.md#install-and-configure-yay)
+  13.1.0-1 is installed. Both combined upgrades and the diff menu were
+  verified in the saved and effective configuration. AUR lookup passed.
+
 - **Disposable security integration.** The [Arch VM pilot](docs/audits/2026-12-15-disposable-login-and-luks.md)
   verified greetd password login with a protected default Login collection,
   cold boots from a LUKS2 root, and header and file recovery on a virtual

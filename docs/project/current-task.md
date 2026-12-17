@@ -2,8 +2,10 @@
 
 - **Round** `thinkpad-yay`
 - **Comparison base** `0ace799` on local main. Remote main remains at `b8840d2`.
-- **Status** Planned locally under the owner's publication hold.
-- **Next action** Review the AUR recipe and build dependencies.
+- **Local plan** `8722cef`. Publication remains on hold by owner request.
+- **Status** Installed, configured and verified on the ThinkPad.
+- **Delivery** The local commit recording this review.
+- **Next action** Resume the physical shortcut, TrackPoint, touchpad and audio checks in the installed session.
 
 ## Owner instruction and authorization
 
@@ -23,6 +25,32 @@ the normal account, preserving any prior settings. Verify the installed
 version, package files, persisted and effective options and an AUR query.
 Record recovery and resume physical device checks. No unrelated upgrades
 or remote publication.
+
+## Result, review and recovery
+
+The local checkout lacked yay, Go and a yay configuration. Git and
+base-devel were present. Reviewed the AUR PKGBUILD and .SRCINFO at
+`a856562dc26bb1ea060e167983cd22ca6bcac9ec` and the verified upstream
+Makefile. The recipe declares GPL-3.0-or-later, pacman greater than 6.1
+and Git, with Go 1.26 or later for the build. Pacman installed Go
+2:1.27.5-1 as a build dependency. The normal account ran
+`makepkg --verifysource` and `makepkg -C` in a private build directory.
+The source SHA-256 matched. Reviewed the package contents and confirmed
+there was no install script. Tested both preferences with private XDG
+directories before installing only the main yay 13.1.0-1 package.
+
+The [documented save command](arch-reinstall.md#install-and-configure-yay)
+set both flags in the new user configuration. Both default to true in
+this version. A fresh `yay -Pg` and the saved JSON independently reported
+true for each. Interactive Bash found /usr/bin/yay. The version check
+reported libalpm 16.0.1, `pacman -Qk yay go` reported zero missing files,
+and `yay -Si --aur yay` returned 13.1.0-1. No upgrade was run.
+
+Review against `0ace799` found no need for shell or PATH changes. To
+return to package defaults, preserve later changes before moving the
+new config.json aside. This version retains both options by default.
+Check installed consumers and the package log before any future removal.
+Keep the unpublished local history.
 
 # Previous round — Persistent ThinkPad graphical login
 
