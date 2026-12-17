@@ -1,5 +1,20 @@
 # Neovim IDE and MyArch themes
 
+## ThinkPad console migration
+
+The [first graphical login](../audits/2026-12-16-thinkpad-graphical-login.md)
+uses a small development profile on Arch Neovim 0.13.0. It installs
+[minimal.lua](../../config/nvim/minimal.lua) as `~/.config/nvim/init.lua`
+alongside `colors/myarch.lua` and `lua/myarch/theme.lua` from the same
+configuration tree. The theme watches the active palette. Native Neovim
+LSP starts the installed Qt 6 qmlls for QML files. A temporary profile
+test verifies server initialization, file type and colorscheme.
+Super+Shift+N resolves the MyArch editor desktop entry in Foot.
+
+The full LazyVim setup below describes the earlier notebook. The minimal
+profile does not bootstrap plugins or install the optional language tools.
+Preserve the active user profile before switching to the full configuration.
+
 ## Choice and sources
 
 The owner requested a themed IDE and supplied `NEOVIM_OMARCHY.md` in Downloads

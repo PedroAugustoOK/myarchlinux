@@ -4,13 +4,13 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Development phases
 
-**ThinkPad T14 Gen 5 AMD** reached a [live MyArch session](docs/audits/2026-12-16-thinkpad-first-boot.md#live-trial)
-from the console. Use `~/m` to relaunch after exiting. Physical input,
-audio and scale acceptance are next. Check the Quickshell Qt build
-mismatch and portal registration warning before adopting graphical login.
-Resume from local `main` while publication is on hold by owner direction.
-Earlier notebook deployments below refer to the Galaxy Book2.
-Keep the keyring pilot separate.
+**ThinkPad T14 Gen 5 AMD** now has [persistent graphical login](docs/audits/2026-12-16-thinkpad-graphical-login.md).
+The live greetd session on tty3 passed the installed bar check. Quickshell
+was rebuilt for Qt 6.12.1. The [minimal editor](docs/project/neovim.md#thinkpad-console-migration)
+opened QML with an initialized language server. Confirm the first cold boot,
+portal availability and physical device behavior. Keep tty1 for recovery.
+Continue from local main under the publication hold. Older deployments
+below refer to the Galaxy Book2. Keep the keyring pilot separate.
 
 1. **Minflair reverse engineering — learning reference:** use the inspected source and behavior to study Quickshell and QML.
 2. **Island Visual v1 — learning laboratory:** the preserved preview has experimental coverage of all eleven named panels. The [visual specification](docs/visual/minflair-visual-specification.md#current-island-visual-v1-evidence) summarizes the measured contracts and open review choices. The quality gate remains open.

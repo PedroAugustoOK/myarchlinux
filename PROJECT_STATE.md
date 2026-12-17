@@ -6,13 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-**ThinkPad T14 Gen 5 AMD** reached a [live MyArch session](docs/audits/2026-12-16-thinkpad-first-boot.md#live-trial)
-from the console. Use `~/m` to relaunch after exiting. Physical input,
-audio and scale acceptance are next. Check the Quickshell Qt build
-mismatch and portal registration warning before adopting graphical login.
-Resume from local `main` while publication is on hold by owner direction.
-Earlier notebook deployments below refer to the Galaxy Book2.
-Keep the keyring pilot separate.
+**ThinkPad T14 Gen 5 AMD** now has [persistent graphical login](docs/audits/2026-12-16-thinkpad-graphical-login.md).
+The live greetd session on tty3 passed the installed bar check. Quickshell
+was rebuilt for Qt 6.12.1. The [minimal editor](docs/project/neovim.md#thinkpad-console-migration)
+opened QML with an initialized language server. Confirm the first cold boot,
+portal availability and physical device behavior. Keep tty1 for recovery.
+Continue from local main under the publication hold. Older deployments
+below refer to the Galaxy Book2. Keep the keyring pilot separate.
 
 - **Disposable security integration.** The [Arch VM pilot](docs/audits/2026-12-15-disposable-login-and-luks.md)
   verified greetd password login with a protected default Login collection,

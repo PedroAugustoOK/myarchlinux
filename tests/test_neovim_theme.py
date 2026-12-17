@@ -16,6 +16,33 @@ SHELL = CONFIG.parents[1] / "experiments/visual/straight-bar"
 
 @unittest.skipUnless(shutil.which("nvim"), "Neovim is not installed")
 class NeovimThemeTest(unittest.TestCase):
+    @unittest.skipUnless(os.access("/usr/lib/qt6/bin/qmlls", os.X_OK), "Qt QML server is unavailable")
+    def test_minimal_profile_opens_qml_without_plugins(self):
+        with tempfile.TemporaryDirectory(prefix="myarch-nvim-minimal-") as directory:
+            root = Path(directory)
+            config = root / "config/nvim"
+            for name in ("colors/myarch.lua", "lua/myarch/theme.lua"):
+                (config / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(CONFIG / name, config / name)
+            shutil.copyfile(CONFIG / "minimal.lua", config / "init.lua")
+            sample = root / "Panel.qml"
+            sample.write_text("import QtQuick\nItem {}\n")
+            (root / ".git").mkdir()
+            check = """
+            local ready = vim.wait(7000, function()
+              local client = vim.lsp.get_clients({ name = "qmlls", bufnr = 0 })[1]
+              return client and client.initialized
+            end)
+            if not ready or vim.g.colors_name ~= "myarch" or vim.bo.filetype ~= "qml" then
+              vim.cmd("cquit 1")
+            end
+            """
+            env = {"PATH": "/usr/bin:/bin", "HOME": directory, "XDG_CONFIG_HOME": str(root / "config")}
+            result = subprocess.run(["nvim", "-i", "NONE", "--headless", str(sample),
+                                     "+lua " + check, "+qa"], env=env, cwd=root,
+                                    text=True, capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_paired_themes_live_modes_and_text_contrast(self):
         sys.path.insert(0, str(SHELL))
         try:

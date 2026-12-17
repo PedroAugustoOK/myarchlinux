@@ -2,8 +2,10 @@
 
 - **Round** `thinkpad-graphical-login`
 - **Comparison base** `cceaee8` on local main. Last remote main `b8840d2`.
-- **Status** Planned locally under the owner's publication hold.
-- **Next action** Inspect and test the login stack before enabling it.
+- **Local plans** `281c446` and `bea4511`. The publication hold remains in effect.
+- **Status** Enabled and live Wayland login verified. First cold boot pending.
+- **Delivery** The local commit publishing this review and the login report.
+- **Next action** On the next normal boot, confirm that tty3 presents the login automatically. Verify the portal interfaces without a manual restart, physical shortcuts, TrackPoint, touchpad and audio. Keep the separate keyring pilot deferred.
 
 ## Owner instruction and authorization
 
@@ -43,6 +45,25 @@ use the repository palette with the installed QML server for a minimal
 development profile. Keep the separate network plugin bootstrap out of
 this login deployment. Preserve existing user files before changes.
 Verify the terminal, editor and QML tools in addition to the greeter.
+
+## Result and review
+
+The [deployment report](../audits/2026-12-16-thinkpad-graphical-login.md)
+records the package and service changes, installed runtime hashes, console
+recovery, tests and limitations. The bundled unit would conflict with tty1.
+The local override uses tty3. The active display manager is enabled, tty1
+is available and the Wayland login through greetd reached the installed
+bar. No reboot or PAM change was performed. The first cold boot remains
+an owner check.
+
+Review against `cceaee8` verified the root-owned session, package files,
+unit conflict, palette read and update, terminal config and QML server.
+The focused suite passed 65 cases plus five offscreen greeter view cases.
+The first nested compositor probe failed. Temporary Labwc provided a
+compatible private parent. The real portal needed one user-service restart
+after starting before the desktop. Settings now responds. The private
+test retained an application-ID warning. No screen sharing was tested.
+The remote was still at `b8840d2`. Preserve the unpublished local history.
 
 # Previous round — ThinkPad clean Arch inventory
 

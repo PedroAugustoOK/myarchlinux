@@ -26,6 +26,13 @@ until it covers the farthest screen corner. The animation takes 550 ms.
 The greeter then sends the MyArch Hyprland command to greetd and exits when
 greetd acknowledges the request. [Quickshell Greetd API](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Greetd/Greetd/).
 
+## ThinkPad deployment
+
+The [ThinkPad login report](../../audits/2026-12-16-thinkpad-graphical-login.md)
+records the local service override, root-owned session, live login and
+recovery. The ThinkPad uses tty3 with an account preset and Brazilian
+keyboard. The checked-in example remains a manual-account trial on tty2.
+
 ## Theme and deployment
 
 The greeter uses the last successfully applied palette from
