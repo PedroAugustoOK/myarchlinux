@@ -1,4 +1,30 @@
-# Current task — Persistent ThinkPad graphical login
+# Current task — Restore yay on the ThinkPad
+
+- **Round** `thinkpad-yay`
+- **Comparison base** `0ace799` on local main. Remote main remains at `b8840d2`.
+- **Status** Planned locally under the owner's publication hold.
+- **Next action** Review the AUR recipe and build dependencies.
+
+## Owner instruction and authorization
+
+> yay está configurado?
+
+> você tem permissões para fazer isso, arrume isso.
+
+> Manter os commits locais por enquanto
+
+## Plan
+
+Restore the [documented yay setup](arch-reinstall.md#install-and-configure-yay).
+Review the AUR recipe, license and build inputs, install missing build
+requirements and build as the normal user. Review the package before
+installing with pacman. Save combined upgrades and the diff menu for
+the normal account, preserving any prior settings. Verify the installed
+version, package files, persisted and effective options and an AUR query.
+Record recovery and resume physical device checks. No unrelated upgrades
+or remote publication.
+
+# Previous round — Persistent ThinkPad graphical login
 
 - **Round** `thinkpad-graphical-login`
 - **Comparison base** `cceaee8` on local main. Last remote main `b8840d2`.
