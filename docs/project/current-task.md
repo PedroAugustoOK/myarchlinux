@@ -1,4 +1,26 @@
-# Current task — Notebook portability and development handoff
+# Current task — ThinkPad clean Arch inventory
+
+- **Round** `thinkpad-first-boot`
+- **Comparison base** `b8840d2` on `main`
+- **Status** Prepared. GitHub HTTPS read succeeded but push authentication is unavailable.
+- **Next action** Complete the published handoff inventory and verify access before setup.
+
+## Owner instruction and authorization
+
+> estamos no thinkpad t14 gen5 amd, com arch linux instalado do zero. Vamos continuar a imigração.
+
+## Plan
+
+Resume the [clean Arch handoff](machine-handoff.md) at the inventory step.
+Check Git history and publication, DNS and network reachability, console
+and recovery evidence, visible hardware, drivers, packages and services
+without changing the system. Compare with the selected baseline and
+separate observed gaps from untested physical behavior. Verify the
+comparison tree and focused checks where available. Record a staged
+first setup proposal with recovery and explicit blockers. Leave package
+transactions, service changes, login, keyring and boot outside this check.
+
+# Previous round — Notebook portability and development handoff
 
 - **Round** `notebook-portability`
 - **Status** Completed for the source audit and Git recovery. Physical acceptance pending.
