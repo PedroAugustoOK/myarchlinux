@@ -57,6 +57,23 @@ class PortabilityTest(unittest.TestCase):
         gaps = check.package_gaps(report, {"intel-ucode", "mesa"})
         self.assertEqual(gaps["cpu"], ["amd-ucode"])
         self.assertEqual(gaps["amd_graphics"], ["linux-firmware-amdgpu"])
+        self.assertEqual(gaps["optional_amd_vulkan"], ["vulkan-radeon"])
+        self.assertFalse(check.package_gaps(report, {"vulkan-radeon"})["optional_amd_vulkan"])
+
+    def test_optional_integrations_on_a_partially_restored_desktop(self):
+        devices = check.hardware(self.root)
+        installed = {pkg for group in check.BASELINE.values() for pkg in group.split()}
+        self.assertFalse(any(check.package_gaps(devices, installed).values()))
+        missing = {"omasnap", "tesseract-data-por", "nautilus", "playerctl",
+                   "flatpak", "pyright", "ttf-dejavu"}
+        gaps = check.package_gaps(devices, installed - missing)
+        self.assertEqual({group: names for group, names in gaps.items() if names}, {
+            "optional_capture": ["omasnap", "tesseract-data-por"],
+            "optional_desktop": ["nautilus", "playerctl"],
+            "optional_package_sources": ["flatpak"],
+            "optional_editor": ["pyright"],
+            "optional_lab_fonts": ["ttf-dejavu"],
+        })
 
     def test_minimal_host_and_intel_cpu(self):
         report = check.hardware(self.root)
@@ -67,6 +84,7 @@ class PortabilityTest(unittest.TestCase):
         gaps = check.package_gaps(check.hardware(self.root), set())
         self.assertEqual(gaps["cpu"], ["intel-ucode"])
         self.assertNotIn("amd_graphics", gaps)
+        self.assertNotIn("optional_amd_vulkan", gaps)
 
     def test_unbound_amd_graphics_is_separate_from_cpu_vendor(self):
         self.write("proc/cpuinfo", "vendor_id : GenuineIntel")

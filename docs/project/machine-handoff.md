@@ -52,6 +52,11 @@ credential contents are requested in the report. Review it before sharing.
   A null result means the pacman query failed. Alternative providers and
   optional features need review. Installed packages alone cannot establish
   active drivers, firmware loading, service ownership or Qt compatibility.
+  Optional groups include the ThinkPad capture tools, desktop integrations,
+  package sources, full editor tools, lab fonts and Vulkan on AMD graphics.
+  Review the role resolver,
+  MIME handlers, per-user assets, plugin revisions, MCP environment and
+  actual playback separately. The music player is a personal choice.
 - `hardware` reports visible devices. No render node may reflect permissions
   or a missing driver. A PCI display can exist before graphics bind. Zero
   batteries, radios or backlights can be legitimate on a desktop. A threshold

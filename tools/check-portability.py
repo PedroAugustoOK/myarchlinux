@@ -17,6 +17,16 @@ BASELINE = {
                             "imagemagick grim slurp qt6-multimedia-ffmpeg",
     "optional_backlight": "brightnessctl",
     "optional_login": "greetd cage",
+    "optional_capture": "omasnap gpu-screen-recorder hyprpicker tesseract "
+                        "tesseract-data-por tesseract-data-eng",
+    "optional_desktop": "nautilus nautilus-python playerctl fastfetch omaview "
+                        "kimageformats qt6-imageformats",
+    "optional_package_sources": "yay flatpak",
+    "optional_editor": "neovim ripgrep fd fzf unzip shfmt ttf-jetbrains-mono-nerd "
+                       "tree-sitter-cli lua-language-server "
+                       "stylua pyright ruff python-debugpy vscode-json-languageserver "
+                       "yaml-language-server",
+    "optional_lab_fonts": "noto-fonts ttf-dejavu",
 }
 
 
@@ -74,6 +84,7 @@ def package_gaps(devices, installed):
         groups["cpu"] = devices["cpu"].lower() + "-ucode"
     if devices["amd_graphics"]:
         groups["amd_graphics"] = "linux-firmware-amdgpu mesa"
+        groups["optional_amd_vulkan"] = "vulkan-radeon"
     return {group: sorted(set(names.split()) - installed) for group, names in groups.items()}
 
 
