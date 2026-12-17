@@ -37,6 +37,15 @@ fallback. Keep tty1 available. Test privately where possible. Do not
 change login services, DNS, boot policy, keyring or charge thresholds.
 Record results, limitations and recovery before physical acceptance.
 
+### Live dependency follow-up
+
+The session opened, but the desktop theme failed, both wl-paste watchers
+failed to start and Qt reported the host portal unavailable. Complete the
+desktop transaction with GSettings desktop schemas, the Hyprland portal
+and the remaining handoff integrations for clipboard, notification and
+capture. Verify the live adapters and add regression coverage for the
+previously unlisted schemas and portal. Keep publication local.
+
 ## Publication instruction
 
 > Manter os commits locais por enquanto
