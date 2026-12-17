@@ -2,12 +2,17 @@
 
 - **Round** `thinkpad-migration-repairs`
 - **Comparison base** `b3e7da0`. Remote main remains at `b8840d2`.
-- **Status** Planned locally under the publication hold.
-- **Next action** Back up affected user settings and restore the audited paths.
+- **Local plan** `c08beb0` under the publication hold.
+- **Status** Host restoration in validation.
+- **Next action** Extend the read-only package inventory for the missed optional consumers and test with a synthetic inventory.
 
 ## Owner instruction and authorization
 
 > arrume tudo, você tem permissão para fazer tudo.
+
+For Super+Shift+M the owner selected
+
+> Spotifast (aur)
 
 > Manter os commits locais por enquanto
 
@@ -29,6 +34,12 @@ helper resolution, isolated launches, themes, development tools and the
 test suite. Record remaining physical checks and recovery. Restore only
 changed configuration from its private backup if a trial fails. Review
 package consumers before any rollback. Keep the previous login path.
+
+The audit reproduced gaps despite an empty package difference report.
+Add separate optional groups for the repaired capture, desktop, package
+management, editor and lab dependencies. Keep alternative providers and
+role selection under manual review. Test partial and complete inventories
+without touching the live desktop.
 
 # Previous round — ThinkPad migration audit
 
