@@ -46,6 +46,14 @@ and the remaining handoff integrations for clipboard, notification and
 capture. Verify the live adapters and add regression coverage for the
 previously unlisted schemas and portal. Keep publication local.
 
+### Clipboard test follow-up
+
+The isolated tests exposed a missing cliphist dependency and, after
+installation, mode 0644 for a synthetic history database under umask 0022.
+Enforce the existing 0600 test contract on creation with a child-only
+umask, exercise it under a permissive parent mask and rerun focused checks.
+No live database existed at inspection. Do not inspect clipboard contents.
+
 ## Publication instruction
 
 > Manter os commits locais por enquanto
