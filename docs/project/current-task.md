@@ -34,6 +34,16 @@ stop greetd, restore the saved config and service overrides, reload
 systemd and use the existing `~/m` fallback. Do not stop an authenticated
 desktop or remove packages as a rollback shortcut.
 
+## Development session detail
+
+Inspection found no Neovim and only the Hyprland backend for the installed
+hyprland/gtk portal preference. Restore the GTK fallback, project Foot
+settings, font selection and editor shortcut. Install Arch Neovim and
+use the repository palette with the installed QML server for a minimal
+development profile. Keep the separate network plugin bootstrap out of
+this login deployment. Preserve existing user files before changes.
+Verify the terminal, editor and QML tools in addition to the greeter.
+
 # Previous round — ThinkPad clean Arch inventory
 
 - **Round** `thinkpad-first-boot`
