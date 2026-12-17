@@ -4,11 +4,12 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 
 ## Development phases
 
-**Next priority** is the [clean Arch handoff](docs/project/machine-handoff.md)
-on the ThinkPad T14 Gen 5 AMD. The [portability audit](docs/audits/2026-12-16-notebook-portability.md)
-verified Git reconstruction of 197 selected Galaxy Book2 files. Run
-`python -B tools/check-portability.py` on the new machine before setup.
-Physical acceptance and the later keyring pilot remain open.
+**Next priority** is the [first graphical trial on the ThinkPad T14 Gen 5 AMD](docs/audits/2026-12-16-thinkpad-first-boot.md#proposed-first-graphical-trial).
+The clean Arch inventory found working Wi-Fi, AMD graphics bound and the
+expected comparison tree. Desktop packages and physical verification are
+pending. Resume from local `main` while publication is on hold by owner
+direction. Earlier notebook deployments below refer to the Galaxy Book2.
+Keep the keyring pilot separate.
 
 1. **Minflair reverse engineering — learning reference:** use the inspected source and behavior to study Quickshell and QML.
 2. **Island Visual v1 — learning laboratory:** the preserved preview has experimental coverage of all eleven named panels. The [visual specification](docs/visual/minflair-visual-specification.md#current-island-visual-v1-evidence) summarizes the measured contracts and open review choices. The quality gate remains open.

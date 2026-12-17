@@ -2,8 +2,10 @@
 
 - **Round** `thinkpad-first-boot`
 - **Comparison base** `b8840d2` on `main`
-- **Status** Prepared. GitHub HTTPS read succeeded but push authentication is unavailable.
-- **Next action** Complete the published handoff inventory and verify access before setup.
+- **Local plan** `8841c96`
+- **Status** Inventory complete. Desktop installation and physical trial pending.
+- **Delivery** Local commit recording this review. Publication deferred by owner request.
+- **Next action** Check whether the owner completed the [package transaction](../audits/2026-12-16-thinkpad-first-boot.md#proposed-first-graphical-trial) from a console. Repeat the inventory, verify Qt compatibility and rerun the skipped tests before the manual Hyprland trial.
 
 ## Owner instruction and authorization
 
@@ -19,6 +21,35 @@ separate observed gaps from untested physical behavior. Verify the
 comparison tree and focused checks where available. Record a staged
 first setup proposal with recovery and explicit blockers. Leave package
 transactions, service changes, login, keyring and boot outside this check.
+
+## Publication instruction
+
+> Manter os commits locais por enquanto
+
+The initial push failed because HTTPS credentials were unavailable.
+Remote `main` was last confirmed at `b8840d2`. The checkout lacked a Git
+identity, so these commits use the comparison commit's public noreply
+identity for each invocation only. Preserve this checkout. When publication
+resumes, verify identity and authentication and reconcile with remote main
+before pushing without force.
+
+## Result and review
+
+The [first boot report](../audits/2026-12-16-thinkpad-first-boot.md)
+records the device and service inventory, package resolution, checks and
+console recovery. The comparison tree matched the source audit counts.
+Local Wi-Fi, name resolution and Git reads worked. A tty1 login was visible.
+A second login, SSH recovery and physical input remain unverified. Keep the
+working resolver in place during the trial. No system settings changed.
+
+Thirty focused tests passed. Two greeter and two preview tests skipped
+because Quickshell and the Qt runner were unavailable. Local pacman
+metadata resolved the proposed packages. Sudo requires an interactive
+password. The agent did not install packages or launch a compositor.
+Review against `b8840d2` found that the default session starts the bar
+automatically and uses a US layout. The proposed temporary override keeps
+startup manual and allows a Brazilian keyboard check without copying the
+old machine's files. The graphical procedure has not run on this host.
 
 # Previous round — Notebook portability and development handoff
 
