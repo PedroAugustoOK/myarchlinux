@@ -15,13 +15,13 @@ passed after font restoration. Verify physical shortcuts and devices next,
 starting with Super+Shift+F and Super+Shift+M. Spotify registration and
 playback require the owner. Keep tty1 for recovery.
 Continue from local main under the publication hold. Older deployments
-below refer to the Galaxy Book2. Validate the keyring after a fresh password login.
+below refer to the Galaxy Book2.
 
 - **ThinkPad migration review.** The [audit](docs/audits/2026-12-16-thinkpad-migration-audit.md)
   exposed gaps in the package inventory. All 15 groups now report complete
   on this host. Private Wayland tests opened Nautilus, Spotifast and
-  Omaview and captured a synthetic display. The next graphical login
-  loads the personal Flatpak export paths.
+  Omaview and captured a synthetic display. After reboot the running bar
+  inherited both user and system Flatpak export paths.
 
 - **ThinkPad package management.** [yay](docs/project/arch-reinstall.md#install-and-configure-yay)
   13.1.0-1 is installed. Both combined upgrades and the diff menu were
@@ -29,8 +29,8 @@ below refer to the Galaxy Book2. Validate the keyring after a fresh password log
 
 - **ThinkPad security readiness.** Both [supplied labs](docs/audits/2026-12-16-thinkpad-security-readiness.md)
   matched all nine reference cases. GNOME Keyring is installed with a
-  dedicated greetd PAM service. Check the Login alias and lock state after
-  reboot. The previous session stayed open.
+  dedicated greetd PAM service. The [first reboot](docs/audits/2026-12-16-thinkpad-security-readiness.md#first-physical-login)
+  confirmed automatic unlock of the default Login collection.
   Btrfs storage migration needs independent rescue and restore evidence.
 
 - **Disposable security integration.** The [Arch VM pilot](docs/audits/2026-12-15-disposable-login-and-luks.md)

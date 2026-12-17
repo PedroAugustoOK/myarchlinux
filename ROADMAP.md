@@ -13,7 +13,7 @@ passed after font restoration. Verify physical shortcuts and devices next,
 starting with Super+Shift+F and Super+Shift+M. Spotify registration and
 playback require the owner. Keep tty1 for recovery.
 Continue from local main under the publication hold. Older deployments
-below refer to the Galaxy Book2. Verify the keyring on the next boot.
+below refer to the Galaxy Book2.
 
 1. **Minflair reverse engineering — learning reference:** use the inspected source and behavior to study Quickshell and QML.
 2. **Island Visual v1 — learning laboratory:** the preserved preview has experimental coverage of all eleven named panels. The [visual specification](docs/visual/minflair-visual-specification.md#current-island-visual-v1-evidence) summarizes the measured contracts and open review choices. The quality gate remains open.
@@ -29,14 +29,16 @@ identified missing desktop integrations and incomplete inventory coverage.
 The [repairs](docs/audits/2026-12-16-thinkpad-migration-repairs.md)
 verified Nautilus, Spotifast, Omaview and Omasnap in private Wayland.
 Confirm the physical shortcuts, media controls, playback and recording on
-the notebook. Verify Flatpak discovery after the next graphical login.
+the notebook. Both Flatpak export paths reached the bar after login.
+Check discovery with a real exported application when one is installed.
 
 The [disposable Arch pilot](docs/audits/2026-12-15-disposable-login-and-luks.md)
 verified greetd with a protected default Login collection, LUKS2 cold boots
 with independent credentials, and recovery on a virtual copy. The [ThinkPad preflight](docs/audits/2026-12-16-thinkpad-security-readiness.md)
 was followed by an approved GNOME Keyring deployment with optional
-greetd PAM hooks. Verify a fresh password login, the unlocked Login
-default and a synthetic item across sessions. Signed boot, independent
+greetd PAM hooks. The first physical login confirmed automatic unlock
+of the default Login collection. A synthetic item across physical
+sessions remains a separate check. Signed boot, independent
 rescue and restore tests and physical storage migration remain open.
 
 The owner selected IBM Plex Mono for the shell design. The first

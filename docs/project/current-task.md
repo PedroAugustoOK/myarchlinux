@@ -2,10 +2,10 @@
 
 - **Round** `thinkpad-security-readiness`
 - **Comparison base** Local main `ce535e4`. Remote main `b8840d2`.
-- **Status** Installed under local plan `7cf8e16`. Fresh login acceptance pending.
+- **Status** Fresh login and automatic unlock verified on the ThinkPad.
 - **Local plan** `5f91f46`. Publication remains on hold.
-- **Delivery** Readiness `08d222b` and the local commit recording the deployment.
-- **Next action** After the owner reboots and signs in with a password, check the Secret Service owner, default alias and Login lock state without reading stored items. Physical device acceptance remains open.
+- **Delivery** Readiness `08d222b`, deployment plan `7cf8e16`, installation `b545af6` and the local commit recording the reboot.
+- **Next action** Resume physical device checks with Super+Shift+F and Super+Shift+M. Keep the cross-session synthetic item test and storage recovery rehearsal separate.
 
 ## Owner instruction and scope
 
@@ -14,6 +14,8 @@
 > deixei em downloads o qye será necessário
 
 > Configurar o GNOME Keyring no login e preparar o plano do LUKS2 sem modificar o disco
+
+> reiniciei.
 
 > Manter os commits locais por enquanto
 
@@ -42,8 +44,8 @@ planning stage and keep all commits local.
 The [ThinkPad readiness report](../audits/2026-12-16-thinkpad-security-readiness.md)
 records both ZIP reviews, the five LUKS2 and four keyring matches and
 the staged TOML comparison. The initial review was read-only on the host.
-The console service is available. Physical login and backup
-recovery still need validation. The prior VM results do not validate
+The console service is available. Physical backup recovery
+still needs validation. The prior VM results do not validate
 this Btrfs installation. Remote main was read at `b8840d2`. No push.
 
 The [authorized deployment](../audits/2026-12-16-thinkpad-security-readiness.md#authorized-thinkpad-deployment)
@@ -53,6 +55,12 @@ the four isolated cases. The libpam load check confirmed scope, the two
 greeter cases passed both offscreen and with Cage, and package checks
 passed. The running session was preserved. The new login policy takes
 effect on a fresh greetd start. Disk encryption remains a plan only.
+
+At `b545af6` the [post-reboot check](../audits/2026-12-16-thinkpad-security-readiness.md#first-physical-login)
+confirmed the dedicated PAM session, the successful login unlock event,
+GNOME Keyring ownership and the unlocked Login default with activation
+disabled for the queries. No stored items were read or written. The
+live bar passed preflight and both service managers reported no failures.
 
 # Previous round — Complete the ThinkPad migration repairs
 

@@ -109,6 +109,28 @@ logged-in account and no session was interrupted.
   item's persistence across a second sign-in separately. Keep browser,
   network credentials and password-change policy outside this check.
 
+## First physical login
+
+Following the owner's reboot at `b545af6`, `loginctl show-session self`
+reported an active Wayland session on tty3 using `myarch-keyring`.
+The PAM file matched the reviewed rules and the current boot journal
+explicitly reported that PAM unlocked the login keyring. The independent
+tty1 getty remained active. The socket and daemon were active with zero
+daemon restarts. The keyring directory and Login file had modes 0700
+and 0600 respectively.
+
+An acquired-name query identified GNOME Keyring as the existing Secret
+Service owner. With `busctl --user --auto-start=no`, ReadAlias for
+`default` returned the Login collection. Its Locked property and the
+same property through the default alias were both false. No item
+enumeration, reads, writes, manual unlock or service restart occurred.
+Application-specific storage and a synthetic item across two physical
+logins remain separate checks. The LUKS2 plan is unchanged.
+
+The running bar inherited both Flatpak export paths. The live preflight
+passed, Quickshell owned notifications, Hyprland reported no configuration
+errors and both systemd managers listed no failed units.
+
 ## Storage boundary
 
 The root and home Btrfs subvolumes resolve directly to the same internal
