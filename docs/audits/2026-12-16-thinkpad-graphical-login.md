@@ -118,6 +118,20 @@ fresh boot directly into greetd, then check portal availability again.
 The original console stayed logged in for this work. End that session
 when finished if leaving the machine unattended.
 
+## Post-reboot verification
+
+The owner confirmed that the login screen appeared after reboot.
+At `7fa0351`, loginctl showed an active Wayland session through greetd
+on tty3. The enabled display manager reported zero restarts. The tty1
+getty remained active. Hyprland reported no configuration errors, both
+MyArch layers were present and the installed live preflight passed.
+
+The current boot journal showed one portal start and no stop. Both GTK
+and Hyprland backends were already active before inspection. FileChooser,
+Settings, Screenshot and ScreenCast were present and Settings ReadOne
+returned dark. No service restart was needed. PipeWire and WirePlumber
+were active. Physical audio, input and screen sharing remain untested.
+
 ## Recovery
 
 Return to tty1 with Ctrl+Alt+F1. Check `loginctl list-sessions` and save

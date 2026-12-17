@@ -3,9 +3,9 @@
 - **Round** `thinkpad-graphical-login`
 - **Comparison base** `cceaee8` on local main. Last remote main `b8840d2`.
 - **Local plans** `281c446` and `bea4511`. The publication hold remains in effect.
-- **Status** Enabled and live Wayland login verified. First cold boot pending.
-- **Delivery** The local commit publishing this review and the login report.
-- **Next action** On the next normal boot, confirm that tty3 presents the login automatically. Verify the portal interfaces without a manual restart, physical shortcuts, TrackPoint, touchpad and audio. Keep the separate keyring pilot deferred.
+- **Status** Graphical login confirmed after reboot. Wayland session and portal startup verified.
+- **Delivery** `7fa0351` and the local post-reboot review commit.
+- **Next action** Check physical shortcuts, TrackPoint, touchpad and audio in the installed session. Keep the separate keyring pilot deferred.
 
 ## Owner instruction and authorization
 
@@ -53,8 +53,7 @@ records the package and service changes, installed runtime hashes, console
 recovery, tests and limitations. The bundled unit would conflict with tty1.
 The local override uses tty3. The active display manager is enabled, tty1
 is available and the Wayland login through greetd reached the installed
-bar. No reboot or PAM change was performed. The first cold boot remains
-an owner check.
+bar. No reboot or PAM change was performed. The subsequent reboot check is recorded below.
 
 Review against `cceaee8` verified the root-owned session, package files,
 unit conflict, palette read and update, terminal config and QML server.
@@ -64,6 +63,15 @@ compatible private parent. The real portal needed one user-service restart
 after starting before the desktop. Settings now responds. The private
 test retained an application-ID warning. No screen sharing was tested.
 The remote was still at `b8840d2`. Preserve the unpublished local history.
+
+## Owner confirmation and post-reboot review
+
+> o reboot passou e caí na tela de login
+
+At `7fa0351`, the [post-reboot checks](../audits/2026-12-16-thinkpad-graphical-login.md#post-reboot-verification)
+confirmed the active Wayland login and both portal backends without manual
+intervention. No configuration change was needed. This closes the graphical
+startup check. Keep the remaining physical checks separate.
 
 # Previous round — ThinkPad clean Arch inventory
 

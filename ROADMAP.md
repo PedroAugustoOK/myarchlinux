@@ -7,8 +7,9 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 **ThinkPad T14 Gen 5 AMD** now has [persistent graphical login](docs/audits/2026-12-16-thinkpad-graphical-login.md).
 The live greetd session on tty3 passed the installed bar check. Quickshell
 was rebuilt for Qt 6.12.1. The [minimal editor](docs/project/neovim.md#thinkpad-console-migration)
-opened QML with an initialized language server. Confirm the first cold boot,
-portal availability and physical device behavior. Keep tty1 for recovery.
+opened QML with an initialized language server. The owner confirmed the
+login screen after reboot. Both portal backends started without a manual
+restart. Physical input and audio review remain open. Keep tty1 for recovery.
 Continue from local main under the publication hold. Older deployments
 below refer to the Galaxy Book2. Keep the keyring pilot separate.
 
