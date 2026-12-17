@@ -22,6 +22,21 @@ comparison tree and focused checks where available. Record a staged
 first setup proposal with recovery and explicit blockers. Leave package
 transactions, service changes, login, keyring and boot outside this check.
 
+## Desktop continuation plan
+
+> estamos no tty e eu não consigo copiar e rodar comando com facilidade, faça tudo você.
+
+The owner authorized the proposed desktop transaction and delegated the
+console steps. Keep credentials out of project records. Use the local
+commit workflow. Review the package resolution and run the full upgrade
+with the first graphical trial targets. Stop on unexpected replacements
+or removals. Check installed versions, runtime compatibility, Qt suites
+and greeter fixtures. Prepare a short, reversible console launcher using
+automatic output selection, the Brazilian keyboard trial and a terminal
+fallback. Keep tty1 available. Test privately where possible. Do not
+change login services, DNS, boot policy, keyring or charge thresholds.
+Record results, limitations and recovery before physical acceptance.
+
 ## Publication instruction
 
 > Manter os commits locais por enquanto
