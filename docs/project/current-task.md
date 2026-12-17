@@ -3,8 +3,9 @@
 - **Round** `thinkpad-migration-repairs`
 - **Comparison base** `b3e7da0`. Remote main remains at `b8840d2`.
 - **Local plan** `c08beb0` under the publication hold.
-- **Status** Host restoration in validation.
-- **Next action** Extend the read-only package inventory for the missed optional consumers and test with a synthetic inventory.
+- **Status** Host repairs verified locally. Physical acceptance remains open.
+- **Delivery** Inventory `bb7c49b` and the local commit recording this review.
+- **Next action** Confirm the physical Super+Shift+F and Super+Shift+M shortcuts with the owner, then check pointer input, audio and capture in the installed session.
 
 ## Owner instruction and authorization
 
@@ -40,6 +41,25 @@ Add separate optional groups for the repaired capture, desktop, package
 management, editor and lab dependencies. Keep alternative providers and
 role selection under manual review. Test partial and complete inventories
 without touching the live desktop.
+
+## Result, review and recovery
+
+The [repair record](../audits/2026-12-16-thinkpad-migration-repairs.md)
+covers the local packages, user configuration, consent boundaries and
+rollback. The owner selected Spotifast in the follow-up recorded in
+`d0c5926`. Explicit Nautilus launches corrected an activation that could
+exit successfully without opening a window. The private session verified
+two windows, the music and image roles, color selection and PNG capture.
+The Radeon Vulkan driver cleared an encoder probe error. The live bar
+passed preflight and reported nine applied theme adapters.
+
+The complete private run had 185 passes and three external Minflair skips.
+All four Qt suites passed. The package checker now detects optional gaps
+with a synthetic test. Reviewed its output against the host and checked
+role resolution separately. The full editor and MCP probes passed. Keep
+Spotify account consent with the owner and recheck Flatpak export paths
+on next login. Review the viewer's locale-sensitive assertions separately.
+Remote main was read at `b8840d2`. No push was attempted.
 
 # Previous round — ThinkPad migration audit
 

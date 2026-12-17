@@ -5,11 +5,13 @@ This is the concise phase plan and current defect register. See [PROJECT_STATE.m
 ## Development phases
 
 **ThinkPad T14 Gen 5 AMD** now has [persistent graphical login](docs/audits/2026-12-16-thinkpad-graphical-login.md).
-The live greetd session on tty3 passed the installed bar check. Quickshell
-was rebuilt for Qt 6.12.1. The [minimal editor](docs/project/neovim.md#thinkpad-console-migration)
-opened QML with an initialized language server. The owner confirmed the
-login screen after reboot. Both portal backends started without a manual
-restart. Physical input and audio review remain open. Keep tty1 for recovery.
+The owner confirmed the login screen after reboot. Both portals started
+and the installed Quickshell bar passed preflight. The [migration repairs](docs/audits/2026-12-16-thinkpad-migration-repairs.md)
+restored desktop roles, capture tools, appearance, Flatpak, the full
+LazyVim profile and Quickshell MCP. The Island notification regressions
+passed after font restoration. Verify physical shortcuts and devices next,
+starting with Super+Shift+F and Super+Shift+M. Spotify registration and
+playback require the owner. Keep tty1 for recovery.
 Continue from local main under the publication hold. Older deployments
 below refer to the Galaxy Book2. Keep the keyring pilot separate.
 
@@ -23,12 +25,11 @@ below refer to the Galaxy Book2. Keep the keyring pilot separate.
 ## Defect register
 
 The [ThinkPad audit](docs/audits/2026-12-16-thinkpad-migration-audit.md)
-confirmed a missing file manager and Print command. The proposed first
-repair covers the files role and the missing playback and capture tools.
-Omasnap needs a separate source review. Restore the Quickshell MCP
-environment for development and track Flatpak and appearance separately.
-The music default remains open. Six notification assertions in the Island
-lab failed on retest. Keep them separate from the installed bar checks.
+identified missing desktop integrations and incomplete inventory coverage.
+The [repairs](docs/audits/2026-12-16-thinkpad-migration-repairs.md)
+verified Nautilus, Spotifast, Omaview and Omasnap in private Wayland.
+Confirm the physical shortcuts, media controls, playback and recording on
+the notebook. Verify Flatpak discovery after the next graphical login.
 
 The [disposable Arch pilot](docs/audits/2026-12-15-disposable-login-and-luks.md)
 verified greetd with a protected default Login collection, LUKS2 cold boots
@@ -188,7 +189,7 @@ Statuses incorporate later updates to the historical audit; resolved means only 
 | [V32-03](docs/visual/island-tray-menu-experiment.md#v32-03-keyboard-navigation) | Tray keyboard navigation: **resolved in the synthetic preview** | P2 | Preserve the Qt key-event coverage. Compositor focus remains part of V32-04. |
 | [V32-04](docs/visual/island-visual-v1-audit.md) | Runtime host, layer-shell and multi-output: **partially validated in isolation** | P2 | The [straight bar](docs/audits/2026-12-04-straight-bar-wayland-host.md#two-virtual-outputs-and-fullscreen) passed reservation, focus, fullscreen and removal checks with two virtual outputs at scales 1 and 2. The [launcher IPC](docs/audits/2026-12-04-straight-bar-wayland-host.md#launcher-command-across-output-replacement) passed repeat output replacement checks. The [panel IPC](docs/audits/2026-12-04-straight-bar-wayland-host.md#keyboard-entry-for-status-panels) passed keyboard entry and focus recovery checks. Island host integration and physical outputs remain separate. |
 | [V32-05](docs/visual/island-system-usage-experiment.md#v32-05-selector-surfaces-and-popup-bounds) | System Usage selectors and icons: **resolved for the synthetic contract** | P2 | Keep popup bounds and lifecycle controls. Source SVG parity and whole-widget raster remain separate evidence. |
-| V35-01 | Historical Island compact focus test: **failing in the current offscreen environment** | P2 | `test_notification_child_focus_on_resize` also failed on the isolated `55c65fa` baseline. Diagnose independently; the prior geometry resolution does not establish this focus test on the current Qt environment. |
+| V35-01 | Historical Island compact focus test **passing on the ThinkPad** | P2 | `test_notification_child_focus_on_resize` previously failed on the isolated `55c65fa` baseline. All six notification regressions passed after [restoring fonts](docs/audits/2026-12-16-thinkpad-migration-repairs.md#verification-and-recovery). The specific font dependency remains unisolated. |
 | [V32-06](docs/visual/island-visual-v1-audit.md) | Palette and typography: **partially resolved** | P3 | Paired transient and history notification, Dashboard (including the profile and contribution headers), System Usage, tray, Launcher search and results, Clipboard rows, Wallpaper cards and search, Calendar, OSD and Music progress, metadata, badges and [transport states](docs/visual/island-control-music-experiment.md#paired-music-transport-appearance) sampled. The measured Music differences are ready for owner review. |
 
 ## Proposed sequence

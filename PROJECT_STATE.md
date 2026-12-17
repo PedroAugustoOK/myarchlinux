@@ -7,19 +7,21 @@ maps the design, tests and evidence.
 ## Current phase
 
 **ThinkPad T14 Gen 5 AMD** now has [persistent graphical login](docs/audits/2026-12-16-thinkpad-graphical-login.md).
-The live greetd session on tty3 passed the installed bar check. Quickshell
-was rebuilt for Qt 6.12.1. The [minimal editor](docs/project/neovim.md#thinkpad-console-migration)
-opened QML with an initialized language server. The owner confirmed the
-login screen after reboot. Both portal backends started without a manual
-restart. Physical input and audio review remain open. Keep tty1 for recovery.
+The owner confirmed the login screen after reboot. Both portals started
+and the installed Quickshell bar passed preflight. The [migration repairs](docs/audits/2026-12-16-thinkpad-migration-repairs.md)
+restored desktop roles, capture tools, appearance, Flatpak, the full
+LazyVim profile and Quickshell MCP. The Island notification regressions
+passed after font restoration. Verify physical shortcuts and devices next,
+starting with Super+Shift+F and Super+Shift+M. Spotify registration and
+playback require the owner. Keep tty1 for recovery.
 Continue from local main under the publication hold. Older deployments
 below refer to the Galaxy Book2. Keep the keyring pilot separate.
 
 - **ThinkPad migration review.** The [audit](docs/audits/2026-12-16-thinkpad-migration-audit.md)
-  found unresolved file and music roles, capture and playback dependencies,
-  Flatpak and the missing Quickshell MCP runtime. The installed visual
-  tree matched Git. Both current bar Qt suites passed. The older Island
-  notification checks still fail.
+  exposed gaps in the package inventory. All 15 groups now report complete
+  on this host. Private Wayland tests opened Nautilus, Spotifast and
+  Omaview and captured a synthetic display. The next graphical login
+  loads the personal Flatpak export paths.
 
 - **ThinkPad package management.** [yay](docs/project/arch-reinstall.md#install-and-configure-yay)
   13.1.0-1 is installed. Both combined upgrades and the diff menu were

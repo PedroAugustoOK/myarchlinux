@@ -11,9 +11,12 @@ LSP starts the installed Qt 6 qmlls for QML files. A temporary profile
 test verifies server initialization, file type and colorscheme.
 Super+Shift+N resolves the MyArch editor desktop entry in Foot.
 
-The full LazyVim setup below describes the earlier notebook. The minimal
-profile does not bootstrap plugins or install the optional language tools.
-Preserve the active user profile before switching to the full configuration.
+The [ThinkPad repairs](../audits/2026-12-16-thinkpad-migration-repairs.md#appearance-and-development)
+subsequently restored the full LazyVim setup from the earlier notebook.
+The minimal profile and original data remain in the private backup.
+After staging a restore, compare actual plugin commits with the repository
+lockfile and check the installed Tree-sitter query links for temporary
+paths. Verify QML and Python clients in the final profile.
 
 ## Choice and sources
 
