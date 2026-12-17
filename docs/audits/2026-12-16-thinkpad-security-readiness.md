@@ -71,6 +71,44 @@ the added PAM service. Use a planned fresh start after saving work.
 Review user socket state and package consumers before any removal.
 Preserve user collections. Do not create a passwordless default.
 
+## Authorized ThinkPad deployment
+
+After review at `08d222b`, the owner approved login integration and
+storage planning only. Local deployment plan `7cf8e16`. The package
+transaction installed gnome-keyring 1:51.1-1 and gcr 3.41.2-2. The
+previously absent user socket is globally enabled by the Arch package.
+The running session had no active socket or daemon at inspection.
+Secret Service became activatable. No collection was created for the
+logged-in account and no session was interrupted.
+
+- The original `myarch.toml` and `greetd.pam` are in the root-only
+  `/root/myarch-keyring.*/` backup created for this deployment. Confirm
+  the saved files against the deployment before rollback. The saved
+  stock PAM service still matched `/etc/pam.d/greetd`.
+- Wrote the reviewed rules to `/etc/pam.d/myarch-keyring` first and
+  atomically replaced `/etc/greetd/myarch.toml` last. Both are root-owned
+  mode 0644. Compared the installed bytes to the private candidates.
+  The original tty and greeter command remain unchanged. Rollback only
+  needs the matching original TOML to select stock login again. Preserve
+  the working console until a subsequent boot and login succeed.
+- Detailed pacman checks for greetd, GCR and GNOME Keyring reported no
+  altered files. The package database check passed. The installed daemon
+  and PAM module matched the checked archives. Repeated all four scenarios
+  with installed binaries in Bubblewrap, retaining only the empty private
+  D-Bus directory adjustment. All four matched.
+- A temporary libpam probe called pam_start and pam_end without attempting
+  authentication. The GNOME module was loaded for myarch-keyring and absent
+  for greetd and login. Both isolated cases in `tests/test_greeter.py`
+  passed offscreen and again with Cage. These verify the view and simulated
+  IPC. They do not establish a real password login or unlock.
+- The existing greetd process predates this change. After a planned reboot,
+  use a normal password login. Check for an acquired Secret Service name
+  with activation disabled, then use ReadAlias for default and inspect
+  only the Login collection's Locked property. Expect Login and false.
+  Stop for review if another collection is the default. Confirm a synthetic
+  item's persistence across a second sign-in separately. Keep browser,
+  network credentials and password-change policy outside this check.
+
 ## Storage boundary
 
 The root and home Btrfs subvolumes resolve directly to the same internal

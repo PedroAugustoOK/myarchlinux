@@ -2,10 +2,10 @@
 
 - **Round** `thinkpad-security-readiness`
 - **Comparison base** Local main `ce535e4`. Remote main `b8840d2`.
-- **Status** Owner authorized the login change after the local review at `08d222b`.
+- **Status** Installed under local plan `7cf8e16`. Fresh login acceptance pending.
 - **Local plan** `5f91f46`. Publication remains on hold.
-- **Delivery** Local commit recording the readiness checks.
-- **Next action** Recheck the PAM path and provider state, back up the configuration and apply the reviewed optional greetd integration. Physical device acceptance remains open.
+- **Delivery** Readiness `08d222b` and the local commit recording the deployment.
+- **Next action** After the owner reboots and signs in with a password, check the Secret Service owner, default alias and Login lock state without reading stored items. Physical device acceptance remains open.
 
 ## Owner instruction and scope
 
@@ -41,10 +41,18 @@ planning stage and keep all commits local.
 
 The [ThinkPad readiness report](../audits/2026-12-16-thinkpad-security-readiness.md)
 records both ZIP reviews, the five LUKS2 and four keyring matches and
-the staged TOML comparison. No provider, login, storage or boot changes
-were made. The console service is available. Physical login and backup
+the staged TOML comparison. The initial review was read-only on the host.
+The console service is available. Physical login and backup
 recovery still need validation. The prior VM results do not validate
 this Btrfs installation. Remote main was read at `b8840d2`. No push.
+
+The [authorized deployment](../audits/2026-12-16-thinkpad-security-readiness.md#authorized-thinkpad-deployment)
+installed GNOME Keyring and GCR, the optional PAM service and its greetd
+selection after preserving the original files. The installed daemon passed
+the four isolated cases. The libpam load check confirmed scope, the two
+greeter cases passed both offscreen and with Cage, and package checks
+passed. The running session was preserved. The new login policy takes
+effect on a fresh greetd start. Disk encryption remains a plan only.
 
 # Previous round — Complete the ThinkPad migration repairs
 

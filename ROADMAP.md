@@ -13,7 +13,7 @@ passed after font restoration. Verify physical shortcuts and devices next,
 starting with Super+Shift+F and Super+Shift+M. Spotify registration and
 playback require the owner. Keep tty1 for recovery.
 Continue from local main under the publication hold. Older deployments
-below refer to the Galaxy Book2. Keep the keyring pilot separate.
+below refer to the Galaxy Book2. Verify the keyring on the next boot.
 
 1. **Minflair reverse engineering — learning reference:** use the inspected source and behavior to study Quickshell and QML.
 2. **Island Visual v1 — learning laboratory:** the preserved preview has experimental coverage of all eleven named panels. The [visual specification](docs/visual/minflair-visual-specification.md#current-island-visual-v1-evidence) summarizes the measured contracts and open review choices. The quality gate remains open.
@@ -34,9 +34,10 @@ the notebook. Verify Flatpak discovery after the next graphical login.
 The [disposable Arch pilot](docs/audits/2026-12-15-disposable-login-and-luks.md)
 verified greetd with a protected default Login collection, LUKS2 cold boots
 with independent credentials, and recovery on a virtual copy. The [ThinkPad preflight](docs/audits/2026-12-16-thinkpad-security-readiness.md)
-validated a private greetd configuration. Confirm the physical keyring
-pilot scope before changing the login path. Physical credential
-and boot acceptance, signed boot and any storage migration remain open.
+was followed by an approved GNOME Keyring deployment with optional
+greetd PAM hooks. Verify a fresh password login, the unlocked Login
+default and a synthetic item across sessions. Signed boot, independent
+rescue and restore tests and physical storage migration remain open.
 
 The owner selected IBM Plex Mono for the shell design. The first
 [redesign pass](docs/visual/straight-bar/redesign-sequence.md) covers the
