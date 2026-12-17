@@ -24,7 +24,7 @@ class HistoryTest(unittest.TestCase):
             def call(*args, data=None, state="data"):
                 result = subprocess.run(["/usr/bin/python3", str(SCRIPT), *args],
                                         input=data, env={**env, "CLIPBOARD_STATE": state},
-                                        capture_output=True, timeout=10)
+                                        capture_output=True, timeout=10, umask=0o022)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 return result.stdout
             self.assertEqual(json.loads(call("list")), [])

@@ -3,9 +3,9 @@
 - **Round** `thinkpad-first-boot`
 - **Comparison base** `b8840d2` on `main`
 - **Local plan** `8841c96`
-- **Status** Inventory complete. Desktop installation and physical trial pending.
+- **Status** Live console trial running at review. Physical acceptance pending.
 - **Delivery** Local commit recording this review. Publication deferred by owner request.
-- **Next action** Check whether the owner completed the [package transaction](../audits/2026-12-16-thinkpad-first-boot.md#proposed-first-graphical-trial) from a console. Repeat the inventory, verify Qt compatibility and rerun the skipped tests before the manual Hyprland trial.
+- **Next action** Verify the physical keyboard, TrackPoint, touchpad, display scale and sound with the owner. Review the Qt build mismatch and portal warning before graphical login. Use `~/m` from a local console after exiting.
 
 ## Owner instruction and authorization
 
@@ -65,7 +65,7 @@ identity for each invocation only. Preserve this checkout. When publication
 resumes, verify identity and authentication and reconcile with remote main
 before pushing without force.
 
-## Result and review
+## Initial inventory result
 
 The [first boot report](../audits/2026-12-16-thinkpad-first-boot.md)
 records the device and service inventory, package resolution, checks and
@@ -82,6 +82,28 @@ Review against `b8840d2` found that the default session starts the bar
 automatically and uses a US layout. The proposed temporary override keeps
 startup manual and allows a Brazilian keyboard check without copying the
 old machine's files. The graphical procedure has not run on this host.
+
+## Desktop result and review
+
+Local plans `1464e43`, `b974899` and `6e0c943` followed the inventory at
+`55750d5`. The [trial and recovery record](../audits/2026-12-16-thinkpad-first-boot.md#live-trial)
+covers 170 installed packages, initial failures and the running session.
+The normal account started Hyprland from tty1 with temporary Brazilian
+input and automatic scale, the checkout bar and Foot. The terminal role
+also opened Foot. No compositor configuration errors were reported.
+Quickshell still warns about Qt build compatibility and portal registration.
+Only the optional greeter packages were missing from the revised inventory.
+
+Review against `55750d5` found the clean account's 0022 mask left a
+synthetic history file at 0644 in a private directory. The cliphist
+subprocess now uses 0077. The test explicitly supplies 0022 to its parent.
+After this fix, all 62 selected unittest cases passed without skips,
+including Qt totals of 104 and 26. Reproduce with the inventory report's
+three commands plus `PYTHONPATH=tests python -B -m unittest test_straight_bar_theme test_clipboard_history test_capture_action test_typography -v`.
+Launcher syntax, duplicate launch refusal and whitespace checks passed.
+The final duplicate guard was tested against the active compositor.
+A fresh login with the final script and physical interaction remain open.
+Local commits only. Remote main still read `b8840d2`.
 
 # Previous round — Notebook portability and development handoff
 

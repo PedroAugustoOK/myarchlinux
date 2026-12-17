@@ -9,10 +9,12 @@ import subprocess
 BASELINE = {
     "base": "linux linux-firmware git openssh networkmanager wpa_supplicant",
     "desktop": "hyprland quickshell foot xdg-terminal-exec qt6-declarative qt6-wayland qt6-multimedia "
-               "python-gobject python-dbus ttf-ibm-plex ttf-nerd-fonts-symbols-mono noto-fonts-emoji",
+               "python-gobject python-dbus gsettings-desktop-schemas dconf "
+               "ttf-ibm-plex ttf-nerd-fonts-symbols-mono noto-fonts-emoji",
     "devices": "bluez bluez-utils pipewire wireplumber pipewire-alsa pipewire-pulse upower",
     "lock": "swaylock swayidle",
-    "optional_integration": "wl-clipboard libnotify imagemagick grim slurp qt6-multimedia-ffmpeg",
+    "optional_integration": "xdg-desktop-portal-hyprland wl-clipboard cliphist libnotify "
+                            "imagemagick grim slurp qt6-multimedia-ffmpeg",
     "optional_backlight": "brightnessctl",
     "optional_login": "greetd cage",
 }

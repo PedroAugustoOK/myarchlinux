@@ -78,6 +78,19 @@ class PortabilityTest(unittest.TestCase):
         self.assertEqual(gaps["cpu"], ["intel-ucode"])
         self.assertEqual(gaps["amd_graphics"], ["linux-firmware-amdgpu", "mesa"])
 
+    def test_clean_desktop_integrations(self):
+        devices = check.hardware(self.root)
+        installed = {"hyprland", "quickshell", "dconf", "xdg-desktop-portal", "wl-clipboard"}
+        gaps = check.package_gaps(devices, installed)
+        self.assertIn("gsettings-desktop-schemas", gaps["desktop"])
+        self.assertIn("xdg-desktop-portal-hyprland", gaps["optional_integration"])
+        self.assertIn("cliphist", gaps["optional_integration"])
+        self.assertNotIn("dconf", gaps["desktop"])
+        installed.update({"gsettings-desktop-schemas", "xdg-desktop-portal-hyprland"})
+        gaps = check.package_gaps(devices, installed)
+        self.assertNotIn("gsettings-desktop-schemas", gaps["desktop"])
+        self.assertNotIn("xdg-desktop-portal-hyprland", gaps["optional_integration"])
+
     def test_render_device_selection(self):
         node = self.write("renderD131")
         self.write("renderDinvalid")

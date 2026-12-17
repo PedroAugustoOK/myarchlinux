@@ -64,7 +64,9 @@ PYTHONPATH=tests python -B -m unittest test_hyprland_modules \
 python -B -m unittest discover -s tests -p test_straight_bar_preview.py -v
 ```
 
-## Proposed first graphical trial
+## Original first graphical trial proposal
+
+The [live result](#live-trial) below supersedes this initial package list and manual startup procedure.
 
 Run from a local console with a working recovery login. Review the full
 upgrade and package transaction before confirming. The local sync databases
@@ -111,3 +113,64 @@ sudo pacman -Syu --needed hyprland quickshell foot xdg-terminal-exec \
    package transaction and does not undo upgrades. Review pacman's log and
    dependent packages before considering any package rollback. Do not run
    the old deployment scripts or change login services to recover a trial.
+
+## Live trial
+
+The owner subsequently delegated execution from the TTY. Local plan
+`1464e43` extended the inventory to the transaction and graphical session.
+The requested full upgrade installed the 154 packages listed by the dry
+run, without a kernel update or a removal. The official Quickshell
+0.3.2-1 reports a build against Qt 6.12.0 and a runtime of 6.12.1.
+The version warning persists. Successful startup does not rule out crashes.
+
+The [console launcher](../../tools/try-thinkpad.sh) verifies a private Lua
+entry point, loads the checkout's session with its normal bar startup,
+overrides only the trial keyboard layout and opens Foot directly. This
+replaces the proposed manual bar start to minimize console typing. A
+local `~/m` symlink points at the script. With Hyprland stopped, use
+`~/m` from a logged-in local console, or run `tools/try-thinkpad.sh`
+from the checkout. No graphical login or automatic boot hook was added.
+The checkout remains a runtime dependency. Review changes before relaunch.
+
+Hyprland reported no configuration errors, eDP-1 at 1920×1200 and scale
+1.5, Brazilian keyboard mappings, touchpad, TrackPoint, 86 bindings and
+a mapped Foot window. The wallpaper and straight-bar layers were present.
+The terminal resolver selected foot.desktop. These are compositor and
+process checks. Verify physical input, audio, scaling and application
+activation with the owner. The first launch exposed integration gaps.
+
+- Desktop appearance failed while the interface schema was absent.
+  [apply_theme.py](../../experiments/visual/straight-bar/apply_theme.py)
+  reads the color scheme even without Colloid. The portal was unavailable
+  and the text and PNG watchers could not start wl-paste.
+- After plan `b974899`, installed `gsettings-desktop-schemas`,
+  `xdg-desktop-portal-hyprland`, `wl-clipboard`, `libnotify`, `grim`,
+  `slurp` and `imagemagick` with dependencies (15 packages). dconf was
+  already installed. Stopped only this bar, passed `run_live.py --check`
+  and started the bar again via Hyprland. Oráculo dark applied with an
+  empty error field. Foot configuration validation passed. Colloid was
+  unavailable. Adapter output files do not establish that their consumers
+  are installed. Both portals were active and the ScreenCast interface
+  was listed. Qt now warns that the connection already has an application
+  ID. Portal transactions remain untested.
+- Two wl-paste processes ran, but both isolated history tests failed.
+  [clipboard_history.py](../../experiments/visual/straight-bar/clipboard_history.py)
+  calls cliphist for storage. Installing `cliphist` brought the total to
+  170 packages. The inventory now tracks this dependency, schemas, dconf
+  and the Hyprland portal. Only the optional login group remained missing.
+  No private clipboard content was used for testing.
+
+### Recovery after launch
+
+Save work before Super+Shift+Escape. This exits Hyprland and returns
+to the console session. Ctrl+Alt+F2 offers a separate console if needed.
+The temporary Lua file and logs live under XDG_RUNTIME_DIR. Remove only
+the local shortcut after checking its target if the trial is retired.
+The normal shell writes user state, including clipboard and notification
+history, power state and theme files. The initial Foot configuration
+was absent and the desktop color scheme was default. To undo appearance
+changes after exiting, preserve newer edits, review the generated Foot
+include, MyArch configuration and Nautilus cache, and reset only the
+changed color scheme with `gsettings reset org.gnome.desktop.interface color-scheme`
+if still appropriate. Keep private state out of Git. No firmware thresholds,
+login services or boot policy were changed by the setup commands.

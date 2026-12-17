@@ -29,7 +29,7 @@ def command(*args, data=None):
         fcntl.flock(lock, fcntl.LOCK_EX)
         return subprocess.run(["cliphist", "-db-path", str(directory / "history.db"),
                                "-max-items", "500", "-max-dedupe-search", "500", *args],
-                              input=data, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              input=data, umask=0o077, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                               timeout=10, check=True).stdout
 
 
