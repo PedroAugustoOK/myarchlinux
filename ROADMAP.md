@@ -22,6 +22,14 @@ below refer to the Galaxy Book2. Keep the keyring pilot separate.
 
 ## Defect register
 
+The [ThinkPad audit](docs/audits/2026-12-16-thinkpad-migration-audit.md)
+confirmed a missing file manager and Print command. The proposed first
+repair covers the files role and the missing playback and capture tools.
+Omasnap needs a separate source review. Restore the Quickshell MCP
+environment for development and track Flatpak and appearance separately.
+The music default remains open. Six notification assertions in the Island
+lab failed on retest. Keep them separate from the installed bar checks.
+
 The [disposable Arch pilot](docs/audits/2026-12-15-disposable-login-and-luks.md)
 verified greetd with a protected default Login collection, LUKS2 cold boots
 with independent credentials, and recovery on a virtual copy. Prepare a

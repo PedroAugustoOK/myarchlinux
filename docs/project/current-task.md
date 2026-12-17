@@ -2,8 +2,10 @@
 
 - **Round** `thinkpad-migration-audit`
 - **Comparison base** `7c7be2c` on local main. Remote main `b8840d2`.
-- **Status** Planned locally under the owner's publication hold.
-- **Next action** Check the running session and installed consumers.
+- **Local plan** `924f5ba` under the owner's publication hold.
+- **Status** Read-only audit complete. Repairs proposed.
+- **Delivery** The local commit recording this audit.
+- **Next action** Prepare a bounded repair for the files shortcut, playback keys and capture prerequisites. Review Omasnap separately and retain the physical acceptance queue.
 
 ## Owner instruction and authorization
 
@@ -19,6 +21,19 @@ and development tools. Exercise repository tests with private state.
 Distinguish reproduced failures, missing prerequisites, optional differences
 and physical checks. Record evidence and prioritized next steps. Do not
 install, change settings, trigger hardware actions or publish.
+
+## Result and review
+
+The [audit](../audits/2026-12-16-thinkpad-migration-audit.md) records
+the observed failures, commands, missing tools and remaining uncertainties.
+Review against `7c7be2c` found no installed visual file drift. The inventory
+alone missed several integration gaps. A restricted boot path produced
+a false missing-file indication, resolved by a targeted package check.
+The private test run had 175 passes, 10 skips and two Island failures.
+Six underlying QML assertions failed again on isolated retest. The current
+straight-bar suites passed. Only project documentation changed. No system
+rollback is required. Remote main was still `b8840d2` and the local history
+remains unpublished by request.
 
 # Previous round — Restore yay on the ThinkPad
 

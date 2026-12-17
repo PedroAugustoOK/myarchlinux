@@ -15,6 +15,12 @@ restart. Physical input and audio review remain open. Keep tty1 for recovery.
 Continue from local main under the publication hold. Older deployments
 below refer to the Galaxy Book2. Keep the keyring pilot separate.
 
+- **ThinkPad migration review.** The [audit](docs/audits/2026-12-16-thinkpad-migration-audit.md)
+  found unresolved file and music roles, capture and playback dependencies,
+  Flatpak and the missing Quickshell MCP runtime. The installed visual
+  tree matched Git. Both current bar Qt suites passed. The older Island
+  notification checks still fail.
+
 - **ThinkPad package management.** [yay](docs/project/arch-reinstall.md#install-and-configure-yay)
   13.1.0-1 is installed. Both combined upgrades and the diff menu were
   verified in the saved and effective configuration. AUR lookup passed.
