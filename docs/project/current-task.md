@@ -2,8 +2,9 @@
 
 - **Round** `thinkpad-wallpaper-brightness`
 - **Comparison base** `de4890b` on local main; cached remote `b8840d2`.
-- **Status** Authorized; investigate and repair within the owner's request.
-- **Next action** Compare all installed wallpaper collections with their pinned sources and diagnose the brightness key path.
+- **Status** Owner confirmed wallpapers appear and brightness works with Fn after Fn Lock.
+- **Plan checkpoint** `57362c9`; keep delivery local.
+- **Next action** Resume the remaining physical device checks, including audio and capture.
 
 ## Owner instruction and authorization
 
@@ -12,6 +13,12 @@
 > faltam os wallpapers dos temas.
 
 > arrume o que puder, se não tiver os repositórios dos temas originais pesquise.
+
+> a tecla sozinha muda o brilho, mas prefiro com fn pressionado.
+
+> agora aparecem os wallpapers
+
+> está funcionando.
 
 > Manter os commits locais por enquanto
 
@@ -24,6 +31,43 @@ artwork. Diagnose the physical brightness bindings, helper and permissions;
 use reversible changes and retain recovery. Validate the affected paths and
 report what still requires physical acceptance. Record the owner's shortcut
 feedback. Keep the plan and delivery local under the existing publication hold.
+
+## Findings and review
+
+The owner reported that the previously requested shortcut checks work, but
+the screen brightness keys do not and theme wallpapers are missing. All six
+documented upstream theme repositories were cloned into temporary storage.
+Their HEADs matched the pinned commits. Each contained three backgrounds,
+and all 18 installed images matched their respective upstream SHA-256 hashes.
+The installed catalog resolves each background directory, including the two
+local-only collections. This does not establish what the owner sees in the
+live picker or exclude missing desired personal artwork. An isolated Qt
+check exercises the three Veredas light directory entries and clearing the
+directory; no wallpaper was imported or removed. The owner later reported
+that wallpapers now appear. The reason for the earlier report remains unknown.
+
+Hyprland reports both display-brightness bindings. The installed helper and
+shell IPC changed the requested `amdgpu_bl1` brightness in the active
+session; the original raw value 32768 was restored. A root-only sysfs mode
+did not prevent `brightnessctl` from writing through its available backend.
+These checks do not verify physical key events or perceived screen output.
+The owner subsequently confirmed that the brightness key alone changes the
+screen brightness, preferred the action with Fn held, and confirmed it works
+after testing Fn+Esc. Fn Lock also changes the other function-row keys. No
+binding or service configuration was changed.
+
+## Validation
+
+`python -m unittest discover -s tests -v` ran 188 tests, with three skips
+and one failure: the straight-bar preview exceeded its 30-second deadline.
+The new directory-wallpaper check passed before the timeout. A separate
+isolated run with the same environment and a 75-second limit completed all
+105 Qt cases in 38.965 seconds with no failures. The preview runner deadline
+is increased to 55 seconds for this measured environment; the matrix still
+uses the same limit. After that change,
+`python -m unittest discover -s tests -p test_straight_bar_preview.py -v`
+passed both preview and matrix tests in 43.683 seconds. The prior full-suite
+result is not retroactively a pass. `git diff --check` passed.
 
 # Previous round — ThinkPad keyring and storage readiness
 

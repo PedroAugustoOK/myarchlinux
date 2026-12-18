@@ -2847,6 +2847,26 @@ TestCase {
         compare(picker.safeThemeId, "")
     }
 
+    function test_directory_theme_wallpapers() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1100, height: 700 })
+        verify(preview)
+        const picker = findChild(preview, "wallpaperPicker")
+        picker.themeCollection = true
+        picker.themeId = "veredas-light"
+        picker.collectionRoot = Qt.resolvedUrl("../../no-such-collection/")
+        picker.omarchyRoot = Qt.resolvedUrl("../../no-such-collection/")
+        picker.bundledRoot = Qt.resolvedUrl("../../no-such-collection/")
+        picker.directoryBackground = Qt.resolvedUrl("../appearance/themes/veredas-light/backgrounds/")
+        preview.togglePanel("wallpapers")
+        tryCompare(picker, "opened", true)
+        tryVerify(() => picker.directoryEntries.length === 3)
+        compare(picker.directoryEntries.map(entry => entry.name).sort(), ["1-dawn.png", "2-matcha.png", "3-vereda.png"])
+        picker.directoryBackground = Qt.resolvedUrl("../../no-such-collection/")
+        tryCompare(picker, "directoryEntries", [])
+    }
+
     function test_monitors(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

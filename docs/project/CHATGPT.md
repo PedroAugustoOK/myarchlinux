@@ -85,7 +85,7 @@ deployment and its verification. Preserve the project's recovery procedures.
 Run `python -m unittest discover -s tests -v` and report actual
 output. The [straight-bar runner](../../tests/test_straight_bar_preview.py)
 also runs under that command with private HOME and XDG directories,
-unreachable D-Bus addresses, offscreen software rendering, and a 30-second
+unreachable D-Bus addresses, offscreen software rendering, and a 55-second
 deadline. For just that suite, run `python -m unittest discover -s tests -p
 test_straight_bar_preview.py -v`. It reports a skip if the Qt 6 runner is
 unavailable. The [private Wayland audit](../audits/2026-12-04-straight-bar-wayland-host.md)

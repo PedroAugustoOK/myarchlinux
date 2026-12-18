@@ -39,7 +39,7 @@ class StraightBarPreviewTest(unittest.TestCase):
                 [str(RUNNER), "-input", str(source)],
                 cwd=ROOT,
                 env=environment,
-                timeout=30,
+                timeout=55,
                 heading=heading,
             )
 

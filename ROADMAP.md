@@ -9,8 +9,10 @@ The owner confirmed the login screen after reboot. Both portals started
 and the installed Quickshell bar passed preflight. The [migration repairs](docs/audits/2026-12-16-thinkpad-migration-repairs.md)
 restored desktop roles, capture tools, appearance, Flatpak, the full
 LazyVim profile and Quickshell MCP. The Island notification regressions
-passed after font restoration. Verify physical shortcuts and devices next,
-starting with Super+Shift+F and Super+Shift+M. Spotify registration and
+passed after font restoration. The owner confirmed the requested shortcuts,
+that wallpapers now appear, and that brightness works with Fn after toggling
+Fn Lock. See the [active round](docs/project/current-task.md)
+for the diagnostic evidence. Spotify registration and
 playback require the owner. Keep tty1 for recovery.
 Continue from local main under the publication hold. Older deployments
 below refer to the Galaxy Book2.

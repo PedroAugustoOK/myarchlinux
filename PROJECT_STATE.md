@@ -6,13 +6,17 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The owner confirmed the previously requested shortcuts work, that wallpapers
+now appear, and that brightness works with Fn after toggling Fn Lock. The
+[active round](docs/project/current-task.md) records the source and installed
+asset comparison and brightness command checks; no software repair is claimed.
+
 **ThinkPad T14 Gen 5 AMD** now has [persistent graphical login](docs/audits/2026-12-16-thinkpad-graphical-login.md).
 The owner confirmed the login screen after reboot. Both portals started
 and the installed Quickshell bar passed preflight. The [migration repairs](docs/audits/2026-12-16-thinkpad-migration-repairs.md)
 restored desktop roles, capture tools, appearance, Flatpak, the full
 LazyVim profile and Quickshell MCP. The Island notification regressions
-passed after font restoration. Verify physical shortcuts and devices next,
-starting with Super+Shift+F and Super+Shift+M. Spotify registration and
+passed after font restoration. Continue physical device checks. Spotify registration and
 playback require the owner. Keep tty1 for recovery.
 Continue from local main under the publication hold. Older deployments
 below refer to the Galaxy Book2.
