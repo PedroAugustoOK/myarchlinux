@@ -1,4 +1,31 @@
-# Current task — ThinkPad keyring and storage readiness
+# Current task — ThinkPad wallpaper and brightness repair
+
+- **Round** `thinkpad-wallpaper-brightness`
+- **Comparison base** `de4890b` on local main; cached remote `b8840d2`.
+- **Status** Authorized; investigate and repair within the owner's request.
+- **Next action** Compare all installed wallpaper collections with their pinned sources and diagnose the brightness key path.
+
+## Owner instruction and authorization
+
+> as binds funcionam, mas os temas estão incompletos e o as binds de brilho da tela não funcionam.
+
+> faltam os wallpapers dos temas.
+
+> arrume o que puder, se não tiver os repositórios dos temas originais pesquise.
+
+> Manter os commits locais por enquanto
+
+## Plan
+
+Inspect the existing installed theme catalog, pinned upstream assets, artwork
+rights and wallpaper enumeration before restoring missing files. Preserve
+personal files and retain the local-only boundary for separately qualified
+artwork. Diagnose the physical brightness bindings, helper and permissions;
+use reversible changes and retain recovery. Validate the affected paths and
+report what still requires physical acceptance. Record the owner's shortcut
+feedback. Keep the plan and delivery local under the existing publication hold.
+
+# Previous round — ThinkPad keyring and storage readiness
 
 - **Round** `thinkpad-security-readiness`
 - **Comparison base** Local main `ce535e4`. Remote main `b8840d2`.
