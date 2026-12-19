@@ -1,4 +1,30 @@
-# Current task — Menu motion and global animation preference
+# Current task — Rounded corner consistency
+
+- **Round** `rounded-corner-consistency`
+- **Comparison base** `7a2a1ac` on local main.
+- **Status** Authorized under the existing local publication hold.
+- **Next action** Refine the Rounded style, verify it in the shell and compositor, and install the reviewed update.
+
+> Precisamos refinar as bordas rounded no sistema de forma geral. Faça uma pesquisa geral do que precisa atualizar/melhorar e implemente.
+
+At the comparison base, the shell's explicit style controls panel frames and
+shared controls, while the bar forces square corners and Hyprland decorations
+keep their independently configured radius. Picker dropdowns place highlighted
+rows only one pixel inside a rounded frame. Gallery images and focus outlines
+fill square cards. The login screen is a separate full-screen experience and
+toolkit-owned controls remain under their app's styles.
+
+Keep 12 px on panels and application window decorations, 8 px on the straight
+bar, and up to 6 px on controls. Inset dropdown rows and gallery artwork inside
+the rounded frames. Apply existing explicit Sharp or Rounded choices to the
+Hyprland radius at runtime, verify the result before saving new choices, and
+restore the saved choice after configuration reloads. Preserve compositor
+settings files and the inherited mode for users without a saved choice.
+Use light, dark and compact Qt checks plus a private compositor to verify
+switching, persistence, reloads and personal settings. Install with a guarded
+backup under the existing authorization. Retain the current selection.
+
+# Previous round — Menu motion and global animation preference
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
