@@ -2,10 +2,21 @@
 
 - **Round** `rounded-corner-consistency`
 - **Comparison base** `7a2a1ac` on local main.
-- **Status** Reviewed, installed and reloaded under the local publication hold.
-- **Next action** Continue from the installed baseline. Record physical visual feedback on the Rounded preset when available.
+- **Status** Follow-up authorized after physical review exposed two inconsistencies.
+- **Next action** Correct the bar's outer corner composition and controls that still look Sharp in Rounded, then verify and deploy.
 
 > Precisamos refinar as bordas rounded no sistema de forma geral. Faça uma pesquisa geral do que precisa atualizar/melhorar e implemente.
+
+> Verifique que na bar ainda tem algumas imperções na bar superior, além alguns botoões (on/off) ainda estão com o estilho sharp em algumas janelas.
+
+The supplied Rounded screenshots show light pixels behind the outer bar corners
+and a square radio switch. The live bar has an opaque layer background at
+`7918dfb`, and the shared Wi-Fi and Bluetooth switch omits radius bindings.
+Make the layer background transparent, align the bar's hover and selection
+geometry with Rounded, and cover both parts of the radio switch and the
+power menu's toggle actions. Keep Sharp geometry for those controls. Verify
+the actual Wayland corner pixels and exercise both radio switches in Qt,
+then deploy with guarded recovery under the local publication hold.
 
 At the comparison base, the shell's explicit style controls panel frames and
 shared controls, while the bar forces square corners and Hyprland decorations
