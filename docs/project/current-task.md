@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** Installed and reloaded; physical review pending under the publication hold.
-- **Next action** Review the app menu motion and Appearance animation switch at the physical seat; address observed issues.
+- **Status** Installed and reloaded; the owner reports that the menu still needs improvement.
+- **Next action** Clarify the physical symptom and verify the asynchronous menu loading and handoff before a bounded follow-up.
 
 ## Owner instruction and authorization
 
@@ -12,6 +12,15 @@
 > Penso que podemos colocar uma opção no para desativar as animações (quickshell e hyprland).
 
 > pense e implemente as novas animações.
+
+The owner subsequently answered **“O menu ainda precisa melhorar”** when
+asked about the installed app menu and animation switch. The specific visual
+symptom and switch behavior have been requested. Source inspection shows that
+the menu surface can open before application-provided entries arrive, then
+resize; this is a hypothesis until compared with the owner's observation.
+Investigate a bounded loading and transition refinement under the original
+implementation authorization; verify lifecycle and cancellation in isolation
+before any further live deployment.
 
 The owner authorized implementation and previously authorized live
 deployment. Keep commits local under the existing publication hold.
