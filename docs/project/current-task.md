@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** Faster compositor layer fades installed and active; owner review pending.
-- **Next action** Review tray-window opening and closing on the physical display and confirm the animation switch.
+- **Status** The owner still cannot perceive the tray-menu animation; a focused follow-up is planned.
+- **Next action** Add a short, modest scale transition to tray menus and verify actual rendered opening, closing and disabled motion before installation.
 
 ## Owner instruction and authorization
 
@@ -18,6 +18,20 @@
 > Apenas movimentos rápidos. Sem nada muito elaborado.
 
 > Você aplicou? E as animações da janelas do system tray?
+
+> Ainda não notei as animações do menu do system tray
+
+The current layer transition is only a short fade. Add a targeted Hyprland
+layer rule for the MyArch tray drawer and app menu so they briefly scale from
+94% to full size, while retaining the existing short fade and shared off
+switch. Leave unrelated layer surfaces and personal overrides alone; expose a
+rule handle for an override. Verify the rendered motion and off state in a
+private compositor, retain a guarded system-module backup, then deploy and
+verify the live session. Physical acceptance remains open. The installed
+Hyprland v0.57.2 layer animation controller parses a percentage from `popin`
+styles and applies it to layer geometry (source
+`src/desktop/view/animationControllers/LayerSurfaceAnimationController.cpp`,
+tag `v0.57.2`, inspected 2026-12-19).
 
 The earlier change shortened the menu contents but left the compositor's
 140 ms layer opening and closing fades unchanged. The owner now asks about the
