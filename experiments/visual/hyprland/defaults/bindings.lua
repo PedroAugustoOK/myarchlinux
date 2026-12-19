@@ -37,16 +37,50 @@ bind("SUPER + ALT + comma", hl.dsp.exec_cmd(ipc .. "notifications dismissOne"), 
 bind("SUPER + SHIFT + ALT + comma", hl.dsp.exec_cmd(ipc .. "notifications showHistory"), "Abrir histórico de notificações")
 bind("SUPER + CTRL + ALT + comma", hl.dsp.exec_cmd(ipc .. "notifications toggleQuiet"), "Alternar não perturbe")
 
-local level_control = quote_shell(hypr_dir .. "level_control.py")
-for key, data in pairs({
-    XF86AudioRaiseVolume = {"volume-up", "Aumentar volume"},
-    XF86AudioLowerVolume = {"volume-down", "Diminuir volume"},
-    XF86AudioMute = {"volume-mute", "Alternar mudo"},
-    XF86MonBrightnessUp = {"brightness-up", "Aumentar brilho"},
-    XF86MonBrightnessDown = {"brightness-down", "Diminuir brilho"},
-}) do
-    bind(key, hl.dsp.exec_cmd("/usr/bin/python3 -S " .. level_control .. " " .. data[1]), data[2],
-        { locked = true, repeating = key ~= "XF86AudioMute" })
+do
+    local level_control = "/usr/bin/python3 -S " .. quote_shell(hypr_dir .. "level_control.py") .. " "
+    local hold_delay = 240
+    local held_key, held_action, repeat_interval
+    local media_timer
+
+    -- Reuse the compositor's pressed state, including key release and device removal.
+    if hl.is_key_down and hl.timer and hl.get_current_submap then
+        media_timer = hl.timer(function()
+            if not hl.is_key_down(held_key) or hl.get_current_submap() ~= "" then
+                media_timer:set_enabled(false)
+                return
+            end
+            hl.dispatch(held_action)
+            media_timer:set_timeout(repeat_interval)
+        end, { timeout = hold_delay, type = "repeat" })
+        media_timer:set_enabled(false)
+    end
+
+    for key, data in pairs({
+        XF86AudioRaiseVolume = {"volume-up", "Aumentar volume"},
+        XF86AudioLowerVolume = {"volume-down", "Diminuir volume"},
+        XF86MonBrightnessUp = {"brightness-up", "Aumentar brilho"},
+        XF86MonBrightnessDown = {"brightness-down", "Diminuir brilho"},
+    }) do
+        local action = hl.dsp.exec_cmd(level_control .. data[1])
+        if media_timer then
+            bind(key, function()
+                hl.dispatch(action)
+                local rate = hl.get_config("input.repeat_rate")
+                if rate <= 0 then
+                    media_timer:set_enabled(false)
+                    return
+                end
+                held_key, held_action = key, action
+                repeat_interval = math.floor(1000 / rate)
+                local delay = hl.get_config("input.repeat_delay")
+                media_timer:set_timeout(math.max(1, math.min(hold_delay, delay)))
+            end, data[2], { locked = true })
+        else
+            bind(key, action, data[2], { locked = true, repeating = true })
+        end
+    end
+    bind("XF86AudioMute", hl.dsp.exec_cmd(level_control .. "volume-mute"), "Alternar mudo", { locked = true })
 end
 
 bind("SUPER + CTRL + C", hl.dsp.exec_cmd(ipc .. "panel toggle capture"), "Abrir menu de captura")

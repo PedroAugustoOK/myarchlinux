@@ -24,6 +24,8 @@ from hyprland_layers_probe import stop, wait_for
 
 SOURCE = Path(__file__).resolve().parents[2] / "experiments/visual/hyprland"
 VISUAL_SOURCE = SOURCE.parent
+MEDIA_LEVEL_KEYS = {"XF86AUDIORAISEVOLUME", "XF86AUDIOLOWERVOLUME", "XF86AUDIOMUTE",
+                     "XF86MONBRIGHTNESSUP", "XF86MONBRIGHTNESSDOWN"}
 
 
 def run(labwc_root, render_node):
@@ -513,7 +515,9 @@ def run(labwc_root, render_node):
             updated_shapes = binding_shapes()
             new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("XF86KBDBRIGHTNESSUP", 0), ("XF86KBDBRIGHTNESSDOWN", 0), ("XF86KBDLIGHTONOFF", 0), ("P", 68), ("L", 68), ("I", 68), ("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64), ("O", 64), ("PAGE_UP", 64), ("PAGE_DOWN", 64), ("ESCAPE", 64), ("COMMA", 64), ("COMMA", 65), ("COMMA", 68), ("COMMA", 72), ("COMMA", 73), ("COMMA", 76)} or (shape[1] in (81, 89) and shape[2] == 64)]
             assert len(new_shapes) == 25
-            assert [shape for shape in updated_shapes if shape not in new_shapes] == old_shapes, "existing bindings changed"
+            assert [shape for shape in updated_shapes if shape not in new_shapes and shape[0] not in MEDIA_LEVEL_KEYS] == [
+                shape for shape in old_shapes if shape[0] not in MEDIA_LEVEL_KEYS
+            ], "existing bindings changed"
             assert all(item.get("has_description") for item in json.loads(command("hyprctl", "-j", "binds")))
             print("System tree exchange, previous binding comparison and final reload passed")
 
@@ -552,11 +556,11 @@ def run(labwc_root, render_node):
             combinations = [(entry.get("key", "").upper(), entry.get("keycode"),
                              entry.get("modmask")) for entry in binds]
             assert len(combinations) == len(set(combinations)), "duplicate binding combination"
-            for key in ("XF86AUDIORAISEVOLUME", "XF86AUDIOLOWERVOLUME", "XF86AUDIOMUTE",
-                        "XF86MONBRIGHTNESSUP", "XF86MONBRIGHTNESSDOWN"):
+            for key in MEDIA_LEVEL_KEYS:
                 bindings = matching(key, 0)
-                assert len(bindings) == 1 and bindings[0]["locked"] and bindings[0]["repeat"], (key, bindings)
-                assert bindings[0]["dispatcher"] == "HL.Dispatcher(exec_cmd)", (key, bindings)
+                assert len(bindings) == 1 and bindings[0]["locked"], (key, bindings)
+                expected_native_repeat = key != "XF86AUDIOMUTE" and bindings[0]["dispatcher"] == "HL.Dispatcher(exec_cmd)"
+                assert bindings[0]["repeat"] == expected_native_repeat, (key, bindings)
             # Exercise the exact callback in the isolated compositor, including wrap.
             def active_workspace():
                 return json.loads(command("hyprctl", "-j", "activeworkspace"))["id"]

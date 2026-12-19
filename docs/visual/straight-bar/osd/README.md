@@ -48,8 +48,15 @@ The MyArch Hyprland layer routes volume up/down/mute and brightness up/down
 through `level_control.py`. The session socket carries these five actions
 to the same Quickshell controls used by the regular IPC handlers. The
 client uses regular IPC if the socket is absent. Holding the mute key
-issues one toggle. Each
-successful adjustment explicitly shows the OSD, including an unchanged maximum
+issues one toggle. The four volume and display-brightness adjustment keys
+start repeating after 240 ms on Hyprland with Lua pressed-key tracking.
+A shorter session delay takes precedence. Repeats use the session rate
+and stop when the compositor clears the held key. Hyprland versions without
+the needed Lua API use native shortcut repeat.
+[Hyprland input settings](https://wiki.hypr.land/0.57.0/configuring/core/config-options/#input) ·
+[Lua utilities](https://wiki.hypr.land/0.57.0/configuring/core/advanced-configuration/lua-utilities/)
+
+Each successful adjustment explicitly shows the OSD, including an unchanged maximum
 or minimum. The brightness service keeps its helper ready and serializes
 requests, reading the applied hardware level after adjustment. It keeps
 its existing minimum of one raw hardware unit; the displayed rounded percentage
