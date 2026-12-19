@@ -1,4 +1,30 @@
-# Current task — Install inline system tray
+# Current task — Refine inline tray appearance and motion
+
+- **Round** `inline-tray-motion-refinement`
+- **Comparison base** `cb34fbd` on local main; cached remote `b8840d2`.
+- **Status** Authorized; plan prepared locally under the publication hold.
+- **Next action** Refine the live tray's disclosure motion and controls, then validate and deploy reversibly.
+
+## Owner instruction and authorization
+
+> melhore a animação e os design geral de tudo.
+
+In the immediate tray context, refine the inline tray's overall design and
+motion. Preserve the owner's accepted hover, app activation and context-menu
+behavior and the existing drawer. The owner previously authorized deployment.
+Keep commits local.
+
+## Plan
+
+Use the shell and motion guides to refine expansion, collapse, arrow, icons
+and hover, focus and menu states. Keep transitions short, restrained and
+responsive, retain icon identity and native menus, and respect the selected
+palette and corners. Exercise timing, pointer handoff, geometry, keyboard,
+menu and removal in isolation, including private Wayland as appropriate.
+Compare the installed file with the reviewed base, preserve a snapshot,
+deploy the minimal reviewed change and verify the live bar and recovery.
+
+# Previous round — Install inline system tray
 
 - **Round** `inline-system-tray-integration`
 - **Comparison base** `0077456` on local main; cached remote `b8840d2`.
