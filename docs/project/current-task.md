@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** The owner still cannot perceive the tray-menu animation; a focused follow-up is planned.
-- **Next action** Add a short, modest scale transition to tray menus and verify actual rendered opening, closing and disabled motion before installation.
+- **Status** Tray scale rule installed; live measurement identified repeated menu resizing while entries arrive.
+- **Next action** Stage application-menu entries briefly before mapping, with a bounded timeout and cancellation, then verify and deploy.
 
 ## Owner instruction and authorization
 
@@ -20,6 +20,20 @@
 > Você aplicou? E as animações da janelas do system tray?
 
 > Ainda não notei as animações do menu do system tray
+
+The owner confirmed testing ZapFast and UpNote and still seeing the old
+animation. The live namespace was `myarch-tray-app-menu`, the new rule was
+enabled and compositor animations were enabled. With the owner's cooperation,
+successive screenshots of the UpNote menu showed its physical height grow
+from 300 to 423, 495 and 534 pixels over approximately 400 ms while its width
+stayed 384 pixels. This is an observed size change, not a proven attribution
+to any one app or protocol step. The surface currently maps before the
+asynchronous menu entries settle. Stage entries for a short quiet interval,
+with a strict maximum wait for empty or slow menus, then map once. Cancel a
+pending opening if the item disappears, another panel or launcher opens, or
+the app is activated. Preserve keyboard, pointer, submenu, timeout and global
+animation-off behavior. Exercise delayed and changing entries, cancellation,
+empty menus and a private real compositor before guarded deployment.
 
 The current layer transition is only a short fade. Add a targeted Hyprland
 layer rule for the MyArch tray drawer and app menu so they briefly scale from
