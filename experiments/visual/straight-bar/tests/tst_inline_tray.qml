@@ -68,6 +68,22 @@ TestCase {
         tray.menuOpen = false
         tryCompare(tray, "expanded", false)
     }
+
+    function test_right_clicks_reach_host_while_menu_is_open() {
+        const tray = fixture()
+        const calls = []
+        tray.menuRequested.connect(item => calls.push(item.id))
+        mouseMove(tray, tray.width - tray.cellWidth / 2, tray.height / 2)
+        tryCompare(tray, "expanded", true)
+        tryCompare(tray, "width", 112)
+        const list = findChild(tray, "inlineTrayIcons")
+        tryVerify(() => list.itemAtIndex(0) && list.itemAtIndex(1))
+        mouseClick(list.itemAtIndex(0), 14, 17, Qt.RightButton)
+        tray.menuOpen = true
+        mouseClick(list.itemAtIndex(0), 14, 17, Qt.RightButton)
+        mouseClick(list.itemAtIndex(1), 14, 17, Qt.RightButton)
+        compare(calls, ["alpha", "alpha", "beta"])
+    }
     function test_keyboard_scroll_and_identity() {
         const tray = fixture()
         const calls = []

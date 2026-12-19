@@ -30,8 +30,9 @@ The [menu motion and animation preference pass](docs/project/current-task.md)
 is installed and passed isolated shell and compositor checks. The owner
 rejected the accent trail, which was removed, and selected fast, simple motion.
 The compositor's layer fades are shorter; tray menus also scale briefly and
-wait a bounded time for app options before appearing. Physical review of the
-result and animation switch remains open.
+wait a bounded time for app options before appearing. The owner reported the
+result was much better. A right-click toggle is installed; physical review of
+the toggle and animation switch remains open.
 The unmodified scale probe requires a fixed launcher height at scale 2 even
 when the logical output is shorter; both the prior and current revisions fail
 that assertion. Review the test contract in a separate bounded round.

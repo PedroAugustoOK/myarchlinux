@@ -888,8 +888,10 @@ ShellRoot {
 
             function openTrayAppMenu(item: var, centerX: real): void {
                 if (!item?.hasMenu || !item.menu || !Number.isFinite(centerX)) return
+                const sameMenu = trayAppMenu.ownerItem === item && (trayAppMenu.visible || trayMenuGate.pending)
                 trayAppMenu.cancelPending()
                 if (trayAppMenu.visible) trayAppMenu.closePanel()
+                if (sameMenu) return
                 for (const surface of Object.values(panels))
                     if (surface !== trayAppMenu) surface.closePanel()
                 if (launcherSurface.visible) launcherSurface.closePanel()

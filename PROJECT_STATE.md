@@ -9,9 +9,10 @@ maps the design, tests and evidence.
 The [menu motion round](docs/project/current-task.md) is installed and
 reloaded, with a shared persistent animation switch for Quickshell and
 Hyprland. A short tray-menu scale transition and bounded wait for app-provided
-options are installed after live measurements exposed repeated menu resizing.
-Physical review of the result remains open. The shared compositor layer fade
-was also shortened and affects other layer surfaces. The
+options are installed after live measurements exposed repeated menu resizing;
+the owner called the result much better. Repeated right-click now toggles the
+same app menu, pending physical review. The shared compositor layer fade was
+also shortened and affects other layer surfaces. The
 owner rejected an experimental accent trail, which has been removed, and
 selected fast, simple movement. The physical switch check remains open. The earlier tray
 names and themed-menu round uses readable application names and a theme-aware

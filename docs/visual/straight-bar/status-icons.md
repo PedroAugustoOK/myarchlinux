@@ -51,8 +51,9 @@ The standalone candidate is available from the repository root:
 It uses simulated applications and menu contents. The arrow stays in place
 as icons expand to its left. Hovering the arrow or icons keeps the area open;
 an open menu also retains it. Left activation requests the app's primary
-action, while right-click requests its menu. A menu-only item opens its menu
-on left activation. Unavailable app actions are not invented by the shell.
+action, while right-click toggles its menu: the same item closes an open or
+still-loading menu, and a different item switches to its menu. A menu-only
+item opens its menu on left activation. Unavailable app actions are not invented by the shell.
 Keyboard focus expands the tray; Left and Right select items, Enter or Space
 activate, Shift+F10 or Menu requests a context menu, and Escape collapses it.
 The list scrolls when its width is constrained. Names are provided as tooltips

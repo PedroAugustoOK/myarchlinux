@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** The owner confirmed the menu is much better and authorized a right-click toggle follow-up.
-- **Next action** Make a repeated right-click on the same tray item close its open or pending menu; verify item switching and deploy.
+- **Status** Right-click toggle installed and reloaded; physical review pending.
+- **Next action** Confirm open, close and item switching with real tray apps; address any observed issue.
 
 ## Owner instruction and authorization
 
@@ -129,6 +129,34 @@ installed snapshot, deploy only reviewed files and verify the live bar and
 recovery. Report any uncovered animation class or external-app limitation.
 
 ## Result, verification and recovery
+
+The menu handler now closes an open menu or cancels a pending opening when
+the same item is requested again. Requesting a different item still switches
+to its menu. The prior menu-motion and loading behavior remains in place; the
+owner described that result as “bem melhor.”
+
+The isolated Qt suite passed 135 cases and the surface matrix passed 26. A
+private Wayland compositor with two synthetic tray items and a virtual
+pointer verified right-click open, same-item close, reopen, switching to the
+other item and closing it through the actual bar. Direct handler checks covered
+a second request while loading, a nested submenu, and switching while pending
+and while visible. Guarded deployment and rollback passed in an isolated copy.
+The installed shell matches the reviewed source; Quickshell logged a successful
+reload and the bar and notification history remained available. Physical
+acceptance of the toggle remains open.
+
+The previous shell is retained at
+`/usr/local/share/myarchlinux/tray-menu-toggle-backups/shortcut-window-i_9xcsk8`.
+After checking for subsequent changes, restore it with:
+
+```sh
+sudo python tools/deploy-tray-menu-toggle.py --rollback /usr/local/share/myarchlinux/tray-menu-toggle-backups/shortcut-window-i_9xcsk8
+```
+
+The guarded helper retains the displaced shell and refuses unexpected
+changes. Verify live reload and service state separately.
+
+### Earlier tray menu motion
 
 The tray drawer and app menu now use a targeted compositor scale from 94%
 to full size on opening and the reverse on close, alongside the existing
