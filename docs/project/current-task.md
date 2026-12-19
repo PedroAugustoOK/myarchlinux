@@ -1,4 +1,24 @@
-# Current task — Monitor, calendar and battery refinements
+# Current task — Menu focus and applied selection
+
+- **Round** `menu-focus-and-selection`
+- **Comparison base** `ebc8edd` on local main.
+- **Status** Authorized under the local publication hold.
+- **Next action** Separate focus, hover and applied selection in the shared controls and audit the dedicated menu delegates.
+
+> algo que temos que rever em todos sistema é a ação de passar entre as opções de qualquer menu, a primeira é a selecionada e a segunda é a opção em foco no momento, as cores podem confundir, precisamos dar uma atenção a mais para esse detalhe.
+
+The supplied Volume screenshot shows the current device and the navigated
+option with the same selection fill. At the comparison base, the shared
+picker uses the same color for `currentIndex` and `highlightedIndex`.
+Use a check and the theme selection fill for the applied value, a neutral
+outline for keyboard navigation and a quiet hover fill for the pointer.
+Keep independent cues when both states are on one row. Apply the same
+distinction to shared rows, command menus, tray menus and appearance
+options. Preserve real checked states, disabled actions, and keyboard and
+pointer activation. Verify the shared palette, compact geometry, keyboard
+cancel and confirm, and deploy with guarded recovery.
+
+# Previous round — Monitor, calendar and battery refinements
 
 - **Round** `monitor-opening-size`
 - **Comparison base** `3da8519` on local main.
