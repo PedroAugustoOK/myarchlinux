@@ -59,8 +59,9 @@ changed by those tests. The deployment and guarded rollback preserved all
 files in an isolated copy. The actual installed targets matched the reviewed
 hashes; Quickshell logged a successful reload, the bar remained mapped,
 Hyprland animations remained enabled and notification history remained
-available. A live notification appeared after the reload. The owner has not
-yet reviewed the physical motion or toggle.
+available. A live notification appeared after the reload. The owner reported
+that the menu still needs improvement; the specific symptom and physical
+toggle result are pending.
 
 The previous shell is retained at
 `/usr/local/share/myarchlinux/menu-motion-backups/shortcut-window-jzbswn3e`.
