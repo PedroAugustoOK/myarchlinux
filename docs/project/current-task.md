@@ -2,8 +2,10 @@
 
 - **Round** `touchpad-launcher-level-feedback`
 - **Comparison base** `63c4043` on `main`.
-- **Status** Authorized by the owner for implementation, validation and reversible live deployment.
-- **Next action** Compare the installed behavior with the baseline, then implement and verify the three changes below.
+- **Status** Implemented, installed and technically reviewed. Physical touchpad feel and multimedia key feedback await owner review.
+- **Plan** `8707a82`.
+- **Delivery** `cb7112e`.
+- **Next action** Compare short and long two-finger scrolls in the browser and file manager, and try tapping and holding the volume and brightness keys on the notebook. Resume from any concrete feedback.
 
 > Você tem permissão total para fazer tudo, senha sudo se necessário: [redacted].
 > Vamos implementar algumas melhorias para o sistema.
@@ -31,6 +33,70 @@ layer in the actual compositor. Check the affected layouts in Sharp and
 Rounded. Deploy only reviewed files with a rollback snapshot and verify the
 installed session. Record the commands, observations and remaining physical
 checks in this round.
+
+## Result and review
+
+- **Touchpad.** Hyprland scales touchpad scroll deltas by `0.75`, down from
+  `1.0`. The mouse wheel uses its separate factor at `1.0`. A private
+  Hyprland session verified the new default, a `0.60` personal override and
+  the default again after reload. The active ThinkPad session reported
+  `0.75`, identified an ELAN touchpad with no device-specific factor, and
+  reported no configuration errors. Application toolkits still own motion
+  and momentum, so the preferred feel needs physical review.
+  [Input guide](hyprland/input.md)
+- **AppLauncher.** A screen capture from the baseline live session already
+  showed icons for several installed applications. A separate offscreen
+  Quickshell probe reproduced missing named icons despite the icon files
+  being present. The Gio catalog now resolves installed icon files with GTK
+  4 when available and keeps theme names for Quickshell when lookup cannot
+  supply a file. A probe with GTK disabled preserved the original icon name.
+  The installed catalog resolved 17 of 17 visible entries,
+  and Qt loaded all 17 at delegate size. The private Wayland probe rendered
+  an icon for a desktop entry added while the launcher was open, removed the
+  fixture entry, and activated the existing disposable entry. The working
+  session's GTK 4 lookup included the inherited launcher XDG search paths.
+  [Launcher guide](../visual/straight-bar/launcher/README.md)
+- **Level feedback.** Volume, mute level and brightness use a 1.1-second
+  display timer. Text confirmations and errors get 1.6 seconds. Hyprland's
+  OSD rule maps the layer at full opacity and skips the exit fade. At the
+  notebook's scale of 1.25, four synthetic IPC requests gave a median of
+  87 ms to observe the fully opaque layer via `hyprctl -j layers` and
+  1.16 seconds to observe it unmapped. The baseline pixel sample settled at
+  a median of 167 ms and matched the settled frame for about 1.64 seconds.
+  The first figure for each revision uses a different observation method.
+  In private Wayland, Sharp and Rounded both replaced volume with brightness,
+  restarted the timer and advertised an empty input region. The private
+  shortcut helper preserved boundary feedback, queued brightness, write
+  failure and retry with simulated hardware.
+  [OSD guide](../visual/straight-bar/osd/README.md)
+
+`python -m unittest discover -s tests -v` ran 193 tests successfully with
+three skips for unavailable optional Minflair fixtures. The Qt output
+included 135 straight-bar passes and 26 surface-matrix passes. The focused
+private Wayland run used the setup and fixture hooks from
+[the geometry probe](../../tests/wayland/straight_bar_scale_geometry.py),
+with a private Labwc parent, Hyprland 0.57.2, disposable launcher data and no
+host audio or backlight writes. Lua parsing and `git diff --check` passed.
+
+## Installation and recovery
+
+The five installed files matched the comparison revision before replacement
+and matched the delivery afterward. The runtime logged Quickshell reload
+and configuration load, and the bar and wallpaper were mapped afterward.
+Hyprland reload selected its automatic 1.5 scale, so the previous runtime scale of
+1.25 was reapplied to the notebook output with its existing mode and
+position. The scale was verified before the OSD timing sample.
+
+The previous files and their SHA-256 manifest are in
+`/var/backups/myarch-polish/touchpad-launcher-osd-8ko9s_br/`. To recover,
+compare the installed files against the delivery hashes in `manifest.json`
+and preserve subsequent edits. Restore its three `straight-bar` files and
+two `hyprland/defaults` files to the corresponding paths under
+`/usr/local/share/myarchlinux/experiments/visual/`. Stage replacements on the
+same filesystem and install both QML files after the catalog helper. Then
+reload Hyprland, verify configuration errors and restore the previous
+session scale if automatic scaling changed it. Check Quickshell's reload
+log, the catalog, and a volume or brightness OSD before resuming.
 
 # Previous round — MyArch implementation guide and skill
 
