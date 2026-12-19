@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** Follow-up authorized under the local publication hold.
-- **Next action** Shorten the app menu motion, add a brief theme-accent trail, verify and install the bounded refinement.
+- **Status** Accent-motion follow-up installed and reloaded under the local publication hold; owner review pending.
+- **Next action** Review the speed and accent trail on the physical display, and confirm the animation switch.
 
 ## Owner instruction and authorization
 
@@ -46,6 +46,36 @@ installed snapshot, deploy only reviewed files and verify the live bar and
 recovery. Report any uncovered animation class or external-app limitation.
 
 ## Result, verification and recovery
+
+The follow-up shortens list and submenu movement to 85 ms and height changes
+to 90 ms. A non-interactive translucent gradient briefly trails from the
+corresponding edge using the current theme's accent; it reverses on return
+and disappears immediately when animations are disabled. The existing
+Hyprland layer fade is unchanged. Whether the physical result has the desired
+speed and personality remains for owner review.
+
+The focused menu tests covered direction, interruption, disabled motion,
+keyboard and pointer actions, and live accent changes. The complete isolated
+straight-bar Qt suite passed 129 cases and its surface matrix passed 26;
+four compositor-control tests and a private Hyprland preference and reload
+probe also passed. Isolated deployment and guarded rollback preserved all
+files. Installed target hashes match the reviewed files; Quickshell logged a
+successful reload, the bar and notification history remained available, and
+the compositor switch remained enabled. No physical visual acceptance is
+claimed.
+
+The preceding version is retained at
+`/usr/local/share/myarchlinux/accent-menu-motion-backups/shortcut-window-g0yvch26`.
+To restore it after reviewing subsequent changes:
+
+```sh
+sudo python tools/deploy-accent-menu-motion.py --rollback /usr/local/share/myarchlinux/accent-menu-motion-backups/shortcut-window-g0yvch26
+```
+
+The helper verifies the target hashes and unrelated snapshot content and
+preserves the displaced shell. Verify the live reload and services separately.
+
+### Earlier implementation
 
 The application menu now eases its list into place and moves it in the
 appropriate direction for nested menus, with a short height adjustment and

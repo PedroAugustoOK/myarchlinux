@@ -102,20 +102,37 @@ TestCase {
     }
     function test_motion_preference() {
         const previous = Appearance.ShellStyle.animationsEnabled
+        const previousTheme = Appearance.DesktopTheme.current
         try {
             Appearance.ShellStyle.animationsEnabled = true
             const panel = fixture()
+            const trail = findChild(panel.contentItem, "trayMenuMotionTrail")
+            verify(trail)
             panel.depth = 1
             verify(panel.listOffset > 0)
             verify(panel.listOpacity < 1)
+            verify(trail.visible)
+            compare(trail.gradient.stops[1].color, Appearance.DesktopTheme.colors.accent)
+            Appearance.DesktopTheme.current = "veredas-light"
+            compare(trail.gradient.stops[1].color, Appearance.DesktopTheme.colors.accent)
             Appearance.ShellStyle.animationsEnabled = false
             compare(panel.listOffset, 0)
             compare(panel.listOpacity, 1)
+            compare(panel.trailProgress, 1)
+            verify(!trail.visible)
             panel.depth = 0
             compare(panel.listOffset, 0)
             compare(panel.listOpacity, 1)
+            Appearance.ShellStyle.animationsEnabled = true
+            panel.depth = 1
+            panel.depth = 0
+            compare(panel.trailDirection, -1)
+            compare(trail.gradient.stops[0].color, Appearance.DesktopTheme.colors.accent)
+            tryCompare(panel, "trailProgress", 1, 300)
+            verify(!trail.visible)
         } finally {
             Appearance.ShellStyle.animationsEnabled = previous
+            Appearance.DesktopTheme.current = previousTheme
         }
     }
     function test_themes_data() {

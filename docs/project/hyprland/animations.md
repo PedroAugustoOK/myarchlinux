@@ -24,10 +24,11 @@ Hyprland configuration or replace its curves. The preference does not control
 animations inside third-party applications, the greeter, or animated wallpaper
 playback; it does disable the project wallpaper crossfade.
 
-The tray application's menu uses a 140 ms eased list entrance, a directional
-submenu handoff and a 150 ms surface height adjustment. The compositor owns
-the layer fade. Disabling animation finishes an active list or wallpaper
-transition immediately; input and functional hover delays remain available.
+The tray application's menu uses an 85 ms eased list entrance and directional
+submenu handoff, with a brief translucent trail in the active theme's accent.
+Its surface height adjusts over 90 ms. The compositor owns the layer fade.
+Disabling animation finishes an active list or wallpaper transition immediately;
+input and functional hover delays remain available.
 
 To disable compositor animations manually while keeping the curves available, use
 

@@ -980,7 +980,7 @@ ShellRoot {
                 preferredHeight: trayAppMenuPanel.preferredHeight
                 Behavior on preferredHeight {
                     enabled: trayAppMenu.visible && ShellStyle.animationsEnabled
-                    NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
                 }
                 WlrLayershell.namespace: "myarch-tray-app-menu"
                 property var ownerItem: null
