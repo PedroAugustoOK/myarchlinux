@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** Fast, simple menu motion installed; owner selected this direction.
-- **Next action** Confirm the shared animation switch on the physical display when convenient; avoid elaborate visual effects.
+- **Status** Window-motion follow-up authorized and planned under the local publication hold.
+- **Next action** Shorten the compositor's layer opening and closing fades, verify shared animation control and safe reload, then deploy.
 
 ## Owner instruction and authorization
 
@@ -16,6 +16,20 @@
 > as animações são lentas, exageradas e sem personalidades. Tem como fazer algo rápido e com cores? Não sei dizer, mas podemos deixar uma rastro bem rápido da cor do tema ativo.
 
 > Apenas movimentos rápidos. Sem nada muito elaborado.
+
+> Você aplicou? E as animações da janelas do system tray?
+
+The earlier change shortened the menu contents but left the compositor's
+140 ms layer opening and closing fades unchanged. The owner now asks about the
+tray windows themselves. Hyprland exposes animation duration per layer
+animation class, not per individual namespace. Reduce the shared layer fade
+to 90 ms on opening and 80 ms on closing, retaining the established fade
+style and curve. This also affects other Wayland layer surfaces, including
+third-party layers. Preserve personal overrides and the shared animation-off
+preference; do not alter application-window or workspace timing. Verify the
+effective animation table, panel lifecycle, reload and off switch in a private
+compositor, then preserve and deploy the reviewed system module with guarded
+recovery. Physical review remains necessary.
 
 The installed, trail-free menu already follows this direction. On 2026-12-19,
 the installed menu and shell matched the checkout and the running shell
