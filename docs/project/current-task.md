@@ -1,4 +1,28 @@
-# Current task — Held volume and brightness keys
+# Current task — Browser light and dark theme colors
+
+- **Round** `browser-theme-light-dark`
+- **Comparison base** `07feb57` on `main`.
+- **Status** Authorized to investigate and correct the reported browser theme mismatch within the opted-in integration.
+- **Next action** Compare derived toolbar colors with the active light and dark surfaces in a disposable Helium profile and select the compatible policy payload.
+
+> verifiques se as cores do dos temas em navegadores estão certas.
+> Parecem invertidas em tema escuro e claro.
+
+The active desktop is Veredas Light and reports light mode to the XDG
+Settings portal. The installed policy seeds Helium with the green accent.
+In a private Helium profile, the installed light seed generated a dark
+frame and toolbar while a local web page selected its light CSS variant.
+
+Check the browser's window colors separately from the website preference.
+Correct the existing theme seed or policy using behavior verified in Helium,
+covering all three light and dark pairs. Preserve the existing policy
+writer's authority, the integration opt-in, live refresh, and personal
+browser data. Use offline private profiles for theme switching and
+measure representative frame and toolbar pixels. Verify the current
+desktop and browser policy after reversible installation, then publish
+the evidence and recovery path.
+
+# Previous round — Held volume and brightness keys
 
 - **Round** `media-key-hold-delay`
 - **Comparison base** `32ab90e` on `main`.
