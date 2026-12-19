@@ -2,8 +2,8 @@
 
 - **Round** `inline-system-tray-integration`
 - **Comparison base** `0077456` on local main; cached remote `b8840d2`.
-- **Status** Installed and live reload verified; physical interaction review pending.
-- **Next action** Owner checks hover and both mouse buttons with a real tray application; review any observed issue.
+- **Status** Installed; owner confirmed hover and both mouse buttons with a real tray application.
+- **Next action** Resume other outstanding physical device checks or the owner's next requested task.
 
 ## Owner instruction and authorization
 
@@ -13,6 +13,11 @@
 
 The owner authorized administrator access; the credential is deliberately not
 recorded in the repository.
+
+When asked whether hover and the left and right mouse buttons worked on a real
+tray application, the owner replied:
+
+> sim
 
 The previous round records the agreed hover, activation and context-menu
 behavior. Keep commits local under the existing publication hold.
@@ -61,7 +66,9 @@ its original files were hash-verified and it has no `InlineTray.qml`.
 The running Quickshell log reports a successful configuration reload. The
 bar remained mapped, theme IPC responded without an error and the existing
 StatusNotifier watcher reported a registered application. These observations
-do not establish physical hover or real application action behavior.
+were followed by the owner's confirmation that hover and both mouse buttons
+work with a real tray application. Other applications and multi-output usage
+remain outside that confirmation.
 
 Another private D-Bus and headless Wayland run removed the synthetic owner
 while its menu was open; an inspected screen capture showed the menu and item

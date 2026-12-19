@@ -28,7 +28,8 @@ below refer to the Galaxy Book2.
 
 The inline tray [integration](docs/project/current-task.md) passed isolated
 pointer, native menu and geometry checks. The reviewed bar is installed and
-reloaded; live application and physical interaction checks remain open.
+reloaded; the owner confirmed hover and both mouse buttons with a real tray
+application. Additional applications and physical outputs remain unverified.
 
 The [ThinkPad audit](docs/audits/2026-12-16-thinkpad-migration-audit.md)
 identified missing desktop integrations and incomplete inventory coverage.

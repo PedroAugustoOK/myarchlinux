@@ -23,8 +23,8 @@ No icon claims a connection or a reading when the adapter does not supply one.
 
 The [native integration round](../../project/current-task.md#current-task--install-inline-system-tray)
 connects this behavior to the actual StatusNotifier inventory and application
-menus. The reviewed runtime is installed; real-application interaction remains
-for physical review. Clicking the arrow still opens the existing drawer, which
+menus. The reviewed runtime is installed; the owner confirmed hover and both
+mouse buttons with a real application. Clicking the arrow opens the existing drawer, which
 provides keyboard access because the live bar does not claim keyboard focus.
 
 The owner selected an inline tray that expands from the bar arrow on hover.
@@ -45,8 +45,8 @@ The list scrolls when its width is constrained. Names are provided as tooltips
 and accessible labels. The preview can switch through all six curated themes.
 
 The standalone preview uses simulated data. Native application activation and
-menu anchoring were exercised with a private StatusNotifier fixture; physical
-visual review, real-application behavior and compositor focus remain separate
+menu anchoring were exercised with a private StatusNotifier fixture. Additional
+applications, physical visual review and compositor focus remain separate
 acceptance work. Only applications that register tray items can appear.
 [Offscreen dark-theme capture](inline-tray-preview.png)
 
