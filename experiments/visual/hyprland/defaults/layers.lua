@@ -16,6 +16,12 @@ MyArch.layers.tray_menu_motion = hl.layer_rule({
     animation = "popin 94%",
 })
 
+MyArch.layers.level_osd_motion = hl.layer_rule({
+    name = "myarch-level-osd-motion",
+    match = { namespace = "^myarch-level-osd$" },
+    no_anim = true,
+})
+
 -- Layers
 hl.config({
     layers = {

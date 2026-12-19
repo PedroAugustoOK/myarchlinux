@@ -1116,7 +1116,7 @@ ShellRoot {
                 WlrLayershell.namespace: "myarch-level-osd"
                 WlrLayershell.layer: WlrLayer.Overlay
                 WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-                mask: Region { item: levelOsd; intersection: Intersection.Xor }
+                mask: Region {}
 
                 LevelOsd {
                     id: levelOsd

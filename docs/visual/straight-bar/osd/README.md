@@ -5,7 +5,9 @@ the lower center with a foreground icon, percentage and the same square slider
 style as the Volume and Monitors panels: a six-pixel track and a twelve-pixel
 outlined handle. The surface uses the active theme’s frame, border and accent.
 Mute uses a dimmed bar and the label **Mudo**. A new adjustment replaces the
-current reading and restarts the 1.6-second display timer. The surface
+current reading and restarts the 1.1-second timer. Text-only confirmations
+and errors stay readable for 1.6 seconds. The OSD layer opens and closes
+directly in Hyprland. The surface
 accepts no keyboard focus and uses a click-through region in Quickshell.
 [Owner's sketch](../README.md#volume-and-brightness-osd-and-clipboard).
 

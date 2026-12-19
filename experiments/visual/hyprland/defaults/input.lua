@@ -14,6 +14,7 @@ hl.config({
 
         touchpad = {
             natural_scroll = false,
+            scroll_factor = 0.75,
             tap_to_click = true,
             tap_button_map = "lrm",
         },

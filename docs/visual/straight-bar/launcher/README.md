@@ -19,7 +19,16 @@ to the query selects the first matching result. The clear button returns
 focus to the search. Escape and clicks outside dismiss the sheet.
 
 Rows use the application's icon when available, with a shared generic
-fallback for missing icons. A distinct generic name supplies a second line.
+fallback for missing icons. The live catalog preserves absolute desktop-entry
+icons. For named icons it uses GTK 4's display-independent theme lookup when
+available. The lookup follows the session's XDG paths, including hicolor
+inheritance and Flatpak exports, and sends resolved files directly to QML.
+On systems without GTK 4, Quickshell resolves the original names. Catalog
+updates repeat icon lookup for recently installed applications.
+[Icon Theme Specification](https://specifications.freedesktop.org/icon-theme/latest/) ·
+[Flatpak exports](https://docs.flatpak.org/en/latest/conventions.html)
+
+A distinct generic name supplies a second line.
 When two entries share both labels, the desktop ID distinguishes them. A
 long title can take both lines in a compact row, while the accessible label
 keeps the full title. The example rows in the preview use synthetic app data

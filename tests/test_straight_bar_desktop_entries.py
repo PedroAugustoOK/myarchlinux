@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import selectors
 import subprocess
 import sys
 import tempfile
@@ -65,7 +66,6 @@ class StraightBarDesktopEntries(unittest.TestCase):
         ])
 
     def test_watch_updates_on_create_modify_and_remove(self):
-        import selectors
         self.desktop("user", "first.desktop", "First")
         with subprocess.Popen(self.helper_command("watch"), env=self.env,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1) as watcher:
@@ -85,6 +85,42 @@ class StraightBarDesktopEntries(unittest.TestCase):
             watcher.terminate()
             watcher.wait(timeout=5)
             selector.close()
+
+    def test_watch_resolves_icons_from_newly_installed_entries(self):
+        gtk = subprocess.run(
+            [sys.executable, "-c", "import gi; gi.require_version('Gtk', '4.0')"],
+            capture_output=True,
+        )
+        if gtk.returncode:
+            self.skipTest("GTK 4 icon lookup unavailable")
+
+        theme = self.profile / "system/icons/hicolor"
+        theme.mkdir(parents=True)
+        (theme / "index.theme").write_text(
+            "[Icon Theme]\nName=Hicolor\nDirectories=scalable/apps\n\n"
+            "[scalable/apps]\nSize=48\nType=Scalable\nMinSize=16\nMaxSize=128\nContext=Applications\n"
+        )
+        self.desktop("user", "first.desktop", "First", Icon="myarch-fixture-absent")
+        with subprocess.Popen(self.helper_command("watch"), env=self.env,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as watcher, \
+                selectors.DefaultSelector() as selector:
+            try:
+                selector.register(watcher.stdout, selectors.EVENT_READ)
+                self.assertTrue(selector.select(timeout=5), "initial catalog timed out")
+                self.assertEqual(json.loads(watcher.stdout.readline())[0]["icon"], "myarch-fixture-absent")
+
+                icon = self.profile / "user/icons/hicolor/scalable/apps/myarch-fixture-app.svg"
+                icon.parent.mkdir(parents=True)
+                icon.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">'
+                                '<rect width="24" height="24" fill="green"/></svg>')
+                self.desktop("user", "second.desktop", "Second", Icon=icon.stem)
+                self.assertTrue(selector.select(timeout=5), "installation catalog update timed out")
+                installed = json.loads(watcher.stdout.readline())[1]
+                self.assertEqual(installed["id"], "second.desktop")
+                self.assertEqual(installed["icon"], icon.as_uri())
+            finally:
+                watcher.terminate()
+                watcher.wait(timeout=5)
 
     def test_terminal_entry_uses_terminal_launcher(self):
         wrapper = self.profile / "xdg-terminal-exec"

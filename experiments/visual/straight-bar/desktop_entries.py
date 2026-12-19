@@ -35,12 +35,20 @@ def eligible(app, roots):
     return any(filename.is_relative_to(root / "applications") for root in roots)
 
 
-def catalog_entry(app):
+def catalog_entry(app, theme, gtk):
     entry = {"id": app.get_id(), "name": app.get_display_name()}
     icon = app.get_string("Icon")
     if icon:
         path = Path(icon)
-        entry["icon"] = path.as_uri() if path.is_absolute() else icon
+        if path.is_absolute():
+            entry["icon"] = path.as_uri()
+        else:
+            entry["icon"] = icon
+            if theme is not None and theme.has_icon(icon):
+                paintable = theme.lookup_icon(icon, None, 24, 2, gtk.TextDirection.NONE, gtk.IconLookupFlags(0))
+                file = paintable.get_file()
+                if file is not None and file.is_native():
+                    entry["icon"] = file.get_uri()
     for key in ("GenericName", "Comment", "Keywords"):
         value = app.get_locale_string(key)
         if value:
@@ -66,12 +74,27 @@ def main():
         gi.require_version("GioUnix", "2.0")
         from gi.repository import Gio, GioUnix, GLib
 
+        gtk = None
+        if args.action != "launch":
+            try:
+                gi.require_version("Gtk", "4.0")
+                from gi.repository import Gtk as gtk
+            except (ImportError, ValueError):
+                pass  # Quickshell can still resolve the original theme names.
+
         def entries():
             return [app for app in Gio.AppInfo.get_all()
                     if isinstance(app, GioUnix.DesktopAppInfo) and eligible(app, roots)]
 
         def publish():
-            apps = [catalog_entry(app) for app in entries()]
+            # Rebuild the lookup on catalog changes so an installed icon can
+            # replace a previously missing one without restarting the shell.
+            theme = gtk.IconTheme.new() if gtk is not None else None
+            if theme is not None:
+                if roots is not None:
+                    theme.set_search_path([str(root / name) for name in ("icons", "pixmaps") for root in roots])
+                theme.set_theme_name("Colloid")  # Match the launcher and shell IconTheme pragmas.
+            apps = [catalog_entry(app, theme, gtk) for app in entries()]
             apps.sort(key=lambda app: (app["name"].casefold(), app["id"]))
             print(json.dumps(apps, ensure_ascii=False), flush=True)
             return False

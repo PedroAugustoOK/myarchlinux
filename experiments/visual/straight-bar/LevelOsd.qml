@@ -8,7 +8,8 @@ PanelFrame {
 
     required property string fontFamily
     required property string iconFamily
-    property int displayDuration: 1600
+    property int displayDuration: 1100
+    readonly property int messageDuration: 1600
     property bool showing: false
     property bool showingBrightness: false
     property int percentage: 0
@@ -61,7 +62,7 @@ PanelFrame {
 
     Timer {
         id: timeout
-        interval: osd.displayDuration
+        interval: osd.statusMessage ? osd.messageDuration : osd.displayDuration
         onTriggered: osd.showing = false
     }
 

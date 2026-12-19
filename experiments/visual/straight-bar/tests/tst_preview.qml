@@ -2033,6 +2033,8 @@ TestCase {
         compare(volume.fixtureMuted, false)
         tryCompare(source, "text", "\ue050")
 
+        compare(osd.displayDuration, 1100)
+        compare(osd.messageDuration, 1600)
         osd.displayDuration = 700
         keyClick(Qt.Key_Up, Qt.AltModifier | Qt.ShiftModifier)
         tryCompare(osd, "showingBrightness", true)
@@ -2063,6 +2065,8 @@ TestCase {
         tryCompare(osdText, "text", "Não foi possível ajustar o brilho")
         verify(!osdTrack.visible)
         tryVerify(() => osdText.lineCount > 1 && osdText.contentHeight <= osd.height - 18)
+        wait(750)
+        verify(osd.visible)
         verify(source.activeFocus)
         osd.showVolume(-20, false)
         compare(osd.reading, "0%")
