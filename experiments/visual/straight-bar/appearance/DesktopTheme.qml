@@ -8,7 +8,8 @@ QtObject {
     property int windowBorder: 2
     property int compositorRadius: 0
     property string cornerStyle: ""
-    readonly property int windowRadius: cornerStyle === "rounded" ? 12
+    readonly property int roundedRadius: 12
+    readonly property int windowRadius: cornerStyle === "rounded" ? roundedRadius
         : cornerStyle === "sharp" ? 0 : compositorRadius
     property string current: "oraculo-dark"
     property var customThemes: []

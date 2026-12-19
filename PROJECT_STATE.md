@@ -6,7 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [menu motion round](docs/project/current-task.md) is installed and
+The [rounded corner round](docs/project/current-task.md) refined bar,
+dropdown and gallery geometry and synchronized the saved Sharp or Rounded
+style with Hyprland's global application-window radius. The update is
+installed. The saved Sharp selection remains active. Private Qt and Wayland
+checks passed, with the existing bounded diagnostic for launcher height.
+
+The [menu motion round](docs/project/current-task.md#previous-round--menu-motion-and-global-animation-preference) is installed and
 reloaded, with a shared persistent animation switch for Quickshell and
 Hyprland. A short tray-menu scale transition and bounded wait for app-provided
 options are installed after live measurements exposed repeated menu resizing;

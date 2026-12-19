@@ -115,9 +115,9 @@ ComboBox {
     popup: Popup {
         y: picker.height + 2
         width: picker.width
-        implicitHeight: Math.min(list.contentHeight + 2, 152)
+        implicitHeight: Math.min(list.contentHeight + 2 * padding, 152)
         margins: 4
-        padding: 1
+        padding: ShellStyle.dropdownInset
 
         contentItem: ListView {
             id: list

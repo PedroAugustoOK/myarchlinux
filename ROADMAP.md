@@ -26,7 +26,11 @@ below refer to the Galaxy Book2.
 
 ## Defect register
 
-The [menu motion and animation preference pass](docs/project/current-task.md)
+The [rounded corner pass](docs/project/current-task.md) is installed. The
+shell and Hyprland agree on the selected corner style, and picker content
+leaves room for rounded frames. Physical review of Rounded remains open.
+
+The [menu motion and animation preference pass](docs/project/current-task.md#previous-round--menu-motion-and-global-animation-preference)
 is installed and passed isolated shell and compositor checks. The owner
 rejected the accent trail, which was removed, and selected fast, simple motion.
 The compositor's layer fades are shorter; tray menus also scale briefly and

@@ -13,22 +13,28 @@ palette and preserve their keyboard actions.
 
 Open the Arch menu and choose **Aparência → Cantos**. The row shows the
 current style. Click it or press Enter or Space to switch in place. Sharp
-uses square corners. Rounded uses a 12-pixel panel radius and up to 6
-pixels on shared controls. The bar stays square in both explicit styles.
+uses square corners. Rounded uses a 12-pixel radius on shell panels and
+Hyprland application windows, 8 px on the bar and up to 6 px on shared
+controls. Picker lists and appearance thumbnails leave space for the
+inner curve so their contents do not paint over the frame.
 
 The preview starts in Sharp and supports `--rounded` as its starting style.
 The native MyArch session saves an explicit choice in the `cornerStyle`
 entry of `$XDG_CONFIG_HOME/myarchlinux/desktop.ini`, with
 `~/.config/myarchlinux/desktop.ini` as the default path. Until a choice is
-saved, it uses Hyprland's effective radius. Switching palettes preserves the
-style, and switching styles preserves the current palette and wallpaper.
-To return to the compositor radius, remove the `cornerStyle` entry while
-the MyArch session is stopped.
+saved, it uses Hyprland's effective radius, with a cap of 8 px on the bar.
+An explicit choice updates Hyprland's radius for the session and is reapplied
+after a configuration reload. Switching palettes preserves the style.
+To return to the configured compositor radius, stop the MyArch shell,
+remove the `cornerStyle` entry, then reload Hyprland and start the shell.
+Application-specific Hyprland window rules and toolkit-owned controls retain
+their own geometry.
 
 [The corner control in both styles](appearance-corners.png) ·
 [The installed notebook selector](appearance-corners-notebook.png)
 
-The paired dark captures show the launcher, volume and brightness OSD.
+The archived paired dark captures show the launcher, volume and brightness OSD
+before the desktop-wide update.
 The compact light pair shows the launcher and OSD at 320 × 220.
 The left image in each pair is sharp and the right image is rounded.
 The sharp dark captures matched the baseline pixel for pixel.

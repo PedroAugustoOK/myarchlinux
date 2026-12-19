@@ -2,8 +2,8 @@
 
 - **Round** `rounded-corner-consistency`
 - **Comparison base** `7a2a1ac` on local main.
-- **Status** Authorized under the existing local publication hold.
-- **Next action** Refine the Rounded style, verify it in the shell and compositor, and install the reviewed update.
+- **Status** Reviewed, installed and reloaded under the local publication hold.
+- **Next action** Continue from the installed baseline. Record physical visual feedback on the Rounded preset when available.
 
 > Precisamos refinar as bordas rounded no sistema de forma geral. Faça uma pesquisa geral do que precisa atualizar/melhorar e implemente.
 
@@ -23,6 +23,45 @@ settings files and the inherited mode for users without a saved choice.
 Use light, dark and compact Qt checks plus a private compositor to verify
 switching, persistence, reloads and personal settings. Install with a guarded
 backup under the existing authorization. Retain the current selection.
+
+## Result and review
+
+The bar now uses an 8 px radius in Rounded. The existing 12 px panel frames
+and 6 px controls are complemented by insets around dropdown rows and
+gallery artwork inside their rounded frames. The existing Cantos row
+synchronizes application windows with the selected style and reports a
+failed update without saving it. The compositor's window-specific decoration
+rules and app-owned widgets can still have their own corners. The greeter
+retains its separate full-screen design. See the
+[window design guide](hyprland/design.md) for the upstream geometry references
+and configuration precedence.
+
+The isolated Qt suite passed 135 cases. The surface matrix passed 26 cases
+across six palettes, both corner styles and wide and compact layouts.
+In private Hyprland, the shell initially followed a 4 px compositor radius,
+then selected Sharp and Rounded through the menu and applied 0 and 12 px to
+application-window decorations. It retained a 3 px compositor border and
+rounding power of 3, and restored Rounded after compositor and shell reloads.
+A private copy of the scale probe reached scales 1, 1.25, 1.5 and 2 and a
+rotated output, with the previously documented launcher-height assertion
+replaced by a bounded-size check in that copy. Both Hyprland module tests
+passed. The guarded deploy and rollback passed in a disposable installation.
+The live Quickshell logged a successful reload, all eight installed files
+matched the reviewed source, the compositor reported no errors and
+notification history remained available. The user's saved Sharp preference
+remains active. The Rounded preset was verified in isolation.
+
+The previous installation is retained at
+`/usr/local/share/myarchlinux/rounded-corners-backups/shortcut-window-wfhr178c`.
+After reviewing later changes, use:
+
+```sh
+sudo python tools/deploy-rounded-corners.py --rollback /usr/local/share/myarchlinux/rounded-corners-backups/shortcut-window-wfhr178c
+hyprctl reload
+```
+
+Verify live shell reload separately. The compositor reload restores its
+configured global radius when the previous shell no longer synchronizes it.
 
 # Previous round — Menu motion and global animation preference
 

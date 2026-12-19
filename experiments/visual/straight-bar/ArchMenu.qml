@@ -14,6 +14,8 @@ Popup {
     property bool showPreviewShortcuts: true
     property bool captureMode: false
     property bool allowCornerStyle: false
+    property bool cornerStyleBusy: false
+    property string cornerStyleError: ""
     property bool allowAnimationControl: false
     property bool animationsBusy: false
     property string animationsError: ""
@@ -72,6 +74,7 @@ Popup {
     readonly property var rootEntries: menuEntries
     function isAvailable(entry): bool {
         return !!entry && !entry.unavailable && !(entry.target === "animations" && animationsBusy)
+            && !(entry.target === "cornerStyle" && cornerStyleBusy)
             && (!!entry.children || (entry.target === "cornerStyle" && allowCornerStyle)
                 || (entry.target === "animations" && allowAnimationControl)
                 || availableTargets === null || availableTargets.includes(entry.target))
@@ -328,9 +331,11 @@ Popup {
                     trailing: entryRow.modelData.target === "animations"
                         ? (menu.animationsBusy ? qsTr("Aplicando…") : menu.animationsError ? qsTr("Falhou")
                            : ShellStyle.animationsEnabled ? qsTr("Ativadas") : qsTr("Desativadas"))
+                        : entryRow.modelData.target === "cornerStyle"
+                        ? (menu.cornerStyleBusy ? qsTr("Aplicando…") : menu.cornerStyleError ? qsTr("Falhou")
+                           : menu.roundedCorners ? "Rounded" : "Sharp")
                         : !enabled ? (entryRow.modelData.unavailable && !entryRow.modelData.target
                         ? qsTr("Em breve") : qsTr("Indisponível"))
-                        : entryRow.modelData.target === "cornerStyle" ? (menu.roundedCorners ? "Rounded" : "Sharp")
                         : entryRow.modelData.children ? "›"
                         : menu.showPreviewShortcuts || menu.packageTargets.includes(entryRow.modelData.target)
                         ? entryRow.modelData.shortcut ?? "" : ""
@@ -343,7 +348,7 @@ Popup {
                     Accessible.description: entryRow.modelData.target === "animations"
                         ? (menu.animationsError || qsTr("%1. Ative para alternar.").arg(trailing))
                         : entryRow.modelData.target === "cornerStyle"
-                        ? qsTr("Estilo %1. Ative para alternar.").arg(trailing)
+                        ? (menu.cornerStyleError || qsTr("Estilo %1. Ative para alternar.").arg(trailing))
                         : detail || (trailing === "›" ? qsTr("Abrir submenu") : trailing)
                     onClicked: menu.openEntry(entryRow.index)
                 }

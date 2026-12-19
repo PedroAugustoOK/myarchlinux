@@ -17,8 +17,10 @@ records the accepted family.
 
 The shared measurements live in [ShellStyle.qml](../../experiments/visual/straight-bar/appearance/ShellStyle.qml).
 The [rounded control preview](../visual/straight-bar/visual-coherence.md#rounded-control-preview)
-uses a radius of up to 6 px on controls while preserving the action layout
-and focus stroke of the sharp preview.
+uses 12 px for panel frames, 8 px for the bar and up to 6 px on controls.
+Leave room for nested rounded outlines. For example, inset dropdown rows
+inside the frame instead of relying on rectangular clipping to follow the
+corner curve. Keep the focus stroke visible in light and dark palettes.
 The [selected-row contrast review](../visual/straight-bar/contrast-review.md)
 uses foreground for small text on selection fills and accent for focus and
 selection markers.

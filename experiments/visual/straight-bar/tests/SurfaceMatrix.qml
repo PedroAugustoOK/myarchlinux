@@ -30,7 +30,7 @@ TestCase {
         tryCompare(preview, "active", true)
         Appearance.DesktopTheme.cornerStyle = data.radius === 12 ? "rounded" : "sharp"
         compare(Appearance.DesktopTheme.windowRadius, data.radius)
-        compare(findChild(preview.contentItem, "topBar").radius, 0)
+        compare(findChild(preview.contentItem, "topBar").radius, data.radius ? 8 : 0)
 
         const surfaces = Object.keys(preview.panels)
         compare(surfaces.length, 22)

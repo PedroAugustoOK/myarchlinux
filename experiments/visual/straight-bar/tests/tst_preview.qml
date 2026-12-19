@@ -2725,7 +2725,7 @@ TestCase {
         tryCompare(cornerRow(), "trailing", "Rounded")
         compare(menu.background.radius, 12)
         compare(cornerRow().background.radius, 6)
-        compare(findChild(preview, "topBar").radius, 0)
+        compare(findChild(preview, "topBar").radius, 8)
         verify(menu.opened && list.activeFocus)
         keyClick(Qt.Key_Left)
         keyClick(Qt.Key_Right)

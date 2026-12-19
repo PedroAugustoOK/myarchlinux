@@ -237,22 +237,27 @@ Popup {
                     background: Item {}
 
                     contentItem: Item {
-                        Item {
+                        Rectangle {
                             id: card
 
+                            readonly property int artworkInset: radius > 0 ? 4 : 0
                             anchors.fill: parent
                             anchors.margins: 3
                             clip: true
+                            color: radius > 0 ? DesktopTheme.colors.tile : "transparent"
+                            radius: ShellStyle.controlRadius
 
                             Rectangle {
                                 anchors.fill: parent
-                                anchors.bottomMargin: panel.wallpaperMode ? 0 : 23
+                                anchors.margins: card.artworkInset
+                                anchors.bottomMargin: panel.wallpaperMode ? card.artworkInset : 23
                                 color: tile.modelData.desktop ?? DesktopTheme.colors.tile
                             }
 
                             Image {
                                 anchors.fill: parent
-                                anchors.bottomMargin: panel.wallpaperMode ? 0 : 23
+                                anchors.margins: card.artworkInset
+                                anchors.bottomMargin: panel.wallpaperMode ? card.artworkInset : 23
                                 visible: panel.wallpaperMode || !!tile.modelData.preview
                                 source: tile.modelData.directory || tile.modelData.video ? ""
                                     : !panel.wallpaperMode ? (tile.modelData.preview ?? "")
@@ -295,6 +300,7 @@ Popup {
                                     color: tile.modelData.window ?? "transparent"
                                     border.width: 2
                                     border.color: tile.modelData.accent ?? panel.accent
+                                    radius: ShellStyle.controlRadius
 
                                     Column {
                                         anchors.left: parent.left
@@ -324,6 +330,7 @@ Popup {
                                     color: tile.modelData.window ?? "transparent"
                                     border.width: 2
                                     border.color: tile.modelData.text ?? panel.secondary
+                                    radius: ShellStyle.controlRadius
                                     opacity: 0.6
                                 }
                             }
@@ -356,6 +363,7 @@ Popup {
                                 anchors.margins: 4
                                 width: 16
                                 height: 16
+                                radius: Math.min(3, ShellStyle.controlRadius)
                                 color: panel.accent
                                 objectName: "appearanceAppliedMarker"
                                 visible: tile.active
@@ -372,6 +380,7 @@ Popup {
                             Rectangle {
                                 anchors.fill: parent
                                 color: "transparent"
+                                radius: card.radius
                                 border.width: tile.selected ? ShellStyle.focusStroke : tile.hovered ? 1 : 0
                                 border.color: tile.selected ? panel.accent : panel.secondary
                             }

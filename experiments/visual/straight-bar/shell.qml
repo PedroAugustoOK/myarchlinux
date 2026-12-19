@@ -129,6 +129,7 @@ ShellRoot {
     }
 
     property bool designRefreshPending: false
+    property string cornerStyleError: ""
     property string motionPreference: ""
     property string motionError: ""
     property bool motionInitialized: false
@@ -138,10 +139,10 @@ ShellRoot {
             designRefreshPending = true
             return
         }
-        designProcess.running = true
+        designProcess.apply(DesktopTheme.cornerStyle, false)
     }
 
-    Component.onCompleted: refreshWindowDesign()
+    Component.onCompleted: if (!desktopAppearance) refreshWindowDesign()
 
     Connections {
         target: Hyprland
@@ -235,22 +236,41 @@ ShellRoot {
 
     Process {
         id: designProcess
+        property string style: ""
+        property bool requestedByUser: false
+        readonly property int requestedRadius: style === "rounded" ? DesktopTheme.roundedRadius
+            : style === "sharp" ? 0 : -1
         command: ["/usr/bin/python3", Quickshell.shellDir + "/window_design.py"]
+            .concat(requestedRadius >= 0 ? [String(requestedRadius)] : [])
         stdout: StdioCollector { id: designReply }
+
+        function apply(newStyle: string, userRequest: bool): void {
+            if (running) return
+            style = newStyle
+            requestedByUser = userRequest
+            running = true
+        }
+
         onExited: (code, status) => {
-            if (code === 0 && status === 0) {
-                try {
-                    const result = JSON.parse(designReply.text)
-                    if (Number.isInteger(result.border) && result.border >= 0 && result.border <= 20
-                            && Number.isInteger(result.radius) && result.radius >= 0 && result.radius <= 100) {
-                        DesktopTheme.windowBorder = result.border
-                        DesktopTheme.compositorRadius = result.radius
-                    }
-                } catch (error) {
-                    console.warn("Cannot read Hyprland window design")
+            try {
+                if (code !== 0 || status !== 0)
+                    throw new Error("Hyprland window design unavailable")
+                const result = JSON.parse(designReply.text)
+                if (!Number.isInteger(result.border) || result.border < 0 || result.border > 20
+                        || !Number.isInteger(result.radius) || result.radius < 0 || result.radius > 100
+                        || (requestedRadius >= 0 && result.radius !== requestedRadius))
+                    throw new Error("Invalid Hyprland window design")
+                DesktopTheme.windowBorder = result.border
+                DesktopTheme.compositorRadius = result.radius
+                if (requestedByUser && desktopSettings.item) {
+                    DesktopTheme.cornerStyle = style
+                    desktopSettings.item.setValue("cornerStyle", style)
+                    desktopSettings.item.sync()
                 }
-            } else {
-                console.warn("Hyprland window design unavailable")
+                shell.cornerStyleError = ""
+            } catch (error) {
+                shell.cornerStyleError = qsTr("Não foi possível sincronizar os cantos com o Hyprland.")
+                console.warn(error.message)
             }
             if (shell.designRefreshPending) {
                 shell.designRefreshPending = false
@@ -442,6 +462,7 @@ ShellRoot {
             Component.onCompleted: {
                 const style = value("cornerStyle", "")
                 DesktopTheme.cornerStyle = style === "sharp" || style === "rounded" ? style : ""
+                shell.refreshWindowDesign()
                 const motion = String(value("animationsEnabled", ""))
                 shell.motionPreference = motion === "on" || motion === "off" ? motion : ""
                 if (shell.motionPreference) ShellStyle.animationsEnabled = shell.motionPreference === "on"
@@ -1330,20 +1351,15 @@ ShellRoot {
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                     allowCornerStyle: shell.desktopAppearance
+                    cornerStyleBusy: designProcess.running
+                    cornerStyleError: shell.cornerStyleError
                     allowAnimationControl: shell.desktopAppearance
                     animationsBusy: !shell.motionInitialized || motionProcess.running
                     animationsError: shell.motionError
                     availableTargets: Object.keys(barWindow.panels).concat(["launcher"], powerService.actions,
                         powerService.live ? ["logout", "reboot", "poweroff"] : [])
                     showPreviewShortcuts: false
-                    onCornerStyleRequested: style => {
-                        const settings = desktopSettings.item
-                        if (!settings)
-                            return
-                        DesktopTheme.cornerStyle = style
-                        settings.setValue("cornerStyle", style)
-                        settings.sync()
-                    }
+                    onCornerStyleRequested: style => designProcess.apply(style, true)
                     onAnimationsRequested: enabled => motionProcess.setEnabled(enabled)
                     onOpenRequested: target => {
                         if (["logout", "reboot", "poweroff"].includes(target)) {
