@@ -113,6 +113,8 @@ TestCase {
             verify(panel.listOpacity < 1)
             verify(trail.visible)
             compare(trail.gradient.stops[1].color, Appearance.DesktopTheme.colors.accent)
+            panel.trailProgress = 0.4
+            verify(trail.opacity >= 0.59)
             Appearance.DesktopTheme.current = "veredas-light"
             compare(trail.gradient.stops[1].color, Appearance.DesktopTheme.colors.accent)
             Appearance.ShellStyle.animationsEnabled = false

@@ -83,7 +83,7 @@ Popup {
         id: listMotion
         NumberAnimation { target: panel; property: "listOffset"; to: 0; duration: 85; easing.type: Easing.OutCubic }
         NumberAnimation { target: panel; property: "listOpacity"; to: 1; duration: 85; easing.type: Easing.OutCubic }
-        NumberAnimation { target: panel; property: "trailProgress"; to: 1; duration: 85; easing.type: Easing.OutCubic }
+        NumberAnimation { target: panel; property: "trailProgress"; to: 1; duration: 120; easing.type: Easing.Linear }
     }
 
     function focusTarget() {
@@ -174,11 +174,11 @@ Popup {
                 objectName: "trayMenuMotionTrail"
                 parent: list
                 z: 5
-                width: 24
+                width: 52
                 height: list.height
-                x: panel.trailDirection > 0 ? list.width - width - 16 * panel.trailProgress
-                    : 16 * panel.trailProgress
-                opacity: 0.25 * (1 - panel.trailProgress)
+                x: panel.trailDirection > 0 ? list.width - width - 32 * panel.trailProgress
+                    : 32 * panel.trailProgress
+                opacity: 0.6 * (1 - Math.max(0, (panel.trailProgress - 0.5) * 2))
                 visible: ShellStyle.animationsEnabled && panel.trailProgress < 1
                 gradient: Gradient {
                     orientation: Gradient.Horizontal

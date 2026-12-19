@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** Accent-motion follow-up installed; the owner did not notice a difference.
-- **Next action** Measure how compositor fading and asynchronous entries affect the actual tray menu transition, then refine its visibility and retest.
+- **Status** More visible accent trail installed and running; owner review pending.
+- **Next action** Confirm the trail's visibility and feel on the physical display and check the animation switch.
 
 ## Owner instruction and authorization
 
@@ -63,12 +63,38 @@ recovery. Report any uncovered animation class or external-app limitation.
 
 ## Result, verification and recovery
 
+After the owner could not see the first trail, the gradient was widened and
+its intensity held for part of a 120 ms linear movement before fading. List
+movement remains 85 ms and height adjustment 90 ms. A synthetic two-entry
+menu in a private compositor produced a visible accent trail in a captured
+frame; the targeted 13-case Qt menu suite passed, including theme changes,
+direction, interruption and disabled motion. This is rendering evidence, not
+physical acceptance. The installed file matches the reviewed source and an
+isolated deployment and rollback preserved all files.
+
+The second atomic exchange did not trigger the live file watcher. With no
+active notification or recording, the shell was restarted through the normal
+Hyprland launch path. The bar returned, notification history remained at 16,
+recording remained idle and Hyprland animations remained enabled. The previous
+version is retained at
+`/usr/local/share/myarchlinux/visible-menu-trail-backups/shortcut-window-k9xng2yg`.
+After reviewing subsequent changes, restore it with:
+
+```sh
+sudo python tools/deploy-visible-menu-trail.py --rollback /usr/local/share/myarchlinux/visible-menu-trail-backups/shortcut-window-k9xng2yg
+```
+
+The guarded rollback preserves the displaced shell; verify live reload and
+services separately, restarting via the normal session path only after
+checking recording and notifications.
+
+### Initial accent follow-up
+
 The follow-up shortens list and submenu movement to 85 ms and height changes
 to 90 ms. A non-interactive translucent gradient briefly trails from the
 corresponding edge using the current theme's accent; it reverses on return
 and disappears immediately when animations are disabled. The existing
-Hyprland layer fade is unchanged. Whether the physical result has the desired
-speed and personality remains for owner review.
+Hyprland layer fade is unchanged. The owner did not notice this first version.
 
 The focused menu tests covered direction, interruption, disabled motion,
 keyboard and pointer actions, and live accent changes. The complete isolated
