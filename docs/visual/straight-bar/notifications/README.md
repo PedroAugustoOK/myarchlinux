@@ -5,9 +5,10 @@
 The bell opens the notification center. Recent cards and the current banner
 identify their source with an application icon, a supplied image, initials for
 recognized messaging applications, or a generic fallback. Cards show progress
-and critical urgency when supplied. The banner shows a count for additional
-recent notices from the same source; the individual entries remain in the
-center. Select a card to read its details and use its application actions.
+and critical urgency when supplied. The banner presents recent notices
+from the same application or website as a stack. The top notice shows the
+number underneath it, and the center keeps the individual entries. Select
+a card to read its details and use its application actions.
 The source and images are supplied by applications and are not authenticated.
 
 The redesigned cards give the title its own line, align the time with the
@@ -24,12 +25,24 @@ clears the archived entries and returns focus to **Recentes**.
 
 ## Transient banner refinement
 
-The banner uses the shell text family, displays **Urgente** for a critical
-notice and shows a numeric percentage beside the progress track. An
-accessible description includes urgency, progress and the number of other
-notices from the source. Two message lines fit in the ordinary banner.
-The low-battery notice is informational. Its pointer interaction is
-disabled, so it cannot activate or pause a different notification.
+The banner sizes itself to the avatar, title and visible content. The
+title and message sit together in the text column. Browser notices give
+the website a separate label and show up to four lines of the supplied
+message. The center keeps the remaining text. **Urgente**, progress and
+the stack count are included in the accessible description when present.
+
+Application banners stay visible for 2.5 seconds. Hover pauses the remaining
+time and keeps the banner stable while incoming notices wait for attention.
+The most recent waiting notice can appear when the current one closes.
+The **×** button dismisses the visible stack and archives its non-transient
+entries. A right-click uses the application's opening action, the website
+origin or the installed application. If the sender supplied no usable
+destination, the notification center opens. The low-battery notice is
+informational and passes pointer input through.
+
+Hyprland animates the banner layer. Content changes inside a visible
+banner move and fade briefly, using **Aparência → Animações**. The panel
+uses the selected Sharp or Rounded corner style.
 
 [Grouped, progress and urgent fixture banners](banner-refinement.png)
 
@@ -42,8 +55,9 @@ fullscreen suppress ordinary banners while keeping non-transient entries in
 history; critical notices still appear. A maximized window is not treated as
 fullscreen. Fullscreen tracking uses Hyprland events and `hyprctl`; if context
 is unavailable it is treated as unknown, and event processing can briefly lag.
-Transient notifications are not saved. The most recent banner is visible on the
-focused monitor.
+Transient notifications are not saved. The focused monitor shows the most
+recent source stack. Its visible timeout is separate from retention in the
+notification center.
 
 The center supports Tab, Shift+Tab, Space and Escape. Expand an entry to reach
 its native actions; keys 1–9 invoke the corresponding available actions.

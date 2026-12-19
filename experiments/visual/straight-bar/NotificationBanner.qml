@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import "appearance"
 
@@ -9,41 +10,100 @@ Item {
     property string iconFamily: "sans-serif"
     property string title: ""
     property string message: ""
+    property string origin: ""
+    property string entryId: ""
+    property string previousEntryId: ""
     property string imageSource: ""
     property string iconSource: ""
     property string initials: ""
     property string glyph: "\ue7f5"
     property bool critical: false
     property bool interactive: true
+    property bool animateUpdates: true
     property int groupCount: 0
     property real progress: -1
     readonly property bool compact: width < 340
     readonly property bool hasProgress: Number.isFinite(progress) && progress >= 0
     readonly property int progressValue: hasProgress ? Math.min(100, Math.round(progress)) : 0
+    readonly property int inset: ShellStyle.compactInset
+    readonly property int stackDepth: Math.min(2, Math.max(0, groupCount))
+    readonly property int stackInset: stackDepth * 4
     signal activated()
+    signal sourceRequested()
+    signal dismissed()
     signal hoverChanged(bool hovered)
-    implicitHeight: hasProgress ? 98 : 84
+    implicitHeight: content.implicitHeight + 2 * inset + stackInset
     Accessible.role: interactive ? Accessible.Button : Accessible.AlertMessage
     Accessible.name: title || qsTr("Notificação")
-    Accessible.description: [critical ? qsTr("Urgente") : "", message,
+    Accessible.description: [critical ? qsTr("Urgente") : "", origin, message,
         groupCount > 0 ? qsTr("Avisos da mesma origem · %1").arg(groupCount) : "",
         hasProgress ? qsTr("Progresso · %1%").arg(progressValue) : ""].filter(Boolean).join("\n")
     Accessible.onPressAction: if (interactive) activated()
 
+    onEntryIdChanged: {
+        if (entryId && previousEntryId && animateUpdates && ShellStyle.animationsEnabled)
+            swapMotion.restart()
+        previousEntryId = entryId
+    }
+
+    HoverHandler { enabled: banner.interactive; onHoveredChanged: banner.hoverChanged(hovered) }
+
+    ParallelAnimation {
+        id: swapMotion
+        objectName: "notificationBannerMotion"
+        NumberAnimation { target: contentOffset; property: "y"; from: -5; to: 0; duration: 105; easing.type: Easing.OutCubic }
+        NumberAnimation { target: content; property: "opacity"; from: 0.78; to: 1; duration: 105; easing.type: Easing.OutCubic }
+    }
+
+    Connections {
+        target: ShellStyle
+        function onAnimationsEnabledChanged() {
+            if (!ShellStyle.animationsEnabled) {
+                swapMotion.stop()
+                contentOffset.y = 0
+                content.opacity = 1
+            }
+        }
+    }
+
+    Repeater {
+        model: banner.stackDepth
+        PanelFrame {
+            required property int index
+            readonly property int depth: banner.stackDepth - index
+            x: depth * 6
+            y: depth * 4
+            width: banner.width - 2 * x
+            height: banner.height - banner.stackInset
+            border.color: DesktopTheme.colors.border
+        }
+    }
+
     PanelFrame {
+        id: face
         anchors.fill: parent
+        anchors.bottomMargin: banner.stackInset
         border.color: banner.critical ? DesktopTheme.colors.error : DesktopTheme.colors.accent
     }
 
-    TapHandler { enabled: banner.interactive; onTapped: banner.activated() }
-    HoverHandler { enabled: banner.interactive; onHoveredChanged: banner.hoverChanged(hovered) }
+    MouseArea {
+        anchors.fill: face
+        enabled: banner.interactive
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) banner.sourceRequested()
+            else banner.activated()
+        }
+    }
 
     RowLayout {
-        anchors.fill: parent
-        anchors.margins: banner.compact ? ShellStyle.compactInset : ShellStyle.panelInset
-        anchors.topMargin: ShellStyle.compactInset
-        anchors.bottomMargin: ShellStyle.compactInset
+        id: content
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: banner.inset
         spacing: ShellStyle.inlineGap
+        transform: Translate { id: contentOffset }
 
         NotificationAvatar {
             Layout.alignment: Qt.AlignTop
@@ -58,12 +118,13 @@ Item {
         }
         ColumnLayout {
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            Layout.alignment: Qt.AlignVCenter
             spacing: 3
             RowLayout {
                 Layout.fillWidth: true
                 spacing: ShellStyle.inlineGap
                 Text {
+                    objectName: "notificationBannerTitle"
                     Layout.fillWidth: true
                     text: banner.title
                     textFormat: Text.PlainText
@@ -91,17 +152,28 @@ Item {
                 }
             }
             Text {
-                objectName: "notificationBannerMessage"
+                objectName: "notificationBannerOrigin"
                 Layout.fillWidth: true
-                Layout.fillHeight: true
-                text: banner.message
+                visible: text !== ""
+                text: banner.origin
                 textFormat: Text.PlainText
                 color: DesktopTheme.colors.muted
                 font.family: banner.fontFamily
                 font.pixelSize: ShellStyle.captionSize
                 elide: Text.ElideRight
-                maximumLineCount: 2
-                wrapMode: Text.Wrap
+            }
+            Text {
+                objectName: "notificationBannerMessage"
+                Layout.fillWidth: true
+                visible: text !== ""
+                text: banner.message
+                textFormat: Text.PlainText
+                color: DesktopTheme.colors.foreground
+                font.family: banner.fontFamily
+                font.pixelSize: ShellStyle.captionSize
+                elide: Text.ElideRight
+                maximumLineCount: 4
+                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -127,6 +199,31 @@ Item {
                     font.family: banner.fontFamily
                     font.pixelSize: ShellStyle.captionSize
                 }
+            }
+        }
+
+        ToolButton {
+            id: closeButton
+            objectName: "notificationBannerDismiss"
+            Layout.alignment: Qt.AlignTop
+            Layout.preferredWidth: 24
+            Layout.preferredHeight: 24
+            visible: banner.interactive
+            focusPolicy: Qt.NoFocus
+            Accessible.name: qsTr("Dispensar notificações desta origem")
+            onClicked: banner.dismissed()
+            background: Rectangle {
+                radius: ShellStyle.controlRadius
+                color: closeButton.down ? DesktopTheme.colors.selected
+                    : closeButton.hovered ? DesktopTheme.colors.raised : "transparent"
+            }
+            contentItem: Text {
+                text: "×"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                font.family: banner.fontFamily
+                font.pixelSize: 17
+                color: DesktopTheme.colors.foreground
             }
         }
     }

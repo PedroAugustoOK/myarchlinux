@@ -420,6 +420,8 @@ TestCase {
                 fontFamily: "sans-serif", title: "Download", message: "Arquivo" })
         verify(banner)
         banner.height = Qt.binding(() => banner.implicitHeight)
+        tryVerify(() => banner.height < 75)
+        const shortHeight = banner.height
         const progress = findChild(banner, "notificationBannerProgress")
         const progressValue = findChild(banner, "notificationBannerProgressValue")
         const count = findChild(banner, "notificationGroupCount")
@@ -446,8 +448,18 @@ TestCase {
         verify(banner.Accessible.description.includes("Urgente"))
         verify(banner.Accessible.description.includes("100%"))
         let activations = 0
+        let sources = 0
+        let dismissals = 0
         banner.activated.connect(() => ++activations)
+        banner.sourceRequested.connect(() => ++sources)
+        banner.dismissed.connect(() => ++dismissals)
         mouseClick(banner)
+        compare(activations, 1)
+        mouseClick(banner, 40, 25, Qt.RightButton)
+        compare(sources, 1)
+        compare(activations, 1)
+        mouseClick(findChild(banner, "notificationBannerDismiss"))
+        compare(dismissals, 1)
         compare(activations, 1)
         banner.interactive = false
         mouseClick(banner)
@@ -455,10 +467,29 @@ TestCase {
         compare(activations, 1)
         compare(banner.Accessible.role, Accessible.AlertMessage)
         banner.width = 352
+        banner.groupCount = 0
         banner.progress = -1
-        banner.message = "Resumo com palavras que precisam de duas linhas no aviso."
+        banner.origin = "mail.example.org"
+        banner.message = "Resumo do e-mail que chega pelo navegador.\nSegunda linha do conteúdo.\nTerceira linha."
         const message = findChild(banner, "notificationBannerMessage")
-        tryCompare(message, "lineCount", 2)
+        tryCompare(message, "lineCount", 3)
+        tryVerify(() => banner.height > shortHeight && message.mapToItem(banner, 0, message.height).y <= banner.height - banner.inset)
+
+        const animation = findChild(banner, "notificationBannerMotion")
+        const previousMotion = Appearance.ShellStyle.animationsEnabled
+        try {
+            Appearance.ShellStyle.animationsEnabled = true
+            banner.entryId = "one"
+            compare(animation.running, false)
+            banner.entryId = "two"
+            compare(animation.running, true)
+            Appearance.ShellStyle.animationsEnabled = false
+            compare(animation.running, false)
+            banner.entryId = "three"
+            compare(animation.running, false)
+        } finally {
+            Appearance.ShellStyle.animationsEnabled = previousMotion
+        }
     }
 
     function test_appearance_pickers() {

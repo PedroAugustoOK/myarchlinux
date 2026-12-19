@@ -39,6 +39,8 @@ ShellRoot {
         function dismissAll(): void { notifications.dismissAll() }
         function invoke(id: string): void { notifications.invoke(id, "open") }
         function activate(): void { notifications.activateBanner() }
+        function openSource(): bool { return notifications.openBannerSource() }
+        function dismissBanner(): void { notifications.dismissBanner() }
         function hover(value: bool): void { notifications.setBannerHovered(value) }
         function expireNow(): void {
             const deadlines = {}
@@ -80,15 +82,21 @@ def probe():
         runtime.mkdir(mode=0o700)
         lab = root / "lab"
         lab.mkdir()
-        for name in ("LiveNotifications.qml", "notification_store.py"):
+        for name in ("LiveNotifications.qml", "notification_store.py", "desktop_entries.py"):
             shutil.copy(LAB / name, lab / name)
+        applications = root / "data/applications"
+        applications.mkdir(parents=True)
+        opened = root / "opened-app"
+        (applications / "org.myarch.Fixture.desktop").write_text(
+            f"[Desktop Entry]\nType=Application\nName=Fixture\nExec=/usr/bin/touch {opened}\n")
         (lab / "notification_copy_code.py").write_text(
             "import pathlib, sys\n"
             "pathlib.Path.home().joinpath('copied').write_text(sys.stdin.read())\n"
             "assert len(sys.argv) == 1\n")
         (root / "shell.qml").write_text(PROBE)
         environment = {**os.environ, "HOME": directory, "XDG_RUNTIME_DIR": str(runtime),
-                       "XDG_STATE_HOME": str(root / "state"), "QS_NO_RELOAD_POPUP": "1",
+                       "XDG_STATE_HOME": str(root / "state"), "XDG_DATA_HOME": str(root / "data"),
+                       "XDG_DATA_DIRS": str(root / "no-data"), "QS_NO_RELOAD_POPUP": "1",
                        "QT_QPA_PLATFORM": "offscreen", "QT_QUICK_BACKEND": "software"}
         os.environ["XDG_RUNTIME_DIR"] = str(runtime)
         shell = subprocess.Popen(["quickshell", "-p", str(root / "shell.qml")],
@@ -110,6 +118,8 @@ def probe():
                 return result.split()[1]
 
             wait_for(lambda: dbus("GetServerInformation"))
+            capabilities = dbus("GetCapabilities")
+            assert '"body"' in capabilities and '"x-kde-origin-name"' in capabilities, capabilities
             wait_for(lambda: state()["storeReady"])
             first = notify("Fixture original", actions=("open", "Open"))
             before = state()
@@ -135,7 +145,7 @@ def probe():
                                            stdout=signals, stderr=subprocess.STDOUT, text=True)
                 try:
                     wait_for(lambda: "owned by" in (root / "signals").read_text())
-                    ipc("activate")
+                    assert ipc("openSource") == "true"
                     wait_for(lambda: "ActionInvoked" in (root / "signals").read_text())
                 finally:
                     monitor.terminate()
@@ -211,11 +221,14 @@ def probe():
             wait_for(lambda: not state()["recent"])
             ipc("clear")
             notify("First site", "https://example.org/first", app="Firefox")
-            notify("Second site", "https://example.org/second", app="Firefox")
+            notify("Second site", "example.org\n\nMail subject\nMessage preview", app="Firefox")
             grouped = state()
             assert grouped["group"] == 1 and grouped["recent"][0]["origin"] == "example.org", grouped
-            notify("Different site", "https://example.net/third", app="Firefox")
+            assert grouped["recent"][0]["message"] == "Mail subject\nMessage preview", grouped
+            notify("Different site", "Real mail body", app="Chromium",
+                   hints=("x-kde-origin-name", "s", "example.net"))
             assert state()["group"] == 0
+            assert state()["recent"][0]["message"] == "Real mail body"
             assert ipc("act") == "true"
             wait_for(lambda: len(state()["recent"]) == 2)
             multi = notify("Multiple actions", actions=("one", "One", "two", "Two"))
@@ -224,6 +237,33 @@ def probe():
             wait_for(lambda: all(entry["id"] != multi for entry in state()["recent"]))
             ipc("dismissAll")
             wait_for(lambda: not state()["recent"])
+            ipc("clear")
+            notify("First mail", "Body", app="Fixture mail")
+            stamp = time.monotonic()
+            notify("Second mail", "Body", app="Fixture mail")
+            assert state()["group"] == 1
+            ipc("dismissBanner")
+            wait_for(lambda: not state()["banner"] and not state()["recent"])
+            assert len(state()["history"]) == 2
+            assert time.monotonic() - stamp < 2.5
+            first = notify("Hover keeps content")
+            ipc("hover", "true")
+            notify("Waiting while hovered")
+            time.sleep(2.6)
+            assert state()["banner"] == "Hover keeps content"
+            ipc("hover", "false")
+            wait_for(lambda: state()["banner"] == "Waiting while hovered")
+            start = time.monotonic()
+            wait_for(lambda: not state()["banner"])
+            assert 2.1 < time.monotonic() - start < 3.1
+            assert any(entry["id"] == first for entry in state()["recent"])
+            ipc("dismissAll")
+            ipc("clear")
+            notify("Application source", hints=("desktop-entry", "s", "org.myarch.Fixture"))
+            assert ipc("openSource") == "true"
+            wait_for(opened.is_file)
+            assert not state()["banner"]
+            ipc("dismissAll")
             ipc("clear")
             code_id = notify("Verification code", "Your code is 123456", actions=("open", "Open"))
             assert ipc("copy", code_id) == "true"

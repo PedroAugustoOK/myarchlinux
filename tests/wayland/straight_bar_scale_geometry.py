@@ -555,7 +555,8 @@ for line in sys.stdin:
                                 "Notify", "susssasa{sv}i", "Fixture", "0", "", "Synthetic notification",
                                 "Private session", "0", "0", "0")
                 notification_id = reply.split()[1]
-                wait_for("notification banner", lambda: "myarch-notification-banner" in layers())
+                banner = wait_for("notification banner", lambda: layers().get("myarch-notification-banner"))
+                assert 0 < banner["h"] < 75, banner
                 wait_for("notification count", lambda: json.loads(ipc("notifications", "status"))["count"] == 1)
                 ipc("geometryTest", "reloadShell")
                 wait_for("notification retained after shell reload", lambda:

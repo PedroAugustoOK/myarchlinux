@@ -1213,9 +1213,12 @@ ShellRoot {
             }
 
             PanelWindow {
+                id: notificationBannerWindow
                 screen: barWindow.screen
                 visible: (lowBattery.running || (!!notificationBackend.item?.banner && !notifications.visible))
                     && barWindow.screen?.name === shell.availableNotificationOutput
+                onVisibleChanged: if (!visible && barWindow.screen?.name === shell.availableNotificationOutput)
+                    notificationBackend.item?.setBannerHovered(false)
                 anchors.top: true
                 anchors.right: true
                 margins.top: bar.height + barWindow.margins.top + 8
@@ -1227,6 +1230,7 @@ ShellRoot {
                 WlrLayershell.namespace: "myarch-notification-banner"
                 WlrLayershell.layer: WlrLayer.Overlay
                 WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                mask: Region { item: bannerContent.interactive ? bannerContent : null }
 
                 NotificationBanner {
                     id: bannerContent
@@ -1239,10 +1243,19 @@ ShellRoot {
                     glyph: lowBattery.running ? "\ue1a3" : "\ue7f5"
                     critical: lowBattery.running || (notificationBackend.item?.bannerEntry?.critical ?? false)
                     interactive: !lowBattery.running
+                    animateUpdates: notificationBannerWindow.visible
+                    entryId: lowBattery.running ? "" : (notificationBackend.item?.bannerEntry?.id ?? "")
                     groupCount: lowBattery.running ? 0 : (notificationBackend.item?.bannerGroupCount ?? 0)
                     onActivated: notificationBackend.item?.activateBanner()
+                    onDismissed: notificationBackend.item?.dismissBanner()
+                    onSourceRequested: if (!notificationBackend.item?.openBannerSource())
+                        shell.openNotificationCenter(false)
+                    onInteractiveChanged: if (!interactive && barWindow.screen?.name === shell.availableNotificationOutput)
+                        notificationBackend.item?.setBannerHovered(false)
                     onHoverChanged: hovered => notificationBackend.item?.setBannerHovered(hovered)
-                    title: lowBattery.running ? qsTr("Bateria baixa") : notificationBackend.item?.banner?.summary || notificationBackend.item?.banner?.appName || ""
+                    title: lowBattery.running ? qsTr("Bateria baixa") : (notificationBackend.item?.bannerEntry?.title ?? "")
+                    origin: lowBattery.running || !notificationBackend.item?.bannerEntry?.site ? ""
+                        : notificationBackend.item.bannerEntry.origin
                     message: lowBattery.running ? qsTr("Conecte o carregador") : (notificationBackend.item?.bannerEntry?.message ?? "")
                     progress: lowBattery.running ? powerService.info.percent : typeof notificationBackend.item?.banner?.hints?.value === "number"
                         ? notificationBackend.item.banner.hints.value : -1

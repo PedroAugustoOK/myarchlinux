@@ -11,6 +11,7 @@ NotificationServer {
     imageSupported: true
     persistenceSupported: true
     keepOnReload: true
+    extraHints: ["x-kde-origin-name"]
 
     property bool quiet: false
     property bool fullscreen: false
@@ -23,9 +24,11 @@ NotificationServer {
     property var historyEntries: []
     property var recoveredEntries: []
     property Notification banner: null
-    property bool bannerExpiring: false
+    property Notification waitingBanner: null
     property bool bannerHovered: false
     property double hoverStartedAt: 0
+    property double bannerDeadline: 0
+    property int bannerRemaining: 2500
     property var expiresAt: ({})
     property var receivedAt: ({})
     property double now: Date.now()
@@ -38,9 +41,7 @@ NotificationServer {
     readonly property var bannerEntry: banner ? snapshot(banner, true) : null
     readonly property int bannerGroupCount: {
         if (!banner) return 0
-        const source = sourceName(banner)
-        if (!source || /^(notify-send|myarch-action)$/i.test(source)) return 0
-        return Math.max(0, activeNotifications.filter(entry => sourceName(entry) === source).length - 1)
+        return Math.max(0, groupedWith(banner).length - 1)
     }
 
     onQuietChanged: {
@@ -170,10 +171,10 @@ NotificationServer {
             delete deadlines[id]
             expiresAt = deadlines
             if (banner === notification) {
-                banner = null
-                bannerExpiring = false
-                bannerTimeout.stop()
+                takeBanner()
+                Qt.callLater(showWaitingBanner)
             }
+            if (waitingBanner === notification) waitingBanner = null
         })
 
         if (loadingState) {
@@ -191,24 +192,61 @@ NotificationServer {
         }
     }
 
+    function canShowBanner(notification: Notification): bool {
+        return (!quiet && !fullscreen) || notification.urgency === NotificationUrgency.Critical
+    }
+
     function deliver(notification: Notification): void {
-        if ((quiet || fullscreen) && notification.urgency !== NotificationUrgency.Critical) {
+        if (!canShowBanner(notification)) {
             Qt.callLater(() => notification.expire())
             return
         }
-        hideBanner()
-        banner = notification
-        bannerExpiring = notification.urgency !== NotificationUrgency.Critical && notification.expireTimeout !== 0
-        if (bannerExpiring) {
+        if (notification.urgency !== NotificationUrgency.Critical && notification.expireTimeout !== 0) {
             const minimum = notification.urgency === NotificationUrgency.Low ? 5000 : 8000
-            bannerTimeout.interval = Math.max(minimum, Math.min(notification.expireTimeout > 0 ? notification.expireTimeout : minimum, 30000))
-            expiresAt = Object.assign({}, expiresAt, { [String(notification.id)]: Date.now() + bannerTimeout.interval })
-            bannerTimeout.restart()
+            const requested = notification.expireTimeout > 0 ? notification.expireTimeout : minimum
+            expiresAt = Object.assign({}, expiresAt, { [String(notification.id)]: Date.now() + Math.max(minimum, Math.min(requested, 30000)) })
         }
+        if (bannerHovered && banner) {
+            const previous = waitingBanner
+            waitingBanner = notification
+            if (previous?.transient) previous.expire()
+            return
+        }
+        const previous = banner
+        const waiting = waitingBanner
+        waitingBanner = null
+        showBanner(notification)
+        if (previous?.transient) previous.expire()
+        if (waiting?.transient) waiting.expire()
+    }
+
+    function showBanner(notification: Notification): void {
+        banner = notification
+        bannerRemaining = 2500
+        const id = String(notification.id)
+        const visibleUntil = Date.now() + bannerRemaining
+        if (expiresAt[id] && expiresAt[id] < visibleUntil)
+            expiresAt = Object.assign({}, expiresAt, { [id]: visibleUntil })
+        resumeBanner()
+    }
+
+    function resumeBanner(): void {
+        bannerTimeout.interval = Math.max(1, bannerRemaining)
+        bannerDeadline = Date.now() + bannerTimeout.interval
+        bannerTimeout.restart()
+    }
+
+    function showWaitingBanner(): void {
+        if (banner) return
+        const next = waitingBanner
+        waitingBanner = null
+        if (next?.tracked && canShowBanner(next))
+            showBanner(next)
+        else if (next?.transient) next.expire()
     }
 
     property Timer bannerTimeout: Timer {
-        onTriggered: server.hideBanner()
+        onTriggered: server.advanceBanner()
     }
 
     function labelTime(timestamp: real): string {
@@ -243,19 +281,42 @@ NotificationServer {
     }
 
     function plainBody(text: string): string {
-        return text.slice(0, 4096).replace(/<br\s*\/?\s*>/gi, "\n")
+        return text.slice(0, 4096).replace(/\r\n?/g, "\n").replace(/<br\s*\/?\s*>/gi, "\n")
             .replace(/<\/?(?:b|i|u|a)(?:\s+[^>]*)?>/gi, "")
             .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-            .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&")
+            .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&").trim()
     }
 
-    function sourceName(notification: Notification): string {
-        const app = String(notification.appName || "").slice(0, 256)
-        if (/firefox|chromium|chrome|brave|helium|vivaldi|browser/i.test(app)) {
-            const match = String(notification.body || "").slice(0, 4096).match(/^\s*https?:\/\/([a-z0-9.-]+)(?::\d{1,5})?(?:[\/?#\s]|$)/i)
-            if (match) return match[1].toLowerCase()
+    function siteOrigin(text: string): string {
+        const match = text.match(/^(https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z0-9-]+|localhost)(:\d{1,5})?(?:[\/?#][^\s<>"']*)?$/i)
+        if (!match) return ""
+        return (match[1] || "https://").toLowerCase() + match[2].toLowerCase() + (match[3] || "")
+    }
+
+    function sourceDetails(notification: Notification): var {
+        const app = String(notification.appName || "").slice(0, 256).trim()
+        const desktop = String(notification.desktopEntry || "").slice(0, 256)
+        let message = plainBody(String(notification.body || ""))
+        let site = siteOrigin(plainBody(String(notification.hints?.["x-kde-origin-name"] ?? "")))
+        if (site || /firefox|chromium|chrome|brave|helium|vivaldi|browser|zen-browser/i.test(app + " " + desktop)) {
+            const parts = message.match(/^([^\n]+)\n[ \t]*\n+([\s\S]*)$/)
+            const first = parts?.[1]?.trim() ?? (/^https?:\/\//i.test(message) ? message : "")
+            const prefix = siteOrigin(first)
+            if (prefix && (!site || site === prefix)) {
+                site = prefix
+                if (parts) message = parts[2].trim()
+            }
         }
-        return app
+        const origin = site ? site.replace(/^https?:\/\//, "") : app
+        const identity = (desktop || app).toLowerCase()
+        const key = site ? "site:" + origin : identity && !/^(notify-send|myarch-action)$/i.test(identity)
+            ? "app:" + identity.replace(/\.desktop$/, "") : "notification:" + notification.id
+        return {origin, site, desktop, key, message}
+    }
+
+    function groupedWith(notification: Notification): var {
+        const key = sourceDetails(notification).key
+        return activeNotifications.filter(entry => sourceDetails(entry).key === key)
     }
 
     function verificationCode(text: string): string {
@@ -278,15 +339,16 @@ NotificationServer {
         const appIcon = String(notification.appIcon || "").slice(0, 512)
         const image = String(notification.image || "").slice(0, 2048)
         const person = /signal|telegram|whatsapp|discord|slack|element/i.test(appName)
-        const message = plainBody(String(notification.body || ""))
+        const source = sourceDetails(notification)
+        const message = source.message
         return {
             id: String(notification.id), title: title, message: message,
-            appName: appName, origin: sourceName(notification), appIcon: appIcon, iconSource: resolveIcon(appIcon),
+            appName: appName, origin: source.origin, site: source.site, appIcon: appIcon, iconSource: resolveIcon(appIcon),
             imageSource: safeImage(image), initials: person ? initials(title) : "",
             time: labelTime(timestamp), bucket: bucketTime(timestamp), timestamp: timestamp,
             critical: notification.urgency === NotificationUrgency.Critical,
             code: includeActions ? verificationCode(title + " " + message) : "",
-            link: includeActions ? safeLink(message) : "",
+            link: includeActions ? safeLink(message) || source.site : "",
             progress: typeof notification.hints?.value === "number" ? notification.hints.value : -1,
             glyph: "\ue7f5",
             actions: includeActions ? Array.from(notification.actions).slice(0, 10).map(action => ({
@@ -322,13 +384,42 @@ NotificationServer {
         return item
     }
 
-    function hideBanner(): void {
+    function takeBanner(): Notification {
         const notification = banner
         banner = null
-        bannerExpiring = false
         bannerHovered = false
         bannerTimeout.stop()
+        return notification
+    }
+
+    function advanceBanner(): void {
+        const notification = banner
+        const next = waitingBanner
+        waitingBanner = null
+        if (next?.tracked && canShowBanner(next)) {
+            bannerHovered = false
+            showBanner(next)
+        } else {
+            takeBanner()
+            if (next?.transient) next.expire()
+        }
         if (notification?.transient) notification.expire()
+    }
+
+    function hideBanner(): void {
+        const waiting = waitingBanner
+        waitingBanner = null
+        if (waiting?.transient) waiting.expire()
+        advanceBanner()
+    }
+
+    function dismissBanner(): void {
+        if (!banner) return
+        const notifications = groupedWith(banner)
+        if (notifications.includes(waitingBanner)) waitingBanner = null
+        takeBanner()
+        for (const notification of notifications) notification.dismiss()
+        showWaitingBanner()
     }
 
     function archive(id: string): void {
@@ -380,6 +471,31 @@ NotificationServer {
         if (action) action.invoke()
     }
 
+    function openBannerSource(): bool {
+        const notification = banner
+        if (!notification) return false
+        const actions = Array.from(notification.actions)
+        const action = actions.find(entry => entry.identifier === "default")
+            ?? actions.find(entry => ["open", "show", "view"].includes(entry.identifier))
+        if (action) {
+            action.invoke()
+        } else {
+            const source = sourceDetails(notification)
+            if (source.site) {
+                if (!Qt.openUrlExternally(source.site)) return false
+            } else {
+                if (!/^[a-zA-Z0-9._+-]+$/.test(source.desktop)) return false
+                const desktop = DesktopEntries.byId(source.desktop.replace(/\.desktop$/, ""))
+                if (!desktop || desktop.noDisplay) return false
+                const helper = decodeURIComponent(String(Qt.resolvedUrl("desktop_entries.py")).replace(/^file:\/\//, ""))
+                Quickshell.execDetached(["/usr/bin/python3", helper,
+                    "--session", "launch", desktop.id + ".desktop"])
+            }
+        }
+        if (banner === notification) advanceBanner()
+        return true
+    }
+
     function actLatest(): bool {
         if (banner?.transient) {
             const actions = Array.from(banner.actions)
@@ -413,10 +529,11 @@ NotificationServer {
     }
 
     function setBannerHovered(hovered: bool): void {
-        if (!bannerExpiring) return
+        if (!banner) return
         if (hovered && !bannerHovered) {
             bannerHovered = true
             hoverStartedAt = Date.now()
+            bannerRemaining = Math.max(0, bannerDeadline - hoverStartedAt)
             bannerTimeout.stop()
         } else if (!hovered && bannerHovered && banner) {
             const id = String(banner.id)
@@ -424,7 +541,7 @@ NotificationServer {
             if (deadlines[id]) deadlines[id] += Date.now() - hoverStartedAt
             expiresAt = deadlines
             bannerHovered = false
-            bannerTimeout.restart()
+            resumeBanner()
         }
     }
 
@@ -433,7 +550,7 @@ NotificationServer {
         const notifications = Array.from(activeNotifications)
         for (const notification of notifications) {
             const deadline = expiresAt[String(notification.id)]
-            if (deadline && deadline <= time && !(bannerHovered && banner === notification))
+            if (deadline && deadline <= time && waitingBanner !== notification && !(bannerHovered && banner === notification))
                 notification.expire()
         }
     }
