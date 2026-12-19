@@ -6,9 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [inline tray design candidate](docs/visual/straight-bar/status-icons.md#inline-tray-design-candidate)
-expands app icons from the bar arrow in a standalone preview. Pointer and
-keyboard fixtures passed; native integration and owner review remain open.
+The inline tray [integration round](docs/project/current-task.md) connects
+app icons and native menus to the bar and passed isolated checks. Installation
+is prepared but awaits local administrator authentication; the live bar has
+not yet been updated.
 
 The owner confirmed the previously requested shortcuts work, that wallpapers
 now appear, and that brightness works with Fn after toggling Fn Lock. The

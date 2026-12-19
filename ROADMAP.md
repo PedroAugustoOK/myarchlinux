@@ -26,9 +26,9 @@ below refer to the Galaxy Book2.
 
 ## Defect register
 
-The [inline tray design candidate](docs/visual/straight-bar/status-icons.md#inline-tray-design-candidate)
-has isolated pointer and keyboard checks. Owner visual review and integration
-with native application menus and the installed bar remain open.
+The inline tray [integration](docs/project/current-task.md) passed isolated
+pointer, native menu and geometry checks. Installation awaits administrator
+authentication; live application and physical interaction checks remain open.
 
 The [ThinkPad audit](docs/audits/2026-12-16-thinkpad-migration-audit.md)
 identified missing desktop integrations and incomplete inventory coverage.

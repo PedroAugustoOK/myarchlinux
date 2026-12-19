@@ -32,6 +32,9 @@ Rectangle {
     property real audioLevel: -1
     property int notificationCount: -1
     property int trayCount: -1
+    property bool inlineTrayEnabled: false
+    property var trayItems: []
+    property bool trayMenuOpen: false
     readonly property int wifiBars: wifiStrength < 0 ? -1 : wifiStrength <= 25 ? 1 : wifiStrength <= 50 ? 2 : wifiStrength <= 75 ? 3 : 4
     readonly property int volumeBars: audioLevel < 0 ? -1 : audioLevel <= 0 ? 0 : audioLevel <= 33 ? 1 : audioLevel <= 66 ? 2 : 3
     readonly property string weekdayName: {
@@ -46,6 +49,8 @@ Rectangle {
     signal panelRequested(string name)
     signal quickActionRequested(string name)
     signal workspaceRequested(int workspace)
+    signal trayActivateRequested(var item)
+    signal trayMenuRequested(var item, Item anchor)
     readonly property alias menuButton: archLogo
     readonly property alias calendarButton: clock
     readonly property alias resourcesButton: resourceIcon
@@ -490,10 +495,36 @@ Rectangle {
         anchors.rightMargin: bar.horizontalInset
         anchors.verticalCenter: parent.verticalCenter
 
+        InlineTray {
+            id: inlineTray
+            visible: bar.inlineTrayEnabled
+            objectName: bar.inlineTrayEnabled ? "systemTray" : "inlineTray"
+            items: bar.trayItems
+            arrowWidth: bar.statusWidth
+            cellWidth: bar.compact ? 24 : 28
+            height: bar.height
+            maximumWidth: Math.max(arrowWidth, Math.min(180,
+                bar.width - bar.horizontalInset * 2 - archLogo.width - workspaces.cellWidth * 2
+                - clock.implicitWidth - resourceIcon.width - bar.clockStatusGap - 16
+                - bar.statusWidth * (bar.hasBattery ? 7 : 6)))
+            focusColor: bar.foreground
+            menuOpen: bar.trayMenuOpen
+            nativeHints: true
+            arrowOpensPanel: true
+            onArrowRequested: bar.panelRequested("systemTray")
+            onActivateRequested: item => bar.trayActivateRequested(item)
+            onMenuRequested: (item, anchor) => bar.trayMenuRequested(item, anchor)
+            onHoverItemChanged: (item, hovered) => {
+                if (hovered) bar.hoveredStatusItem = item
+                else if (bar.hoveredStatusItem === item) bar.hoveredStatusItem = null
+            }
+        }
+
         Item {
             id: trayButton
 
             objectName: "systemTray"
+            visible: !bar.inlineTrayEnabled
             width: bar.statusWidth
             height: bar.height
             activeFocusOnTab: true

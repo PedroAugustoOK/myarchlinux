@@ -862,6 +862,19 @@ ShellRoot {
                     : bluetoothBackend.item.entries.some(entry => entry.connected) ? "connected" : "disconnected"
                 notificationCount: notificationBackend.item ? notificationBackend.item.recentEntries.length : -1
                 trayCount: trayBackend.item ? trayBackend.item.items.length : -1
+                inlineTrayEnabled: true
+                trayItems: trayBackend.item?.items ?? []
+                trayMenuOpen: inlineTrayMenu.visible
+                onTrayActivateRequested: item => item.activate()
+                onTrayMenuRequested: (item, anchor) => {
+                    if (!item.hasMenu || !item.menu || !anchor)
+                        return
+                    if (inlineTrayMenu.visible) inlineTrayMenu.close()
+                    inlineTrayMenu.ownerItem = item
+                    inlineTrayMenu.anchor.item = anchor
+                    inlineTrayMenu.menu = item.menu
+                    inlineTrayMenu.open()
+                }
                 activeWorkspace: Hyprland.focusedWorkspace?.id ?? 0
                 urgentWorkspaces: Hyprland.workspaces.values
                     .filter(workspace => workspace.id > 0 && workspace.urgent)
@@ -893,6 +906,21 @@ ShellRoot {
                         levelOsd.showPlaybackMute(barWindow.audio.togglePlaybackMute())
                         break
                     }
+                }
+            }
+
+            QsMenuAnchor {
+                id: inlineTrayMenu
+                property var ownerItem: null
+                anchor.edges: Edges.Bottom | Edges.Left
+                onVisibleChanged: if (!visible) ownerItem = null
+            }
+
+            Connections {
+                target: trayBackend.item
+                function onItemsChanged() {
+                    if (inlineTrayMenu.visible && !trayBackend.item?.items.includes(inlineTrayMenu.ownerItem))
+                        inlineTrayMenu.close()
                 }
             }
 

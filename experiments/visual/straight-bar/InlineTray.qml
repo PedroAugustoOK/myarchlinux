@@ -3,23 +3,29 @@ import QtQuick
 import QtQuick.Controls
 import "appearance"
 
-// Standalone design fixture. The host supplies items and handles their actions.
+// The host supplies tray items and handles primary and menu actions.
 FocusScope {
     id: tray
     property var items: []
     property int maximumWidth: 180
     property int cellWidth: 28
+    property int arrowWidth: cellWidth
+    property bool nativeHints: false
+    property bool arrowOpensPanel: false
     property color focusColor: DesktopTheme.colors.barText
     property bool menuOpen: false
     property bool dismissed: false
     property string selectedId: ""
+    property var selectedItem: null
     readonly property bool expanded: !dismissed && (pointer.hovered || activeFocus || menuOpen || closeDelay.running)
-    readonly property real viewportWidth: expanded ? Math.max(0, Math.min(items.length * cellWidth, maximumWidth - cellWidth)) : 0
+    readonly property real viewportWidth: expanded ? Math.max(0, Math.min(items.length * cellWidth, maximumWidth - arrowWidth)) : 0
     signal activateRequested(var item)
     signal menuRequested(var item, Item anchor)
+    signal arrowRequested()
+    signal hoverItemChanged(var item, bool hovered)
 
     objectName: "inlineTray"
-    width: cellWidth + viewportWidth
+    width: visible ? arrowWidth + viewportWidth : 0
     height: 34
     activeFocusOnTab: true
     Accessible.role: Accessible.ToolBar
@@ -27,16 +33,22 @@ FocusScope {
     Accessible.description: items.length ? qsTr("%1 aplicativos").arg(items.length) : qsTr("Nenhum aplicativo na bandeja")
 
     function indexForId(id) {
-        return items.findIndex(item => item.id === id)
+        const matches = items.filter(item => item.id === id)
+        return matches.length === 1 ? items.indexOf(matches[0]) : -1
+    }
+    function selectedIndex() {
+        const exact = items.indexOf(selectedItem)
+        return exact >= 0 ? exact : indexForId(selectedId)
     }
     function select(index) {
-        if (!items.length) { selectedId = ""; return }
+        if (!items.length) { selectedId = ""; selectedItem = null; return }
         const safe = Math.max(0, Math.min(items.length - 1, index))
-        selectedId = items[safe].id
+        selectedItem = items[safe]
+        selectedId = selectedItem.id
         icons.positionViewAtIndex(safe, ListView.Contain)
     }
     function move(direction) {
-        const index = indexForId(selectedId)
+        const index = selectedIndex()
         select(index < 0 ? (direction > 0 ? 0 : items.length - 1) : index + direction)
     }
     function invoke(item, menu, anchor) {
@@ -46,6 +58,7 @@ FocusScope {
         const entry = exact >= 0 ? items[exact] : matches.length === 1 ? matches[0] : null
         if (!entry) return
         selectedId = entry.id
+        selectedItem = entry
         if (menu || entry.onlyMenu) {
             if (entry.hasMenu && anchor) menuRequested(entry, anchor)
         } else {
@@ -53,7 +66,9 @@ FocusScope {
         }
     }
     onItemsChanged: {
-        if (indexForId(selectedId) < 0) selectedId = ""
+        const index = selectedIndex()
+        if (index < 0) { selectedId = ""; selectedItem = null }
+        else selectedItem = items[index]
     }
     onActiveFocusChanged: {
         if (activeFocus) { dismissed = false; closeDelay.stop() }
@@ -76,7 +91,7 @@ FocusScope {
         }
     }
     function activateSelected(menu) {
-        const index = indexForId(selectedId)
+        const index = selectedIndex()
         if (index < 0) { select(0); return }
         icons.positionViewAtIndex(index, ListView.Contain)
         icons.forceLayout()
@@ -120,14 +135,15 @@ FocusScope {
             Accessible.name: modelData.title || modelData.id
             Accessible.description: modelData.hasMenu ? qsTr("Menu disponível") : ""
             Accessible.onPressAction: tray.invoke(modelData, false, app)
-            ToolTip.visible: appHover.hovered
+            readonly property string tooltipText: modelData.title || modelData.id
+            ToolTip.visible: !tray.nativeHints && appHover.hovered
             ToolTip.delay: 600
             ToolTip.text: modelData.title || modelData.id
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 2
                 color: appHover.hovered ? Qt.rgba(tray.focusColor.r, tray.focusColor.g, tray.focusColor.b, 0.08) : "transparent"
-                border.width: tray.activeFocus && tray.selectedId === app.modelData.id ? 2 : 0
+                border.width: tray.activeFocus && tray.selectedIndex() === app.index ? 2 : 0
                 border.color: tray.focusColor
             }
             Image {
@@ -147,7 +163,10 @@ FocusScope {
                 font.family: ShellStyle.monoFamily
                 font.pixelSize: 13
             }
-            HoverHandler { id: appHover }
+            HoverHandler {
+                id: appHover
+                onHoveredChanged: tray.hoverItemChanged(app, hovered)
+            }
             TapHandler {
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onTapped: (point, button) => tray.invoke(app.modelData, button === Qt.RightButton, app)
@@ -158,7 +177,7 @@ FocusScope {
         id: arrow
         objectName: "inlineTrayArrow"
         anchors.right: parent.right
-        width: tray.cellWidth
+        width: tray.arrowWidth
         height: parent.height
         Text {
             anchors.centerIn: parent
@@ -174,6 +193,11 @@ FocusScope {
             visible: tray.items.length > 0
             color: tray.focusColor
         }
-        TapHandler { onTapped: { tray.dismissed = false; tray.forceActiveFocus(); tray.select(0) } }
+        TapHandler {
+            onTapped: {
+                if (tray.arrowOpensPanel) tray.arrowRequested()
+                else { tray.dismissed = false; tray.forceActiveFocus(); tray.select(0) }
+            }
+        }
     }
 }

@@ -100,4 +100,34 @@ TestCase {
         compare(tray.selectedId, "")
         compare(tray.width, tray.cellWidth)
     }
+    function test_bar_geometry_data() {
+        return [{tag: "compact", width: 320}, {tag: "regular", width: 1100}]
+    }
+    function test_bar_geometry(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../TopBar.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const window = createTemporaryObject(windowComponent, test, {width: data.width})
+        verify(window)
+        window.requestActivate()
+        tryCompare(window, "active", true)
+        const bar = createTemporaryObject(component, window.contentItem, {
+            width: data.width, height: 34, inlineTrayEnabled: true,
+            trayItems: Array.from({length: 12}, (_, index) => ({id: String(index), title: "App " + index}))
+        })
+        verify(bar)
+        const tray = findChild(bar, "systemTray")
+        const arrow = findChild(tray, "inlineTrayArrow")
+        wait(50)
+        const before = arrow.mapToItem(bar, 0, 0).x
+        mouseMove(window.contentItem, 5, 100)
+        mouseMove(arrow, arrow.width / 2, arrow.height / 2)
+        tryCompare(tray, "expanded", true)
+        wait(300)
+        verify(tray.expanded)
+        compare(arrow.mapToItem(bar, 0, 0).x, before)
+        const status = findChild(bar, "statusItems")
+        const resources = findChild(bar, "resources")
+        verify(resources.x + resources.width <= status.x + 0.01)
+        verify(status.x >= 0)
+    }
 }

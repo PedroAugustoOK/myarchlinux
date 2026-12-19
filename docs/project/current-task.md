@@ -2,8 +2,8 @@
 
 - **Round** `inline-system-tray-integration`
 - **Comparison base** `0077456` on local main; cached remote `b8840d2`.
-- **Status** Authorized; implementation and reversible deployment planned.
-- **Next action** Integrate StatusNotifier items and native menus in the bar, then validate privately before installing.
+- **Status** Implementation verified in isolation; installation needs administrator authentication.
+- **Next action** Run the reviewed deployment command with local administrator authentication, then verify the live bar and record the backup path.
 
 ## Owner instruction and authorization
 
@@ -23,12 +23,53 @@ deployment, preserve originals, install only reviewed files, reload and verify
 the active bar; record recovery and physical checks. If root authentication is
 unavailable, preserve the completed changes and exact deployment procedure.
 
+## Result and verification
+
+The live shell source now connects the inline component to the existing
+StatusNotifier inventory. Left activation invokes the item's primary action;
+right-click or a menu-only item uses an anchored native menu. The arrow also
+retains the existing click-to-open drawer, which supplies keyboard access
+because the live bar itself does not take keyboard focus. The expanded width
+is bounded against neighboring controls. Removed menu owners close their menu.
+
+The isolated Qt fixture checks compact and regular bar geometry, pointer
+handoff, primary and context actions, scrolling, selection and empty states.
+The full `python -m unittest discover -s tests -v` run passed 188 tests in
+202.503 seconds, with three external Minflair skips; the straight-bar Qt suite
+reported 112 passes. A private nested Hyprland output-retirement test passed.
+On a private D-Bus and headless Labwc 0.20.3, a generated StatusNotifier item
+received one `Activate` for left click and its dbusmenu received `AboutToShow`,
+`GetLayout` and `opened` for right click. A separate menu-only fixture opened
+its menu on left click without an `Activate`. The fixture icon was unavailable
+in the isolated icon theme; real application icons and physical interaction
+remain to be checked. No live application action was invoked for this test.
+
+The installed `TopBar.qml` and `shell.qml` matched the `0077456` baseline;
+`InlineTray.qml` was absent. `sudo -n true` reported that a password is
+required. No graphical polkit agent was found. The system installation has
+not been changed. An isolated deployment and rollback verified snapshot
+exchange, unchanged unrelated files and rejection of installed-file drift.
+
+From the repository root, the owner can authenticate locally to install:
+
+```sh
+sudo python tools/deploy-inline-tray.py
+```
+
+The command checks reviewed SHA-256 values, snapshots the installed shell,
+atomically exchanges directories and reports the backup directory. It
+refuses unexpected installed or source content. For recovery, compare any
+later changes first, then run `sudo python tools/rollback-inline-tray.py
+BACKUP_DIRECTORY` with the exact path printed by the deployment. The guarded
+rollback checks both snapshots, swaps them and retains the replaced version.
+The system owner must authenticate; never request or record the password.
+
 # Previous round — Inline system tray design
 
 - **Round** `inline-system-tray-design`
 - **Comparison base** `28333ba` on local main; cached remote `b8840d2`.
-- **Status** Standalone design candidate verified in isolation; owner review pending.
-- **Next action** Owner reviews the standalone preview; use feedback to plan native integration and physical checks.
+- **Status** Superseded by the owner's request for direct system integration.
+- **Next action** Continue from the integration round above.
 
 ## Owner instruction and authorization
 

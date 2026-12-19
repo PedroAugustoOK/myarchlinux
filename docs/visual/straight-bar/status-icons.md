@@ -21,6 +21,10 @@ No icon claims a connection or a reading when the adapter does not supply one.
 
 ### Inline tray design candidate
 
+The [native integration round](../../project/current-task.md#current-task--install-inline-system-tray)
+connects this behavior to the actual StatusNotifier inventory and application
+menus. The round records whether the reviewed files have been installed.
+
 The owner selected an inline tray that expands from the bar arrow on hover.
 The standalone candidate is available from the repository root:
 
