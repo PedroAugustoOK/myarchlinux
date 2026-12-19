@@ -10,6 +10,7 @@ Rectangle {
     required property color hoverFill
     required property bool allowFocus
     required property bool selected
+    property bool showSelectionMark: true
     property string outlineName: "barPanelFocus"
 
     anchors.fill: parent
@@ -44,6 +45,6 @@ Rectangle {
         height: ShellStyle.focusStroke
         radius: Math.min(height / 2, highlight.radius)
         color: highlight.ink
-        visible: highlight.selected
+        visible: highlight.selected && highlight.showSelectionMark
     }
 }

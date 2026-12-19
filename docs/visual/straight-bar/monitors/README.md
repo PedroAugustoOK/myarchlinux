@@ -16,7 +16,9 @@ numbered output tiles, brightness slider and settings rows. Apply and Discard
 appear beside the title only while the selected output has pending changes.
 The actions align with the right edge of the display tile and fade in and out;
 the header retains its height and no pending-status row is added. Necessary
-height changes in the live panel use a short eased transition. Scale errors
+height changes in the live panel use a short eased transition. The opening
+size uses the requested layer width and the selected output's measured rows,
+so the popup does not switch through a compact layout at map time. Scale errors
 remain visible and brightness changes still apply immediately.
 The [earlier synthetic capture](redesign-2026-12.png) predates this header
 adjustment. The owner's later screenshot is retained locally (SHA-256

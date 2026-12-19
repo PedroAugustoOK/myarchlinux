@@ -6,7 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [rounded corner round](docs/project/current-task.md) refined bar,
+The [panel refinement round](docs/project/current-task.md) is installed.
+Monitors keeps a stable opening size in live sampling. The calendar
+selection follows the chosen geometry and the battery panel fits its
+visible content. Private Qt and Wayland scale checks passed.
+
+The [rounded corner round](docs/project/current-task.md#previous-round--rounded-corner-consistency) refined bar,
 dropdown and gallery geometry and synchronized the saved Sharp or Rounded
 style with Hyprland's global application-window radius. The update is
 installed. The owner selected Rounded and reported visible corner artifacts

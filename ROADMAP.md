@@ -26,7 +26,11 @@ below refer to the Galaxy Book2.
 
 ## Defect register
 
-The [rounded corner pass](docs/project/current-task.md) is installed. The
+The [panel refinement pass](docs/project/current-task.md) fixed the Monitors
+opening resize, refined the calendar selection and removed the battery
+panel's unused vertical space. All three changes are installed.
+
+The [rounded corner pass](docs/project/current-task.md#previous-round--rounded-corner-consistency) is installed. The
 shell and Hyprland agree on the selected corner style. The follow-up fixed
 the reported opaque bar corners and square radio switches. All four live
 bar corners were checked after the reload.

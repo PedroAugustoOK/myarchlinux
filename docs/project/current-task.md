@@ -1,9 +1,9 @@
-# Current task — Monitor opening flicker
+# Current task — Monitor, calendar and battery refinements
 
 - **Round** `monitor-opening-size`
 - **Comparison base** `3da8519` on local main.
-- **Status** Reproduced in the installed session and in private Wayland.
-- **Next action** Size the Monitor popup from the layer's requested geometry and verify the first frames before deploying.
+- **Status** Installed, reloaded and verified in the active session.
+- **Next action** Continue from the installed revision and record further physical feedback when available.
 
 > verifique por que a janela de monitores dá um pequeno flick ao abrir.
 
@@ -40,6 +40,41 @@ main panel to its visible controls and feedback while allowing the body to
 scroll on a short display. Hide the inactive charge-limit rail when there is
 no slider or applied threshold. Verify battery, desktop and constrained
 layouts along with the other changes.
+
+## Result and review
+
+The live Monitor panel now uses the layer's requested geometry. Its normal
+height uses the known diagram rows, settings and selected output's brightness
+row so a stale hidden layout cannot affect its first frame. A private
+Wayland probe recorded a consistent 320 × 490 for the internal display
+and 320 × 433 for the external display from the first sampled frame, with
+the compositor animations enabled. On the installed session at scale 1.25,
+both sampled openings remained 320 × 490 from the first frame. The scale
+draft, discard, output rotation and brightness test fixture still worked.
+
+The clock's active fill now leaves space around the text, with quieter
+foreground text and a single highlight. The calendar's selected day uses
+the themed fill, its focus outline follows the corner style, and today's
+underline stays available when another date is selected.
+
+The battery panel sizes itself to its visible content and uses a scrollable
+body on constrained screens. The live battery panel in the reported state
+went from 326 to 236 logical px high. Its inactive preset rail was removed
+from that state and the limit toggle remains accessible.
+
+The isolated Qt suite passed 135 tests and the surface matrix passed 26.
+The private Wayland scale diagnostic covered 1, 1.25, 1.5 and 2 and a
+rotated output. It used the documented bounded launcher-height assertion
+in a temporary copy. The guarded deployment and rollback passed on a
+disposable installation. All six installed files match their reviewed
+versions. The live shell logged a successful reload and all three updated
+panels opened and closed.
+
+The previous shell is retained at
+`/usr/local/share/myarchlinux/panel-refinements-backups/shortcut-window-p88q2je8`.
+Restore it after checking for subsequent changes with
+`sudo python tools/deploy-panel-refinements.py --rollback /usr/local/share/myarchlinux/panel-refinements-backups/shortcut-window-p88q2je8`.
+Verify the live shell reload and panel behavior separately.
 
 # Previous round — Rounded corner consistency
 

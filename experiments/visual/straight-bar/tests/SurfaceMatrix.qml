@@ -54,6 +54,10 @@ TestCase {
             verify(toggle && toggle.visible, name + " exposes the radio switch")
             compare(toggle.indicator.radius, radius ? 10 : 0)
             compare(findChild(toggle.indicator, "radioSwitchThumb").radius, radius ? 6 : 0)
+        } else if (name === "calendar") {
+            const day = findChild(panel.contentItem, "calendarDay" + panel.selectedIndex)
+            verify(day)
+            compare(day.background.radius, radius ? 6 : 0)
         }
         keyClick(Qt.Key_Escape)
         tryVerify(() => !panel.visible, 800, name + " closes on Escape")

@@ -2,6 +2,10 @@
 
 The live battery panel follows the square variant of the [December 12 owner reference](owner-energy-reference-2026-12.png). Its charging bar and mode selector show actual UPower and TuneD values. The charge row offers a percentage slider on recognized adjustable hardware, a toggle for a fixed UPower preset, or no control when unsupported. Stay awake, one-time full charge and recent history are in the secondary menu, opened with the three dots, right-click or Shift+F10. See the [live power guide](../../../project/notebook-power.md).
 
+The main panel fits its visible controls. A short output keeps the header
+and battery summary visible while the lower controls scroll. The fixed
+charge preset displays a rail only when it has an active threshold.
+
 ## Power panel refinement
 
 Run `./experiments/visual/straight-bar/run.sh`. Press `F4` for Energy and

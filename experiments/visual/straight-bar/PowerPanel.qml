@@ -12,12 +12,13 @@ Popup {
     required property string iconFamily
     property bool allowExample: false
     signal requested(string action)
-    readonly property bool compact: width < 360 || height < 250
+    readonly property bool compact: width < 360
     readonly property int preferredWidth: 384
-    readonly property int preferredHeight: (battery ? 326 : 210) + (info.error ? 32 : 0)
+    readonly property int preferredHeight: Math.ceil(powerLayout.implicitHeight + 2 * padding)
     readonly property var info: dataSource
     readonly property bool adjustable: info.chargeMinimum !== undefined
     readonly property bool battery: info.percent !== undefined
+    readonly property bool hasProfiles: (info.profiles || []).length > 0
     readonly property var names: ({"power-saver": qsTr("Economia"), "balanced": qsTr("Equilibrado"), "performance": qsTr("Desempenho")})
     readonly property string statusText: {
         if (info.atLimit) return qsTr("limite de carga atingido")
@@ -123,6 +124,7 @@ Popup {
     }
 
     contentItem: ColumnLayout {
+        id: powerLayout
         spacing: ShellStyle.inlineGap
         Keys.onMenuPressed: extraMenu.open()
         Keys.onPressed: event => {
@@ -243,6 +245,7 @@ Popup {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 0
+            Layout.preferredHeight: view.bodyHeight
             body: ColumnLayout {
                 spacing: ShellStyle.inlineGap
 
@@ -269,7 +272,7 @@ Popup {
                 }
                 Text {
                     Layout.fillWidth: true
-                    visible: profileGroup.visible === false
+                    visible: !panel.hasProfiles
                     text: qsTr("Perfis indisponíveis")
                     color: DesktopTheme.colors.muted
                     font.family: panel.fontFamily
@@ -282,7 +285,7 @@ Popup {
                     Layout.preferredHeight: 40
                     color: DesktopTheme.colors.tile
                     radius: ShellStyle.controlRadius
-                    visible: (panel.info.profiles || []).length > 0
+                    visible: panel.hasProfiles
                     Accessible.role: Accessible.Grouping
                     Accessible.name: qsTr("Modo de energia")
                     RowLayout {
@@ -347,10 +350,12 @@ Popup {
                 }
                 Item {
                     id: limitSection
+                    readonly property bool showThreshold: panel.adjustable || panel.info.limit === true
                     objectName: "powerChargeLimit"
                     visible: panel.info.limit !== undefined
                     Layout.fillWidth: true
-                    Layout.preferredHeight: limitLabels.implicitHeight + 33
+                    Layout.preferredHeight: showThreshold ? limitLabels.implicitHeight + 33
+                        : Math.max(28, limitLabels.implicitHeight)
                     activeFocusOnTab: !panel.adjustable
                     Accessible.ignored: panel.adjustable
                     Accessible.role: Accessible.CheckBox
@@ -457,7 +462,7 @@ Popup {
                         }
                     }
                     Rectangle {
-                        visible: !panel.adjustable
+                        visible: !panel.adjustable && limitSection.showThreshold
                         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
                         height: 5; color: DesktopTheme.colors.divider
                         Rectangle { height: parent.height; width: panel.info.limit ? parent.width * Math.max(0, Math.min(100, panel.info.end ?? 0)) / 100 : 0; color: DesktopTheme.colors.accent }

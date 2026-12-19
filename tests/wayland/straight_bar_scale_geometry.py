@@ -743,7 +743,7 @@ else:
                         (item for item in [geometry(name)]
                          if abs(item.get("surfaceRatio", 0) - scale) < 0.01), None))
                     if name == "energy":
-                        assert (layer["w"], layer["h"]) == (384, 326), (scale, layer)
+                        assert layer["w"] == 384 and 0 < layer["h"] < 326, (scale, layer)
                     if name == "resources":
                         assert layer["y"] == 52, (scale, layer)
                         assert abs(layer["x"] + layer["w"] / 2 - g["resourceCenterX"]) <= 2, (scale, layer, g)

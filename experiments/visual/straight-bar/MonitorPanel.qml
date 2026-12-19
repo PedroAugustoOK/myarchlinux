@@ -19,8 +19,30 @@ Popup {
     readonly property bool isPreview: monitorStatus === null
     readonly property int preferredWidth: 320
     readonly property bool compact: width < preferredWidth
+    readonly property int bodyGap: 9
+    readonly property int brightnessHeight: 48
+    readonly property int settingHeight: 44
+    readonly property int settingsGap: 4
+    readonly property int tileWidth: 128
+    readonly property int tilePadding: 4
+    readonly property int tileGap: 8
+    readonly property int screenTileHeight: 70
+    readonly property int displayLabelHeight: Math.ceil(monitorCaption.lineSpacing * 2)
+    readonly property int tileHeight: screenTileHeight + displayLabelHeight + ShellStyle.focusStroke
+        + 2 * (tileGap + tilePadding)
+    readonly property int diagramColumns: Math.max(1, Math.min(displays.length,
+        Math.floor((availableWidth - 12 + tileGap) / (tileWidth + tileGap))))
+    readonly property int diagramRows: Math.ceil(displays.length / diagramColumns)
+    readonly property int diagramHeight: Math.max(150, diagramRows * tileHeight
+        + Math.max(0, diagramRows - 1) * tileGap + 20)
+    readonly property bool showBacklightError: !isPreview && internalDisplay
+        && (!backlightMapped || !!backlight?.lastError)
+    // Hidden Qt layouts may still report the previous output's body size.
+    readonly property int liveBodyHeight: diagramHeight + 1 + 4 * settingHeight + 3 * settingsGap
+        + 2 * bodyGap + (internalDisplay ? brightnessHeight + bodyGap : 0)
     readonly property int preferredHeight: Math.ceil(padding * 2 + Math.max(32, header.implicitHeight) + 12
-        + (display ? scroll.bodyHeight : emptyState.implicitHeight))
+        + (display ? (isPreview || showBacklightError || scaleMessage !== "" ? scroll.bodyHeight : liveBodyHeight)
+            : emptyState.implicitHeight))
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
@@ -295,21 +317,20 @@ Popup {
             revealFocus: panel.opened
 
             body: ColumnLayout {
-                spacing: 9
+                spacing: panel.bodyGap
 
                 Rectangle {
                     objectName: "monitorDiagramBackground"
                     Layout.fillWidth: true
-                    implicitHeight: Math.max(150, diagram.implicitHeight + 20)
+                    implicitHeight: panel.diagramHeight
                     color: panel.tile
 
                     Flow {
                         id: diagram
-                        readonly property int columns: Math.max(1, Math.min(panel.displays.length,
-                            Math.floor((parent.width - 12 + spacing) / 136)))
-                        width: columns * 136 - spacing
+                        width: panel.diagramColumns * (panel.tileWidth + spacing) - spacing
+                        height: panel.diagramRows * (panel.tileHeight + spacing) - spacing
                         anchors.centerIn: parent
-                        spacing: 8
+                        spacing: panel.tileGap
 
                         Repeater {
                             model: outputRows
@@ -324,9 +345,9 @@ Popup {
                                 readonly property bool hasDraft: panel.hasChanges(index)
 
                                 objectName: "monitorDisplay" + index
-                                implicitWidth: 128
-                                implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
-                                padding: 4
+                                implicitWidth: panel.tileWidth
+                                implicitHeight: panel.tileHeight
+                                padding: panel.tilePadding
                                 Accessible.name: qsTr("Monitor %1, %2").arg(index + 1).arg(outputPort)
                                 Accessible.description: hasDraft ? qsTr("Alterações pendentes") : ""
                                 Accessible.checkable: true
@@ -334,8 +355,8 @@ Popup {
                                 onClicked: panel.selectDisplay(index)
                                 Keys.onLeftPressed: panel.selectDisplay(index - 1)
                                 Keys.onRightPressed: panel.selectDisplay(index + 1)
-                                Keys.onUpPressed: panel.selectDisplay(index - diagram.columns)
-                                Keys.onDownPressed: panel.selectDisplay(index + diagram.columns)
+                                Keys.onUpPressed: panel.selectDisplay(index - panel.diagramColumns)
+                                Keys.onDownPressed: panel.selectDisplay(index + panel.diagramColumns)
                                 Keys.onEnterPressed: panel.selectDisplay(index)
                                 Keys.onReturnPressed: panel.selectDisplay(index)
 
@@ -365,11 +386,11 @@ Popup {
                                 }
 
                                 contentItem: ColumnLayout {
-                                    spacing: 8
+                                    spacing: panel.tileGap
 
                                     Rectangle {
                                         Layout.fillWidth: true
-                                        Layout.preferredHeight: 70
+                                        Layout.preferredHeight: panel.screenTileHeight
                                         color: DesktopTheme.colors.frame
                                         opacity: 1
                                         border.width: 2
@@ -396,7 +417,7 @@ Popup {
                                         objectName: "monitorDisplayName" + screenTile.index
                                         Layout.fillWidth: true
                                         Layout.alignment: Qt.AlignHCenter
-                                        Layout.preferredHeight: Math.ceil(monitorCaption.lineSpacing * 2)
+                                        Layout.preferredHeight: panel.displayLabelHeight
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
                                         text: screenTile.output?.name || screenTile.outputPort
@@ -414,7 +435,7 @@ Popup {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 48
+                    Layout.preferredHeight: panel.brightnessHeight
                     spacing: 10
                     visible: panel.isPreview || panel.internalDisplay
 
@@ -453,8 +474,7 @@ Popup {
                 StatusLabel {
                     objectName: "monitorBacklightError"
                     Layout.fillWidth: true
-                    visible: !panel.isPreview && panel.internalDisplay
-                        && (!panel.backlightMapped || !!panel.backlight?.lastError)
+                    visible: panel.showBacklightError
                     text: panel.backlightMapped ? qsTr("Não foi possível ajustar o brilho.")
                         : qsTr("Brilho indisponível para múltiplas telas internas.")
                     wrapMode: Text.WordWrap
@@ -468,7 +488,7 @@ Popup {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 4
+                    spacing: panel.settingsGap
 
                     Setting {
                         label: qsTr("Resolução")
@@ -564,7 +584,7 @@ Popup {
         signal activated(int index)
 
         Layout.fillWidth: true
-        Layout.preferredHeight: 44
+        Layout.preferredHeight: panel.settingHeight
 
         Text {
             Layout.fillWidth: true
@@ -572,7 +592,7 @@ Popup {
             color: panel.secondary
             font.family: panel.fontFamily
             font.pixelSize: ShellStyle.textSize
-            Layout.preferredHeight: 44
+            Layout.preferredHeight: panel.settingHeight
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }

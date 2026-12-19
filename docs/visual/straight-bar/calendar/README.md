@@ -1,14 +1,16 @@
 # Calendar and clock design
 
-The square panel opens below the centered bar clock. The month and grid
+The panel opens below the centered bar clock. The month and grid
 come first, with only the weeks needed for that month. The clock displays the
 time in the bar. **Hoje** and the 12/24-hour format toggle sit below the grid.
 Weeks start on Sunday. [Original sketch](../README.md#notifications-calendar-and-clock).
 
 [Light and compact dark refinement](refinement.png)
 
-The redesigned grid uses the same keyboard outline and selection mark as the
-menus. The current day keeps its underline when another date is selected.
+The clock uses a padded active fill while the calendar is open. In the grid,
+the selected day has a tinted background. The focused day uses a separate
+outline, and the current day keeps its underline when another date is selected.
+The cells follow the chosen Sharp or Rounded geometry.
 The event dot uses the theme accent and the full sample event caption can
 wrap below the grid. The month controls and footer stay in place as the
 calendar body scrolls. Consecutive month navigation retains the chosen
@@ -20,7 +22,7 @@ or week, or returning to Today starts a new choice.
 | Preview | Details |
 | --- | --- |
 | [Overview](overview.png) | The current day is focused when opening the panel |
-| [Sample event and 12-hour format](event.png) | Selection uses a square outline, today is underlined, and the event appears on one line |
+| [Sample event and 12-hour format](event.png) | Archived Sharp capture with the event caption and today's underline |
 | [Compact window](compact.png) | Month controls and the footer stay visible as the grid scrolls |
 
 [Compare with the first calendar design](https://github.com/PedroAugustoOK/myarchlinux/blob/a4c70e6a907c8dd50035a656d14676aaeab96247/docs/visual/straight-bar/calendar/README.md).

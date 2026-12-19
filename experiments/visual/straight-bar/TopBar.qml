@@ -352,12 +352,14 @@ Rectangle {
         id: clock
 
         objectName: "dateTime"
+        readonly property int labelInset: bar.compact ? 0 : 8
+        readonly property color selectedInk: bar.readable(bar.foreground, [DesktopTheme.colors.selected])
         anchors.centerIn: parent
         // Keep the center unless the resource button would crowd the status group.
         anchors.horizontalCenterOffset: Math.min(0, statusRow.x - resourceIcon.width
             - bar.clockStatusGap - ShellStyle.rowGap - (bar.width + implicitWidth) / 2)
         height: bar.height
-        implicitWidth: clockLabels.implicitWidth
+        implicitWidth: clockLabels.implicitWidth + 2 * labelInset
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("Calendário, %1, %2").arg(bar.weekdayName).arg(bar.formattedTime)
@@ -375,11 +377,13 @@ Rectangle {
 
         BarControlHighlight {
             compact: bar.compact
+            anchors.leftMargin: bar.compact ? -2 : 2
             ink: bar.activeColor
             hoverFill: bar.hoverFill
             allowFocus: bar.activePanel === ""
             outlineName: "clockFocusOutline"
             selected: bar.activePanel === "calendar"
+            showSelectionMark: false
         }
 
         Row {
@@ -396,7 +400,7 @@ Rectangle {
                     const weekday = bar.clockDate.toLocaleDateString(locale, bar.compact ? "ddd" : "dddd")
                     return weekday.charAt(0).toLocaleUpperCase() + weekday.slice(1)
                 }
-                color: bar.activePanel === "calendar" ? bar.activeColor : bar.emptyColor
+                color: bar.activePanel === "calendar" ? clock.selectedInk : bar.emptyColor
                 font.family: bar.barTextFamily
                 font.pixelSize: bar.compact ? 11 : 12
             }
@@ -405,7 +409,7 @@ Rectangle {
                 objectName: "clockTime"
                 anchors.verticalCenter: parent.verticalCenter
                 text: bar.formattedTime
-                color: bar.activePanel === "calendar" ? bar.activeColor : bar.foreground
+                color: bar.activePanel === "calendar" ? clock.selectedInk : bar.foreground
                 font.family: bar.barTextFamily
                 font.features: ({ tnum: 1 })
                 font.pixelSize: bar.compact ? 11 : 14

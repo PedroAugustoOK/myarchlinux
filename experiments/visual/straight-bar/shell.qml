@@ -1911,8 +1911,8 @@ ShellRoot {
                 panel: PowerPanel {
                     id: powerPanel
                     parent: energy.contentItem
-                    width: parent.width
-                    height: parent.height
+                    width: energy.implicitWidth
+                    height: energy.implicitHeight
                     dataSource: powerService.info
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
@@ -1973,8 +1973,9 @@ ShellRoot {
                     scaleMessage: monitorScale.message
                     onScaleRequested: (output, scale) => monitorScale.apply(output, scale)
                     parent: monitor.contentItem
-                    width: parent.width
-                    height: parent.height
+                    // The backing window briefly reports a default size when mapped.
+                    width: monitor.implicitWidth
+                    height: monitor.implicitHeight
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }

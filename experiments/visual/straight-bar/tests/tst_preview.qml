@@ -1264,6 +1264,12 @@ TestCase {
         keyClick(Qt.Key_F10, Qt.ShiftModifier)
         tryCompare(extra, "opened", true)
         extra.close()
+        panel.height = Qt.binding(() => panel.preferredHeight)
+        const view = findChild(panel.contentItem, "powerScroll").contentItem
+        panel.dataSource = Object.assign({}, panel.dataSource, {percent: 100, state: 4, limit: false})
+        tryVerify(() => panel.height < 260 && Math.abs(view.height - view.contentHeight) <= 1)
+        panel.dataSource = {source: "ac", profiles: []}
+        tryVerify(() => panel.height < 160 && Math.abs(view.height - view.contentHeight) <= 1)
         panel.close()
     }
 
@@ -2311,7 +2317,8 @@ TestCase {
         compare(time.text, "23:27")
         const focusedDay = () => findChild(calendar.contentItem, "calendarDay" + calendar.selectedIndex)
         tryVerify(() => focusedDay().activeFocus)
-        verify(findChild(focusedDay(), "calendarSelectionMark").visible)
+        compare(focusedDay().background.color, Appearance.DesktopTheme.colors.selected)
+        verify(findChild(focusedDay(), "calendarTodayMark").visible)
         keyClick(Qt.Key_Tab, Qt.ShiftModifier)
         tryCompare(findChild(calendar.contentItem, "calendarNext"), "activeFocus", true)
         keyClick(Qt.Key_Tab)
@@ -4745,8 +4752,8 @@ TestCase {
         mouseClick(clock, clock.width / 2, clock.height / 2)
         const calendar = findChild(preview, "calendarPanel")
         tryCompare(calendar, "opened", true)
-        compare(date.color, bar.activeColor)
-        compare(time.color, bar.activeColor)
+        compare(date.color, time.color)
+        verify(contrast(time.color, Qt.color(Appearance.DesktopTheme.colors.selected)) >= 4.49)
         keyClick(Qt.Key_Escape)
         tryCompare(calendar, "visible", false)
         compare(String(date.color), String(bar.emptyColor))
@@ -4762,7 +4769,7 @@ TestCase {
         keyClick(Qt.Key_T)
         compare(time.text, "11:27 PM")
         tryVerify(() => time.x === date.width + time.parent.spacing)
-        tryCompare(clock, "width", time.width + date.width + time.parent.spacing)
+        tryCompare(clock, "width", time.width + date.width + time.parent.spacing + 2 * clock.labelInset)
         if (clock.x + clock.width / 2 < bar.width / 2 - 1)
             fuzzyCompare(resourceIcon.x + resourceIcon.width, statuses.x - Appearance.ShellStyle.rowGap, 1)
         else

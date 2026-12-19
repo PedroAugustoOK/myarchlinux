@@ -225,6 +225,7 @@ Popup {
 
                             background: Rectangle {
                                 color: cell.selected ? DesktopTheme.colors.selected : cell.hovered ? DesktopTheme.colors.tile : "transparent"
+                                radius: ShellStyle.controlRadius
                                 border.color: panel.accent
                                 border.width: cell.activeFocus ? ShellStyle.focusStroke : 0
                             }
@@ -241,6 +242,7 @@ Popup {
                             }
 
                             Rectangle {
+                                objectName: "calendarTodayMark"
                                 anchors.bottom: parent.bottom
                                 anchors.bottomMargin: 3
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -257,20 +259,11 @@ Popup {
                                 anchors.rightMargin: 4
                                 width: 3
                                 height: 3
+                                radius: Math.min(width / 2, ShellStyle.controlRadius)
                                 visible: cell.eventTitle !== ""
                                 color: panel.accent
                             }
 
-                            Rectangle {
-                                objectName: "calendarSelectionMark"
-                                anchors.left: parent.left
-                                anchors.leftMargin: 2 * ShellStyle.focusStroke
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: ShellStyle.focusStroke
-                                height: parent.height / 2
-                                color: panel.accent
-                                visible: cell.selected
-                            }
                         }
                     }
                 }
