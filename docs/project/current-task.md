@@ -1,4 +1,38 @@
-# Current task — MyArch implementation guide and skill
+# Current task — Touchpad, launcher icons and level feedback
+
+- **Round** `touchpad-launcher-level-feedback`
+- **Comparison base** `63c4043` on `main`.
+- **Status** Authorized by the owner for implementation, validation and reversible live deployment.
+- **Next action** Compare the installed behavior with the baseline, then implement and verify the three changes below.
+
+> Você tem permissão total para fazer tudo, senha sudo se necessário: [redacted].
+> Vamos implementar algumas melhorias para o sistema.
+>
+> 1- Scroll do touchpad no SO em geral precisa ser mais preciso e fluído.
+> 2- ícones do AppLauncher precisam aparecer junto do software instalado.
+> 3- Precisamos refinar a velocidade do OSD de volume e brilho.
+
+Tune Hyprland's touchpad scroll factor to make small two-finger movements
+easier to control. Retain the personal and per-device override paths. Verify
+the effective value, touchpad capability and mouse-wheel setting, and leave
+physical cross-application feel for owner confirmation.
+
+Trace launcher rows from the desktop catalog through the image provider.
+Fix resolution for installed applications and ensure catalog updates can
+display their icons. Exercise named and absolute icons, missing assets,
+an installation arriving while the launcher catalog is running and a real
+installed catalog. Preserve keyboard selection, activation and fallback
+for entries without a usable icon.
+
+Measure the first visible OSD frame and how long it stays visible. Tune the
+volume and brightness feedback together without changing the adjustment
+increments. Verify rapid updates, readable errors and the click-through
+layer in the actual compositor. Check the affected layouts in Sharp and
+Rounded. Deploy only reviewed files with a rollback snapshot and verify the
+installed session. Record the commands, observations and remaining physical
+checks in this round.
+
+# Previous round — MyArch implementation guide and skill
 
 - **Round** `implementation-guide`
 - **Comparison base** `80bf6b2` on local main.
