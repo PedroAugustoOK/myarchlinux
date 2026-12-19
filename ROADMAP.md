@@ -25,10 +25,11 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [responsive OSD update](docs/project/current-task.md) is installed.
-The shortcut path has lower measured latency, and the indicator retargets
-brief movement between applied readings. Review feel on physical taps and
-held keys.
+The [held media key refinement](docs/project/current-task.md) is installed.
+The four adjustment keys repeat sooner and keep compositor-tracked stop
+conditions. Review the new hold feel at the physical keyboard. The owner
+confirmed the faster taps from the
+[responsive OSD update](docs/project/current-task.md#previous-round--responsive-volume-and-brightness-osd).
 
 The [touchpad, launcher icons and level feedback round](docs/project/current-task.md#previous-round--touchpad-launcher-icons-and-level-feedback)
 is installed on the ThinkPad. The native scroll factor offers finer control,

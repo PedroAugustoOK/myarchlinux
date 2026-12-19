@@ -6,11 +6,17 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [responsive OSD update](docs/project/current-task.md) is installed.
+The [held media key refinement](docs/project/current-task.md) is installed.
+Volume and display brightness start repeating after 240 ms. Private
+Wayland confirmed release, disconnect, reversal and native fallback.
+The owner confirmed faster taps from the prior update. Physical review
+of the new hold timing remains open.
+
+The [responsive OSD update](docs/project/current-task.md#previous-round--responsive-volume-and-brightness-osd) is installed.
 It lowers media key dispatch latency, keeps the backlight helper ready
 and smooths repeated level changes with immediate numeric feedback.
 The private Wayland sample measured about 65 ms from shortcut command to
-the mapped OSD for both controls. Physical key feel remains open.
+the mapped OSD for both controls.
 
 The [touchpad, launcher icons and level feedback round](docs/project/current-task.md#previous-round--touchpad-launcher-icons-and-level-feedback)
 is installed on the ThinkPad. The touchpad uses a `0.75` scroll factor,

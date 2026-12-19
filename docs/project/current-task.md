@@ -2,8 +2,10 @@
 
 - **Round** `media-key-hold-delay`
 - **Comparison base** `32ab90e` on `main`.
-- **Status** Authorized by the owner's feedback and standing project authorization.
-- **Next action** Validate a shorter delay on the four volume and brightness keys in private Hyprland before reversible deployment.
+- **Status** Implemented, installed and technically reviewed. The owner confirmed the previous tap response. Held-key feel awaits physical review of this update.
+- **Plan** `579ecc0`.
+- **Delivery** `e50cf67`.
+- **Next action** Compare taps, holds and reversals at the physical keyboard. Resume from feedback on the initial hold delay or cadence.
 
 > Clicando sem parar ficou bem mais reponsível mesmo, mas segurando segue um pouco lento.
 > Essas mudanças são aceitaveis em qualquer hardware certo?
@@ -22,6 +24,55 @@ absent. Verify injected tap, hold, release, disconnect, quick reversal and
 ordinary key repeat in private Wayland. Verify the installed configuration
 and record which portability claims the legacy fallback, backend fixtures
 and ThinkPad evidence support.
+
+## Result and compatibility
+
+The four volume and display-brightness actions start repeating after
+240 ms. A shorter session delay takes precedence. They use the configured
+session repeat rate and stop when Hyprland clears the held key. The newest
+direction takes over on reversal. Disabling session repeat leaves a single
+step on press. The native shortcut path applies when the Lua key-state
+and timer API is unavailable. A custom per-device repeat profile can use
+native repeat through a personal binding override.
+[Hyprland input options](https://wiki.hypr.land/0.57.0/configuring/core/config-options/#input) ·
+[Hyprland 0.57.2 Lua implementation](https://github.com/hyprwm/Hyprland/blob/v0.57.2/src/config/lua/bindings/LuaBindingsToplevel.cpp#L385)
+
+The bindings use the standard multimedia key symbols. Audio follows the
+available PipeWire output, and brightness uses devices that expose a
+controllable Linux display backlight. The hardware path can report
+unavailable or write failure. These behaviors were tested on the ThinkPad
+and with disposable adapters. External display brightness and firmware
+key delivery vary by machine. Physical coverage is limited to the
+development ThinkPad.
+[OSD guide](../visual/straight-bar/osd/README.md#live-multimedia-keys)
+
+## Verification and recovery
+
+In private Hyprland 0.57.2 with a Labwc parent, a Wayland virtual keyboard
+sent standard evdev keycodes under the default XKB resolution mode. A
+disposable helper logged commands without changing sound or brightness.
+From the first command to the first repeat, the baseline took 609 ms and
+the updated four keys took 244–253 ms. An unrelated repeating binding took
+611 ms. The missing-API control used the native route at 607 ms. Single
+taps, release, disconnect, reversal, repeat disabled and a held mute all
+passed. The binding inventory assertions cover the five intentional
+media binding shapes. Lua syntax, Python compilation, `git diff --check`
+and the 12 focused module, app-role and level-control tests passed.
+
+The installed binding module matches the delivery. The effective
+configuration loaded all four media callbacks without errors. The live
+session still reports a 600 ms general repeat delay and 25 repeats per
+second. An inventory comparison found the previous binding shapes outside
+the four changed keys. The notebook mode and 1.25 scale were verified
+after reload.
+
+The previous binding module and its manifest are in
+`/var/backups/myarch-polish/media-hold-orumn2k8/`. Compare the installed
+module against the delivery hash in `sha256.txt`, preserving later edits.
+Stage the saved `bindings.lua` beside the installed module under
+`/usr/local/share/myarchlinux/experiments/visual/hyprland/defaults/`, then
+replace it atomically and reload Hyprland. Check `hyprctl configerrors`,
+the bindings and the session scale after recovery.
 
 # Previous round — Responsive volume and brightness OSD
 
