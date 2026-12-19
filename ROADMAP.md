@@ -14,8 +14,7 @@ that wallpapers now appear, and that brightness works with Fn after toggling
 Fn Lock. See the [previous round](docs/project/current-task.md#previous-round--thinkpad-wallpaper-and-brightness-repair)
 for the diagnostic evidence. Spotify registration and
 playback require the owner. Keep tty1 for recovery.
-Continue from local main under the publication hold. Older deployments
-below refer to the Galaxy Book2.
+Continue from published `main`. Older deployments below refer to the Galaxy Book2.
 
 1. **Minflair reverse engineering — learning reference:** use the inspected source and behavior to study Quickshell and QML.
 2. **Island Visual v1 — learning laboratory:** the preserved preview has experimental coverage of all eleven named panels. The [visual specification](docs/visual/minflair-visual-specification.md#current-island-visual-v1-evidence) summarizes the measured contracts and open review choices. The quality gate remains open.

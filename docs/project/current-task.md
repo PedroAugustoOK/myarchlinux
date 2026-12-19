@@ -2,9 +2,9 @@
 
 - **Round** `implementation-guide`
 - **Comparison base** `80bf6b2` on local main.
-- **Status** Completed and reviewed on local `main` under the publication hold.
+- **Status** Completed and reviewed. The owner authorized publication of the local `main` backlog.
 - **Plan** `a5dd08b`.
-- **Delivery** The local commit containing this entry.
+- **Delivery** `ef34e8c`.
 - **Next action** Use the implementation guide to select design references and validation for the next authorized feature round.
 
 > vamos criar mais um guia/skill de tudo isso que fizemos. Esse novo documento deve ser um guia para os agentes/humanos saberem no que precisam ter atenção para implementar qualquer coisa nova no sistema, ele deve apontar para as outras skills, deisgn etc.
@@ -39,6 +39,12 @@ tests -p test_straight_bar_preview.py -k surface_matrix -v` passed on Qt
 6.12.1, including 24 combinations across the six themes, two corner styles
 and two widths. This round changed documentation and skill files. Live
 runtime and physical hardware checks were outside its scope.
+
+> os commits estão apenas locais? Envie tudo para o repo.
+
+This instruction ends the publication hold. The delivery and the preceding
+local commits are included in the fast-forward push to `origin/main` with
+this handoff.
 
 # Previous round — Menu focus and applied selection
 

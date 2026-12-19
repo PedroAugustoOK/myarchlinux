@@ -1,6 +1,6 @@
 # Project State — Current Handoff
 
-The [active round](docs/project/current-task.md) on local `main` records
+The [active round](docs/project/current-task.md) on `main` records
 the exact checkpoint and next action. The [repository guide](docs/README.md)
 maps the design, tests and evidence.
 
@@ -56,8 +56,7 @@ restored desktop roles, capture tools, appearance, Flatpak, the full
 LazyVim profile and Quickshell MCP. The Island notification regressions
 passed after font restoration. Continue physical device checks. Spotify registration and
 playback require the owner. Keep tty1 for recovery.
-Continue from local main under the publication hold. Older deployments
-below refer to the Galaxy Book2.
+Continue from published `main`. Older deployments below refer to the Galaxy Book2.
 
 - **ThinkPad migration review.** The [audit](docs/audits/2026-12-16-thinkpad-migration-audit.md)
   exposed gaps in the package inventory. All 15 groups now report complete
