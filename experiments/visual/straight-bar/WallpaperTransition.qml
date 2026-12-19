@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "appearance"
 
 Item {
     id: wallpaper
@@ -19,6 +20,15 @@ Item {
     signal loadFailed(bool video)
 
     onSourceChanged: Qt.callLater(stage)
+    Connections {
+        target: ShellStyle
+        function onAnimationsEnabledChanged() {
+            if (!ShellStyle.animationsEnabled && fade.running) {
+                fade.stop()
+                wallpaper.finish()
+            }
+        }
+    }
     Component.onCompleted: Qt.callLater(stage)
 
     function stage(): void {
@@ -49,7 +59,7 @@ Item {
             pendingFrame = null
             frame.release()
             loadFailed(video)
-        } else if (frame.ready && (!currentFrame || transitionDuration <= 0)) {
+        } else if (frame.ready && (!currentFrame || transitionDuration <= 0 || !ShellStyle.animationsEnabled)) {
             finish()
         } else if (frame.ready) {
             fade.start()

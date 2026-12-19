@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** Authorized; implementation planned under the publication hold.
-- **Next action** Implement the coordinated animation preference and refine the app menu, then verify and deploy.
+- **Status** Installed and reloaded; physical review pending under the publication hold.
+- **Next action** Review the app menu motion and Appearance animation switch at the physical seat; address observed issues.
 
 ## Owner instruction and authorization
 
@@ -28,6 +28,44 @@ animated and disabled paths, menu lifecycle, theme and compact geometry,
 settings persistence and Hyprland integration in isolation. Preserve the
 installed snapshot, deploy only reviewed files and verify the live bar and
 recovery. Report any uncovered animation class or external-app limitation.
+
+## Result, verification and recovery
+
+The application menu now eases its list into place and moves it in the
+appropriate direction for nested menus, with a short height adjustment and
+theme-aware hover feedback. Hyprland owns the layer fade. Appearance includes
+an animation control for project-owned QML transitions and Hyprland's global
+animation switch. An explicit choice persists and is reapplied on compositor
+reload; before the first choice the shell follows the compositor. It does not
+rewrite personal modules, and reports a compositor error without saving a
+failed choice. Video wallpaper playback, the greeter, third-party application
+animations and functional hover timing are outside this switch.
+
+The isolated Qt suite passed 129 cases and the surface matrix passed 26;
+after a small menu-loading change the focused menu suite passed 13 cases.
+Four Python controller tests and the video-wallpaper fixture passed. A private nested Hyprland verified the
+initial compositor state, both choices, persistence, shell reload and
+reapplication after a compositor reload. No live compositor setting was
+changed by those tests. The deployment and guarded rollback preserved all
+files in an isolated copy. The actual installed targets matched the reviewed
+hashes; Quickshell logged a successful reload, the bar remained mapped,
+Hyprland animations remained enabled and notification history remained
+available. A live notification appeared after the reload. The owner has not
+yet reviewed the physical motion or toggle.
+
+The previous shell is retained at
+`/usr/local/share/myarchlinux/menu-motion-backups/shortcut-window-jzbswn3e`.
+To recover, compare the installation and snapshot, then run:
+
+```sh
+sudo python tools/deploy-menu-motion.py --rollback /usr/local/share/myarchlinux/menu-motion-backups/shortcut-window-jzbswn3e
+```
+
+The helper refuses unexpected target or unrelated changes and preserves the
+displaced shell. Verify live reload and service state separately. A saved
+animation preference in `~/.config/myarchlinux/desktop.ini` is not removed by
+shell rollback; preserve other settings if changing it later. The unmodified
+launcher scale-2 assertion remains a separate known test issue.
 
 # Previous round — Tray app names and themed menus
 

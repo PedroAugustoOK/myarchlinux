@@ -100,6 +100,24 @@ TestCase {
         keyClick(Qt.Key_Escape)
         tryCompare(panel, "opened", false)
     }
+    function test_motion_preference() {
+        const previous = Appearance.ShellStyle.animationsEnabled
+        try {
+            Appearance.ShellStyle.animationsEnabled = true
+            const panel = fixture()
+            panel.depth = 1
+            verify(panel.listOffset > 0)
+            verify(panel.listOpacity < 1)
+            Appearance.ShellStyle.animationsEnabled = false
+            compare(panel.listOffset, 0)
+            compare(panel.listOpacity, 1)
+            panel.depth = 0
+            compare(panel.listOffset, 0)
+            compare(panel.listOpacity, 1)
+        } finally {
+            Appearance.ShellStyle.animationsEnabled = previous
+        }
+    }
     function test_themes_data() {
         return ["lula-light", "lula-dark", "oraculo-light", "oraculo-dark", "veredas-light", "veredas-dark"]
             .map(name => ({tag: name, theme: name}))

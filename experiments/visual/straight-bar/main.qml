@@ -373,9 +373,11 @@ Window {
         fontFamily: bar.textFamily
         iconFamily: bar.iconFamily
         allowCornerStyle: true
+        allowAnimationControl: true
         availableTargets: Object.keys(preview.panels).concat(["launcher"],
             session.actions.filter(entry => entry.action !== "hibernate").map(entry => entry.action))
         onCornerStyleRequested: style => DesktopTheme.cornerStyle = style
+        onAnimationsRequested: enabled => ShellStyle.animationsEnabled = enabled
         onOpenRequested: target => {
             if (target === "launcher")
                 preview.openLauncher()

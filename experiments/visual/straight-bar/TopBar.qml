@@ -208,7 +208,7 @@ Rectangle {
         clip: true
         model: bar.visibleWorkspaces
         currentIndex: bar.visibleWorkspaces.indexOf(bar.activeWorkspace)
-        highlightMoveDuration: 180
+        highlightMoveDuration: ShellStyle.animationsEnabled ? 180 : 0
         highlightMoveVelocity: -1
         highlightResizeDuration: 0
         highlight: Item {
@@ -565,7 +565,7 @@ Rectangle {
                 color: bar.activePanel === "systemTray" ? bar.activeColor : bar.foreground
                 font.family: bar.barTextFamily
                 font.pixelSize: 15
-                Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: 120 } }
+                Behavior on anchors.horizontalCenterOffset { enabled: ShellStyle.animationsEnabled; NumberAnimation { duration: 120 } }
             }
             Rectangle {
                 objectName: "trayStateDot"

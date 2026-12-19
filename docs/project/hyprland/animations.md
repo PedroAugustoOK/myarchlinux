@@ -13,7 +13,23 @@ and moves the workspace marker over 180 ms. The new animation curve has no
 overshoot. Previous named curves and the spring remain callable by personal
 overrides.
 
-To disable compositor animations while keeping the curves available, use
+The installed shell exposes **Aparência → Animações**. Before an explicit
+choice it reads the compositor's current enable switch at startup and on
+configuration reload. An explicit choice
+is stored in the shell's desktop settings and applied to both the project
+Quickshell transitions and Hyprland's `animations:enabled` switch; it is
+reapplied after compositor configuration reloads. The menu reports a failure
+if the compositor cannot be queried or updated. It does not rewrite personal
+Hyprland configuration or replace its curves. The preference does not control
+animations inside third-party applications, the greeter, or animated wallpaper
+playback; it does disable the project wallpaper crossfade.
+
+The tray application's menu uses a 140 ms eased list entrance, a directional
+submenu handoff and a 150 ms surface height adjustment. The compositor owns
+the layer fade. Disabling animation finishes an active list or wallpaper
+transition immediately; input and functional hover delays remain available.
+
+To disable compositor animations manually while keeping the curves available, use
 
 ```lua
 hl.config({ animations = { enabled = false } })
@@ -21,4 +37,5 @@ hl.config({ animations = { enabled = false } })
 
 Check `hyprctl getoption animations:enabled` and `hyprctl animations`. For individual leaves, see
 [Hyprland animations](https://wiki.hypr.land/configuring/core/animations/).
-Quickshell transitions are separate.
+Manual compositor changes alone do not update an explicitly saved shell
+preference; choose the desired state in the Appearance menu instead.

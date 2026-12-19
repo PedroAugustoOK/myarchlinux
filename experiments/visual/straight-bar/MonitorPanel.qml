@@ -226,7 +226,7 @@ Popup {
                 enabled: panel.pending
                 opacity: panel.pending ? 1 : 0
                 Behavior on opacity {
-                    enabled: panel.opened
+                    enabled: panel.opened && ShellStyle.animationsEnabled
                     NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
                 }
 

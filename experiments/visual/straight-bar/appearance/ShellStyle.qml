@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 
 QtObject {
+    property bool animationsEnabled: true
     readonly property string monoFamily: "IBM Plex Mono"
     readonly property bool monoAvailable: Qt.fontFamilies().includes(monoFamily)
     readonly property int titleSize: 17

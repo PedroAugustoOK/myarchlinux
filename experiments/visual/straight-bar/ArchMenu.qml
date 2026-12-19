@@ -14,8 +14,12 @@ Popup {
     property bool showPreviewShortcuts: true
     property bool captureMode: false
     property bool allowCornerStyle: false
+    property bool allowAnimationControl: false
+    property bool animationsBusy: false
+    property string animationsError: ""
     signal openRequested(string target)
     signal cornerStyleRequested(string style)
+    signal animationsRequested(bool enabled)
 
     readonly property var packageTargets: ["packages", "aur", "flatpak"]
     readonly property bool roundedCorners: DesktopTheme.windowRadius > 0
@@ -29,6 +33,7 @@ Popup {
         { title: qsTr("Aparência"), glyph: Icons.palette, separator: true, children: [
             { title: qsTr("Temas"), glyph: Icons.theme, target: "themes" },
             { title: qsTr("Papéis de parede"), glyph: Icons.wallpaper, target: "wallpapers" },
+            ...(menu.allowAnimationControl ? [{ title: qsTr("Animações"), glyph: Icons.palette, target: "animations" }] : []),
             ...(menu.allowCornerStyle ? [{ title: qsTr("Cantos"), glyph: Icons.palette, target: "cornerStyle" }] : [])
         ] },
         { title: qsTr("Acionar"), glyph: Icons.actions, children: [
@@ -66,8 +71,9 @@ Popup {
     ]
     readonly property var rootEntries: menuEntries
     function isAvailable(entry): bool {
-        return !!entry && !entry.unavailable
+        return !!entry && !entry.unavailable && !(entry.target === "animations" && animationsBusy)
             && (!!entry.children || (entry.target === "cornerStyle" && allowCornerStyle)
+                || (entry.target === "animations" && allowAnimationControl)
                 || availableTargets === null || availableTargets.includes(entry.target))
     }
     function initialLetter(text: string): string {
@@ -120,6 +126,10 @@ Popup {
             list.currentIndex = index
             list.forceActiveFocus()
             cornerStyleRequested(roundedCorners ? "sharp" : "rounded")
+        } else if (entry.target === "animations") {
+            list.currentIndex = index
+            list.forceActiveFocus()
+            animationsRequested(!ShellStyle.animationsEnabled)
         } else if (captureMode) {
             close()
             Qt.callLater(() => menu.openRequested(entry.target))
@@ -315,7 +325,10 @@ Popup {
                     glyphColor: enabled ? DesktopTheme.colors.accent : DesktopTheme.colors.muted
                     trailingColor: enabled && entryRow.modelData.children ? DesktopTheme.colors.accent
                         : selected ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
-                    trailing: !enabled ? (entryRow.modelData.unavailable && !entryRow.modelData.target
+                    trailing: entryRow.modelData.target === "animations"
+                        ? (menu.animationsBusy ? qsTr("Aplicando…") : menu.animationsError ? qsTr("Falhou")
+                           : ShellStyle.animationsEnabled ? qsTr("Ativadas") : qsTr("Desativadas"))
+                        : !enabled ? (entryRow.modelData.unavailable && !entryRow.modelData.target
                         ? qsTr("Em breve") : qsTr("Indisponível"))
                         : entryRow.modelData.target === "cornerStyle" ? (menu.roundedCorners ? "Rounded" : "Sharp")
                         : entryRow.modelData.children ? "›"
@@ -327,7 +340,9 @@ Popup {
                     outlineFocused: list.activeFocus && selected
                     focusPolicy: Qt.NoFocus
                     Accessible.role: Accessible.MenuItem
-                    Accessible.description: entryRow.modelData.target === "cornerStyle"
+                    Accessible.description: entryRow.modelData.target === "animations"
+                        ? (menu.animationsError || qsTr("%1. Ative para alternar.").arg(trailing))
+                        : entryRow.modelData.target === "cornerStyle"
                         ? qsTr("Estilo %1. Ative para alternar.").arg(trailing)
                         : detail || (trailing === "›" ? qsTr("Abrir submenu") : trailing)
                     onClicked: menu.openEntry(entryRow.index)

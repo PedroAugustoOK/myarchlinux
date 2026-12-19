@@ -26,9 +26,9 @@ below refer to the Galaxy Book2.
 
 ## Defect register
 
-The [tray naming and themed menu pass](docs/project/current-task.md) is
-installed and passed isolated menu, naming and geometry checks. Physical
-review of the real menu and other applications remains open.
+The [menu motion and animation preference pass](docs/project/current-task.md)
+is installed and passed isolated shell and compositor checks. Physical review
+of the real menu, animation switch and other applications remains open.
 The unmodified scale probe requires a fixed launcher height at scale 2 even
 when the logical output is shorter; both the prior and current revisions fail
 that assertion. Review the test contract in a separate bounded round.

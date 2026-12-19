@@ -1619,7 +1619,7 @@ TestCase {
         let dispatched = []
         menu.openRequested.connect(target => dispatched.push(target))
         const entries = menu.rootEntries.reduce((all, entry) => all.concat(entry.children ?? [entry]), [])
-        const available = entries.filter(entry => entry.target !== "cornerStyle" && menu.isAvailable(entry))
+        const available = entries.filter(entry => !["cornerStyle", "animations"].includes(entry.target) && menu.isAvailable(entry))
         verify(available.length >= 20)
         for (const entry of available) {
             preview.togglePanel("archMenu")
@@ -2710,6 +2710,13 @@ TestCase {
         menu.openEntry(menu.entries.findIndex(entry => entry.title === "Aparência"))
         const list = findChild(menu.contentItem, "archMenuList")
         tryCompare(list, "activeFocus", true)
+        const previousMotion = Appearance.ShellStyle.animationsEnabled
+        const motionIndex = menu.entries.findIndex(entry => entry.target === "animations")
+        verify(motionIndex >= 0)
+        menu.openEntry(motionIndex)
+        compare(Appearance.ShellStyle.animationsEnabled, !previousMotion)
+        menu.openEntry(motionIndex)
+        compare(Appearance.ShellStyle.animationsEnabled, previousMotion)
         keyClick(Qt.Key_End)
         const cornerRow = () => findChild(list.itemAtIndex(list.currentIndex), "archMenuRow")
         tryVerify(() => cornerRow()?.text === "Cantos")
@@ -2821,6 +2828,31 @@ TestCase {
         compare(shown(), String(sources[3]))
         surface.source = ""
         tryVerify(() => shown() === "" && !surface.transitioning)
+    }
+
+    function test_wallpaper_motion_disabled() {
+        const previous = Appearance.ShellStyle.animationsEnabled
+        try {
+            Appearance.ShellStyle.animationsEnabled = true
+            const component = Qt.createComponent(Qt.resolvedUrl("../WallpaperTransition.qml"))
+            compare(component.status, Component.Ready, component.errorString())
+            const sources = [1, 2, 3].map(number => Qt.resolvedUrl(
+                "../../preview/wallpapers/synthetic-" + number + ".png"))
+            const surface = createTemporaryObject(component, test, {
+                width: 320, height: 180, source: sources[0], backgroundColor: "#202020", transitionDuration: 500
+            })
+            tryVerify(() => String(surface.displayedSource) === String(sources[0]))
+            surface.source = sources[1]
+            tryCompare(surface, "transitioning", true)
+            Appearance.ShellStyle.animationsEnabled = false
+            compare(surface.transitioning, false)
+            compare(String(surface.displayedSource), String(sources[1]))
+            surface.source = sources[2]
+            tryVerify(() => String(surface.displayedSource) === String(sources[2]))
+            compare(surface.transitioning, false)
+        } finally {
+            Appearance.ShellStyle.animationsEnabled = previous
+        }
     }
 
     function test_theme_wallpaper_collections() {

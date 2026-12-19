@@ -129,6 +129,9 @@ ShellRoot {
     }
 
     property bool designRefreshPending: false
+    property string motionPreference: ""
+    property string motionError: ""
+    property bool motionInitialized: false
 
     function refreshWindowDesign(): void {
         if (designProcess.running) {
@@ -148,8 +151,55 @@ ShellRoot {
                 notificationContextTimer.restart()
             if (["fullscreen", "activewindow", "activewindowv2", "focusedmon", "focusedmonv2", "workspace", "workspacev2", "closewindow", "movewindowv2", "monitoradded", "monitorremoved"].includes(event.name) && shell.wallpaperMotionActive)
                 wallpaperContextTimer.restart()
-            if (event.name === "configreloaded")
+            if (event.name === "configreloaded") {
                 shell.refreshWindowDesign()
+                if (shell.desktopAppearance && desktopSettings.item)
+                    motionProcess.synchronize()
+            }
+        }
+    }
+
+    Process {
+        id: motionProcess
+        property string action: "read"
+        property bool requestedByUser: false
+        property bool pendingSync: false
+        command: ["/usr/bin/python3", Quickshell.shellDir + "/motion_control.py", action]
+        stdout: StdioCollector { id: motionReply }
+
+        function synchronize(): void {
+            if (running) { pendingSync = true; return }
+            requestedByUser = false
+            action = shell.motionPreference || "read"
+            running = true
+        }
+        function setEnabled(enabled: bool): void {
+            if (running) return
+            requestedByUser = true
+            action = enabled ? "on" : "off"
+            shell.motionError = ""
+            running = true
+        }
+        onExited: (code, status) => {
+            try {
+                const result = JSON.parse(motionReply.text)
+                if (code !== 0 || status !== 0 || typeof result.enabled !== "boolean")
+                    throw new Error("animation setting unavailable")
+                ShellStyle.animationsEnabled = result.enabled
+                shell.motionError = ""
+                if (requestedByUser && desktopSettings.item) {
+                    shell.motionPreference = result.enabled ? "on" : "off"
+                    desktopSettings.item.setValue("animationsEnabled", shell.motionPreference)
+                    desktopSettings.item.sync()
+                }
+            } catch (error) {
+                shell.motionError = qsTr("Não foi possível aplicar as animações no Hyprland.")
+            }
+            shell.motionInitialized = true
+            if (pendingSync) {
+                pendingSync = false
+                Qt.callLater(() => motionProcess.synchronize())
+            }
         }
     }
 
@@ -392,6 +442,10 @@ ShellRoot {
             Component.onCompleted: {
                 const style = value("cornerStyle", "")
                 DesktopTheme.cornerStyle = style === "sharp" || style === "rounded" ? style : ""
+                const motion = String(value("animationsEnabled", ""))
+                shell.motionPreference = motion === "on" || motion === "off" ? motion : ""
+                if (shell.motionPreference) ShellStyle.animationsEnabled = shell.motionPreference === "on"
+                Qt.callLater(() => motionProcess.synchronize())
                 if (Quickshell.env("MYARCH_NOTIFICATIONS") === "disabled" && value("nativeNotifications", false))
                     notificationGate.running = true
                 shell.selectedWallpaper = value("wallpaper", "")
@@ -924,6 +978,10 @@ ShellRoot {
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredWidth: trayAppMenuPanel.preferredWidth
                 preferredHeight: trayAppMenuPanel.preferredHeight
+                Behavior on preferredHeight {
+                    enabled: trayAppMenu.visible && ShellStyle.animationsEnabled
+                    NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                }
                 WlrLayershell.namespace: "myarch-tray-app-menu"
                 property var ownerItem: null
                 property var menuStack: []
@@ -1051,7 +1109,7 @@ ShellRoot {
                     }
                     color: barWindow.activeSurface?.dimBackground ? "#55000000" : "transparent"
                     Behavior on color {
-                        enabled: backdrop.visible
+                        enabled: backdrop.visible && ShellStyle.animationsEnabled
                         ColorAnimation { duration: 140; easing.type: Easing.OutCubic }
                     }
                     MouseArea {
@@ -1251,6 +1309,9 @@ ShellRoot {
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                     allowCornerStyle: shell.desktopAppearance
+                    allowAnimationControl: shell.desktopAppearance
+                    animationsBusy: !shell.motionInitialized || motionProcess.running
+                    animationsError: shell.motionError
                     availableTargets: Object.keys(barWindow.panels).concat(["launcher"], powerService.actions,
                         powerService.live ? ["logout", "reboot", "poweroff"] : [])
                     showPreviewShortcuts: false
@@ -1262,6 +1323,7 @@ ShellRoot {
                         settings.setValue("cornerStyle", style)
                         settings.sync()
                     }
+                    onAnimationsRequested: enabled => motionProcess.setEnabled(enabled)
                     onOpenRequested: target => {
                         if (["logout", "reboot", "poweroff"].includes(target)) {
                             sessionPanel.requestedAction = target
@@ -1849,7 +1911,7 @@ ShellRoot {
                 barHeight: bar.implicitHeight + barWindow.margins.top
                 preferredHeight: monitorPanel.preferredHeight
                 Behavior on preferredHeight {
-                    enabled: monitor.visible
+                    enabled: monitor.visible && ShellStyle.animationsEnabled
                     NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                 }
                 WlrLayershell.namespace: "myarch-monitor"

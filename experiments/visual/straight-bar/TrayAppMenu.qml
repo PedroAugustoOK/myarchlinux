@@ -16,6 +16,9 @@ Popup {
     property int radioType: 2
     property bool loading: true
     property var selectedEntry: null
+    property real listOffset: 0
+    property real listOpacity: 1
+    property int previousDepth: 0
     readonly property int preferredWidth: 256
     readonly property int preferredHeight: Math.max(64, Math.min(420, 16 + (depth > 0 ? 36 : 0)
         + Array.from(entries).reduce((sum, entry) => sum + (entry?.isSeparator ? 13 : 36), 0)))
@@ -30,10 +33,16 @@ Popup {
     onOpened: {
         loading = entries.length === 0
         if (loading) loadingDelay.restart()
+        previousDepth = depth
+        animateList(4)
         Qt.callLater(() => { restoreSelection(); focusTarget() })
     }
     onEntriesChanged: {
-        if (entries.length) { loading = false; loadingDelay.stop() }
+        if (entries.length) {
+            if (opened && loading && !listMotion.running) animateList(depth ? 6 : 4)
+            loading = false
+            loadingDelay.stop()
+        }
         if (opened) Qt.callLater(() => {
             restoreSelection()
             if (!back.activeFocus) focusTarget()
@@ -42,9 +51,34 @@ Popup {
     onDepthChanged: if (opened) {
         loading = true
         loadingDelay.restart()
+        animateList(depth > previousDepth ? 6 : -6)
+        previousDepth = depth
         Qt.callLater(() => { restoreSelection(); focusTarget() })
     }
     Timer { id: loadingDelay; interval: 800; onTriggered: panel.loading = false }
+
+    function animateList(distance) {
+        listMotion.stop()
+        if (!ShellStyle.animationsEnabled) { listOffset = 0; listOpacity = 1; return }
+        listOffset = distance
+        listOpacity = 0.72
+        listMotion.restart()
+    }
+    Connections {
+        target: ShellStyle
+        function onAnimationsEnabledChanged() {
+            if (!ShellStyle.animationsEnabled) {
+                listMotion.stop()
+                panel.listOffset = 0
+                panel.listOpacity = 1
+            }
+        }
+    }
+    ParallelAnimation {
+        id: listMotion
+        NumberAnimation { target: panel; property: "listOffset"; to: 0; duration: 140; easing.type: Easing.OutCubic }
+        NumberAnimation { target: panel; property: "listOpacity"; to: 1; duration: 140; easing.type: Easing.OutCubic }
+    }
 
     function focusTarget() {
         if (entries.length) list.forceActiveFocus()
@@ -122,6 +156,8 @@ Popup {
             Layout.fillHeight: true
             visible: panel.entries.length > 0
             clip: true
+            opacity: panel.listOpacity
+            transform: Translate { x: panel.listOffset }
             model: panel.entries
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
@@ -170,6 +206,7 @@ Popup {
                     color: rowHover.hovered || (list?.activeFocus && panel.selectedEntry === row.modelData)
                         ? DesktopTheme.colors.selected : "transparent"
                     radius: ShellStyle.controlRadius
+                    Behavior on color { enabled: ShellStyle.animationsEnabled; ColorAnimation { duration: 90 } }
                     Rectangle {
                         visible: list?.activeFocus && panel.selectedEntry === row.modelData
                         anchors.fill: parent; color: "transparent"

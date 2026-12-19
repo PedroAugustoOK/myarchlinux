@@ -98,6 +98,8 @@ Scope {
                 text: Qt.formatTime(clock.date, "hh:mm")
                 SystemClock { id: clock; precision: SystemClock.Minutes }
                 SequentialAnimation on opacity {
+                    running: ShellStyle.animationsEnabled
+                    onRunningChanged: if (!running) clockText.opacity = 1
                     loops: Animation.Infinite
                     NumberAnimation { to: 0.35; duration: 4000 }
                     NumberAnimation { to: 1; duration: 4000 }
