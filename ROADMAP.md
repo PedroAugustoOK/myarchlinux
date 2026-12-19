@@ -25,7 +25,12 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [browser color correction](docs/project/current-task.md) is installed.
+The [notification banner refinement](docs/project/current-task.md) is installed.
+Content height, browser body previews, source stacks, pointer actions and
+the hover-paused timer passed isolated checks. Review incoming mail at the
+physical seat.
+
+The [browser color correction](docs/project/current-task.md#previous-round--browser-light-and-dark-theme-colors) is installed.
 The frame seed restored light and dark toolbar polarity for the six paired
 variants in Helium. The active light policy was verified in the live browser.
 

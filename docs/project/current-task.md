@@ -2,8 +2,10 @@
 
 - **Round** `notification-banner-refinement`
 - **Comparison base** `513a42c` on `main`.
-- **Status** Authorized by the owner's request.
-- **Next action** Implement content-sized banners and test the browser notification payload and pointer behavior.
+- **Status** Implemented, installed and technically reviewed. Real incoming mail remains for physical review.
+- **Plan** `e7df1ae`.
+- **Delivery** `16596db`.
+- **Next action** Review the next real browser email and its right-click destination. Resume from any specific sender whose payload or destination still needs work.
 
 > vamos refinar as notificações.
 > Atualmente precisamos de melhorias no texto e tamanho das notificações.
@@ -38,6 +40,56 @@ Verify short and multiline bodies, browser origins, grouping, dismissal,
 activation, timing and motion in the Qt preview, private D-Bus and private
 Wayland where applicable. Deploy the reviewed files with a rollback
 snapshot and verify the installed notification service.
+
+## Result and review
+
+The previous banner had a fixed minimum visual size and reserved two
+message lines. Chromium's Linux bridge can prepend a website and a blank
+line to the notification body. The banner now sizes from its content,
+aligns the title and message beside the avatar and shows up to four body
+lines. The service requests a separate website hint and also handles the
+older browser prefix. The notification center keeps the remaining body
+when the sender provides it.
+[Chromium Linux notification bridge](https://chromium.googlesource.com/chromium/src/+/main/chrome/browser/notifications/notification_platform_bridge_linux.cc)
+
+The visible timer gives an application banner 2.5 seconds. Hover pauses
+the remaining time and keeps the top notice stable. The most recent
+waiting notice can appear after the hovered one closes. The latest source
+groups by site or application, with up to two visible card edges and a
+count. The close button dismisses that group. Right-click uses a native
+opening action, a validated site origin or an installed application entry.
+The center is available when the sender supplies no opening target.
+Hyprland animates the layer, and replacement content moves and fades
+for 105 ms inside it when animations are enabled.
+[Notification behavior](../visual/straight-bar/notifications/README.md#transient-banner-refinement)
+
+The notification lifecycle, storage, gate, fullscreen and clipboard
+checks passed all 13 cases. The straight-bar preview and surface matrix
+reported 136 and 26 passes. The final focused Qt case verified sizing,
+wrapping, both pointer actions, dismissal, motion and the motion switch.
+A private Labwc and Hyprland probe measured a 352 × 64 short banner and
+352 × 113 multiline browser banner in Sharp and Rounded respectively.
+It verified the timeout, hover with a virtual pointer, an exact D-Bus
+opening action, direct close and website grouping. A disposable desktop
+entry verified the application-launch fallback separately. The email
+payloads used synthetic message bodies and browser origin formats.
+
+## Installation and recovery
+
+The three installed QML files match the delivery. Quickshell logged a
+configuration reload and the live service advertised the new origin
+capability. A live transient fixture measured 64 logical pixels high and
+unmapped after 2.54 seconds. The history count stayed at 36 through that
+fixture. The installed compositor and animation preference were used.
+
+The previous `NotificationBanner.qml`, `LiveNotifications.qml`, `shell.qml`
+and their SHA-256 manifest are under
+`/var/backups/myarch-polish/notification-banners-cvvfye18/`. Verify the
+installed delivery hashes and preserve later edits before recovery.
+Stage the saved components and shell beside the installed copies under
+`/usr/local/share/myarchlinux/experiments/visual/straight-bar/`. Replace
+the components before the shell, then check Quickshell's reload log and
+the notification service status.
 
 # Previous round — Browser light and dark theme colors
 

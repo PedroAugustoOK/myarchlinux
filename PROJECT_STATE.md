@@ -6,7 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [browser color correction](docs/project/current-task.md) is installed.
+The [notification banner refinement](docs/project/current-task.md) is installed.
+Cards fit their text, separate browser origins from message previews, group
+by source and offer direct dismissal and right-click opening. Private
+Wayland verified the pointer actions and the live fixture closed after
+2.54 seconds. Real incoming browser mail awaits physical review.
+
+The [browser color correction](docs/project/current-task.md#previous-round--browser-light-and-dark-theme-colors) is installed.
 Helium derives its toolbar from the active MyArch frame color. The
 three paired themes passed offline light and dark checks, and the
 running Veredas Light browser received the corrected policy.
