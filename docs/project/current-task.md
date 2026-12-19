@@ -2,8 +2,8 @@
 
 - **Round** `rounded-corner-consistency`
 - **Comparison base** `7a2a1ac` on local main.
-- **Status** Follow-up authorized after physical review exposed two inconsistencies.
-- **Next action** Correct the bar's outer corner composition and controls that still look Sharp in Rounded, then verify and deploy.
+- **Status** Bar corner and control fixes installed and reloaded.
+- **Next action** Continue from the installed Rounded baseline and record any further physical feedback.
 
 > Precisamos refinar as bordas rounded no sistema de forma geral. Faça uma pesquisa geral do que precisa atualizar/melhorar e implemente.
 
@@ -36,6 +36,30 @@ switching, persistence, reloads and personal settings. Install with a guarded
 backup under the existing authorization. Retain the current selection.
 
 ## Result and review
+
+The follow-up made the live bar layer transparent. The photographed light
+corners came from the host window background showing behind the bar frame.
+Workspace and status highlights now follow the shared radius. The Wi-Fi
+and Bluetooth switch track and thumb follow the chosen style, as do the power
+menu buttons and profile controls. The radio controls retain their existing
+backend, keyboard and pointer behavior.
+
+The Qt suite passed 135 cases and the surface matrix passed 26, including
+both switch radii in Sharp and Rounded across six themes and two widths.
+A private Hyprland check passed the corner toggle and both reload paths.
+The guarded deploy and rollback passed in a disposable installation. The
+live bar reloaded in Rounded, all five installed targets matched the reviewed
+files, and notification history was available. Samples from all four live
+corners now matched nearby wallpaper tones. At the lower right, the sampled
+corner changed from white (255 per channel) to 15 beside wallpaper at 18.
+
+The previous shell is retained at
+`/usr/local/share/myarchlinux/rounded-controls-backups/shortcut-window-cf46vchc`.
+To restore that snapshot after checking for later changes, run
+`sudo python tools/deploy-rounded-controls.py --rollback /usr/local/share/myarchlinux/rounded-controls-backups/shortcut-window-cf46vchc`
+and verify the live shell reload.
+
+### Initial Rounded rollout
 
 The bar now uses an 8 px radius in Rounded. The existing 12 px panel frames
 and 6 px controls are complemented by insets around dropdown rows and

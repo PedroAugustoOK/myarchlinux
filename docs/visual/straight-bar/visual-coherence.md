@@ -17,6 +17,9 @@ uses square corners. Rounded uses a 12-pixel radius on shell panels and
 Hyprland application windows, 8 px on the bar and up to 6 px on shared
 controls. Picker lists and appearance thumbnails leave space for the
 inner curve so their contents do not paint over the frame.
+The floating bar's corners show the desktop through its transparent surface.
+Workspace and status highlights follow the same corner style, as do the
+tracks and thumbs of the Wi-Fi and Bluetooth switches and the power controls.
 
 The preview starts in Sharp and supports `--rounded` as its starting style.
 The native MyArch session saves an explicit choice in the `cornerStyle`

@@ -852,6 +852,7 @@ ShellRoot {
             margins.top: 10
             margins.left: 10
             margins.right: 10
+            color: "transparent"
             implicitHeight: bar.implicitHeight
             exclusiveZone: bar.implicitHeight
             exclusionMode: ExclusionMode.Normal

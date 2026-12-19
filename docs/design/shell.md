@@ -21,6 +21,9 @@ uses 12 px for panel frames, 8 px for the bar and up to 6 px on controls.
 Leave room for nested rounded outlines. For example, inset dropdown rows
 inside the frame instead of relying on rectangular clipping to follow the
 corner curve. Keep the focus stroke visible in light and dark palettes.
+Use a transparent layer background for the floating bar so the wallpaper
+shows through its rounded corners. Round both the track and thumb of radio
+switches, and inset bar selection marks within their rounded fills.
 The [selected-row contrast review](../visual/straight-bar/contrast-review.md)
 uses foreground for small text on selection fills and accent for focus and
 selection markers.

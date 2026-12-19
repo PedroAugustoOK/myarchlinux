@@ -41,6 +41,7 @@ Popup {
         Layout.fillWidth: true
         implicitHeight: Math.max(36, implicitContentHeight + 12)
         background: Rectangle {
+            radius: ShellStyle.controlRadius
             color: actionButton.hovered || actionButton.activeFocus ? DesktopTheme.colors.selected : DesktopTheme.colors.tile
         }
         contentItem: Text {
@@ -154,6 +155,7 @@ Popup {
                 Keys.onEnterPressed: click()
 
                 background: Rectangle {
+                    radius: ShellStyle.controlRadius
                     color: more.hovered || more.activeFocus ? DesktopTheme.colors.tile : "transparent"
                     border.color: DesktopTheme.colors.accent
                     border.width: more.activeFocus ? ShellStyle.focusStroke : 0
@@ -279,6 +281,7 @@ Popup {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 40
                     color: DesktopTheme.colors.tile
+                    radius: ShellStyle.controlRadius
                     visible: (panel.info.profiles || []).length > 0
                     Accessible.role: Accessible.Grouping
                     Accessible.name: qsTr("Modo de energia")
@@ -313,6 +316,7 @@ Popup {
                                 Accessible.name: panel.names[modelData] || modelData
                                 onClicked: panel.requested(modelData)
                                 background: Rectangle {
+                                    radius: Math.max(0, ShellStyle.controlRadius - 2)
                                     color: modeButton.modelData === panel.info.profile ? DesktopTheme.colors.selected
                                         : modeButton.hovered ? DesktopTheme.colors.frame : "transparent"
                                     border.color: DesktopTheme.colors.accent

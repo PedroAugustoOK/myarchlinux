@@ -27,8 +27,9 @@ below refer to the Galaxy Book2.
 ## Defect register
 
 The [rounded corner pass](docs/project/current-task.md) is installed. The
-shell and Hyprland agree on the selected corner style, and picker content
-leaves room for rounded frames. Physical review of Rounded remains open.
+shell and Hyprland agree on the selected corner style. The follow-up fixed
+the reported opaque bar corners and square radio switches. All four live
+bar corners were checked after the reload.
 
 The [menu motion and animation preference pass](docs/project/current-task.md#previous-round--menu-motion-and-global-animation-preference)
 is installed and passed isolated shell and compositor checks. The owner

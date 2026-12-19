@@ -220,15 +220,19 @@ Rectangle {
                 anchors.fill: parent
                 anchors.margins: 3
                 color: DesktopTheme.colors.selected
+                radius: ShellStyle.controlRadius
             }
 
             Rectangle {
                 objectName: "workspaceActiveLine"
                 anchors.left: parent.left
                 anchors.right: parent.right
+                anchors.leftMargin: Math.min(3, ShellStyle.controlRadius)
+                anchors.rightMargin: anchors.leftMargin
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 3
                 height: 3
+                radius: Math.min(height / 2, ShellStyle.controlRadius)
                 color: bar.activeColor
             }
         }
@@ -315,15 +319,19 @@ Rectangle {
                 anchors.margins: 3
                 z: -1
                 color: bar.hoverFill
+                radius: ShellStyle.controlRadius
                 visible: workspaceHover.hovered && cell.modelData !== bar.activeWorkspace
             }
             Rectangle {
                 objectName: "workspaceOccupiedLine"
                 anchors.left: parent.left
                 anchors.right: parent.right
+                anchors.leftMargin: Math.min(3, ShellStyle.controlRadius)
+                anchors.rightMargin: anchors.leftMargin
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 3
                 height: 2
+                radius: Math.min(height / 2, ShellStyle.controlRadius)
                 color: bar.urgentWorkspaces.includes(cell.modelData) ? cell.color : bar.emptyColor
                 visible: bar.occupiedWorkspaces.includes(cell.modelData) && cell.modelData !== bar.activeWorkspace
             }
@@ -333,6 +341,7 @@ Rectangle {
                 anchors.margins: 2
                 visible: cell.activeFocus
                 color: "transparent"
+                radius: ShellStyle.controlRadius
                 border.color: bar.activeColor
                 border.width: ShellStyle.focusStroke
             }

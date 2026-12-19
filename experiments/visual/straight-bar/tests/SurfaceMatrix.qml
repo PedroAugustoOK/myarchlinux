@@ -36,19 +36,25 @@ TestCase {
         compare(surfaces.length, 22)
         for (const name of surfaces) {
             preview.togglePanel(name)
-            checkSurface(preview, preview.panels[name], name)
+            checkSurface(preview, preview.panels[name], name, data.radius)
         }
         preview.openLauncher()
         checkSurface(preview, findChild(preview, "straightBarLauncher"), "launcher")
         preview.close()
     }
 
-    function checkSurface(preview, panel, name) {
+    function checkSurface(preview, panel, name, radius) {
         verify(panel, name)
         tryVerify(() => panel.opened, 800, name + " opens")
         tryVerify(() => panel.width > 0 && panel.height > 0 && panel.x >= 0 && panel.y >= 0
             && panel.x + panel.width <= preview.width + 1 && panel.y + panel.height <= preview.height + 1,
             800, name + " fits within the preview")
+        if (name === "wifi" || name === "bluetooth") {
+            const toggle = findChild(panel.contentItem, name + "PanelToggle")
+            verify(toggle && toggle.visible, name + " exposes the radio switch")
+            compare(toggle.indicator.radius, radius ? 10 : 0)
+            compare(findChild(toggle.indicator, "radioSwitchThumb").radius, radius ? 6 : 0)
+        }
         keyClick(Qt.Key_Escape)
         tryVerify(() => !panel.visible, 800, name + " closes on Escape")
     }

@@ -9,8 +9,10 @@ maps the design, tests and evidence.
 The [rounded corner round](docs/project/current-task.md) refined bar,
 dropdown and gallery geometry and synchronized the saved Sharp or Rounded
 style with Hyprland's global application-window radius. The update is
-installed. The saved Sharp selection remains active. Private Qt and Wayland
-checks passed, with the existing bounded diagnostic for launcher height.
+installed. The owner selected Rounded and reported visible corner artifacts
+and square switches. The follow-up is live with transparent bar corners,
+rounded radio switches and aligned bar and power controls. Qt, private
+Wayland and live corner pixel checks passed.
 
 The [menu motion round](docs/project/current-task.md#previous-round--menu-motion-and-global-animation-preference) is installed and
 reloaded, with a shared persistent animation switch for Quickshell and

@@ -126,16 +126,19 @@ Popup {
                 indicator: Rectangle {
                     implicitWidth: 38
                     implicitHeight: 20
+                    radius: Math.min(height / 2, 2 * ShellStyle.controlRadius)
                     y: (radioSwitch.height - height) / 2
                     color: radioSwitch.checked ? panel.accent : panel.raised
                     border.color: radioSwitch.checked ? panel.foreground : panel.accent
                     border.width: radioSwitch.activeFocus ? 2 : 0
 
                     Rectangle {
+                        objectName: "radioSwitchThumb"
                         x: radioSwitch.checked ? parent.width - width - 4 : 4
                         anchors.verticalCenter: parent.verticalCenter
                         width: 12
                         height: width
+                        radius: Math.min(height / 2, ShellStyle.controlRadius)
                         color: radioSwitch.checked ? DesktopTheme.colors.frame : DesktopTheme.colors.muted
                     }
                 }
