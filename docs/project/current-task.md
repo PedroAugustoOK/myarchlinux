@@ -1,4 +1,30 @@
-# Current task — Rounded corner consistency
+# Current task — Monitor opening flicker
+
+- **Round** `monitor-opening-size`
+- **Comparison base** `3da8519` on local main.
+- **Status** Reproduced in the installed session and in private Wayland.
+- **Next action** Size the Monitor popup from the layer's requested geometry and verify the first frames before deploying.
+
+> verifique por que a janela de monitores dá um pequeno flick ao abrir.
+
+Two live openings at scale 1.25 held the same width and top position but
+changed height from 490 to 482 and through several intermediate values
+before returning to 490. A private Quickshell trace showed the backing window
+reporting zero width while hidden, a temporary 500 px while opening and then
+the intended 320 px. The popup takes its width from that temporary window
+geometry, so the compact breakpoint changes its padding and preferred height.
+The existing 180 ms height animation prolongs the correction. The live
+trace also reproduced on a repeated opening, and private external-output
+tests reproduced without a backlight refresh.
+
+Give the live Monitor popup the layer's requested width and height so its
+layout can settle before Wayland assigns the backing window size. Retain
+responsive fitting and the existing animation for genuine height changes.
+Check cold and repeated opens, fitting at compact sizes and real monitor
+controls in isolation, then install the reviewed file with guarded recovery.
+Keep commits local under the publication hold.
+
+# Previous round — Rounded corner consistency
 
 - **Round** `rounded-corner-consistency`
 - **Comparison base** `7a2a1ac` on local main.
