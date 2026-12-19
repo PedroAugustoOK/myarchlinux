@@ -1,4 +1,35 @@
-# Current task — Tray app names and themed menus
+# Current task — Menu motion and global animation preference
+
+- **Round** `menu-motion-preference`
+- **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
+- **Status** Authorized; implementation planned under the publication hold.
+- **Next action** Implement the coordinated animation preference and refine the app menu, then verify and deploy.
+
+## Owner instruction and authorization
+
+> sinto que precisamos melhorar as animações das janelas de nossa UI, a animação da lista de opções é tosca. Qual a melhor forma de fazer as novas animações?
+>
+> Penso que podemos colocar uma opção no para desativar as animações (quickshell e hyprland).
+
+> pense e implemente as novas animações.
+
+The owner authorized implementation and previously authorized live
+deployment. Keep commits local under the existing publication hold.
+
+## Plan
+
+Refine the application tray menu's opening and submenu handoff with short,
+coordinated motion, preserving responsiveness, focus, menu actions and a
+stable surface. Add a persisted Appearance preference that controls the
+project's Quickshell animations and Hyprland's animation enable switch,
+without rewriting personal compositor modules or changing unrelated effects.
+Handle compositor failures and configuration reloads explicitly. Verify
+animated and disabled paths, menu lifecycle, theme and compact geometry,
+settings persistence and Hyprland integration in isolation. Preserve the
+installed snapshot, deploy only reviewed files and verify the live bar and
+recovery. Report any uncovered animation class or external-app limitation.
+
+# Previous round — Tray app names and themed menus
 
 - **Round** `tray-names-themed-menus`
 - **Comparison base** `8a7cb50` on local main; cached remote `b8840d2`.
