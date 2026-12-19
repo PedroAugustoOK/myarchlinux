@@ -2,10 +2,22 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** Tray scale rule and bounded menu staging installed; owner review pending.
-- **Next action** Check the UpNote and ZapFast menu geometry and motion at the physical seat; address any remaining observed issue.
+- **Status** The owner confirmed the menu is much better and authorized a right-click toggle follow-up.
+- **Next action** Make a repeated right-click on the same tray item close its open or pending menu; verify item switching and deploy.
 
 ## Owner instruction and authorization
+
+> bem melhor, agora famos fazer algumas melhorias:
+>
+> 1- Clicar bom o botão direito abre ou fecha o menu.
+
+The owner confirmed the prior menu improvement. A right-click on an item with
+an open or pending menu should close or cancel it; a click on a different
+item should switch to that item's menu. Preserve keyboard and primary action
+behavior, menu loading, animation and item removal. Verify the actual shell
+handler, delayed opening and pointer routing in isolation, then deploy with a
+guarded backup and verify the live session. Keep commits local under the
+publication hold.
 
 > sinto que precisamos melhorar as animações das janelas de nossa UI, a animação da lista de opções é tosca. Qual a melhor forma de fazer as novas animações?
 >
