@@ -2,8 +2,10 @@
 
 - **Round** `responsive-level-osd`
 - **Comparison base** `070e31d` on `main`.
-- **Status** Authorized by the owner's feedback and standing project authorization.
-- **Next action** Reduce the input-to-feedback delay, then compare the actual shortcut path and repeated updates against the installed baseline.
+- **Status** Implemented, installed and technically reviewed. Physical keyboard feel awaits owner review.
+- **Plan** `ae0407e`.
+- **Delivery** `55fb8b2`.
+- **Next action** Try a tap, a hold and a quick reversal on both multimedia controls at the physical seat. Resume from any concrete feedback.
 
 > atualmente os OSD de volume e brilho não parecem fluídos e responsivos o suficientes.
 
@@ -20,6 +22,76 @@ Keep the click-through geometry, both corner styles and current timeouts.
 Exercise tap, repeat, direction changes, unavailable controls, shell
 fallback and timeout in isolation. Compare available live measurements,
 verify the installed shell and keep a rollback snapshot.
+
+## Result and review
+
+The multimedia helper sends its five actions through a per-display Unix
+socket inside the private XDG runtime directory. Both IPC paths call the
+same shell controls. The original CLI and hardware-tool path handles an
+absent listener. A lost reply after sending a command does not trigger a
+second adjustment. The backlight helper now stays ready and serializes
+operations using the existing device query, write and readback. Each
+reported brightness comes from the applied hardware level. Volume and
+brightness steps remain five points. The mute key toggles once per press.
+
+The first reading, a change of control and an error snap to the relevant
+position. While the same numeric reading is visible, the fill and handle
+move together over 64 ms while the number updates immediately. The motion
+follows the shared animation preference. A new reading retargets movement
+from its current position. The OSD continues to use its click-through layer.
+[OSD guide](../visual/straight-bar/osd/README.md)
+
+Six synthetic taps per control ran in the same private Labwc and Hyprland
+setup before and after the change. The clock started when launching the
+shortcut helper. QML logged the new value and a separate compositor poll
+observed the mapped layer. The private audio state and backlight simulated
+controls with a 6 ms backlight write delay.
+
+| Control | Median to QML reading, before → after | Median to mapped layer, before → after |
+| --- | --- | --- |
+| Volume | 147 → 16 ms | 196 → 65 ms |
+| Brightness | 146 → 22 ms | 184 → 64 ms |
+
+At 40 ms between requests the six-step test showed `45, 50, 55, 60, 55, 50`
+for both controls. The focused run used the setup and test hooks in
+[the geometry probe](../../tests/wayland/straight_bar_scale_geometry.py).
+It checked min and max feedback, volume unavailable, backlight reads,
+queued changes, write failure and retry. Breaking the isolated backlight
+worker reported unavailable, and the next request started a new worker and
+applied once. A separate private PipeWire and Wayland fixture adjusted a
+null sink from 40% through 45%, 50% and 55%, reversed to 50% and toggled
+mute twice. Qt checked immediate first readings, interrupted motion,
+disabled motion, muted and error states, and Sharp and Rounded layouts.
+Python checked fallback, lost responses and stream validation.
+
+`python -m unittest discover -s tests -v` passed the completed cases and
+reported three skips for optional Minflair fixtures. The run was
+interrupted during the private Wi-Fi fixture. That fixture and the last
+six window tests passed in separate runs. The Qt output included 136
+straight-bar cases and 26 surface-matrix cases. Lua parsing and
+`git diff --check` passed.
+
+## Installation and recovery
+
+All six file hashes matched the reviewed delivery. Quickshell logged a
+configuration reload and the installed private socket responded. Two
+read-only brightness reports used the same helper process and mapped the
+OSD. A cropped live capture displayed 50%, matching the independent
+hardware read. Hyprland accepted the effective media bindings with no
+configuration errors. Its reload selected automatic scale, so the prior
+1.25 scale was reapplied and checked with the saved mode, position,
+refresh rate and transform. The private timing sample ends at the
+compositor and does not measure a physical key or the display's scanout.
+
+The six previous files and the SHA-256 manifest are in
+`/var/backups/myarch-polish/responsive-level-ow0nlzta/`. Compare the
+installed files with the delivery hashes and keep any subsequent edits.
+Restore its two `hyprland` and four `straight-bar` files to the corresponding
+paths under `/usr/local/share/myarchlinux/experiments/visual/`. Stage the
+replacement files on the same filesystem. Restore the helpers first,
+then the QML components and shell, and the bindings last. Reload Hyprland
+and check its config, the active output scale, the Quickshell reload log
+and the level controls.
 
 # Previous round — Touchpad, launcher icons and level feedback
 

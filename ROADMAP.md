@@ -25,11 +25,16 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [touchpad, launcher icons and level feedback round](docs/project/current-task.md)
+The [responsive OSD update](docs/project/current-task.md) is installed.
+The shortcut path has lower measured latency, and the indicator retargets
+brief movement between applied readings. Review feel on physical taps and
+held keys.
+
+The [touchpad, launcher icons and level feedback round](docs/project/current-task.md#previous-round--touchpad-launcher-icons-and-level-feedback)
 is installed on the ThinkPad. The native scroll factor offers finer control,
 the launcher resolves installed icon files as its catalog updates, and the
 volume and brightness OSD shows numeric feedback for 1.1 seconds. Review
-physical scrolling and multimedia key feedback on the notebook.
+physical scrolling on the notebook.
 
 The [menu focus pass](docs/project/current-task.md#previous-round--menu-focus-and-applied-selection) is installed. The applied
 value uses a check or state marker and the keyboard cursor uses its own outline.

@@ -6,12 +6,17 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [touchpad, launcher icons and level feedback round](docs/project/current-task.md)
+The [responsive OSD update](docs/project/current-task.md) is installed.
+It lowers media key dispatch latency, keeps the backlight helper ready
+and smooths repeated level changes with immediate numeric feedback.
+The private Wayland sample measured about 65 ms from shortcut command to
+the mapped OSD for both controls. Physical key feel remains open.
+
+The [touchpad, launcher icons and level feedback round](docs/project/current-task.md#previous-round--touchpad-launcher-icons-and-level-feedback)
 is installed on the ThinkPad. The touchpad uses a `0.75` scroll factor,
 17 installed launcher entries resolve to usable icons, and the volume and
 brightness OSD opens at full opacity with a shorter numeric timeout.
-Private Wayland and Qt checks passed. Physical scroll feel and multimedia
-key feedback remain open for owner review.
+Private Wayland and Qt checks passed. Physical scroll feel remains open.
 
 The [feature implementation guide](docs/project/implementation-guide.md)
 and [repository skill](.agents/skills/implement-myarch-feature/SKILL.md)
