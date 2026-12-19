@@ -1,4 +1,26 @@
-# Current task — Menu focus and applied selection
+# Current task — MyArch implementation guide and skill
+
+- **Round** `implementation-guide`
+- **Comparison base** `80bf6b2` on local main.
+- **Status** Authorized under the local publication hold.
+- **Next action** Write the implementation guide and repository skill, then validate their references and workflow.
+
+> vamos criar mais um guia/skill de tudo isso que fizemos. Esse novo documento deve ser um guia para os agentes/humanos saberem no que precisam ter atenção para implementar qualquer coisa nova no sistema, ele deve apontar para as outras skills, deisgn etc.
+>
+> Deve listar comportamente, funcionar em qualquer hardware, rounded e sharp etc.
+>
+> leve o tempo que for.
+
+Synthesize the accepted interaction, geometry, motion, portability,
+verification and recovery practices into a guide for contributors. Use a
+small, discoverable repository skill to route agents to that guide and to
+the existing theme skill. Link from the contributor entry points and preserve
+the existing scope and authorization workflow. Treat hardware portability as
+capability-based behavior with evidence on tested environments. Validate
+skill metadata, new relative links and referenced check entry points. No live
+deployment is part of this documentation round.
+
+# Previous round — Menu focus and applied selection
 
 - **Round** `menu-focus-and-selection`
 - **Comparison base** `ebc8edd` on local main.
