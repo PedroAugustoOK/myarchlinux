@@ -32,6 +32,15 @@ balanced horizontal inset and readable foreground, and follow the chosen
 corner style on calendar day backgrounds and focus outlines. Verify the
 calendar's date navigation and focus in both styles.
 
+> Verifique por que tem um grande espaço vazio na janela de bateria, tem sentido estar ali? Se não, arrume.
+
+The battery panel reserves a fixed 326 px when a battery is present, even
+though battery health and history are in the separate options menu. Fit the
+main panel to its visible controls and feedback while allowing the body to
+scroll on a short display. Hide the inactive charge-limit rail when there is
+no slider or applied threshold. Verify battery, desktop and constrained
+layouts along with the other changes.
+
 # Previous round — Rounded corner consistency
 
 - **Round** `rounded-corner-consistency`
