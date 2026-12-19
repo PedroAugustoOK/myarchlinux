@@ -8,6 +8,7 @@
 | Hyprland | [Layered configuration, shortcuts, application choices and recovery](project/hyprland-configuration.md). |
 | Straight-bar design | [Owner-supplied visual references](visual/straight-bar/README.md) and the [Qt preview](../README.md#run-the-straight-bar-preview). Panel and bar QML are in [the straight-bar experiment](../experiments/visual/straight-bar). |
 | Design handbook | [Shell patterns, illustrated references and theme authoring](design/README.md). |
+| Feature implementation | [Contributor guide](project/implementation-guide.md) and [agent skill](../.agents/skills/implement-myarch-feature/SKILL.md) for interaction, appearance, hardware and verification. |
 | Runtime evidence | [Run commands for earlier pilots](visual/straight-bar/runtime-pilots.md), [Wayland results](audits/2026-12-04-straight-bar-wayland-host.md) and the [Omarchy host study](audits/2026-12-04-omarchy-top-bar-host.md). |
 | Responsiveness | [Notebook power-profile measurements](audits/2026-12-13-notebook-responsiveness.md) and [Omarchy performance study on MyArch](audits/2026-12-13-omarchy-performance-study.md). |
 | Quickshell learning | [Minflair source extraction](../experiments/visual/README.md), [Island preview](../experiments/visual/preview/README.md), [visual specification](visual/minflair-visual-specification.md) and [visual findings](visual/island-visual-v1-audit.md). |

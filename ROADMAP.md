@@ -26,7 +26,7 @@ below refer to the Galaxy Book2.
 
 ## Defect register
 
-The [menu focus pass](docs/project/current-task.md) is installed. The applied
+The [menu focus pass](docs/project/current-task.md#previous-round--menu-focus-and-applied-selection) is installed. The applied
 value uses a check or state marker and the keyboard cursor uses its own outline.
 
 The [panel refinement pass](docs/project/current-task.md#previous-round--monitor-calendar-and-battery-refinements) fixed the Monitors

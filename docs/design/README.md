@@ -1,12 +1,13 @@
 # MyArch design
 
-MyArch uses a quiet, square shell with IBM Plex Mono and controls that work
-by keyboard and pointer. Keep the primary task visible, give supporting
-information a quieter role, and show additional controls where their context
-makes them useful.
+MyArch uses a quiet shell with IBM Plex Mono, Sharp and Rounded styles, and
+controls that work by keyboard and pointer. Keep the primary task visible,
+give supporting information a quieter role, and show additional controls
+where their context makes them useful.
 
 | Start here | Use it for |
 | --- | --- |
+| [Feature implementation](../project/implementation-guide.md) | Behavior, both corner styles, hardware and service states, and validation for new or revised features. |
 | [Shell patterns](shell.md) | Typography, alignment, focus, selection, feedback, density and review. |
 | [Theme authoring](themes.md) | Theme directory format, palette roles, adapter boundaries and candidate review. |
 | [Launcher](../visual/straight-bar/launcher/README.md) | The search and list reference, including compact text and failure states. |

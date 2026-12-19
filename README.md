@@ -66,6 +66,8 @@ to try the standalone launcher with the session application catalog.
 
 The [repository guide](docs/README.md) maps the design files, research archive,
 validation commands and project records.
+Use the [implementation guide](docs/project/implementation-guide.md) when adding
+or reviewing a feature.
 
 To resume development in Codex from a new account or session, open [PROJECT_STATE.md](PROJECT_STATE.md) and the [active round](docs/project/current-task.md) on the published default branch. The [development workflow](docs/project/CHATGPT.md) explains how Codex chooses, executes, reviews and publishes a round. See [AGENTS.md](AGENTS.md) for working instructions, the [roadmap](ROADMAP.md) for priorities, and [decisions](docs/decisions/) for approved scope.
 

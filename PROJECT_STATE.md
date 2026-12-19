@@ -6,7 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [menu focus round](docs/project/current-task.md) is installed.
+The [feature implementation guide](docs/project/implementation-guide.md)
+and [repository skill](.agents/skills/implement-myarch-feature/SKILL.md)
+are ready for the next contributor round. They cover interaction states,
+Sharp and Rounded, motion, hardware capabilities and validation.
+
+The [menu focus round](docs/project/current-task.md#previous-round--menu-focus-and-applied-selection) is installed.
 Applied values, keyboard focus and pointer hover have separate cues in
 the shell pickers and revised menus. The Volume path passed with a real
 Wayland surface and disposable audio data.

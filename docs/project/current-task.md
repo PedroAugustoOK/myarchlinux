@@ -2,8 +2,10 @@
 
 - **Round** `implementation-guide`
 - **Comparison base** `80bf6b2` on local main.
-- **Status** Authorized under the local publication hold.
-- **Next action** Write the implementation guide and repository skill, then validate their references and workflow.
+- **Status** Completed and reviewed on local `main` under the publication hold.
+- **Plan** `a5dd08b`.
+- **Delivery** The local commit containing this entry.
+- **Next action** Use the implementation guide to select design references and validation for the next authorized feature round.
 
 > vamos criar mais um guia/skill de tudo isso que fizemos. Esse novo documento deve ser um guia para os agentes/humanos saberem no que precisam ter atenção para implementar qualquer coisa nova no sistema, ele deve apontar para as outras skills, deisgn etc.
 >
@@ -19,6 +21,24 @@ the existing scope and authorization workflow. Treat hardware portability as
 capability-based behavior with evidence on tested environments. Validate
 skill metadata, new relative links and referenced check entry points. No live
 deployment is part of this documentation round.
+
+The [implementation guide](implementation-guide.md) is the contributor
+reference. The [repository skill](../../.agents/skills/implement-myarch-feature/SKILL.md)
+routes agents to it and to the existing theme workflow. AGENTS.md and the
+repository and design indexes link to the new material. Hardware guidance
+uses observed capabilities, including read-only and absent states. The same
+guide covers applied, focused and hovered options, the tray's two buttons,
+both corner styles, motion and first-open geometry, and review and recovery.
+
+Review followed the guide for a new picker, a theme port and an external
+display without brightness control. New relative links and heading targets
+resolved. The `skill-creator` validator passed with PyYAML in a temporary
+environment. The two referenced Wayland probes exposed their documented
+arguments with `--help`. The isolated command `python -m unittest discover -s
+tests -p test_straight_bar_preview.py -k surface_matrix -v` passed on Qt
+6.12.1, including 24 combinations across the six themes, two corner styles
+and two widths. This round changed documentation and skill files. Live
+runtime and physical hardware checks were outside its scope.
 
 # Previous round — Menu focus and applied selection
 
