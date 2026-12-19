@@ -23,6 +23,14 @@ could mask the shorter QML trail; these are hypotheses, not verified causes.
 Preserve the shared off switch, input behavior, theme colors and personal
 configuration, and verify recovery before deployment.
 
+In a private nested compositor with a synthetic two-entry menu, the first
+sample at about 55 ms already showed trail progress 0.76; the current opacity
+formula had reduced the maximum 25% accent overlay to about 6% by then. The
+sampled layer alpha was 1, so this observation does not establish that
+compositor fading was the cause. Refine the trail to remain visibly colored
+for a few frames while retaining a short total duration and restrained travel;
+verify the rendered effect and the disabled state before installation.
+
 The owner subsequently answered **“O menu ainda precisa melhorar”** when
 asked about the installed app menu and animation switch. The specific visual
 symptom and switch behavior have been requested. Source inspection shows that
