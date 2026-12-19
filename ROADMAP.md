@@ -11,7 +11,7 @@ restored desktop roles, capture tools, appearance, Flatpak, the full
 LazyVim profile and Quickshell MCP. The Island notification regressions
 passed after font restoration. The owner confirmed the requested shortcuts,
 that wallpapers now appear, and that brightness works with Fn after toggling
-Fn Lock. See the [active round](docs/project/current-task.md)
+Fn Lock. See the [previous round](docs/project/current-task.md#previous-round--thinkpad-wallpaper-and-brightness-repair)
 for the diagnostic evidence. Spotify registration and
 playback require the owner. Keep tty1 for recovery.
 Continue from local main under the publication hold. Older deployments
@@ -25,6 +25,10 @@ below refer to the Galaxy Book2.
 6. **Performance, usability, reliability and maintenance — ongoing principles and future refinement:** claims require comparable measurements.
 
 ## Defect register
+
+The [inline tray design candidate](docs/visual/straight-bar/status-icons.md#inline-tray-design-candidate)
+has isolated pointer and keyboard checks. Owner visual review and integration
+with native application menus and the installed bar remain open.
 
 The [ThinkPad audit](docs/audits/2026-12-16-thinkpad-migration-audit.md)
 identified missing desktop integrations and incomplete inventory coverage.

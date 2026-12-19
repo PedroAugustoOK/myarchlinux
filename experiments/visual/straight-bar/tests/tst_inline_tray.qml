@@ -1,0 +1,103 @@
+import QtQuick
+import QtQuick.Window
+import QtTest
+
+TestCase {
+    id: test
+    name: "InlineTray"
+    when: windowShown
+    width: 500; height: 180
+
+    Component { id: windowComponent; Window { width: 500; height: 180; visible: true } }
+
+    function fixture() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../InlineTray.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const window = createTemporaryObject(windowComponent, test)
+        verify(window)
+        window.requestActivate()
+        tryCompare(window, "active", true)
+        const tray = createTemporaryObject(component, window.contentItem, {
+            y: 20, maximumWidth: 112,
+            items: [
+                {id: "alpha", title: "Alpha", hasMenu: true, onlyMenu: false},
+                {id: "beta", title: "Beta", hasMenu: true, onlyMenu: true},
+                {id: "gamma", title: "Gamma", hasMenu: false, onlyMenu: false},
+                {id: "delta", title: "Delta", hasMenu: false, onlyMenu: false}
+            ]
+        })
+        verify(tray)
+        tray.anchors.right = window.contentItem.right
+        tray.anchors.rightMargin = 100
+        return tray
+    }
+    function test_hover_and_actions() {
+        const tray = fixture()
+        const calls = []
+        tray.activateRequested.connect(item => calls.push("activate:" + item.id))
+        tray.menuRequested.connect((item, anchor) => calls.push("menu:" + item.id + ":" + anchor.objectName))
+        mouseMove(tray.parent, 5, 5)
+        tryCompare(tray, "expanded", false)
+        const arrow = findChild(tray, "inlineTrayArrow")
+        mouseMove(tray, tray.width - tray.cellWidth / 2, tray.height / 2)
+        tryCompare(tray, "expanded", true)
+        compare(tray.width, 112)
+        const list = findChild(tray, "inlineTrayIcons")
+        tryVerify(() => list.itemAtIndex(0) !== null && list.itemAtIndex(1) !== null)
+        const first = list.itemAtIndex(0)
+        const second = list.itemAtIndex(1)
+        mouseMove(first, first.width / 2, first.height / 2)
+        tryCompare(tray, "expanded", true)
+        mouseClick(first, first.width / 2, first.height / 2)
+        mouseClick(first, first.width / 2, first.height / 2, Qt.RightButton)
+        mouseMove(second, second.width / 2, second.height / 2)
+        mouseClick(second, second.width / 2, second.height / 2)
+        compare(calls, ["activate:alpha", "menu:alpha:inlineTrayItem-alpha", "menu:beta:inlineTrayItem-beta"])
+        mouseWheel(list, list.width / 2, list.height / 2, 0, -120, Qt.NoButton, Qt.NoModifier)
+        tryVerify(() => list.contentX > 0)
+        tray.menuOpen = true
+        mouseMove(tray.parent, 5, 5)
+        wait(250)
+        verify(tray.expanded)
+        tray.menuOpen = false
+        tryCompare(tray, "expanded", false)
+    }
+    function test_keyboard_scroll_and_identity() {
+        const tray = fixture()
+        const calls = []
+        tray.activateRequested.connect(item => calls.push(item.id))
+        tray.menuRequested.connect((item, anchor) => calls.push("menu:" + item.id))
+        tray.forceActiveFocus()
+        tryCompare(tray, "expanded", true)
+        keyClick(Qt.Key_Right)
+        compare(tray.selectedId, "alpha")
+        keyClick(Qt.Key_Right)
+        compare(tray.selectedId, "beta")
+        keyClick(Qt.Key_Return)
+        compare(calls, ["menu:beta"])
+        tray.items = [tray.items[1], tray.items[0], tray.items[2], tray.items[3]]
+        compare(tray.selectedId, "beta")
+        keyClick(Qt.Key_Right)
+        compare(tray.selectedId, "alpha")
+        keyClick(Qt.Key_F10, Qt.ShiftModifier)
+        compare(calls, ["menu:beta", "menu:alpha"])
+        keyClick(Qt.Key_Right)
+        keyClick(Qt.Key_Right)
+        compare(tray.selectedId, "delta")
+        const list = findChild(tray, "inlineTrayIcons")
+        verify(list.contentX > 0)
+        keyClick(Qt.Key_Return)
+        compare(calls, ["menu:beta", "menu:alpha", "delta"])
+        keyClick(Qt.Key_Escape)
+        tryCompare(tray, "expanded", false)
+    }
+    function test_empty() {
+        const tray = fixture()
+        tray.items = []
+        tray.forceActiveFocus()
+        keyClick(Qt.Key_Right)
+        keyClick(Qt.Key_Return)
+        compare(tray.selectedId, "")
+        compare(tray.width, tray.cellWidth)
+    }
+}

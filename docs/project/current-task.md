@@ -2,8 +2,8 @@
 
 - **Round** `inline-system-tray-design`
 - **Comparison base** `28333ba` on local main; cached remote `b8840d2`.
-- **Status** Authorized for design and isolated preview.
-- **Next action** Implement and verify the bounded preview, then review the result.
+- **Status** Standalone design candidate verified in isolation; owner review pending.
+- **Next action** Owner reviews the standalone preview; use feedback to plan native integration and physical checks.
 
 ## Owner instruction and authorization
 
@@ -30,6 +30,25 @@ activation requests the app's own menu. Account for empty and unavailable
 states, keyboard access and constrained bar width. Verify fixture interactions,
 geometry and the existing tray interfaces with isolated Qt tests. Record
 behavior and limits before any live deployment; do not publish remotely.
+
+## Result and review
+
+The [inline tray candidate](../visual/straight-bar/status-icons.md#inline-tray-design-candidate)
+is a separate Qt preview with inert app actions and a simulated menu. It
+expands to the left while retaining the arrow's position, supports pointer,
+keyboard and bounded-width scrolling, and switches between six theme
+variants. The test checks pointer handoff, primary and context actions,
+menu-only items, menu retention, empty state, keyboard traversal and selection
+after reordered fixtures. An offscreen dark-theme capture was inspected.
+
+`python -m unittest discover -s tests -v` passed 188 tests in 202.426 seconds,
+with three external Minflair skips. Its isolated straight-bar Qt suite reported
+110 passes and no failures. The preview also opened in an offscreen smoke
+test. The candidate is not wired into the real bar or native tray; no live
+deployment or claim of real-application compatibility. Real menu anchoring,
+compositor pointer handoff, collision-free narrow-bar placement and physical
+review require a later integration round. The owner can run the command in
+the linked guide and review the proposed appearance and interactions.
 
 # Previous round — ThinkPad wallpaper and brightness repair
 

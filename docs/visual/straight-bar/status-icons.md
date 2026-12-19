@@ -19,6 +19,34 @@ No icon claims a connection or a reading when the adapter does not supply one.
 
 ## Status tray refinement
 
+### Inline tray design candidate
+
+The owner selected an inline tray that expands from the bar arrow on hover.
+The standalone candidate is available from the repository root:
+
+```sh
+/usr/lib/qt6/bin/qml experiments/visual/straight-bar/inline-tray-preview.qml
+```
+
+It uses simulated applications and menu contents. The arrow stays in place
+as icons expand to its left. Hovering the arrow or icons keeps the area open;
+an open menu also retains it. Left activation requests the app's primary
+action, while right-click requests its menu. A menu-only item opens its menu
+on left activation. Unavailable app actions are not invented by the shell.
+Keyboard focus expands the tray; Left and Right select items, Enter or Space
+activate, Shift+F10 or Menu requests a context menu, and Escape collapses it.
+The list scrolls when its width is constrained. Names are provided as tooltips
+and accessible labels. The preview can switch through all six curated themes.
+
+The component is a design fixture; it is not connected to the live
+StatusNotifier backend or the installed bar. Native application activation,
+actual menu anchoring, compositor pointer and focus handoff, narrow-bar
+placement and physical visual review remain separate acceptance work. Only
+applications that register tray items can appear.
+[Offscreen dark-theme capture](inline-tray-preview.png)
+
+### Existing drawer
+
 Open the tray from the bar. Up and Down move through available items.
 Home and End jump to the first or last available item. Enter or Space
 opens an application or its menu when the item offers only a menu. Right-click,

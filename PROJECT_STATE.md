@@ -6,9 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The [inline tray design candidate](docs/visual/straight-bar/status-icons.md#inline-tray-design-candidate)
+expands app icons from the bar arrow in a standalone preview. Pointer and
+keyboard fixtures passed; native integration and owner review remain open.
+
 The owner confirmed the previously requested shortcuts work, that wallpapers
 now appear, and that brightness works with Fn after toggling Fn Lock. The
-[active round](docs/project/current-task.md) records the source and installed
+[previous round](docs/project/current-task.md#previous-round--thinkpad-wallpaper-and-brightness-repair) records the source and installed
 asset comparison and brightness command checks; no software repair is claimed.
 
 **ThinkPad T14 Gen 5 AMD** now has [persistent graphical login](docs/audits/2026-12-16-thinkpad-graphical-login.md).
