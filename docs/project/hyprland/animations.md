@@ -28,7 +28,10 @@ playback; it does disable the project wallpaper crossfade.
 
 The tray application's menu uses an 85 ms eased list entrance and directional
 submenu handoff. Its surface height adjusts over 90 ms. The compositor owns
-the layer fade. An experimental accent trail was removed after owner review;
+the layer fade and briefly scales the tray drawer and app menu from 94%.
+The app menu waits for a short quiet interval in its asynchronously supplied
+entries before mapping, with a 240 ms maximum wait for empty or slow menus.
+An experimental accent trail was removed after owner review;
 the owner chose fast, simple motion without elaborate effects.
 Disabling animation finishes an active list or wallpaper transition immediately;
 input and functional hover delays remain available.

@@ -744,7 +744,10 @@ def run(labwc_root, render_node):
             (personal / "animations.lua").write_text(
                 'hl.config({ animations = { enabled = false } })\n'
                 'hl.animation({ leaf = "layersIn", enabled = true, speed = 2.2, bezier = "myarchMotion", style = "fade" })\n')
-            (personal / "layers.lua").write_text('hl.config({ misc = { disable_hyprland_logo = true } })\n')
+            (personal / "layers.lua").write_text(
+                'hl.config({ misc = { disable_hyprland_logo = true } })\n'
+                'MyArch.layers.tray_menu_motion:set_enabled(false)\n'
+                'assert(not MyArch.layers.tray_menu_motion:is_enabled())\n')
             (personal / "workspaces.lua").write_text('hl.workspace_rule({ workspace = "2", gaps_out = 0 })\n')
             (personal / "windows.lua").write_text(
                 'MyArch.windows.suppress_maximize:set_enabled(false)\n'

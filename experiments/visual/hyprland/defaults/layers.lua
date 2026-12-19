@@ -8,6 +8,14 @@ hl.config({
     },
 })
 
+-- Keep the tray menus quick and perceptible; personal layers.lua can disable this rule.
+MyArch.layers = {}
+MyArch.layers.tray_menu_motion = hl.layer_rule({
+    name = "myarch-tray-menu-motion",
+    match = { namespace = "^myarch-tray(-app-menu)?$" },
+    animation = "popin 94%",
+})
+
 -- Layers
 hl.config({
     layers = {

@@ -13,3 +13,9 @@ hl.config({ misc = { disable_hyprland_logo = true } })
 Inspect `hyprctl layers` for the actual surface namespace before adding a
 layer rule. Test launcher access over a fullscreen client if changing stacking.
 The desktop wallpaper chosen in the MyArch menu is a separate shell surface.
+
+The tray drawer and application context menu use a short `popin 94%`
+transition. The named rule is exposed as `MyArch.layers.tray_menu_motion`;
+a personal `layers.lua` may disable it with
+`MyArch.layers.tray_menu_motion:set_enabled(false)`. The global animation
+switch also disables the transition.

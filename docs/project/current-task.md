@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** Tray scale rule installed; live measurement identified repeated menu resizing while entries arrive.
-- **Next action** Stage application-menu entries briefly before mapping, with a bounded timeout and cancellation, then verify and deploy.
+- **Status** Tray scale rule and bounded menu staging installed; owner review pending.
+- **Next action** Check the UpNote and ZapFast menu geometry and motion at the physical seat; address any remaining observed issue.
 
 ## Owner instruction and authorization
 
@@ -117,6 +117,47 @@ installed snapshot, deploy only reviewed files and verify the live bar and
 recovery. Report any uncovered animation class or external-app limitation.
 
 ## Result, verification and recovery
+
+The tray drawer and app menu now use a targeted compositor scale from 94%
+to full size on opening and the reverse on close, alongside the existing
+90/80 ms layer timing. The app menu also waits for its supplied entries to
+remain unchanged for 60 ms before mapping, up to a 240 ms maximum for slow or
+empty menus. Switching panels, opening the launcher, activating an app or
+removing the item cancels a pending opening. The global animation switch still
+disables the scale; the existing layer fade and personal overrides remain.
+
+The Qt suite passed 134 cases and its surface matrix passed 26. The focused
+gate tests covered delayed and continuously changing data, timeout, cancellation
+and restart; the menu suite covered keyboard, pointer, themes and disabled
+motion. In a private compositor, synthetic entries arriving over 200 ms were
+settled before mapping, another panel cancelled a pending opening, and an empty
+menu opened at the deadline. A separate private compositor capture, slowed only
+for inspection, showed the scaled tray-menu frame compared with a disabled
+rule, and the globally disabled state appeared at full size. Personal rule
+override, the two Hyprland module tests, four controller tests, and guarded
+deployment and rollback in isolated copies passed. The actual installed files
+matched the reviewed source; the compositor reported the named rule enabled
+and the shell reported a successful reload with notification history available.
+The physical effect remains for owner review.
+
+Previous installations are retained at
+`/usr/local/share/myarchlinux/tray-layer-motion-backups/tray-layer-motion-erh9dyxq`
+and
+`/usr/local/share/myarchlinux/stable-tray-menu-backups/shortcut-window-k_n31j40`.
+After checking for subsequent changes, the corresponding guarded recovery is:
+
+```sh
+sudo python tools/deploy-stable-tray-menu.py --rollback /usr/local/share/myarchlinux/stable-tray-menu-backups/shortcut-window-k_n31j40
+sudo python tools/deploy-tray-layer-motion.py --rollback /usr/local/share/myarchlinux/tray-layer-motion-backups/tray-layer-motion-erh9dyxq
+hyprctl reload
+```
+
+Check that the shell reloads and that compositor configuration errors,
+notification and recording state, and the saved animation preference remain
+correct. The guarded helpers retain displaced data and refuse unexpected
+changes.
+
+### Faster shared layer fades
 
 The compositor now fades layer surfaces in over 90 ms and out over 80 ms,
 instead of 140 ms for both. This includes the tray, its application menus,

@@ -839,6 +839,7 @@ ShellRoot {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
             function toggleLauncher(): void {
+                trayAppMenu.cancelPending()
                 launcherSurface.toggle()
             }
 
@@ -867,6 +868,7 @@ ShellRoot {
             function togglePanel(name: string, fromKeyboard: bool): bool {
                 if (!Object.keys(panels).includes(name))
                     return false
+                trayAppMenu.cancelPending()
                 const target = panels[name]
                 if (target.visible) {
                     target.closePanel()
@@ -886,6 +888,7 @@ ShellRoot {
 
             function openTrayAppMenu(item: var, centerX: real): void {
                 if (!item?.hasMenu || !item.menu || !Number.isFinite(centerX)) return
+                trayAppMenu.cancelPending()
                 if (trayAppMenu.visible) trayAppMenu.closePanel()
                 for (const surface of Object.values(panels))
                     if (surface !== trayAppMenu) surface.closePanel()
@@ -893,7 +896,7 @@ ShellRoot {
                 trayAppMenu.ownerItem = item
                 trayAppMenu.anchorCenterX = centerX
                 trayAppMenu.menuStack = [item.menu]
-                trayAppMenu.openPanel(true)
+                trayMenuGate.begin(trayAppMenu.menuEntries.length > 0)
             }
 
             TopBar {
@@ -932,8 +935,8 @@ ShellRoot {
                 inlineTrayEnabled: true
                 trayItems: trayBackend.item?.items ?? []
                 trayApplications: launcherSurface.desktopApps
-                trayMenuOpen: trayAppMenu.visible
-                onTrayActivateRequested: item => item.activate()
+                trayMenuOpen: trayAppMenu.visible || trayMenuGate.pending
+                onTrayActivateRequested: item => { trayAppMenu.cancelPending(); item.activate() }
                 onTrayMenuRequested: (item, anchor) => {
                     if (anchor)
                         barWindow.openTrayAppMenu(item, barWindow.margins.left + anchor.mapToItem(bar, anchor.width / 2, 0).x)
@@ -986,12 +989,24 @@ ShellRoot {
                 property var ownerItem: null
                 property var menuStack: []
                 property int openerRevision: 0
+                function cancelPending(): void {
+                    if (!trayMenuGate.pending) return
+                    trayMenuGate.cancel()
+                    ownerItem = null
+                    menuStack = []
+                }
                 onVisibleChanged: if (!visible) { ownerItem = null; menuStack = [] }
                 readonly property var activeOpener: {
                     const revision = openerRevision
                     return menuStack.length ? menuOpeners.objectAt(menuStack.length - 1) : null
                 }
                 readonly property var menuEntries: activeOpener?.children?.values ?? []
+                onMenuEntriesChanged: trayMenuGate.update(menuEntries.length > 0)
+                TrayMenuGate {
+                    id: trayMenuGate
+                    onReady: if (trayAppMenu.ownerItem && trayAppMenu.menuStack.length)
+                        trayAppMenu.openPanel(true)
+                }
                 Instantiator {
                     id: menuOpeners
                     model: trayAppMenu.menuStack
@@ -1030,8 +1045,11 @@ ShellRoot {
             Connections {
                 target: trayBackend.item
                 function onItemsChanged() {
-                    if (trayAppMenu.visible && !trayBackend.item?.items.includes(trayAppMenu.ownerItem))
-                        trayAppMenu.closePanel()
+                    if ((trayAppMenu.visible || trayMenuGate.pending)
+                            && !trayBackend.item?.items.includes(trayAppMenu.ownerItem)) {
+                        trayAppMenu.cancelPending()
+                        if (trayAppMenu.visible) trayAppMenu.closePanel()
+                    }
                 }
             }
 
@@ -1129,6 +1147,7 @@ ShellRoot {
                 fontFamily: bar.barTextFamily
                 onVisibleChanged: {
                     if (visible) {
+                        trayAppMenu.cancelPending()
                         for (const surface of Object.values(barWindow.panels))
                             surface.closePanel()
                     }
