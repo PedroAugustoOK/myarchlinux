@@ -1,4 +1,31 @@
-# Current task — Refine inline tray appearance and motion
+# Current task — Tray app names and themed menus
+
+- **Round** `tray-names-themed-menus`
+- **Comparison base** `8a7cb50` on local main; cached remote `b8840d2`.
+- **Status** Authorized; bounded implementation and deployment planned.
+- **Next action** Inspect the native menu API and app metadata, then implement and verify names and themed menus.
+
+## Owner instruction and authorization
+
+> Melhore o texto dos íocnes, como podemos fazer o sistema escolher o melhor nome para cada?
+> Além o menu de opções precisa de um toque de design do sistema.
+
+The owner supplied screenshots of an internal-looking tray identifier and
+the native white menu. Existing authorization includes live deployment.
+Keep commits local under the publication hold; do not record credentials.
+
+## Plan
+
+Inspect StatusNotifier metadata, desktop application discovery and Quickshell
+menu APIs. Choose human-readable names with deterministic matching and safe
+fallbacks, without confusing similarly named apps or exposing private data.
+Present app-provided menu actions in a MyArch-themed surface, preserving
+enabled states, separators, toggles, submenus, lifecycle and native action
+dispatch. Test fixtures, private D-Bus and Wayland, compact geometry, focus,
+item removal and both light and dark palettes. Compare installed files,
+preserve recovery, deploy the reviewed change and verify the live session.
+
+# Previous round — Refine inline tray appearance and motion
 
 - **Round** `inline-tray-motion-refinement`
 - **Comparison base** `cb34fbd` on local main; cached remote `b8840d2`.
