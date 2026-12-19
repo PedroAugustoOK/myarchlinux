@@ -206,6 +206,11 @@ def run(labwc_root, render_node):
                 assert by_name[name]["style"] == "slidefade 6%", by_name[name]
             for name in ("layersIn", "layersOut"):
                 assert by_name[name]["style"] == "fade", by_name[name]
+            for name, speed in {"layers": 0.9, "layersIn": 0.9, "layersOut": 0.8,
+                                "fadeLayersIn": 0.9, "fadeLayersOut": 0.8}.items():
+                assert abs(by_name[name]["speed"] - speed) < 0.001, by_name[name]
+            assert abs(by_name["windowsIn"]["speed"] - 1.8) < 0.001
+            assert abs(by_name["workspacesIn"]["speed"] - 1.8) < 0.001
 
             def cancel_capture(mode, child_name):
                 process = subprocess.Popen(["/usr/bin/python3", str(visual / "straight-bar/capture_action.py"), mode],
@@ -736,7 +741,9 @@ def run(labwc_root, render_node):
             (personal / "unused.lua").write_text('error("unrelated file")\n')
             (personal / "envs.lua").write_text('hl.env("XCURSOR_SIZE", "32")\n')
             (personal / "input.lua").write_text('hl.config({ input = { kb_layout = "br" } })\n')
-            (personal / "animations.lua").write_text('hl.config({ animations = { enabled = false } })\n')
+            (personal / "animations.lua").write_text(
+                'hl.config({ animations = { enabled = false } })\n'
+                'hl.animation({ leaf = "layersIn", enabled = true, speed = 2.2, bezier = "myarchMotion", style = "fade" })\n')
             (personal / "layers.lua").write_text('hl.config({ misc = { disable_hyprland_logo = true } })\n')
             (personal / "workspaces.lua").write_text('hl.workspace_rule({ workspace = "2", gaps_out = 0 })\n')
             (personal / "windows.lua").write_text(
@@ -763,6 +770,8 @@ def run(labwc_root, render_node):
             assert option("input:touchpad:tap-to-click")["bool"]
             assert option("input:touchpad:tap_button_map")["str"] == "lrm"
             assert not option("animations:enabled")["bool"]
+            animations, _ = json.loads(command("hyprctl", "-j", "animations"))
+            assert abs(next(entry for entry in animations if entry["name"] == "layersIn")["speed"] - 2.2) < 0.001
             assert option("misc:disable_hyprland_logo")["bool"]
             assert command(*ipc, "theme", "apply", "oraculo-dark") == "true"
             wait_for("personal border theme", lambda: theme_status()["current"] == "oraculo-dark"

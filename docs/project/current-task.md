@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** Window-motion follow-up authorized and planned under the local publication hold.
-- **Next action** Shorten the compositor's layer opening and closing fades, verify shared animation control and safe reload, then deploy.
+- **Status** Faster compositor layer fades installed and active; owner review pending.
+- **Next action** Review tray-window opening and closing on the physical display and confirm the animation switch.
 
 ## Owner instruction and authorization
 
@@ -89,6 +89,42 @@ installed snapshot, deploy only reviewed files and verify the live bar and
 recovery. Report any uncovered animation class or external-app limitation.
 
 ## Result, verification and recovery
+
+The compositor now fades layer surfaces in over 90 ms and out over 80 ms,
+instead of 140 ms for both. This includes the tray, its application menus,
+Wi-Fi, Bluetooth, volume, monitor and notification panels. Because Hyprland
+shares these animation classes, other layer surfaces, including third-party
+ones, also receive the shorter fades; ordinary application-window and
+workspace timings are unchanged. Personal animation modules retain their
+normal precedence, and the existing Appearance switch still controls the
+compositor animation enable flag.
+
+A private nested compositor loaded the actual system module, checked the
+effective animation table, opened and closed six status panels, exercised
+the compositor off/on control, and verified a personal duration and disabled
+override after reload. Four controller tests and the two Hyprland-module tests
+passed. Guarded single-file deployment, restoration and unexpected-change
+rejection passed in an isolated directory. The installed module matches the
+reviewed source. The running compositor automatically reloaded it without
+configuration errors; its animation table reported the expected 0.9/0.8
+speeds, with application-window and workspace timings unchanged. The bar,
+notification history and recording status remained available. Physical review
+of the result and of the Appearance switch remains open.
+
+The previous module is retained at
+`/usr/local/share/myarchlinux/layer-motion-backups/layer-motion-yv8rjlq3`.
+After checking for subsequent changes, restore it and reload Hyprland:
+
+```sh
+sudo python tools/deploy-layer-motion.py --rollback /usr/local/share/myarchlinux/layer-motion-backups/layer-motion-yv8rjlq3
+hyprctl reload
+```
+
+The helper refuses unexpected target or backup content and retains the
+snapshot. After reload, check `hyprctl configerrors`, the animation table and
+the saved animation preference.
+
+### Removed accent trail
 
 The owner rejected the visible trail. It has been removed; the 85 ms list and
 90 ms height transitions and the shared animation switch remain. The targeted
