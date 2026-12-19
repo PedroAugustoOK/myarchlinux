@@ -6,7 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [held media key refinement](docs/project/current-task.md) is installed.
+The [browser color correction](docs/project/current-task.md) is installed.
+Helium derives its toolbar from the active MyArch frame color. The
+three paired themes passed offline light and dark checks, and the
+running Veredas Light browser received the corrected policy.
+
+The [held media key refinement](docs/project/current-task.md#previous-round--held-volume-and-brightness-keys) is installed.
 Volume and display brightness start repeating after 240 ms. Private
 Wayland confirmed release, disconnect, reversal and native fallback.
 The owner confirmed faster taps from the prior update. Physical review
@@ -236,9 +241,9 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
   records light and dark previews and isolated verification. The design is
   ready for owner review in the preview.
 
-- **Browser themes.** Helium follows the active MyArch accent through a
-  managed policy. The live switch to Lula Light and back to Veredas Light
-  refreshed the same browser session. The
+- **Browser themes.** Helium follows the active MyArch frame color through a
+  managed policy. The earlier accent-based pilot established live refresh
+  in the same browser session. The
   [integration guide](docs/visual/straight-bar/themes/browser-integration.md)
   records Omarchy's method, the visual pilot and recovery.
 

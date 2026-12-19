@@ -2,8 +2,10 @@
 
 - **Round** `browser-theme-light-dark`
 - **Comparison base** `07feb57` on `main`.
-- **Status** Authorized to investigate and correct the reported browser theme mismatch within the opted-in integration.
-- **Next action** Compare derived toolbar colors with the active light and dark surfaces in a disposable Helium profile and select the compatible policy payload.
+- **Status** Corrected and installed. All six paired variants passed private Helium review and the active light theme was verified in the running browser.
+- **Plan** `6cb2aca`.
+- **Delivery** `fb374e1`.
+- **Next action** Resume from any specific palette, browser or website that still reports a mismatch.
 
 > verifiques se as cores do dos temas em navegadores estão certas.
 > Parecem invertidas em tema escuro e claro.
@@ -21,6 +23,53 @@ browser data. Use offline private profiles for theme switching and
 measure representative frame and toolbar pixels. Verify the current
 desktop and browser policy after reversible installation, then publish
 the evidence and recovery path.
+
+## Result and review
+
+The installed Helium 0.23.3.1 generated a dark toolbar from every light
+accent, and a light toolbar from the Oráculo and Veredas dark accents.
+Lula Dark already generated a dark toolbar. The theme publisher now
+passes the palette's frame color to the existing Chromium color policy.
+The policy writer and its authorization still take a single hexadecimal
+RGB value. Helium derives the final toolbar and active-tab tones from
+that value. The existing GTK and XDG Settings mode remains the source of
+the preference exposed to web content.
+
+An offline headless Labwc session used a temporary Helium profile, a
+private policy mount and a disposable Settings portal. The same running
+browser refreshed both seeds for each of the six installed variants.
+A local HTML fixture selected the matching `prefers-color-scheme`
+background in each case. The frame seed produced a correctly light or
+dark toolbar for all six. For Veredas, the sampled toolbar changed from
+`#35462e` to `#e1e1e2` in light and from `#f6f9f4` to `#292e2d` in dark.
+Adding `BrowserColorScheme` to the test payload with the old seed produced
+the same toolbar samples, so the delivered payload retains the one color key.
+[Browser integration and all samples](../visual/straight-bar/themes/browser-integration.md#myarch-integration)
+
+`python -m unittest tests.test_browser_theme tests.test_straight_bar_theme
+tests.test_directory_themes -v` passed all 29 tests. These cover both mode
+arguments, the browser opt-in, theme transaction ordering, the failure and
+closed-browser paths and the existing writer restrictions. Python parsing
+and `git diff --check` passed.
+
+## Installation and recovery
+
+Both installed adapter files match the reviewed commit. The current
+Veredas Light session reported `prefer-light` and portal value `2`. The
+adapter refreshed the running Helium session with the policy seed
+`#f6f9f0`. The live browser's sampled toolbar rows showed light tones,
+including `#d3e5b9` and `#ffffff`. The desktop stayed on Veredas Light.
+Only Helium is installed and verified on this machine.
+
+The prior `apply_theme.py`, `browser_theme.py`, `myarch-theme.json` and
+their comparison context are in
+`/var/backups/myarch-browser/frame-colors-tplw56gb/`. Compare the two
+installed adapter hashes with the delivery in `manifest.json` and keep
+later edits. Restore the browser adapter first and then the theme
+publisher to `/usr/local/share/myarchlinux/experiments/visual/straight-bar/`.
+Refresh the active theme through the restored adapter. For Veredas Light,
+the previous policy snapshot records the prior seed `#537b3f`. Apply a
+restored seed only through the existing [policy writer and refresh](../visual/straight-bar/themes/browser-integration.md#myarch-integration).
 
 # Previous round — Held volume and brightness keys
 
