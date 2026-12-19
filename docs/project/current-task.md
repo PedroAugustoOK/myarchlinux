@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** The owner rejected the visible accent trail; removal is authorized.
-- **Next action** Remove the trail, preserve the faster list motion and animation switch, verify and install.
+- **Status** Rejected accent trail removed and shell restarted; owner direction for further styling pending.
+- **Next action** Discuss the next visual direction and confirm the animation switch on the physical display.
 
 ## Owner instruction and authorization
 
@@ -68,6 +68,24 @@ installed snapshot, deploy only reviewed files and verify the live bar and
 recovery. Report any uncovered animation class or external-app limitation.
 
 ## Result, verification and recovery
+
+The owner rejected the visible trail. It has been removed; the 85 ms list and
+90 ms height transitions and the shared animation switch remain. The targeted
+13-case menu suite passed, covering interruption, disabled motion, keyboard
+and pointer actions and six themes. An isolated deployment and rollback
+preserved all files. The installed file matches the reviewed source. The
+exchange did not trigger the file watcher, so with no active recording or
+notifications the shell was restarted through Hyprland. The bar returned,
+notification history remained at 16 and recording stayed idle.
+
+The immediately preceding snapshot is retained at
+`/usr/local/share/myarchlinux/remove-menu-trail-backups/shortcut-window-6qhgaqpl`.
+It contains the rejected effect. If recovery is required, review subsequent
+changes and run `sudo python tools/deploy-remove-menu-trail.py --rollback`
+with that snapshot path. The guarded helper preserves the displaced shell;
+verify the live reload and service state separately.
+
+### Rejected visible trail
 
 After the owner could not see the first trail, the gradient was widened and
 its intensity held for part of a 120 ms linear movement before fading. List

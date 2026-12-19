@@ -27,9 +27,9 @@ below refer to the Galaxy Book2.
 ## Defect register
 
 The [menu motion and animation preference pass](docs/project/current-task.md)
-and faster theme-accented follow-up are installed and passed isolated shell
-and compositor checks. Physical review of the motion, animation switch and
-other applications remains open.
+is installed and passed isolated shell and compositor checks. The owner
+rejected the accent trail, which was removed. A new visual direction and
+physical review of the animation switch and other applications remain open.
 The unmodified scale probe requires a fixed launcher height at scale 2 even
 when the logical output is shorter; both the prior and current revisions fail
 that assertion. Review the test contract in a separate bounded round.

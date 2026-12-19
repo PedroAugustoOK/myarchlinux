@@ -18,8 +18,6 @@ Popup {
     property var selectedEntry: null
     property real listOffset: 0
     property real listOpacity: 1
-    property real trailProgress: 1
-    property int trailDirection: 1
     property int previousDepth: 0
     readonly property int preferredWidth: 256
     readonly property int preferredHeight: Math.max(64, Math.min(420, 16 + (depth > 0 ? 36 : 0)
@@ -61,11 +59,9 @@ Popup {
 
     function animateList(distance) {
         listMotion.stop()
-        if (!ShellStyle.animationsEnabled) { listOffset = 0; listOpacity = 1; trailProgress = 1; return }
+        if (!ShellStyle.animationsEnabled) { listOffset = 0; listOpacity = 1; return }
         listOffset = distance
         listOpacity = 0.9
-        trailDirection = distance < 0 ? -1 : 1
-        trailProgress = 0
         listMotion.restart()
     }
     Connections {
@@ -75,7 +71,6 @@ Popup {
                 listMotion.stop()
                 panel.listOffset = 0
                 panel.listOpacity = 1
-                panel.trailProgress = 1
             }
         }
     }
@@ -83,7 +78,6 @@ Popup {
         id: listMotion
         NumberAnimation { target: panel; property: "listOffset"; to: 0; duration: 85; easing.type: Easing.OutCubic }
         NumberAnimation { target: panel; property: "listOpacity"; to: 1; duration: 85; easing.type: Easing.OutCubic }
-        NumberAnimation { target: panel; property: "trailProgress"; to: 1; duration: 120; easing.type: Easing.Linear }
     }
 
     function focusTarget() {
@@ -170,22 +164,6 @@ Popup {
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
             Accessible.role: Accessible.List
             Accessible.name: panel.appName || qsTr("Menu do aplicativo")
-            Rectangle {
-                objectName: "trayMenuMotionTrail"
-                parent: list
-                z: 5
-                width: 52
-                height: list.height
-                x: panel.trailDirection > 0 ? list.width - width - 32 * panel.trailProgress
-                    : 32 * panel.trailProgress
-                opacity: 0.6 * (1 - Math.max(0, (panel.trailProgress - 0.5) * 2))
-                visible: ShellStyle.animationsEnabled && panel.trailProgress < 1
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: panel.trailDirection > 0 ? "transparent" : DesktopTheme.colors.accent }
-                    GradientStop { position: 1; color: panel.trailDirection > 0 ? DesktopTheme.colors.accent : "transparent" }
-                }
-            }
             Keys.onUpPressed: panel.move(-1)
             Keys.onDownPressed: panel.move(1)
             Keys.onRightPressed: if (panel.selectedEntry?.hasChildren) panel.activate(panel.selectedEntry)
