@@ -26,9 +26,9 @@ below refer to the Galaxy Book2.
 
 ## Defect register
 
-The inline tray [motion pass](docs/project/current-task.md) is installed and
-passed isolated pointer, native menu and geometry checks. Physical motion
-review, additional applications and physical outputs remain open.
+The [tray naming and themed menu pass](docs/project/current-task.md) is
+installed and passed isolated menu, naming and geometry checks. Physical
+review of the real menu and other applications remains open.
 The unmodified scale probe requires a fixed launcher height at scale 2 even
 when the logical output is shorter; both the prior and current revisions fail
 that assertion. Review the test contract in a separate bounded round.

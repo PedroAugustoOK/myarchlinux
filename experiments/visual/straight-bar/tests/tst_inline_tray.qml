@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Window
 import QtTest
+import "../TrayNames.js" as TrayNames
 
 TestCase {
     id: test
@@ -104,6 +105,28 @@ TestCase {
         keyClick(Qt.Key_Return)
         compare(tray.selectedId, "")
         compare(tray.width, tray.cellWidth)
+    }
+    function test_app_names() {
+        const apps = [
+            {id: "upnote.desktop", name: "UpNote", icon: "upnote"},
+            {id: "org.example.Editor.desktop", name: "Éditeur", icon: "editor"}
+        ]
+        compare(TrayNames.displayName({id: "UpNote_status_icon_1", title: ""}, apps), "UpNote")
+        compare(TrayNames.displayName({id: "Editor-tray", title: ""}, apps), "Éditeur")
+        compare(TrayNames.displayName({id: "foo_tray_1", title: "My App"}, apps), "My App")
+        compare(TrayNames.displayName({id: "unknown_status_icon_3", title: ""}, apps), "unknown")
+        compare(TrayNames.displayName({id: "upnote_status_icon_1", title: ""},
+            apps.concat([{id: "com.example.upnote.desktop", name: "Different app"}])), "upnote")
+    }
+    function test_tooltip_uses_desktop_name() {
+        const tray = fixture()
+        tray.applications = [{id: "upnote.desktop", name: "UpNote", icon: "upnote"}]
+        tray.items = [{id: "UpNote_status_icon_1", title: "", hasMenu: true}]
+        tray.forceActiveFocus()
+        const list = findChild(tray, "inlineTrayIcons")
+        tryVerify(() => list.itemAtIndex(0) !== null)
+        compare(list.itemAtIndex(0).tooltipText, "UpNote")
+        compare(list.itemAtIndex(0).Accessible.name, "UpNote")
     }
     function test_reverses_motion_without_losing_actions() {
         const tray = fixture()

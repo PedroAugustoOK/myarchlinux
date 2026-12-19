@@ -22,13 +22,13 @@ COMPANIONS = {
 }
 
 
-def unchanged_files(root):
+def unchanged_files(root, ignored=frozenset({"InlineTray.qml"})):
     """Describe non-target content so rollback cannot erase later edits."""
     entries = {}
     def visit(directory):
         for path in directory.iterdir():
             relative = path.relative_to(root)
-            if relative == Path("InlineTray.qml"):
+            if str(relative) in ignored:
                 continue
             if path.is_symlink():
                 entries[str(relative)] = ("link", os.readlink(path))

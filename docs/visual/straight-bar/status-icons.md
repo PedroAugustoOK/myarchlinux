@@ -19,6 +19,14 @@ No icon claims a connection or a reading when the adapter does not supply one.
 
 ## Status tray refinement
 
+The [tray naming and menu round](../../project/current-task.md) uses the
+item's readable title, an exact unambiguous desktop-catalog match, or a
+cleaned identifier, in that order. Both the inline tooltip and drawer use the
+same choice. Application menus are rendered in a MyArch-themed surface with
+the app's actions, separators, disabled entries, checkboxes, radio buttons and
+nested menus. The visible entry API does not expose shortcut labels. The
+installed result and recovery are recorded in the active round.
+
 The inline tray motion pass uses a short width transition, a rotating arrow
 and subtle hover, press and open-menu feedback derived from bar foreground
 colors. The application icon remains unchanged. The selection mark follows

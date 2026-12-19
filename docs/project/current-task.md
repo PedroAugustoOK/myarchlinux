@@ -2,8 +2,8 @@
 
 - **Round** `tray-names-themed-menus`
 - **Comparison base** `8a7cb50` on local main; cached remote `b8840d2`.
-- **Status** Authorized; bounded implementation and deployment planned.
-- **Next action** Inspect the native menu API and app metadata, then implement and verify names and themed menus.
+- **Status** Installed and live reload verified; owner review of the real app pending.
+- **Next action** Confirm the UpNote name, theme and menu actions at the physical seat; address any observed issue.
 
 ## Owner instruction and authorization
 
@@ -24,6 +24,60 @@ enabled states, separators, toggles, submenus, lifecycle and native action
 dispatch. Test fixtures, private D-Bus and Wayland, compact geometry, focus,
 item removal and both light and dark palettes. Compare installed files,
 preserve recovery, deploy the reviewed change and verify the live session.
+
+## Result and review
+
+The tooltip and tray drawer use a shared name resolver. It prefers a readable
+item title; otherwise it removes known generated tray suffixes and looks for
+an exact, unambiguous match in the launcher's existing XDG desktop catalog.
+If that is unavailable or ambiguous, a cleaned identifier is displayed.
+UpNote's observed empty title and generated ID resolve to `UpNote` from its
+desktop entry. An isolated private catalog and StatusNotifier fixture produced
+the same tooltip end to end. The resolver does not inspect app content or
+perform fuzzy prefix matching.
+
+The new menu uses MyArch frame, text, selection and corner roles with the
+application's [QsMenuOpener](https://quickshell.org/docs/v0.3.2/types/Quickshell/QsMenuOpener/)
+and [QsMenuEntry](https://quickshell.org/docs/v0.3.2/types/Quickshell/QsMenuEntry/)
+data. It preserves native action dispatch, separators, enabled state,
+checkboxes, radio buttons and nested submenus. The inline icon and the older
+drawer both use it. The exposed entry API does not provide shortcut labels;
+do not claim full native-menu feature parity.
+
+`python -m unittest discover -s tests -v` passed 188 tests in 205.261 seconds,
+with three external Minflair skips; 125 Qt cases passed. A subsequent fix to
+Escape for the root menu passed the focused menu suite (12 cases), the
+straight-bar preview and matrix tests, and a private Wayland keyboard test.
+The full suite was not rerun after that one-line behavior fix. A private
+StatusNotifier and dbusmenu fixture exercised primary activation, a clicked
+menu action, two nested submenu levels, disabled, checkbox, radio and
+separator entries, owner removal, drawer entry and Escape. The fixture
+window was reviewed in software-rendered dark theme; six theme roles were
+checked offscreen. An extended private scale diagnostic included the new
+empty menu in 19 surfaces across scales 1, 1.25, 1.5 and 2 and rotated output;
+it retained the previously documented relaxed launcher-height assertion.
+
+`tools/deploy-themed-tray.py` verified six changed files and two companion
+hashes, preserved a snapshot and exchanged the shell directory. Isolated
+deployment, complete non-target comparison and rollback passed. The previous
+shell is retained at
+`/usr/local/share/myarchlinux/themed-tray-backups/shortcut-window-lccne06s`.
+The actual Quickshell process reported `Reloading configuration` and
+`Configuration Loaded` after exchange; all six installed hashes match the
+reviewed source. The bar remained mapped, the theme and notification IPC
+reported no error, five history entries remained, and two tray items were
+registered. No real app menu action was invoked by the automated checks.
+
+To recover, first compare the current installation and snapshot, then run:
+
+```sh
+sudo python tools/deploy-themed-tray.py --rollback /usr/local/share/myarchlinux/themed-tray-backups/shortcut-window-lccne06s
+```
+
+The helper refuses unexpected target or unrelated snapshot changes and keeps
+the displaced shell. Verify the live reload separately; if it does not occur,
+preserve notification and recording state before using the normal Hyprland
+launch path documented in the preceding round.
 
 # Previous round — Refine inline tray appearance and motion
 

@@ -34,6 +34,7 @@ Rectangle {
     property int trayCount: -1
     property bool inlineTrayEnabled: false
     property var trayItems: []
+    property var trayApplications: []
     property bool trayMenuOpen: false
     readonly property int wifiBars: wifiStrength < 0 ? -1 : wifiStrength <= 25 ? 1 : wifiStrength <= 50 ? 2 : wifiStrength <= 75 ? 3 : 4
     readonly property int volumeBars: audioLevel < 0 ? -1 : audioLevel <= 0 ? 0 : audioLevel <= 33 ? 1 : audioLevel <= 66 ? 2 : 3
@@ -500,6 +501,7 @@ Rectangle {
             visible: bar.inlineTrayEnabled
             objectName: bar.inlineTrayEnabled ? "systemTray" : "inlineTray"
             items: bar.trayItems
+            applications: bar.trayApplications
             arrowWidth: bar.statusWidth
             cellWidth: bar.compact ? 24 : 28
             height: bar.height

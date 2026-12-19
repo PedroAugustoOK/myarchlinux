@@ -4,6 +4,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "appearance"
 import "ShellIcons.js" as Icons
+import "TrayNames.js" as TrayNames
 
 Popup {
     id: panel
@@ -12,6 +13,7 @@ Popup {
     property string iconFamily
     readonly property int preferredWidth: 272
     property var items: null
+    property var applications: []
     property var exampleItems: []
     property bool backendLoadFailed: false
     signal menuRequested(var item, Item anchorItem)
@@ -195,7 +197,7 @@ Popup {
 
                     required property var modelData
                     required property int index
-                    readonly property string title: modelData.title || modelData.id
+                    readonly property string title: TrayNames.displayName(modelData, panel.applications)
                     objectName: "trayEntry-" + modelData.id
                     readonly property bool hasMenu: modelData.hasMenu ?? false
                     readonly property bool selected: index === list.currentIndex && enabled

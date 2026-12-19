@@ -9,6 +9,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import "appearance"
 import "SessionCommands.js" as SessionCommands
+import "TrayNames.js" as TrayNames
 
 ShellRoot {
     id: shell
@@ -763,7 +764,7 @@ ShellRoot {
                 screen.height - 2 * (margins.top + bar.implicitHeight + 6))
             readonly property var panels: Object.assign(
                 { archMenu, capture, record, calendar, clipboard, wifi, bluetooth, volume, monitor, resources, shortcuts,
-                    notifications, ai: agent, systemTray: tray },
+                    notifications, ai: agent, systemTray: tray, trayAppMenu },
                 shell.desktopAppearance ? { themes, wallpapers, energy, session, packages, aur, flatpak } : {})
             readonly property var activeSurface: launcherSurface.visible ? launcherSurface
                 : Object.values(panels).find(surface => surface.visible) ?? null
@@ -829,6 +830,18 @@ ShellRoot {
                 return true
             }
 
+            function openTrayAppMenu(item: var, centerX: real): void {
+                if (!item?.hasMenu || !item.menu || !Number.isFinite(centerX)) return
+                if (trayAppMenu.visible) trayAppMenu.closePanel()
+                for (const surface of Object.values(panels))
+                    if (surface !== trayAppMenu) surface.closePanel()
+                if (launcherSurface.visible) launcherSurface.closePanel()
+                trayAppMenu.ownerItem = item
+                trayAppMenu.anchorCenterX = centerX
+                trayAppMenu.menuStack = [item.menu]
+                trayAppMenu.openPanel(true)
+            }
+
             TopBar {
                 id: bar
                 anchors.fill: parent
@@ -864,16 +877,12 @@ ShellRoot {
                 trayCount: trayBackend.item ? trayBackend.item.items.length : -1
                 inlineTrayEnabled: true
                 trayItems: trayBackend.item?.items ?? []
-                trayMenuOpen: inlineTrayMenu.visible
+                trayApplications: launcherSurface.desktopApps
+                trayMenuOpen: trayAppMenu.visible
                 onTrayActivateRequested: item => item.activate()
                 onTrayMenuRequested: (item, anchor) => {
-                    if (!item.hasMenu || !item.menu || !anchor)
-                        return
-                    if (inlineTrayMenu.visible) inlineTrayMenu.close()
-                    inlineTrayMenu.ownerItem = item
-                    inlineTrayMenu.anchor.item = anchor
-                    inlineTrayMenu.menu = item.menu
-                    inlineTrayMenu.open()
+                    if (anchor)
+                        barWindow.openTrayAppMenu(item, barWindow.margins.left + anchor.mapToItem(bar, anchor.width / 2, 0).x)
                 }
                 activeWorkspace: Hyprland.focusedWorkspace?.id ?? 0
                 urgentWorkspaces: Hyprland.workspaces.values
@@ -909,18 +918,62 @@ ShellRoot {
                 }
             }
 
-            QsMenuAnchor {
-                id: inlineTrayMenu
+            BarPanelSurface {
+                id: trayAppMenu
+                screen: barWindow.screen
+                barHeight: bar.implicitHeight + barWindow.margins.top
+                preferredWidth: trayAppMenuPanel.preferredWidth
+                preferredHeight: trayAppMenuPanel.preferredHeight
+                WlrLayershell.namespace: "myarch-tray-app-menu"
                 property var ownerItem: null
-                anchor.edges: Edges.Bottom | Edges.Left
-                onVisibleChanged: if (!visible) ownerItem = null
+                property var menuStack: []
+                property int openerRevision: 0
+                onVisibleChanged: if (!visible) { ownerItem = null; menuStack = [] }
+                readonly property var activeOpener: {
+                    const revision = openerRevision
+                    return menuStack.length ? menuOpeners.objectAt(menuStack.length - 1) : null
+                }
+                readonly property var menuEntries: activeOpener?.children?.values ?? []
+                Instantiator {
+                    id: menuOpeners
+                    model: trayAppMenu.menuStack
+                    delegate: QsMenuOpener {
+                        required property var modelData
+                        menu: modelData
+                    }
+                    onObjectAdded: trayAppMenu.openerRevision++
+                    onObjectRemoved: trayAppMenu.openerRevision++
+                }
+                panel: TrayAppMenu {
+                    id: trayAppMenuPanel
+                    parent: trayAppMenu.contentItem
+                    width: parent.width
+                    height: parent.height
+                    fontFamily: bar.barTextFamily
+                    entries: trayAppMenu.menuEntries
+                    depth: Math.max(0, trayAppMenu.menuStack.length - 1)
+                    appName: TrayNames.displayName(trayAppMenu.ownerItem, launcherSurface.desktopApps)
+                    submenuTitle: depth ? trayAppMenu.menuStack[depth]?.text ?? "" : ""
+                    checkBoxType: QsMenuButtonType.CheckBox
+                    radioType: QsMenuButtonType.RadioButton
+                    onEntryRequested: entry => {
+                        if (entry.hasChildren)
+                            trayAppMenu.menuStack = trayAppMenu.menuStack.concat([entry])
+                        else {
+                            entry.triggered()
+                            trayAppMenu.closePanel()
+                        }
+                    }
+                    onBackRequested: if (trayAppMenu.menuStack.length > 1)
+                        trayAppMenu.menuStack = trayAppMenu.menuStack.slice(0, -1)
+                }
             }
 
             Connections {
                 target: trayBackend.item
                 function onItemsChanged() {
-                    if (inlineTrayMenu.visible && !trayBackend.item?.items.includes(inlineTrayMenu.ownerItem))
-                        inlineTrayMenu.close()
+                    if (trayAppMenu.visible && !trayBackend.item?.items.includes(trayAppMenu.ownerItem))
+                        trayAppMenu.closePanel()
                 }
             }
 
@@ -1862,16 +1915,11 @@ ShellRoot {
                 preferredHeight: trayPanel.preferredHeight
                 WlrLayershell.namespace: "myarch-tray"
 
-                QsMenuAnchor {
-                    id: trayMenu
-
-                    anchor.edges: Edges.Bottom | Edges.Left
-                }
-
                 panel: TrayPanel {
                     id: trayPanel
 
                     items: trayBackend.item?.items ?? null
+                    applications: launcherSurface.desktopApps
                     backendLoadFailed: trayBackend.active && trayBackend.status === Loader.Error
                     parent: tray.contentItem
                     width: parent.width
@@ -1879,17 +1927,9 @@ ShellRoot {
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                     onMenuRequested: (item, anchorItem) => {
-                        if (!item.menu)
-                            return
-                        if (trayMenu.visible)
-                            trayMenu.close()
-                        trayMenu.anchor.item = anchorItem
-                        trayMenu.menu = item.menu
-                        trayMenu.open()
-                    }
-                    onClosed: {
-                        if (trayMenu.visible)
-                            trayMenu.close()
+                        if (anchorItem)
+                            barWindow.openTrayAppMenu(item, tray.screen.width - tray.implicitWidth - tray.margins.right
+                                + anchorItem.mapToItem(tray.contentItem, anchorItem.width / 2, 0).x)
                     }
                 }
             }

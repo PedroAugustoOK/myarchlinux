@@ -2,11 +2,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import "appearance"
+import "TrayNames.js" as TrayNames
 
 // The host supplies tray items and handles primary and menu actions.
 FocusScope {
     id: tray
     property var items: []
+    property var applications: []
     property int maximumWidth: 180
     property int cellWidth: 28
     property int arrowWidth: cellWidth
@@ -139,13 +141,13 @@ FocusScope {
             width: tray.cellWidth
             height: tray.height
             Accessible.role: Accessible.Button
-            Accessible.name: modelData.title || modelData.id
+            Accessible.name: tooltipText
             Accessible.description: modelData.hasMenu ? qsTr("Menu disponível") : ""
             Accessible.onPressAction: tray.invoke(modelData, false, app)
-            readonly property string tooltipText: modelData.title || modelData.id
+            readonly property string tooltipText: TrayNames.displayName(modelData, tray.applications)
             ToolTip.visible: !tray.nativeHints && appHover.hovered
             ToolTip.delay: 600
-            ToolTip.text: modelData.title || modelData.id
+            ToolTip.text: tooltipText
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 2

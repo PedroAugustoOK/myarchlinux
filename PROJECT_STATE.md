@@ -6,10 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [inline tray motion round](docs/project/current-task.md) adds restrained
-disclosure animation and themed interaction feedback. It is installed and
-the bar has restarted successfully; physical motion review remains open. The
-owner confirmed hover and both mouse buttons in the preceding integration.
+The [tray naming and menu round](docs/project/current-task.md) uses readable
+application names and a theme-aware application menu. It is installed and
+reloaded; physical review of the real app remains open. The earlier tray
+motion pass is installed; the owner confirmed its original hover and buttons.
 The unmodified scale probe's launcher height assertion fails at scale 2 on
 both the prior and current revisions; the bounded diagnostic reached rotation.
 
