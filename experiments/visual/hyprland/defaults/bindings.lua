@@ -45,8 +45,8 @@ for key, data in pairs({
     XF86MonBrightnessUp = {"brightness-up", "Aumentar brilho"},
     XF86MonBrightnessDown = {"brightness-down", "Diminuir brilho"},
 }) do
-    bind(key, hl.dsp.exec_cmd("/usr/bin/python3 " .. level_control .. " " .. data[1]), data[2],
-        { locked = true, repeating = true })
+    bind(key, hl.dsp.exec_cmd("/usr/bin/python3 -S " .. level_control .. " " .. data[1]), data[2],
+        { locked = true, repeating = key ~= "XF86AudioMute" })
 end
 
 bind("SUPER + CTRL + C", hl.dsp.exec_cmd(ipc .. "panel toggle capture"), "Abrir menu de captura")

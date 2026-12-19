@@ -17,6 +17,11 @@ Errors and playback mute confirmations wrap their full text at compact
 widths. Unavailable controls use the theme's warning color on the icon.
 Numeric readings keep the existing track and outlined handle. The next
 successful reading clears the warning style and starts a fresh timeout.
+The first reading and the switch between volume and brightness draw at
+the applied position. Further changes update the number immediately and
+move the track fill and handle together over 64 ms. This follows
+**Aparência → Animações** and retargets from the current position on
+repeated or reversed adjustments.
 [Compact reading and failed-adjustment feedback](feedback-refinement.png)
 
 | Preview | Details |
@@ -40,9 +45,13 @@ the same presentation. [Experimental host commands](../runtime-pilots.md#try-the
 ## Live multimedia keys
 
 The MyArch Hyprland layer routes volume up/down/mute and brightness up/down
-through `level_control.py` and the existing Quickshell IPC handlers. Each
+through `level_control.py`. The session socket carries these five actions
+to the same Quickshell controls used by the regular IPC handlers. The
+client uses regular IPC if the socket is absent. Holding the mute key
+issues one toggle. Each
 successful adjustment explicitly shows the OSD, including an unchanged maximum
-or minimum. The brightness service reads the applied hardware level and keeps
+or minimum. The brightness service keeps its helper ready and serializes
+requests, reading the applied hardware level after adjustment. It keeps
 its existing minimum of one raw hardware unit; the displayed rounded percentage
 can therefore be zero even though the backlight is not switched off. A missing
 output or brightness device shows an unavailable message. The original `wpctl`

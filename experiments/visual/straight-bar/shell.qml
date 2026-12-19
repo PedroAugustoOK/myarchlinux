@@ -775,7 +775,40 @@ ShellRoot {
         }
     }
 
+    SocketServer {
+        active: shell.desktopAppearance
+        path: {
+            const runtime = Quickshell.env("XDG_RUNTIME_DIR")
+            const display = Quickshell.env("WAYLAND_DISPLAY")?.split("/").pop()
+            return runtime && display ? runtime + "/myarch-level-" + display + ".sock" : ""
+        }
+
+        handler: Socket {
+            id: levelClient
+            property bool answered: false
+            parser: SplitParser {
+                onRead: action => {
+                    if (levelClient.answered)
+                        return
+                    levelClient.answered = true
+                    let accepted = false
+                    switch (action) {
+                    case "volume-up": accepted = audioControls.adjustOutput(5); break
+                    case "volume-down": accepted = audioControls.adjustOutput(-5); break
+                    case "volume-mute": accepted = audioControls.toggleOutputMute(); break
+                    case "brightness-up": accepted = brightnessControls.adjust(5); break
+                    case "brightness-down": accepted = brightnessControls.adjust(-5); break
+                    }
+                    levelClient.write(accepted ? "true\n" : "false\n")
+                    levelClient.flush()
+                    levelClient.connected = false
+                }
+            }
+        }
+    }
+
     IpcHandler {
+        id: audioControls
         target: "audio"
 
         function adjustOutput(step: int): bool {
@@ -796,6 +829,7 @@ ShellRoot {
     }
 
     IpcHandler {
+        id: brightnessControls
         target: "brightness"
 
         function adjust(step: int): bool { return backlightBackend.item?.request(step) ?? false }

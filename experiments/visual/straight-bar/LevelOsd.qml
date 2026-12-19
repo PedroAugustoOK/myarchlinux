@@ -13,6 +13,7 @@ PanelFrame {
     property bool showing: false
     property bool showingBrightness: false
     property int percentage: 0
+    property real displayedPercentage: 0
     property bool muted: false
     property string statusMessage
     property bool unavailable: false
@@ -51,13 +52,42 @@ PanelFrame {
     }
 
     function showLevel(value: real, brightness: bool, isMuted: bool, message: string, failed: bool) {
+        const next = Math.max(0, Math.min(100, Math.round(value)))
+        const animate = ShellStyle.animationsEnabled && showing && showingBrightness === brightness
+            && !statusMessage && !message && !muted && !isMuted
+        if (!animate) {
+            levelMotion.stop()
+            displayedPercentage = next
+        } else if (next !== percentage) {
+            levelMotion.stop()
+            levelMotion.to = next
+            levelMotion.start()
+        }
         statusMessage = message
         unavailable = failed
-        percentage = Math.max(0, Math.min(100, Math.round(value)))
+        percentage = next
         showingBrightness = brightness
         muted = isMuted
         showing = true
         timeout.restart()
+    }
+
+    NumberAnimation {
+        id: levelMotion
+        target: osd
+        property: "displayedPercentage"
+        duration: 64
+        easing.type: Easing.OutCubic
+    }
+
+    Connections {
+        target: ShellStyle
+        function onAnimationsEnabledChanged() {
+            if (!ShellStyle.animationsEnabled) {
+                levelMotion.stop()
+                osd.displayedPercentage = osd.percentage
+            }
+        }
     }
 
     Timer {
@@ -99,7 +129,7 @@ PanelFrame {
 
                 Rectangle {
                     objectName: "levelOsdFill"
-                    width: parent.width * osd.percentage / 100
+                    width: parent.width * osd.displayedPercentage / 100
                     height: parent.height
                     radius: parent.radius
                     color: osd.muted ? DesktopTheme.colors.muted : osd.accent
@@ -112,7 +142,7 @@ PanelFrame {
                 width: 12
                 height: 12
                 radius: ShellStyle.controlRadius
-                x: (parent.width - width) * osd.percentage / 100
+                x: (parent.width - width) * osd.displayedPercentage / 100
                 color: DesktopTheme.colors.frame
                 border.color: osd.muted ? DesktopTheme.colors.muted : osd.accent
                 border.width: 2

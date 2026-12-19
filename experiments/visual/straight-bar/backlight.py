@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 
 BACKLIGHT = Path("/sys/class/backlight")
@@ -56,11 +57,33 @@ def update(root, step, absolute=None):
     return {"percent": round(100 * current / maximum)}
 
 
+def serve(root, requests, responses):
+    for line in requests:
+        try:
+            operation, raw_value = line.split()
+            value = int(raw_value)
+            if operation == "step" and -100 <= value <= 100:
+                response = update(root, value)
+            elif operation == "absolute" and 0 <= value <= 100:
+                response = update(root, 0, value)
+            else:
+                response = {"error": "unavailable"}
+        except ValueError:
+            response = {"error": "unavailable"}
+        print(json.dumps(response), file=responses, flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("step", nargs="?", type=int, help="change in percentage points, or zero to read the current level")
     parser.add_argument("--absolute", type=int, help="set the level to this percentage")
+    parser.add_argument("--serve", action="store_true", help="handle one adjustment per line on stdin")
     options = parser.parse_args()
+    if options.serve:
+        if options.step is not None or options.absolute is not None:
+            parser.error("serve takes no adjustment argument")
+        serve(BACKLIGHT, sys.stdin, sys.stdout)
+        return
     if (options.step is None) == (options.absolute is None):
         parser.error("specify either a step or an absolute percentage")
     if options.step is not None and not -100 <= options.step <= 100:

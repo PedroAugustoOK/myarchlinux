@@ -3,9 +3,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-Process {
+Scope {
     id: backend
 
+    property bool running: false
+    property bool workerReady: false
+    property string requestLine: ""
     property int pendingStep: 0
     property int pendingAbsolute: -1
     property bool queued: false
@@ -16,17 +19,47 @@ Process {
     signal levelRead(int percent)
     signal failed(string reason)
 
-    stdout: StdioCollector { id: result }
-    onExited: (code, status) => {
+    Process {
+        id: worker
+        command: ["/usr/bin/python3", Quickshell.shellDir + "/backlight.py", "--serve"]
+        stdinEnabled: true
+        Component.onCompleted: running = true
+        onStarted: {
+            backend.workerReady = true
+            if (backend.running)
+                write(backend.requestLine)
+        }
+        stdout: SplitParser { onRead: line => backend.finish(line) }
+        onExited: {
+            backend.workerReady = false
+            backend.finish("")
+        }
+    }
+
+    Timer {
+        id: replyTimeout
+        interval: 5000
+        onTriggered: {
+            if (worker.running)
+                worker.signal(9)
+            else
+                backend.finish("")
+        }
+    }
+
+    function finish(line: string): void {
+        if (!running)
+            return
+        replyTimeout.stop()
         try {
-            if (code !== 0 || status !== 0)
-                throw new Error("Backlight helper failed")
-            const response = JSON.parse(result.text)
+            const response = JSON.parse(line)
             if (response.error) {
                 backend.lastError = response.error
                 if (backend.runningNotify)
                     backend.failed(response.error)
             } else {
+                if (!Number.isInteger(response.percent) || response.percent < 0 || response.percent > 100)
+                    throw new Error("Invalid backlight reading")
                 backend.lastError = ""
                 backend.percent = response.percent
                 if (backend.runningNotify)
@@ -37,6 +70,7 @@ Process {
             if (backend.runningNotify)
                 backend.failed("unavailable")
         }
+        running = false
         if (queued)
             Qt.callLater(applyQueued)
     }
@@ -71,16 +105,21 @@ Process {
         lastError = ""
         if (pendingAbsolute >= 0) {
             runningNotify = false
-            command = ["/usr/bin/python3", Quickshell.shellDir + "/backlight.py", "--absolute", String(pendingAbsolute)]
+            requestLine = "absolute " + pendingAbsolute + "\n"
             pendingAbsolute = -1
             queued = pendingStep !== 0 || pendingNotify
         } else {
             runningNotify = pendingNotify
             pendingNotify = false
-            command = ["/usr/bin/python3", Quickshell.shellDir + "/backlight.py", String(pendingStep)]
+            requestLine = "step " + pendingStep + "\n"
             pendingStep = 0
             queued = false
         }
         running = true
+        replyTimeout.restart()
+        if (workerReady)
+            worker.write(requestLine)
+        else
+            worker.running = true
     }
 }

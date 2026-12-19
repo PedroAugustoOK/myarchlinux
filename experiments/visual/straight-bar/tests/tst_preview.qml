@@ -2049,8 +2049,9 @@ TestCase {
 
         osd.showBrightness(130)
         compare(osd.reading, "100%")
-        fuzzyCompare(handle.x + handle.width, track.width, 0.1)
+        tryVerify(() => Math.abs(handle.x + handle.width - track.width) <= 0.1)
         osd.showBrightness(50)
+        tryCompare(osd, "displayedPercentage", 50)
         fuzzyCompare(handle.x, (track.width - handle.width) / 2, 0.1)
         fuzzyCompare(fill.width, track.width / 2, 0.1)
         const originalTheme = Appearance.DesktopTheme.current
@@ -2079,6 +2080,35 @@ TestCase {
         wait(400)
         verify(osd.visible)
         tryCompare(osd, "visible", false)
+    }
+
+    function test_level_osd_motion_follows_latest_reading() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 320, height: 220 })
+        verify(preview)
+        const osd = findChild(preview, "levelOsd")
+        const previous = Appearance.ShellStyle.animationsEnabled
+        try {
+            Appearance.ShellStyle.animationsEnabled = true
+            osd.showVolume(30, false)
+            compare(osd.displayedPercentage, 30)
+            osd.showVolume(50, false)
+            compare(osd.reading, "50%")
+            verify(osd.displayedPercentage < 50)
+            osd.showVolume(25, false)
+            compare(osd.reading, "25%")
+            tryCompare(osd, "displayedPercentage", 25)
+            osd.showBrightness(80)
+            compare(osd.displayedPercentage, 80)
+            osd.showBrightness(90)
+            Appearance.ShellStyle.animationsEnabled = false
+            compare(osd.displayedPercentage, 90)
+            osd.showBrightness(70)
+            compare(osd.displayedPercentage, 70)
+        } finally {
+            Appearance.ShellStyle.animationsEnabled = previous
+        }
     }
 
     function test_calendar_data() {

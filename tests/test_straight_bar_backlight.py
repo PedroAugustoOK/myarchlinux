@@ -1,6 +1,8 @@
 """Verify backlight selection, clamping and failure without hardware writes."""
 
 import importlib.util
+import io
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -73,3 +75,19 @@ class StraightBarBacklightTest(unittest.TestCase):
 
     def test_unavailable_device(self):
         self.assertEqual(BACKLIGHT.update(self.root, 5), {"error": "unavailable"})
+
+    def test_stream_confirms_each_adjustment_and_survives_invalid_input(self):
+        device = self.device("display", "raw", 95, 100)
+
+        def write(argv, **_kwargs):
+            (device / "brightness").write_text(argv[-1])
+
+        requests = io.StringIO("step 5\nstep 5\ninvalid\nstep -5\nabsolute 40\nstep 0\n")
+        replies = io.StringIO()
+        with patch.object(BACKLIGHT.subprocess, "run", side_effect=write) as run:
+            BACKLIGHT.serve(self.root, requests, replies)
+        self.assertEqual([json.loads(line) for line in replies.getvalue().splitlines()], [
+            {"percent": 100}, {"percent": 100}, {"error": "unavailable"},
+            {"percent": 95}, {"percent": 40}, {"percent": 40},
+        ])
+        self.assertEqual(run.call_count, 3)

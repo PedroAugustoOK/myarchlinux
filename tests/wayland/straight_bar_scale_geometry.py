@@ -149,14 +149,16 @@ print(json.dumps({"entries": [{"keys": "SUPER + " + str(i),
         (visual / "straight-bar/backlight.py").write_text('''import json, os, pathlib, sys, time
 root = pathlib.Path(os.environ["XDG_RUNTIME_DIR"])
 state = root / "fake-brightness"
-value = int(state.read_text()) if state.exists() else 70
-time.sleep(0.12)
-if (root / "fake-brightness-fail").exists() and sys.argv[1] == "--absolute":
-    print(json.dumps({"error": "write-failed"}))
-else:
-    value = int(sys.argv[2]) if sys.argv[1] == "--absolute" else max(0, min(100, value + int(sys.argv[1])))
-    state.write_text(str(value))
-    print(json.dumps({"percent": value}))
+for line in sys.stdin:
+    operation, raw = line.split()
+    value = int(state.read_text()) if state.exists() else 70
+    time.sleep(0.12)
+    if (root / "fake-brightness-fail").exists() and operation == "absolute":
+        print(json.dumps({"error": "write-failed"}), flush=True)
+    else:
+        value = int(raw) if operation == "absolute" else max(0, min(100, value + int(raw)))
+        state.write_text(str(value))
+        print(json.dumps({"percent": value}), flush=True)
 ''')
         launcher.write_text(launcher.read_text().replace('    id: surface\n',
             '    id: surface\n    readonly property alias testLauncher: launcher\n', 1))
@@ -616,23 +618,24 @@ else:
             wait_for("private sampler reopened", lambda: json.loads(ipc("geometryTest", "resources")).get("cpu") == 24)
             assert ipc("panel", "toggle", "resources") == "true"
             print("resource sampler started, stopped and reopened with synthetic data", flush=True)
+            wait_for("media key socket", (base / "runtime" / f"myarch-level-{child_socket.name}.sock").is_socket)
             helper = visual / "hyprland/level_control.py"
             for action, value in (("volume-up", 100), ("volume-down", 0)):
                 ipc("geometryTest", "setAudio", str(value))
                 ipc("geometryTest", "hideOsd")
-                command("python3", str(helper), action)
+                command("python3", "-S", str(helper), action)
                 state = json.loads(ipc("geometryTest", "osd"))
                 assert state["showing"] and not state["brightness"] and state["percentage"] == value, state
             ipc("geometryTest", "setAudioAvailable", "false")
             ipc("geometryTest", "hideOsd")
-            command("python3", str(helper), "volume-up")
+            command("python3", "-S", str(helper), "volume-up")
             state = json.loads(ipc("geometryTest", "osd"))
             assert state["showing"] and state["error"], state
             ipc("geometryTest", "setAudioAvailable", "true")
             for action, value in (("brightness-up", 100), ("brightness-down", 0)):
                 (base / "runtime/fake-brightness").write_text(str(value))
                 ipc("geometryTest", "hideOsd")
-                command("python3", str(helper), action)
+                command("python3", "-S", str(helper), action)
                 wait_for("brightness OSD at boundary", lambda: next(
                     (state for state in [json.loads(ipc("geometryTest", "osd"))]
                      if state["showing"] and state["brightness"] and state["percentage"] == value), None))
