@@ -2,14 +2,18 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** Right-click toggle installed and reloaded; physical review pending.
-- **Next action** Confirm open, close and item switching with real tray apps; address any observed issue.
+- **Status** Right-click toggle installed and confirmed by the owner.
+- **Next action** Continue the owner's next requested tray improvement; check item switching or the animation switch if specifically needed.
 
 ## Owner instruction and authorization
 
 > bem melhor, agora famos fazer algumas melhorias:
 >
 > 1- Clicar bom o botão direito abre ou fecha o menu.
+
+Asked whether the first right-click opens and the second closes the menu, the
+owner answered **“Sim, funciona”**. This confirms the same-item physical
+interaction; it does not independently establish physical item switching.
 
 The owner confirmed the prior menu improvement. A right-click on an item with
 an open or pending menu should close or cancel it; a click on a different
@@ -142,8 +146,9 @@ other item and closing it through the actual bar. Direct handler checks covered
 a second request while loading, a nested submenu, and switching while pending
 and while visible. Guarded deployment and rollback passed in an isolated copy.
 The installed shell matches the reviewed source; Quickshell logged a successful
-reload and the bar and notification history remained available. Physical
-acceptance of the toggle remains open.
+reload and the bar and notification history remained available. The owner
+confirmed opening and closing the same real app menu by right-click; physical
+item switching remains unverified.
 
 The previous shell is retained at
 `/usr/local/share/myarchlinux/tray-menu-toggle-backups/shortcut-window-i_9xcsk8`.
