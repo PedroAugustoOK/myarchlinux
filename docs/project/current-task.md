@@ -1,4 +1,37 @@
-# Current task — ThinkPad wallpaper and brightness repair
+# Current task — Inline system tray design
+
+- **Round** `inline-system-tray-design`
+- **Comparison base** `28333ba` on local main; cached remote `b8840d2`.
+- **Status** Authorized for design and isolated preview.
+- **Next action** Implement and verify the bounded preview, then review the result.
+
+## Owner instruction and authorization
+
+> ache no repositório o "guia" de criação do design e temas do sistema, com eles vamos refazer o design do system tray para apps em segundo plano.
+>
+> Mas antes vamos definie como que vai funcionar.
+
+> vamos fazer assim:
+> Reformule a seta da bar atual, ao passar o mouse em cima ela expande e mostra is ícones.
+> botão direito abre o menu do aplicativo, e botão esquerdo leva ao aplicativo.
+
+> Concordo
+
+The owner agreed that an item providing only a menu opens that menu on left
+activation. Preserve the existing publication hold: keep commits local.
+
+## Plan
+
+Apply the design guide and tray evidence to a bounded inline tray preview.
+Show fixture icons on hover and keyboard focus, retain the expanded area over
+the icons and an open menu, and preserve identity as items update. Primary
+activation requests the app action or the menu for menu-only items; context
+activation requests the app's own menu. Account for empty and unavailable
+states, keyboard access and constrained bar width. Verify fixture interactions,
+geometry and the existing tray interfaces with isolated Qt tests. Record
+behavior and limits before any live deployment; do not publish remotely.
+
+# Previous round — ThinkPad wallpaper and brightness repair
 
 - **Round** `thinkpad-wallpaper-brightness`
 - **Comparison base** `de4890b` on local main; cached remote `b8840d2`.
