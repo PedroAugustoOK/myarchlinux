@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** Accent-motion follow-up installed and reloaded under the local publication hold; owner review pending.
-- **Next action** Review the speed and accent trail on the physical display, and confirm the animation switch.
+- **Status** Accent-motion follow-up installed; the owner did not notice a difference.
+- **Next action** Measure how compositor fading and asynchronous entries affect the actual tray menu transition, then refine its visibility and retest.
 
 ## Owner instruction and authorization
 
@@ -14,6 +14,14 @@
 > pense e implemente as novas animações.
 
 > as animações são lentas, exageradas e sem personalidades. Tem como fazer algo rápido e com cores? Não sei dizer, mas podemos deixar uma rastro bem rápido da cor do tema ativo.
+
+After deployment, the owner answered **“Não notei diferença.”** and confirmed
+the tested surface is the application icon's right-click menu. Inspect the
+real surface timing and opacity in an isolated compositor before adjusting the
+effect. The compositor's existing layer fade and asynchronous entry loading
+could mask the shorter QML trail; these are hypotheses, not verified causes.
+Preserve the shared off switch, input behavior, theme colors and personal
+configuration, and verify recovery before deployment.
 
 The owner subsequently answered **“O menu ainda precisa melhorar”** when
 asked about the installed app menu and animation switch. The specific visual
