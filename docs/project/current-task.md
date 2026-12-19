@@ -1,4 +1,29 @@
-# Current task — Responsive volume and brightness OSD
+# Current task — Held volume and brightness keys
+
+- **Round** `media-key-hold-delay`
+- **Comparison base** `32ab90e` on `main`.
+- **Status** Authorized by the owner's feedback and standing project authorization.
+- **Next action** Validate a shorter delay on the four volume and brightness keys in private Hyprland before reversible deployment.
+
+> Clicando sem parar ficou bem mais reponsível mesmo, mas segurando segue um pouco lento.
+> Essas mudanças são aceitaveis em qualquer hardware certo?
+
+The owner confirmed faster taps and reported that holding still feels slow.
+The active Hyprland session reports a 600 ms repeat delay and 25 repeats
+per second. Hyprland 0.57.2 gives repeating compositor shortcuts the
+keyboard's delay, and it exposes a nonblocking Lua timer and a query for
+the compositor's pressed key state.
+
+Tune the initial hold delay for volume and brightness. Preserve ordinary
+typing, single taps and the prior level transport and device handling.
+Use the compositor's pressed state to stop on release and on loss of the
+keyboard. Keep native repeat as a fallback where the required Lua API is
+absent. Verify injected tap, hold, release, disconnect, quick reversal and
+ordinary key repeat in private Wayland. Verify the installed configuration
+and record which portability claims the legacy fallback, backend fixtures
+and ThinkPad evidence support.
+
+# Previous round — Responsive volume and brightness OSD
 
 - **Round** `responsive-level-osd`
 - **Comparison base** `070e31d` on `main`.
