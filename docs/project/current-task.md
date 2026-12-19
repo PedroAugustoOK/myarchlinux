@@ -2,10 +2,22 @@
 
 - **Round** `notification-banner-refinement`
 - **Comparison base** `513a42c` on `main`.
-- **Status** Implemented, installed and technically reviewed. Real incoming mail remains for physical review.
+- **Status** Original refinement installed and reviewed. Five-second follow-up authorized.
 - **Plan** `e7df1ae`.
 - **Delivery** `16596db`.
-- **Next action** Review the next real browser email and its right-click destination. Resume from any specific sender whose payload or destination still needs work.
+- **Next action** Apply and verify the five-second banner duration, then review the next real browser email and its right-click destination.
+
+## Five-second duration follow-up
+
+> aumente o tempo de notificação para 5 segundos
+
+The request authorizes changing the application banner timeout to five
+seconds from comparison base `b4ebd7f` on `main`. Preserve hover pause and
+resume, dismissal, source grouping and notification history semantics.
+Update the timing assertions and behavior guide, verify in private D-Bus
+and Wayland, then back up and deploy the live timer component.
+
+## Original refinement
 
 > vamos refinar as notificações.
 > Atualmente precisamos de melhorias no texto e tamanho das notificações.
