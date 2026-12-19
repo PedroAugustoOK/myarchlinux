@@ -1,4 +1,27 @@
-# Current task — Touchpad, launcher icons and level feedback
+# Current task — Responsive volume and brightness OSD
+
+- **Round** `responsive-level-osd`
+- **Comparison base** `070e31d` on `main`.
+- **Status** Authorized by the owner's feedback and standing project authorization.
+- **Next action** Reduce the input-to-feedback delay, then compare the actual shortcut path and repeated updates against the installed baseline.
+
+> atualmente os OSD de volume e brilho não parecem fluídos e responsivos o suficientes.
+
+Measure the command path separately from the Wayland frame. Reduce startup
+overhead for media key requests and serialized backlight updates where
+measurement justifies it. Retain the established shortcut fallback,
+confirmed backlight readings, five-point adjustments, limits, and feedback
+for unavailable devices. Scope transport changes to the OSD media keys.
+
+Show the first reading directly. Let the fill and handle move together
+on repeated adjustments while the number updates immediately. Retarget
+short motion on reversal and follow the shared animation preference.
+Keep the click-through geometry, both corner styles and current timeouts.
+Exercise tap, repeat, direction changes, unavailable controls, shell
+fallback and timeout in isolation. Compare available live measurements,
+verify the installed shell and keep a rollback snapshot.
+
+# Previous round — Touchpad, launcher icons and level feedback
 
 - **Round** `touchpad-launcher-level-feedback`
 - **Comparison base** `63c4043` on `main`.
