@@ -327,7 +327,7 @@ Popup {
                     textColor: enabled ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
                     glyphColor: enabled ? DesktopTheme.colors.accent : DesktopTheme.colors.muted
                     trailingColor: enabled && entryRow.modelData.children ? DesktopTheme.colors.accent
-                        : selected ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
+                        : outlineFocused ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
                     trailing: entryRow.modelData.target === "animations"
                         ? (menu.animationsBusy ? qsTr("Aplicando…") : menu.animationsError ? qsTr("Falhou")
                            : ShellStyle.animationsEnabled ? qsTr("Ativadas") : qsTr("Desativadas"))
@@ -340,9 +340,7 @@ Popup {
                         : menu.showPreviewShortcuts || menu.packageTargets.includes(entryRow.modelData.target)
                         ? entryRow.modelData.shortcut ?? "" : ""
                     trailingPixelSize: entryRow.modelData.children ? ShellStyle.iconSize : ShellStyle.captionSize
-                    selected: enabled && entryRow.ListView.isCurrentItem
-                    emphasizeSelection: true
-                    outlineFocused: list.activeFocus && selected
+                    outlineFocused: enabled && list.activeFocus && entryRow.ListView.isCurrentItem
                     focusPolicy: Qt.NoFocus
                     Accessible.role: Accessible.MenuItem
                     Accessible.description: entryRow.modelData.target === "animations"

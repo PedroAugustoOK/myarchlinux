@@ -2,8 +2,8 @@
 
 - **Round** `menu-focus-and-selection`
 - **Comparison base** `ebc8edd` on local main.
-- **Status** Authorized under the local publication hold.
-- **Next action** Separate focus, hover and applied selection in the shared controls and audit the dedicated menu delegates.
+- **Status** Installed and verified under the local publication hold.
+- **Next action** Continue from the installed menu styling and record any further physical feedback.
 
 > algo que temos que rever em todos sistema é a ação de passar entre as opções de qualquer menu, a primeira é a selecionada e a segunda é a opção em foco no momento, as cores podem confundir, precisamos dar uma atenção a mais para esse detalhe.
 
@@ -17,6 +17,40 @@ distinction to shared rows, command menus, tray menus and appearance
 options. Preserve real checked states, disabled actions, and keyboard and
 pointer activation. Verify the shared palette, compact geometry, keyboard
 cancel and confirm, and deploy with guarded recovery.
+
+The shared picker now paints the active value with a check and selection
+fill. The keyboard cursor gets an outline in the theme's foreground color.
+On Qt 6.12, the pointer can hover independently without moving that cursor.
+Older versions use the combo box's native hover behavior and still keep the
+applied value distinct. Escape closes the popup without applying the
+highlighted choice. [Qt ComboBox reference](https://doc.qt.io/qt-6.12/qml-qtquick-controls-combobox.html)
+
+The shared row keeps applied marks and uses the new outline for focus. The
+Arch, capture, session, recording, launcher and tray command lists give
+keyboard navigation an outline without implying a checked action. The
+appearance and package lists distinguish applied or marked items from the
+cursor. Selected days, monitors and power profiles retain their state cues
+alongside the neutral focus outline.
+
+The Qt suite passed 135 cases and the surface matrix passed 26, covering
+six themes, both corner styles and two widths. The Volume regression case
+moved the keyboard cursor and pointer independently, checked the applied
+marker and colors, cancelled, reopened and committed the other choice.
+A private Wayland probe repeated the keyboard path with synthetic audio,
+and a captured frame was visually reviewed. The deployment and guarded
+rollback passed on a disposable copy. All 14 live files matched the reviewed
+versions. The watcher did not reload, so the shell was restarted through
+Hyprland with recording idle and notifications clear. Notification history
+remained available, and the live Volume and Arch menu opened and closed.
+The first live Volume opening after restart resized from 103 to 337 px.
+The repeated opening held 337 px. That separate sizing behavior was observed
+during verification and was outside this styling round.
+
+The previous shell is retained at
+`/usr/local/share/myarchlinux/menu-focus-backups/shortcut-window-zgwl7ei7`.
+After checking for later changes, restore it with
+`sudo python tools/deploy-menu-focus.py --rollback /usr/local/share/myarchlinux/menu-focus-backups/shortcut-window-zgwl7ei7`.
+Verify the shell reload and state separately.
 
 # Previous round — Monitor, calendar and battery refinements
 

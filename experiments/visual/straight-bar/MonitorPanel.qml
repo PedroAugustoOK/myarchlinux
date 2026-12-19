@@ -371,7 +371,8 @@ Popup {
                                 background: Rectangle {
                                     color: screenTile.selected ? DesktopTheme.colors.selected
                                         : screenTile.hovered ? DesktopTheme.colors.raised : "transparent"
-                                    border.color: panel.accent
+                                    radius: ShellStyle.controlRadius
+                                    border.color: ShellStyle.menuFocusInk
                                     border.width: screenTile.activeFocus ? ShellStyle.focusStroke : 0
                                 }
 

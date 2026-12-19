@@ -382,7 +382,7 @@ Popup {
                                 color: "transparent"
                                 radius: card.radius
                                 border.width: tile.selected ? ShellStyle.focusStroke : tile.hovered ? 1 : 0
-                                border.color: tile.selected ? panel.accent : panel.secondary
+                                border.color: tile.selected ? ShellStyle.menuFocusInk : panel.secondary
                             }
                         }
                     }

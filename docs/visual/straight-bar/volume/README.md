@@ -10,8 +10,9 @@ collapsed **Aplicativos** section.
 
 The redesign aligns the output and microphone controls, keeps the last level
 visible during mute, and gives longer app names a full caption above the
-slider. In a device picker the currently applied device keeps its marker
-while the keyboard moves through possible choices. The panel initially focuses
+slider. The device in use keeps its check and theme selection fill while a
+neutral outline follows the keyboard cursor. Pointer hover uses a quiet fill.
+Escape closes the picker with the same applied device. The panel initially focuses
 the output slider when available, with input and device-picker fallbacks.
 The fixed header and focus-aware scroll area keep controls usable on a
 compact viewport.

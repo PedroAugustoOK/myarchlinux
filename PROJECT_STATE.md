@@ -6,7 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [panel refinement round](docs/project/current-task.md) is installed.
+The [menu focus round](docs/project/current-task.md) is installed.
+Applied values, keyboard focus and pointer hover have separate cues in
+the shell pickers and revised menus. The Volume path passed with a real
+Wayland surface and disposable audio data.
+
+The [panel refinement round](docs/project/current-task.md#previous-round--monitor-calendar-and-battery-refinements) is installed.
 Monitors keeps a stable opening size in live sampling. The calendar
 selection follows the chosen geometry and the battery panel fits its
 visible content. Private Qt and Wayland scale checks passed.

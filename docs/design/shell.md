@@ -11,7 +11,7 @@ records the accepted family.
 | Typography | Use IBM Plex Mono for redesigned shell text, with the approved Sans fallback. Start with 14 logical px for actions and results, 12 for supporting text, and 17 for headings. Use weight to distinguish the primary line. Preserve application artwork and interface glyphs as separate roles. Use tabular figures for the clock. |
 | Frame and alignment | Use the shared themed frame, 16 px panel inset and 12 px compact inset where space requires it. Follow the selected Sharp or Rounded geometry through the shared controls. Start with an 8 px inline gap. Align search and results on the same text rail. Keep frequent controls in stable positions when the body changes or scrolls. |
 | Rows and inputs | Use 44 px for a reference search input or a two-line row, and 40 px in the compact layout. Keep the primary control reachable at short heights. Wrap or reword long visible labels when it improves identification, and retain the full accessible name. Secondary captions should help the user distinguish items or decide what to do. |
-| Focus, selection and hover | Use a 2 px outline for keyboard focus. Mark selection or the open panel with a tint and a leading or lower line. Give hover a quieter tint and preserve the current selection. Evaluate text and glyphs against the surfaces on which they actually render. |
+| Focus, selection and hover | Use a neutral 2 px outline for the keyboard cursor. An applied choice gets the theme's selection fill and a check or existing state marker. A command in focus only needs the outline. Hover uses a quiet fill and leaves applied choices visible. Show both cues when the applied row also has focus. Evaluate text and glyphs against the surfaces on which they actually render. |
 | Feedback | Use readable text for empty, loading, busy and error states. Keep entered data and restore focus when recovery is possible. Put the action by the state it resolves, as with guest sign-in. Pair the semantic warning or error role with a message or symbol. Keep a primary button label legible on its active, hovered and pressed surfaces. |
 | Keyboard and data | Give every visible action a keyboard path, predictable initial focus, and a way back. Preserve selection by stable ID and restore focus after returning from details. Render catalog and network labels as plain text. |
 
@@ -25,8 +25,8 @@ Use a transparent layer background for the floating bar so the wallpaper
 shows through its rounded corners. Round both the track and thumb of radio
 switches, and inset bar selection marks within their rounded fills.
 The [selected-row contrast review](../visual/straight-bar/contrast-review.md)
-uses foreground for small text on selection fills and accent for focus and
-selection markers.
+uses foreground for small text on selection fills. The menu focus outline
+also uses foreground while state markers may retain the accent.
 The [launcher](../visual/straight-bar/launcher/README.md) and
 [bar and Wi-Fi](../visual/straight-bar/bar-and-wifi/README.md) show how the
 same selection and focus rules fit different surfaces.

@@ -223,10 +223,10 @@ Popup {
                     }
 
                     background: Rectangle {
-                        color: row.selected ? DesktopTheme.colors.selected
-                            : row.down || row.hovered ? DesktopTheme.colors.tile : "transparent"
+                        radius: ShellStyle.controlRadius
+                        color: row.enabled && (row.down || row.hovered) ? DesktopTheme.colors.tile : "transparent"
                         border.width: list.activeFocus && row.selected ? ShellStyle.focusStroke : 0
-                        border.color: DesktopTheme.colors.accent
+                        border.color: ShellStyle.menuFocusInk
                     }
                     contentItem: RowLayout {
                         spacing: ShellStyle.inlineGap

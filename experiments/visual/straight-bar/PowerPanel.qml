@@ -322,7 +322,7 @@ Popup {
                                     radius: Math.max(0, ShellStyle.controlRadius - 2)
                                     color: modeButton.modelData === panel.info.profile ? DesktopTheme.colors.selected
                                         : modeButton.hovered ? DesktopTheme.colors.frame : "transparent"
-                                    border.color: DesktopTheme.colors.accent
+                                    border.color: ShellStyle.menuFocusInk
                                     border.width: modeButton.activeFocus ? ShellStyle.focusStroke : 0
 
                                     Rectangle {

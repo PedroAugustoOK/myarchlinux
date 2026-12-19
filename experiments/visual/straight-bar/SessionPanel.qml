@@ -197,8 +197,6 @@ Popup {
                             trailingColor: DesktopTheme.colors.muted
                             trailingPixelSize: ShellStyle.captionSize
                             Accessible.description: trailing
-                            selected: activeFocus
-                            emphasizeSelection: true
                             onActiveFocusChanged: if (activeFocus) panel.focusedActionIndex = entry.index
                             Keys.onUpPressed: panel.focusAction(entry.index - 1, -1)
                             Keys.onDownPressed: panel.focusAction(entry.index + 1, 1)
@@ -251,7 +249,6 @@ Popup {
                     fontFamily: panel.fontFamily
                     text: qsTr("Cancelar")
                     textAlignment: Text.AlignHCenter
-                    selected: activeFocus
                     Keys.onRightPressed: if (confirmButton.enabled) confirmButton.forceActiveFocus()
                     Keys.onLeftPressed: panel.finishConfirmation(false)
                     Keys.onReturnPressed: panel.finishConfirmation(false)

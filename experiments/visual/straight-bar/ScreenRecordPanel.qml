@@ -109,9 +109,7 @@ Popup {
                 height: panel.compact ? ShellStyle.compactMenuRowHeight : ShellStyle.menuRowHeight
                 fontFamily: panel.fontFamily
                 text: modelData.label
-                selected: ListView.isCurrentItem
-                emphasizeSelection: true
-                outlineFocused: choices.activeFocus && selected
+                outlineFocused: choices.activeFocus && ListView.isCurrentItem
                 focusPolicy: Qt.NoFocus
                 onClicked: panel.selectAudio(index)
             }

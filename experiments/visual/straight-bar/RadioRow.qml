@@ -24,7 +24,7 @@ Button {
     property bool emphasizeSelection: false
     property bool showFocusOutline: true
     property bool outlineFocused: activeFocus
-    property color focusOutlineColor: primaryAction ? DesktopTheme.colors.frame : DesktopTheme.colors.accent
+    property color focusOutlineColor: primaryAction ? DesktopTheme.colors.frame : ShellStyle.menuFocusInk
     property color detailColor: selected ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
     property color textColor: primaryAction ? DesktopTheme.colors.frame : DesktopTheme.colors.foreground
     property color trailingColor: DesktopTheme.colors.accent

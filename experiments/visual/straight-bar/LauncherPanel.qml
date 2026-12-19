@@ -279,16 +279,9 @@ Popup {
 
                     background: Rectangle {
                         radius: ShellStyle.controlRadius
-                        color: result.selected ? DesktopTheme.colors.selected
-                            : result.hovered ? DesktopTheme.colors.tile : "transparent"
-                        Rectangle {
-                            visible: result.selected
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: ShellStyle.focusStroke
-                            height: parent.height - 2 * ShellStyle.controlRadius
-                            radius: Math.min(ShellStyle.controlRadius, width / 2)
-                            color: DesktopTheme.colors.accent
-                        }
+                        color: result.hovered ? DesktopTheme.colors.tile : "transparent"
+                        border.width: result.selected && search.activeFocus ? ShellStyle.focusStroke : 0
+                        border.color: ShellStyle.menuFocusInk
                     }
 
                     contentItem: Item {
@@ -357,7 +350,7 @@ Popup {
                             anchors.rightMargin: ShellStyle.rowInset
                             anchors.verticalCenter: parent.verticalCenter
                             text: "↵"
-                            color: DesktopTheme.colors.accent
+                            color: ShellStyle.menuFocusInk
                             font.family: launcher.fontFamily
                             font.pixelSize: ShellStyle.textSize
                             visible: result.selected && !launcher.activating

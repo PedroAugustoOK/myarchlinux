@@ -26,7 +26,10 @@ below refer to the Galaxy Book2.
 
 ## Defect register
 
-The [panel refinement pass](docs/project/current-task.md) fixed the Monitors
+The [menu focus pass](docs/project/current-task.md) is installed. The applied
+value uses a check or state marker and the keyboard cursor uses its own outline.
+
+The [panel refinement pass](docs/project/current-task.md#previous-round--monitor-calendar-and-battery-refinements) fixed the Monitors
 opening resize, refined the calendar selection and removed the battery
 panel's unused vertical space. All three changes are installed.
 

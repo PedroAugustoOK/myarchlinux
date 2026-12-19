@@ -494,17 +494,10 @@ Popup {
                         }
 
                         background: Rectangle {
-                            color: row.selected ? DesktopTheme.colors.selected : row.hovered ? DesktopTheme.colors.tile : "transparent"
+                            color: row.marked ? DesktopTheme.colors.selected : row.hovered ? DesktopTheme.colors.tile : "transparent"
                             radius: Math.min(8, DesktopTheme.windowRadius)
-                            Rectangle {
-                                visible: row.selected && !panel.detailKeys && !panel.recipeVisible
-                                anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 2
-                                height: parent.height - 11
-                                color: panel.accent
-                                radius: Math.min(1, DesktopTheme.windowRadius)
-                            }
+                            border.width: row.selected && !panel.detailKeys && !panel.recipeVisible ? ShellStyle.focusStroke : 0
+                            border.color: ShellStyle.menuFocusInk
                         }
 
                         contentItem: RowLayout {
@@ -552,7 +545,7 @@ Popup {
                                 text: panel.flatpakSource && row.modelData.branch !== "stable"
                                     ? row.modelData.branch : row.modelData.repository
                                 Layout.maximumWidth: 78
-                                color: row.selected ? panel.foreground : panel.secondary
+                                color: row.marked || row.selected ? panel.foreground : panel.secondary
                                 elide: Text.ElideRight
                                 font.pixelSize: 11
                             }

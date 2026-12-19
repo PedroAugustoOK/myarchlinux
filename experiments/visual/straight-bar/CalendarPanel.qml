@@ -226,7 +226,7 @@ Popup {
                             background: Rectangle {
                                 color: cell.selected ? DesktopTheme.colors.selected : cell.hovered ? DesktopTheme.colors.tile : "transparent"
                                 radius: ShellStyle.controlRadius
-                                border.color: panel.accent
+                                border.color: ShellStyle.menuFocusInk
                                 border.width: cell.activeFocus ? ShellStyle.focusStroke : 0
                             }
 

@@ -191,6 +191,7 @@ Popup {
                 readonly property bool separator: !!modelData?.isSeparator
                 readonly property bool available: panel.available(modelData)
                 readonly property bool checkable: modelData?.buttonType === panel.checkBoxType || modelData?.buttonType === panel.radioType
+                readonly property bool applied: checkable && modelData?.checkState === Qt.Checked
                 width: list.width
                 height: separator ? 13 : Math.max(36, label.implicitHeight + 12)
                 objectName: "trayMenuEntry-" + index
@@ -199,18 +200,18 @@ Popup {
                 Accessible.name: modelData?.text || ""
                 Accessible.description: !available ? qsTr("Indisponível") : modelData?.hasChildren ? qsTr("Submenu") : ""
                 Accessible.checkable: checkable
-                Accessible.checked: modelData?.checkState === Qt.Checked
+                Accessible.checked: applied
                 Rectangle {
                     visible: !row.separator
                     anchors.fill: parent
-                    color: rowHover.hovered || (list?.activeFocus && panel.selectedEntry === row.modelData)
-                        ? DesktopTheme.colors.selected : "transparent"
+                    color: row.applied ? DesktopTheme.colors.selected
+                        : row.available && rowHover.hovered ? DesktopTheme.colors.tile : "transparent"
                     radius: ShellStyle.controlRadius
                     Behavior on color { enabled: ShellStyle.animationsEnabled; ColorAnimation { duration: 65 } }
                     Rectangle {
                         visible: list?.activeFocus && panel.selectedEntry === row.modelData
                         anchors.fill: parent; color: "transparent"
-                        border.width: ShellStyle.focusStroke; border.color: DesktopTheme.colors.accent
+                        border.width: ShellStyle.focusStroke; border.color: ShellStyle.menuFocusInk
                         radius: ShellStyle.controlRadius
                     }
                 }

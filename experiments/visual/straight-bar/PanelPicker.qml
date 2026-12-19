@@ -27,12 +27,17 @@ ComboBox {
     palette.text: picker.foreground
     palette.highlight: DesktopTheme.colors.border
     palette.highlightedText: picker.foreground
+    Component.onCompleted: {
+        // Qt 6.12 lets hover and the keyboard cursor move independently.
+        if ("highlightOnHover" in picker)
+            picker.highlightOnHover = false
+    }
 
     background: Rectangle {
         radius: ShellStyle.controlRadius
         color: picker.filled ? DesktopTheme.colors.tile : "transparent"
-        border.width: picker.activeFocus ? ShellStyle.focusStroke : 0
-        border.color: picker.accent
+        border.width: picker.activeFocus && !picker.popup.visible ? ShellStyle.focusStroke : 0
+        border.color: ShellStyle.menuFocusInk
 
         Rectangle {
             anchors.bottom: parent.bottom
@@ -71,44 +76,46 @@ ComboBox {
 
         width: picker.popup.availableWidth
         implicitHeight: picker.markSelection ? ShellStyle.menuRowHeight : 30
-        Binding on leftPadding {
-            when: picker.markSelection
-            value: ShellStyle.rowInset + 4
-        }
+        leftPadding: ShellStyle.rowInset
+        rightPadding: ShellStyle.rowInset
+        hoverEnabled: true
         text: modelData
         font: picker.font
         highlighted: picker.highlightedIndex === index
+        Accessible.role: Accessible.RadioButton
+        Accessible.checkable: true
+        Accessible.checked: applied
+        Accessible.name: modelData
 
-        contentItem: Text {
-            text: option.text
-            textFormat: Text.PlainText
-            font: option.font
-            color: picker.foreground
-            elide: Text.ElideRight
-            verticalAlignment: Text.AlignVCenter
+        contentItem: RowLayout {
+            spacing: ShellStyle.inlineGap
+            Text {
+                Layout.fillWidth: true
+                text: option.text
+                textFormat: Text.PlainText
+                font: option.font
+                color: picker.foreground
+                elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
+            }
+            Text {
+                objectName: "pickerAppliedMark"
+                Layout.preferredWidth: ShellStyle.captionSize
+                opacity: option.applied ? 1 : 0
+                Accessible.ignored: true
+                text: "✓"
+                horizontalAlignment: Text.AlignHCenter
+                font: option.font
+                color: picker.foreground
+            }
         }
 
         background: Rectangle {
             radius: ShellStyle.controlRadius
-            color: {
-                if (option.highlighted || (picker.markSelection && option.applied))
-                    return DesktopTheme.colors.selected
-                if (option.hovered)
-                    return picker.markSelection ? DesktopTheme.colors.tile : DesktopTheme.colors.selected
-                return "transparent"
-            }
-            border.color: picker.accent
-            border.width: picker.markSelection && option.highlighted ? ShellStyle.focusStroke : 0
-
-            Rectangle {
-                anchors.left: parent.left
-                anchors.leftMargin: 2 * ShellStyle.focusStroke
-                anchors.verticalCenter: parent.verticalCenter
-                width: ShellStyle.focusStroke
-                height: parent.height - 2 * ShellStyle.rowInset
-                color: picker.accent
-                visible: picker.markSelection && option.applied
-            }
+            color: option.applied ? DesktopTheme.colors.selected
+                : option.hovered ? DesktopTheme.colors.tile : "transparent"
+            border.color: ShellStyle.menuFocusInk
+            border.width: option.highlighted ? ShellStyle.focusStroke : 0
         }
     }
 
