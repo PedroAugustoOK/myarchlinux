@@ -19,6 +19,12 @@ No icon claims a connection or a reading when the adapter does not supply one.
 
 ## Status tray refinement
 
+The inline tray motion pass uses a short width transition, a rotating arrow
+and subtle hover, press and open-menu feedback derived from bar foreground
+colors. The application icon remains unchanged. The selection mark follows
+the item whose menu is open. The [active round](../../project/current-task.md)
+records verification and installation status.
+
 ### Inline tray design candidate
 
 The [native integration round](../../project/current-task.md#current-task--install-inline-system-tray)

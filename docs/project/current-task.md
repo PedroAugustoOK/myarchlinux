@@ -2,8 +2,8 @@
 
 - **Round** `inline-tray-motion-refinement`
 - **Comparison base** `cb34fbd` on local main; cached remote `b8840d2`.
-- **Status** Authorized; plan prepared locally under the publication hold.
-- **Next action** Refine the live tray's disclosure motion and controls, then validate and deploy reversibly.
+- **Status** Installed and running; owner review of the physical motion pending.
+- **Next action** Review the physical motion and address any owner feedback; correct the separate launcher scale-test assumption in a later bounded round.
 
 ## Owner instruction and authorization
 
@@ -23,6 +23,52 @@ palette and corners. Exercise timing, pointer handoff, geometry, keyboard,
 menu and removal in isolation, including private Wayland as appropriate.
 Compare the installed file with the reviewed base, preserve a snapshot,
 deploy the minimal reviewed change and verify the live bar and recovery.
+
+## Result, verification and recovery
+
+The tray now expands and collapses over 180 ms with an eased width change,
+fades its icon strip, rotates the disclosure arrow and uses subtle themed
+hover, press and open-menu feedback. The current app icon retains its own
+colors. The existing activation, context-menu and drawer paths are retained.
+An isolated fixture exercised expansion reversal, menu ownership, geometry,
+scrolling and pointer and keyboard interactions. A private Labwc and D-Bus
+fixture received a primary activation and opened its native menu after the
+change. The icon theme in that private environment lacked the fixture icon.
+
+`python -m unittest discover -s tests -v` passed 188 tests in 198.177 seconds,
+with three external Minflair skips; the straight-bar suite had 113 Qt passes.
+The private scale probe checked 18 panels and the launcher at scales 1, 1.25
+and 1.5, but its scale-2 launcher fixed-height assertion failed. An isolated
+`2e23a1d` baseline produced the identical failure: at 960×540 the launcher
+was 512×472. A diagnostic copy relaxing only that equality to permit a
+shorter, bounded launcher completed scales 1, 1.25, 1.5 and 2 and the
+rotated-output check. It does not turn the original test into a pass.
+
+The installed `InlineTray.qml` matches the reviewed SHA-256. The old shell
+snapshot is `/usr/local/share/myarchlinux/inline-tray-motion-backups/shortcut-window-ksfohn4l`.
+The atomic exchange did not trigger a confirmed second Quickshell reload;
+touching and rewriting the same byte on the watched snapshot did not change
+that. A SIGUSR1 experiment terminated a disposable Quickshell process, so it
+was not sent to the live instance. With zero active notifications and five
+stored history entries, the old shell was stopped. A detached direct launch
+did not persist, so a transient user service restored the bar; that service
+was stopped and the normal Hyprland Lua `hl.exec_cmd` launch restored the
+usual compositor parent. A legacy dispatch attempt failed before the Lua
+launch. The final shell started successfully, the 1516×34 bar and existing
+tray item were present, theme IPC had no error and all five history entries
+were restored. Physical appearance and interaction need owner review.
+
+The deployment helper is `tools/deploy-tray-motion.py`. To restore, compare
+the current installation and snapshot, then run:
+
+```sh
+sudo python tools/deploy-tray-motion.py --rollback /usr/local/share/myarchlinux/inline-tray-motion-backups/shortcut-window-ksfohn4l
+```
+
+It rejects changed target or other snapshot files and retains the displaced
+shell. Automatic reload after an exchange must be verified separately; use
+the normal compositor launch path and preserve notification state if restart
+is required. Deployment and rollback safeguards passed with disposable files.
 
 # Previous round — Install inline system tray
 

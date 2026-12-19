@@ -6,10 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The inline tray [integration round](docs/project/current-task.md) connects
-app icons and native menus to the bar and passed isolated checks. The reviewed
-files are installed and Quickshell reloaded successfully. The owner confirmed
-hover and both mouse buttons with a real tray application.
+The [inline tray motion round](docs/project/current-task.md) adds restrained
+disclosure animation and themed interaction feedback. It is installed and
+the bar has restarted successfully; physical motion review remains open. The
+owner confirmed hover and both mouse buttons in the preceding integration.
+The unmodified scale probe's launcher height assertion fails at scale 2 on
+both the prior and current revisions; the bounded diagnostic reached rotation.
 
 The owner confirmed the previously requested shortcuts work, that wallpapers
 now appear, and that brightness works with Fn after toggling Fn Lock. The

@@ -18,7 +18,7 @@ FocusScope {
     property string selectedId: ""
     property var selectedItem: null
     readonly property bool expanded: !dismissed && (pointer.hovered || activeFocus || menuOpen || closeDelay.running)
-    readonly property real viewportWidth: expanded ? Math.max(0, Math.min(items.length * cellWidth, maximumWidth - arrowWidth)) : 0
+    property real viewportWidth: expanded ? Math.max(0, Math.min(items.length * cellWidth, maximumWidth - arrowWidth)) : 0
     signal activateRequested(var item)
     signal menuRequested(var item, Item anchor)
     signal arrowRequested()
@@ -31,6 +31,10 @@ FocusScope {
     Accessible.role: Accessible.ToolBar
     Accessible.name: qsTr("Aplicativos na bandeja")
     Accessible.description: items.length ? qsTr("%1 aplicativos").arg(items.length) : qsTr("Nenhum aplicativo na bandeja")
+
+    Behavior on viewportWidth {
+        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+    }
 
     function indexForId(id) {
         const matches = items.filter(item => item.id === id)
@@ -112,6 +116,8 @@ FocusScope {
         anchors.left: parent.left
         width: tray.viewportWidth
         height: parent.height
+        opacity: tray.expanded ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
         orientation: ListView.Horizontal
         boundsBehavior: Flickable.StopAtBounds
         clip: true
@@ -128,6 +134,7 @@ FocusScope {
             id: app
             required property var modelData
             required property int index
+            readonly property bool menuActive: tray.menuOpen && tray.selectedIndex() === index
             objectName: "inlineTrayItem-" + modelData.id
             width: tray.cellWidth
             height: tray.height
@@ -142,9 +149,22 @@ FocusScope {
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 2
-                color: appHover.hovered ? Qt.rgba(tray.focusColor.r, tray.focusColor.g, tray.focusColor.b, 0.08) : "transparent"
+                color: appTap.pressed || app.menuActive
+                    ? Qt.rgba(tray.focusColor.r, tray.focusColor.g, tray.focusColor.b, 0.14)
+                    : appHover.hovered ? Qt.rgba(tray.focusColor.r, tray.focusColor.g, tray.focusColor.b, 0.08) : "transparent"
+                radius: ShellStyle.controlRadius
+                Behavior on color { ColorAnimation { duration: 120 } }
                 border.width: tray.activeFocus && tray.selectedIndex() === app.index ? 2 : 0
                 border.color: tray.focusColor
+            }
+            Rectangle {
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottomMargin: 3
+                width: 12; height: 2
+                color: tray.focusColor
+                opacity: app.menuActive ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 120 } }
             }
             Image {
                 id: icon
@@ -168,6 +188,7 @@ FocusScope {
                 onHoveredChanged: tray.hoverItemChanged(app, hovered)
             }
             TapHandler {
+                id: appTap
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onTapped: (point, button) => tray.invoke(app.modelData, button === Qt.RightButton, app)
             }
@@ -179,20 +200,33 @@ FocusScope {
         anchors.right: parent.right
         width: tray.arrowWidth
         height: parent.height
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 2
+            radius: ShellStyle.controlRadius
+            color: arrowHover.hovered || tray.menuOpen
+                ? Qt.rgba(tray.focusColor.r, tray.focusColor.g, tray.focusColor.b, 0.08) : "transparent"
+            Behavior on color { ColorAnimation { duration: 120 } }
+        }
         Text {
             anchors.centerIn: parent
-            text: tray.expanded ? "›" : "‹"
+            text: "‹"
             color: DesktopTheme.colors.barText
             font.family: ShellStyle.monoFamily
             font.pixelSize: 19
+            rotation: tray.expanded ? 180 : 0
+            Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         }
         Rectangle {
             anchors.right: parent.right; anchors.bottom: parent.bottom
             anchors.rightMargin: 3; anchors.bottomMargin: 6
             width: 4; height: 4; radius: 2
-            visible: tray.items.length > 0
+            visible: tray.items.length > 0 || opacity > 0
+            opacity: tray.items.length > 0 && !tray.expanded ? 1 : 0
             color: tray.focusColor
+            Behavior on opacity { NumberAnimation { duration: 120 } }
         }
+        HoverHandler { id: arrowHover }
         TapHandler {
             onTapped: {
                 if (tray.arrowOpensPanel) tray.arrowRequested()

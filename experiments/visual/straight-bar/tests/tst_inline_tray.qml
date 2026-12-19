@@ -41,7 +41,8 @@ TestCase {
         const arrow = findChild(tray, "inlineTrayArrow")
         mouseMove(tray, tray.width - tray.cellWidth / 2, tray.height / 2)
         tryCompare(tray, "expanded", true)
-        compare(tray.width, 112)
+        tryVerify(() => tray.viewportWidth > 0 && tray.viewportWidth < 84)
+        tryCompare(tray, "width", 112)
         const list = findChild(tray, "inlineTrayIcons")
         tryVerify(() => list.itemAtIndex(0) !== null && list.itemAtIndex(1) !== null)
         const first = list.itemAtIndex(0)
@@ -53,6 +54,10 @@ TestCase {
         mouseMove(second, second.width / 2, second.height / 2)
         mouseClick(second, second.width / 2, second.height / 2)
         compare(calls, ["activate:alpha", "menu:alpha:inlineTrayItem-alpha", "menu:beta:inlineTrayItem-beta"])
+        tray.menuOpen = true
+        tryCompare(second, "menuActive", true)
+        compare(first.menuActive, false)
+        tray.menuOpen = false
         mouseWheel(list, list.width / 2, list.height / 2, 0, -120, Qt.NoButton, Qt.NoModifier)
         tryVerify(() => list.contentX > 0)
         tray.menuOpen = true
@@ -99,6 +104,23 @@ TestCase {
         keyClick(Qt.Key_Return)
         compare(tray.selectedId, "")
         compare(tray.width, tray.cellWidth)
+    }
+    function test_reverses_motion_without_losing_actions() {
+        const tray = fixture()
+        let activated = ""
+        tray.activateRequested.connect(item => activated = item.id)
+        tray.forceActiveFocus()
+        tryVerify(() => tray.viewportWidth > 0 && tray.viewportWidth < 84)
+        tryCompare(tray, "viewportWidth", 84)
+        tray.focus = false
+        tryCompare(tray, "expanded", false)
+        tryVerify(() => tray.viewportWidth > 0 && tray.viewportWidth < 84)
+        tray.forceActiveFocus()
+        tryCompare(tray, "expanded", true)
+        tray.select(0)
+        tray.activateSelected(false)
+        compare(activated, "alpha")
+        tryCompare(tray, "viewportWidth", 84)
     }
     function test_bar_geometry_data() {
         return [{tag: "compact", width: 320}, {tag: "regular", width: 1100}]

@@ -26,10 +26,12 @@ below refer to the Galaxy Book2.
 
 ## Defect register
 
-The inline tray [integration](docs/project/current-task.md) passed isolated
-pointer, native menu and geometry checks. The reviewed bar is installed and
-reloaded; the owner confirmed hover and both mouse buttons with a real tray
-application. Additional applications and physical outputs remain unverified.
+The inline tray [motion pass](docs/project/current-task.md) is installed and
+passed isolated pointer, native menu and geometry checks. Physical motion
+review, additional applications and physical outputs remain open.
+The unmodified scale probe requires a fixed launcher height at scale 2 even
+when the logical output is shorter; both the prior and current revisions fail
+that assertion. Review the test contract in a separate bounded round.
 
 The [ThinkPad audit](docs/audits/2026-12-16-thinkpad-migration-audit.md)
 identified missing desktop integrations and incomplete inventory coverage.
