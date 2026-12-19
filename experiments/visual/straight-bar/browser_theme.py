@@ -23,11 +23,11 @@ def helium_running(proc_root=Path("/proc")):
     return False
 
 
-def apply_helium(accent):
+def apply_helium(frame):
     if not HELIUM.is_file() or not WRITER.is_file():
         return "unavailable"
     try:
-        subprocess.run(["/usr/bin/sudo", "-n", str(WRITER), accent[1:].lower()],
+        subprocess.run(["/usr/bin/sudo", "-n", str(WRITER), frame[1:].lower()],
                        check=True, timeout=2, stdin=subprocess.DEVNULL,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError):

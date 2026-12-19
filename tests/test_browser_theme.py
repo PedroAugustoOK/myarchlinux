@@ -110,12 +110,17 @@ assert run('off').returncode != 0 and policy.read_text() == '{"OtherPolicy":true
                 retint.assert_not_called()
 
                 dispatch.return_value = hypr
-                result = module.apply({**theme, "accent": "#b62a3e"})
-                self.assertTrue(result["ok"])
-                self.assertEqual(result["adapters"]["Helium"], "failed")
-                retint.assert_called_once_with("#b62a3e")
-                palette = json.loads((opts.parent / "theme-colors.json").read_text())
-                self.assertEqual(palette["colors"]["accent"], "#b62a3e")
+                for mode, frame, foreground in (("light", "#f6f9f0", "#2f3a2b"),
+                                                ("dark", "#171c18", "#dce6d8")):
+                    with self.subTest(mode=mode):
+                        retint.reset_mock()
+                        result = module.apply({**theme, "mode": mode, "frame": frame, "foreground": foreground})
+                        self.assertTrue(result["ok"])
+                        self.assertEqual(result["adapters"]["Helium"], "failed")
+                        retint.assert_called_once_with(frame)
+                        palette = json.loads((opts.parent / "theme-colors.json").read_text())
+                        self.assertEqual(palette["colors"]["frame"], frame)
+                        self.assertEqual(palette["colors"]["accent"], "#537b3f")
 
 
 if __name__ == "__main__":

@@ -346,7 +346,8 @@ def apply(palette):
 
         # A browser failure must not undo the accepted desktop theme.
         if integrations.get("helium", False):
-            statuses["Helium"] = apply_helium(palette["accent"])
+            # The browser derives frame and toolbar luminance from this color.
+            statuses["Helium"] = apply_helium(palette["frame"])
         return {"ok": True, "adapters": statuses}
 
 

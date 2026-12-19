@@ -43,10 +43,12 @@ This is insufficient as a repeatable theme-switching mechanism.
 
 ## MyArch integration
 
-MyArch uses the active palette's accent as the seed for Helium's interface.
-Helium derives its own tones from the seed. The desktop publishes its
-light/dark preference separately, and websites decide whether to follow the
-browser's dark-mode signal.
+MyArch uses the active palette's frame color as the seed for Helium's
+interface. Helium derives the frame, tabs and toolbar from the seed.
+Sending the accent gave Helium a dark seed in the light variants and a
+bright seed in Oráculo Dark and Veredas Dark. The desktop publishes its
+light or dark preference separately. Websites can follow that preference
+through the browser's `prefers-color-scheme` signal.
 [MyArch theme publisher](../../../../experiments/visual/straight-bar/apply_theme.py) ·
 [Chromium BrowserThemeColor policy](https://chromium.googlesource.com/chromium/src/+/main/components/policy/resources/templates/policy_definitions/Miscellaneous/BrowserThemeColor.yaml)
 
@@ -67,6 +69,16 @@ mode `0644`. On this installation, the `0440` sudoers drop-in
 the writer with a single six-digit lowercase RGB argument. The browser
 refresh runs unprivileged and targets an already running default-profile
 Helium session. When Helium is closed, it reads the saved color on next start.
+
+In Helium 0.23.3.1, the frame seed produced these toolbar colors in an
+offline disposable profile. Each variant was applied to the same running
+browser and the local test page selected the expected light or dark CSS.
+
+| Theme | Light, accent seed → frame seed | Dark, accent seed → frame seed |
+| --- | --- | --- |
+| Lula | `#7f2634` → `#e0dfe0` | `#762936` → `#27262b` |
+| Oráculo | `#244b64` → `#e1e1e2` | `#eff7fb` → `#21262e` |
+| Veredas | `#35462e` → `#e1e1e2` | `#f6f9f4` → `#292e2d` |
 
 The theme status reports `applied` when both commands succeed, `saved` with
 Helium closed, or `unavailable`, `failed` or `refresh-failed` when an
