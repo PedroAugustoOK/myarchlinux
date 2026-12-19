@@ -28,8 +28,8 @@ below refer to the Galaxy Book2.
 
 The [menu motion and animation preference pass](docs/project/current-task.md)
 is installed and passed isolated shell and compositor checks. The owner
-rejected the accent trail, which was removed. A new visual direction and
-physical review of the animation switch and other applications remain open.
+rejected the accent trail, which was removed, and selected fast, simple motion.
+Physical review of the animation switch and other applications remains open.
 The unmodified scale probe requires a fixed launcher height at scale 2 even
 when the logical output is shorter; both the prior and current revisions fail
 that assertion. Review the test contract in a separate bounded round.

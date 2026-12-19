@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** Rejected accent trail removed and shell restarted; owner direction for further styling pending.
-- **Next action** Discuss the next visual direction and confirm the animation switch on the physical display.
+- **Status** Fast, simple menu motion installed; owner selected this direction.
+- **Next action** Confirm the shared animation switch on the physical display when convenient; avoid elaborate visual effects.
 
 ## Owner instruction and authorization
 
@@ -14,6 +14,13 @@
 > pense e implemente as novas animações.
 
 > as animações são lentas, exageradas e sem personalidades. Tem como fazer algo rápido e com cores? Não sei dizer, mas podemos deixar uma rastro bem rápido da cor do tema ativo.
+
+> Apenas movimentos rápidos. Sem nada muito elaborado.
+
+The installed, trail-free menu already follows this direction. On 2026-12-19,
+the installed menu and shell matched the checkout and the running shell
+responded to notification IPC. The physical animation-switch check remains
+open; the choice of direction is not a separate physical acceptance test.
 
 After the stronger trail was installed, the owner answered **“Sim, aparece.
 Mas ficou ridiculo.”** Remove the rejected accent overlay promptly while

@@ -9,8 +9,8 @@ maps the design, tests and evidence.
 The [menu motion round](docs/project/current-task.md) is installed and
 reloaded, with a shared persistent animation switch for Quickshell and
 Hyprland. An owner-requested follow-up makes the menu movement faster. The
-owner rejected an experimental accent trail, which has been removed; a new
-visual direction and the physical switch check remain open. The earlier tray
+owner rejected an experimental accent trail, which has been removed, and
+selected fast, simple movement. The physical switch check remains open. The earlier tray
 names and themed-menu round uses readable application names and a theme-aware
 application menu; physical review of the real app remains open. The earlier tray
 motion pass is installed; the owner confirmed its original hover and buttons.
