@@ -249,13 +249,13 @@ def probe():
             first = notify("Hover keeps content")
             ipc("hover", "true")
             notify("Waiting while hovered")
-            time.sleep(2.6)
+            time.sleep(5.1)
             assert state()["banner"] == "Hover keeps content"
             ipc("hover", "false")
             wait_for(lambda: state()["banner"] == "Waiting while hovered")
             start = time.monotonic()
             wait_for(lambda: not state()["banner"])
-            assert 2.1 < time.monotonic() - start < 3.1
+            assert 4.6 < time.monotonic() - start < 5.6
             assert any(entry["id"] == first for entry in state()["recent"])
             ipc("dismissAll")
             ipc("clear")
@@ -338,7 +338,7 @@ class StraightBarNotificationsTest(unittest.TestCase):
         if not all(shutil.which(program) for program in ("quickshell", "dbus-run-session", "busctl", "gdbus", "stdbuf")):
             self.skipTest("The private notification probe needs Quickshell and D-Bus tools")
         result = subprocess.run(["dbus-run-session", "--", sys.executable, __file__, "--probe"],
-                                capture_output=True, text=True, timeout=25)
+                                capture_output=True, text=True, timeout=35)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_quiet_applies_to_notifications_received_during_storage_load(self):

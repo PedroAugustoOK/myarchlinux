@@ -31,7 +31,7 @@ the website a separate label and show up to four lines of the supplied
 message. The center keeps the remaining text. **Urgente**, progress and
 the stack count are included in the accessible description when present.
 
-Application banners stay visible for 2.5 seconds. Hover pauses the remaining
+Application banners stay visible for five seconds. Hover pauses the remaining
 time and keeps the banner stable while incoming notices wait for attention.
 The most recent waiting notice can appear when the current one closes.
 The **×** button dismisses the visible stack and archives its non-transient

@@ -28,7 +28,8 @@ NotificationServer {
     property bool bannerHovered: false
     property double hoverStartedAt: 0
     property double bannerDeadline: 0
-    property int bannerRemaining: 2500
+    readonly property int bannerDuration: 5000
+    property int bannerRemaining: bannerDuration
     property var expiresAt: ({})
     property var receivedAt: ({})
     property double now: Date.now()
@@ -222,7 +223,7 @@ NotificationServer {
 
     function showBanner(notification: Notification): void {
         banner = notification
-        bannerRemaining = 2500
+        bannerRemaining = bannerDuration
         const id = String(notification.id)
         const visibleUntil = Date.now() + bannerRemaining
         if (expiresAt[id] && expiresAt[id] < visibleUntil)
