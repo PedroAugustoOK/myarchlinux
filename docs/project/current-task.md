@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** Installed and reloaded; the owner reports that the menu still needs improvement.
-- **Next action** Clarify the physical symptom and verify the asynchronous menu loading and handoff before a bounded follow-up.
+- **Status** Follow-up authorized under the local publication hold.
+- **Next action** Shorten the app menu motion, add a brief theme-accent trail, verify and install the bounded refinement.
 
 ## Owner instruction and authorization
 
@@ -13,14 +13,21 @@
 
 > pense e implemente as novas animações.
 
+> as animações são lentas, exageradas e sem personalidades. Tem como fazer algo rápido e com cores? Não sei dizer, mas podemos deixar uma rastro bem rápido da cor do tema ativo.
+
 The owner subsequently answered **“O menu ainda precisa melhorar”** when
 asked about the installed app menu and animation switch. The specific visual
 symptom and switch behavior have been requested. Source inspection shows that
 the menu surface can open before application-provided entries arrive, then
 resize; this is a hypothesis until compared with the owner's observation.
-Investigate a bounded loading and transition refinement under the original
-implementation authorization; verify lifecycle and cancellation in isolation
-before any further live deployment.
+The owner clarified that speed and character are the concern, and requested a
+brief trail using the active theme color. Shorten the menu's internal and
+resize motion, add a restrained, non-interactive accent trail for opening and
+submenu transitions, preserve immediate input and the animation-off option,
+and keep the existing compositor configuration and personal overrides intact.
+Check theme changes, interruption, keyboard and pointer input, disabled motion,
+and recovery in isolation before deploying the reviewed follow-up. The
+separate asynchronous sizing hypothesis remains unconfirmed.
 
 The owner authorized implementation and previously authorized live
 deployment. Keep commits local under the existing publication hold.
