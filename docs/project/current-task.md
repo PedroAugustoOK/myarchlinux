@@ -1,4 +1,45 @@
-# Current task — Browser light and dark theme colors
+# Current task — Notification banner layout and interactions
+
+- **Round** `notification-banner-refinement`
+- **Comparison base** `513a42c` on `main`.
+- **Status** Authorized by the owner's request.
+- **Next action** Implement content-sized banners and test the browser notification payload and pointer behavior.
+
+> vamos refinar as notificações.
+> Atualmente precisamos de melhorias no texto e tamanho das notificações.
+> [Image #1]
+>
+> As vezes sobram espações grandes vazios em baixo.
+> Precisamos rever a posição do texto no card.
+> As vezes o texto dos emails que chegam no navegador não aparecem.
+> Podemos adicionar a os seguintes comportamentos.
+>
+> Notificação some deposi de 2.5 segundos segundos / Botão direto some com as notificações / Se o mouse ficar em cima a notificação não some / Se clicar com botão direito leva a ela (site, software, terminal etc) / Se receber notificações do mesmo software / site elas empilham
+>
+> Além disso tudo isso precisa ter uma animação assim como as janelas da bar.
+
+Derive banner height from the content, including wrapped mail previews.
+Extract a browser's origin prefix into a separate label and leave the
+actual message visible. Use a visible dismiss button, the existing left
+activation and a right-click route to the notification's default action,
+its validated website origin or its installed desktop entry. Use the
+notification center when the sender supplies no usable destination.
+
+Show the most recent source as a visual stack, with other notices from
+that source still individually available in the center. Give app banners
+2.5 seconds of visible time. Pause while hovered, keep the displayed
+notice stable under the pointer, resume the remaining time on exit and
+keep the latest incoming notice ready during hover. Keep history, quiet
+mode, fullscreen filtering and explicit actions. Reuse Hyprland's layer
+motion and add short movement for changes inside the visible surface,
+following the shared animation preference.
+
+Verify short and multiline bodies, browser origins, grouping, dismissal,
+activation, timing and motion in the Qt preview, private D-Bus and private
+Wayland where applicable. Deploy the reviewed files with a rollback
+snapshot and verify the installed notification service.
+
+# Previous round — Browser light and dark theme colors
 
 - **Round** `browser-theme-light-dark`
 - **Comparison base** `07feb57` on `main`.
