@@ -7,9 +7,9 @@ maps the design, tests and evidence.
 ## Current phase
 
 The inline tray [integration round](docs/project/current-task.md) connects
-app icons and native menus to the bar and passed isolated checks. Installation
-is prepared but awaits local administrator authentication; the live bar has
-not yet been updated.
+app icons and native menus to the bar and passed isolated checks. The reviewed
+files are installed and Quickshell reloaded successfully; physical hover and
+real application actions remain for owner review.
 
 The owner confirmed the previously requested shortcuts work, that wallpapers
 now appear, and that brightness works with Fn after toggling Fn Lock. The

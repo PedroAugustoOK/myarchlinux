@@ -2,12 +2,17 @@
 
 - **Round** `inline-system-tray-integration`
 - **Comparison base** `0077456` on local main; cached remote `b8840d2`.
-- **Status** Implementation verified in isolation; installation needs administrator authentication.
-- **Next action** Run the reviewed deployment command with local administrator authentication, then verify the live bar and record the backup path.
+- **Status** Installed and live reload verified; physical interaction review pending.
+- **Next action** Owner checks hover and both mouse buttons with a real tray application; review any observed issue.
 
 ## Owner instruction and authorization
 
 > implemente no sistema, não precisamos de prévia.
+
+> Melhore o máximo que puder.
+
+The owner authorized administrator access; the credential is deliberately not
+recorded in the repository.
 
 The previous round records the agreed hover, activation and context-menu
 behavior. Keep commits local under the existing publication hold.
@@ -44,13 +49,25 @@ its menu on left click without an `Activate`. The fixture icon was unavailable
 in the isolated icon theme; real application icons and physical interaction
 remain to be checked. No live application action was invoked for this test.
 
-The installed `TopBar.qml` and `shell.qml` matched the `0077456` baseline;
-`InlineTray.qml` was absent. `sudo -n true` reported that a password is
-required. No graphical polkit agent was found. The system installation has
-not been changed. An isolated deployment and rollback verified snapshot
-exchange, unchanged unrelated files and rejection of installed-file drift.
+The installed `TopBar.qml` and `shell.qml` initially matched the `0077456`
+baseline; `InlineTray.qml` was absent. An isolated deployment and rollback
+verified snapshot exchange, unchanged unrelated files and rejection of
+installed-file drift. The owner later authorized administrator access.
+The reviewed files were already installed when the deployment was retried;
+the repeat correctly rejected the changed baseline without modifying it.
+The installed hashes match the reviewed source. The prior shell is preserved
+at `/usr/local/share/myarchlinux/inline-tray-backups/shortcut-window-rjv2hsx9/straight-bar`;
+its original files were hash-verified and it has no `InlineTray.qml`.
+The running Quickshell log reports a successful configuration reload. The
+bar remained mapped, theme IPC responded without an error and the existing
+StatusNotifier watcher reported a registered application. These observations
+do not establish physical hover or real application action behavior.
 
-From the repository root, the owner can authenticate locally to install:
+Another private D-Bus and headless Wayland run removed the synthetic owner
+while its menu was open; an inspected screen capture showed the menu and item
+gone and the bar still mapped, with no QML errors in the captured shell log.
+
+The reviewed deployment command was:
 
 ```sh
 sudo python tools/deploy-inline-tray.py
@@ -62,7 +79,7 @@ refuses unexpected installed or source content. For recovery, compare any
 later changes first, then run `sudo python tools/rollback-inline-tray.py
 BACKUP_DIRECTORY` with the exact path printed by the deployment. The guarded
 rollback checks both snapshots, swaps them and retains the replaced version.
-The system owner must authenticate; never request or record the password.
+Never record credentials in the repository.
 
 # Previous round — Inline system tray design
 
