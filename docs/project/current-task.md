@@ -1,4 +1,29 @@
-# Current task — Inline system tray design
+# Current task — Install inline system tray
+
+- **Round** `inline-system-tray-integration`
+- **Comparison base** `0077456` on local main; cached remote `b8840d2`.
+- **Status** Authorized; implementation and reversible deployment planned.
+- **Next action** Integrate StatusNotifier items and native menus in the bar, then validate privately before installing.
+
+## Owner instruction and authorization
+
+> implemente no sistema, não precisamos de prévia.
+
+The previous round records the agreed hover, activation and context-menu
+behavior. Keep commits local under the existing publication hold.
+
+## Plan
+
+Connect the inline tray to the existing StatusNotifier model and native menu
+anchor, preserve application-provided actions and handle missing, replaced and
+duplicate items. Bound the expanded area against neighboring bar content and
+retain a usable keyboard path. Test fixture interaction, native menu handoff,
+geometry and shell startup in isolation. Compare installed files before
+deployment, preserve originals, install only reviewed files, reload and verify
+the active bar; record recovery and physical checks. If root authentication is
+unavailable, preserve the completed changes and exact deployment procedure.
+
+# Previous round — Inline system tray design
 
 - **Round** `inline-system-tray-design`
 - **Comparison base** `28333ba` on local main; cached remote `b8840d2`.
