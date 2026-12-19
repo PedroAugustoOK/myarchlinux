@@ -2,8 +2,8 @@
 
 - **Round** `menu-motion-preference`
 - **Comparison base** `9a1fd89` on local main; cached remote `b8840d2`.
-- **Status** More visible accent trail installed and running; owner review pending.
-- **Next action** Confirm the trail's visibility and feel on the physical display and check the animation switch.
+- **Status** The owner rejected the visible accent trail; removal is authorized.
+- **Next action** Remove the trail, preserve the faster list motion and animation switch, verify and install.
 
 ## Owner instruction and authorization
 
@@ -14,6 +14,12 @@
 > pense e implemente as novas animações.
 
 > as animações são lentas, exageradas e sem personalidades. Tem como fazer algo rápido e com cores? Não sei dizer, mas podemos deixar uma rastro bem rápido da cor do tema ativo.
+
+After the stronger trail was installed, the owner answered **“Sim, aparece.
+Mas ficou ridiculo.”** Remove the rejected accent overlay promptly while
+retaining the short list and height transitions. Check theme, input, disabled
+motion, the live session and guarded recovery; discuss any further visual
+direction separately rather than leaving the rejected effect installed.
 
 After deployment, the owner answered **“Não notei diferença.”** and confirmed
 the tested surface is the application icon's right-click menu. Inspect the
