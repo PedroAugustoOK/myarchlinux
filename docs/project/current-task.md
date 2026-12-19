@@ -24,6 +24,14 @@ Check cold and repeated opens, fitting at compact sizes and real monitor
 controls in isolation, then install the reviewed file with guarded recovery.
 Keep commits local under the publication hold.
 
+> O fundo que indica a seleção do calendário precisar de uma atenção, além disso ainda há resquicios de sharp no calendário aberto.
+
+The supplied screenshot shows the clock's active fill touching its lettering
+and a square focus outline on the selected day. Give the active clock a
+balanced horizontal inset and readable foreground, and follow the chosen
+corner style on calendar day backgrounds and focus outlines. Verify the
+calendar's date navigation and focus in both styles.
+
 # Previous round — Rounded corner consistency
 
 - **Round** `rounded-corner-consistency`
