@@ -2,10 +2,10 @@
 
 - **Round** `notification-banner-refinement`
 - **Comparison base** `513a42c` on `main`.
-- **Status** Original refinement installed and reviewed. Five-second follow-up authorized.
+- **Status** Five-second duration installed and verified. Real incoming mail remains for physical review.
 - **Plan** `e7df1ae`.
 - **Delivery** `16596db`.
-- **Next action** Apply and verify the five-second banner duration, then review the next real browser email and its right-click destination.
+- **Next action** Review the next real browser email and its right-click destination.
 
 ## Five-second duration follow-up
 
@@ -16,6 +16,28 @@ seconds from comparison base `b4ebd7f` on `main`. Preserve hover pause and
 resume, dismissal, source grouping and notification history semantics.
 Update the timing assertions and behavior guide, verify in private D-Bus
 and Wayland, then back up and deploy the live timer component.
+
+The follow-up plan is `7503c11` and the delivery is `2275826`. The single
+five-second constant resets the visible time for each banner. The existing
+hover, dismissal, grouping and history paths continue to use the same timer.
+The 13 notification Python checks passed, including the private D-Bus
+timer and hover case. The offscreen Qt preview and surface matrix reported
+136 and 26 passes. The private Labwc and Hyprland fixture measured a
+5.03-second timeout and confirmed hover beyond five seconds, grouping,
+right-click and direct dismissal. The full repository suite
+(`python -m unittest discover -s tests -v`) reported 196 cases, zero
+failures and three skips for optional upstream Minflair fixtures.
+
+The installed QML matches the delivery. The first measurement still saw
+the earlier timeout after atomic replacement. Touching the existing
+installed `shell.qml` triggered Quickshell's file watcher. The log
+confirmed configuration reload, and the second live transient fixture
+unmapped 4.97 seconds after observation with the history count unchanged.
+The pre-change `LiveNotifications.qml` and its manifest are saved under
+`/var/backups/myarch-polish/notification-duration-stnueswe/`. Verify the
+installed delivery hash and preserve later edits before atomically
+restoring that single component. Touch the installed `shell.qml` after
+restoring it and verify the notification service and banner timeout.
 
 ## Original refinement
 
