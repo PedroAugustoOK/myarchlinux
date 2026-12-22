@@ -10,4 +10,6 @@ hl.config({
     dwindle = { preserve_split = true },
     master = { new_status = "master" },
     scrolling = { fullscreen_on_one_column = true },
+    -- Follow activation requests when an external link opens a tab in an existing window.
+    misc = { focus_on_activate = true },
 })

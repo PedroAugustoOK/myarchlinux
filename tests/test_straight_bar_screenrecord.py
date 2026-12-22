@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import select
+import shutil
 import subprocess
 import tempfile
 import time
@@ -92,15 +93,37 @@ class RecordingTest(unittest.TestCase):
 printf '%s\\n' "$OMASNAP_SCREENSHOT_DIR" "$@"
 """)
             tool.chmod(0o755)
-            env = {**os.environ, "HOME": str(root), "PATH": str(root) + ":/usr/bin:/bin"}
+            bash = root / "bash"
+            bash.symlink_to(shutil.which("bash"))
+            config = root / "config"
+            config.mkdir()
+            env = {**os.environ, "HOME": str(root), "XDG_CONFIG_HOME": str(config), "PATH": str(root)}
             env.pop("OMASNAP_SCREENSHOT_DIR", None)
-            result = subprocess.run([str(SCREENSHOT), "region"], env=env, text=True,
-                                    capture_output=True, check=True)
-            self.assertEqual(result.stdout.splitlines(), [str(root / "Pictures/Screenshots"), "region"])
+
+            def launch(*args):
+                return subprocess.run([str(SCREENSHOT), *args], env=env, text=True,
+                                      capture_output=True, check=True).stdout.splitlines()
+
+            self.assertEqual(launch("region"), [str(root / "Pictures/Screenshots"), "region"])
             env["OMASNAP_SCREENSHOT_DIR"] = str(root / "custom")
-            result = subprocess.run([str(SCREENSHOT)], env=env, text=True,
-                                    capture_output=True, check=True)
-            self.assertEqual(result.stdout.strip(), str(root / "custom"))
+            self.assertEqual(launch(), [str(root / "custom")])
+
+            resolver = shutil.which("xdg-user-dir")
+            if not resolver:
+                self.skipTest("xdg-user-dir is required for XDG Pictures resolution")
+            (root / "xdg-user-dir").symlink_to(resolver)
+            folders = config / "user-dirs.dirs"
+            self.assertEqual(launch(), [str(root / "custom")])
+            env.pop("OMASNAP_SCREENSHOT_DIR")
+            for value, expected in (
+                ("$HOME/Imagens", root / "Imagens"),
+                ("$HOME/写真 de famille/", root / "写真 de famille"),
+                (str(root / "custom images"), root / "custom images"),
+                ("$HOME/", root / "Pictures"),
+            ):
+                with self.subTest(pictures=value):
+                    folders.write_text(f'XDG_PICTURES_DIR="{value}"\n')
+                    self.assertEqual(launch(), [str(expected / "Screenshots")])
 
     def test_region_recording_and_stop(self):
         with tempfile.TemporaryDirectory() as directory:

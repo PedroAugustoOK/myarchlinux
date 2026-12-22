@@ -18,7 +18,7 @@ BASELINE = {
     "optional_backlight": "brightnessctl",
     "optional_login": "greetd cage",
     "optional_capture": "omasnap gpu-screen-recorder hyprpicker tesseract "
-                        "tesseract-data-por tesseract-data-eng",
+                        "tesseract-data-por tesseract-data-eng xdg-user-dirs",
     "optional_desktop": "nautilus nautilus-python playerctl fastfetch omaview "
                         "kimageformats qt6-imageformats",
     "optional_package_sources": "yay flatpak",

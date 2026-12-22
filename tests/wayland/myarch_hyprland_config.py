@@ -524,6 +524,7 @@ def run(labwc_root, render_node):
             assert command("hyprctl", "configerrors") == ""
             assert option("general:gaps_in")["css"] == "5 5 5 5"
             assert option("general:layout")["str"] == "dwindle"
+            assert option("misc:focus_on_activate")["bool"]
             assert option("decoration:rounding")["int"] == 0
             assert "5fa8d3" in command("hyprctl", "getoption", "general:col:active_border")
             for key, modifiers in (("RETURN", 64), ("W", 64), ("F", 64), ("T", 64), ("O", 64), ("PAGE_UP", 64), ("PAGE_DOWN", 64),
@@ -758,7 +759,8 @@ def run(labwc_root, render_node):
                 'assert(not MyArch.windows.suppress_maximize:is_enabled())\n')
             (personal / "autostart.lua").write_text(
                 'MyArch.bar_start:remove()\nassert(not MyArch.bar_start:is_active())\n')
-            (personal / "looknfeel.lua").write_text('hl.config({ general = { gaps_in = 7 } })\n')
+            (personal / "looknfeel.lua").write_text(
+                'hl.config({ general = { gaps_in = 7 }, misc = { focus_on_activate = false } })\n')
             design = personal / "design.lua"
             design.write_text('hl.config({ decoration = { rounding = 4 }, general = { border_size = 3, col = '
                               '{ active_border = "rgb(654321)" } } })\n')
@@ -769,6 +771,7 @@ def run(labwc_root, render_node):
             assert command("hyprctl", "configerrors") == "", command("hyprctl", "configerrors")
             wait_for("user monitor", lambda: json.loads(command("hyprctl", "-j", "monitors"))[0]["scale"] == 1.25)
             assert option("general:gaps_in")["css"] == "7 7 7 7"
+            assert not option("misc:focus_on_activate")["bool"]
             assert option("decoration:rounding")["int"] == 4
             wait_for("shell design follows override", lambda:
                      json.loads(command(*ipc, "shortcutTest", "design")) == {"radius": 4, "border": 3, "barRadius": 4, "barBorder": 3,

@@ -46,8 +46,12 @@ recognized text. The image is held in memory during the operation.
 
 
 - Press **Print**, then drag a region or select a window in Omasnap. Its
-  preview/editor provides annotation and editing. Screenshots default to
-  `~/Pictures/Screenshots`; `OMASNAP_SCREENSHOT_DIR` overrides that location.
+  preview/editor provides annotation and editing. Screenshots go into
+  `Screenshots` under the directory reported by `xdg-user-dir PICTURES`,
+  such as `~/Imagens/Screenshots`. `OMASNAP_SCREENSHOT_DIR` overrides the whole
+  destination. Without a dedicated XDG Pictures directory or the optional
+  `xdg-user-dirs` tool, the fallback is `~/Pictures/Screenshots`.
+  [Arch manual for xdg-user-dir](https://man.archlinux.org/man/xdg-user-dir.1.en)
 - Press **Alt+Print** and choose silent, system audio, system plus microphone,
   or microphone only. System audio is the default; the microphone is used only
   for the two explicitly labeled microphone choices. Then drag a region, click
