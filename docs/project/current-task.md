@@ -1,4 +1,34 @@
-# Current task — Notification banner layout and interactions
+# Current task — Browser link focus and screenshot location
+
+- **Round** `browser-link-focus-and-xdg-screenshots`
+- **Comparison base** `ed7191d` on `main`.
+- **Status** Authorized.
+- **Next action** Trace and verify browser activation and screenshot path resolution, then deploy the reviewed changes.
+
+## Owner instruction and authorization
+
+> 1- Vamos fazer o foco ir para o navegador padrão quanto abrir um link que abra uma guia no navegador.
+> 2- Fazer as prints serem armazenadas nas pasta de imagens padrão do sistema. Atualmente as prints vão para pictures, mas a pasta padrão do sistema é Imagens, por exemplo. Como fazer o sistema reconhecer? Indenpedente da lingua.
+
+The owner authorized implementation and live verification of both changes.
+
+## Plan
+
+Trace HTTP and HTTPS handoff to the desktop default browser and verify how
+Hyprland handles a request from an already-open browser on another workspace.
+Use the compositor's activation path and retain desktop default resolution.
+Verify that the new tab and its browser window receive focus.
+
+Resolve the default Omasnap destination from the user's XDG Pictures
+directory on each launch, keeping the `Screenshots` subdirectory and the
+explicit `OMASNAP_SCREENSHOT_DIR` override. Verify localized paths, spaces,
+custom directories and fallback behavior. Review both screenshot entry points.
+
+Run the relevant repository and private Wayland checks. Back up the specific
+installed files, deploy with a reversible procedure and verify the installed
+behavior and remote synchronization.
+
+## Previous round — Notification banner layout and interactions
 
 - **Round** `notification-banner-refinement`
 - **Comparison base** `513a42c` on `main`.
