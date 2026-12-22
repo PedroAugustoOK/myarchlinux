@@ -2,8 +2,10 @@
 
 - **Round** `editor-installation-menu`
 - **Comparison base** `b589bbe` on `main`.
-- **Status** Authorized.
-- **Next action** Add the editor entries to the existing curated package routes and verify the exact targets.
+- **Status** Installed and verified in the preview, private Wayland and the live shell.
+- **Plan** `090af8f`.
+- **Delivery** `4ec9db1`.
+- **Next action** Resume from published `main` on the next requested round. The physical browser mail notification review remains open.
 
 ## Owner instruction and authorization
 
@@ -20,6 +22,42 @@ source labels, exact package lookup, installed state and transaction review.
 Extend the fixture to cover both categories at regular and compact sizes.
 Check native package plans without installing packages, verify the Wayland
 handoff, update the installer guide and deploy the reviewed menu.
+
+## Result and verification
+
+**Instalar → Editores de texto** lists Visual Studio Code and VSCodium from
+AUR, plus Neovim, Zed, Code - OSS and Helix from Extra. The two curated
+submenus derive the source label and installer route from the qualified
+package target. An editor entry opens its existing package details and
+installation review. Neovim displays **Já instalado** on the notebook.
+[Installer guide](../visual/straight-bar/installer-menu/README.md#text-editors)
+
+- Read-only installer queries resolved all six exact package names. The
+  two AUR and three uninstalled Extra packages produced launchable reviews.
+  Neovim 0.13.0-1 was already present.
+- The focused Qt run reported eight passes, including both curated categories
+  in wide Sharp and 320 × 220 Rounded layouts. It covered mouse and keyboard
+  entry, scrolling, exact review, installed status and the general AUR shortcut.
+  `python -m unittest discover -s tests -v` ran 198 cases with zero failures
+  and three optional Minflair skips. The straight-bar fixture and surface
+  matrix reported 140 and 26 passes. `git diff --check` passed.
+- Private Labwc and Hyprland verified the five reviews, the installed Neovim
+  state, keyboard focus return and the ordinary AUR route. The fixture logged
+  read-only package requests and stopped at review. The same probe was run
+  against the installed runtime.
+- The installed `ArchMenu.qml` matches `4ec9db1`. Quickshell reloaded its
+  configuration and the live central menu mapped and closed through IPC.
+  The installed package database and the `text/plain` default still show
+  Neovim. No package transaction was started during verification.
+
+## Recovery
+
+The previous `ArchMenu.qml` and checksums are in
+`/var/backups/myarch-polish/editor-menu-kKk43tBG/`. Compare the installed file
+to `after.sha256` and preserve later edits before restoring the saved copy
+under `/usr/local/share/myarchlinux/experiments/visual/straight-bar/`.
+Stage the restored file beside its destination and rename it atomically.
+Touch the installed `shell.qml` so Quickshell rereads the configuration.
 
 ## Previous round — Browser installation menu
 

@@ -25,6 +25,10 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+The [text editor installation menu](docs/project/current-task.md) is installed.
+Six curated editors use the existing package routes. The official and AUR
+review, keyboard handoff and installed Neovim state passed isolated checks.
+
 The [browser installation menu](docs/project/current-task.md) is installed.
 The five curated browsers use the existing official and AUR installer.
 The package identity, review and keyboard handoff passed isolated checks.

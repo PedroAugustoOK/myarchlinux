@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The [text editor installation menu](docs/project/current-task.md) is installed.
+**Instalar → Editores de texto** opens exact package details for six editors
+from Arch Extra or AUR. The private Wayland check covered the review paths
+and recognized the installed Neovim package.
+
 The [browser installation menu](docs/project/current-task.md) is installed.
 **Instalar → Navegadores** opens exact package details and review for five
 browsers from Arch Extra or AUR. The preview and private Wayland checks
