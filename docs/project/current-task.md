@@ -1,4 +1,33 @@
-# Current task — Browser link focus and screenshot location
+# Current task — Extend browser palette integration
+
+- **Round** `browser-palette-integration`
+- **Comparison base** `dccb24c` on `main`.
+- **Status** Authorized.
+- **Next action** Verify browser theming capabilities, implement the supported routes and test them with disposable profiles.
+
+## Owner instruction and authorization
+
+> vamos fazer funcionar em qualquer navegador.
+
+The request extends MyArch palette integration beyond the current Helium
+adapter. The desktop's light and dark preference is the common system
+setting. Full browser chrome colors require an interface each browser supports.
+
+## Plan
+
+Keep the working Helium integration and extend machine-level color to native
+Chromium-family builds that read a compatible theme policy. Use fixed browser
+targets and protect existing policy files. Generate an opt-in browser interface
+stylesheet for compatible Firefox-family profiles using the same palette roles.
+Preserve existing browser profiles and settings and keep unsupported browsers
+on the standard system appearance preference.
+
+Verify a live Helium refresh and test the Chromium and Firefox paths where
+an isolated build is available. Check readable light and dark variants,
+existing profile and policy data, absent browsers, failure isolation and
+rollback. Deploy the reviewed MyArch files and record the compatibility limits.
+
+## Previous round — Browser link focus and screenshot location
 
 - **Round** `browser-link-focus-and-xdg-screenshots`
 - **Comparison base** `ed7191d` on `main`.
