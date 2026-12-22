@@ -6,6 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The [broader browser palette round](docs/project/current-task.md) is installed.
+Helium, Chromium, Chrome and Brave refreshed the Veredas light and dark
+colors in private Wayland. Firefox matched both palettes through the
+generated profile stylesheet after restart. The notebook's theme IPC saved
+the current policy and stylesheet.
+
 The [browser focus and screenshot location round](docs/project/current-task.md)
 is installed. Private Wayland confirmed that an external link focuses the
 existing Helium window across workspaces. Omasnap follows the XDG Pictures

@@ -25,6 +25,11 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+The [broader browser palette round](docs/project/current-task.md) is installed.
+Helium, Chromium, Chrome and Brave passed a live palette refresh in private
+Wayland. Firefox passed after restart with the per-profile stylesheet import.
+Additional browser families and packaging formats need their own theme support.
+
 The [browser focus and screenshot location round](docs/project/current-task.md)
 is installed. The browser activation request follows the existing window
 across workspaces, and new screen captures use the configured XDG Pictures

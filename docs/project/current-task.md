@@ -2,8 +2,10 @@
 
 - **Round** `browser-palette-integration`
 - **Comparison base** `dccb24c` on `main`.
-- **Status** Authorized.
-- **Next action** Verify browser theming capabilities, implement the supported routes and test them with disposable profiles.
+- **Status** Completed and installed for the verified browser routes.
+- **Plan** `04474e4`.
+- **Delivery** `e7399fc`.
+- **Next action** Review a real incoming browser mail notification when one arrives. Use the browser guide to enroll a Firefox profile if Firefox is added to the notebook.
 
 ## Owner instruction and authorization
 
@@ -26,6 +28,61 @@ Verify a live Helium refresh and test the Chromium and Firefox paths where
 an isolated build is available. Check readable light and dark variants,
 existing profile and policy data, absent browsers, failure isolation and
 rollback. Deploy the reviewed MyArch files and record the compatibility limits.
+
+## Result and verification
+
+The broad browser opt-in applies the frame color to native Helium, Chromium,
+Google Chrome and Brave via their own policy directories. Helium and Chromium
+share a single write. The writer only accepts a six-digit color and known
+targets, checks directory ownership and file type, and preserves unrelated
+policies. Session-side refreshes target recognized default-data browser
+processes. The legacy Helium opt-in still works on its own.
+
+The theme publisher also generates `firefox-chrome.css` from the frame,
+foreground, field, border and accent roles. A Firefox profile can import the
+file and loads changes after restarting. MyArch preserves the profile and
+its existing files. Browser palette changes depend on each browser's theme
+interface. Edge and other unintegrated browsers can use the system light or
+dark preference where supported. [Browser integration guide](../visual/straight-bar/themes/browser-integration.md#myarch-integration)
+
+- Private Labwc and Hyprland exposed disposable Wayland outputs. Browsers
+  used temporary profiles, isolated policy directories and an offline local
+  page. Helium 0.23.3.1, Chromium 159.0.8154.112, Chrome 159.0.8154.112 and
+  Brave 159.1.101.68 changed toolbar color from `#e1e1e2` to `#292e2d` in
+  the same window after the Veredas light-to-dark policy refresh. Chromium
+  and Firefox used extracted Arch packages. Chrome and Brave used extracted
+  vendor packages.
+- Firefox 162.0.2 loaded the same generated stylesheet on two starts of one
+  disposable profile. Its main chrome matched Veredas Light `#f6f9f0` and
+  Dark `#171c18`. The address field and selected-tab samples matched the
+  raised role `#dce0d6` and `#313631`. The local web page retained its own
+  white background. The test exposed newer Firefox chrome variables, which
+  are now included alongside the older variable names.
+- `python -m unittest discover -s tests -v` ran 198 cases, with zero failures
+  and three optional Minflair skips. The five browser tests passed again
+  after the Firefox variable adjustment. They cover fixed paths, unrelated
+  files, unsafe directories, shared writes, failure isolation, the legacy
+  opt-in and preservation of custom CSS. `git diff --check` passed.
+- The installed publisher, adapter and writer match `e7399fc`. `visudo`
+  accepted the extended rule and the noninteractive command rejected an
+  unsupported target. The existing account kept its other opt-ins, and the
+  running Quickshell reapplied Veredas Light through theme IPC. It saved
+  the managed seed and Firefox stylesheet with the same `#f6f9f0` frame.
+  Helium was closed during the live IPC check. Chrome, Chromium, Brave and
+  Firefox were tested without installing them on the notebook. No profile
+  was enrolled and no policy target was created for an absent browser.
+
+## Recovery
+
+The snapshot is `/var/backups/myarch-polish/browser-palette-iwNKgz0l/`.
+It contains the previous publisher, browser adapter, writer, sudoers rule,
+user integration choices and shared Chromium policy. Check `after.sha256`
+and preserve later edits before restoring affected files. Stage replacements
+next to their destinations for atomic renames. Validate the restored rule
+with `visudo -c`. For a partial rollback, use the browser guide to disable
+the broad opt-in, remove MyArch policies created for additional browsers,
+and remove any userChrome imports that were enrolled afterward. Reapply
+the selected theme through Quickshell and check the adapter status.
 
 ## Previous round — Browser link focus and screenshot location
 
