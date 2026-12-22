@@ -1409,7 +1409,7 @@ ShellRoot {
                     showPreviewShortcuts: false
                     onCornerStyleRequested: style => designProcess.apply(style, true)
                     onAnimationsRequested: enabled => motionProcess.setEnabled(enabled)
-                    onOpenRequested: target => {
+                    onOpenRequested: (target, packageTarget) => {
                         if (["logout", "reboot", "poweroff"].includes(target)) {
                             sessionPanel.requestedAction = target
                             barWindow.togglePanel("session", true)
@@ -1417,8 +1417,11 @@ ShellRoot {
                             powerService.request(target)
                         else if (target === "launcher")
                             barWindow.toggleLauncher()
-                        else
+                        else {
+                            if (packageTarget)
+                                barWindow.panels[target].panel.packageTarget = packageTarget
                             barWindow.togglePanel(target, true)
+                        }
                     }
                 }
             }

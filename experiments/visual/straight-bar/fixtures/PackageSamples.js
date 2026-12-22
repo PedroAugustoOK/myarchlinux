@@ -1,6 +1,8 @@
 .pragma library
 
 const official = [
+    { name: "chromium", version: "159.0.8154.112-1", repository: "extra",
+        summary: qsTr("Navegador de código aberto.") },
     { name: "fastfetch", version: "2.10.2", repository: "extra", license: "MIT",
         summary: qsTr("Exibe informações do sistema no terminal."), requires: "glibc, gcc-libs, yyjson",
         optional: "chafa, imagemagick, libpulse", architecture: "x86_64" },
@@ -34,7 +36,13 @@ const aur = [
     { name: "fastfetch-theme-manager", version: "0.2", repository: "aur", license: "MIT",
         summary: qsTr("Exemplo de gerenciador de perfis do Fastfetch."), requires: "fastfetch" },
     { name: "sololinux-fastfetch", version: "1.1", repository: "aur", license: "MIT",
-        summary: qsTr("Exemplo de configuração personalizada do Fastfetch."), requires: "fastfetch" }
+        summary: qsTr("Exemplo de configuração personalizada do Fastfetch."), requires: "fastfetch" },
+    { name: "brave-bin", version: "1.101.68-1", repository: "aur", base: "brave-bin",
+        summary: qsTr("Navegador baseado no Chromium.") },
+    { name: "google-chrome", version: "159.0.8154.112-1", repository: "aur", base: "google-chrome",
+        summary: qsTr("Navegador do Google.") },
+    { name: "helium-browser-bin", version: "0.23.4.1-1", repository: "aur", base: "helium-browser-bin", installed: "0.23.3.1-1",
+        summary: qsTr("Navegador baseado no Chromium.") }
 ]
 
 const flatpak = [

@@ -16,13 +16,15 @@ PackagePanel {
     remoteSearch: source === "aur"
     showsRecipe: remoteSearch
     heading: flatpakSource ? "Flatpak" : remoteSearch ? "AUR" : qsTr("Pacotes oficiais")
-    catalog: (flatpakSource ? catalogQuery.value?.rows : catalogQuery.value) ?? []
+    catalog: packageTarget ? (detailQuery.value ? [detailQuery.value] : [])
+        : (flatpakSource ? catalogQuery.value?.rows : catalogQuery.value) ?? []
     needsCatalogSource: flatpakSource && catalogQuery.value?.needsRemote === true
-    catalogBusy: catalogQuery.busy || setupQuery.busy || (refreshQuery.busy && !catalog.length
-        && (flatpakSource || (remoteSearch && query.length >= 2)))
-    catalogError: setupQuery.error || catalogQuery.error
+    catalogBusy: packageTarget ? detailQuery.busy
+        : catalogQuery.busy || setupQuery.busy || (refreshQuery.busy && !catalog.length
+            && (flatpakSource || (remoteSearch && query.length >= 2)))
+    catalogError: packageTarget ? detailQuery.error : setupQuery.error || catalogQuery.error
         || ((flatpakSource || (query.length >= 2 && !catalog.length)) ? refreshQuery.error : "")
-    catalogNotice: staleArchive ? qsTr("Catálogo salvo") : ""
+    catalogNotice: !packageTarget && staleArchive ? qsTr("Catálogo salvo") : ""
     metadata: detailQuery.value
     detailsBusy: detailQuery.busy
     detailsError: detailQuery.error
@@ -55,7 +57,7 @@ PackagePanel {
     }
 
     function refreshCatalog() {
-        if ((!remoteSearch && !flatpakSource) || refreshQuery.busy)
+        if (packageTarget || (!remoteSearch && !flatpakSource) || refreshQuery.busy)
             return
         if (refreshQuery.request.length)
             refreshQuery.reload(false)
@@ -97,7 +99,7 @@ PackagePanel {
         id: catalogQuery
         keepValue: !installer.remoteSearch
         sourceRevision: installer.aurRevision
-        request: !installer.visible ? [] : installer.flatpakSource ? ["flatpak-catalog"]
+        request: !installer.visible || installer.packageTarget ? [] : installer.flatpakSource ? ["flatpak-catalog"]
             : !installer.remoteSearch ? ["catalog"]
             : installer.query.length >= 2 ? ["search", "--", installer.query] : []
         interval: installer.remoteSearch ? (installer.aurRevision ? 45 : 180) : 0
@@ -106,9 +108,9 @@ PackagePanel {
     Query {
         id: detailQuery
         sourceRevision: installer.aurRevision
-        interval: installer.remoteSearch && !installer.aurRevision ? 75 : 0
-        request: installer.visible && installer.selection
-            ? [installer.flatpakSource ? "flatpak-details" : "details",
+        interval: installer.remoteSearch && !installer.aurRevision && !installer.packageTarget ? 75 : 0
+        request: !installer.visible ? [] : installer.packageTarget ? ["details", installer.packageTarget]
+            : installer.selection ? [installer.flatpakSource ? "flatpak-details" : "details",
                 installer.entryKey(installer.selection)] : []
     }
 

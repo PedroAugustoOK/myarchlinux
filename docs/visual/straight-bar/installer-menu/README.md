@@ -7,6 +7,29 @@ menu is open.
 The central menu skips unavailable entries, accepts initial letters, and
 uses Home and End to jump to the first and last available entries.
 
+### Browsers
+
+Open **Instalar → Navegadores** and choose a browser. The row shows its
+package source. The installer opens the exact package, with its version,
+installed status and metadata. Use **Revisar** to inspect the transaction
+and **Instalar** to confirm. An already installed browser can be inspected.
+Use **PKGBUILD** to review AUR recipes. Left, Escape and the back button
+return one menu level at a time.
+
+| Browser | Package |
+| --- | --- |
+| Chromium | `extra/chromium` |
+| Firefox | `extra/firefox` |
+| Brave | `aur/brave-bin` |
+| Google Chrome | `aur/google-chrome` |
+| Helium | `aur/helium-browser-bin` |
+
+Browser installation uses the existing official or AUR transaction flow.
+The browser default remains a separate desktop setting. Browser palette
+behavior is described in the [browser integration guide](../themes/browser-integration.md).
+
+### Installer keyboard controls
+
 Use Up and Down to select, Page Up and Page Down to move by a page, and
 Ctrl+Home or Ctrl+End to jump to the ends of the results. Tab or Ctrl+Space
 marks packages. Enter reviews the marked packages or the highlighted
@@ -125,6 +148,7 @@ installation effects.
 | Official packages | `F8` or **Instalar → Pacotes oficiais** | [Official packages](official-packages.png) |
 | AUR | `F9` or **Instalar → AUR** | [AUR with marked entry and warning](aur.png) · [Compact](aur-compact.png) |
 | Flatpak | `F10` or **Instalar → Flatpak** | [Flatpak](flatpak.png) |
+| Browsers | **Instalar → Navegadores** | Five fixture packages with transaction review |
 | Arch menu | Arch mark or `F11` | [Main menu](arch-window.png) · [Install submenu](arch-install.png) · [Compact submenu](arch-install-compact.png) |
 
 [Owner's installer sketches](../README.md#application-and-package-installer)

@@ -992,8 +992,9 @@ TestCase {
             keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Right)
         compare(menu.groupIndex, 4)
-        compare(menuList.count, 3)
-        compare(menu.entries.map(entry => entry.target), ["packages", "aur", "flatpak"])
+        compare(menuList.count, 4)
+        compare(menu.entries[0].title, "Navegadores")
+        compare(menu.entries.slice(1).map(entry => entry.target), ["packages", "aur", "flatpak"])
         keyClick(Qt.Key_Escape)
         tryCompare(menu, "groupIndex", -1)
         keyClick(Qt.Key_Escape)
@@ -1004,11 +1005,11 @@ TestCase {
         for (let row = 0; row < 4; row++)
             keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Return)
-        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_A)
         keyClick(Qt.Key_Return)
         tryCompare(menu, "visible", false)
         tryCompare(aurSearch, "activeFocus", true)
-        compare(aur.results.length, 6)
+        compare(aur.results.length, 9)
         verify(aur.results.every(entry => entry.repository === "aur"))
         compare(aur.selection.name, "fastfetch-git")
         tryVerify(() => list.width > 180)
@@ -1636,7 +1637,7 @@ TestCase {
         session.finishConfirmation(false)
         const menu = findChild(preview, "archMenu")
         menu.availableTargets = ["logout", "reboot", "poweroff"]
-        menu.groupIndex = 7
+        menu.openEntry(7)
         compare(menu.entries.slice(4).map(entry => entry.target), ["logout", "reboot", "poweroff"])
         verify(menu.entries.slice(4).every(entry => menu.isAvailable(entry)))
     }
@@ -1656,7 +1657,8 @@ TestCase {
         let dispatched = []
         menu.openRequested.connect(target => dispatched.push(target))
         const entries = menu.rootEntries.reduce((all, entry) => all.concat(entry.children ?? [entry]), [])
-        const available = entries.filter(entry => !["cornerStyle", "animations"].includes(entry.target) && menu.isAvailable(entry))
+        const available = entries.filter(entry => entry.target
+            && !["cornerStyle", "animations"].includes(entry.target) && menu.isAvailable(entry))
         verify(available.length >= 20)
         for (const entry of available) {
             preview.togglePanel("archMenu")
@@ -1772,6 +1774,99 @@ TestCase {
         compare(session.confirming, false)
         keyClick(Qt.Key_Left)
         tryCompare(session, "visible", false)
+    }
+
+    function test_browser_install_menu_data() {
+        return [{ tag: "sharp", width: 800, height: 600, radius: 0 },
+            { tag: "compact-rounded", width: 320, height: 220, radius: 12 }]
+    }
+
+    function test_browser_install_menu(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        Appearance.DesktopTheme.cornerStyle = data.radius ? "rounded" : "sharp"
+        const menu = preview.panels.archMenu
+        const list = findChild(menu.contentItem, "archMenuList")
+        const heading = findChild(menu.contentItem, "archMenuHeading")
+        const browsers = [["Chromium", "packages", "extra/chromium"], ["Firefox", "packages", "extra/firefox"],
+            ["Brave", "aur", "aur/brave-bin"], ["Google Chrome", "aur", "aur/google-chrome"],
+            ["Helium", "aur", "aur/helium-browser-bin"]]
+
+        function openBrowsers() {
+            preview.togglePanel("archMenu")
+            tryCompare(list, "activeFocus", true)
+            keyClick(Qt.Key_I)
+            keyClick(Qt.Key_Right)
+            compare(heading.title, "Instalar")
+            keyClick(Qt.Key_Right)
+            compare(heading.title, "Navegadores")
+        }
+
+        openBrowsers()
+        compare(menu.entries.map(entry => [entry.title, entry.target, entry.packageTarget]), browsers)
+        compare(menu.background.radius, data.radius)
+        keyClick(Qt.Key_End)
+        tryCompare(list, "currentIndex", browsers.length - 1)
+        const last = findChild(list.currentItem, "archMenuRow")
+        compare(last.trailing, "AUR")
+        tryVerify(() => last.mapToItem(list, 0, last.height).y <= list.height + 1)
+        keyClick(Qt.Key_Escape)
+        compare(heading.title, "Instalar")
+        compare(list.currentIndex, 0)
+        keyClick(Qt.Key_Left)
+        compare(heading.title, "MyArch")
+        compare(list.currentIndex, 4)
+        keyClick(Qt.Key_Escape)
+        tryCompare(menu, "visible", false)
+
+        for (let index = 0; index < browsers.length; ++index) {
+            const [name, route, target] = browsers[index]
+            const panel = preview.panels[route]
+            const search = findChild(panel.contentItem, "packageSearch")
+            openBrowsers()
+            list.currentIndex = index
+            if (name === "Firefox") {
+                const row = findChild(list.currentItem, "archMenuRow")
+                mouseClick(row)
+            } else {
+                keyClick(Qt.Key_Return)
+            }
+            tryCompare(menu, "visible", false)
+            tryCompare(search, "activeFocus", true)
+            compare(panel.packageTarget, target)
+            compare(search.readOnly, true)
+            compare(panel.results.length, 1)
+            compare(panel.selection.name, target.split("/")[1])
+            verify(panel.review === null)
+            if (name === "Helium") {
+                const install = findChild(panel.contentItem, "packageInstall")
+                compare(install.text, "Já instalado")
+                verify(!install.enabled)
+                keyClick(Qt.Key_Return)
+                verify(panel.review === null)
+            } else {
+                keyClick(Qt.Key_Return)
+                tryVerify(() => panel.reviewRows.length === 1)
+                compare(panel.reviewRows[0].name, target.split("/")[1])
+                keyClick(Qt.Key_Escape)
+                tryCompare(search, "activeFocus", true)
+            }
+            keyClick(Qt.Key_Escape)
+            tryCompare(panel, "visible", false)
+            compare(panel.packageTarget, "")
+        }
+
+        keyClick(Qt.Key_F9)
+        const aur = preview.panels.aur
+        const search = findChild(aur.contentItem, "packageSearch")
+        tryCompare(search, "activeFocus", true)
+        compare(search.readOnly, false)
+        compare(search.text, "")
+        verify(aur.results.some(entry => entry.name === "fastfetch-git"))
     }
 
     function test_energy_session(data) {

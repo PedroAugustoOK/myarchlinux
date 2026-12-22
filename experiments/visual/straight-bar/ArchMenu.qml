@@ -19,7 +19,7 @@ Popup {
     property bool allowAnimationControl: false
     property bool animationsBusy: false
     property string animationsError: ""
-    signal openRequested(string target)
+    signal openRequested(string target, string packageTarget)
     signal cornerStyleRequested(string style)
     signal animationsRequested(bool enabled)
 
@@ -55,6 +55,17 @@ Popup {
             { title: qsTr("Atalhos de teclado"), glyph: Icons.shortcuts, separator: true, target: "shortcuts" }
         ] },
         { title: qsTr("Instalar"), glyph: Icons.install, separator: true, children: [
+            { title: qsTr("Navegadores"), glyph: Icons.publicWeb, children: [
+                { title: "Chromium", sourceLabel: qsTr("Oficial"), glyph: Icons.publicWeb,
+                    target: "packages", packageTarget: "extra/chromium" },
+                { title: "Firefox", sourceLabel: qsTr("Oficial"), glyph: Icons.publicWeb,
+                    target: "packages", packageTarget: "extra/firefox" },
+                { title: "Brave", sourceLabel: "AUR", glyph: Icons.publicWeb, target: "aur", packageTarget: "aur/brave-bin" },
+                { title: "Google Chrome", sourceLabel: "AUR", glyph: Icons.publicWeb,
+                    target: "aur", packageTarget: "aur/google-chrome" },
+                { title: "Helium", sourceLabel: "AUR", glyph: Icons.publicWeb,
+                    target: "aur", packageTarget: "aur/helium-browser-bin" }
+            ] },
             { title: qsTr("Pacotes oficiais"), glyph: Icons.packageBox, target: "packages", shortcut: "F8" },
             { title: "AUR", glyph: Icons.aur, target: "aur", shortcut: "F9" },
             { title: "Flatpak", glyph: Icons.flatpak, target: "flatpak", shortcut: "F10" }
@@ -82,7 +93,10 @@ Popup {
     function initialLetter(text: string): string {
         return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().charAt(0)
     }
-    readonly property var entries: groupIndex < 0 ? rootEntries : rootEntries[groupIndex].children
+    readonly property var currentGroup: groupPath.reduce((parent, index) =>
+        (parent ? parent.children : rootEntries)[index], null)
+    readonly property var entries: currentGroup?.children ?? rootEntries
+    readonly property int groupIndex: groupPath.length ? groupPath[groupPath.length - 1] : -1
     readonly property int preferredWidth: 320
     readonly property bool compactCapture: captureMode && compact
     readonly property int rowHeight: captureMode ? (compact ? 38 : 46)
@@ -96,7 +110,7 @@ Popup {
         + rootEntries.length * rowHeight + (rootEntries.length - 1) * rowGap
         + rootEntries.filter(entry => entry.separator).length * groupGap
     property bool compact: (parent?.height ?? 600) < 260
-    property int groupIndex: -1
+    property var groupPath: []
 
     objectName: "archMenu"
     width: Math.min(preferredWidth, (parent?.width ?? preferredWidth + 16) - 16)
@@ -107,7 +121,7 @@ Popup {
     closePolicy: Popup.CloseOnEscape
 
     onAboutToShow: {
-        groupIndex = -1
+        groupPath = []
         list.moveAvailable(-1, 1)
         list.positionViewAtBeginning()
     }
@@ -122,7 +136,7 @@ Popup {
         if (!entry || !isAvailable(entry))
             return
         if (entry.children) {
-            groupIndex = index
+            groupPath = [...groupPath, index]
             list.moveAvailable(-1, 1)
             list.positionViewAtBeginning()
         } else if (entry.target === "cornerStyle") {
@@ -135,20 +149,20 @@ Popup {
             animationsRequested(!ShellStyle.animationsEnabled)
         } else if (captureMode) {
             close()
-            Qt.callLater(() => menu.openRequested(entry.target))
-        } else if (!showPreviewShortcuts && packageTargets.includes(entry.target)) {
-            openPackageRoute(entry.target)
+            Qt.callLater(() => menu.openRequested(entry.target, ""))
+        } else if (entry.packageTarget || (!showPreviewShortcuts && packageTargets.includes(entry.target))) {
+            openPackageRoute(entry.target, entry.packageTarget ?? "")
         } else {
-            openRequested(entry.target)
+            openRequested(entry.target, "")
             close()
         }
     }
 
-    function openPackageRoute(target: string) {
-        if (availableTargets?.includes(target)) {
+    function openPackageRoute(target: string, packageTarget: string) {
+        if (availableTargets === null || availableTargets.includes(target)) {
             close()
             // Let the exclusive menu surface release the keyboard before opening an installer.
-            Qt.callLater(() => menu.openRequested(target))
+            Qt.callLater(() => menu.openRequested(target, packageTarget))
         }
     }
 
@@ -156,26 +170,26 @@ Popup {
         sequence: "F8"
         enabled: menu.opened && !menu.captureMode && !menu.showPreviewShortcuts
             && menu.availableTargets?.includes("packages") === true
-        onActivated: menu.openPackageRoute("packages")
+        onActivated: menu.openPackageRoute("packages", "")
     }
 
     Shortcut {
         sequence: "F9"
         enabled: menu.opened && !menu.captureMode && !menu.showPreviewShortcuts
             && menu.availableTargets?.includes("aur") === true
-        onActivated: menu.openPackageRoute("aur")
+        onActivated: menu.openPackageRoute("aur", "")
     }
 
     Shortcut {
         sequence: "F10"
         enabled: menu.opened && !menu.captureMode && !menu.showPreviewShortcuts
             && menu.availableTargets?.includes("flatpak") === true
-        onActivated: menu.openPackageRoute("flatpak")
+        onActivated: menu.openPackageRoute("flatpak", "")
     }
 
     function goBack() {
         const previousGroup = groupIndex
-        groupIndex = -1
+        groupPath = groupPath.slice(0, -1)
         list.currentIndex = previousGroup
         list.forceActiveFocus()
     }
@@ -215,8 +229,7 @@ Popup {
                 objectName: "archMenuHeading"
                 Layout.fillWidth: true
                 implicitHeight: menu.headingHeight
-                title: menu.groupIndex < 0 ? (menu.captureMode ? qsTr("Captura") : "MyArch")
-                    : menu.rootEntries[menu.groupIndex].title
+                title: menu.currentGroup?.title ?? (menu.captureMode ? qsTr("Captura") : "MyArch")
                 glyph: menu.captureMode ? Icons.capture : ""
                 fontFamily: menu.fontFamily
                 iconFamily: menu.iconFamily
@@ -337,6 +350,7 @@ Popup {
                         : !enabled ? (entryRow.modelData.unavailable && !entryRow.modelData.target
                         ? qsTr("Em breve") : qsTr("Indisponível"))
                         : entryRow.modelData.children ? "›"
+                        : entryRow.modelData.sourceLabel ? entryRow.modelData.sourceLabel
                         : menu.showPreviewShortcuts || menu.packageTargets.includes(entryRow.modelData.target)
                         ? entryRow.modelData.shortcut ?? "" : ""
                     trailingPixelSize: entryRow.modelData.children ? ShellStyle.iconSize : ShellStyle.captionSize

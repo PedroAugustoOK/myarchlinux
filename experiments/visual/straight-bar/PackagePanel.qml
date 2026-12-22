@@ -14,6 +14,7 @@ Popup {
     required property var catalog
     property bool showsRecipe: false
     property bool live: false
+    property string packageTarget: ""
     property bool remoteSearch: false
     property bool flatpakSource: false
     property bool needsCatalogSource: false
@@ -50,6 +51,8 @@ Popup {
     readonly property bool showDetailPane: review !== null
         || ((!compact || showingDetails) && (!live || selection !== null))
     readonly property var results: {
+        if (packageTarget)
+            return catalog.filter(entry => (entry.target ?? (entry.repository + "/" + entry.name)) === packageTarget)
         if (remoteSearch)
             return catalog.slice(0, 250)
         const value = query.toLowerCase()
@@ -73,6 +76,7 @@ Popup {
         return live ? exact.concat(prefix, matches).slice(0, 250) : matches
     }
     readonly property var selection: results[resultsList.currentIndex] ?? null
+    readonly property bool presetInstalled: Boolean(packageTarget && selection?.installed)
     readonly property var sections: {
         const selection = panel.selectedDetails
         if (!selection)
@@ -122,7 +126,7 @@ Popup {
     closePolicy: Popup.CloseOnEscape
 
     onAboutToShow: {
-        search.clear()
+        search.text = packageTarget ? packageTarget.split("/")[1] : ""
         marked = []
         showingDetails = false
         detailKeys = false
@@ -132,6 +136,7 @@ Popup {
         cursorTarget = ""
         resetResults()
     }
+    onClosed: packageTarget = ""
     onOpened: search.forceActiveFocus()
     onResultsChanged: resetResults()
     onSelectionChanged: {
@@ -205,7 +210,7 @@ Popup {
     }
 
     function toggleMark() {
-        if (!selection || transactionBusy || review)
+        if (!selection || packageTarget || transactionBusy || review)
             return
         const name = entryKey(selection)
         if (live && marked.length >= 64 && !marked.includes(name)) {
@@ -238,7 +243,7 @@ Popup {
     }
 
     function installAction() {
-        if (transactionBusy)
+        if (transactionBusy || presetInstalled)
             return
         if (review) {
             if (review.canLaunch) {
@@ -298,7 +303,7 @@ Popup {
 
     Shortcut {
         sequences: ["Tab", "Ctrl+Space"]
-        enabled: panel.opened && panel.selection !== null && !panel.review
+        enabled: panel.opened && !panel.packageTarget && panel.selection !== null && !panel.review
         onActivated: {
             panel.toggleMark()
             search.forceActiveFocus()
@@ -384,9 +389,10 @@ Popup {
             filled: true
             framed: true
             font.pixelSize: panel.compact ? ShellStyle.captionSize : ShellStyle.textSize
-            placeholderText: panel.flatpakSource ? qsTr("Buscar por nome ou ID")
+            placeholderText: panel.packageTarget ? qsTr("Pacote selecionado")
+                : panel.flatpakSource ? qsTr("Buscar por nome ou ID")
                 : panel.showsRecipe ? qsTr("Buscar no AUR") : qsTr("Buscar pacote")
-            readOnly: panel.transactionBusy
+            readOnly: panel.transactionBusy || Boolean(panel.packageTarget)
             onTextEdited: if (panel.detailKeys || panel.recipeVisible) panel.focusSearch()
             Keys.onUpPressed: panel.moveSelection(-1)
             Keys.onDownPressed: panel.moveSelection(1)
@@ -484,7 +490,7 @@ Popup {
                         focusPolicy: Qt.NoFocus
                         Accessible.name: modelData.name
                             + (panel.live ? ", " + modelData.repository : "")
-                        Accessible.checkable: true
+                        Accessible.checkable: !panel.packageTarget
                         Accessible.checked: marked
                         onClicked: {
                             if (panel.review || panel.transactionBusy)
@@ -503,6 +509,7 @@ Popup {
                         contentItem: RowLayout {
                             spacing: 6
                             Rectangle {
+                                visible: !panel.packageTarget
                                 Layout.preferredWidth: 15
                                 Layout.preferredHeight: 15
                                 color: "transparent"
@@ -695,7 +702,7 @@ Popup {
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.margins: 8
-                                text: panel.live ? (panel.metadata?.matchingConflicts?.length
+                                text: panel.live ? (!panel.presetInstalled && panel.metadata?.matchingConflicts?.length
                                     ? qsTr("⚠ Conflita com pacote instalado: %1").arg(panel.metadata.matchingConflicts.join(", ")) : "")
                                     : panel.selection?.alternative
                                     ? qsTr("⚠ Existe versão oficial: %1. Este pacote conflita com ela.").arg(panel.selection.alternative)
@@ -966,14 +973,15 @@ Popup {
                 Button {
                     id: installButton
                     objectName: "packageInstall"
-                    enabled: !panel.transactionBusy && (panel.review ? panel.review.canLaunch
+                    enabled: !panel.transactionBusy && !panel.presetInstalled && (panel.review ? panel.review.canLaunch
                         : panel.needsCatalogSource ? !panel.catalogBusy
                         : panel.marked.length > 0 || panel.selection !== null)
                     implicitHeight: panel.compact ? 30 : 34
                     implicitWidth: Math.max(90, contentItem.implicitWidth + 24)
                     font.family: panel.fontFamily
                     font.pixelSize: panel.compact ? ShellStyle.captionSize : ShellStyle.textSize
-                    text: panel.review ? (panel.live ? qsTr("Instalar") : qsTr("Simular"))
+                    text: panel.presetInstalled ? qsTr("Já instalado")
+                        : panel.review ? (panel.live ? qsTr("Instalar") : qsTr("Simular"))
                         : panel.needsCatalogSource ? qsTr("Adicionar Flathub") : qsTr("Revisar")
                     onClicked: panel.installAction()
 
