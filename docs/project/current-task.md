@@ -1,4 +1,27 @@
-# Current task — Browser installation menu
+# Current task — Text editor installation menu
+
+- **Round** `editor-installation-menu`
+- **Comparison base** `b589bbe` on `main`.
+- **Status** Authorized.
+- **Next action** Add the editor entries to the existing curated package routes and verify the exact targets.
+
+## Owner instruction and authorization
+
+> vamos fazer o mesmo para edtior de texto (vscode, vscodium, nvim, zed etc...)
+
+The owner authorized an editor submenu in the same installation flow as the
+browser menu.
+
+## Plan
+
+Add **Instalar → Editores de texto** with Visual Studio Code and VSCodium from
+AUR, and Neovim, Zed, Code - OSS and Helix from Arch Extra. Use the existing
+source labels, exact package lookup, installed state and transaction review.
+Extend the fixture to cover both categories at regular and compact sizes.
+Check native package plans without installing packages, verify the Wayland
+handoff, update the installer guide and deploy the reviewed menu.
+
+## Previous round — Browser installation menu
 
 - **Round** `browser-installation-menu`
 - **Comparison base** `c07de98` on `main`.
