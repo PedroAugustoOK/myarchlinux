@@ -1,4 +1,33 @@
-# Current task — Extend browser palette integration
+# Current task — Browser installation menu
+
+- **Round** `browser-installation-menu`
+- **Comparison base** `c07de98` on `main`.
+- **Status** Authorized.
+- **Next action** Add curated browser entries and connect each exact package to the existing installer review.
+
+## Owner instruction and authorization
+
+> se achar necessário atualize os guias/skill do projeto.
+>
+> Agora vamos fazer o menu de browsers. Em instalação deve ter a opção de instalar alguns browsers.
+
+The owner authorized a browser installation entry in the existing MyArch
+installation menu, with the supporting guide updated where needed.
+
+## Plan
+
+Add **Instalar → Navegadores** with Firefox and Chromium from the official
+Arch repository and Helium, Google Chrome and Brave from AUR. Show the
+source before opening the installer. Preserve keyboard and pointer back
+navigation through the two menu levels.
+
+Open the selected browser as one exact source-qualified package in the
+existing installer. Keep package information, AUR recipe inspection and
+transaction confirmation in the existing path. Verify the menu and preview
+at regular and compact sizes, exercise Wayland focus handoff and real
+read-only package resolution, then publish and deploy with recovery evidence.
+
+## Previous round — Extend browser palette integration
 
 - **Round** `browser-palette-integration`
 - **Comparison base** `dccb24c` on `main`.
