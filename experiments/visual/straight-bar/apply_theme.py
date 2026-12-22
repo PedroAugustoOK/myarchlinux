@@ -14,7 +14,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from theme_templates import render
 from folder_icons import ensure as ensure_folder_icons
-from browser_theme import apply_helium
+from browser_theme import apply_chromium_browsers, apply_helium, firefox_css
 
 ICON_THEMES = frozenset({
     "Colloid", "MyArch-Colloid-Purple-Catppuccin", "MyArch-Colloid-Purple-Dracula",
@@ -148,7 +148,7 @@ def theme_integrations(config):
     except FileNotFoundError:
         return {}
     if not isinstance(settings, dict) or any(
-            not isinstance(settings.get(key, False), bool) for key in ("greeter", "helium")):
+            not isinstance(settings.get(key, False), bool) for key in ("greeter", "helium", "browsers")):
         raise ValueError("Invalid theme integrations configuration")
     return settings
 
@@ -344,9 +344,21 @@ def apply(palette):
             return {"ok": False, "stage": stage, "adapters": statuses,
                     "rollback_errors": rollback_errors, "error": str(error)}
 
-        # A browser failure must not undo the accepted desktop theme.
-        if integrations.get("helium", False):
-            # The browser derives frame and toolbar luminance from this color.
+        # The desktop has accepted the palette. Report browser failures independently.
+        if integrations.get("browsers", False):
+            statuses.update(apply_chromium_browsers(palette["frame"]))
+            stylesheet = config / "firefox-chrome.css"
+            try:
+                content = firefox_css(palette).encode()
+                previous = read_snapshot(stylesheet)
+                if previous is not None and previous[0].splitlines()[:1] != content.splitlines()[:1]:
+                    raise OSError("Existing Firefox stylesheet is not managed by MyArch")
+                if previous is None or previous[0] != content:
+                    atomic_write(stylesheet, content)
+                statuses["Firefox stylesheet"] = "saved"
+            except OSError:
+                statuses["Firefox stylesheet"] = "failed"
+        elif integrations.get("helium", False):
             statuses["Helium"] = apply_helium(palette["frame"])
         return {"ok": True, "adapters": statuses}
 

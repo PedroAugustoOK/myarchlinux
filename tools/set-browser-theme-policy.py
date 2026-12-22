@@ -7,7 +7,9 @@ import stat
 import sys
 import tempfile
 
-POLICY = Path("/etc/chromium/policies/managed/myarch-theme.json")
+POLICIES = {name: Path(directory) / "policies/managed/myarch-theme.json"
+            for name, directory in (("chromium", "/etc/chromium"), ("chrome", "/etc/opt/chrome"),
+                                    ("brave", "/etc/brave"))}
 COLOR = re.compile(r"[0-9a-f]{6}")
 PAYLOAD = b'{"BrowserThemeColor":"#%s"}\n'
 
@@ -18,6 +20,10 @@ def update_policy(policy, value):
 
     # Unprivileged callers must not be able to replace an ancestor or file.
     for directory in reversed(policy.parents):
+        if value != "off":
+            directory.mkdir(mode=0o755, exist_ok=True)
+        elif not directory.exists() and not directory.is_symlink():
+            return
         info = directory.lstat()
         if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
             raise ValueError("Untrusted browser policy directory")
@@ -56,8 +62,11 @@ def update_policy(policy, value):
 
 if __name__ == "__main__":
     try:
-        if os.geteuid() != 0 or len(sys.argv) != 2:
-            raise ValueError("Run as root with a color or off")
-        update_policy(POLICY, sys.argv[1])
+        if os.geteuid() != 0 or len(sys.argv) not in (2, 3):
+            raise ValueError("Run as root with a color or off and an optional browser target")
+        target = sys.argv[2] if len(sys.argv) == 3 else "chromium"
+        if target not in POLICIES:
+            raise ValueError("Unknown browser target")
+        update_policy(POLICIES[target], sys.argv[1])
     except (OSError, ValueError) as error:
         sys.exit(f"MyArch browser theme: {error}")

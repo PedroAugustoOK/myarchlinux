@@ -67,6 +67,16 @@ assert other.read_text() == '{}'
 policy.unlink()
 policy.write_text('{"OtherPolicy":true}')
 assert run('off').returncode != 0 and policy.read_text() == '{"OtherPolicy":true}'
+for name, directory in [('chrome', '/etc/opt/chrome'), ('brave', '/etc/brave')]:
+    target = Path(directory)
+    other_policy = target / 'policies/managed/myarch-theme.json'
+    assert run('off', name).returncode == 0 and not target.exists()
+    assert run('537b3f', name).returncode == 0
+    assert other_policy.read_bytes() == b'{"BrowserThemeColor":"#537b3f"}\n'
+    assert run('off', name).returncode == 0 and not other_policy.exists()
+    assert policy.read_text() == '{"OtherPolicy":true}'
+Path('/etc/brave/policies/managed').chmod(0o777)
+assert run('537b3f', 'brave').returncode != 0
 """
         run = subprocess.run([*sandbox, "/usr/bin/python3", "-I", "-c", script],
                              capture_output=True, text=True, timeout=10)
@@ -82,11 +92,36 @@ assert run('off').returncode != 0 and policy.read_text() == '{"OtherPolicy":true
             writer.touch()
             with mock.patch.object(adapter, "HELIUM", browser), \
                     mock.patch.object(adapter, "WRITER", writer), \
-                    mock.patch.object(adapter, "helium_running", return_value=False), \
+                    mock.patch.object(adapter, "running", return_value=False), \
                     mock.patch.object(adapter.subprocess, "run") as run:
                 self.assertEqual(adapter.apply_helium("#537B3F"), "saved")
                 self.assertEqual(run.call_count, 1)
                 self.assertEqual(run.call_args.args[0], ["/usr/bin/sudo", "-n", str(writer), "537b3f"])
+
+    def test_browsers_share_one_chromium_policy_and_fail_independently(self):
+        adapter = load_module(ADAPTER.with_name("browser_theme.py"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            helium, chromium, chrome, writer, brave = (root / name for name in
+                                                        ("helium", "chromium", "chrome", "writer", "brave"))
+            for path in (helium, chromium, chrome, writer):
+                path.touch()
+
+            def invoke(command, timeout):
+                if command[-1] == "chrome":
+                    raise subprocess.CalledProcessError(1, command)
+
+            with mock.patch.multiple(adapter, HELIUM=helium, CHROMIUM=chromium, CHROME=(chrome,),
+                                     BRAVE=(brave,), WRITER=writer), \
+                    mock.patch.object(adapter, "running", side_effect=(True, False)), \
+                    mock.patch.object(adapter, "run", side_effect=invoke) as run:
+                self.assertEqual(adapter.apply_chromium_browsers("#537B3F"),
+                                 {"Helium": "applied", "Chromium": "saved", "Chrome": "failed"})
+                self.assertEqual([call.args[0] for call in run.call_args_list], [
+                    ["/usr/bin/sudo", "-n", str(writer), "537b3f"],
+                    [str(helium), "--refresh-platform-policy", "--no-startup-window"],
+                    ["/usr/bin/sudo", "-n", str(writer), "537b3f", "chrome"],
+                ])
 
     def test_browser_update_runs_only_after_an_accepted_theme(self):
         module = load_module(ADAPTER)
@@ -121,6 +156,40 @@ assert run('off').returncode != 0 and policy.read_text() == '{"OtherPolicy":true
                         palette = json.loads((opts.parent / "theme-colors.json").read_text())
                         self.assertEqual(palette["colors"]["frame"], frame)
                         self.assertEqual(palette["colors"]["accent"], "#537b3f")
+
+    def test_broad_opt_in_publishes_gecko_styles_without_overwriting_custom_css(self):
+        module = load_module(ADAPTER)
+        theme = {"frame": "#e1e2e3", "foreground": "#21222b", "accent": "#537b3f", "border": "#123456",
+                 "mode": "light"}
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "myarchlinux"
+            config.mkdir()
+            opts = config / "theme-integrations.json"
+            opts.write_text('{"browsers": true, "helium": true}')
+            css = config / "firefox-chrome.css"
+            env = {"HOME": directory, "XDG_CONFIG_HOME": directory, "MYARCH_THEME_TEST_NO_RETINT": "1"}
+            hypr = subprocess.CompletedProcess([], 0, "ok\n", "")
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(module.subprocess, "run", return_value=hypr), \
+                    mock.patch.object(module, "apply_helium") as legacy, \
+                    mock.patch.object(module, "apply_chromium_browsers", return_value={"Chromium": "failed"}) as retint:
+                result = module.apply(theme)
+                self.assertTrue(result["ok"])
+                self.assertEqual(result["adapters"]["Chromium"], "failed")
+                self.assertEqual(result["adapters"]["Firefox stylesheet"], "saved")
+                retint.assert_called_with("#e1e2e3")
+                legacy.assert_not_called()
+                self.assertIn("--myarch-browser-frame: #e1e2e3", css.read_text())
+                self.assertIn("color-scheme: light", css.read_text())
+
+                result = module.apply({**theme, "frame": "#191919", "mode": "dark"})
+                self.assertEqual(result["adapters"]["Firefox stylesheet"], "saved")
+                self.assertIn("--myarch-browser-frame: #191919", css.read_text())
+                css.write_text("/* user styles */\n")
+                result = module.apply(theme)
+                self.assertTrue(result["ok"])
+                self.assertEqual(result["adapters"]["Firefox stylesheet"], "failed")
+                self.assertEqual(css.read_text(), "/* user styles */\n")
 
 
 if __name__ == "__main__":

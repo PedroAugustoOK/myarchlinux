@@ -43,32 +43,69 @@ This is insufficient as a repeatable theme-switching mechanism.
 
 ## MyArch integration
 
-MyArch uses the active palette's frame color as the seed for Helium's
-interface. Helium derives the frame, tabs and toolbar from the seed.
-Sending the accent gave Helium a dark seed in the light variants and a
-bright seed in Oráculo Dark and Veredas Dark. The desktop publishes its
-light or dark preference separately. Websites can follow that preference
-through the browser's `prefers-color-scheme` signal.
+MyArch publishes the system's light or dark preference and uses the active
+palette's frame color to theme supported browser interfaces. Websites can
+follow the system preference through the browser's `prefers-color-scheme`
+signal. The desktop setting provides light and dark appearance. The exact
+colors of the tabs and toolbar depend on each browser's theming interface.
 [MyArch theme publisher](../../../../experiments/visual/straight-bar/apply_theme.py) ·
 [Chromium BrowserThemeColor policy](https://chromium.googlesource.com/chromium/src/+/main/components/policy/resources/templates/policy_definitions/Miscellaneous/BrowserThemeColor.yaml)
 
-The notebook is opted in with `"helium": true` in
-`~/.config/myarchlinux/theme-integrations.json`. The policy is mandatory for
-all profiles of browsers that read this machine-level Chromium directory.
-While it is active, Helium locks manual theme selection. Deployment has been
-verified with Helium.
+Set `"browsers": true` in `${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/theme-integrations.json`
+while preserving other keys. The older `"helium": true` setting still selects
+the Helium integration when the broader setting is inactive. Reapply a theme
+from Appearance after enabling the integration or installing another supported browser.
+
+| Browser builds | MyArch palette behavior |
+| --- | --- |
+| Native Helium and Chromium | Share the policy in `/etc/chromium/policies/managed/`. |
+| Native Google Chrome | Reads the policy from `/etc/opt/chrome/policies/managed/`. |
+| Native Brave | Reads the policy from `/etc/brave/policies/managed/`. |
+| Firefox | An enrolled profile reads the generated color stylesheet on browser startup. |
+| Other browsers or packaging formats | Follow the system appearance preference where supported. For Firefox forks the stylesheet depends on the chrome variables used by the build. |
+
+[Chrome and Chromium policy directories](https://www.chromium.org/administrators/linux-quick-start/) ·
+[Brave Linux policy directory](https://github.com/brave/brave-core/blob/master/app/brave_main_delegate.cc)
 
 The [adapter](../../../../experiments/visual/straight-bar/browser_theme.py)
-runs after the desktop accepts the theme. It calls the root-owned
-[writer](../../../../tools/set-browser-theme-policy.py) at
-`/usr/local/libexec/myarch-browser-theme-policy` to atomically update
-`/etc/chromium/policies/managed/myarch-theme.json`. The policy directories
-are root-owned and traversable by the browser (mode `0755`). The policy is
-mode `0644`. On this installation, the `0440` sudoers drop-in
-`/etc/sudoers.d/myarch-browser-theme` permits the opted-in desktop user to call
-the writer with a single six-digit lowercase RGB argument. The browser
-refresh runs unprivileged and targets an already running default-profile
-Helium session. When Helium is closed, it reads the saved color on next start.
+detects the native launchers and requests a refresh from running default-data
+sessions where it recognizes the browser process. Each browser can also read
+the saved policy at its next start. The root-owned
+[writer](../../../../tools/set-browser-theme-policy.py) uses fixed policy
+directories and manages `myarch-theme.json` atomically. Its sudoers rule
+permits a six-digit lowercase RGB value, optionally followed by `chrome`
+or `brave`. The policy is mandatory and machine-wide for profiles that read
+the file. It locks manual selection of the browser theme while active.
+[Chromium's policy refresh command](https://chromium.googlesource.com/chromium/src/+/451dcdff33491c25745dd78988bb963f61172695)
+
+On a new native installation, install the writer as root at the path above
+with mode `0755` and validate the per-user rule with `visudo`. Replace
+`myarch-user` with the desktop account name.
+
+```sudoers
+myarch-user ALL=(root) NOPASSWD: /usr/local/libexec/myarch-browser-theme-policy ^[0-9a-f]{6}( (chrome|brave))?$
+```
+
+### Use the palette in Firefox
+
+MyArch updates `firefox-chrome.css` under its configuration directory on each
+theme change. In `about:profiles`, open the desired profile's **Root Directory**.
+In its `chrome/userChrome.css`, add an import for the generated stylesheet
+before any ordinary CSS rules. Create the `chrome` directory and stylesheet
+if absent. Use the absolute file URL for the MyArch configuration path.
+
+```css
+@import url("file:///home/your-user/.config/myarchlinux/firefox-chrome.css");
+```
+
+Set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true` in
+`about:config` and restart Firefox. Subsequent theme changes are picked up
+when Firefox restarts. Use Firefox's default System theme as the base. MyArch
+only generates the imported file and leaves profile files under user control.
+To remove the integration from a profile, remove its import and restart.
+[Mozilla's Firefox customization guidance](https://support.mozilla.org/en-US/kb/firefox-advanced-customization-and-configuration)
+
+### Helium palette measurements
 
 In Helium 0.23.3.1, the frame seed produced these toolbar colors in an
 offline disposable profile. Each variant was applied to the same running
@@ -80,21 +117,21 @@ browser and the local test page selected the expected light or dark CSS.
 | Oráculo | `#244b64` → `#e1e1e2` | `#eff7fb` → `#21262e` |
 | Veredas | `#35462e` → `#e1e1e2` | `#f6f9f4` → `#292e2d` |
 
-The theme status reports `applied` when both commands succeed, `saved` with
-Helium closed, or `unavailable`, `failed` or `refresh-failed` when an
-integration step is unavailable or fails. The accepted desktop theme stays
-active in each case.
+The theme status reports `applied` when the policy write and browser refresh
+commands succeed, or `saved` when the file is ready for a future browser
+start. A browser error is reported independently of the accepted desktop theme.
 
 ## Disable managed color
 
-1. Set `"helium": false` in the user's `theme-integrations.json`, preserving
-   other settings. Wait for any current theme change to finish.
+1. Set `"browsers": false` and `"helium": false` in the user's
+   `theme-integrations.json`, preserving other settings. Wait for any current
+   theme change to finish.
 2. As an administrator, run
    `sudo /usr/local/libexec/myarch-browser-theme-policy off` to remove
-   MyArch's policy. The writer checks the file before removing it.
-3. If the default Helium session is open, run
-   `helium-browser --refresh-platform-policy --no-startup-window` as the
-   desktop user. A closed session reads the change at the next launch.
+   the shared Chromium policy. Use `off chrome` and `off brave` for the other
+   policy files where applicable. The writer checks its file before removal.
+3. For a running Chromium-family browser, reload its policy page or restart.
+   For Firefox, remove the MyArch import from the profile and restart.
 
 The pilot restored the browser default in a clean profile following removal.
 Recovery of a pre-existing custom browser theme remains unverified.
