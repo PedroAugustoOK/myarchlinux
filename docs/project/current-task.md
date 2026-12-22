@@ -2,8 +2,10 @@
 
 - **Round** `browser-link-focus-and-xdg-screenshots`
 - **Comparison base** `ed7191d` on `main`.
-- **Status** Authorized.
-- **Next action** Trace and verify browser activation and screenshot path resolution, then deploy the reviewed changes.
+- **Status** Completed and installed.
+- **Plan** `50f08cd`.
+- **Delivery** `440ae5f`.
+- **Next action** Resume the still-open real browser mail review when a notification arrives.
 
 ## Owner instruction and authorization
 
@@ -27,6 +29,53 @@ custom directories and fallback behavior. Review both screenshot entry points.
 Run the relevant repository and private Wayland checks. Back up the specific
 installed files, deploy with a reversible procedure and verify the installed
 behavior and remote synchronization.
+
+## Result and verification
+
+The Hyprland system defaults now honor application activation requests. A
+browser that asks to activate its existing window can receive focus on its
+current workspace. HTTP and HTTPS still use their desktop MIME handlers.
+Other applications can also ask to activate. The personal module can override
+this setting. [Look and feel](hyprland/looknfeel.md)
+
+Print and the Quickshell capture menu share the Omasnap launcher. It queries
+`xdg-user-dir PICTURES` on each launch and saves under `Screenshots`. The
+launcher keeps the explicit destination override and falls back to
+`~/Pictures/Screenshots` when there is no dedicated Pictures directory.
+[Capture destinations](../visual/straight-bar/capture.md#use)
+
+- In private Labwc and Hyprland 0.57.2, a real GTK link opened a local page
+  as a tab in an existing Helium window on workspace 1. With activation
+  disabled, the source kept focus on workspace 2. The installed module
+  enabled activation and the next link focused the same Helium window on
+  workspace 1. The installed Omasnap launcher also saved a 1280 × 720 PNG
+  under a disposable XDG Images path containing spaces.
+- The layered Wayland probe passed with a privately extracted `wtype`,
+  including the default activation setting, the personal override and
+  reload. The standalone `Hyprland --verify-config` command segfaulted.
+  The private compositor and live reload independently loaded the Lua
+  configuration with no reported errors.
+- `python -m unittest discover -s tests -v` ran 196 cases with zero failures
+  and three skips for optional Minflair fixtures. The capture tests used
+  localized, non-Latin and custom absolute paths and checked the explicit
+  override and fallback. `bash -n` and `git diff --check` passed.
+- The two installed files match `440ae5f`. The live compositor reports
+  `misc:focus_on_activate = true`, both URI schemes resolve to Helium and
+  the live XDG Pictures directory resolves to `Imagens`. The Print binding
+  remains registered. Review confirmed that both capture entry points invoke
+  the same launcher and that application association and recording use their
+  existing paths.
+
+## Recovery
+
+The previous files and SHA-256 manifests are in
+`/var/backups/myarch-polish/link-capture-eUW1eedM/`. Verify the installed
+files against `after.sha256` and check for later changes before rollback.
+From the backup, restore `hyprland/defaults/looknfeel.lua` and/or
+`straight-bar/screenshot.sh` under `/usr/local/share/myarchlinux/experiments/visual/`
+by staging each file in its destination directory and atomically renaming
+it over the installed file. Reload Hyprland after restoring the Lua file
+and check `hyprctl configerrors` and the effective activation setting.
 
 ## Previous round — Notification banner layout and interactions
 

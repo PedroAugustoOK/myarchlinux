@@ -6,6 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The [browser focus and screenshot location round](docs/project/current-task.md)
+is installed. Private Wayland confirmed that an external link focuses the
+existing Helium window across workspaces. Omasnap follows the XDG Pictures
+directory, which is `Imagens` on the ThinkPad. The installed launcher saved
+a PNG under a localized Pictures path in isolation.
+
 The [notification banner refinement](docs/project/current-task.md) is installed.
 Cards fit their text, separate browser origins from message previews, group
 by source and offer direct dismissal and right-click opening. Banners

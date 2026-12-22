@@ -25,6 +25,11 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+The [browser focus and screenshot location round](docs/project/current-task.md)
+is installed. The browser activation request follows the existing window
+across workspaces, and new screen captures use the configured XDG Pictures
+directory. Both behaviors passed private Wayland verification.
+
 The [notification banner refinement](docs/project/current-task.md) is installed.
 Content height, browser body previews, source stacks, pointer actions and
 the five-second hover-paused timer passed isolated checks. Review incoming
