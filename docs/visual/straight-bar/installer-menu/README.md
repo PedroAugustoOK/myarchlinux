@@ -28,6 +28,26 @@ Browser installation uses the existing official or AUR transaction flow.
 The browser default remains a separate desktop setting. Browser palette
 behavior is described in the [browser integration guide](../themes/browser-integration.md).
 
+### Text editors
+
+Open **Instalar → Editores de texto** and choose an editor. The installer
+shows the selected package and its source, then opens the usual review
+before confirmation. An installed editor is available for inspection.
+
+| Editor | Package |
+| --- | --- |
+| Visual Studio Code, Microsoft build | `aur/visual-studio-code-bin` |
+| VSCodium | `aur/vscodium-bin` |
+| Neovim | `extra/neovim` |
+| Zed | `extra/zed` |
+| Code - OSS, Arch build | `extra/code` |
+| Helix | `extra/helix` |
+
+The desktop editor role is configured separately. See
+[default applications](../../../project/hyprland/applications.md) for that setting.
+[ArchWiki on Code distributions](https://wiki.archlinux.org/title/Visual_Studio_Code) ·
+[VSCodium on Arch](https://github.com/VSCodium/vscodium#install-on-arch-linux)
+
 ### Installer keyboard controls
 
 Use Up and Down to select, Page Up and Page Down to move by a page, and
@@ -149,6 +169,7 @@ installation effects.
 | AUR | `F9` or **Instalar → AUR** | [AUR with marked entry and warning](aur.png) · [Compact](aur-compact.png) |
 | Flatpak | `F10` or **Instalar → Flatpak** | [Flatpak](flatpak.png) |
 | Browsers | **Instalar → Navegadores** | Five fixture packages with transaction review |
+| Text editors | **Instalar → Editores de texto** | Six fixture packages with transaction review |
 | Arch menu | Arch mark or `F11` | [Main menu](arch-window.png) · [Install submenu](arch-install.png) · [Compact submenu](arch-install-compact.png) |
 
 [Owner's installer sketches](../README.md#application-and-package-installer)

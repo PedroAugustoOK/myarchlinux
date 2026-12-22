@@ -8,10 +8,13 @@ const official = [
         optional: "chafa, imagemagick, libpulse", architecture: "x86_64" },
     { name: "firefox", version: "132.0", repository: "extra", license: "MPL-2.0",
         summary: qsTr("Navegador para a web."), requires: "gtk3, libpulse", architecture: "x86_64" },
-    { name: "neovim", version: "0.10.2", repository: "extra", license: "Apache-2.0",
+    { name: "neovim", version: "0.13.0-1", repository: "extra", license: "Apache-2.0", installed: "0.13.0-1",
         summary: qsTr("Editor de texto para o terminal."), requires: "libuv, tree-sitter", architecture: "x86_64" },
     { name: "ripgrep", version: "14.1.1", repository: "extra", license: "MIT",
-        summary: qsTr("Busca texto em arquivos."), requires: "glibc, gcc-libs", architecture: "x86_64" }
+        summary: qsTr("Busca texto em arquivos."), requires: "glibc, gcc-libs", architecture: "x86_64" },
+    { name: "zed", version: "1.33.0-1", repository: "extra", summary: qsTr("Editor de código colaborativo.") },
+    { name: "code", version: "1.138.0-2", repository: "extra", summary: qsTr("Compilação do Code - OSS para Arch Linux.") },
+    { name: "helix", version: "25.07.1-2", repository: "extra", summary: qsTr("Editor modal para o terminal.") }
 ]
 
 const aur = [
@@ -42,7 +45,11 @@ const aur = [
     { name: "google-chrome", version: "159.0.8154.112-1", repository: "aur", base: "google-chrome",
         summary: qsTr("Navegador do Google.") },
     { name: "helium-browser-bin", version: "0.23.4.1-1", repository: "aur", base: "helium-browser-bin", installed: "0.23.3.1-1",
-        summary: qsTr("Navegador baseado no Chromium.") }
+        summary: qsTr("Navegador baseado no Chromium.") },
+    { name: "visual-studio-code-bin", version: "1.151.1-1", repository: "aur", base: "visual-studio-code-bin",
+        summary: qsTr("Distribuição do Visual Studio Code da Microsoft.") },
+    { name: "vscodium-bin", version: "1.143.17232-1", repository: "aur", base: "vscodium-bin",
+        summary: qsTr("Distribuição comunitária do Code - OSS.") }
 ]
 
 const flatpak = [

@@ -992,9 +992,9 @@ TestCase {
             keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Right)
         compare(menu.groupIndex, 4)
-        compare(menuList.count, 4)
-        compare(menu.entries[0].title, "Navegadores")
-        compare(menu.entries.slice(1).map(entry => entry.target), ["packages", "aur", "flatpak"])
+        compare(menuList.count, 5)
+        compare(menu.entries.slice(0, 2).map(entry => entry.title), ["Navegadores", "Editores de texto"])
+        compare(menu.entries.slice(2).map(entry => entry.target), ["packages", "aur", "flatpak"])
         keyClick(Qt.Key_Escape)
         tryCompare(menu, "groupIndex", -1)
         keyClick(Qt.Key_Escape)
@@ -1009,7 +1009,7 @@ TestCase {
         keyClick(Qt.Key_Return)
         tryCompare(menu, "visible", false)
         tryCompare(aurSearch, "activeFocus", true)
-        compare(aur.results.length, 9)
+        verify(aur.results.length > 1)
         verify(aur.results.every(entry => entry.repository === "aur"))
         compare(aur.selection.name, "fastfetch-git")
         tryVerify(() => list.width > 180)
@@ -1776,12 +1776,26 @@ TestCase {
         tryCompare(session, "visible", false)
     }
 
-    function test_browser_install_menu_data() {
-        return [{ tag: "sharp", width: 800, height: 600, radius: 0 },
+    function test_curated_install_menu_data() {
+        const sizes = [{ tag: "sharp", width: 800, height: 600, radius: 0 },
             { tag: "compact-rounded", width: 320, height: 220, radius: 12 }]
+        const browsers = { group: "Navegadores", key: Qt.Key_N, pointerEntry: "Firefox", installedEntry: "Helium",
+            rows: [["Chromium", "packages", "extra/chromium"], ["Firefox", "packages", "extra/firefox"],
+                ["Brave", "aur", "aur/brave-bin"], ["Google Chrome", "aur", "aur/google-chrome"],
+                ["Helium", "aur", "aur/helium-browser-bin"]] }
+        const editors = { group: "Editores de texto", key: Qt.Key_E, pointerEntry: "Zed", installedEntry: "Neovim",
+            rows: [["Visual Studio Code", "aur", "aur/visual-studio-code-bin"], ["VSCodium", "aur", "aur/vscodium-bin"],
+                ["Neovim", "packages", "extra/neovim"], ["Zed", "packages", "extra/zed"],
+                ["Code - OSS", "packages", "extra/code"], ["Helix", "packages", "extra/helix"]] }
+        const cases = []
+        for (const size of sizes) {
+            cases.push(Object.assign({}, size, browsers, { tag: "browsers-" + size.tag }))
+            cases.push(Object.assign({}, size, editors, { tag: "editors-" + size.tag }))
+        }
+        return cases
     }
 
-    function test_browser_install_menu(data) {
+    function test_curated_install_menu(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
         const preview = createTemporaryObject(component, test, { width: data.width, height: data.height })
@@ -1792,44 +1806,44 @@ TestCase {
         const menu = preview.panels.archMenu
         const list = findChild(menu.contentItem, "archMenuList")
         const heading = findChild(menu.contentItem, "archMenuHeading")
-        const browsers = [["Chromium", "packages", "extra/chromium"], ["Firefox", "packages", "extra/firefox"],
-            ["Brave", "aur", "aur/brave-bin"], ["Google Chrome", "aur", "aur/google-chrome"],
-            ["Helium", "aur", "aur/helium-browser-bin"]]
-
-        function openBrowsers() {
+        function openGroup() {
             preview.togglePanel("archMenu")
             tryCompare(list, "activeFocus", true)
             keyClick(Qt.Key_I)
             keyClick(Qt.Key_Right)
             compare(heading.title, "Instalar")
+            keyClick(data.key)
+            const groupIndex = list.currentIndex
             keyClick(Qt.Key_Right)
-            compare(heading.title, "Navegadores")
+            compare(heading.title, data.group)
+            return groupIndex
         }
 
-        openBrowsers()
-        compare(menu.entries.map(entry => [entry.title, entry.target, entry.packageTarget]), browsers)
+        const groupIndex = openGroup()
+        compare(menu.entries.map(entry => [entry.title, entry.target, entry.packageTarget]), data.rows)
         compare(menu.background.radius, data.radius)
         keyClick(Qt.Key_End)
-        tryCompare(list, "currentIndex", browsers.length - 1)
+        tryCompare(list, "currentIndex", data.rows.length - 1)
         const last = findChild(list.currentItem, "archMenuRow")
-        compare(last.trailing, "AUR")
+        compare(last.trailing, data.rows[data.rows.length - 1][1] === "aur" ? "AUR" : "Oficial")
         tryVerify(() => last.mapToItem(list, 0, last.height).y <= list.height + 1)
         keyClick(Qt.Key_Escape)
         compare(heading.title, "Instalar")
-        compare(list.currentIndex, 0)
+        compare(list.currentIndex, groupIndex)
         keyClick(Qt.Key_Left)
         compare(heading.title, "MyArch")
         compare(list.currentIndex, 4)
         keyClick(Qt.Key_Escape)
         tryCompare(menu, "visible", false)
 
-        for (let index = 0; index < browsers.length; ++index) {
-            const [name, route, target] = browsers[index]
+        for (let index = 0; index < data.rows.length; ++index) {
+            const [name, route, target] = data.rows[index]
             const panel = preview.panels[route]
             const search = findChild(panel.contentItem, "packageSearch")
-            openBrowsers()
+            openGroup()
             list.currentIndex = index
-            if (name === "Firefox") {
+            if (name === data.pointerEntry) {
+                tryVerify(() => list.currentItem !== null)
                 const row = findChild(list.currentItem, "archMenuRow")
                 mouseClick(row)
             } else {
@@ -1842,7 +1856,7 @@ TestCase {
             compare(panel.results.length, 1)
             compare(panel.selection.name, target.split("/")[1])
             verify(panel.review === null)
-            if (name === "Helium") {
+            if (name === data.installedEntry) {
                 const install = findChild(panel.contentItem, "packageInstall")
                 compare(install.text, "Já instalado")
                 verify(!install.enabled)

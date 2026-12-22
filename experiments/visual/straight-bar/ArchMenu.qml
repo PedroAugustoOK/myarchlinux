@@ -56,15 +56,19 @@ Popup {
         ] },
         { title: qsTr("Instalar"), glyph: Icons.install, separator: true, children: [
             { title: qsTr("Navegadores"), glyph: Icons.publicWeb, children: [
-                { title: "Chromium", sourceLabel: qsTr("Oficial"), glyph: Icons.publicWeb,
-                    target: "packages", packageTarget: "extra/chromium" },
-                { title: "Firefox", sourceLabel: qsTr("Oficial"), glyph: Icons.publicWeb,
-                    target: "packages", packageTarget: "extra/firefox" },
-                { title: "Brave", sourceLabel: "AUR", glyph: Icons.publicWeb, target: "aur", packageTarget: "aur/brave-bin" },
-                { title: "Google Chrome", sourceLabel: "AUR", glyph: Icons.publicWeb,
-                    target: "aur", packageTarget: "aur/google-chrome" },
-                { title: "Helium", sourceLabel: "AUR", glyph: Icons.publicWeb,
-                    target: "aur", packageTarget: "aur/helium-browser-bin" }
+                packageEntry("Chromium", Icons.publicWeb, "extra/chromium"),
+                packageEntry("Firefox", Icons.publicWeb, "extra/firefox"),
+                packageEntry("Brave", Icons.publicWeb, "aur/brave-bin"),
+                packageEntry("Google Chrome", Icons.publicWeb, "aur/google-chrome"),
+                packageEntry("Helium", Icons.publicWeb, "aur/helium-browser-bin")
+            ] },
+            { title: qsTr("Editores de texto"), glyph: Icons.document, children: [
+                packageEntry("Visual Studio Code", Icons.document, "aur/visual-studio-code-bin"),
+                packageEntry("VSCodium", Icons.document, "aur/vscodium-bin"),
+                packageEntry("Neovim", Icons.terminal, "extra/neovim"),
+                packageEntry("Zed", Icons.document, "extra/zed"),
+                packageEntry("Code - OSS", Icons.document, "extra/code"),
+                packageEntry("Helix", Icons.terminal, "extra/helix")
             ] },
             { title: qsTr("Pacotes oficiais"), glyph: Icons.packageBox, target: "packages", shortcut: "F8" },
             { title: "AUR", glyph: Icons.aur, target: "aur", shortcut: "F9" },
@@ -83,6 +87,12 @@ Popup {
         ] }
     ]
     readonly property var rootEntries: menuEntries
+
+    function packageEntry(title: string, glyph: string, packageTarget: string): var {
+        const aur = packageTarget.startsWith("aur/")
+        return { title, glyph, packageTarget, target: aur ? "aur" : "packages", sourceLabel: aur ? "AUR" : qsTr("Oficial") }
+    }
+
     function isAvailable(entry): bool {
         return !!entry && !entry.unavailable && !(entry.target === "animations" && animationsBusy)
             && !(entry.target === "cornerStyle" && cornerStyleBusy)
