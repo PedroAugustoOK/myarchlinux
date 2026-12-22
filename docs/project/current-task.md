@@ -2,8 +2,10 @@
 
 - **Round** `browser-installation-menu`
 - **Comparison base** `c07de98` on `main`.
-- **Status** Authorized.
-- **Next action** Add curated browser entries and connect each exact package to the existing installer review.
+- **Status** Installed and verified in the preview, private Wayland and the live shell.
+- **Plan** `f83c52e`.
+- **Delivery** `a8fe6fd`.
+- **Next action** Continue from the published checkpoint. A real incoming browser mail notification observation remains open from the earlier notification round.
 
 ## Owner instruction and authorization
 
@@ -26,6 +28,48 @@ existing installer. Keep package information, AUR recipe inspection and
 transaction confirmation in the existing path. Verify the menu and preview
 at regular and compact sizes, exercise Wayland focus handoff and real
 read-only package resolution, then publish and deploy with recovery evidence.
+
+## Result and verification
+
+The central menu has **Instalar → Navegadores** with Chromium and Firefox
+from Extra and Brave, Google Chrome and Helium from AUR. The menu names the
+source beside each browser. Back navigation restores selection in the parent
+menu. Each entry loads one exact package in the existing installer. The
+usual details, PKGBUILD, transaction review and confirmation paths apply.
+Installed choices can be inspected and show **Já instalado**. Closing the
+installer clears the preset so the ordinary package routes open in search mode.
+[Installer guide](../visual/straight-bar/installer-menu/README.md#browsers)
+
+- Read-only queries resolved all five source-qualified packages with the
+  configured Arch indices and the AUR resolver. The notebook has stable
+  Helium installed. Its installed package advertises the beta package name
+  as a provided alias. The browser picker shows the installed version and
+  disables the install action for that exact installed package.
+- The Qt preview exercised all five rows in the wide Sharp and 320 × 220
+  Rounded layouts, including scrolling, pointer selection, keyboard focus,
+  back navigation, review cancellation and the unrestricted AUR shortcut.
+  The 13 package installer tests passed. The full repository suite
+  (`python -m unittest discover -s tests -v`) ran 198 cases with zero
+  failures and three optional Minflair skips. The straight-bar fixture and
+  surface matrix reported 138 and 26 passes. `git diff --check` passed.
+- Private Labwc and Hyprland used real read-only package commands. Keyboard
+  navigation opened the official Firefox review and the AUR Brave review
+  with exact targets, and confirmed that Enter on installed Helium leaves
+  the package details open. Escape restored focus and the next AUR entry
+  opened in general search mode. The fixture stopped before installation.
+- The installed files match `a8fe6fd`. The installed Quickshell reloaded its
+  configuration and the live central menu mapped and closed over IPC. The
+  private Wayland probe also passed when run against the installed files.
+
+## Recovery
+
+The four saved runtime QML files and checksum manifests are under
+`/var/backups/myarch-polish/browser-menu-u2ZcSXV7/`. Verify the installed
+files against `after.sha256` and preserve later changes before rollback.
+Restore the four files together under
+`/usr/local/share/myarchlinux/experiments/visual/straight-bar/`, staging
+each beside its destination and replacing `shell.qml` last. Confirm
+Quickshell reload and open the central menu to check focus and package routes.
 
 ## Previous round — Extend browser palette integration
 

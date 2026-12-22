@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The [browser installation menu](docs/project/current-task.md) is installed.
+**Instalar → Navegadores** opens exact package details and review for five
+browsers from Arch Extra or AUR. The preview and private Wayland checks
+covered both sources, installed Helium and return to the ordinary package search.
+
 The [broader browser palette round](docs/project/current-task.md) is installed.
 Helium, Chromium, Chrome and Brave refreshed the Veredas light and dark
 colors in private Wayland. Firefox matched both palettes through the

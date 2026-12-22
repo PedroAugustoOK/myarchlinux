@@ -25,6 +25,10 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+The [browser installation menu](docs/project/current-task.md) is installed.
+The five curated browsers use the existing official and AUR installer.
+The package identity, review and keyboard handoff passed isolated checks.
+
 The [broader browser palette round](docs/project/current-task.md) is installed.
 Helium, Chromium, Chrome and Brave passed a live palette refresh in private
 Wayland. Firefox passed after restart with the per-profile stylesheet import.
