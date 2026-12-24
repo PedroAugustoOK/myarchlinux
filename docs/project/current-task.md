@@ -2,8 +2,10 @@
 
 - **Round** `clock-indicator-spacing`
 - **Comparison base** `e4be781` on `main`.
-- **Status** Authorized.
-- **Next action** Align the clock-side indicators using shared bar geometry, then verify the rendered gaps.
+- **Status** Installed and verified.
+- **Plan** `f643b9c`.
+- **Delivery** `b2855f1`.
+- **Next action** Continue from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -24,6 +26,42 @@ when the layout contracts. Verify visual and slot spacing in regular and
 compact layouts, including hidden and simultaneous activity indicators.
 Check the rendered geometry in private Wayland, update the shell guide and
 implementation skill, and deploy the reviewed bar with recovery evidence.
+
+## Result and verification
+
+The cup, recording dot and Resource Monitor use the same status slots.
+The bar uses 27 logical px per slot and an 8 px gap in the regular layout,
+and 14 px per slot and a 4 px gap in the compact layout. Activity slots
+share the same gap and vertical alignment. The open tray's width budget
+accounts for visible activity slots. The dot retains its 9 px diameter.
+[Shell alignment rules](../design/shell.md) ·
+[Implementation skill](../../.agents/skills/implement-myarch-feature/SKILL.md)
+
+- Private Labwc and Hyprland at 125% reproduced the screenshot's visible
+  gaps of 22 and 29 physical pixels before the change. With Veredas Light
+  and the same dark-pixel threshold, the gaps measured **28 and 29** in
+  the regular layout and **7 and 8** in the compact layout. The two activity
+  indicators together and recording alone cleared both workspaces and the
+  right-hand group. The probe passed again with the installed `TopBar.qml`.
+- The Qt bar cases checked regular and compact slot geometry, hidden and
+  simultaneous indicators, and clock stability. The compact reflow case
+  confirmed that the active and focused workspace remain fully visible.
+  The full repository suite ran 198 cases with zero failures and three
+  optional Minflair skips. The straight-bar preview and surface matrix
+  reported 140 and 26 passes. `git diff --check` passed.
+- The installed file matches `b2855f1`. Quickshell reloaded and the bar
+  remained mapped at 1516 × 34 logical pixels. A live capture restricted to
+  the clock region reported **28 and 29** physical pixels. The owner's
+  original screenshot and the live crop were excluded from the repository.
+
+## Recovery
+
+The previous `TopBar.qml` and its checksum manifests are in
+`/var/backups/myarch-polish/clock-spacing-TZYrHXVI/`. Compare the installed
+file to `after.sha256` and preserve later edits. Stage the saved file beside
+its destination under `/usr/local/share/myarchlinux/experiments/visual/straight-bar/`,
+replace `TopBar.qml` atomically, and touch `shell.qml` to reload Quickshell.
+Verify the bar remains mapped and the clock and Resource Monitor respond.
 
 ## Previous round — Text editor installation menu
 

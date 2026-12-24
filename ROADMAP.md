@@ -25,6 +25,10 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+The [clock spacing round](docs/project/current-task.md) is installed. Shared
+slot geometry aligns activity indicators and Resource Monitor around the
+clock. Regular and compact layout checks passed at 125%.
+
 The [text editor installation menu](docs/project/current-task.md) is installed.
 Six curated editors use the existing package routes. The official and AUR
 review, keyboard handoff and installed Neovim state passed isolated checks.

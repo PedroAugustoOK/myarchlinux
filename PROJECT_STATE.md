@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The [clock spacing round](docs/project/current-task.md) is installed. The
+cup, recording dot and Resource Monitor share slot geometry and gaps around
+the clock. Private and live Wayland measured 28 and 29 physical pixels
+between the visible symbols and clock text in the regular layout at 125%.
+
 The [text editor installation menu](docs/project/current-task.md) is installed.
 **Instalar → Editores de texto** opens exact package details for six editors
 from Arch Extra or AUR. The private Wayland check covered the review paths
