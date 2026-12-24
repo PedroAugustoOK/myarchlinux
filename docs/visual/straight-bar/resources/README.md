@@ -46,6 +46,16 @@ them as examples. The original monitor design remains in the owner's Downloads
 folder with SHA-256
 `56d6de0f450d0671cea4a2dfb43aff050357155669eb151a3ebadb51a234cec7`.
 
+## Detailed monitor with btop
+
+**Super+Shift+T** opens the Arch `btop` package in a centered floating Foot
+window. Press **Q** to close it. Its graphs and interactive process tree
+help investigate CPU cores, memory, disks, network and processes over time.
+GPU readings depend on the drivers and hardware available to btop. The bar
+panel continues to use its own on-demand kernel sampler for quick inspection.
+[Arch package](https://archlinux.org/packages/extra/x86_64/btop/) ·
+[btop manual](https://man.archlinux.org/man/btop.1.en)
+
 ## Verification
 
 `tests/test_system_metrics.py` exercises CPU, network and process deltas,

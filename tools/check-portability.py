@@ -19,7 +19,7 @@ BASELINE = {
     "optional_login": "greetd cage",
     "optional_capture": "omasnap gpu-screen-recorder hyprpicker tesseract "
                         "tesseract-data-por tesseract-data-eng xdg-user-dirs",
-    "optional_desktop": "nautilus nautilus-python playerctl fastfetch omaview "
+    "optional_desktop": "nautilus nautilus-python playerctl fastfetch omaview btop "
                         "kimageformats qt6-imageformats",
     "optional_package_sources": "yay flatpak",
     "optional_editor": "neovim ripgrep fd fzf unzip shfmt ttf-jetbrains-mono-nerd "

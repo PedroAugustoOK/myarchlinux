@@ -8,6 +8,7 @@
 | `xwayland_drags` | Prevent matching anonymous floating XWayland drag windows from taking focus. |
 | `hyprland_run` | Float and position the hyprland-run utility window. |
 | `omaview` | Float and center new Omaview windows on their opening output. |
+| `btop` | Float and center the dedicated `myarch-btop` Foot window on its opening output. |
 
 Omaview opens at 78% of the output width and height in logical pixels, up to
 1600 × 1000, centered within the usable area. On the 1920 × 1080 notebook this

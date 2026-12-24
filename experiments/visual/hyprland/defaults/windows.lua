@@ -41,3 +41,12 @@ MyArch.windows.omaview = hl.window_rule({
     size   = { "min(monitor_w*0.78,1600)", "min(monitor_h*0.78,1000)" },
     center = true,
 })
+
+MyArch.windows.btop = hl.window_rule({
+    name = "center-btop",
+    match = { class = "^myarch-btop$" },
+
+    float = true,
+    size = { "min(monitor_w*0.90,1200)", "min(monitor_h*0.85,760)" },
+    move = { "(monitor_w-window_w)/2", "(monitor_h-window_h)/2" },
+})

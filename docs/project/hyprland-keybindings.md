@@ -18,6 +18,7 @@ project defaults and can differ from user overrides.
 | Super+Shift+B | Open the default browser. |
 | Super+Shift+M | Open the default music application. |
 | Super+Shift+N | Open the default editor. |
+| Super+Shift+T | Open [btop](../visual/straight-bar/resources/README.md#detailed-monitor-with-btop) in a centered floating window. |
 | Super+Space | Toggle the application launcher. |
 | Super+Alt+Space | Toggle the central menu. |
 | Super+Escape | Toggle the system session menu. |

@@ -513,8 +513,8 @@ def run(labwc_root, render_node):
             old_shapes = binding_shapes()
             replace_tree()
             updated_shapes = binding_shapes()
-            new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("XF86KBDBRIGHTNESSUP", 0), ("XF86KBDBRIGHTNESSDOWN", 0), ("XF86KBDLIGHTONOFF", 0), ("P", 68), ("L", 68), ("I", 68), ("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64), ("O", 64), ("PAGE_UP", 64), ("PAGE_DOWN", 64), ("ESCAPE", 64), ("COMMA", 64), ("COMMA", 65), ("COMMA", 68), ("COMMA", 72), ("COMMA", 73), ("COMMA", 76)} or (shape[1] in (81, 89) and shape[2] == 64)]
-            assert len(new_shapes) == 25
+            new_shapes = [shape for shape in updated_shapes if (shape[0], shape[2]) in {("XF86KBDBRIGHTNESSUP", 0), ("XF86KBDBRIGHTNESSDOWN", 0), ("XF86KBDLIGHTONOFF", 0), ("P", 68), ("L", 68), ("I", 68), ("K", 68), ("C", 68), ("V", 68), ("C", 64), ("V", 64), ("X", 64), ("A", 64), ("O", 64), ("T", 65), ("PAGE_UP", 64), ("PAGE_DOWN", 64), ("ESCAPE", 64), ("COMMA", 64), ("COMMA", 65), ("COMMA", 68), ("COMMA", 72), ("COMMA", 73), ("COMMA", 76)} or (shape[1] in (81, 89) and shape[2] == 64)]
+            assert len(new_shapes) == 26
             assert [shape for shape in updated_shapes if shape not in new_shapes and shape[0] not in MEDIA_LEVEL_KEYS] == [
                 shape for shape in old_shapes if shape[0] not in MEDIA_LEVEL_KEYS
             ], "existing bindings changed"
