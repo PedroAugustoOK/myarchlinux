@@ -5,8 +5,22 @@ with a role, not an application command. The editable file
 `$XDG_CONFIG_HOME/myarchlinux/default-apps.json` defaults to
 `~/.config/myarchlinux/default-apps.json` and was created without overwriting
 existing user data. The [example](../../../experiments/visual/hyprland/default-apps.example.json)
-uses `null` for automatic selection. A future Quickshell settings window can
-read and update this same JSON object; it is not implemented yet.
+uses `null` for automatic selection.
+
+Open **Super+Alt+Space → Configuração → Aplicativos padrão** and select a
+role. Installed compatible applications appear with a check beside the
+effective choice. Navigate with the arrow keys and confirm with Enter or
+click. **Usar padrão do sistema** clears an existing MyArch role override.
+
+The menu updates HTTP, HTTPS and HTML for a browser. For a file manager,
+editor or music player that supports the role's file type it sets the
+corresponding default association. Streaming players can be selected for
+the MyArch music shortcut while the local audio file association remains
+independent. The terminal choice updates the user's `xdg-terminals.list`
+or its existing desktop-specific counterpart, as used by `xdg-terminal-exec`.
+Each selection applies to the current user. Other role values are preserved.
+[Desktop application associations](https://specifications.freedesktop.org/mime-apps-spec/latest/) ·
+[Terminal preference format](https://github.com/Vladimir-csp/xdg-terminal-exec#configuration)
 
 | JSON key | `null` behavior |
 | --- | --- |
@@ -36,6 +50,6 @@ no matching action, normal desktop activation is retained and a new window is
 not guaranteed. Desktop actions do not report window creation synchronously.
 The private Nautilus test opened two additional windows through two requests.
 
-The future menu should preserve other keys, write the user JSON atomically and
-store desktop entry IDs or null. Changing a role here affects MyArch launches.
-The underlying MIME associations remain separate.
+Manual JSON choices apply to MyArch launches. System selections made from
+the menu clear an override for that same role so the shortcut follows the
+effective association.

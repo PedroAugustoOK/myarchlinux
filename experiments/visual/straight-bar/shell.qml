@@ -342,6 +342,35 @@ ShellRoot {
     property string themeCatalogError: ""
     property string directoryThemeError: ""
     property var themeAdapterStatus: ({})
+    property var defaultApps: ({})
+    property string defaultAppsError: ""
+
+    Process {
+        id: defaultAppsProcess
+        stdout: StdioCollector { id: defaultAppsReply }
+        stderr: StdioCollector { id: defaultAppsErrors }
+
+        function request(args: var) {
+            if (running)
+                return
+            shell.defaultAppsError = ""
+            command = ["/usr/bin/python3", Quickshell.shellDir + "/../hyprland/default_apps.py", ...args]
+            running = true
+        }
+
+        onExited: (code, status) => {
+            if (code === 0 && status === 0) {
+                try {
+                    shell.defaultApps = JSON.parse(defaultAppsReply.text)
+                    return
+                } catch (error) {
+                    shell.defaultAppsError = qsTr("Resposta inválida das preferências.")
+                }
+            } else {
+                shell.defaultAppsError = defaultAppsErrors.text.trim() || qsTr("Não foi possível acessar os aplicativos padrão.")
+            }
+        }
+    }
 
     function applyTheme(name: string): void {
         if (!desktopAppearance || !DesktopTheme.palettes[name])
@@ -1404,11 +1433,16 @@ ShellRoot {
                     allowAnimationControl: shell.desktopAppearance
                     animationsBusy: !shell.motionInitialized || motionProcess.running
                     animationsError: shell.motionError
+                    defaultApps: shell.desktopAppearance ? shell.defaultApps : null
+                    defaultAppsBusy: defaultAppsProcess.running
+                    defaultAppsError: shell.defaultAppsError
                     availableTargets: Object.keys(barWindow.panels).concat(["launcher"], powerService.actions,
                         powerService.live ? ["logout", "reboot", "poweroff"] : [])
                     showPreviewShortcuts: false
                     onCornerStyleRequested: style => designProcess.apply(style, true)
                     onAnimationsRequested: enabled => motionProcess.setEnabled(enabled)
+                    onDefaultAppsRequested: defaultAppsProcess.request(["list"])
+                    onDefaultAppRequested: (role, desktopId) => defaultAppsProcess.request(["set", role, desktopId])
                     onOpenRequested: (target, packageTarget) => {
                         if (["logout", "reboot", "poweroff"].includes(target)) {
                             sessionPanel.requestedAction = target

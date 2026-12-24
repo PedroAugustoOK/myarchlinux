@@ -10,6 +10,7 @@ import unittest
 
 
 LAUNCHER = Path(__file__).resolve().parents[1] / "experiments/visual/hyprland/launch_default.py"
+MENU = LAUNCHER.with_name("default_apps.py")
 
 
 class DefaultApplicationsTest(unittest.TestCase):
@@ -54,6 +55,90 @@ class DefaultApplicationsTest(unittest.TestCase):
 
     def invoke(self, role):
         return subprocess.run([str(LAUNCHER), role], env=self.env, capture_output=True, text=True, timeout=5)
+
+    def menu(self, *args):
+        return subprocess.run(["/usr/bin/python3", str(MENU), *args], env=self.env,
+                              capture_output=True, text=True, timeout=10)
+
+    def desktop_entry(self, desktop_id, lines):
+        (self.data / "applications" / desktop_id).write_text(
+            "[Desktop Entry]\nType=Application\n" + "\n".join(lines) + "\n")
+
+    def test_browser_menu_updates_links_and_preserves_other_preferences(self):
+        desktop_id = "test-browser.desktop"
+        self.desktop_entry(desktop_id, ["Name=Test Browser", "Exec=/usr/bin/true %U", "Categories=WebBrowser;",
+                                        "MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;"])
+        self.env["XDG_CURRENT_DESKTOP"] = "Hyprland"
+        scoped = self.config / "hyprland-mimeapps.list"
+        scoped.write_text("[Default Applications]\nx-scheme-handler/http=browser.desktop;\ntext/plain=editor.desktop;\n")
+        choices = self.config / "myarchlinux/default-apps.json"
+        choices.parent.mkdir()
+        choices.write_text('{"browser":"browser.desktop","files":"alternate.desktop","other":7}')
+        result = self.menu("set", "browser", desktop_id)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["browser"]["selected"], desktop_id)
+        self.assertEqual(json.loads(choices.read_text()), {"files": "alternate.desktop", "other": 7})
+        for mime in ("x-scheme-handler/http", "x-scheme-handler/https", "text/html"):
+            value = subprocess.check_output(["/usr/bin/python3", "-c",
+                "from gi.repository import Gio; import sys; print(Gio.AppInfo.get_default_for_type(sys.argv[1],False).get_id())",
+                mime], env=self.env, text=True)
+            self.assertEqual(value.strip(), desktop_id)
+        self.assertIn("text/plain=editor.desktop;", scoped.read_text())
+
+    def test_music_shortcut_choice_and_automatic_reset(self):
+        desktop_id = "streamer.desktop"
+        self.desktop_entry(desktop_id, ["Name=Streamer", "Exec=/usr/bin/true %U", "Categories=Audio;Music;",
+                                        "MimeType=x-scheme-handler/spotify;"])
+        original = (self.config / "mimeapps.list").read_bytes()
+        listed = self.menu("list")
+        self.assertEqual(listed.returncode, 0, listed.stderr)
+        self.assertIn(desktop_id, [option["id"] for option in json.loads(listed.stdout)["music"]["options"]])
+        selected = self.menu("set", "music", desktop_id)
+        self.assertEqual(selected.returncode, 0, selected.stderr)
+        self.assertEqual(json.loads(selected.stdout)["music"]["selected"], desktop_id)
+        self.assertNotEqual(self.menu("set", "music", "../../bad.desktop").returncode, 0)
+        reset = self.menu("set", "music", "")
+        self.assertEqual(reset.returncode, 0, reset.stderr)
+        self.assertEqual(json.loads(reset.stdout)["music"]["selected"], "music.desktop")
+        self.assertEqual((self.config / "mimeapps.list").read_bytes(), original)
+
+    def test_editor_menu_updates_text_files_and_the_shortcut(self):
+        desktop_id = "test-editor.desktop"
+        self.desktop_entry(desktop_id, ["Name=Selected Editor", f"Exec={self.bin / 'alternate'} %F",
+                                        "Categories=TextEditor;", "MimeType=text/plain;"])
+        result = self.menu("set", "editor", desktop_id)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["editor"]["selected"], desktop_id)
+        self.assertIn(f"text/plain={desktop_id};", (self.config / "mimeapps.list").read_text())
+        launch = self.invoke("editor")
+        self.assertEqual(launch.returncode, 0, launch.stderr)
+        self.wait_for_call("alternate")
+
+    def test_terminal_menu_uses_the_xdg_terminal_list(self):
+        if not shutil.which("xdg-terminal-exec"):
+            self.skipTest("xdg-terminal-exec unavailable")
+        self.env["PATH"] = "/usr/bin:/bin"
+        desktop_id = "test-terminal.desktop"
+        self.desktop_entry(desktop_id, ["Name=Test Terminal", "Exec=/usr/bin/true", "Categories=System;TerminalEmulator;",
+                                        "X-TerminalArgExec=-e"])
+        path = self.config / "xdg-terminals.list"
+        path.write_text("# Keep this choice for another machine\nother.desktop\n")
+        result = self.menu("set", "terminal", desktop_id)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["terminal"]["selected"], desktop_id)
+        self.assertEqual(path.read_text(), desktop_id + "\n# Keep this choice for another machine\nother.desktop\n")
+
+    def test_terminal_choice_rolls_back_if_the_resolver_rejects_it(self):
+        desktop_id = "test-terminal.desktop"
+        self.desktop_entry(desktop_id, ["Name=Test Terminal", "Exec=/usr/bin/true", "Categories=TerminalEmulator;"])
+        path = self.config / "xdg-terminals.list"
+        original = b"# Existing terminal list\nother.desktop\n"
+        path.write_bytes(original)
+        (self.bin / "xdg-terminal-exec").write_text("#!/bin/sh\nexit 1\n")
+        result = self.menu("set", "terminal", desktop_id)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(path.read_bytes(), original)
+        self.assertFalse((self.config / "myarchlinux/default-apps.json").exists())
 
     def wait_for_call(self, value):
         deadline = time.monotonic() + 3

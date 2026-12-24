@@ -36,6 +36,7 @@ project defaults and can differ from user overrides.
 | Alt+Print | Open recording options, or stop an active recording. |
 
 Application shortcuts use the configured [default application roles](hyprland-configuration.md#replaceable-applications).
+Use **Configuração → Aplicativos padrão** in the central menu to change them.
 The music role needs a configured compatible application. The launcher and
 panels require the MyArch Quickshell session; screenshot and recording depend
 on their [capture tools](../visual/straight-bar/capture.md).

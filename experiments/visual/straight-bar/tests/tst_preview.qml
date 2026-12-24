@@ -1104,7 +1104,7 @@ TestCase {
         for (let row = 0; row < 3; row++)
             keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Right)
-        compare(menu.entries.map(entry => entry.target),
+        compare(menu.entries.filter(entry => entry.target).map(entry => entry.target),
             ["resources", "wifi", "bluetooth", "volume", "monitor", "energy", "shortcuts"])
         compare(menuList.currentIndex, 1)
         verify(menu.isAvailable(menu.entries[menuList.currentIndex]))
@@ -1774,6 +1774,51 @@ TestCase {
         compare(session.confirming, false)
         keyClick(Qt.Key_Left)
         tryCompare(session, "visible", false)
+    }
+
+    function test_default_apps_menu_data() {
+        return [{ tag: "wide", width: 800, height: 600, style: "sharp" },
+            { tag: "compact", width: 320, height: 220, style: "rounded" }]
+    }
+
+    function test_default_apps_menu(data) {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test,
+                                              { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        Appearance.DesktopTheme.cornerStyle = data.style
+        const menu = preview.panels.archMenu
+        const list = findChild(menu.contentItem, "archMenuList")
+        preview.togglePanel("archMenu")
+        tryCompare(list, "activeFocus", true)
+        keyClick(Qt.Key_C)
+        keyClick(Qt.Key_Right)
+        keyClick(Qt.Key_A)
+        keyClick(Qt.Key_Right)
+        compare(menu.currentGroup.title, "Aplicativos padrão")
+        compare(menu.entries.map(entry => entry.defaultAppRole), ["browser", "editor", "files", "music", "terminal"])
+        keyClick(Qt.Key_Right)
+        compare(menu.currentGroup.title, "Navegador")
+        tryVerify(() => menu.entries[list.currentIndex]?.applied === true)
+        const firefox = findChild(list.currentItem, "archMenuRow")
+        verify(firefox.selected && firefox.outlineFocused)
+        keyClick(Qt.Key_Down)
+        const chromium = findChild(list.currentItem, "archMenuRow")
+        verify(!chromium.selected && chromium.outlineFocused)
+        compare(preview.sampleDefaultApps.browser.selected, "firefox.desktop")
+        keyClick(Qt.Key_Return)
+        tryCompare(preview.sampleDefaultApps.browser, "selected", "chromium.desktop")
+        tryVerify(() => menu.entries[list.currentIndex]?.applied === true)
+        keyClick(Qt.Key_Escape)
+        compare(menu.currentGroup.title, "Aplicativos padrão")
+        keyClick(Qt.Key_E)
+        keyClick(Qt.Key_Right)
+        compare(menu.currentGroup.title, "Editor de texto")
+        keyClick(Qt.Key_End)
+        const editor = findChild(list.currentItem, "archMenuRow")
+        mouseClick(editor)
+        compare(preview.sampleDefaultApps.editor.selected, "codium.desktop")
     }
 
     function test_curated_install_menu_data() {

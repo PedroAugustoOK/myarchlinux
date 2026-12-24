@@ -19,9 +19,14 @@ Popup {
     property bool allowAnimationControl: false
     property bool animationsBusy: false
     property string animationsError: ""
+    property var defaultApps: null
+    property bool defaultAppsBusy: false
+    property string defaultAppsError: ""
     signal openRequested(string target, string packageTarget)
     signal cornerStyleRequested(string style)
     signal animationsRequested(bool enabled)
+    signal defaultAppsRequested()
+    signal defaultAppRequested(string role, string desktopId)
 
     readonly property var packageTargets: ["packages", "aur", "flatpak"]
     readonly property bool roundedCorners: DesktopTheme.windowRadius > 0
@@ -52,6 +57,15 @@ Popup {
             { title: qsTr("Volume"), glyph: Icons.volume, target: "volume" },
             { title: qsTr("Monitores"), glyph: Icons.monitor, target: "monitor" },
             { title: qsTr("Energia e bateria"), glyph: Icons.battery, target: "energy" },
+            ...(menu.defaultApps === null ? [] : [
+                { title: qsTr("Aplicativos padrão"), glyph: Icons.apps, defaultAppsGroup: true, children: [
+                    defaultAppGroup(qsTr("Navegador"), Icons.publicWeb, "browser"),
+                    defaultAppGroup(qsTr("Editor de texto"), Icons.document, "editor"),
+                    defaultAppGroup(qsTr("Gerenciador de arquivos"), Icons.folder, "files"),
+                    defaultAppGroup(qsTr("Música"), Icons.volume, "music"),
+                    defaultAppGroup(qsTr("Terminal"), Icons.terminal, "terminal")
+                ] }
+            ]),
             { title: qsTr("Atalhos de teclado"), glyph: Icons.shortcuts, separator: true, target: "shortcuts" }
         ] },
         { title: qsTr("Instalar"), glyph: Icons.install, separator: true, children: [
@@ -93,10 +107,36 @@ Popup {
         return { title, glyph, packageTarget, target: aur ? "aur" : "packages", sourceLabel: aur ? "AUR" : qsTr("Oficial") }
     }
 
+    function defaultAppGroup(title: string, glyph: string, role: string): var {
+        const preference = defaultApps?.[role]
+        const names = preference?.options ?? []
+        const options = names.map(option => ({
+            title: names.some(other => other.id !== option.id && other.name === option.name)
+                ? option.name + " (" + option.id.replace(/\.desktop$/, "") + ")" : option.name,
+            glyph, appRole: role, desktopId: option.id, applied: option.id === preference.selected
+        }))
+        if (preference?.override)
+            options.push({ title: qsTr("Usar padrão do sistema"), glyph, appRole: role, desktopId: "" })
+        if (!options.length && !defaultAppsBusy)
+            options.push({ title: qsTr("Nenhum aplicativo disponível"), glyph, unavailable: true })
+        return { title, glyph, defaultAppRole: role, children: options }
+    }
+
+    function focusDefaultApp() {
+        if (!opened || !currentGroup?.defaultAppRole)
+            return
+        const index = entries.findIndex(entry => entry.applied)
+        if (index >= 0)
+            list.currentIndex = index
+        else
+            list.moveAvailable(-1, 1)
+    }
+
     function isAvailable(entry): bool {
         return !!entry && !entry.unavailable && !(entry.target === "animations" && animationsBusy)
             && !(entry.target === "cornerStyle" && cornerStyleBusy)
-            && (!!entry.children || (entry.target === "cornerStyle" && allowCornerStyle)
+            && !(entry.appRole && defaultAppsBusy)
+            && (!!entry.children || !!entry.appRole || (entry.target === "cornerStyle" && allowCornerStyle)
                 || (entry.target === "animations" && allowAnimationControl)
                 || availableTargets === null || availableTargets.includes(entry.target))
     }
@@ -136,6 +176,8 @@ Popup {
         list.positionViewAtBeginning()
     }
     onOpened: list.forceActiveFocus()
+    onDefaultAppsChanged: Qt.callLater(focusDefaultApp)
+    onDefaultAppsBusyChanged: if (!defaultAppsBusy) Qt.callLater(focusDefaultApp)
     onAvailableTargetsChanged: {
         if (opened && !isAvailable(entries[list.currentIndex]))
             list.moveAvailable(list.currentIndex, 1)
@@ -149,6 +191,12 @@ Popup {
             groupPath = [...groupPath, index]
             list.moveAvailable(-1, 1)
             list.positionViewAtBeginning()
+            if (entry.defaultAppsGroup)
+                defaultAppsRequested()
+            else if (entry.defaultAppRole)
+                Qt.callLater(focusDefaultApp)
+        } else if (entry.appRole) {
+            defaultAppRequested(entry.appRole, entry.desktopId)
         } else if (entry.target === "cornerStyle") {
             list.currentIndex = index
             list.forceActiveFocus()
@@ -244,6 +292,17 @@ Popup {
                 fontFamily: menu.fontFamily
                 iconFamily: menu.iconFamily
             }
+        }
+
+        Text {
+            Layout.fillWidth: true
+            visible: Boolean((menu.currentGroup?.defaultAppsGroup || menu.currentGroup?.defaultAppRole) && text)
+            text: menu.defaultAppsBusy ? qsTr("Consultando aplicativos…") : menu.defaultAppsError
+            wrapMode: Text.Wrap
+            color: menu.defaultAppsError ? DesktopTheme.colors.error : DesktopTheme.colors.muted
+            font.family: menu.fontFamily
+            font.pixelSize: ShellStyle.captionSize
+            textFormat: Text.PlainText
         }
 
         ListView {
@@ -347,6 +406,7 @@ Popup {
                     detail: entryRow.modelData.detail ?? ""
                     glyph: entryRow.modelData.glyph
                     enabled: entryRow.available
+                    selected: entryRow.modelData.applied ?? false
                     textColor: enabled ? DesktopTheme.colors.foreground : DesktopTheme.colors.muted
                     glyphColor: enabled ? DesktopTheme.colors.accent : DesktopTheme.colors.muted
                     trailingColor: enabled && entryRow.modelData.children ? DesktopTheme.colors.accent
@@ -357,6 +417,8 @@ Popup {
                         : entryRow.modelData.target === "cornerStyle"
                         ? (menu.cornerStyleBusy ? qsTr("Aplicando…") : menu.cornerStyleError ? qsTr("Falhou")
                            : menu.roundedCorners ? "Rounded" : "Sharp")
+                        : selected ? "✓"
+                        : entryRow.modelData.appRole || (entryRow.modelData.unavailable && menu.currentGroup?.defaultAppRole) ? ""
                         : !enabled ? (entryRow.modelData.unavailable && !entryRow.modelData.target
                         ? qsTr("Em breve") : qsTr("Indisponível"))
                         : entryRow.modelData.children ? "›"
@@ -367,6 +429,8 @@ Popup {
                     outlineFocused: enabled && list.activeFocus && entryRow.ListView.isCurrentItem
                     focusPolicy: Qt.NoFocus
                     Accessible.role: Accessible.MenuItem
+                    Accessible.checkable: Boolean(entryRow.modelData.appRole && entryRow.modelData.desktopId)
+                    Accessible.checked: selected
                     Accessible.description: entryRow.modelData.target === "animations"
                         ? (menu.animationsError || qsTr("%1. Ative para alternar.").arg(trailing))
                         : entryRow.modelData.target === "cornerStyle"

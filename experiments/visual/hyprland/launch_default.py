@@ -26,9 +26,12 @@ LABELS = {"terminal": "terminal", "files": "arquivos", "browser": "navegador",
 DESKTOP_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.desktop\Z")
 
 
+def config_home():
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+
+
 def user_choices():
-    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    path = config / "myarchlinux/default-apps.json"
+    path = config_home() / "myarchlinux/default-apps.json"
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:

@@ -24,6 +24,15 @@ Window {
     property url sampleWallpaper: ""
     property string sampleRecordingState: "idle"
     property string previewFeedback: ""
+    property var sampleDefaultApps: ({
+        browser: { selected: "firefox.desktop", options: [{ id: "firefox.desktop", name: "Firefox" },
+            { id: "chromium.desktop", name: "Chromium" }] },
+        editor: { selected: "neovim.desktop", options: [{ id: "neovim.desktop", name: "Neovim" },
+            { id: "codium.desktop", name: "VSCodium" }] },
+        files: { selected: "nautilus.desktop", options: [{ id: "nautilus.desktop", name: "Nautilus" }] },
+        music: { selected: "", options: [{ id: "spotifast.desktop", name: "Spotifast" }] },
+        terminal: { selected: "foot.desktop", options: [{ id: "foot.desktop", name: "Foot" }] }
+    })
     property bool useMonoText: !Qt.application.arguments.includes("--sans")
     readonly property string monoFamily: ShellStyle.monoFamily
     readonly property bool monoAvailable: ShellStyle.monoAvailable
@@ -374,10 +383,15 @@ Window {
         iconFamily: bar.iconFamily
         allowCornerStyle: true
         allowAnimationControl: true
+        defaultApps: preview.sampleDefaultApps
         availableTargets: Object.keys(preview.panels).concat(["launcher"],
             session.actions.filter(entry => entry.action !== "hibernate").map(entry => entry.action))
         onCornerStyleRequested: style => DesktopTheme.cornerStyle = style
         onAnimationsRequested: enabled => ShellStyle.animationsEnabled = enabled
+        onDefaultAppRequested: (role, desktopId) => {
+            const entry = Object.assign({}, preview.sampleDefaultApps[role], { selected: desktopId })
+            preview.sampleDefaultApps = Object.assign({}, preview.sampleDefaultApps, { [role]: entry })
+        }
         onOpenRequested: (target, packageTarget) => {
             if (target === "launcher")
                 preview.openLauncher()
