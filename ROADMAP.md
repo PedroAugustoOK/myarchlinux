@@ -25,6 +25,9 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+The [centered btop shortcut](docs/project/current-task.md) is installed and
+verified as a detailed companion to the resource panel.
+
 The [clock spacing round](docs/project/current-task.md) is installed. Shared
 slot geometry aligns activity indicators and Resource Monitor around the
 clock. Regular and compact layout checks passed at 125%.

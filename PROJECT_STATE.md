@@ -6,6 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The [centered btop shortcut](docs/project/current-task.md) is installed.
+**Super+Shift+T** opens the official btop package in a dedicated floating
+Foot window. Private keyboard activation and live centering passed.
+
 The [clock spacing round](docs/project/current-task.md) is installed. The
 cup, recording dot and Resource Monitor share slot geometry and gaps around
 the clock. Private and live Wayland measured 28 and 29 physical pixels

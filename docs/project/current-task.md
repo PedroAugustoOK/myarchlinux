@@ -2,8 +2,10 @@
 
 - **Round** `centered-btop-shortcut`
 - **Comparison base** `3823203` on `main`.
-- **Status** Authorized.
-- **Next action** Install the official btop package and add the scoped floating shortcut.
+- **Status** Installed and verified.
+- **Plan** `ada3dde`.
+- **Delivery** `14a7d1b`.
+- **Next action** Proceed with the requested default applications menu.
 
 ## Owner instruction and authorization
 
@@ -22,6 +24,29 @@ centering to its dedicated window class. Check the catalog and live binding
 for conflicts, then verify the shortcut and geometry in private Wayland and
 the installed session. Update the guides and portable package inventory and
 record the deployment and recovery.
+
+## Result and verification
+
+Arch installed `btop` 1.4.8-1 from Extra. **Super+Shift+T** launches it in
+Foot with application ID `myarch-btop`. The scoped rule floats the window,
+keeps it within the opening monitor, and places it at the monitor center.
+The Quickshell resource panel continues to sample `/proc` and `/sys` on
+demand. [Resource monitor guide](../visual/straight-bar/resources/README.md)
+
+- Private Labwc and Hyprland at 125% accepted the real shortcut via a virtual
+  keyboard. It opened a 922 × 490 logical px window within one pixel of the
+  monitor center, and **Q** closed it. The synthetic bar reserved 44 px.
+- The live compositor reloaded without errors and registered one binding
+  for the combination. Dispatching its launch command mapped a centered
+  1152 × 680 logical px floating window. The test closed only that window.
+- The nine Hyprland module and application tests, three system metrics
+  tests and six portability tests passed. `git diff --check` passed.
+
+The previous `bindings.lua` and `windows.lua` and their checksum manifests
+are in `/var/backups/myarch-polish/btop-shortcut-4OUzIFhO/`. Verify the
+installed hashes before restoring both modules. Stage them beside the
+destination and rename them atomically, then reload Hyprland and check its
+configuration and binding list.
 
 ## Previous round — Clock and activity indicator spacing
 
