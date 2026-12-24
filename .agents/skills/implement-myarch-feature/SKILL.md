@@ -22,6 +22,12 @@ the round through [AGENTS.md](../../../AGENTS.md) and the
    Follow the [repository workflow](../../../docs/project/CHATGPT.md#development-and-review)
    for review, authorized deployment and recovery.
 
+For additions near the clock, use `TopBar`'s shared status slot and gap.
+Check the visible edges on both sides of the clock in regular and compact
+layouts, with optional indicators hidden and shown together. Confirm the
+clock stays centered when it fits and the active workspace stays visible.
+[Shell alignment rules](../../../docs/design/shell.md)
+
 For a new palette, theme port or theme artwork, use
 [$create-myarch-theme](../create-myarch-theme/SKILL.md) and the
 [theme authoring guide](../../../docs/design/themes.md). For a new machine,

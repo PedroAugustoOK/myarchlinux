@@ -165,8 +165,11 @@ To the left of the centered clock, a coffee icon indicates MyArch's stay-awake
 setting, and a matching dot indicates an active MyArch screen recording. They
 remain neutral white when it contrasts with the bar and use the bar's text color
 on a light background. The recording dot
-follows the controller status; selection is not recording. The workspace list
-gives the activity icons space when visible. Physical review is pending.
+follows the controller's active-recording status. The cup and dot share the
+Resource Monitor's slot width and vertical center. The gap is the same on
+both sides of the clock and between activity slots. The dot retains its
+distinct size, and hidden indicators release their space to workspaces.
+[Shell alignment rules](../../design/shell.md)
 
 The date, workspace labels, active indicator and Arch mark use readable colors
 against the actual bar and selected-workspace backgrounds. Their original

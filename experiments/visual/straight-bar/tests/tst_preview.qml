@@ -4875,15 +4875,30 @@ TestCase {
         const awake = findChild(preview, "stayAwakeIndicator")
         const recording = findChild(preview, "recordingIndicator")
         const activity = findChild(preview, "activityIndicators")
+        const resourceIcon = findChild(preview, "resources")
+        bar.powerInfo = { awake: false }
+        tryCompare(bar, "width", data.width)
+        tryVerify(() => Math.abs(clock.x + clock.width / 2 - bar.width / 2) <= 1)
         verify(!awake.visible)
         verify(!recording.visible)
+        const clockX = clock.x
+        function checkClockSpacing() {
+            fuzzyCompare(clock.x - (activity.x + activity.width), bar.clockStatusGap, 0.1)
+            fuzzyCompare(resourceIcon.x - (clock.x + clock.width), bar.clockStatusGap, 0.1)
+            fuzzyCompare(activity.y + activity.height / 2, resourceIcon.y + resourceIcon.height / 2, 0.1)
+            fuzzyCompare(clock.x, clockX, 0.1)
+        }
         bar.powerInfo = { awake: true }
         tryCompare(awake, "visible", true)
-        verify(activity.x + activity.width < clock.x)
+        tryCompare(activity, "width", resourceIcon.width)
+        compare(awake.width, resourceIcon.width)
+        checkClockSpacing()
         bar.recordingActive = true
         tryCompare(recording, "visible", true)
-        verify(activity.x + activity.width < clock.x)
-        tryVerify(() => awake.x + awake.width <= recording.x)
+        tryCompare(activity, "width", 2 * resourceIcon.width + bar.clockStatusGap)
+        compare(recording.width, resourceIcon.width)
+        fuzzyCompare(recording.x - (awake.x + awake.width), bar.clockStatusGap, 0.1)
+        checkClockSpacing()
         verify(workspaces.x + workspaces.width <= activity.x)
         compare(String(awake.indicatorColor), "#e4e3e8")
         compare(String(findChild(preview, "recordingIndicatorDot").color), "#e4e3e8")
@@ -4892,10 +4907,13 @@ TestCase {
         compare(String(awake.indicatorColor), "#e4e3e8")
         compare(String(findChild(preview, "recordingIndicatorDot").color), "#e4e3e8")
         Appearance.DesktopTheme.current = originalTheme
-        bar.recordingActive = false
-        tryCompare(recording, "visible", false)
         bar.powerInfo = { awake: false }
         tryCompare(awake, "visible", false)
+        tryCompare(activity, "width", resourceIcon.width)
+        checkClockSpacing()
+        bar.recordingActive = false
+        tryCompare(activity, "visible", false)
+        fuzzyCompare(clock.x, clockX, 0.1)
         const date = findChild(preview, "clockDate")
         const statuses = findChild(preview, "statusItems")
         const tray = findChild(preview, "systemTray")
@@ -4919,7 +4937,6 @@ TestCase {
             tryCompare(item.font, "family", item.objectName === "resources" ? "Symbols Nerd Font Mono" : "Material Symbols Rounded")
             verify(item.implicitWidth > 0 || (item.objectName === "wifi" && findChild(item, "wifiSignal").visible))
         }
-        const resourceIcon = findChild(preview, "resources")
         compare(resourceIcon.font.family, bar.iconFamily)
         verify(resourceIcon.x >= clock.x + clock.width)
         verify(resourceIcon.x + resourceIcon.width <= statuses.x)

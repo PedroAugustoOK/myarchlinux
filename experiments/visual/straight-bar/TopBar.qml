@@ -90,6 +90,7 @@ Rectangle {
     readonly property bool compact: width < 660
     readonly property int horizontalInset: compact ? 6 : 12
     readonly property int statusWidth: compact ? 14 : 27
+    readonly property int statusIconSize: compact ? 14 : ShellStyle.iconSize
     readonly property int clockStatusGap: compact ? 4 : ShellStyle.inlineGap
     readonly property color foreground: DesktopTheme.colors.barText
     readonly property color hoverFill: Qt.tint(DesktopTheme.colors.bar,
@@ -430,7 +431,7 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         font.family: bar.iconFamily
-        font.pixelSize: bar.compact ? 14 : ShellStyle.iconSize
+        font.pixelSize: bar.statusIconSize
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("Monitor de recursos")
@@ -452,25 +453,30 @@ Rectangle {
         id: activityIndicators
         objectName: "activityIndicators"
         anchors.right: clock.left
-        anchors.rightMargin: bar.compact ? 5 : 8
+        anchors.rightMargin: bar.clockStatusGap
         anchors.verticalCenter: clock.verticalCenter
-        spacing: 5
+        spacing: bar.clockStatusGap
         visible: bar.powerInfo.awake === true || bar.recordingActive
 
         Canvas {
             id: awakeIndicator
             objectName: "stayAwakeIndicator"
             readonly property color indicatorColor: bar.indicatorColor
-            width: 16
-            height: 16
+            width: bar.statusWidth
+            height: bar.height
             visible: bar.powerInfo.awake === true
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Manter acordado ativo")
             onVisibleChanged: if (visible) requestPaint()
             onIndicatorColorChanged: if (visible) requestPaint()
+            onWidthChanged: if (visible) requestPaint()
+            onHeightChanged: if (visible) requestPaint()
             onPaint: {
                 const ctx = getContext("2d")
+                const size = bar.statusIconSize
                 ctx.reset()
+                ctx.translate((width - size) / 2, (height - size) / 2)
+                ctx.scale(size / 16, size / 16)
                 ctx.strokeStyle = awakeIndicator.indicatorColor
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
@@ -486,8 +492,8 @@ Rectangle {
 
         Item {
             objectName: "recordingIndicator"
-            width: 16
-            height: 16
+            width: bar.statusWidth
+            height: bar.height
             visible: bar.recordingActive
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Gravação de tela ativa")
@@ -521,6 +527,7 @@ Rectangle {
             maximumWidth: Math.max(arrowWidth, Math.min(180,
                 bar.width - bar.horizontalInset * 2 - archLogo.width - workspaces.cellWidth * 2
                 - clock.implicitWidth - resourceIcon.width - bar.clockStatusGap - 16
+                - (activityIndicators.visible ? activityIndicators.width + bar.clockStatusGap : 0)
                 - bar.statusWidth * (bar.hasBattery ? 7 : 6)))
             focusColor: bar.foreground
             menuOpen: bar.trayMenuOpen
@@ -626,7 +633,7 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.family: bar.iconFamily
-                font.pixelSize: bar.compact ? 14 : ShellStyle.iconSize
+                font.pixelSize: bar.statusIconSize
                 activeFocusOnTab: opensPanel
                 Accessible.role: opensPanel ? Accessible.Button : Accessible.StaticText
                 Accessible.name: modelData.label
