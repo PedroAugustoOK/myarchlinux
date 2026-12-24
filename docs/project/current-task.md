@@ -1,4 +1,29 @@
-# Current task — Clock and activity indicator spacing
+# Current task — Centered btop shortcut
+
+- **Round** `centered-btop-shortcut`
+- **Comparison base** `3823203` on `main`.
+- **Status** Authorized.
+- **Next action** Install the official btop package and add the scoped floating shortcut.
+
+## Owner instruction and authorization
+
+> como o nosso monitor de sistema funciona? Podemos melhorar o funcionamento com o btop?
+> Instale o btop e faça-o aparecer centralizado no meio da tela com a bind super shift t
+
+The owner authorized installing btop and binding the requested shortcut in
+the live desktop. The existing resource panel samples the kernel only while
+visible. btop adds an interactive terminal view for deeper inspection.
+
+## Plan
+
+Install Arch Extra's `btop` with the configured package signature policy.
+Bind **Super+Shift+T** to btop in Foot and scope floating, usable sizing and
+centering to its dedicated window class. Check the catalog and live binding
+for conflicts, then verify the shortcut and geometry in private Wayland and
+the installed session. Update the guides and portable package inventory and
+record the deployment and recovery.
+
+## Previous round — Clock and activity indicator spacing
 
 - **Round** `clock-indicator-spacing`
 - **Comparison base** `e4be781` on `main`.
