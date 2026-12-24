@@ -1,4 +1,31 @@
-# Current task — Centered btop shortcut
+# Current task — Default applications menu
+
+- **Round** `default-applications-menu`
+- **Comparison base** `7a9a166` on `main`.
+- **Status** Authorized after the btop round.
+- **Next action** Connect a default applications submenu to the installed desktop entries and current preferences.
+
+## Owner instruction and authorization
+
+> Depois que terminar implemente o menu de apps padrão (browser, edtior de texto etc.)
+
+## Plan
+
+Add **Configuração → Aplicativos padrão** with browser, text editor, file
+manager, music player and terminal. Show the installed compatible desktop
+entries and mark the effective choice. Reuse the existing role launcher,
+keyboard navigation and persistent role settings. Synchronize HTTP, HTTPS
+and HTML for browsers, and the configured file or terminal default where
+the selected app can handle it. Support role-only choices for apps such as
+streaming players. Preserve unrelated preferences and confirm writes before
+showing an applied choice.
+
+Verify discovery, changes and failure handling with disposable XDG data.
+Check keyboard and pointer behavior and both corner styles, deploy with a
+rollback snapshot, and inspect the live menu without selecting a new app
+for the owner.
+
+## Previous round — Centered btop shortcut
 
 - **Round** `centered-btop-shortcut`
 - **Comparison base** `3823203` on `main`.
