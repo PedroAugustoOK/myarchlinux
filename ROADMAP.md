@@ -25,6 +25,10 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+The [default applications menu](docs/project/current-task.md) is installed.
+It shows applied choices for the five roles. Private Wayland verified browser
+association switching and keyboard navigation.
+
 The [centered btop shortcut](docs/project/current-task.md) is installed and
 verified as a detailed companion to the resource panel.
 

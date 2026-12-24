@@ -2,8 +2,10 @@
 
 - **Round** `default-applications-menu`
 - **Comparison base** `7a9a166` on `main`.
-- **Status** Authorized after the btop round.
-- **Next action** Connect a default applications submenu to the installed desktop entries and current preferences.
+- **Status** Installed and verified.
+- **Plan** `dcc4c75`.
+- **Delivery** `2b4cca9`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -24,6 +26,47 @@ Verify discovery, changes and failure handling with disposable XDG data.
 Check keyboard and pointer behavior and both corner styles, deploy with a
 rollback snapshot, and inspect the live menu without selecting a new app
 for the owner.
+
+## Result and verification
+
+**Configuração → Aplicativos padrão** lists installed choices for browser,
+text editor, file manager, music player and terminal. Each role opens with
+the effective choice checked. The submenu uses the shared keyboard and
+pointer navigation. A new browser updates HTTP, HTTPS and HTML together.
+Registered editors, file managers and audio players can set their role's
+file association. Streaming-only players use the MyArch shortcut preference.
+The terminal selection uses the XDG terminal list. The reset action clears
+an existing role override.
+[Default applications guide](hyprland/applications.md)
+
+- The ten focused Python cases passed. Disposable catalogs verified browser
+  associations, a higher-priority desktop file, editor shortcut dispatch,
+  streaming selection and reset, terminal selection and terminal rollback.
+  Unrelated settings survived. The focused Qt run had ten passes, covering
+  the new menu in Sharp and compact Rounded, including independent keyboard
+  focus and the applied check.
+  The full repository run completed 201 cases with zero failures and
+  three optional Minflair skips. The editor and terminal rollback cases
+  added after discovery passed in the final focused run. The straight-bar
+  preview and surface matrix reported 142 and 26 passes.
+- In private Labwc and Hyprland, a real keyboard route changed the browser
+  and returned focus to the parent menu. Fresh GIO reads confirmed all three
+  associations and the unrelated preference survived. The probe passed
+  again using the installed runtime files.
+- Quickshell reloaded the installed files and the live central menu mapped
+  through IPC. The installed catalog resolved all five roles. The check
+  used the live catalog in read-only mode and verified the existing role,
+  MIME and terminal preference files byte for byte afterward.
+
+## Recovery
+
+The replaced launcher and QML files are saved under
+`/var/backups/myarch-polish/default-apps-C0Z5yXTs/` with their relative paths
+and checksums. Verify the live files against `after.sha256` before rollback.
+Restore the three previous files under `/usr/local/share/myarchlinux/experiments/visual/`,
+replace `straight-bar/shell.qml` last, and remove the introduced
+`hyprland/default_apps.py` if it still matches the deployed checksum.
+Verify Quickshell reload and the application shortcuts.
 
 ## Previous round — Centered btop shortcut
 
