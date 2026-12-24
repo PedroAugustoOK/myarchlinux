@@ -1,4 +1,31 @@
-# Current task — Text editor installation menu
+# Current task — Clock and activity indicator spacing
+
+- **Round** `clock-indicator-spacing`
+- **Comparison base** `e4be781` on `main`.
+- **Status** Authorized.
+- **Next action** Align the clock-side indicators using shared bar geometry, then verify the rendered gaps.
+
+## Owner instruction and authorization
+
+> Observe a distância que o icon do café tem do relógio e a distância que o monitor do sistema tem.
+> Se possível vamos padronizar tudo, e registrar na skill/guia para futuras adições.
+
+The attached screenshot shows the stay-awake cup 22 physical pixels from
+the weekday and Resource Monitor 29 pixels from the time with the same
+dark-pixel threshold. The current code uses a 16 px activity box and a
+27 px Resource Monitor box in the regular bar.
+
+## Plan
+
+Use the same status slot, vertical center and clock-side gap for the
+stay-awake cup, recording dot and Resource Monitor. Keep the clock centered
+when space permits, with room for workspaces and the right-side status group
+when the layout contracts. Verify visual and slot spacing in regular and
+compact layouts, including hidden and simultaneous activity indicators.
+Check the rendered geometry in private Wayland, update the shell guide and
+implementation skill, and deploy the reviewed bar with recovery evidence.
+
+## Previous round — Text editor installation menu
 
 - **Round** `editor-installation-menu`
 - **Comparison base** `b589bbe` on `main`.
