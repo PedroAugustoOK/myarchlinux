@@ -410,6 +410,75 @@ TestCase {
         compare(stops, 1)
     }
 
+    function test_notification_stack_hover_and_dismissal_data() {
+        return [{ tag: "light-sharp", width: 390, style: "sharp", theme: "veredas-light", animations: true },
+            { tag: "dark-rounded", width: 320, style: "rounded", theme: "oraculo-dark", animations: false }]
+    }
+
+    function test_notification_stack_hover_and_dismissal(data) {
+        const previousStyle = Appearance.DesktopTheme.cornerStyle
+        const previousTheme = Appearance.DesktopTheme.current
+        const previousMotion = Appearance.ShellStyle.animationsEnabled
+        try {
+            Appearance.DesktopTheme.cornerStyle = data.style
+            Appearance.DesktopTheme.current = data.theme
+            Appearance.ShellStyle.animationsEnabled = data.animations
+            const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test,
+                { width: data.width, height: 330 })
+            verify(preview)
+            const component = Qt.createComponent(Qt.resolvedUrl("../NotificationBannerStack.qml"))
+            compare(component.status, Component.Ready, component.errorString())
+            const stack = createTemporaryObject(component, test, {
+                parent: preview.contentItem, x: 24, y: 58, z: 3, width: data.width - 38,
+                fontFamily: "sans-serif", iconFamily: "sans-serif", maximumHeight: 156,
+                entries: [{id: "new", title: "New mail", message: "First visible card"},
+                          {id: "older", title: "Earlier mail", message: "Second visible card"}]
+            })
+            verify(stack)
+            stack.height = Qt.binding(() => stack.implicitHeight)
+            mouseMove(preview.contentItem, 5, 5)
+            tryVerify(() => stack.height > 0 && stack.height < 95)
+            const collapsedHeight = stack.height
+            compare(stack.expanded, false)
+            let activated = ""
+            let dismissed = ""
+            let sourceDismissals = 0
+            stack.activated.connect(id => activated = id)
+            stack.dismissed.connect(id => dismissed = id)
+            stack.sourceDismissed.connect(() => ++sourceDismissals)
+            mouseMove(stack, 45, 15)
+            tryCompare(stack, "expanded", true)
+            tryVerify(() => stack.height > collapsedHeight + 20)
+            const secondY = stack.height - 22
+            mouseMove(stack, 45, secondY)
+            compare(stack.expanded, true)
+            mouseClick(stack, 45, secondY, Qt.RightButton)
+            compare(dismissed, "older")
+            compare(activated, "")
+            mouseClick(stack, 45, secondY)
+            compare(activated, "older")
+            mouseClick(stack, 45, 15, Qt.RightButton)
+            compare(dismissed, "new")
+            mouseClick(findChild(stack, "notificationBannerDismiss"))
+            compare(sourceDismissals, 1)
+
+            stack.entries = stack.entries.concat(Array.from({length: 5}, (_, index) =>
+                ({id: String(index), title: "Additional mail", message: "A message below the first two"})))
+            const viewport = findChild(stack, "notificationStackViewport")
+            tryCompare(stack, "height", 156)
+            verify(viewport.contentHeight > stack.height)
+            mouseWheel(stack, 45, 95, 0, -120)
+            tryVerify(() => viewport.contentY > 0)
+            mouseMove(preview.contentItem, 5, 5)
+            tryCompare(stack, "expanded", false)
+            tryCompare(viewport, "contentY", 0)
+        } finally {
+            Appearance.DesktopTheme.cornerStyle = previousStyle
+            Appearance.DesktopTheme.current = previousTheme
+            Appearance.ShellStyle.animationsEnabled = previousMotion
+        }
+    }
+
     function test_notification_banner_progress() {
         const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test)
         verify(preview)
@@ -448,15 +517,15 @@ TestCase {
         verify(banner.Accessible.description.includes("Urgente"))
         verify(banner.Accessible.description.includes("100%"))
         let activations = 0
-        let sources = 0
+        let rightDismissals = 0
         let dismissals = 0
         banner.activated.connect(() => ++activations)
-        banner.sourceRequested.connect(() => ++sources)
+        banner.contextDismissed.connect(() => ++rightDismissals)
         banner.dismissed.connect(() => ++dismissals)
         mouseClick(banner)
         compare(activations, 1)
         mouseClick(banner, 40, 25, Qt.RightButton)
-        compare(sources, 1)
+        compare(rightDismissals, 1)
         compare(activations, 1)
         mouseClick(findChild(banner, "notificationBannerDismiss"))
         compare(dismissals, 1)

@@ -39,11 +39,10 @@ NotificationServer {
         .filter(notification => !notification.transient)
         .map(notification => snapshot(notification, true))
         .concat(recoveredEntries).sort((a, b) => b.timestamp - a.timestamp)
-    readonly property var bannerEntry: banner ? snapshot(banner, true) : null
-    readonly property int bannerGroupCount: {
-        if (!banner) return 0
-        return Math.max(0, groupedWith(banner).length - 1)
-    }
+    readonly property var bannerGroup: banner ? [banner, ...groupedWith(banner)
+        .filter(notification => notification !== banner).reverse()
+        .sort((a, b) => (receivedAt[String(b.id)] ?? 0) - (receivedAt[String(a.id)] ?? 0))] : []
+    readonly property var bannerEntries: bannerGroup.map(notification => snapshot(notification, false))
 
     onQuietChanged: {
         if (!applyingStore) quietTouched = true
@@ -224,16 +223,15 @@ NotificationServer {
     function showBanner(notification: Notification): void {
         banner = notification
         bannerRemaining = bannerDuration
-        const id = String(notification.id)
-        const visibleUntil = Date.now() + bannerRemaining
-        if (expiresAt[id] && expiresAt[id] < visibleUntil)
-            expiresAt = Object.assign({}, expiresAt, { [id]: visibleUntil })
         resumeBanner()
     }
 
     function resumeBanner(): void {
         bannerTimeout.interval = Math.max(1, bannerRemaining)
         bannerDeadline = Date.now() + bannerTimeout.interval
+        const id = String(banner.id)
+        if (expiresAt[id] && expiresAt[id] < bannerDeadline)
+            expiresAt = Object.assign({}, expiresAt, { [id]: bannerDeadline })
         bannerTimeout.restart()
     }
 
@@ -312,7 +310,7 @@ NotificationServer {
         const identity = (desktop || app).toLowerCase()
         const key = site ? "site:" + origin : identity && !/^(notify-send|myarch-action)$/i.test(identity)
             ? "app:" + identity.replace(/\.desktop$/, "") : "notification:" + notification.id
-        return {origin, site, desktop, key, message}
+        return {origin, site, key, message}
     }
 
     function groupedWith(notification: Notification): var {
@@ -423,6 +421,22 @@ NotificationServer {
         showWaitingBanner()
     }
 
+    function dismissBannerEntry(id: string): void {
+        const notification = bannerGroup.find(entry => String(entry.id) === id)
+        if (!notification) return
+        const next = bannerGroup[1]
+        if (notification === banner && next) {
+            if (waitingBanner === next) waitingBanner = null
+            if (bannerHovered) {
+                banner = next
+                bannerRemaining = bannerDuration
+            } else {
+                showBanner(next)
+            }
+        }
+        notification.dismiss()
+    }
+
     function archive(id: string): void {
         const restored = recoveredEntries.find(entry => entry.id === id)
         if (restored) {
@@ -465,36 +479,12 @@ NotificationServer {
         if (notification) Array.from(notification.actions).find(action => action.identifier === key)?.invoke()
     }
 
-    function activateBanner(): void {
-        if (!banner) return
-        const actions = Array.from(banner.actions)
+    function activateBanner(id: string): void {
+        const notification = bannerGroup.find(entry => String(entry.id) === id)
+        if (!notification) return
+        const actions = Array.from(notification.actions)
         const action = actions.find(entry => entry.identifier === "default") ?? (actions.length === 1 ? actions[0] : null)
         if (action) action.invoke()
-    }
-
-    function openBannerSource(): bool {
-        const notification = banner
-        if (!notification) return false
-        const actions = Array.from(notification.actions)
-        const action = actions.find(entry => entry.identifier === "default")
-            ?? actions.find(entry => ["open", "show", "view"].includes(entry.identifier))
-        if (action) {
-            action.invoke()
-        } else {
-            const source = sourceDetails(notification)
-            if (source.site) {
-                if (!Qt.openUrlExternally(source.site)) return false
-            } else {
-                if (!/^[a-zA-Z0-9._+-]+$/.test(source.desktop)) return false
-                const desktop = DesktopEntries.byId(source.desktop.replace(/\.desktop$/, ""))
-                if (!desktop || desktop.noDisplay) return false
-                const helper = decodeURIComponent(String(Qt.resolvedUrl("desktop_entries.py")).replace(/^file:\/\//, ""))
-                Quickshell.execDetached(["/usr/bin/python3", helper,
-                    "--session", "launch", desktop.id + ".desktop"])
-            }
-        }
-        if (banner === notification) advanceBanner()
-        return true
     }
 
     function actLatest(): bool {
@@ -537,9 +527,13 @@ NotificationServer {
             bannerRemaining = Math.max(0, bannerDeadline - hoverStartedAt)
             bannerTimeout.stop()
         } else if (!hovered && bannerHovered && banner) {
-            const id = String(banner.id)
+            const time = Date.now()
             const deadlines = Object.assign({}, expiresAt)
-            if (deadlines[id]) deadlines[id] += Date.now() - hoverStartedAt
+            for (const notification of bannerGroup) {
+                const id = String(notification.id)
+                if (deadlines[id])
+                    deadlines[id] += time - Math.max(hoverStartedAt, (receivedAt[id] ?? 0) * 1000)
+            }
             expiresAt = deadlines
             bannerHovered = false
             resumeBanner()
@@ -551,7 +545,8 @@ NotificationServer {
         const notifications = Array.from(activeNotifications)
         for (const notification of notifications) {
             const deadline = expiresAt[String(notification.id)]
-            if (deadline && deadline <= time && waitingBanner !== notification && !(bannerHovered && banner === notification))
+            if (deadline && deadline <= time && waitingBanner !== notification
+                    && !(bannerHovered && bannerGroup.includes(notification)))
                 notification.expire()
         }
     }

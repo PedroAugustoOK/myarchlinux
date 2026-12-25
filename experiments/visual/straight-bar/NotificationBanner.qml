@@ -21,17 +21,18 @@ Item {
     property bool interactive: true
     property bool animateUpdates: true
     property int groupCount: 0
+    property bool showStack: true
+    property bool dismissSource: false
     property real progress: -1
     readonly property bool compact: width < 340
     readonly property bool hasProgress: Number.isFinite(progress) && progress >= 0
     readonly property int progressValue: hasProgress ? Math.min(100, Math.round(progress)) : 0
     readonly property int inset: ShellStyle.compactInset
-    readonly property int stackDepth: Math.min(2, Math.max(0, groupCount))
+    readonly property int stackDepth: showStack ? Math.min(2, Math.max(0, groupCount)) : 0
     readonly property int stackInset: stackDepth * 4
     signal activated()
-    signal sourceRequested()
+    signal contextDismissed()
     signal dismissed()
-    signal hoverChanged(bool hovered)
     implicitHeight: content.implicitHeight + 2 * inset + stackInset
     Accessible.role: interactive ? Accessible.Button : Accessible.AlertMessage
     Accessible.name: title || qsTr("Notificação")
@@ -45,8 +46,6 @@ Item {
             swapMotion.restart()
         previousEntryId = entryId
     }
-
-    HoverHandler { enabled: banner.interactive; onHoveredChanged: banner.hoverChanged(hovered) }
 
     ParallelAnimation {
         id: swapMotion
@@ -91,7 +90,7 @@ Item {
         enabled: banner.interactive
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: mouse => {
-            if (mouse.button === Qt.RightButton) banner.sourceRequested()
+            if (mouse.button === Qt.RightButton) banner.contextDismissed()
             else banner.activated()
         }
     }
@@ -144,7 +143,7 @@ Item {
                 }
                 Text {
                     objectName: "notificationGroupCount"
-                    visible: banner.groupCount > 0
+                    visible: banner.showStack && banner.groupCount > 0
                     text: "+" + banner.groupCount
                     color: DesktopTheme.colors.muted
                     font.family: banner.fontFamily
@@ -210,7 +209,8 @@ Item {
             Layout.preferredHeight: 24
             visible: banner.interactive
             focusPolicy: Qt.NoFocus
-            Accessible.name: qsTr("Dispensar notificações desta origem")
+            Accessible.name: banner.dismissSource ? qsTr("Dispensar notificações desta origem")
+                : qsTr("Dispensar esta notificação")
             onClicked: banner.dismissed()
             background: Rectangle {
                 radius: ShellStyle.controlRadius

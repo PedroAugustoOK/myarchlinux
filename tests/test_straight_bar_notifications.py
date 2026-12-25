@@ -25,7 +25,7 @@ ShellRoot {
             return JSON.stringify({ generation: generation, recent: notifications.recentEntries,
                 history: notifications.historyEntries, banner: notifications.banner?.summary ?? "",
                 quiet: notifications.quiet, storeReady: notifications.storeReady,
-                group: notifications.bannerGroupCount })
+                entries: notifications.bannerEntries, group: Math.max(0, notifications.bannerEntries.length - 1) })
         }
         function quiet(): void { notifications.quiet = true }
         function hide(): void { notifications.hideBanner() }
@@ -38,9 +38,9 @@ ShellRoot {
         function dismissOne(): void { notifications.dismissLatest() }
         function dismissAll(): void { notifications.dismissAll() }
         function invoke(id: string): void { notifications.invoke(id, "open") }
-        function activate(): void { notifications.activateBanner() }
-        function openSource(): bool { return notifications.openBannerSource() }
+        function activate(id: string): void { notifications.activateBanner(id) }
         function dismissBanner(): void { notifications.dismissBanner() }
+        function dismissBannerEntry(id: string): void { notifications.dismissBannerEntry(id) }
         function hover(value: bool): void { notifications.setBannerHovered(value) }
         function expireNow(): void {
             const deadlines = {}
@@ -82,13 +82,8 @@ def probe():
         runtime.mkdir(mode=0o700)
         lab = root / "lab"
         lab.mkdir()
-        for name in ("LiveNotifications.qml", "notification_store.py", "desktop_entries.py"):
+        for name in ("LiveNotifications.qml", "notification_store.py"):
             shutil.copy(LAB / name, lab / name)
-        applications = root / "data/applications"
-        applications.mkdir(parents=True)
-        opened = root / "opened-app"
-        (applications / "org.myarch.Fixture.desktop").write_text(
-            f"[Desktop Entry]\nType=Application\nName=Fixture\nExec=/usr/bin/touch {opened}\n")
         (lab / "notification_copy_code.py").write_text(
             "import pathlib, sys\n"
             "pathlib.Path.home().joinpath('copied').write_text(sys.stdin.read())\n"
@@ -145,7 +140,7 @@ def probe():
                                            stdout=signals, stderr=subprocess.STDOUT, text=True)
                 try:
                     wait_for(lambda: "owned by" in (root / "signals").read_text())
-                    assert ipc("openSource") == "true"
+                    ipc("activate", first)
                     wait_for(lambda: "ActionInvoked" in (root / "signals").read_text())
                 finally:
                     monitor.terminate()
@@ -246,6 +241,25 @@ def probe():
             wait_for(lambda: not state()["banner"] and not state()["recent"])
             assert len(state()["history"]) == 2
             assert time.monotonic() - stamp < 2.5
+            ipc("clear")
+            older = notify("First hovering mail", "Earlier message", app="Fixture mail", timeout="100")
+            newer = notify("Second hovering mail", "New message", app="Fixture mail", timeout="100")
+            ipc("hover", "true")
+            incoming = notify("Mail during hover", "Newest message", app="Fixture mail", timeout="100")
+            foreign = notify("Other app", "Other message", app="Unrelated", timeout="100")
+            ipc("expireNow")
+            assert [entry["id"] for entry in state()["entries"]] == [newer, incoming, older]
+            ipc("dismissBannerEntry", foreign)
+            assert any(entry["id"] == foreign for entry in state()["recent"])
+            ipc("dismissBannerEntry", older)
+            assert [entry["id"] for entry in state()["entries"]] == [newer, incoming]
+            ipc("dismissBannerEntry", newer)
+            assert [entry["id"] for entry in state()["entries"]] == [incoming]
+            ipc("dismissBannerEntry", incoming)
+            wait_for(lambda: state()["banner"] == "Other app")
+            assert {entry["id"] for entry in state()["history"]} == {older, newer, incoming}
+            ipc("dismissAll")
+            ipc("clear")
             first = notify("Hover keeps content")
             ipc("hover", "true")
             notify("Waiting while hovered")
@@ -257,12 +271,6 @@ def probe():
             wait_for(lambda: not state()["banner"])
             assert 4.6 < time.monotonic() - start < 5.6
             assert any(entry["id"] == first for entry in state()["recent"])
-            ipc("dismissAll")
-            ipc("clear")
-            notify("Application source", hints=("desktop-entry", "s", "org.myarch.Fixture"))
-            assert ipc("openSource") == "true"
-            wait_for(opened.is_file)
-            assert not state()["banner"]
             ipc("dismissAll")
             ipc("clear")
             code_id = notify("Verification code", "Your code is 123456", actions=("open", "Open"))

@@ -633,7 +633,7 @@ ShellRoot {
     Connections {
         target: notificationBackend.item
         function onBannerChanged() {
-            if (notificationBackend.item?.banner)
+            if (notificationBackend.item?.banner && !notificationBackend.item.bannerHovered)
                 shell.notificationOutputName = Hyprland.focusedMonitor?.name ?? shell.barScreen?.name ?? ""
         }
     }
@@ -1261,33 +1261,23 @@ ShellRoot {
                 WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
                 mask: Region { item: bannerContent.interactive ? bannerContent : null }
 
-                NotificationBanner {
+                NotificationBannerStack {
                     id: bannerContent
                     anchors.fill: parent
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
-                    imageSource: lowBattery.running ? "" : (notificationBackend.item?.bannerEntry?.imageSource ?? "")
-                    iconSource: lowBattery.running ? "" : (notificationBackend.item?.bannerEntry?.iconSource ?? "")
-                    initials: lowBattery.running ? "" : (notificationBackend.item?.bannerEntry?.initials ?? "")
-                    glyph: lowBattery.running ? "\ue1a3" : "\ue7f5"
-                    critical: lowBattery.running || (notificationBackend.item?.bannerEntry?.critical ?? false)
+                    maximumHeight: Math.max(1, (barWindow.screen?.height ?? 600) - notificationBannerWindow.margins.top - 8)
                     interactive: !lowBattery.running
                     animateUpdates: notificationBannerWindow.visible
-                    entryId: lowBattery.running ? "" : (notificationBackend.item?.bannerEntry?.id ?? "")
-                    groupCount: lowBattery.running ? 0 : (notificationBackend.item?.bannerGroupCount ?? 0)
-                    onActivated: notificationBackend.item?.activateBanner()
-                    onDismissed: notificationBackend.item?.dismissBanner()
-                    onSourceRequested: if (!notificationBackend.item?.openBannerSource())
-                        shell.openNotificationCenter(false)
+                    entries: lowBattery.running ? [{ title: qsTr("Bateria baixa"), message: qsTr("Conecte o carregador"),
+                        glyph: "\ue1a3", critical: true, progress: powerService.info.percent }]
+                        : (notificationBackend.item?.bannerEntries ?? [])
+                    onActivated: id => notificationBackend.item?.activateBanner(id)
+                    onDismissed: id => notificationBackend.item?.dismissBannerEntry(id)
+                    onSourceDismissed: notificationBackend.item?.dismissBanner()
                     onInteractiveChanged: if (!interactive && barWindow.screen?.name === shell.availableNotificationOutput)
                         notificationBackend.item?.setBannerHovered(false)
                     onHoverChanged: hovered => notificationBackend.item?.setBannerHovered(hovered)
-                    title: lowBattery.running ? qsTr("Bateria baixa") : (notificationBackend.item?.bannerEntry?.title ?? "")
-                    origin: lowBattery.running || !notificationBackend.item?.bannerEntry?.site ? ""
-                        : notificationBackend.item.bannerEntry.origin
-                    message: lowBattery.running ? qsTr("Conecte o carregador") : (notificationBackend.item?.bannerEntry?.message ?? "")
-                    progress: lowBattery.running ? powerService.info.percent : typeof notificationBackend.item?.banner?.hints?.value === "number"
-                        ? notificationBackend.item.banner.hints.value : -1
                 }
             }
 

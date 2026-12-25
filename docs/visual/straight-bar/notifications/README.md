@@ -31,17 +31,22 @@ the website a separate label and show up to four lines of the supplied
 message. The center keeps the remaining text. **Urgente**, progress and
 the stack count are included in the accessible description when present.
 
-Application banners stay visible for five seconds. Hover pauses the remaining
-time and keeps the banner stable while incoming notices wait for attention.
+Application banners stay visible for five seconds. Hover pauses the timer and
+expands a same-source stack into separate cards. The current card stays at the
+top, followed by the other notices from the same app or website, newest first.
+Scroll if the cards extend past the available height. Moving between cards
+keeps the stack open. Leaving the stack collapses it and resumes the timer.
 The most recent waiting notice can appear when the current one closes.
-The **×** button dismisses the visible stack and archives its non-transient
-entries. A right-click uses the application's opening action, the website
-origin or the installed application. If the sender supplied no usable
-destination, the notification center opens. The low-battery notice is
-informational and passes pointer input through.
+
+Right-click a card to dismiss that notification. The remaining cards stay
+available. Left-click invokes the notification's default action or its sole
+action, when present. The first card's **×** dismisses its source stack.
+Each other card's **×** dismisses that card. Dismissed non-transient notices
+are available in the history. The low-battery notice is informational and
+passes pointer input through.
 
 Hyprland animates the banner layer. Content changes inside a visible
-banner move and fade briefly, using **Aparência → Animações**. The panel
+banner and additional cards use brief transitions, using **Aparência → Animações**. The panel
 uses the selected Sharp or Rounded corner style.
 
 [Grouped, progress and urgent fixture banners](banner-refinement.png)
