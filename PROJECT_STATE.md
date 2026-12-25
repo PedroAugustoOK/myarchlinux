@@ -6,14 +6,15 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [default applications menu](docs/project/current-task.md) is installed.
+The [compact themed btop shortcut](docs/project/current-task.md) is installed.
+**Super+Shift+T** opens a centered 880 × 500 logical px window on the
+ThinkPad. All six MyArch theme variants refreshed in the same btop process
+in private Wayland.
+
+The [default applications menu](docs/project/current-task.md#previous-round--default-applications-menu) is installed.
 It selects the browser, editor, file manager, music player and terminal
 from installed desktop entries. Private Wayland confirmed that changing the
 browser updates HTTP, HTTPS and HTML and preserves unrelated preferences.
-
-The [centered btop shortcut](docs/project/current-task.md) is installed.
-**Super+Shift+T** opens the official btop package in a dedicated floating
-Foot window. Private keyboard activation and live centering passed.
 
 The [clock spacing round](docs/project/current-task.md) is installed. The
 cup, recording dot and Resource Monitor share slot geometry and gaps around

@@ -2,8 +2,10 @@
 
 - **Round** `compact-themed-btop`
 - **Comparison base** `e782825` on `main`.
-- **Status** Prepared and authorized.
-- **Next action** Implement the palette adapter and compact window rule.
+- **Status** Installed and verified.
+- **Plan** `2fe57e4`.
+- **Delivery** `5d15a29`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -25,6 +27,47 @@ Verify both palette modes and safe process targeting in isolation, then
 verify the installed shortcut, geometry and active theme after a reversible
 deployment. Update the resource and theme guides with the behavior and
 recovery.
+
+## Result and verification
+
+The shortcut loads a dedicated native btop theme from the active MyArch
+palette. The theme publisher rolls back generated files if Hyprland rejects
+the palette. It reloads only an open btop instance whose command matches the
+shortcut profile and whose process handles the reload signal. A manually
+chosen btop theme remains a profile preference. The ordinary profile is
+independent. [Resource monitor guide](../visual/straight-bar/resources/README.md#detailed-monitor-with-btop)
+
+- Private Labwc and Hyprland at 125% accepted **Super+Shift+T** with a
+  virtual keyboard and opened a centered 798 × 432 logical px floating
+  window. The 44 px top bar was reserved. Pixel counts matched the frame and
+  foreground for Veredas, Lula and Oráculo in both modes. The same window and
+  process handled all six palettes. **Q** closed the window. This passed
+  with the checkout and with the installed files.
+- The installed session registered one binding. Dispatching its launch
+  command opened the centered 880 × 500 logical px window, down from
+  1152 × 680. The live rendering matched Veredas Light. The ordinary btop
+  profile was preserved. The initial reload exposed restrictive staging
+  permissions. The installed file modes were corrected and the next
+  Hyprland reload reported no configuration errors.
+- The 16 focused theme tests and 14 Hyprland tests passed. Theme checks
+  covered the generated profile and colors, rollback, and reload targeting
+  with a different profile and a process with no reload handler.
+  `python -m unittest discover -s tests -v` completed 203 cases with no
+  failures and three optional Minflair skips. The reload-targeting case
+  added after discovery passed in the focused run. Qt reported 142
+  straight-bar preview passes and 26 surface matrix passes.
+
+## Recovery
+
+The three replaced files and checksum manifests are saved at
+`/var/backups/myarch-polish/compact-btop-R1IWWTX3/`. Verify the installed
+files against `after.sha256` from the installed visual directory. Restore
+the three backed-up files under
+`/usr/local/share/myarchlinux/experiments/visual/` with their original
+modes, restore the bindings before removing the newly installed
+`straight-bar/btop_theme.py`, and reload Hyprland. Reapply the active
+theme through Quickshell and verify its status and the previous shortcut.
+The dedicated user profile may be kept for recovery.
 
 ## Previous round — Default applications menu
 

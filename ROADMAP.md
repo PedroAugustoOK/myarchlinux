@@ -25,12 +25,13 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [default applications menu](docs/project/current-task.md) is installed.
+The [default applications menu](docs/project/current-task.md#previous-round--default-applications-menu) is installed.
 It shows applied choices for the five roles. Private Wayland verified browser
 association switching and keyboard navigation.
 
-The [centered btop shortcut](docs/project/current-task.md) is installed and
-verified as a detailed companion to the resource panel.
+The [compact themed btop shortcut](docs/project/current-task.md) is installed.
+Its window is smaller and stays centered. The six palettes passed a live
+refresh in private Wayland.
 
 The [clock spacing round](docs/project/current-task.md) is installed. Shared
 slot geometry aligns activity indicators and Resource Monitor around the
