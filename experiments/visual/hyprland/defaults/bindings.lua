@@ -19,7 +19,7 @@ end
 bind("SUPER + Return", hl.dsp.exec_cmd(application .. " terminal"), "Abrir terminal")
 bind("SUPER + W", hl.dsp.window.close(), "Fechar janela")
 bind("SUPER + T", hl.dsp.window.float({ action = "toggle" }), "Alternar janela flutuante")
-bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("/usr/bin/foot --app-id=myarch-btop --title=btop /usr/bin/btop"), "Abrir btop")
+bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("/usr/bin/python3 -S " .. quote_shell(shell_dir .. "btop_theme.py")), "Abrir btop")
 bind("SUPER + SHIFT + B", hl.dsp.exec_cmd(application .. " browser"), "Abrir navegador")
 bind("SUPER + SHIFT + M", hl.dsp.exec_cmd(application .. " music"), "Abrir aplicativo de música")
 bind("SUPER + SHIFT + N", hl.dsp.exec_cmd(application .. " editor"), "Abrir editor de texto")

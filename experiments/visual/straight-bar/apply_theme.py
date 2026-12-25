@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from theme_templates import render
 from folder_icons import ensure as ensure_folder_icons
 from browser_theme import apply_chromium_browsers, apply_helium, firefox_css
+import btop_theme
 
 ICON_THEMES = frozenset({
     "Colloid", "MyArch-Colloid-Purple-Catppuccin", "MyArch-Colloid-Purple-Dracula",
@@ -236,13 +237,15 @@ def apply(palette):
         f"{'regular' if index < 8 else 'bright'}{index % 8}={color[1:]}\n"
         for index, color in enumerate(foot_palette["ansi"])))
     foot = ("[colors-dark]\n" + foot_colors + "[colors-light]\n" + foot_colors).encode()
+    btop = btop_theme.render(palette)
 
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "myarchlinux"
     cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "myarchlinux/nautilus"
     config.mkdir(parents=True, exist_ok=True)
     paths = {"Nautilus": cache / "colors.css", "Palette": config / "theme-colors.json",
              "Neovim": config / "terminal-colors.json",
-             "Foot": config / "foot-colors.ini"}
+             "Foot": config / "foot-colors.ini", "btop": config / btop_theme.THEME,
+             "btop profile": config / btop_theme.PROFILE}
     foot_config = config.parent / "foot/foot.ini"
     integrations = theme_integrations(config)
     enable_greeter = integrations.get("greeter", False)
@@ -253,7 +256,8 @@ def apply(palette):
             raise ValueError("Greeter palette directory is not owned by the session user")
         paths["Greeter"] = GREETER_PALETTE
     statuses = {"Nautilus": "pending", "Palette": "pending", "Neovim": "pending", "Foot": "pending",
-                "Hyprland": "pending", "Desktop": "skipped", "Greeter": "pending" if enable_greeter else "skipped"}
+                "btop": "pending", "Hyprland": "pending", "Desktop": "skipped",
+                "Greeter": "pending" if enable_greeter else "skipped"}
     stage = "Validation"
     snapshots, written, old_settings, changed_settings = {}, [], {}, []
     created_foot_config = False
@@ -271,7 +275,10 @@ def apply(palette):
                         changed_settings.append(key)
                         setting("set", key, value)
                 statuses["Desktop"] = "applied"
-            outputs = [("Nautilus", css), ("Palette", semantic), ("Neovim", colors), ("Foot", foot)]
+            outputs = [("Nautilus", css), ("Palette", semantic), ("Neovim", colors),
+                       ("Foot", foot), ("btop", btop)]
+            if not paths["btop profile"].exists():
+                outputs.append(("btop profile", btop_theme.INITIAL_PROFILE))
             if enable_greeter:
                 public_colors = {key: palette[key] for key in ("frame", "foreground", "accent", "muted", "tile", "raised", "error")
                                  if key in palette}
@@ -344,7 +351,12 @@ def apply(palette):
             return {"ok": False, "stage": stage, "adapters": statuses,
                     "rollback_errors": rollback_errors, "error": str(error)}
 
-        # The desktop has accepted the palette. Report browser failures independently.
+        # Refresh running applications only after the desktop accepts the palette.
+        if snapshots["btop"] is None or snapshots["btop"][0] != btop:
+            try:
+                btop_theme.reload_running(config)
+            except OSError:
+                statuses["btop live"] = "unavailable"
         if integrations.get("browsers", False):
             statuses.update(apply_chromium_browsers(palette["frame"]))
             stylesheet = config / "firefox-chrome.css"

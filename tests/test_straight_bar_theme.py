@@ -3,6 +3,7 @@ import json
 import importlib.util
 import pty
 import select
+import signal
 import os
 from pathlib import Path
 import subprocess
@@ -16,6 +17,30 @@ PALETTE = {"foreground": "#e9e1f1", "frame": "#1d1b25", "accent": "#cbb8f4", "bo
 
 
 class ThemeTest(unittest.TestCase):
+    def test_btop_reload_targets_only_the_active_profile_with_a_handler(self):
+        spec = importlib.util.spec_from_file_location("btop_theme_test", ROOT / "btop_theme.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "config/myarchlinux"
+            matches = os.fsencode("\0".join(module.themed_command(config)) + "\0")
+            other = os.fsencode("\0".join(module.themed_command(root / "other")) + "\0")
+            caught = f"SigCgt:\t{1 << (signal.SIGUSR2 - 1):x}\n"
+            for pid, command, handlers in (("123", matches, caught), ("124", other, caught),
+                                           ("125", matches, "SigCgt:\t0\n")):
+                process = root / pid
+                process.mkdir()
+                (process / "comm").write_bytes(b"btop\n")
+                (process / "cmdline").write_bytes(command)
+                (process / "status").write_text(handlers)
+            with mock.patch.object(module.os, "pidfd_open", side_effect=lambda pid: pid), \
+                    mock.patch.object(module.os, "close") as close, \
+                    mock.patch.object(module.signal, "pidfd_send_signal") as send:
+                module.reload_running(config, proc_root=root)
+            send.assert_called_once_with(123, signal.SIGUSR2)
+            self.assertCountEqual(close.call_args_list, [mock.call(pid) for pid in (123, 124, 125)])
+
     def test_shadow_follows_mode_and_persists_in_published_palette(self):
         spec = importlib.util.spec_from_file_location("shadow_theme_helper", ROOT / "apply_theme.py")
         module = importlib.util.module_from_spec(spec)
@@ -130,6 +155,12 @@ class ThemeTest(unittest.TestCase):
             self.assertIn("include=", foot_config.read_text())
             self.assertIn("background=1d1b25", (root / "config/myarchlinux/foot-colors.ini").read_text())
             self.assertIn("[colors-light]", (root / "config/myarchlinux/foot-colors.ini").read_text())
+            btop = root / "config/myarchlinux/btop"
+            profile = btop / "btop.conf"
+            self.assertIn('color_theme = "MyArch.theme"', profile.read_text())
+            theme = btop / "themes/MyArch.theme"
+            self.assertIn('theme[main_bg]="#1d1b25"', theme.read_text())
+            self.assertIn('theme[hi_fg]="#cbb8f4"', theme.read_text())
             css = root / "cache/myarchlinux/nautilus/colors.css"
             self.assertIn("--window-bg-color: #1d1b25;", css.read_text())
             self.assertIn("--accent-bg-color: #cbb8f4;", css.read_text())
@@ -143,8 +174,11 @@ class ThemeTest(unittest.TestCase):
             self.assertIn("colors-dark.foreground=e9e1f1", output)
             self.assertIn("colors-light.background=1d1b25", output)
             foot_config.write_text("[main]\nfont=monospace\n")
+            preferences = profile.read_text() + "update_ms = 1500\n"
+            profile.write_text(preferences)
             subprocess.run([str(ROOT / "apply_theme.py"), json.dumps(PALETTE)], env=env, check=True)
             self.assertEqual(foot_config.read_text(), "[main]\nfont=monospace\n")
+            self.assertEqual(profile.read_text(), preferences)
             invalid = {**PALETTE, "accent": 'bad"); dangerous'}
             self.assertNotEqual(subprocess.run([str(ROOT / "apply_theme.py"), json.dumps(invalid)],
                                                 env=env, capture_output=True).returncode, 0)
@@ -231,7 +265,7 @@ class ThemeTest(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("theme_recovery", ROOT / "apply_theme.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        for failing in ("Nautilus", "Palette", "Neovim", "Foot", "Hyprland"):
+        for failing in ("Nautilus", "Palette", "Neovim", "Foot", "btop", "Hyprland"):
             with self.subTest(failing=failing), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 config = root / "config"
@@ -241,6 +275,7 @@ class ThemeTest(unittest.TestCase):
                     "Palette": config / "myarchlinux/theme-colors.json",
                     "Neovim": config / "myarchlinux/terminal-colors.json",
                     "Foot": config / "myarchlinux/foot-colors.ini",
+                    "btop": config / "myarchlinux/btop/themes/MyArch.theme",
                 }
                 for name, path in paths.items():
                     path.parent.mkdir(parents=True, exist_ok=True)
@@ -272,6 +307,7 @@ class ThemeTest(unittest.TestCase):
                 for name, path in paths.items():
                     self.assertEqual(path.read_text(), "previous " + name)
                 self.assertEqual(foot_config.read_text(), "personal configuration")
+                self.assertFalse((config / "myarchlinux/btop/btop.conf").exists())
 
     def test_failed_hyprland_removes_only_generated_new_files(self):
         with tempfile.TemporaryDirectory() as directory:

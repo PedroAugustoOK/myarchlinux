@@ -47,6 +47,7 @@ MyArch.windows.btop = hl.window_rule({
     match = { class = "^myarch-btop$" },
 
     float = true,
-    size = { "min(monitor_w*0.90,1200)", "min(monitor_h*0.85,760)" },
+    size = { "min(monitor_w*0.90,max(720,min(monitor_w*0.78,880)))",
+             "min(monitor_h*0.85,max(420,min(monitor_h*0.75,500)))" },
     move = { "(monitor_w-window_w)/2", "(monitor_h-window_h)/2" },
 })

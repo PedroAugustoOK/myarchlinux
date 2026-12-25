@@ -48,13 +48,24 @@ folder with SHA-256
 
 ## Detailed monitor with btop
 
-**Super+Shift+T** opens the Arch `btop` package in a centered floating Foot
-window. Press **Q** to close it. Its graphs and interactive process tree
+**Super+Shift+T** opens the Arch `btop` package in a compact centered Foot
+window. Hyprland caps its opening size at 880 × 500 logical pixels and scales
+it down on smaller outputs. Press **Q** to close it. Its graphs and interactive process tree
 help investigate CPU cores, memory, disks, network and processes over time.
 GPU readings depend on the drivers and hardware available to btop. The bar
 panel continues to use its own on-demand kernel sampler for quick inspection.
+
+The shortcut opens a dedicated btop profile with the `MyArch` theme.
+MyArch generates its background, foreground, borders, highlights and graphs
+from the active desktop palette. A desktop theme switch refreshes an open
+shortcut instance through btop's native configuration reload, which rereads
+the saved btop options. The shortcut profile is saved under
+`$XDG_CONFIG_HOME/myarchlinux/btop/btop.conf`. Choose `MyArch` again in btop's
+theme menu to resume following the desktop after a manual btop theme change.
+Running `btop` directly still uses its regular profile.
 [Arch package](https://archlinux.org/packages/extra/x86_64/btop/) ·
-[btop manual](https://man.archlinux.org/man/btop.1.en)
+[btop manual](https://man.archlinux.org/man/btop.1.en) ·
+[Upstream reload behavior](https://github.com/aristocratos/btop/blob/v1.4.8/src/btop.cpp#L1049-L1059)
 
 ## Verification
 

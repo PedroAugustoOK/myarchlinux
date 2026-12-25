@@ -94,6 +94,11 @@ palette's accent; other icons continue to use the base theme. If compatible
 Colloid artwork is unavailable, the helper falls back to Colloid or leaves the
 existing desktop icon setting intact. See the [Nautilus guide](nautilus.md#folder-colors).
 
+The btop shortcut uses a native theme generated from the resolved MyArch
+colors. The theme publisher replaces it alongside the other application
+palettes and refreshes running shortcut instances after a successful change.
+[btop profile and shortcut](../resources/README.md#detailed-monitor-with-btop)
+
 Compatibility remains bounded: arbitrary application-specific files, scripts,
 other application templates, full per-surface shell styling and some video
 transition features are not applied. The picker warns
