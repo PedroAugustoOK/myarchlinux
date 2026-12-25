@@ -2,8 +2,10 @@
 
 - **Round** `notification-stack-hover`
 - **Comparison base** `54d1106` on `main`.
-- **Status** Prepared and authorized.
-- **Next action** Implement per-notification dismissal and hover expansion.
+- **Status** Installed and verified.
+- **Plan** `6a253a7`.
+- **Delivery** `50749a9`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -28,6 +30,47 @@ and both corner styles. Exercise real pointer input and D-Bus delivery
 in private Wayland, compare installed files against the baseline, and
 deploy with a rollback snapshot. Update the notification guide and record
 the installed verification.
+
+## Result and verification
+
+Right-click dismisses the selected card. Hover shows the other notifications
+from the same app or website beneath the current banner. The display and
+expiration timers pause for the hovered stack. The list scrolls when it
+reaches the output's height limit. Left-click invokes that card's available
+native action. The top card's **×** still dismisses the source group.
+[Notification guide](../visual/straight-bar/notifications/README.md#transient-banner-refinement)
+
+- In private Labwc and Hyprland at 125%, the two-card layer grew from 68 to
+  136 logical px. With 12 notices it capped at 516 logical px, left an 8 px
+  bottom margin, and accepted wheel scrolling and right-click on an older
+  card. Pixel-sized layer configuration arrived ahead of the committed input
+  region during a rapid pointer jump. The final probe synchronized with the
+  rendered frame before entering the second card. Pointer exit collapses the
+  stack after a brief delay to tolerate region updates.
+- The private pointer probe held the stack for more than five seconds,
+  delivered a new card from the same source, and checked that a different
+  sender waited. It confirmed that each right-click archived only the
+  selected card. This passed with the checkout and installed files. The
+  focused Qt cases also checked Light Sharp and compact Dark Rounded, the
+  left-click action, the group close button, and overflow scroll restoration.
+- `python -m unittest discover -s tests -v` ran 204 cases with no failures
+  and three optional Minflair skips. Both private D-Bus notification cases
+  passed. Qt reported 144 straight-bar preview passes and 26 surface matrix
+  passes.
+- Quickshell reloaded the installed QML. Its notification service and storage
+  were ready and reported the same history count and quiet preference after
+  reload. No test notice was sent through the live notification service.
+
+## Recovery
+
+The three replaced files and checksum manifests are saved in
+`/var/backups/myarch-polish/notification-stack-d9ewf7ap/`. From
+`/usr/local/share/myarchlinux/experiments/visual/straight-bar/`, verify
+`after.sha256` against the installed files. Restore `NotificationBanner.qml`
+and `LiveNotifications.qml`, then restore `shell.qml` last to trigger a
+reload. The added `NotificationBannerStack.qml` may then be removed if it
+matches the deployed checksum. Verify Quickshell's configuration log and
+notification status. Keep the user history.
 
 ## Previous round — Compact themed btop
 

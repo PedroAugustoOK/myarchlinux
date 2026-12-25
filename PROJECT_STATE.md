@@ -6,7 +6,7 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [compact themed btop shortcut](docs/project/current-task.md) is installed.
+The [compact themed btop shortcut](docs/project/current-task.md#previous-round--compact-themed-btop) is installed.
 **Super+Shift+T** opens a centered 880 × 500 logical px window on the
 ThinkPad. All six MyArch theme variants refreshed in the same btop process
 in private Wayland.
@@ -43,12 +43,11 @@ existing Helium window across workspaces. Omasnap follows the XDG Pictures
 directory, which is `Imagens` on the ThinkPad. The installed launcher saved
 a PNG under a localized Pictures path in isolation.
 
-The [notification banner refinement](docs/project/current-task.md) is installed.
-Cards fit their text, separate browser origins from message previews, group
-by source and offer direct dismissal and right-click opening. Banners
-stay visible for five seconds and pause on hover. Private Wayland verified
-the pointer actions and the live fixture closed after 4.97 seconds.
-Real incoming browser mail awaits physical review.
+The [notification stack refinement](docs/project/current-task.md) is installed.
+Same-source banners expand into individual cards while hovered and collapse
+on exit. Right-click archives the selected non-transient card. Private
+Wayland verified individual dismissal, hover timing and overflow scrolling
+with the installed files. Real incoming browser mail awaits physical review.
 
 The [browser color correction](docs/project/current-task.md#previous-round--browser-light-and-dark-theme-colors) is installed.
 Helium derives its toolbar from the active MyArch frame color. The

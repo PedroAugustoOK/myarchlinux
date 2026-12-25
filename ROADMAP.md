@@ -29,7 +29,7 @@ The [default applications menu](docs/project/current-task.md#previous-round--def
 It shows applied choices for the five roles. Private Wayland verified browser
 association switching and keyboard navigation.
 
-The [compact themed btop shortcut](docs/project/current-task.md) is installed.
+The [compact themed btop shortcut](docs/project/current-task.md#previous-round--compact-themed-btop) is installed.
 Its window is smaller and stays centered. The six palettes passed a live
 refresh in private Wayland.
 
@@ -55,10 +55,10 @@ is installed. The browser activation request follows the existing window
 across workspaces, and new screen captures use the configured XDG Pictures
 directory. Both behaviors passed private Wayland verification.
 
-The [notification banner refinement](docs/project/current-task.md) is installed.
-Content height, browser body previews, source stacks, pointer actions and
-the five-second hover-paused timer passed isolated checks. Review incoming
-mail at the physical seat.
+The [notification stack refinement](docs/project/current-task.md) is installed.
+Hover expands cards from the same source and pauses their timers. Right-click
+dismisses one card. Private Wayland verified pointer and scroll behavior.
+Review incoming mail at the physical seat.
 
 The [browser color correction](docs/project/current-task.md#previous-round--browser-light-and-dark-theme-colors) is installed.
 The frame seed restored light and dark toolbar polarity for the six paired
