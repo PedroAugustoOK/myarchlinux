@@ -1,4 +1,35 @@
-# Current task — Compact themed btop
+# Current task — Expand notification stacks on hover
+
+- **Round** `notification-stack-hover`
+- **Comparison base** `54d1106` on `main`.
+- **Status** Prepared and authorized.
+- **Next action** Implement per-notification dismissal and hover expansion.
+
+## Owner instruction and authorization
+
+> faça o botão direito dispensar a notificação. Além disso quando as notificações agruparem (chegar mais de uma) e passar o mouse em cima podia expandir e mostrar ambas
+
+The owner authorized changing the banner's right-click action and
+expanding its existing same-source group on hover. Standing authorization
+covers deployment and verification.
+
+## Plan
+
+Dismiss the specific banner card under the right button. When the pointer
+enters a same-source stack, show separate cards and pause the visible
+group's timers. Bound the expanded list to the output and make overflow
+scrollable. Collapse on pointer exit. Keep native left-click actions,
+the existing group dismiss control on the first card and the history
+rules. Keep other senders out of the expanded list.
+
+Verify single and grouped banners, both pointer buttons, hover boundaries,
+new arrivals and the waiting notice, timer behavior, compact output
+and both corner styles. Exercise real pointer input and D-Bus delivery
+in private Wayland, compare installed files against the baseline, and
+deploy with a rollback snapshot. Update the notification guide and record
+the installed verification.
+
+## Previous round — Compact themed btop
 
 - **Round** `compact-themed-btop`
 - **Comparison base** `e782825` on `main`.
