@@ -1,4 +1,32 @@
-# Current task — Default applications menu
+# Current task — Compact themed btop
+
+- **Round** `compact-themed-btop`
+- **Comparison base** `e782825` on `main`.
+- **Status** Prepared and authorized.
+- **Next action** Implement the palette adapter and compact window rule.
+
+## Owner instruction and authorization
+
+> faça o btop seguir os temas e deixe o tamanho dele menor na tela.
+
+The owner authorized the btop theme integration and a smaller opening
+window. Standing authorization covers deployment and verification.
+
+## Plan
+
+Generate a native btop theme from the active semantic palette and select it
+for **Super+Shift+T** through a dedicated profile. Keep the normal btop
+profile available. Use btop's native hot reload for the shortcut instance
+and preserve the theme transaction's rollback behavior. Reduce the opening
+window's width and height, keep it centered, and check that the standard
+panels fit at fractional scale.
+
+Verify both palette modes and safe process targeting in isolation, then
+verify the installed shortcut, geometry and active theme after a reversible
+deployment. Update the resource and theme guides with the behavior and
+recovery.
+
+## Previous round — Default applications menu
 
 - **Round** `default-applications-menu`
 - **Comparison base** `7a9a166` on `main`.
