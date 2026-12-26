@@ -10,13 +10,19 @@ icon in the bar. Up and Down choose a row; Enter or Right opens the selected
 entry. Left or Escape returns from a submenu or closes the root menu.
 The menu keeps a stable window height while changing submenus.
 
-The redesign uses the same IBM Plex Mono, selection marker and keyboard focus
-outline as the launcher. Submenu arrows, shortcuts and availability share a
-right-hand rail. The first-letter shortcut works with accented labels such
-as **Área de transferência**. Deferred rows show **Em breve**. Existing
-actions whose capability is missing show **Indisponível** and are skipped
-by keyboard navigation. The preview exposes simulated session actions in
-the System group so the route to confirmation is reviewable from either menu.
+Start typing to reveal the search field in the heading. Search covers
+the central menu and its submenus, including from inside an open submenu.
+Results display the parent path. Search ignores case and accents, so
+`area` finds **Área de transferência**. Up and Down move between results.
+Enter or a click opens the selected result through its normal route.
+Escape or deleting the query returns to the original menu and selection.
+
+The redesign uses the same IBM Plex Mono, selection marker and keyboard
+focus outline as the launcher. Submenu arrows, shortcuts and availability
+share a right-hand rail. Deferred rows show **Em breve**. Existing actions
+whose capability is missing show **Indisponível** and are skipped by
+keyboard navigation. The preview exposes simulated session actions in the
+System group so the route to confirmation is reviewable from either menu.
 
 The design's main sections are Applications, Appearance, Trigger, Settings,
 Install, Remove, Update and System. Existing launcher, themes, wallpapers,

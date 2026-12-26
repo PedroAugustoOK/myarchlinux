@@ -123,7 +123,7 @@ Popup {
     }
 
     function focusDefaultApp() {
-        if (!opened || !currentGroup?.defaultAppRole)
+        if (!opened || searching || !currentGroup?.defaultAppRole)
             return
         const index = entries.findIndex(entry => entry.applied)
         if (index >= 0)
@@ -140,12 +140,44 @@ Popup {
                 || (entry.target === "animations" && allowAnimationControl)
                 || availableTargets === null || availableTargets.includes(entry.target))
     }
-    function initialLetter(text: string): string {
-        return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().charAt(0)
+    function normalize(text: string): string {
+        return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase()
     }
+
+    function searchEntries(text: string): var {
+        const query = normalize(text).trim().replace(/\s+/g, " ")
+        if (!query)
+            return []
+        const terms = query.split(" ")
+        const matches = []
+        function visit(entries, parentPath, parents) {
+            for (let index = 0; index < entries.length; ++index) {
+                const entry = entries[index]
+                if (!entry.children && !entry.target && !entry.appRole)
+                    continue
+                const path = [...parentPath, index]
+                const title = normalize(entry.title)
+                const detail = parents.join(" › ")
+                const keywords = normalize([entry.title, detail, entry.packageTarget ?? ""].join(" "))
+                if (terms.every(term => keywords.includes(term))) {
+                    const rank = title === query ? 0 : title.startsWith(query) ? 1 : title.includes(query) ? 2 : 3
+                    const titleMatches = terms.filter(term => title.includes(term)).length
+                    matches.push(Object.assign({}, entry, {
+                        searchPath: path, detail, separator: false, rank, titleMatches, order: matches.length
+                    }))
+                }
+                if (entry.children)
+                    visit(entry.children, path, [...parents, entry.title])
+            }
+        }
+        visit(rootEntries, [], [])
+        return matches.sort((a, b) => a.rank - b.rank || b.titleMatches - a.titleMatches || a.order - b.order)
+    }
+
     readonly property var currentGroup: groupPath.reduce((parent, index) =>
         (parent ? parent.children : rootEntries)[index], null)
-    readonly property var entries: currentGroup?.children ?? rootEntries
+    readonly property bool searching: !captureMode && search.length > 0
+    readonly property var entries: searching ? searchEntries(search.text) : currentGroup?.children ?? rootEntries
     readonly property int groupIndex: groupPath.length ? groupPath[groupPath.length - 1] : -1
     readonly property int preferredWidth: 320
     readonly property bool compactCapture: captureMode && compact
@@ -161,6 +193,7 @@ Popup {
         + rootEntries.filter(entry => entry.separator).length * groupGap
     property bool compact: (parent?.height ?? 600) < 260
     property var groupPath: []
+    property int indexBeforeSearch: -1
 
     objectName: "archMenu"
     width: Math.min(preferredWidth, (parent?.width ?? preferredWidth + 16) - 16)
@@ -171,11 +204,27 @@ Popup {
     closePolicy: Popup.CloseOnEscape
 
     onAboutToShow: {
+        search.clear()
         groupPath = []
         list.moveAvailable(-1, 1)
         list.positionViewAtBeginning()
     }
     onOpened: list.forceActiveFocus()
+    onClosed: search.clear()
+    onSearchingChanged: {
+        if (searching || !opened)
+            return
+        list.forceActiveFocus()
+        const previousPath = groupPath
+        Qt.callLater(() => {
+            if (menu.searching || !menu.opened || menu.groupPath !== previousPath)
+                return
+            if (menu.isAvailable(menu.entries[menu.indexBeforeSearch]))
+                list.currentIndex = menu.indexBeforeSearch
+            else
+                list.moveAvailable(-1, 1)
+        })
+    }
     onDefaultAppsChanged: Qt.callLater(focusDefaultApp)
     onDefaultAppsBusyChanged: if (!defaultAppsBusy) Qt.callLater(focusDefaultApp)
     onAvailableTargetsChanged: {
@@ -188,12 +237,16 @@ Popup {
         if (!entry || !isAvailable(entry))
             return
         if (entry.children) {
-            groupPath = [...groupPath, index]
+            const loadDefaultApps = entry.defaultAppsGroup || (searching && entry.defaultAppRole)
+            const path = searching ? entry.searchPath : [...groupPath, index]
+            search.clear()
+            groupPath = path
             list.moveAvailable(-1, 1)
             list.positionViewAtBeginning()
-            if (entry.defaultAppsGroup)
+            list.forceActiveFocus()
+            if (loadDefaultApps)
                 defaultAppsRequested()
-            else if (entry.defaultAppRole)
+            if (entry.defaultAppRole)
                 Qt.callLater(focusDefaultApp)
         } else if (entry.appRole) {
             defaultAppRequested(entry.appRole, entry.desktopId)
@@ -252,13 +305,23 @@ Popup {
         list.forceActiveFocus()
     }
 
+    function startTyping(text: string) {
+        if (!searching)
+            indexBeforeSearch = list.currentIndex
+        search.text += text
+        search.cursorPosition = search.length
+        search.forceActiveFocus()
+    }
+
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
         spacing: menu.headingGap
 
         Keys.onEscapePressed: {
-            if (menu.groupIndex >= 0)
+            if (menu.searching)
+                search.clear()
+            else if (menu.groupIndex >= 0)
                 menu.goBack()
             else
                 menu.close()
@@ -270,7 +333,7 @@ Popup {
 
             RadioRow {
                 objectName: "archMenuBack"
-                visible: menu.groupIndex >= 0
+                visible: !menu.searching && menu.groupIndex >= 0
                 Layout.preferredWidth: ShellStyle.headingHeight
                 Layout.preferredHeight: ShellStyle.headingHeight
                 padding: 0
@@ -285,6 +348,7 @@ Popup {
 
             PanelTitle {
                 objectName: "archMenuHeading"
+                visible: !menu.searching
                 Layout.fillWidth: true
                 implicitHeight: menu.headingHeight
                 title: menu.currentGroup?.title ?? (menu.captureMode ? qsTr("Captura") : "MyArch")
@@ -292,11 +356,38 @@ Popup {
                 fontFamily: menu.fontFamily
                 iconFamily: menu.iconFamily
             }
+
+            PanelSearch {
+                id: search
+                objectName: "archMenuSearch"
+                visible: menu.searching
+                Layout.fillWidth: true
+                Layout.preferredHeight: menu.headingHeight
+                filled: true
+                framed: true
+                selectByMouse: true
+                placeholderText: qsTr("Buscar no menu")
+                selectionColor: DesktopTheme.colors.selected
+                selectedTextColor: DesktopTheme.colors.foreground
+                textFamily: menu.fontFamily
+                iconFamily: menu.iconFamily
+                onTextChanged: {
+                    if (menu.searching) {
+                        list.forceLayout()
+                        list.moveAvailable(-1, 1)
+                        list.positionViewAtBeginning()
+                    }
+                }
+                Keys.onUpPressed: list.moveAvailable(list.currentIndex, -1)
+                Keys.onDownPressed: list.moveAvailable(list.currentIndex, 1)
+                Keys.onEscapePressed: clear()
+                onAccepted: menu.openEntry(list.currentIndex)
+            }
         }
 
         Text {
             Layout.fillWidth: true
-            visible: Boolean((menu.currentGroup?.defaultAppsGroup || menu.currentGroup?.defaultAppRole) && text)
+            visible: !menu.searching && Boolean((menu.currentGroup?.defaultAppsGroup || menu.currentGroup?.defaultAppRole) && text)
             text: menu.defaultAppsBusy ? qsTr("Consultando aplicativos…") : menu.defaultAppsError
             wrapMode: Text.Wrap
             color: menu.defaultAppsError ? DesktopTheme.colors.error : DesktopTheme.colors.muted
@@ -305,12 +396,26 @@ Popup {
             textFormat: Text.PlainText
         }
 
+        Text {
+            objectName: "archMenuSearchEmpty"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: menu.searching && menu.entries.length === 0
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            text: qsTr("Nenhum resultado")
+            color: DesktopTheme.colors.muted
+            font.family: menu.fontFamily
+            font.pixelSize: ShellStyle.textSize
+        }
+
         ListView {
             id: list
 
             objectName: "archMenuList"
             Layout.fillWidth: true
             Layout.fillHeight: true
+            visible: !menu.searching || menu.entries.length > 0
             model: menu.entries
             spacing: menu.rowGap
             clip: true
@@ -334,14 +439,20 @@ Popup {
                     event.accepted = true
                     return
                 }
-                if (event.text.length !== 1 || event.text.toUpperCase() === event.text.toLowerCase()
-                        || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+                if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
                     return
-                const initial = menu.initialLetter(event.text)
+                if (!menu.captureMode && /[^\s\u0000-\u001f\u007f-\u009f]/.test(event.text)) {
+                    menu.startTyping(event.text)
+                    event.accepted = true
+                    return
+                }
+                if (!menu.captureMode || event.text.length !== 1 || event.text.toUpperCase() === event.text.toLowerCase())
+                    return
+                const initial = menu.normalize(event.text).charAt(0)
                 for (let step = 1; step <= count; ++step) {
                     const index = (currentIndex + step + count) % count
                     const entry = menu.entries[index]
-                    if (menu.isAvailable(entry) && menu.initialLetter(entry.title) === initial) {
+                    if (menu.isAvailable(entry) && menu.normalize(entry.title).charAt(0) === initial) {
                         currentIndex = index
                         event.accepted = true
                         return
@@ -349,7 +460,9 @@ Popup {
                 }
             }
             Keys.onLeftPressed: {
-                if (menu.groupIndex >= 0)
+                if (menu.searching)
+                    search.clear()
+                else if (menu.groupIndex >= 0)
                     menu.goBack()
                 else
                     menu.close()
@@ -380,8 +493,11 @@ Popup {
                 required property int index
                 required property var modelData
                 readonly property bool available: menu.isAvailable(modelData)
+                readonly property int contentHeight: menu.searching && modelData.detail
+                    ? Math.max(menu.rowHeight, Math.ceil(itemButton.contentItem.implicitHeight)
+                        + itemButton.topPadding + itemButton.bottomPadding) : menu.rowHeight
                 width: list.width
-                height: menu.rowHeight + (modelData.separator ? menu.groupGap : 0)
+                height: contentHeight + (modelData.separator ? menu.groupGap : 0)
                 Rectangle {
                     visible: entryRow.modelData.separator === true
                     anchors.top: parent.top
@@ -393,11 +509,12 @@ Popup {
                     color: DesktopTheme.colors.divider
                 }
                 RadioRow {
+                    id: itemButton
                     objectName: "archMenuRow"
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    height: menu.rowHeight
+                    height: entryRow.contentHeight
                     topPadding: menu.compactCapture ? 2 : 4
                     bottomPadding: topPadding
                     fontFamily: menu.fontFamily
@@ -426,7 +543,7 @@ Popup {
                         : menu.showPreviewShortcuts || menu.packageTargets.includes(entryRow.modelData.target)
                         ? entryRow.modelData.shortcut ?? "" : ""
                     trailingPixelSize: entryRow.modelData.children ? ShellStyle.iconSize : ShellStyle.captionSize
-                    outlineFocused: enabled && list.activeFocus && entryRow.ListView.isCurrentItem
+                    outlineFocused: enabled && (list.activeFocus || search.activeFocus) && entryRow.ListView.isCurrentItem
                     focusPolicy: Qt.NoFocus
                     Accessible.role: Accessible.MenuItem
                     Accessible.checkable: Boolean(entryRow.modelData.appRole && entryRow.modelData.desktopId)

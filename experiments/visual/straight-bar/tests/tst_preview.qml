@@ -1074,7 +1074,8 @@ TestCase {
         for (let row = 0; row < 4; row++)
             keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Return)
-        keyClick(Qt.Key_A)
+        for (let row = 0; row < 3; row++)
+            keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Return)
         tryCompare(menu, "visible", false)
         tryCompare(aurSearch, "activeFocus", true)
@@ -1756,7 +1757,7 @@ TestCase {
         menu.openEntry(2)
         const list = findChild(menu.contentItem, "archMenuList")
         list.currentIndex = 1
-        keyClick(Qt.Key_A)
+        keyClick(Qt.Key_Up)
         compare(list.currentIndex, 0)
         menu.close()
         tryCompare(menu, "visible", false)
@@ -1845,6 +1846,110 @@ TestCase {
         tryCompare(session, "visible", false)
     }
 
+    function test_central_menu_search_data() {
+        return [{ tag: "wide-sharp", width: 800, height: 600, style: "sharp" },
+            { tag: "compact-rounded", width: 320, height: 220, style: "rounded" }]
+    }
+
+    function test_central_menu_search(data) {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")), test,
+            { width: data.width, height: data.height })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const previousStyle = Appearance.DesktopTheme.cornerStyle
+        try {
+            Appearance.DesktopTheme.cornerStyle = data.style
+            const menu = preview.panels.archMenu
+            const list = findChild(menu.contentItem, "archMenuList")
+            const heading = findChild(menu.contentItem, "archMenuHeading")
+            const search = findChild(menu.contentItem, "archMenuSearch")
+            const empty = findChild(menu.contentItem, "archMenuSearchEmpty")
+            preview.togglePanel("archMenu")
+            tryCompare(list, "activeFocus", true)
+            compare(search.visible, false)
+            compare(heading.title, "MyArch")
+            const headingY = heading.mapToItem(menu.contentItem, 0, 0).y
+            const menuHeight = menu.height
+
+            keyClick(Qt.Key_Down)
+            const before = list.currentIndex
+            keyClick(Qt.Key_A, Qt.ShiftModifier)
+            tryCompare(search, "activeFocus", true)
+            compare(search.text.toLowerCase(), "a")
+            compare(heading.visible, false)
+            for (const key of [Qt.Key_R, Qt.Key_E, Qt.Key_A])
+                keyClick(key)
+            tryCompare(list, "count", 1)
+            compare(menu.entries[0].title, "Área de transferência")
+            compare(menu.entries[0].detail, "Acionar")
+            tryVerify(() => list.itemAtIndex(0) !== null)
+            const result = findChild(list.itemAtIndex(0), "archMenuRow")
+            tryVerify(() => result.availableHeight >= result.contentItem.implicitHeight)
+            compare(search.mapToItem(menu.contentItem, 0, 0).y, headingY)
+            compare(menu.height, menuHeight)
+            keyClick(Qt.Key_Escape)
+            tryCompare(list, "activeFocus", true)
+            tryCompare(list, "currentIndex", before)
+            compare(search.visible, false)
+
+            keyClick(Qt.Key_Right)
+            compare(heading.title, "Aparência")
+            keyClick(Qt.Key_Z)
+            search.text = "zzzx"
+            tryCompare(empty, "visible", true)
+            keyClick(Qt.Key_Return)
+            verify(menu.opened)
+            search.selectAll()
+            keyClick(Qt.Key_Backspace)
+            tryCompare(search, "visible", false)
+            tryCompare(list, "activeFocus", true)
+            compare(heading.title, "Aparência")
+
+            keyClick(Qt.Key_I)
+            tryCompare(search, "activeFocus", true)
+            search.text = "instalar editores"
+            tryVerify(() => menu.entries[list.currentIndex]?.title === "Editores de texto")
+            keyClick(Qt.Key_Down)
+            verify(list.currentIndex > 0)
+            keyClick(Qt.Key_Up)
+            tryCompare(list, "currentIndex", 0)
+            keyClick(Qt.Key_Return)
+            tryCompare(search, "visible", false)
+            compare(heading.title, "Editores de texto")
+            keyClick(Qt.Key_Left)
+            compare(heading.title, "Instalar")
+
+            keyClick(Qt.Key_F)
+            tryCompare(search, "activeFocus", true)
+            search.text = "firefox"
+            tryCompare(list, "count", 2)
+            const installerResult = menu.entries.findIndex(entry => entry.packageTarget === "extra/firefox")
+            tryVerify(() => list.itemAtIndex(installerResult) !== null)
+            mouseClick(findChild(list.itemAtIndex(installerResult), "archMenuRow"))
+            tryCompare(menu, "visible", false)
+            tryCompare(preview.panels.packages, "packageTarget", "extra/firefox")
+            preview.panels.packages.close()
+            tryCompare(preview.panels.packages, "visible", false)
+            preview.togglePanel("archMenu")
+            tryCompare(menu, "opened", true)
+            compare(search.visible, false)
+            compare(search.text, "")
+
+            menu.defaultApps = ({})
+            let loads = 0
+            menu.defaultAppsRequested.connect(() => ++loads)
+            keyClick(Qt.Key_N)
+            search.text = "navegador"
+            tryVerify(() => menu.entries[list.currentIndex]?.defaultAppRole === "browser")
+            keyClick(Qt.Key_Return)
+            tryCompare(heading, "title", "Navegador")
+            compare(loads, 1)
+        } finally {
+            Appearance.DesktopTheme.cornerStyle = previousStyle
+        }
+    }
+
     function test_default_apps_menu_data() {
         return [{ tag: "wide", width: 800, height: 600, style: "sharp" },
             { tag: "compact", width: 320, height: 220, style: "rounded" }]
@@ -1861,9 +1966,9 @@ TestCase {
         const list = findChild(menu.contentItem, "archMenuList")
         preview.togglePanel("archMenu")
         tryCompare(list, "activeFocus", true)
-        keyClick(Qt.Key_C)
+        list.currentIndex = menu.entries.findIndex(entry => entry.title === "Configuração")
         keyClick(Qt.Key_Right)
-        keyClick(Qt.Key_A)
+        list.currentIndex = menu.entries.findIndex(entry => entry.title === "Aplicativos padrão")
         keyClick(Qt.Key_Right)
         compare(menu.currentGroup.title, "Aplicativos padrão")
         compare(menu.entries.map(entry => entry.defaultAppRole), ["browser", "editor", "files", "music", "terminal"])
@@ -1881,7 +1986,7 @@ TestCase {
         tryVerify(() => menu.entries[list.currentIndex]?.applied === true)
         keyClick(Qt.Key_Escape)
         compare(menu.currentGroup.title, "Aplicativos padrão")
-        keyClick(Qt.Key_E)
+        keyClick(Qt.Key_Down)
         keyClick(Qt.Key_Right)
         compare(menu.currentGroup.title, "Editor de texto")
         keyClick(Qt.Key_End)
@@ -1893,11 +1998,11 @@ TestCase {
     function test_curated_install_menu_data() {
         const sizes = [{ tag: "sharp", width: 800, height: 600, radius: 0 },
             { tag: "compact-rounded", width: 320, height: 220, radius: 12 }]
-        const browsers = { group: "Navegadores", key: Qt.Key_N, pointerEntry: "Firefox", installedEntry: "Helium",
+        const browsers = { group: "Navegadores", pointerEntry: "Firefox", installedEntry: "Helium",
             rows: [["Chromium", "packages", "extra/chromium"], ["Firefox", "packages", "extra/firefox"],
                 ["Brave", "aur", "aur/brave-bin"], ["Google Chrome", "aur", "aur/google-chrome"],
                 ["Helium", "aur", "aur/helium-browser-bin"]] }
-        const editors = { group: "Editores de texto", key: Qt.Key_E, pointerEntry: "Zed", installedEntry: "Neovim",
+        const editors = { group: "Editores de texto", pointerEntry: "Zed", installedEntry: "Neovim",
             rows: [["Visual Studio Code", "aur", "aur/visual-studio-code-bin"], ["VSCodium", "aur", "aur/vscodium-bin"],
                 ["Neovim", "packages", "extra/neovim"], ["Zed", "packages", "extra/zed"],
                 ["Code - OSS", "packages", "extra/code"], ["Helix", "packages", "extra/helix"]] }
@@ -1923,10 +2028,10 @@ TestCase {
         function openGroup() {
             preview.togglePanel("archMenu")
             tryCompare(list, "activeFocus", true)
-            keyClick(Qt.Key_I)
+            list.currentIndex = menu.entries.findIndex(entry => entry.title === "Instalar")
             keyClick(Qt.Key_Right)
             compare(heading.title, "Instalar")
-            keyClick(data.key)
+            list.currentIndex = menu.entries.findIndex(entry => entry.title === data.group)
             const groupIndex = list.currentIndex
             keyClick(Qt.Key_Right)
             compare(heading.title, data.group)
