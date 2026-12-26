@@ -2538,6 +2538,7 @@ TestCase {
         keyClick(Qt.Key_Space)
         compare(panel.doNotDisturb, true)
         compare(bell.text, "\ue7f6")
+        compare(findChild(preview, "doNotDisturbIndicator").visible, true)
         compare(panel.recentEntries.length, 4)
         history.forceActiveFocus()
         keyClick(Qt.Key_Space)
@@ -5059,6 +5060,7 @@ TestCase {
         const date = findChild(preview, "clockDate")
         const logo = findChild(preview, "archLogo")
         const awake = findChild(preview, "stayAwakeIndicator")
+        const quiet = findChild(preview, "doNotDisturbIndicator")
         const recording = findChild(preview, "recordingIndicatorDot")
         const workspaces = findChild(preview, "workspaces")
         bar.activeWorkspace = 2
@@ -5068,7 +5070,7 @@ TestCase {
             Appearance.DesktopTheme.current = name
             const background = Qt.color(Appearance.DesktopTheme.colors.bar)
             const selected = Qt.color(Appearance.DesktopTheme.colors.selected)
-            for (const text of [date.color, logo.color, awake.indicatorColor, recording.color,
+            for (const text of [date.color, logo.color, awake.indicatorColor, recording.color, quiet.color,
                                 bar.foreground, bar.emptyColor, bar.activeColor])
                 verify(contrast(text, background) >= 4.49, name + " bar " + text)
             verify(contrast(bar.activeColor, selected) >= 4.49, name + " selected workspace")
@@ -5092,6 +5094,7 @@ TestCase {
         const clock = findChild(preview, "dateTime")
         const time = findChild(preview, "clockTime")
         const awake = findChild(preview, "stayAwakeIndicator")
+        const quiet = findChild(preview, "doNotDisturbIndicator")
         const recording = findChild(preview, "recordingIndicator")
         const activity = findChild(preview, "activityIndicators")
         const resourceIcon = findChild(preview, "resources")
@@ -5099,6 +5102,7 @@ TestCase {
         tryCompare(bar, "width", data.width)
         tryVerify(() => Math.abs(clock.x + clock.width / 2 - bar.width / 2) <= 1)
         verify(!awake.visible)
+        verify(!quiet.visible)
         verify(!recording.visible)
         const clockX = clock.x
         function checkClockSpacing() {
@@ -5126,11 +5130,29 @@ TestCase {
         compare(String(awake.indicatorColor), "#e4e3e8")
         compare(String(findChild(preview, "recordingIndicatorDot").color), "#e4e3e8")
         Appearance.DesktopTheme.current = originalTheme
+        preview.panels.notifications.fixtureQuiet = true
+        tryCompare(quiet, "visible", true)
+        tryCompare(activity, "width", 3 * resourceIcon.width + 2 * bar.clockStatusGap)
+        compare(quiet.width, resourceIcon.width)
+        compare(quiet.color, awake.indicatorColor)
+        fuzzyCompare(quiet.x - (awake.x + awake.width), bar.clockStatusGap, 0.1)
+        fuzzyCompare(recording.x - (quiet.x + quiet.width), bar.clockStatusGap, 0.1)
+        checkClockSpacing()
+        verify(workspaces.x + workspaces.width <= activity.x)
+        verify(workspaces.currentItem !== null)
         bar.powerInfo = { awake: false }
         tryCompare(awake, "visible", false)
-        tryCompare(activity, "width", resourceIcon.width)
+        tryCompare(activity, "width", 2 * resourceIcon.width + bar.clockStatusGap)
         checkClockSpacing()
         bar.recordingActive = false
+        tryCompare(activity, "width", resourceIcon.width)
+        checkClockSpacing()
+        mouseMove(quiet)
+        tryCompare(bar, "hoveredStatusText", "Não perturbe ativo")
+        tryCompare(bar, "statusTooltipReady", true)
+        preview.panels.notifications.fixtureQuiet = false
+        tryCompare(quiet, "visible", false)
+        tryCompare(bar, "hoveredStatusText", "")
         tryCompare(activity, "visible", false)
         fuzzyCompare(clock.x, clockX, 0.1)
         const date = findChild(preview, "clockDate")

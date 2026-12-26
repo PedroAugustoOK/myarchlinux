@@ -456,7 +456,7 @@ Rectangle {
         anchors.rightMargin: bar.clockStatusGap
         anchors.verticalCenter: clock.verticalCenter
         spacing: bar.clockStatusGap
-        visible: bar.powerInfo.awake === true || bar.recordingActive
+        visible: bar.powerInfo.awake === true || bar.notificationsMuted || bar.recordingActive
 
         Canvas {
             id: awakeIndicator
@@ -487,6 +487,29 @@ Rectangle {
                 ctx.moveTo(2, 14); ctx.lineTo(13, 14)
                 ctx.moveTo(6, 4); ctx.lineTo(6, 2); ctx.moveTo(9, 4); ctx.lineTo(9, 2)
                 ctx.stroke()
+            }
+        }
+
+        Text {
+            id: quietIndicator
+            objectName: "doNotDisturbIndicator"
+            readonly property string tooltipText: qsTr("Não perturbe ativo")
+            width: bar.statusWidth
+            height: bar.height
+            visible: bar.notificationsMuted
+            text: Icons.notificationsOff
+            color: bar.indicatorColor
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            font.family: bar.iconFamily
+            font.pixelSize: bar.statusIconSize
+            Accessible.role: Accessible.StaticText
+            Accessible.name: tooltipText
+            HoverHandler {
+                onHoveredChanged: {
+                    if (hovered) bar.hoveredStatusItem = quietIndicator
+                    else if (bar.hoveredStatusItem === quietIndicator) bar.hoveredStatusItem = null
+                }
             }
         }
 

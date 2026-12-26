@@ -27,6 +27,7 @@ project defaults and can differ from user overrides.
 | Super+Ctrl+P | Open [notebook power controls](notebook-power.md). |
 | Super+Ctrl+L | Lock the session with swaylock. |
 | Super+Ctrl+I | Toggle stay awake for the automatic saver and lock. |
+| Super+Ctrl+Alt+Comma | Toggle Do Not Disturb. A muted bell by the clock marks the active state. |
 | Super+Ctrl+V | Open clipboard history. |
 | Super+Ctrl+C | Toggle the capture menu. |
 | Super+Ctrl+K | Toggle the keyboard shortcuts window. |

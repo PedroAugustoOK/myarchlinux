@@ -11,6 +11,10 @@ number underneath it, and the center keeps the individual entries. Select
 a card to read its details and use its application actions.
 The source and images are supplied by applications and are not authenticated.
 
+**Super+Ctrl+Alt+Comma** toggles **Não perturbe**, as does the switch in the
+notification center. A muted bell beside the clock stays visible while the
+mode is on. Hover to read its status.
+
 The redesigned cards give the title its own line, align the time with the
 summary and use a marker to distinguish expansion from keyboard focus.
 Up and Down move between cards. An incoming notification preserves the focus

@@ -161,14 +161,15 @@ can be retained; verify the bar and IPC afterward.
 
 ## Activity confirmations
 
-To the left of the centered clock, a coffee icon indicates MyArch's stay-awake
-setting, and a matching dot indicates an active MyArch screen recording. They
-remain neutral white when it contrasts with the bar and use the bar's text color
-on a light background. The recording dot
-follows the controller's active-recording status. The cup and dot share the
-Resource Monitor's slot width and vertical center. The gap is the same on
-both sides of the clock and between activity slots. The dot retains its
-distinct size, and hidden indicators release their space to workspaces.
+To the left of the centered clock, a coffee icon indicates MyArch's
+stay-awake setting, a muted bell indicates **Não perturbe**, and a dot
+indicates an active MyArch screen recording. They use neutral white when
+it contrasts with the bar and the bar's text color on a light background.
+The bell follows the notification service's quiet state, and hovering it
+shows the active status. The recording dot follows the recording controller.
+All three share the Resource Monitor's slot width and vertical center.
+The gap is the same on both sides of the clock and between activity slots.
+Hidden indicators release their space to workspaces.
 [Shell alignment rules](../../design/shell.md)
 
 The date, workspace labels, active indicator and Arch mark use readable colors
