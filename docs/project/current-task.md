@@ -2,8 +2,10 @@
 
 - **Round** `notification-quiet-indicator`
 - **Comparison base** `c68b665` on `main`.
-- **Status** Prepared and authorized.
-- **Next action** Add the quiet state to the bar's activity slots.
+- **Status** Installed and verified.
+- **Plan** `bf65ea8`.
+- **Delivery** `1691cce`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -24,6 +26,41 @@ from the existing shortcut and the notification panel, placement alongside
 the stay-awake cup and recording dot, and theme contrast in the preview.
 Check the real shortcut in private Wayland. Compare the installed baseline,
 deploy with a rollback snapshot, and verify the active shell and guide.
+
+## Result and verification
+
+The muted bell appears in the activity row to the left of the clock
+while **Não perturbe** is on. It uses the same slot dimensions and ink as
+the stay-awake and recording indicators. Hover shows the active state.
+The notification panel and **Super+Ctrl+Alt+Comma** share the existing
+quiet preference. [Activity indicators](../visual/straight-bar/status-icons.md#activity-confirmations)
+
+- The focused Qt run reported seven passes. The preview checked the
+  notification panel toggle, both bar widths, tooltip appearance and
+  dismissal, all three indicators together and contrast in the six
+  bundled theme variants.
+- `python -m unittest discover -s tests -v` ran 204 cases with no failures
+  and three optional Minflair skips. The straight-bar Qt preview and surface
+  matrix reported 146 and 26 passes.
+- Private Labwc and Hyprland at 125% accepted the registered shortcut through
+  the Wayland virtual keyboard. The bell appeared in a 27 px slot with the
+  clock centered and disappeared on the second keypress. A notice sent
+  while quiet skipped the banner and appeared in history. Both the
+  checkout and installed files passed the keyboard probe. A rendered
+  pixel check with installed files verified the bell in both palette
+  modes and its disappearance.
+- The live Quickshell log confirmed reload. The installed file matched the
+  published bytes, the notification service reported ready, and Hyprland
+  registered the existing shortcut once.
+
+## Recovery
+
+The previous installed `TopBar.qml` and checksum manifests are in
+`/var/backups/myarch-polish/quiet-indicator-liui0z79/`. Verify
+`after.sha256` from
+`/usr/local/share/myarchlinux/experiments/visual/straight-bar/`, restore
+the previous file with its original mode, and confirm the live Quickshell
+reload and notification status.
 
 ## Previous round — Type-to-search in the central menu
 

@@ -6,7 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [central menu search](docs/project/current-task.md) is installed.
+The [Do Not Disturb indicator](docs/project/current-task.md) is installed.
+The muted bell sits beside the clock while the notification service is
+quiet. Private Wayland verified the existing shortcut and the rendered icon.
+
+The [central menu search](docs/project/current-task.md#previous-round--type-to-search-in-the-central-menu) is installed.
 Typing replaces the heading with a search field and finds entries across
 submenus. Private Wayland verified keyboard focus, cancellation and
 handoff to the clipboard panel.

@@ -25,7 +25,11 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [central menu search](docs/project/current-task.md) is installed.
+The [Do Not Disturb indicator](docs/project/current-task.md) is installed.
+The bell uses the clock's shared activity slots and follows the existing
+notification state and shortcut.
+
+The [central menu search](docs/project/current-task.md#previous-round--type-to-search-in-the-central-menu) is installed.
 The heading shows the field on first input. Search results keep the menu's
 existing action routes and keyboard handoff.
 
