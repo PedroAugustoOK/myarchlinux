@@ -1,4 +1,36 @@
-# Current task — Expand notification stacks on hover
+# Current task — Type-to-search in the central menu
+
+- **Round** `central-menu-search`
+- **Comparison base** `d7171d3` on `main`.
+- **Status** Prepared and authorized.
+- **Next action** Add search to the central menu's heading and navigation.
+
+## Owner instruction and authorization
+
+> agora vamos fazer o menu central ter uma pesquisa, ela deve começar aparecer somente se começar a digitar.
+> Irá aparecer no lugar do texto "ir" atualmente.
+
+The owner authorized type-to-search in the central menu and requested
+that the field replace the existing title while typing. The installed
+menu source labels the root heading MyArch and submenus with their names.
+Use that heading position. Standing authorization covers deployment
+and verification.
+
+## Plan
+
+Keep the current heading when the menu opens. Printable input reveals
+and focuses the search field at that position. Match central-menu entries
+across submenus by title and path, ignoring case and accent marks. Support
+arrows and Enter, mouse selection, and Escape or clearing the query to
+return to the current menu. Preserve normal navigation, package review,
+session confirmation and the separate capture menu.
+
+Verify regular and compact geometry, typing, result dispatch and focus
+restoration in Qt and private Wayland. Compare installed files to the
+baseline, deploy with a rollback snapshot, and verify that the installed
+shell reloads. Update the central menu guide and record the result.
+
+## Previous round — Expand notification stacks on hover
 
 - **Round** `notification-stack-hover`
 - **Comparison base** `54d1106` on `main`.
