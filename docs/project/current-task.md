@@ -2,8 +2,10 @@
 
 - **Round** `central-menu-search`
 - **Comparison base** `d7171d3` on `main`.
-- **Status** Prepared and authorized.
-- **Next action** Add search to the central menu's heading and navigation.
+- **Status** Installed and verified.
+- **Plan** `88ebba9`.
+- **Delivery** `946a273`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -29,6 +31,41 @@ Verify regular and compact geometry, typing, result dispatch and focus
 restoration in Qt and private Wayland. Compare installed files to the
 baseline, deploy with a rollback snapshot, and verify that the installed
 shell reloads. Update the central menu guide and record the result.
+
+## Result and verification
+
+The heading remains visible on open and gives its space to the focused
+search field on the first printable input. Search matches titles,
+breadcrumb words and package identifiers, ignoring case and accents.
+Results display their parent path. Arrows choose a result, Enter or a click
+uses the regular menu route, and Escape or an empty query restores the
+earlier menu and selection. Search keeps the window size steady.
+[Central menu guide](../visual/straight-bar/central-menu.md)
+
+- The focused Qt cases covered wide Sharp and compact Rounded, the first
+  key, the heading position, two-line result height, arrow navigation,
+  no results, Escape, clearing with Backspace, exact Firefox package
+  handoff and loading defaults when opening a role directly from search.
+- `python -m unittest discover -s tests -v` ran 204 cases with no
+  failures and three optional Minflair skips. The straight-bar Qt preview
+  and surface matrix reported 146 and 26 passes.
+- Private Labwc and Hyprland at 125% used Wayland keyboard input to find
+  **Área de transferência** with `area`, restore the previous selection
+  and submenu, open **Editores de texto** using both words of its path, and
+  hand off the keyboard to the clipboard panel. The probe passed with
+  the checkout and installed menu files.
+- The installed QML matched the published revision. Quickshell's watcher
+  reloaded the shell. The live central menu was mapped, and the notification
+  service and storage reported ready.
+
+## Recovery
+
+The previous installed `ArchMenu.qml` and checksum manifests are saved
+under `/var/backups/myarch-polish/central-menu-search-_ebol4fd/`. Verify
+`after.sha256` from
+`/usr/local/share/myarchlinux/experiments/visual/straight-bar/`, restore
+the saved file with its original mode, and verify the Quickshell reload
+and central menu navigation.
 
 ## Previous round — Expand notification stacks on hover
 

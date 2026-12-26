@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The [central menu search](docs/project/current-task.md) is installed.
+Typing replaces the heading with a search field and finds entries across
+submenus. Private Wayland verified keyboard focus, cancellation and
+handoff to the clipboard panel.
+
 The [compact themed btop shortcut](docs/project/current-task.md#previous-round--compact-themed-btop) is installed.
 **Super+Shift+T** opens a centered 880 × 500 logical px window on the
 ThinkPad. All six MyArch theme variants refreshed in the same btop process
@@ -43,7 +48,7 @@ existing Helium window across workspaces. Omasnap follows the XDG Pictures
 directory, which is `Imagens` on the ThinkPad. The installed launcher saved
 a PNG under a localized Pictures path in isolation.
 
-The [notification stack refinement](docs/project/current-task.md) is installed.
+The [notification stack refinement](docs/project/current-task.md#previous-round--expand-notification-stacks-on-hover) is installed.
 Same-source banners expand into individual cards while hovered and collapse
 on exit. Right-click archives the selected non-transient card. Private
 Wayland verified individual dismissal, hover timing and overflow scrolling

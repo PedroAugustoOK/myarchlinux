@@ -25,6 +25,10 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+The [central menu search](docs/project/current-task.md) is installed.
+The heading shows the field on first input. Search results keep the menu's
+existing action routes and keyboard handoff.
+
 The [default applications menu](docs/project/current-task.md#previous-round--default-applications-menu) is installed.
 It shows applied choices for the five roles. Private Wayland verified browser
 association switching and keyboard navigation.
@@ -55,7 +59,7 @@ is installed. The browser activation request follows the existing window
 across workspaces, and new screen captures use the configured XDG Pictures
 directory. Both behaviors passed private Wayland verification.
 
-The [notification stack refinement](docs/project/current-task.md) is installed.
+The [notification stack refinement](docs/project/current-task.md#previous-round--expand-notification-stacks-on-hover) is installed.
 Hover expands cards from the same source and pauses their timers. Right-click
 dismisses one card. Private Wayland verified pointer and scroll behavior.
 Review incoming mail at the physical seat.
