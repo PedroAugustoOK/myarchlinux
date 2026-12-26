@@ -1,4 +1,31 @@
-# Current task — Type-to-search in the central menu
+# Current task — Do Not Disturb activity indicator
+
+- **Round** `notification-quiet-indicator`
+- **Comparison base** `c68b665` on `main`.
+- **Status** Prepared and authorized.
+- **Next action** Add the quiet state to the bar's activity slots.
+
+## Owner instruction and authorization
+
+> adicione um contexto visual para as notificações silenciadas assim como o manter acordado.
+> A bind para ativar é super super ctrl alt virgula.
+
+The owner authorized a visual state like the stay-awake cup. The installed
+binding already toggles Do Not Disturb with **Super+Ctrl+Alt+Comma**. Reuse it
+and the notification service's quiet state. Standing authorization covers
+deployment and verification.
+
+## Plan
+
+Show the muted bell in the clock's activity row while Do Not Disturb is
+active. Use the shared slot, gap and indicator color, with a hover label.
+Keep the notification center and its existing control. Verify state changes
+from the existing shortcut and the notification panel, placement alongside
+the stay-awake cup and recording dot, and theme contrast in the preview.
+Check the real shortcut in private Wayland. Compare the installed baseline,
+deploy with a rollback snapshot, and verify the active shell and guide.
+
+## Previous round — Type-to-search in the central menu
 
 - **Round** `central-menu-search`
 - **Comparison base** `d7171d3` on `main`.
