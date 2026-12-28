@@ -99,6 +99,10 @@ colors. The theme publisher replaces it alongside the other application
 palettes and refreshes running shortcut instances after a successful change.
 [btop profile and shortcut](../resources/README.md#detailed-monitor-with-btop)
 
+The GTK portal's Open and Save dialogs follow the active MyArch palette
+and light or dark mode, including in an open dialog.
+[GTK file chooser](../../../project/hyprland/file-chooser.md)
+
 Compatibility remains bounded: arbitrary application-specific files, scripts,
 other application templates, full per-surface shell styling and some video
 transition features are not applied. The picker warns

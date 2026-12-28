@@ -110,6 +110,33 @@ def nautilus_css(palette):
     return ":root {\n" + "".join(f"  --{name}: {value};\n" for name, value in colors.items()) + "}\n"
 
 
+def file_chooser_css(palette):
+    """Build scoped GTK 3 CSS from the validated semantic colors."""
+    frame = palette["frame"]
+    foreground = palette["foreground"]
+    accent = palette["accent"]
+    border = palette["border"]
+    tile = palette.get("tile", frame)
+    raised = palette.get("raised", tile)
+    selected = palette.get("selected", tile)
+    window = ".myarch-file-chooser"
+
+    def style(nodes, background, ink=foreground, edge=border):
+        selectors = ",\n".join(f"{window} {node}".strip() for node in nodes)
+        return (f"{selectors} {{\n  background-color: {background};\n  background-image: none;\n"
+                f"  color: {ink};\n  border-color: {edge};\n}}\n")
+
+    return f"/* MyArch file chooser: {palette.get('mode', 'dark')} */\n" + "".join((
+        style(("", "filechooser", ".view", "entry"), frame),
+        style(("headerbar", ".dialog-action-area", "placessidebar", "placessidebar list"), tile),
+        style(("button",), raised),
+        style(("button:hover", "button:checked", "placessidebar row:hover"), selected),
+        style((".view:selected", "placessidebar row:selected", "entry selection"), selected),
+        style(("button.suggested-action", "button.suggested-action:hover"), accent, frame, accent),
+        f"{window} entry:focus {{ border-color: {accent}; box-shadow: inset 0 0 0 1px {accent}; }}\n",
+    ))
+
+
 def atomic_write(path, content, mode=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
@@ -240,9 +267,10 @@ def apply(palette):
     btop = btop_theme.render(palette)
 
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "myarchlinux"
-    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "myarchlinux/nautilus"
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "myarchlinux"
     config.mkdir(parents=True, exist_ok=True)
-    paths = {"Nautilus": cache / "colors.css", "Palette": config / "theme-colors.json",
+    paths = {"Nautilus": cache / "nautilus/colors.css", "File chooser": cache / "file-chooser/colors.css",
+             "Palette": config / "theme-colors.json",
              "Neovim": config / "terminal-colors.json",
              "Foot": config / "foot-colors.ini", "btop": config / btop_theme.THEME,
              "btop profile": config / btop_theme.PROFILE}
@@ -255,7 +283,7 @@ def apply(palette):
         if GREETER_PALETTE.parent.stat().st_uid != os.getuid():
             raise ValueError("Greeter palette directory is not owned by the session user")
         paths["Greeter"] = GREETER_PALETTE
-    statuses = {"Nautilus": "pending", "Palette": "pending", "Neovim": "pending", "Foot": "pending",
+    statuses = {"Nautilus": "pending", "File chooser": "pending", "Palette": "pending", "Neovim": "pending", "Foot": "pending",
                 "btop": "pending", "Hyprland": "pending", "Desktop": "skipped",
                 "Greeter": "pending" if enable_greeter else "skipped"}
     stage = "Validation"
@@ -275,7 +303,8 @@ def apply(palette):
                         changed_settings.append(key)
                         setting("set", key, value)
                 statuses["Desktop"] = "applied"
-            outputs = [("Nautilus", css), ("Palette", semantic), ("Neovim", colors),
+            outputs = [("Nautilus", css), ("File chooser", file_chooser_css(palette).encode()),
+                       ("Palette", semantic), ("Neovim", colors),
                        ("Foot", foot), ("btop", btop)]
             if not paths["btop profile"].exists():
                 outputs.append(("btop profile", btop_theme.INITIAL_PROFILE))

@@ -9,6 +9,7 @@
 | `hyprland_run` | Float and position the hyprland-run utility window. |
 | `omaview` | Float and center new Omaview windows on their opening output. |
 | `btop` | Float and center the dedicated `myarch-btop` Foot window on its opening output, capped at 880 × 500 logical pixels. |
+| `file_chooser` | Float and center [GTK portal file dialogs](file-chooser.md), capped at 800 × 560 logical pixels. |
 
 Omaview opens at 78% of the output width and height in logical pixels, up to
 1600 × 1000, centered within the usable area. On the 1920 × 1080 notebook this

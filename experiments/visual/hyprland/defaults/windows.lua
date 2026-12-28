@@ -51,3 +51,12 @@ MyArch.windows.btop = hl.window_rule({
              "min(monitor_h*0.85,max(420,min(monitor_h*0.75,500)))" },
     move = { "(monitor_w-window_w)/2", "(monitor_h-window_h)/2" },
 })
+
+MyArch.windows.file_chooser = hl.window_rule({
+    name = "center-file-chooser",
+    match = { class = "^myarch-file-chooser$" },
+
+    float = true,
+    size = { "min(monitor_w*0.88,800)", "min(monitor_h*0.82,560)" },
+    move = { "(monitor_w-window_w)/2", "(monitor_h-window_h)/2" },
+})

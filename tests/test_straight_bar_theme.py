@@ -164,6 +164,10 @@ class ThemeTest(unittest.TestCase):
             css = root / "cache/myarchlinux/nautilus/colors.css"
             self.assertIn("--window-bg-color: #1d1b25;", css.read_text())
             self.assertIn("--accent-bg-color: #cbb8f4;", css.read_text())
+            chooser = root / "cache/myarchlinux/file-chooser/colors.css"
+            self.assertIn("/* MyArch file chooser: dark */", chooser.read_text())
+            self.assertIn(".myarch-file-chooser button.suggested-action", chooser.read_text())
+            self.assertIn("background-color: #cbb8f4;", chooser.read_text())
             full = json.loads((root / "config/myarchlinux/theme-colors.json").read_text())
             self.assertEqual(full["version"], 1)
             self.assertEqual(full["colors"]["frame"], PALETTE["frame"])
@@ -265,13 +269,14 @@ class ThemeTest(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("theme_recovery", ROOT / "apply_theme.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        for failing in ("Nautilus", "Palette", "Neovim", "Foot", "btop", "Hyprland"):
+        for failing in ("Nautilus", "File chooser", "Palette", "Neovim", "Foot", "btop", "Hyprland"):
             with self.subTest(failing=failing), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 config = root / "config"
                 cache = root / "cache"
                 paths = {
                     "Nautilus": cache / "myarchlinux/nautilus/colors.css",
+                    "File chooser": cache / "myarchlinux/file-chooser/colors.css",
                     "Palette": config / "myarchlinux/theme-colors.json",
                     "Neovim": config / "myarchlinux/terminal-colors.json",
                     "Foot": config / "myarchlinux/foot-colors.ini",
