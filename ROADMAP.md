@@ -25,6 +25,10 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+The [window title button default](docs/project/hyprland/windows.md#title-bar-buttons)
+is applied on the notebook. GTK and Chromium-family applications were checked
+in private Hyprland, and the existing close shortcut remains registered.
+
 The [Fastfetch layout](docs/project/terminal.md#fastfetch) is installed.
 The section frames align and use distinct colors for labels. RAM and disk
 show used and total sizes. Native Fastfetch checks verified the usage colors

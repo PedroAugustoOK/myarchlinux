@@ -2,8 +2,10 @@
 
 - **Round** `window-title-buttons`
 - **Comparison base** `decc2ad` on `main`.
-- **Status** Authorized.
-- **Next action** Verify the desktop setting and app behavior in private Wayland.
+- **Status** Applied to the user session and verified.
+- **Plan** `5ea4d72`.
+- **Delivery** `3915e65`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -26,6 +28,42 @@ Initialize the shared default in the MyArch session. Preserve explicit user
 preferences and keep theme changes independent of window controls. Apply
 the approved change to the current user with recovery recorded. Verify the
 installed configuration, app behavior and existing close shortcut.
+
+## Result and verification
+
+Omarchy v4.6.3 at `470ba00c2fc246eaa5903863d9a81c48225687e1` sets the
+GNOME desktop `button-layout` preference to `:`. Its floating titlebar
+plugin and Chromium profile initialization are separate. MyArch uses the
+desktop setting. The versioned login hook saves the empty layout for an
+unconfigured user on the stock default and respects explicit choices.
+[Source references and MyArch behavior](hyprland/windows.md#title-bar-buttons)
+
+In private Hyprland 0.57.2, an open Nautilus window lost all three buttons
+when the preference changed. Chromium and Helium displayed the three
+buttons with an explicit test layout and opened without them after
+relaunching under the empty layout, with their default browser framing.
+The installed Zed build displayed no title buttons in the tested tiled and
+floating states under the empty layout and accepted a compositor close
+request. The native GTK Save portal still showed Save and Cancel and
+returned the cancellation response. The installed Super+W binding was read
+from Hyprland and still dispatches a normal window close.
+
+A private session started the versioned MyArch hook and persisted the
+empty layout. The test kept explicit stock and custom choices. Sixteen
+Hyprland tests passed. On the notebook, the delivered helper applied the
+user's persistent GSettings value, and the live GSettings and desktop
+portal both returned `:`. Open Chromium-family windows may read the
+setting only after the browser process is reopened. `git diff --check` passed.
+
+### Title button recovery
+
+The earlier effective value was `appmenu:close` with no explicit user value.
+A record is saved under
+`~/.local/state/myarchlinux/backups/window-buttons-95t7a4uk/`.
+Use the [window guide's restore command](hyprland/windows.md#title-bar-buttons)
+to set the visible layout explicitly and keep it across later logins. To
+restore the unset value, opt out of the initialization at login before
+running `gsettings reset org.gnome.desktop.wm.preferences button-layout`.
 
 ## Previous round — Give Fastfetch theme-colored sections
 

@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The [window title buttons](docs/project/hyprland/windows.md#title-bar-buttons)
+are hidden through the desktop preference on the notebook. Private Hyprland
+verified live Nautilus, reopened Chromium and Helium, and the GTK Save
+dialog. The session default is versioned and preserves explicit user choices.
+
 The [Fastfetch layout](docs/project/terminal.md#fastfetch) is installed.
 The titled frames use a theme color per section and share a divider. RAM
 and root disk show used and total sizes with usage colors on the used
