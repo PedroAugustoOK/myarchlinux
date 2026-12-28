@@ -2,8 +2,10 @@
 
 - **Round** `desktop-session-memory`
 - **Comparison base** `f3c556d` on `main`.
-- **Status** Authorized.
-- **Next action** Add persistent monitor scales and Bluetooth power preferences.
+- **Status** Installed and verified.
+- **Plan** `e53ed2f`.
+- **Delivery** `853b812`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -30,6 +32,48 @@ Wayland. Verify Bluetooth off and on, unavailable adapters, rejected power
 requests and Wi-Fi state in an isolated service environment. Confirm the
 theme after a new shell process. Deploy with a rollback snapshot and verify
 the live configuration without a forced reboot or network disconnect.
+
+## Result and verification
+
+The monitor panel saves each confirmed scale per connector. Hyprland
+reads the saved data at startup and reload, and personal rules keep their
+existing precedence. The Bluetooth panel remembers confirmed power
+selections by adapter and restores them when the adapter is ready. The
+theme stays in `desktop.ini` and NetworkManager owns its Wi-Fi radio state.
+[Monitor configuration](hyprland/monitors.md) ·
+[Wireless preferences](../visual/straight-bar/wireless/README.md#radio-preferences-at-startup)
+
+- Private Labwc and Hyprland used two virtual outputs and the real Monitor
+  panel apply path. The outputs kept 125% and 150% independently, including
+  a rotated output, after reload and a fresh Hyprland process. The personal
+  override kept priority and the saved scale stayed available.
+- A fresh Quickshell process restored Veredas Light. Its Bluetooth backend
+  used a private BlueZ D-Bus fixture to restore off after startup and on
+  after an adapter with the same address reappeared. The installed runtime
+  also restored the saved choice when the blocked adapter was unblocked.
+- NetworkManager 1.58.1 used a disposable state directory, private bus and
+  isolated network namespace. The existing Wi-Fi adapter wrote both radio
+  choices. Fresh NetworkManager processes read and reported each choice.
+- The live notebook preferences were seeded from the observed 125% scale
+  and Bluetooth off. Quickshell reloaded and a Hyprland reload reported
+  125% on `eDP-1` with no configuration errors. Oráculo Dark and Wi-Fi on
+  remained active, and the NetworkManager state file recorded Wi-Fi on.
+  The live checks exercised a reload. Cold startup was exercised in isolation.
+- `python -m unittest discover -s tests -v` ran 210 cases without failures
+  and skipped three optional Minflair checks. Both targeted preference cases
+  passed after the final parser update.
+
+## Recovery
+
+The original runtime files and checksum manifests are in
+`/var/backups/myarch-polish/session-memory-e8x081g0/`. Verify installed
+paths with `after.sha256` and restore the saved `hyprland/defaults/monitors.lua`,
+`straight-bar/shell.qml`, `straight-bar/BluezBluetooth.qml` and
+`straight-bar/wireless_request.py` under `/usr/local/share/myarchlinux/experiments/visual/`.
+After `before.sha256` matches, remove `straight-bar/desktop_preferences.py`
+if it still matches the deployed checksum. Verify Quickshell reload and
+run `hyprctl reload`. The user can edit the applicable saved monitor row or
+remove the Bluetooth preference file to return to the backend defaults.
 
 ## Previous round — Apply the MyArch palette to more editors
 

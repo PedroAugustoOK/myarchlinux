@@ -6,7 +6,14 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [editor palette adapters](docs/project/current-task.md) are installed.
+The [desktop startup preferences](docs/project/current-task.md) are installed.
+The monitor panel remembers confirmed scales per connector, and MyArch
+restores the saved Bluetooth power at login. Appearance and NetworkManager
+restore the theme and Wi-Fi state through their existing settings. The
+notebook retained 125% on its internal panel after reload.
+
+The [editor palette adapters](docs/project/current-task.md#previous-round--apply-the-myarch-palette-to-more-editors)
+are installed.
 VS Code, Code - OSS, VSCodium and Zed refreshed open windows in private
 Wayland. Helix loaded the current palette at launch and on its native reload.
 The notebook's active palette has been published for all supported editors.

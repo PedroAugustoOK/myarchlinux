@@ -25,7 +25,13 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [editor palette adapters](docs/project/current-task.md) are installed.
+The [desktop startup preferences](docs/project/current-task.md) are installed.
+The scale reset is covered by a cold private Hyprland launch and live
+reload. New shell and radio service processes recovered the saved theme
+and radio states in isolation.
+
+The [editor palette adapters](docs/project/current-task.md#previous-round--apply-the-myarch-palette-to-more-editors)
+are installed.
 The catalog now has native MyArch themes for every listed editor. Private
 Wayland verified live updates in the graphical editors, and an isolated
 terminal verified Helix startup and reload.
