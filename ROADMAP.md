@@ -25,7 +25,12 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [curated application installer refinements](docs/project/current-task.md)
+The [output-aware window sizing](docs/project/current-task.md) is deployed.
+System surfaces fit the usable output and stay accessible on short and
+rotated displays. Private tests covered live work-area changes, the GTK
+Open and Save dialogs and a pinned window moved to a smaller monitor.
+
+The [curated application installer refinements](docs/project/current-task.md#previous-round--streamline-curated-app-installation)
 are deployed. Curated shortcuts open the fitted terminal. Private tests
 verified that a newly registered browser cannot displace a previous
 fallback for HTTP or HTTPS and that explicit choices remain effective.

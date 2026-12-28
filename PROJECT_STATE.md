@@ -6,7 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [curated application installer refinements](docs/project/current-task.md)
+System windows now fit their [output's usable area](docs/project/current-task.md).
+This includes the bar panels, launcher, notices, file chooser, btop and
+windows pinned with Super+O. A private test covered twenty panels on a
+rotated display and resized an existing panel when external reservations
+changed.
+
+The [curated application installer refinements](docs/project/current-task.md#previous-round--streamline-curated-app-installation)
 are installed. Browser and editor shortcuts open the installation terminal
 directly. The terminal scales to the current output, and package registration
 preserves existing MIME handlers for the supported application roles.

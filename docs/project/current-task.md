@@ -2,8 +2,10 @@
 
 - **Round** `responsive-system-windows`
 - **Comparison base** `352db7d` on `main`.
-- **Status** Authorized.
-- **Next action** Verify the compositor's work-area inputs and apply them to the system surfaces.
+- **Status** Installed and verified.
+- **Plan** `4383a1e`.
+- **Delivery** `9c7f5cd`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -30,6 +32,65 @@ Measure wide, short and rotated outputs at integer and fractional scale.
 Exercise real windows and shell panels, including keyboard focus, panel
 handoff and changes to reserved edges. Record measured results and deploy
 the verified changes with recovery instructions.
+
+## Result and verification
+
+The bar's panels, launcher, tooltips, level display, notification banners
+and recording notices share the output's usable logical rectangle.
+Large centered panels adapt to a smaller work area and compact overview
+content in the resource monitor scrolls with Page Up and Page Down.
+Panels anchored to the bar keep their alignment while they fit. The
+wallpaper, lock and login surfaces were reviewed as full-output surfaces.
+Regular tiled application windows follow Hyprland's workspace layout.
+[Shell geometry guide](../design/shell.md)
+
+Btop, the GTK file chooser, Omaview and hyprland-run fit the work area
+on opening. The package terminal shares the output calculation with
+Super+O. A tagged floating window fits the destination when it changes
+outputs. Existing smaller sizes are retained. The GTK dialog uses a
+scrollable body and a compact filename field because its native header
+could negotiate a width larger than the available area.
+[Window rules](hyprland/windows.md) · [Open and Save dialogs](hyprland/file-chooser.md)
+
+- On a private 640 × 360 logical output at 200% with asymmetric reservations,
+  the package panel changed from 624 × 344 to 363 × 174. The Super+O window
+  changed from 1300 × 900 outside the display to 363 × 139 inside it.
+- On a rotated 540 × 960 logical output at 200% with a reserved work area
+  measuring 458 × 849, twenty panel layers fitted within all four edges.
+  A pinned window moved from 1216 × 720 on a wide output to 458 × 720 in
+  the portrait work area. Btop fitted at 458 × 500.
+- A private baseline-to-final Quickshell hot reload succeeded. An open
+  menu reacted to a third-party layer adding and removing 36 logical px.
+  The release geometry probe covered 18 panels and the launcher at 100%,
+  125%, 150% and 200%, tested keyboard focus and dismissal, and checked
+  a live top and side reservation, output removal, notifications and lock.
+- Two calls to the real GTK portal backend through isolated D-Bus
+  opened the updated Open and Save dialogs at 458 × 560 and returned
+  cancellation normally. The Save dialog's former header minimum of
+  726 logical px was reproduced on the same output before the fix.
+  The GTK module was compiled with warnings treated as errors.
+- The installed files matched the reviewed release. The notebook's
+  running Quickshell reloaded, Hyprland reported no configuration errors,
+  and the reloaded GTK portal mapped the new module. A disposable window
+  confirmed the notebook's btop rule at 880 × 500 at 125%. The desktop
+  and MIME settings matched their previous checksums.
+- The offscreen Qt preview passed 147 cases, including keyboard scrolling
+  in the short resource overview. The 26-case surface matrix, the private
+  Hyprland configuration probe, shell and Lua syntax checks, targeted Ruff
+  and `git diff --check` passed. The full
+  `python -m unittest discover -s tests -v` run passed 212 of 215 cases
+  with the three optional Minflair cases skipped.
+
+## Recovery
+
+The previous runtime and both checksum manifests are in
+`/var/backups/myarch-polish/output-work-area-meemcapv/`. Verify
+`after.sha256` before restoring the saved relative paths under
+`/usr/local/share/myarchlinux/experiments/visual/`. Restore
+`straight-bar/shell.qml` after its QML components and remove the added
+`straight-bar/output_geometry.py` once its callers have been restored.
+Verify `before.sha256`. Reload Hyprland, check Quickshell's reload, and
+restart only `xdg-desktop-portal-gtk.service` with file dialogs closed.
 
 ## Previous round — Streamline curated app installation
 
