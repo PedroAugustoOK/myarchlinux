@@ -1,4 +1,33 @@
-# Current task — Fit system windows to their output
+# Current task — Refine the themed Fastfetch layout
+
+- **Round** `fastfetch-visual-hierarchy`
+- **Comparison base** `8ae3f0d` on `main`.
+- **Status** Authorized.
+- **Next action** Build the layout and verify it in native Fastfetch and private Foot.
+
+## Owner instruction and authorization
+
+> Como podemos melhorar o fastfetch?
+> Pensei em colocar umas cores nos textos, linhas bonitinhas para melhor separação etc.
+>
+> O que você faria? Trabalhe nisso agora.
+
+The owner supplied a terminal capture and requested an implemented visual
+refinement. Standing authorization covers private rendering and reversible
+installation of the reviewed user configuration.
+
+## Plan
+
+Build a compact visual hierarchy with labeled section rules, aligned keys and
+selective color for the readings that benefit from it. Keep the active MyArch
+palette and transparent Arch image from the installed workflow.
+
+Use native Fastfetch output and width-aware image placement. Check light
+and dark themes, wide and narrow terminals, plain output and caller options.
+Compare the installed files with the reviewed baseline, save a recovery
+copy, deploy and verify the normal `fastfetch` command.
+
+## Previous round — Fit system windows to their output
 
 - **Round** `responsive-system-windows`
 - **Comparison base** `352db7d` on `main`.
