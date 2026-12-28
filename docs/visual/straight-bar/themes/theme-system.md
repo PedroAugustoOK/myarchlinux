@@ -201,6 +201,10 @@ without copying its code or artwork.
   four-color file. Open instances update via file watching and an explicitly
   chosen non-MyArch colorscheme is respected. An already-open instance using
   old Lua code needs to be reopened before using the richer palette.
+- **VS Code, VSCodium, Code - OSS, Zed and Helix:** the publisher generates
+  each editor's native theme from the active palette. Existing theme choices
+  take precedence. The [editor integration guide](editor-integration.md)
+  describes selection, live refresh, Helix reload and opt-out.
 - **Nautilus:** the extension updates the running process with its own CSS
   provider. The provider now uses application priority, leaving the user's GTK
   CSS at its normal higher priority. An existing Nautilus process that loaded

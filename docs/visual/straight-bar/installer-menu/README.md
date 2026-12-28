@@ -43,8 +43,9 @@ before confirmation. An installed editor is available for inspection.
 | Code - OSS, Arch build | `extra/code` |
 | Helix | `extra/helix` |
 
-The desktop editor role is configured separately. See
-[default applications](../../../project/hyprland/applications.md) for that setting.
+Choose the desktop editor role in [Default applications](../../../project/hyprland/applications.md).
+See the [MyArch editor palette guide](../themes/editor-integration.md) for
+theme selection and refresh behavior in each editor.
 [ArchWiki on Code distributions](https://wiki.archlinux.org/title/Visual_Studio_Code) ·
 [VSCodium on Arch](https://github.com/VSCodium/vscodium#install-on-arch-linux)
 

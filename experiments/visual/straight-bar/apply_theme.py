@@ -17,6 +17,7 @@ from folder_icons import ensure as ensure_folder_icons
 from folder_icons import ensure_chooser as ensure_chooser_icons
 from browser_theme import apply_chromium_browsers, apply_helium, firefox_css
 import btop_theme
+import editor_theme
 
 ICON_THEMES = frozenset({
     "Colloid", "MyArch-Colloid-Purple-Catppuccin", "MyArch-Colloid-Purple-Dracula",
@@ -198,7 +199,7 @@ def theme_integrations(config):
     except FileNotFoundError:
         return {}
     if not isinstance(settings, dict) or any(
-            not isinstance(settings.get(key, False), bool) for key in ("greeter", "helium", "browsers")):
+            not isinstance(settings.get(key, False), bool) for key in ("greeter", "helium", "browsers", "editors")):
         raise ValueError("Invalid theme integrations configuration")
     return settings
 
@@ -208,6 +209,59 @@ def restore_snapshot(path, snapshot):
         path.unlink(missing_ok=True)
     else:
         atomic_write(path, snapshot[0], snapshot[1])
+
+
+def publish_editor_themes(palette, config):
+    statuses = {}
+    for editor, outputs in editor_theme.outputs(palette, Path.home(), config):
+        snapshots, written = {}, []
+        try:
+            for path, content in outputs:
+                if path.parent.is_symlink():
+                    raise OSError(f"Refusing to write into a linked editor theme directory: {path.parent.name}")
+                previous = read_snapshot(path)
+                if previous is not None and not editor_theme.managed(path, previous[0]):
+                    raise OSError(f"Existing {editor} theme file is not managed by MyArch")
+                snapshots[path] = previous
+            for path, content in outputs:
+                previous = snapshots[path]
+                if previous is not None and path.name == "package.json":
+                    # The editor records local installation metadata in its manifest.
+                    installed = json.loads(previous[0])
+                    expected = json.loads(content)
+                    if "__metadata" in installed:
+                        expected["__metadata"] = installed["__metadata"]
+                    if installed == expected:
+                        continue
+                    content = editor_theme.json_theme(expected)
+                if previous is None or previous[0] != content:
+                    atomic_write(path, content, previous[1] if previous else None)
+                    written.append(path)
+            statuses[editor] = "saved"
+            if editor in editor_theme.CODE_DIRECTORIES:
+                registration = editor_theme.register_code_theme(editor, outputs)
+                if registration is not None:
+                    statuses[editor + " registration"] = registration
+        except OSError:
+            statuses[editor] = "failed"
+            for path in reversed(written):
+                try:
+                    restore_snapshot(path, snapshots[path])
+                except OSError:
+                    statuses[editor] = "restore-failed"
+    for editor, (relative, content) in editor_theme.NEW_PROFILES.items():
+        if statuses[editor] != "saved":
+            continue
+        profile = config / relative
+        try:
+            if not profile.parent.is_symlink():
+                with profile.open("x", encoding="utf-8") as settings:
+                    settings.write(content)
+        except FileExistsError:
+            pass
+        except OSError:
+            statuses[editor + " profile"] = "failed"
+    return statuses
 
 
 def setting(command, key, value=None):
@@ -405,6 +459,8 @@ def apply(palette):
                     "rollback_errors": rollback_errors, "error": str(error)}
 
         # Refresh running applications only after the desktop accepts the palette.
+        if integrations.get("editors", True):
+            statuses.update(publish_editor_themes(palette, config.parent))
         if snapshots["btop"] is None or snapshots["btop"][0] != btop:
             try:
                 btop_theme.reload_running(config)
