@@ -1,4 +1,32 @@
-# Current task — Improve file chooser contrast
+# Current task — Apply the MyArch palette to more editors
+
+- **Round** `editor-palette-adapters`
+- **Comparison base** `94854f5` on `main`.
+- **Status** Authorized.
+- **Next action** Verify each editor's native theme loader and select its integration path.
+
+## Owner instruction and authorization
+
+> podemos colocar para o vscode,vscodium,oss,zed etc seguirem os temas? Se sim, implemente.
+
+The owner requested palette integration for VS Code, VSCodium, Code - OSS,
+Zed and the remaining unsupported editor in the installation menu, Helix.
+Standing authorization covers reversible delivery and isolated validation.
+
+## Plan
+
+Adapt the selected Appearance palette to native themes for the three VS Code
+builds, Zed and Helix. Reuse the existing theme publisher and its portable
+paths. Make the generated themes selectable without altering existing editor
+preferences. Verify which applications refresh an open window and document
+the supported reload path for any that require one.
+
+Test light and dark modes, syntax and selection colors, repeated writes,
+failed theme changes and personal configuration preservation. Validate with
+actual editor loaders in disposable profiles where available. Publish and
+deploy the runtime with a recovery snapshot, then verify the active palette.
+
+## Previous round — Improve file chooser contrast
 
 - **Round** `portal-file-chooser-contrast`
 - **Comparison base** `ea7f84c` on `main`.
