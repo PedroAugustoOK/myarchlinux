@@ -1,4 +1,34 @@
-# Current task — Center and theme the GTK file chooser
+# Current task — Improve file chooser contrast
+
+- **Round** `portal-file-chooser-contrast`
+- **Comparison base** `ea7f84c` on `main`.
+- **Status** Prepared and authorized.
+- **Next action** Reproduce the dark folder icons with the installed Colloid artwork.
+
+## Owner instruction and authorization
+
+> reiniciei o SO e assim ficou[Image #1], como podemos melhorar?
+
+The owner showed the deployed GTK Save dialog after reboot. Its palette
+and geometry survived, while several folder icons were hard to read.
+Refine the chooser in place. Standing authorization covers reversible
+deployment and verification.
+
+## Plan
+
+Reproduce the list with the installed Colloid theme. Give the chooser's
+small regular folder icons the palette's readable foreground using the
+existing local icon overlay workflow. Distinguish the current breadcrumb,
+selected sidebar row and column headers using shared colors. Keep the
+native chooser and its existing opening size.
+
+Check before and after pixels on the GTK portal with local Colloid in
+private Wayland. Verify light and dark themes, live refresh, and a fresh
+portal process with the previously published theme. Check the existing
+folder palette and icon fallback. Publish the verified runtime and profile
+the change with a rollback snapshot and a short guide update.
+
+## Previous round — Center and theme the GTK file chooser
 
 - **Round** `portal-file-chooser-appearance`
 - **Comparison base** `a9def63` on `main`.
