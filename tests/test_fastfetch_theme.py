@@ -28,7 +28,7 @@ class FastfetchThemeTest(unittest.TestCase):
         return subprocess.run([str(LAUNCHER), '--config', str(config), *args],
                               env=env, capture_output=True, check=True).stdout
 
-    def test_all_six_theme_accents_reach_arch_logo_and_labels(self):
+    def test_all_six_theme_accents_reach_arch_logo_and_title(self):
         with tempfile.TemporaryDirectory() as tmp:
             config_home = Path(tmp)
             target = config_home / 'myarchlinux/theme-colors.json'
@@ -42,14 +42,13 @@ class FastfetchThemeTest(unittest.TestCase):
                         output = self.invoke(config_home, '--pipe', 'false')
                         rgb = tuple(int(accent[i:i + 2], 16) for i in (1, 3, 5))
                         escape = ('38;2;%d;%d;%d' % rgb).encode()
-                        self.assertGreater(output.count(escape), 3)
                         logo = self.invoke(config_home, '--pipe', 'false', '--structure', 'break')
                         self.assertIn(escape, logo)
                         self.assertIn('⣠⠟⠋⠁'.encode(), logo)
                         self.assertNotIn(b'$1', logo)
-                        label_output = self.invoke(config_home, '--pipe', 'false',
-                                                   '--logo', 'none', '--structure', 'os')
-                        self.assertIn(escape, label_output)
+                        title_output = self.invoke(config_home, '--pipe', 'false',
+                                                   '--logo', 'none', '--structure', 'title')
+                        self.assertIn(escape, title_output)
                         self.assertIn(b'CPU', output)
                         self.assertNotIn(b'%%', output)
 
@@ -96,24 +95,28 @@ class FastfetchThemeTest(unittest.TestCase):
             self.assertNotIn('⣠⠟⠋⠁'.encode(), builtin)
             self.assertGreater(len(builtin), 500)
 
-    def test_section_rules_column_alignment_and_colored_readings(self):
+    def test_section_frames_alignment_and_colored_readings(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
             layout = self.invoke(home, '--logo', 'none', '--pipe', 'true').decode()
             lines = layout.splitlines()
-            sections = [line for line in lines if '─' in line]
-            self.assertEqual([line.split()[0] for line in sections], ['Sistema', 'Sessão', 'Hardware'])
-            self.assertEqual({len(line) for line in sections}, {44})
-            self.assertEqual({line.index('╶') for line in sections}, {14})
-            self.assertEqual({line.index('╴') for line in sections}, {43})
+            headings = [line for line in lines if line.startswith('╭')]
+            footers = [line for line in lines if line.startswith('╰')]
+            self.assertEqual([line.split()[1] for line in headings], ['Sistema', 'Sessão', 'Hardware'])
+            self.assertEqual(len(footers), 3)
+            self.assertEqual({line.index('┬') for line in headings}, {15})
+            self.assertEqual({line.index('┴') for line in footers}, {15})
+            self.assertEqual({line.index('╴') for line in headings + footers}, {45})
+            rows = [line for line in lines if line.startswith('│')]
+            self.assertEqual({line.index('│', 1) for line in rows}, {15})
             colored = self.invoke(home, '--logo', 'none', '--pipe', 'false')
             for label in ('RAM', 'Disco'):
-                row = next(line for line in lines if f'  {label}' in line)
-                self.assertEqual(row.index('%'), 17)
-                self.assertRegex(row[14:], r'^ *\d+%  .+ / .+$')
+                row = next(line for line in rows if f'  {label}' in line)
+                self.assertNotIn('%', row)
+                self.assertRegex(row[18:], r'^\d.+ / \d.+$')
                 colored_row = next(line for line in colored.splitlines() if label.encode() in line)
-                self.assertRegex(colored_row, rb'(?P<color>\x1b\[3[123]m) *\d+%\x1b\[m  '
-                                 rb'(?P=color)[^\x1b]+\x1b\[m / [^\x1b]+$')
+                self.assertNotIn(b'%', colored_row)
+                self.assertRegex(colored_row, rb'\x1b\[3[123]m[^\x1b]+\x1b\[m / [^\x1b]+$')
             for label, color in (('Sistema', b'36'), ('Sessão', b'34'), ('Hardware', b'35')):
                 self.assertIn(b'\x1b[1;' + color + b'm' + label.encode(), colored)
 
@@ -121,10 +124,10 @@ class FastfetchThemeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
             config = json.loads(CONFIG.read_text())
-            states = ((r'\27[32m  0%\27[m', b'\x1b[32m  0%\x1b[m  \x1b[32m64 GiB\x1b[m'),
-                      (r'\27[33m 80%\27[m', b'\x1b[33m 80%\x1b[m  \x1b[33m64 GiB\x1b[m'),
-                      (r'\27[31m100%\27[m', b'\x1b[31m100%\x1b[m  \x1b[31m64 GiB\x1b[m'),
-                      (' 80%', b' 80%  64 GiB'), ('', b'64 GiB'))
+            states = ((r'\27[32m 20%\27[m', b'\x1b[32m64 GiB\x1b[m'),
+                      (r'\27[33m 80%\27[m', b'\x1b[33m64 GiB\x1b[m'),
+                      (r'\27[31m100%\27[m', b'\x1b[31m64 GiB\x1b[m'),
+                      (' 80%', b'64 GiB'), ('', b'64 GiB'))
             config['modules'] = [
                 {'type': 'custom', 'format': f"lua:return formatUsage('64 GiB', '80 GiB', '{percent}')"}
                 for percent, _ in states
@@ -133,6 +136,7 @@ class FastfetchThemeTest(unittest.TestCase):
             target.write_text(json.dumps(config))
             output = self.invoke(home, '--logo', 'none', '--pipe', 'false', config=target)
             for row, (_, expected) in zip(output.splitlines(), states, strict=True):
+                self.assertNotIn(b'%', row)
                 self.assertTrue(row.endswith(expected + b' / 80 GiB'), row)
 
 

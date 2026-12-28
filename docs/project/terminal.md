@@ -60,21 +60,23 @@ windows load the changes.
 ## Fastfetch
 
 The [configuration](../../config/fastfetch/config.jsonc) groups readings under
-colored Sistema, Sessão and Hardware headings. Each heading uses the same
-thin rule, aligned with the value column. When adding a metric, pad its key
-to match the existing fields so plain and styled output align equally.
+Sistema, Sessão and Hardware. Each group uses a terminal palette color for
+its title, icons and labels. A muted frame surrounds the labels and extends
+above and below the values. The right edge is open so long readings can use
+the available width. When adding a metric, match the eleven-cell key and
+the section's color. The visual divider stays at column 16 in both plain
+and styled output.
 
-RAM, root disk and battery percentages share a column. RAM and disk show
-the percentage first, with the used and total sizes beside it. Fastfetch
-selects green up through 70%, amber above 70% through 90%, and red above 90%,
-using the terminal palette. The shared Lua formatter repeats the percentage's
-color on the used amount. It keeps the total neutral and accepts plain
-percentages when output is redirected. This configuration uses Fastfetch's
-Lua support, verified with Arch's Fastfetch 2.73.1.
+RAM and root disk show used and total sizes. Fastfetch uses the underlying
+occupancy to select green through 70%, amber above 70% through 90%, and red
+above 90%. The shared Lua formatter applies this color to the used size and
+keeps the total neutral. Battery displays its charge percentage. Redirected
+output keeps the same readings without ANSI codes. This configuration uses
+Fastfetch's Lua support, verified with Arch's Fastfetch 2.73.1.
 [Fastfetch format strings](https://github.com/fastfetch-cli/fastfetch/wiki/Format-String-Guide)
 
 The [launcher](../../config/fastfetch/bin/fastfetch) reads the active MyArch
-accent for the name, labels and logo on every run. In an interactive Foot
+accent for the name and logo on every run. In an interactive Foot
 terminal it shows a transparent PNG generated from the installed
 `/usr/share/pixmaps/archlinux-logo.svg` using
 ImageMagick. The 512 × 512 PNG cache is stored under
@@ -84,7 +86,7 @@ SVG. The trademark declaration and proportions are kept.
 [Arch artwork](https://archlinux.org/art/) ·
 [Trademark policy](https://terms.archlinux.org/docs/trademark-policy/)
 
-The automatic image requires Foot, Sixel and ImageMagick. It reserves 16
+The automatic image requires Foot, Sixel and ImageMagick. It reserves 14
 columns at terminal widths of 65–89 columns and 24 at widths of 90 or more,
 with a four-column gap before the readings. Narrower terminals, `NO_COLOR`
 and redirected output omit the automatic image. Explicit logo and configuration
@@ -92,7 +94,7 @@ options are passed through. The earlier owner-provided
 [Braille artwork](../../config/fastfetch/owner-arch-logo.txt) and project-drawn
 [logo](../../config/fastfetch/arch-logo.txt) are available in the repository.
 
-The [usage layout round](current-task.md#fastfetch-usage-layout-recovery)
+The [section frame round](current-task.md#fastfetch-section-frame-recovery)
 records the previous launcher and configuration for recovery. Compare the
 installed files with the delivered versions to identify later personal edits
 before restoring the saved copies. The PNG cache is recreated on demand.

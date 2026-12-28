@@ -87,7 +87,7 @@ def main():
                 and 'NO_COLOR' not in os.environ and columns >= 65):
             image = theme_logo(accent or DEFAULT_ACCENT)
         if image:
-            width, padding_top = (24, 5) if columns >= 90 else (16, 7)
+            width, padding_top = (24, 7) if columns >= 90 else (14, 9)
             args += ['--sixel', str(image), '--pipe', 'false', '--logo-width', str(width),
                      '--logo-padding-top', str(padding_top), '--logo-padding-right', '4',
                      '--logo-cache', 'false']
