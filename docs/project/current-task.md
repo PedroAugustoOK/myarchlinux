@@ -2,8 +2,10 @@
 
 - **Round** `curated-install-terminal`
 - **Comparison base** `5b800a5` on `main`.
-- **Status** Authorized.
-- **Next action** Implement the direct terminal route, output-aware sizing and default-app preservation.
+- **Status** Installed and verified.
+- **Plan** `09b6f52`.
+- **Delivery** `d7e9497`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -35,6 +37,63 @@ and reserved area. Verify the curated Arch and AUR entry points, the
 generic package review, installed packages, default preservation and
 geometry at multiple scales and rotations in isolation. Deploy the
 verified runtime and record recovery.
+
+## Result and verification
+
+Curated browser and editor shortcuts dismiss the menu and open Foot directly
+with the exact selected package. The terminal checks existing versions,
+validates the source and conflicts, and uses the usual sudo flow when a new
+installation is ready. Package searches still use their package details
+and transaction review. The terminal fits its output using Hyprland's
+physical mode, scale, rotation and reserved edges.
+[Installer guide](../visual/straight-bar/installer-menu/README.md)
+
+The installed Arch desktop-cache hook updates the available MIME
+associations. Inspection found the Chromium installation and cache update
+in the pacman log. Current user configuration explicitly selects Helium
+for HTTP, HTTPS and HTML. No historical copy of the preference file was
+available to establish the mechanism of the reported switch on the notebook.
+The private XDG fixture reproduced the fallback displacement and verified
+preservation. After an install, MyArch restores previously effective
+handlers displaced by fallback for link, HTML, plain text, directory and
+MP3 associations. Current explicit choices and associations with no previous
+handler are left to the desktop. The terminal selection has its own XDG
+configuration.
+[Default application specification](https://specifications.freedesktop.org/mime-apps/latest/default.html)
+
+- Private nested Hyprland hot-reloaded the implementation over the baseline
+  in the running Quickshell process. Chromium already installed showed
+  its status without authentication. Firefox and VSCodium went directly
+  to the Foot pseudo-terminal, with native and AUR resolution exercised
+  against local test data. A simulated authorization prompt received
+  keyboard input and was cancelled. The generic official route opened its
+  existing GUI. No host package transactions were performed during testing.
+- The measured terminal was 806 × 428 logical px at 125% on a 1920 × 1200
+  test output and 520 × 428 logical px at 200% on a rotated 1920 × 1080
+  test output. The live installed Chromium route mapped a centered
+  806 × 428 terminal at 125%. Quickshell logged a successful reload in
+  the existing process.
+- The private XDG check reproduced a newly registered browser taking over
+  implicit HTTP and HTTPS defaults. The guard restored the previous
+  browser and honored a previously saved HTML choice once its app became
+  available. A later explicit browser choice remained effective.
+  The notebook's MIME and desktop preference files matched their original
+  checksums after deployment and the live check.
+- The full `python -m unittest discover -s tests -v` run passed 211 of
+  214 cases with three optional Minflair cases skipped. The 146-case Qt
+  preview and 26-case surface matrix passed. All 11 default application
+  tests also passed with the final isolated XDG configuration. The diff
+  passed `git diff --check`.
+
+## Recovery
+
+The five installed files matched `d7e9497` under
+`/usr/local/share/myarchlinux/experiments/visual/`. The previous
+`hyprland/default_apps.py` and four `straight-bar` files are in
+`/var/backups/myarch-polish/curated-installer-7cxbasq6/`. Verify
+`after.sha256`, restore the original files using their relative paths
+with `straight-bar/shell.qml` last, then verify `before.sha256` and
+Quickshell's successful reload. Keep the user's current application choices.
 
 ## Previous round — Refine the straight bar frame and workspace updates
 

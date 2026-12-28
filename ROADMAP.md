@@ -25,7 +25,12 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [straight bar frame and workspace refinements](docs/project/current-task.md)
+The [curated application installer refinements](docs/project/current-task.md)
+are deployed. Curated shortcuts open the fitted terminal. Private tests
+verified that a newly registered browser cannot displace a previous
+fallback for HTTP or HTTPS and that explicit choices remain effective.
+
+The [straight bar frame and workspace refinements](docs/project/current-task.md#previous-round--refine-the-straight-bar-frame-and-workspace-updates)
 are deployed. The notebook's lower outline now matches the other edges at
 125%. Private tests reproduced the wrong selection when a second monitor
 took focus and verified that the bar now follows its own output. The

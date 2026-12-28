@@ -6,7 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [straight bar frame and workspace refinements](docs/project/current-task.md)
+The [curated application installer refinements](docs/project/current-task.md)
+are installed. Browser and editor shortcuts open the installation terminal
+directly. The terminal scales to the current output, and package registration
+preserves existing MIME handlers for the supported application roles.
+
+The [straight bar frame and workspace refinements](docs/project/current-task.md#previous-round--refine-the-straight-bar-frame-and-workspace-updates)
 are installed. The four edges measure three solid pixels on the notebook at
 125%. The workspace strip follows its own monitor and retains its selection
 marker while workspace membership changes. Private Wayland checked all
@@ -62,15 +67,11 @@ cup, recording dot and Resource Monitor share slot geometry and gaps around
 the clock. Private and live Wayland measured 28 and 29 physical pixels
 between the visible symbols and clock text in the regular layout at 125%.
 
-The [text editor installation menu](docs/project/current-task.md) is installed.
-**Instalar → Editores de texto** opens exact package details for six editors
-from Arch Extra or AUR. The private Wayland check covered the review paths
-and recognized the installed Neovim package.
+The [text editor installation menu](docs/visual/straight-bar/installer-menu/README.md#text-editors)
+offers six editors from Arch Extra or AUR.
 
-The [browser installation menu](docs/project/current-task.md) is installed.
-**Instalar → Navegadores** opens exact package details and review for five
-browsers from Arch Extra or AUR. The preview and private Wayland checks
-covered both sources, installed Helium and return to the ordinary package search.
+The [browser installation menu](docs/visual/straight-bar/installer-menu/README.md#browsers)
+offers five browsers from Arch Extra or AUR.
 
 The [broader browser palette round](docs/project/current-task.md) is installed.
 Helium, Chromium, Chrome and Brave refreshed the Veredas light and dark
