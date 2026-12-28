@@ -26,9 +26,9 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 ## Defect register
 
 The [Fastfetch layout](docs/project/terminal.md#fastfetch) is installed.
-The readings use labeled sections and the automatic logo adapts to narrow
-terminals. Private Foot verified light and dark palettes and the compact
-layout at the tested widths.
+The section rules align and the RAM and disk percentages form a shared
+column. Native Fastfetch checks verified color changes at the thresholds,
+and private Foot verified the compact layout in light and dark palettes.
 
 The [output-aware window sizing](docs/project/current-task.md#previous-round--fit-system-windows-to-their-output) is deployed.
 System surfaces fit the usable output and stay accessible on short and

@@ -2,8 +2,10 @@
 
 - **Round** `fastfetch-usage-readings`
 - **Comparison base** `042261d` on `main`.
-- **Status** Authorized.
-- **Next action** Refine the layout and test the usage states in Fastfetch and private Foot.
+- **Status** Installed and verified.
+- **Plan** `94eda1a`.
+- **Delivery** `2db4879`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -28,6 +30,37 @@ allocating memory or filling the disk.
 Verify styled and plain output, percentage alignment, threshold boundaries,
 and the layout in private Foot with light and dark palettes. Check the installed
 baseline, save the prior configuration and verify the ordinary `fastfetch` command.
+
+## Result and verification
+
+The three horizontal rules now share a start and length. A fixed gutter
+separates the labels and readings. RAM, root disk and battery percentages
+share a column. The RAM and disk used sizes repeat the percentage color
+through Fastfetch's Lua formatter. Fastfetch provides both measurements and
+selects green through 70%, amber above 70% through 90%, and red above 90%.
+The total size uses the normal foreground. The terminal guide records the
+column and color conventions. [Fastfetch layout guide](terminal.md#fastfetch)
+
+Eleven Fastfetch tests and sixteen theme tests passed. Process-local
+fixtures gave native Fastfetch 2.73.1 readings of 0%, 70%, 71%, 90%, 91%
+and 100% for both resources. Each percentage and used size shared the
+expected color, and redirected output contained no escape codes. The
+checked usage colors had at least 4.61:1 contrast against the declared
+Foot background in all six bundled palettes.
+
+Private Foot showed the new layout in Veredas Light at 100 columns,
+Oráculo Dark at 68 columns and Lula Dark at 48 columns, using simulated
+usage to inspect green, amber and red. The installed `fastfetch` command
+was checked at the same widths with actual readings and with redirected
+output. `git diff --check` passed.
+
+### Fastfetch usage layout recovery
+
+The installed configuration matched `042261d` before deployment. Restore
+`config.jsonc` from `~/.local/state/myarchlinux/backups/fastfetch-usage-s0q5mccv/`
+to `~/.config/fastfetch/config.jsonc` with its saved mode after checking for
+personal edits against `2db4879`. The directory includes a checksum manifest.
+The next invocation reads the restored configuration.
 
 ## Previous round — Refine the themed Fastfetch layout
 

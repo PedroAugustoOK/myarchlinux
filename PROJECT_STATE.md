@@ -7,9 +7,9 @@ maps the design, tests and evidence.
 ## Current phase
 
 The [Fastfetch layout](docs/project/terminal.md#fastfetch) is installed.
-Section headings, dividers and aligned readings follow the terminal palette.
-The Arch image sizes to the terminal width and uses the active MyArch accent.
-Private Foot verified light, dark and narrow layouts.
+Section rules share a column and length. RAM and disk place the percentage
+before the sizes and use theme colors to mark usage states. Private Foot
+verified light, dark and narrow layouts with low and high readings.
 
 System windows now fit their [output's usable area](docs/project/current-task.md#previous-round--fit-system-windows-to-their-output).
 This includes the bar panels, launcher, notices, file chooser, btop and
