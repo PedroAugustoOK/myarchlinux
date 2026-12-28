@@ -2,8 +2,11 @@
 
 - **Round** `wallpaper-reliability-and-gallery`
 - **Comparison base** `22b2d3f` on `main`.
-- **Status** Authorized.
-- **Next action** Implement wallpaper confirmation, frame readiness and gallery previews.
+- **Status** Installed and verified.
+- **Plan** `504a3c7`.
+- **Delivery** `3a07d0a`.
+- **Reload compatibility fix** `c19960e`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -27,6 +30,58 @@ failed and stalled media, rapid requests, suspended playback and independent
 outputs. Exercise keyboard and pointer selection, cache invalidation, restart
 and saved choices in isolated tests. Deploy the reviewed runtime and document
 recovery and the measured scope of the changes.
+
+## Result and verification
+
+The gallery keeps its artwork layout, reveals the applied tile on open
+and supports Home and End. It caches a still preview for each supported
+video and gives visible results priority. When the user selects a tile,
+the desktop stages the original and confirms presentation on the primary
+output before saving it. A failed or cancelled choice keeps the previous
+wallpaper. The per-theme settings and original assets are retained.
+[Wallpaper integration](../visual/straight-bar/themes/theme-system.md#per-theme-wallpaper-collections)
+
+Direct videos use the first decoded frame to begin the transition. Covered
+outputs can prepare a frame and pause independently. A still's intro plays
+once on each output, then gives way to its loop or static image. On battery
+the still stays visible and the companion loop stops. The visibility check preserves the
+last observed fullscreen state if querying Hyprland fails.
+
+- Private nested Hyprland exercised an 11-item gallery with a cached video
+  poster, corrupt original, cancelled choice and superseding requests. A
+  rejected image kept both the previous wallpaper and its saved setting.
+  The valid choice was saved when it appeared and the picker closed.
+- With two outputs, the same video could be selected while one output was
+  covered. The covered output prepared a frame and paused. The other output
+  played independently. An intro could finish on the visible output before
+  the previously covered output resumed and completed its own intro. Switching
+  between AC and battery stopped and resumed the companion loops.
+- A fresh Quickshell process and theme switching each restored the selected
+  video. The poster test checked a bounded 480 × 270 image and reuse of the
+  cached file. The Qt Multimedia fixture covered silent audio-only input,
+  first-frame loading, suspension and a one-shot clip.
+- The initial live reload rejected the new inline gallery collection type.
+  The standalone collection component and shared media predicate passed
+  a private baseline-to-final hot reload and the same two-output probe.
+  The live Quickshell logged a successful reload afterward. The wallpaper
+  gallery opened, and `desktop.ini` matched its pre-deployment bytes.
+- The full suite ran 211 cases before the reload fix, with no failures and
+  three optional Minflair skips. The final focused reruns passed all six
+  wallpaper cases, the 146-case straight-bar preview and the 26-case surface
+  matrix. Targeted Ruff and `git diff --check` passed.
+
+## Recovery
+
+The original runtime is in `/var/backups/myarch-polish/wallpaper-gallery-5qxqd63h/`.
+The final eleven-file checksum manifest is `after.sha256` in
+`/var/backups/myarch-polish/wallpaper-reload-002c3wgy/`. Verify it before
+restoring the nine `straight-bar` files from the original snapshot under
+`/usr/local/share/myarchlinux/experiments/visual/`. Check `before.sha256`
+from the original snapshot, then remove the added `WallpaperCollection.qml`
+and `WallpaperMedia.js` if their final checksums still match. Verify that
+Quickshell reloads and the wallpaper picker opens. Keep the original media
+and user wallpaper choices. Generated previews can be regenerated from
+the originals.
 
 ## Previous round — Restore desktop choices at startup
 

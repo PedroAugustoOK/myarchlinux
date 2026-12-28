@@ -6,7 +6,14 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [desktop startup preferences](docs/project/current-task.md) are installed.
+The [wallpaper gallery and playback refinements](docs/project/current-task.md)
+are installed. Video tiles show cached poster frames and the gallery saves
+the selection after presentation. Private Wayland verified that failed or
+cancelled choices preserve the previous wallpaper, playback pauses per
+output and the saved media survives a new shell process.
+
+The [desktop startup preferences](docs/project/current-task.md#previous-round--restore-desktop-choices-at-startup)
+are installed.
 The monitor panel remembers confirmed scales per connector, and MyArch
 restores the saved Bluetooth power at login. Appearance and NetworkManager
 restore the theme and Wi-Fi state through their existing settings. The

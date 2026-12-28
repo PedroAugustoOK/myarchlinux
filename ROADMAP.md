@@ -25,7 +25,8 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [desktop startup preferences](docs/project/current-task.md) are installed.
+The [desktop startup preferences](docs/project/current-task.md#previous-round--restore-desktop-choices-at-startup)
+are installed.
 The scale reset is covered by a cold private Hyprland launch and live
 reload. New shell and radio service processes recovered the saved theme
 and radio states in isolation.
@@ -205,11 +206,12 @@ rollout. Validate guest sign-in and institutional association on real
 networks. Measure LAN throughput and loaded latency before considering
 network tuning.
 
-The wallpaper picker uses cached thumbnails and selected desktop wallpapers
-crossfade. The [active round](docs/project/current-task.md) records the
-measured load times and isolated Wayland verification. The
-[output retirement check](docs/visual/straight-bar/monitors/README.md#output-retirement)
-now covers active video, panel teardown and the surviving bar. Physical review is open.
+The [wallpaper gallery and playback refinements](docs/project/current-task.md)
+are installed. The gallery shows cached video posters and confirms actual
+presentation before saving. Private Wayland covered failed media, rapid
+requests, theme switching, process restart and independent playback on
+two outputs. The existing [output retirement check](docs/visual/straight-bar/monitors/README.md#output-retirement)
+covers panel teardown and the surviving bar.
 
 Two-finger tap and the bar's right-click actions are deployed.
 The [active round](docs/project/current-task.md) records live Hyprland
