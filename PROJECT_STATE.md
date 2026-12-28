@@ -6,7 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-System windows now fit their [output's usable area](docs/project/current-task.md).
+The [Fastfetch layout](docs/project/terminal.md#fastfetch) is installed.
+Section headings, dividers and aligned readings follow the terminal palette.
+The Arch image sizes to the terminal width and uses the active MyArch accent.
+Private Foot verified light, dark and narrow layouts.
+
+System windows now fit their [output's usable area](docs/project/current-task.md#previous-round--fit-system-windows-to-their-output).
 This includes the bar panels, launcher, notices, file chooser, btop and
 windows pinned with Super+O. A private test covered twenty panels on a
 rotated display and resized an existing panel when external reservations
@@ -349,11 +354,6 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
   authentication. Restart and shutdown require confirmation. Private Wayland
   and protocol checks passed. See the [greeter guide](docs/visual/greeter/README.md)
   and [active round](docs/project/current-task.md) for physical checks and recovery.
-
-- **Fastfetch layout.** A transparent image made from the installed Arch SVG
-  follows the active MyArch accent when run in Foot. Private light and dark
-  rendering and six-theme color checks passed; physical review remains open.
-  See the [active round](docs/project/current-task.md) for recovery.
 
 - **Wallpaper gallery and transitions.** The live picker preloads cached
   previews for the active theme, and the desktop blends in the next

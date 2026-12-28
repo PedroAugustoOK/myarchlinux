@@ -2,8 +2,10 @@
 
 - **Round** `fastfetch-visual-hierarchy`
 - **Comparison base** `8ae3f0d` on `main`.
-- **Status** Authorized.
-- **Next action** Build the layout and verify it in native Fastfetch and private Foot.
+- **Status** Installed and verified.
+- **Plan** `f6e688a`.
+- **Delivery** `95febe2`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -26,6 +28,40 @@ Use native Fastfetch output and width-aware image placement. Check light
 and dark themes, wide and narrow terminals, plain output and caller options.
 Compare the installed files with the reviewed baseline, save a recovery
 copy, deploy and verify the normal `fastfetch` command.
+
+## Result and verification
+
+The [Fastfetch configuration](../../config/fastfetch/config.jsonc) adds
+Sistema, Sessão and Hardware headings with rules, aligned readings and
+color for processor topology and usage percentages. Section and detail
+colors come from the terminal palette. The host name, labels and Arch
+image retain the current MyArch accent. The automatic image reserves
+24 columns in wide terminals, 16 in medium terminals and drops out below
+65 columns. The [terminal guide](terminal.md#fastfetch) records the conventions
+for adding readings.
+
+Native Fastfetch 2.73.1 accepted the configuration. Ten focused tests
+checked plain and colored output, image transparency and caching, the six
+theme accents and caller options. Private Foot on Wayland showed Veredas
+Light at 100 columns, Oráculo Dark at 68 columns and Lula Dark at 48 columns.
+The columns aligned, the logo fit at both tested image sizes and the
+48-column layout fit without the image on the test hardware. The active
+palette was also confirmed using the installed command in pseudo-terminals
+at the same three widths. Redirected output contained no escape codes.
+Across the six declared Foot palettes, the checked ANSI colors and accent
+had at least 4.59:1 contrast against the declared frame color.
+The Python suite covered all 216 discovered cases across two runs. It passed
+213 and skipped three optional reference-source checks. `git diff --check` passed.
+
+### Fastfetch layout recovery
+
+Before deployment, both user files matched `8ae3f0d`. The previous launcher,
+configuration and a checksum manifest are saved at
+`~/.local/state/myarchlinux/backups/fastfetch-layout-kazynag5/`.
+Compare the installed files with `95febe2` for later edits before restoring
+`fastfetch` to `~/.local/bin/fastfetch` and `config.jsonc` to
+`~/.config/fastfetch/config.jsonc` with their saved permissions. The next
+invocation reads the restored files.
 
 ## Previous round — Fit system windows to their output
 

@@ -25,7 +25,12 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [output-aware window sizing](docs/project/current-task.md) is deployed.
+The [Fastfetch layout](docs/project/terminal.md#fastfetch) is installed.
+The readings use labeled sections and the automatic logo adapts to narrow
+terminals. Private Foot verified light and dark palettes and the compact
+layout at the tested widths.
+
+The [output-aware window sizing](docs/project/current-task.md#previous-round--fit-system-windows-to-their-output) is deployed.
 System surfaces fit the usable output and stay accessible on short and
 rotated displays. Private tests covered live work-area changes, the GTK
 Open and Save dialogs and a pinned window moved to a smaller monitor.
