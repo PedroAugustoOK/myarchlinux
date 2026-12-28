@@ -25,6 +25,11 @@ corner curve. Keep the focus stroke visible in light and dark palettes.
 Use a transparent layer background for the floating bar so the wallpaper
 shows through its rounded corners. Round both the track and thumb of radio
 switches, and inset bar selection marks within their rounded fills.
+Measure the straight edges in output pixels at fractional scale. The
+compositor can round the two ends of a layer separately. The bar fills
+its outer outline and insets the background by a pixel-aligned stroke,
+accounting for a clipped edge in the inset. The logical bar geometry
+and panel alignment stay constant across scales.
 The [selected-row contrast review](../visual/straight-bar/contrast-review.md)
 uses foreground for small text on selection fills. The menu focus outline
 also uses foreground while state markers may retain the accent.
@@ -37,6 +42,11 @@ label and skip them in keyboard navigation. For actions that end a session,
 name the action on the confirmation button, focus Cancel first, and restore
 focus to the action when the user backs out. See the
 [central and session menu reference](../visual/straight-bar/central-menu.md).
+
+For live strips such as workspaces, bind selection to the relevant output
+and apply membership changes by stable ID. Verify that an unchanged item
+keeps its delegate and that a refresh cannot move its keyboard cursor or
+selection marker back to the first entry.
 
 ## Review a surface
 

@@ -1,12 +1,19 @@
 pragma ComponentBehavior: Bound
+import QtQml.Models
 import QtQuick
 import QtQuick.Window
 import "appearance"
 import "ShellIcons.js" as Icons
 
-Rectangle {
+Item {
     id: bar
 
+    property real pixelRatio: 1
+    property point surfaceOrigin: Qt.point(0, 0)
+    readonly property color color: DesktopTheme.colors.bar
+    readonly property color strokeColor: DesktopTheme.colors.barAccent
+    readonly property int strokeWidth: DesktopTheme.windowBorder
+    readonly property real radius: ShellStyle.barRadius
     property var powerInfo: ({})
     readonly property bool hasBattery: powerInfo.percent !== undefined
     property int activeWorkspace: 2
@@ -86,6 +93,8 @@ Rectangle {
             numbers.add(activeWorkspace)
         return Array.from(numbers).sort((a, b) => a - b)
     }
+    onVisibleWorkspacesChanged: Qt.callLater(workspaces.syncModel)
+    onActiveWorkspaceChanged: Qt.callLater(workspaces.syncModel)
     readonly property real resourceCenterX: resourceIcon.x + resourceIcon.width / 2
     readonly property bool compact: width < 660
     readonly property int horizontalInset: compact ? 6 : 12
@@ -130,10 +139,38 @@ Rectangle {
     readonly property bool nerdFontAvailable: nerdSymbols.status === FontLoader.Ready || Qt.fontFamilies().includes(terminalFamily)
 
     implicitHeight: 34
-    color: DesktopTheme.colors.bar
-    radius: ShellStyle.barRadius
-    border.width: DesktopTheme.windowBorder
-    border.color: DesktopTheme.colors.barAccent
+
+    function clippedFraction(origin: real, extent: real): real {
+        // At fractional scales the layer's start and end round independently.
+        const start = Math.round(origin * pixelRatio)
+        const end = Math.round((origin + extent) * pixelRatio)
+        return Math.max(0, extent - (end - start) / pixelRatio)
+    }
+
+    Rectangle {
+        id: frame
+
+        readonly property real clippedWidth: bar.clippedFraction(bar.surfaceOrigin.x, bar.width)
+        readonly property real clippedHeight: bar.clippedFraction(bar.surfaceOrigin.y, bar.height)
+        readonly property real stroke: Math.round(bar.strokeWidth * bar.pixelRatio) / bar.pixelRatio
+
+        anchors.fill: bar
+        color: stroke > 0 ? bar.strokeColor : bar.color
+        radius: bar.radius
+        antialiasing: radius > 0 || clippedWidth > 0 || clippedHeight > 0
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: frame.stroke
+            // The fractional buffer clips the trailing edge and blends the inner edge.
+            anchors.rightMargin: frame.stroke + 2 * frame.clippedWidth
+            anchors.bottomMargin: frame.stroke + 2 * frame.clippedHeight
+            visible: frame.stroke > 0
+            color: bar.color
+            radius: Math.max(0, frame.radius - frame.stroke)
+            antialiasing: frame.antialiasing
+        }
+    }
 
     FontLoader {
         id: plexRegular
@@ -194,8 +231,12 @@ Rectangle {
         id: workspaces
 
         objectName: "workspaces"
+        property list<int> displayedWorkspaces: []
+        property int selectedIndex: -1
+        property bool slideSelection: false
+        readonly property alias selectionMarker: workspaceSelection
         readonly property int cellWidth: Math.max(bar.compact ? 13 : 24,
-            Math.ceil(workspaceDigits.advanceWidth(String(bar.visibleWorkspaces[count - 1] ?? 5))) + 2)
+            Math.ceil(workspaceDigits.advanceWidth(String(displayedWorkspaces[displayedWorkspaces.length - 1] ?? 5))) + 2)
         readonly property real availableWidth: Math.max(0, (activityIndicators.visible ? activityIndicators.x : clock.x) - x - 4)
         property int focusedWorkspace: 0
         anchors.left: archLogo.right
@@ -207,15 +248,22 @@ Rectangle {
         snapMode: ListView.SnapToItem
         keyNavigationEnabled: false
         clip: true
-        model: bar.visibleWorkspaces
-        currentIndex: bar.visibleWorkspaces.indexOf(bar.activeWorkspace)
-        highlightMoveDuration: ShellStyle.animationsEnabled ? 180 : 0
-        highlightMoveVelocity: -1
-        highlightResizeDuration: 0
-        highlight: Item {
+        model: ListModel { id: workspaceModel }
+
+        Item {
+            id: workspaceSelection
             objectName: "workspaceActiveBackground"
+            parent: workspaces.contentItem
+            z: -1
+            visible: workspaces.selectedIndex >= 0
+            x: workspaces.originX + Math.max(0, workspaces.selectedIndex) * workspaces.cellWidth
             width: workspaces.cellWidth
             height: bar.height
+
+            Behavior on x {
+                enabled: workspaces.slideSelection && ShellStyle.animationsEnabled
+                NumberAnimation { duration: 180 }
+            }
 
             Rectangle {
                 anchors.fill: parent
@@ -237,9 +285,35 @@ Rectangle {
                 color: bar.activeColor
             }
         }
-        onCurrentIndexChanged: Qt.callLater(revealPreferred)
+        onSelectedIndexChanged: Qt.callLater(revealPreferred)
         onWidthChanged: Qt.callLater(revealPreferred)
         onCellWidthChanged: Qt.callLater(revealPreferred)
+        Component.onCompleted: syncModel()
+
+        function syncModel(): void {
+            const desired = bar.visibleWorkspaces
+            if (displayedWorkspaces.length !== desired.length
+                    || !desired.every((workspace, index) => displayedWorkspaces[index] === workspace)) {
+                // Keep delegates for surviving workspaces when the list changes.
+                let index = 0
+                for (const workspace of desired) {
+                    while (index < workspaceModel.count && workspaceModel.get(index).workspaceId < workspace)
+                        workspaceModel.remove(index)
+                    if (index === workspaceModel.count || workspaceModel.get(index).workspaceId !== workspace)
+                        workspaceModel.insert(index, { workspaceId: workspace })
+                    index++
+                }
+                if (index < workspaceModel.count)
+                    workspaceModel.remove(index, workspaceModel.count - index)
+                displayedWorkspaces = desired
+            }
+            // The marker follows the committed selection even if ListView changes its cursor
+            // while removing the previous row.
+            const next = displayedWorkspaces.indexOf(bar.activeWorkspace)
+            slideSelection = selectedIndex >= 0 && next >= 0
+            selectedIndex = next
+            currentIndex = selectedIndex
+        }
 
         function reveal(index: int) {
             if (index >= 0 && index < count)
@@ -247,8 +321,8 @@ Rectangle {
         }
 
         function revealPreferred() {
-            const focused = bar.visibleWorkspaces.indexOf(focusedWorkspace)
-            reveal(focused >= 0 ? focused : currentIndex)
+            const focused = displayedWorkspaces.indexOf(focusedWorkspace)
+            reveal(focused >= 0 ? focused : selectedIndex)
         }
 
         function moveFocus(index: int) {
@@ -273,30 +347,30 @@ Rectangle {
             id: cell
 
             required property int index
-            required property int modelData
+            required property int workspaceId
             width: workspaces.cellWidth
             height: bar.height
-            text: modelData
-            color: bar.urgentWorkspaces.includes(modelData) && modelData !== bar.activeWorkspace
-                ? bar.readable(Qt.color(DesktopTheme.colors.error), [DesktopTheme.colors.bar]) : modelData === bar.activeWorkspace ? bar.activeColor
-                : bar.occupiedWorkspaces.includes(modelData) ? bar.occupiedColor : bar.emptyColor
+            text: workspaceId
+            color: bar.urgentWorkspaces.includes(workspaceId) && workspaceId !== bar.activeWorkspace
+                ? bar.readable(Qt.color(DesktopTheme.colors.error), [DesktopTheme.colors.bar]) : workspaceId === bar.activeWorkspace ? bar.activeColor
+                : bar.occupiedWorkspaces.includes(workspaceId) ? bar.occupiedColor : bar.emptyColor
             opacity: 1
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             font.family: bar.barTextFamily
             font.pixelSize: bar.compact ? 11 : 13
-            font.weight: modelData === bar.activeWorkspace ? Font.Medium : Font.Normal
+            font.weight: workspaceId === bar.activeWorkspace ? Font.Medium : Font.Normal
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Workspace %1").arg(modelData)
+            Accessible.name: qsTr("Workspace %1").arg(workspaceId)
             Accessible.checkable: true
-            Accessible.checked: modelData === bar.activeWorkspace
-            Accessible.onPressAction: bar.workspaceRequested(modelData)
+            Accessible.checked: workspaceId === bar.activeWorkspace
+            Accessible.onPressAction: bar.workspaceRequested(workspaceId)
             onActiveFocusChanged: {
                 if (activeFocus) {
-                    workspaces.focusedWorkspace = modelData
+                    workspaces.focusedWorkspace = workspaceId
                     workspaces.reveal(index)
-                } else if (workspaces.focusedWorkspace === modelData) {
+                } else if (workspaces.focusedWorkspace === workspaceId) {
                     workspaces.focusedWorkspace = 0
                     Qt.callLater(workspaces.revealPreferred)
                 }
@@ -309,11 +383,11 @@ Rectangle {
                     event.accepted = true
                 }
             }
-            Keys.onReturnPressed: bar.workspaceRequested(modelData)
-            Keys.onEnterPressed: bar.workspaceRequested(modelData)
-            Keys.onSpacePressed: bar.workspaceRequested(modelData)
+            Keys.onReturnPressed: bar.workspaceRequested(workspaceId)
+            Keys.onEnterPressed: bar.workspaceRequested(workspaceId)
+            Keys.onSpacePressed: bar.workspaceRequested(workspaceId)
 
-            TapHandler { onTapped: bar.workspaceRequested(cell.modelData) }
+            TapHandler { onTapped: bar.workspaceRequested(cell.workspaceId) }
             HoverHandler { id: workspaceHover }
             Rectangle {
                 anchors.fill: parent
@@ -321,7 +395,7 @@ Rectangle {
                 z: -1
                 color: bar.hoverFill
                 radius: ShellStyle.controlRadius
-                visible: workspaceHover.hovered && cell.modelData !== bar.activeWorkspace
+                visible: workspaceHover.hovered && cell.workspaceId !== bar.activeWorkspace
             }
             Rectangle {
                 objectName: "workspaceOccupiedLine"
@@ -333,8 +407,8 @@ Rectangle {
                 anchors.bottomMargin: 3
                 height: 2
                 radius: Math.min(height / 2, ShellStyle.controlRadius)
-                color: bar.urgentWorkspaces.includes(cell.modelData) ? cell.color : bar.emptyColor
-                visible: bar.occupiedWorkspaces.includes(cell.modelData) && cell.modelData !== bar.activeWorkspace
+                color: bar.urgentWorkspaces.includes(cell.workspaceId) ? cell.color : bar.emptyColor
+                visible: bar.occupiedWorkspaces.includes(cell.workspaceId) && cell.workspaceId !== bar.activeWorkspace
             }
 
             Rectangle {

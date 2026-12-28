@@ -11,6 +11,11 @@ takes precedence over the urgent color. One highlight and its thicker line
 slide to the new workspace over 180 ms while the number and accessibility
 state update immediately. Hyprland animates the desktop separately.
 
+The selected workspace comes from the output hosting the bar. Moving
+focus to a different output keeps the selection local. A missing workspace
+ID during an update keeps the last valid selection. The list updates only
+added or removed IDs, so its existing controls and highlight stay in place.
+
 The owner's workspace-line proposal was inspected in Downloads on December 13,
 2026 (SHA-256 `63ca5c9a1a2df8ed48cc8bcd1cc131878f2422ef2ebdffc4e1de5854c75a0ad9`).
 The project retains the themed selection background alongside the new lines.
@@ -37,6 +42,14 @@ preserves the earlier preview behavior and its evidence.
 
 ## Verification and recovery
 
+The frame and workspace review reproduced selection of workspace 1 when
+a second output took focus. The updated bar kept its own workspace 2
+highlighted. The private frame trace kept the same workspace 2 delegate
+and the same selection marker across rapid changes, including additions
+and removals above workspace 5. The preview also checks their identity
+and verifies that the selected workspace remains reachable after a compact
+reflow.
+
 The Qt fixture checks selected-empty, occupied, adjacent, urgent and workspace
 10 states, line geometry, all six theme colors, wheel navigation and
 click/keyboard activation. Following the adjustment to two pixels, these
@@ -45,8 +58,8 @@ height failure. Before that adjustment, a private Hyprland test created a real w
 workspace and selected an empty neighboring workspace; it checked both line
 thicknesses and the highlight position. Its updated expectation was not rerun
 in this round. A capture of the live bar showed the
-selected and occupied lines. Current workspace cells have no hover handler or
-preview layer. Urgency propagation from a real application and physical
+selected and occupied lines. Workspace cells use a hover fill, and opening
+a separate preview layer is disabled. Urgency propagation from a real application and physical
 pointer/keyboard interaction remain for acceptance.
 
 The prior deployed shell is saved at

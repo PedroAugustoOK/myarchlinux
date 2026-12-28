@@ -1044,6 +1044,10 @@ ShellRoot {
             id: barWindow
 
             required property ShellScreen modelData
+            readonly property int observedWorkspace: Hyprland.monitorFor(modelData)?.activeWorkspace?.id ?? 0
+            property int activeWorkspace: 0
+            onObservedWorkspaceChanged: if (observedWorkspace > 0) activeWorkspace = observedWorkspace
+            Component.onCompleted: if (observedWorkspace > 0) activeWorkspace = observedWorkspace
             readonly property alias levelDisplay: levelOsd
             readonly property var audio: audioBackend.item
             // The floating terminal sits below the overlay bar on short displays.
@@ -1138,6 +1142,8 @@ ShellRoot {
             TopBar {
                 id: bar
                 anchors.fill: parent
+                pixelRatio: barWindow.devicePixelRatio
+                surfaceOrigin: Qt.point(barWindow.margins.left, barWindow.margins.top)
                 barTextFamily: ShellStyle.monoAvailable ? ShellStyle.monoFamily : bar.textFamily
                 clockDate: systemClock.date
                 activePanel: Object.keys(barWindow.panels).find(name => barWindow.panels[name].visible) ?? ""
@@ -1177,7 +1183,7 @@ ShellRoot {
                     if (anchor)
                         barWindow.openTrayAppMenu(item, barWindow.margins.left + anchor.mapToItem(bar, anchor.width / 2, 0).x)
                 }
-                activeWorkspace: Hyprland.focusedWorkspace?.id ?? 0
+                activeWorkspace: barWindow.activeWorkspace
                 urgentWorkspaces: Hyprland.workspaces.values
                     .filter(workspace => workspace.id > 0 && workspace.urgent)
                     .map(workspace => workspace.id)
@@ -1185,7 +1191,7 @@ ShellRoot {
                     .filter(workspace => workspace.id > 0 && workspace.toplevels.values.length > 0)
                     .map(workspace => workspace.id)
                 onWorkspaceRequested: workspace => {
-                    if (workspace === activeWorkspace)
+                    if (workspace === activeWorkspace && Hyprland.focusedMonitor?.name === barWindow.modelData.name)
                         return
                     if (Hyprland.usingLua)
                         Hyprland.dispatch(`hl.dsp.focus({ workspace = "${workspace}" })`)

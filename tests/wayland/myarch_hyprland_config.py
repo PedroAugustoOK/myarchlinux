@@ -79,7 +79,7 @@ def run(labwc_root, render_node):
         }
         function clipboardPaste(): void { shell.currentBar.panels.clipboard.panel.copySelection(true) }
         function design(): string { return JSON.stringify({radius: DesktopTheme.windowRadius, border: DesktopTheme.windowBorder,
-                barRadius: shell.currentBar.testBar.radius, barBorder: shell.currentBar.testBar.border.width,
+                barRadius: shell.currentBar.testBar.radius, barBorder: shell.currentBar.testBar.strokeWidth,
                 panelRadius: shell.currentBar.panels.shortcuts.panel.background.radius,
                 panelBorder: shell.currentBar.panels.shortcuts.panel.background.border.width}) }
         function barColors(): string {
@@ -91,7 +91,7 @@ def run(labwc_root, render_node):
         function workspaceState(): string {
             const bar = shell.currentBar.testBar
             const list = bar.testWorkspaces
-            const marker = list.highlightItem
+            const marker = list.selectionMarker
             const activeLine = marker?.children.find(item => item.objectName === "workspaceActiveLine")
             const cells = Array.from(bar.visibleWorkspaces).map((id, index) => {
                 const cell = list.itemAtIndex(index)

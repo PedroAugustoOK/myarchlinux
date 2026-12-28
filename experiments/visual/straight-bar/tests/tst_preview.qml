@@ -94,19 +94,22 @@ TestCase {
         tryCompare(preview, "active", true)
         const bar = findChild(preview, "topBar")
         const theme = findChild(preview, "themePicker")
-        compare(bar.border.width, 2)
+        compare(bar.strokeWidth, 2)
         preview.togglePanel("themes")
         tryCompare(theme, "opened", true)
         compare(theme.background.border.width, 2)
-        const before = String(theme.background.border.color)
-        const barBefore = String(bar.border.color)
-        const search = findChild(theme.contentItem, "appearanceSearch")
-        search.text = "lula"
-        keyClick(Qt.Key_Return)
-        verify(String(theme.background.border.color) !== before)
-        verify(String(bar.border.color) !== barBefore)
-        search.text = "oráculo"
-        keyClick(Qt.Key_Return)
+        const original = Appearance.DesktopTheme.current
+        try {
+            Appearance.DesktopTheme.current = "oraculo-dark"
+            const before = String(theme.background.border.color)
+            const barBefore = String(bar.strokeColor)
+            Appearance.DesktopTheme.current = "lula-dark"
+            verify(String(theme.background.border.color) !== before)
+            verify(String(bar.strokeColor) !== barBefore)
+            compare(String(bar.strokeColor), Appearance.DesktopTheme.colors.barAccent)
+        } finally {
+            Appearance.DesktopTheme.current = original
+        }
     }
 
     function test_rounded_core_controls_preserve_bounds_and_focus() {
@@ -4921,7 +4924,7 @@ TestCase {
         tryVerify(() => list.itemAtIndex(3) !== null)
         const active = list.itemAtIndex(1)
         const urgent = list.itemAtIndex(3)
-        const marker = list.highlightItem
+        const marker = list.selectionMarker
         const activeLine = findChild(marker, "workspaceActiveLine")
         const urgentLine = findChild(urgent, "workspaceOccupiedLine")
         const activeOccupiedLine = findChild(active, "workspaceOccupiedLine")
@@ -4946,7 +4949,7 @@ TestCase {
         compare(urgent.color, Appearance.DesktopTheme.colors.error)
         mouseWheel(list, list.width / 2, list.height / 2, 0, -120, Qt.NoButton, Qt.NoModifier)
         tryCompare(bar, "activeWorkspace", 3)
-        compare(list.highlightItem, marker)
+        compare(list.selectionMarker, marker)
         tryCompare(marker, "x", list.itemAtIndex(2).x)
         verify(activeLine.visible) // The selected workspace is empty.
         verify(activeOccupiedLine.visible)
@@ -4966,8 +4969,10 @@ TestCase {
         bar.occupiedWorkspaces = [1, 2, 10]
         bar.activeWorkspace = 10
         tryVerify(() => list.itemAtIndex(5) !== null && list.itemAtIndex(5).text === "10")
-        tryVerify(() => !!list.highlightItem && list.highlightItem.x === list.itemAtIndex(5).x)
-        verify(findChild(list.highlightItem, "workspaceActiveLine").visible)
+        tryVerify(() => !!list.selectionMarker && list.selectionMarker.x === list.itemAtIndex(5).x)
+        compare(list.itemAtIndex(1), active)
+        compare(list.selectionMarker, marker)
+        verify(findChild(list.selectionMarker, "workspaceActiveLine").visible)
         verify(!findChild(list.itemAtIndex(5), "workspaceOccupiedLine").visible)
     }
 
@@ -4981,7 +4986,8 @@ TestCase {
         const workspaces = findChild(preview, "workspaces")
         bar.occupiedWorkspaces = [2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 105, 123]
         bar.activeWorkspace = 123
-        tryCompare(workspaces, "currentIndex", workspaces.count - 1)
+        tryVerify(() => workspaces.currentItem?.text === "123")
+        compare(workspaces.currentIndex, workspaces.count - 1)
 
         function fullyVisible(index) {
             const item = workspaces.itemAtIndex(index)
@@ -5035,7 +5041,7 @@ TestCase {
         tryCompare(bar, "activeWorkspace", 3)
         compare(empty.Accessible.checked, true)
         compare(empty.color, bar.activeColor)
-        const compactSelected = findChild(workspaces.highlightItem, "workspaceActiveLine")
+        const compactSelected = findChild(workspaces.selectionMarker, "workspaceActiveLine")
         verify(compactSelected.visible)
         compare(compactSelected.height, 3)
         compare(compactSelected.width, empty.width)
@@ -5084,7 +5090,7 @@ TestCase {
             tryVerify(() => workspaces.itemAtIndex(0) !== null)
             compare(workspaces.itemAtIndex(0).opacity, 1)
             compare(String(findChild(workspaces.itemAtIndex(0), "workspaceOccupiedLine").color), String(bar.emptyColor))
-            compare(String(findChild(workspaces.highlightItem, "workspaceActiveLine").color), String(bar.activeColor))
+            compare(String(findChild(workspaces.selectionMarker, "workspaceActiveLine").color), String(bar.activeColor))
             compare(String(date.color), String(bar.emptyColor))
             compare(String(recording.color), String(awake.indicatorColor))
         }
@@ -5265,8 +5271,8 @@ TestCase {
         tryCompare(workspaces, "count", 6)
         tryCompare(workspaces, "contentX", 0)
         const image = grabImage(preview.contentItem)
-        compare(image.pixel(0, 0), bar.border.color)
-        compare(image.pixel(data.width - 1, 33), bar.border.color)
+        compare(image.pixel(0, 0), bar.strokeColor)
+        compare(image.pixel(data.width - 1, 33), bar.strokeColor)
         compare(image.pixel(0, 34), preview.color)
     }
 }
