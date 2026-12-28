@@ -1,4 +1,34 @@
-# Current task — Restore desktop choices at startup
+# Current task — Refine wallpaper browsing and playback
+
+- **Round** `wallpaper-reliability-and-gallery`
+- **Comparison base** `22b2d3f` on `main`.
+- **Status** Authorized.
+- **Next action** Implement wallpaper confirmation, frame readiness and gallery previews.
+
+## Owner instruction and authorization
+
+> sinto que precisamos polir mais o sistema de wallpapers.
+> Reveja o código por completo e implemente melhorias, leve o tempo que for.
+
+The owner requested a complete review and refinements to the MyArch wallpaper
+system. Standing authorization covers local tests and reversible deployment.
+
+## Plan
+
+Review the active theme collections, gallery, thumbnail producer, validation,
+desktop layers, companions, fullscreen suspension and per-theme preferences.
+Keep the minimal artwork gallery and original media. Improve navigation and
+video previews. Wait for a successfully presented wallpaper before storing a
+new choice. Preserve the previous image or video if a candidate fails and
+keep stale responses from changing newer choices.
+
+Use real video frames to gate transitions and companion visibility. Verify
+failed and stalled media, rapid requests, suspended playback and independent
+outputs. Exercise keyboard and pointer selection, cache invalidation, restart
+and saved choices in isolated tests. Deploy the reviewed runtime and document
+recovery and the measured scope of the changes.
+
+## Previous round — Restore desktop choices at startup
 
 - **Round** `desktop-session-memory`
 - **Comparison base** `f3c556d` on `main`.
