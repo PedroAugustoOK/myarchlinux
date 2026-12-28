@@ -17,7 +17,8 @@ Item {
         : currentFrame?.video ? currentFrame : null)?.player ?? null
     property Frame currentFrame: null
     property Frame pendingFrame: null
-    signal loadFailed(bool video)
+    signal loadFailed(bool video, string media)
+    signal presented(url media)
 
     onSourceChanged: Qt.callLater(stage)
     Connections {
@@ -25,18 +26,19 @@ Item {
         function onAnimationsEnabledChanged() {
             if (!ShellStyle.animationsEnabled && fade.running) {
                 fade.stop()
-                wallpaper.finish()
+                wallpaper.present()
             }
         }
     }
     Component.onCompleted: Qt.callLater(stage)
 
     function stage(): void {
-        if (fade.running)
-            return
         if (pendingFrame && String(pendingFrame.media) === String(source))
             return
+        if (fade.running)
+            fade.stop()
         if (pendingFrame) {
+            loadDeadline.stop()
             pendingFrame.release()
             pendingFrame = null
         }
@@ -47,26 +49,46 @@ Item {
         frame.z = 1
         frame.media = source
         frame.enabledMedia = true
+        loadDeadline.restart()
         Qt.callLater(present)
     }
 
     function present(): void {
         const frame = pendingFrame
-        if (!frame || String(frame.media) !== String(source) || fade.running)
+        if (!frame)
             return
         if (frame.failed) {
-            const video = frame.video
-            pendingFrame = null
-            frame.release()
-            loadFailed(video)
-        } else if (frame.ready && (!currentFrame || transitionDuration <= 0 || !ShellStyle.animationsEnabled)) {
-            finish()
-        } else if (frame.ready) {
-            fade.start()
+            rejectPending()
+        } else if (frame.ready && !fade.running && String(frame.media) === String(source)) {
+            loadDeadline.stop()
+            if (!currentFrame || transitionDuration <= 0 || !ShellStyle.animationsEnabled)
+                finish()
+            else
+                fade.start()
         }
     }
 
+    function rejectPending(): void {
+        const frame = pendingFrame
+        if (!frame)
+            return
+        loadDeadline.stop()
+        fade.stop()
+        const media = String(frame.media)
+        const isVideo = frame.video
+        pendingFrame = null
+        frame.release()
+        if (media === String(source))
+            loadFailed(isVideo, media)
+        else
+            Qt.callLater(stage)
+    }
+
     function finish(): void {
+        if (!pendingFrame || String(pendingFrame.media) !== String(source)) {
+            stage()
+            return
+        }
         const previous = currentFrame
         currentFrame = pendingFrame
         pendingFrame = null
@@ -74,8 +96,15 @@ Item {
         if (previous)
             previous.release()
         currentFrame.z = 0
+        presented(displayedSource)
         if (String(displayedSource) !== String(source))
             Qt.callLater(stage)
+    }
+
+    Timer {
+        id: loadDeadline
+        interval: 10000
+        onTriggered: wallpaper.rejectPending()
     }
 
     NumberAnimation {
@@ -100,10 +129,10 @@ Item {
         readonly property bool video: /\.(mp4|m4v|mov|webm|mkv|avi)$/i.test(String(media))
         readonly property alias player: videoLoader
         readonly property bool ready: enabledMedia && (String(media) === "" || (video
-            ? (videoLoader.item?.started ?? false) && (videoLoader.item?.hasVideo ?? false) && videoLoader.item.error === 0
+            ? (videoLoader.item?.frameReady ?? false)
             : image.status === Image.Ready))
         readonly property bool failed: enabledMedia && (video
-            ? videoLoader.status === Loader.Error || (videoLoader.item?.error ?? 0) !== 0
+            ? videoLoader.status === Loader.Error || (videoLoader.item?.failed ?? false)
             : image.status === Image.Error)
 
         anchors.fill: parent
@@ -113,7 +142,7 @@ Item {
         onReadyChanged: Qt.callLater(wallpaper.present)
         onFailedChanged: {
             if (failed && frame === wallpaper.currentFrame)
-                wallpaper.loadFailed(video)
+                wallpaper.loadFailed(video, String(media))
             else
                 Qt.callLater(wallpaper.present)
         }
@@ -145,8 +174,9 @@ Item {
             onLoaded: {
                 item.wallpaperSource = Qt.binding(() => frame.media)
                 item.suspended = Qt.binding(() => wallpaper.suspendVideo)
-                item.audible = Qt.binding(() => wallpaper.allowAudio
-                    && frame === (wallpaper.transitioning ? wallpaper.pendingFrame : wallpaper.currentFrame))
+                item.prepareWhileSuspended = true
+                item.audible = Qt.binding(() => wallpaper.allowAudio && !wallpaper.transitioning
+                    && frame === wallpaper.currentFrame)
             }
         }
     }

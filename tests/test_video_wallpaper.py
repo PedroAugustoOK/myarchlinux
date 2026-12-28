@@ -24,6 +24,9 @@ class VideoWallpaperTest(unittest.TestCase):
                                      "-y", str(video)], check=False, capture_output=True, text=True, timeout=20)
             if result.returncode:
                 self.fail(result.stderr)
+            audio_only = root / "audio-only.m4v"
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
+                            "-t", "1", "-c:a", "aac", "-f", "mp4", str(audio_only)], check=True, timeout=15)
             test = Template('''import QtQuick
 import QtTest
 import QtMultimedia
@@ -55,6 +58,35 @@ TestCase {
         tryCompare(picker, "opened", false, 10000)
         compare(requested, valid)
     }
+    function test_desktop_confirmation() {
+        const valid = "$video"
+        const gallery = createTemporaryObject(Qt.createComponent("$picker"), root, {
+            parent: root, fontFamily: "sans", iconFamily: "sans", confirmOnDesktop: true,
+            entries: [{key: valid, name: "video", source: valid, video: true}]
+        })
+        verify(gallery)
+        let requested = "", cancelled = ""
+        gallery.wallpaperRequested.connect(source => requested = String(source))
+        gallery.wallpaperCancelled.connect(source => cancelled = String(source))
+        gallery.open()
+        tryCompare(gallery, "opened", true)
+        gallery.activateSelection()
+        compare(requested, valid)
+        compare(gallery.opened, true)
+        gallery.confirmPresentation("$missing", true)
+        compare(gallery.opened, true)
+        gallery.confirmPresentation(valid, false)
+        compare(gallery.opened, true)
+        gallery.activateSelection()
+        gallery.close()
+        tryCompare(gallery, "opened", false)
+        compare(cancelled, valid)
+        gallery.open()
+        tryCompare(gallery, "opened", true)
+        gallery.activateSelection()
+        gallery.confirmPresentation(valid, true)
+        tryCompare(gallery, "opened", false)
+    }
     function test_looping_playback() {
         const c = Qt.createComponent("$player")
         compare(c.status, Component.Ready, c.errorString())
@@ -75,6 +107,25 @@ TestCase {
         let finished = false
         video.finished.connect(() => finished = true)
         tryVerify(() => finished, 10000)
+    }
+    function test_first_frame_while_suspended() {
+        const c = Qt.createComponent("$player")
+        const video = createTemporaryObject(c, root, {
+            wallpaperSource: "$video", suspended: true, prepareWhileSuspended: true
+        })
+        verify(video)
+        tryCompare(video, "frameReady", true, 5000)
+        tryCompare(video, "playbackState", MediaPlayer.PausedState)
+        verify(video.muted)
+        video.suspended = false
+        tryCompare(video, "playbackState", MediaPlayer.PlayingState)
+    }
+    function test_audio_only_is_rejected() {
+        const c = Qt.createComponent("$player")
+        const video = createTemporaryObject(c, root, {wallpaperSource: "$audio_only"})
+        verify(video)
+        tryCompare(video, "failed", true, 5000)
+        compare(video.frameReady, false)
     }
     function test_video_transition() {
         const c = Qt.createComponent("$transition")
@@ -100,7 +151,8 @@ TestCase {
     }
 }
 ''').substitute(shell=LAB.as_uri(), video=video.as_uri(), missing=(root / "missing.mp4").as_uri(),
-                   player=(LAB / "VideoWallpaper.qml").as_uri(),
+                   player=(LAB / "VideoWallpaper.qml").as_uri(), audio_only=audio_only.as_uri(),
+                   picker=(LAB / "WallpaperPicker.qml").as_uri(),
                    transition=(LAB / "WallpaperTransition.qml").as_uri(),
                    still=(LAB.parent / "preview/wallpapers/synthetic-1.png").as_uri())
             (root / "tst_video.qml").write_text(test)

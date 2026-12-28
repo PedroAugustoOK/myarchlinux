@@ -3163,6 +3163,10 @@ TestCase {
         compare(wallGallery.count, 6)
         verify(!findChild(wallpapers.contentItem, "appearanceSearch").visible)
         tryCompare(wallGallery, "activeFocus", true)
+        keyClick(Qt.Key_End)
+        compare(wallpapers.selectionIndex, 5)
+        keyClick(Qt.Key_Home)
+        compare(wallpapers.selectionIndex, 0)
         keyClick(Qt.Key_Right)
         tryCompare(wallpapers, "selectionReady", true)
         const source = wallpapers.choice.source
@@ -3212,6 +3216,8 @@ TestCase {
         })
         const shown = () => String(surface.displayedSource)
         tryVerify(() => shown() === String(sources[0]))
+        const presented = []
+        surface.presented.connect(source => presented.push(String(source)))
         surface.source = sources[1]
         tryCompare(surface, "transitioning", true)
         compare(shown(), String(sources[0]))
@@ -3219,6 +3225,7 @@ TestCase {
         surface.source = sources[2]
         surface.source = sources[3]
         tryVerify(() => shown() === String(sources[3]))
+        compare(presented, [String(sources[3])])
         verify(!surface.transitioning)
         compare(surface.pendingFrame, null)
 
@@ -3294,10 +3301,10 @@ TestCase {
         picker.directoryBackground = Qt.resolvedUrl("../appearance/themes/veredas-light/backgrounds/")
         preview.togglePanel("wallpapers")
         tryCompare(picker, "opened", true)
-        tryVerify(() => picker.directoryEntries.length === 3)
-        compare(picker.directoryEntries.map(entry => entry.name).sort(), ["1-dawn.png", "2-matcha.png", "3-vereda.png"])
+        tryVerify(() => picker.collectionEntries.length === 3)
+        compare(picker.collectionEntries.map(entry => entry.name).sort(), ["1-dawn.png", "2-matcha.png", "3-vereda.png"])
         picker.directoryBackground = Qt.resolvedUrl("../../no-such-collection/")
-        tryCompare(picker, "directoryEntries", [])
+        tryCompare(picker, "collectionEntries", [])
     }
 
     function test_monitors(data) {

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Find outputs covered by a true fullscreen window without changing Hyprland."""
 import json
 import subprocess
@@ -6,7 +5,7 @@ import subprocess
 
 def covered_outputs(monitors, clients):
     if not isinstance(monitors, list) or not isinstance(clients, list):
-        raise ValueError("Invalid compositor state")
+        raise ValueError("Invalid compositor state")  # noqa: TRY004 - Treat malformed payloads as JSON validation errors.
     output = {}
     active = {}
     for monitor in monitors:
@@ -22,7 +21,7 @@ def covered_outputs(monitors, clients):
         output[name] = False
         active[identifier] = (name, workspace_ids)
     for client in clients:
-        if not isinstance(client, dict) or client.get("mapped") is False:
+        if not isinstance(client, dict) or client.get("mapped") is False or client.get("hidden") is True:
             continue
         identifier, mode = client.get("monitor"), client.get("fullscreen")
         workspace = client.get("workspace") or {}
@@ -41,8 +40,9 @@ def main():
                                                      stderr=subprocess.DEVNULL, timeout=3))
         print(json.dumps(covered_outputs(monitors, clients)))
     except (OSError, ValueError, subprocess.SubprocessError):
-        print("{}")
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

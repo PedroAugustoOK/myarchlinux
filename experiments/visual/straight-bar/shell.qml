@@ -35,33 +35,124 @@ ShellRoot {
         .split("/").slice(0, -1).map(encodeURIComponent).join("/") + "/preview/wallpapers/"
     property url selectedWallpaper: ""
     readonly property url desktopWallpaper: String(selectedWallpaper).startsWith("file:") ? selectedWallpaper : ""
-    readonly property bool wallpaperIsVideo: /\.(mp4|m4v|mov|webm|mkv|avi)$/i.test(String(desktopWallpaper))
+    property var wallpaperRequest: null
+    property url requestedWallpaper: ""
+    property bool usingWallpaperFallback: false
+    property url wallpaperFallback: ""
+    readonly property url wallpaperSource: wallpaperRequest ? requestedWallpaper
+        : (usingWallpaperFallback ? wallpaperFallback : desktopWallpaper)
+    readonly property bool wallpaperIsVideo: isWallpaperVideo(wallpaperSource)
+    readonly property var primaryWallpaper: Array.from(wallpaperOutputs.instances)
+        .find(output => output.modelData === shell.barScreen) ?? null
     property url wallpaperLoop: ""
     property url wallpaperIntro: ""
+    property var wallpaperIntroOutputs: ({})
     property bool wallpaperInitialLoading: true
-    readonly property url wallpaperMotion: String(wallpaperIntro) !== "" ? wallpaperIntro : wallpaperIsVideo ? desktopWallpaper
-        : powerService.info.source === "battery" ? "" : wallpaperLoop
-    readonly property bool wallpaperMotionActive: String(wallpaperMotion) !== ""
-    onWallpaperMotionChanged: {
-        if (wallpaperMotionActive) wallpaperContextTimer.restart()
-        else wallpaperFullscreenOutputs = ({})
-    }
+    readonly property url allowedWallpaperLoop: powerService.info.source === "battery" ? "" : wallpaperLoop
+    readonly property bool wallpaperMotionActive: wallpaperIsVideo || isWallpaperVideo(desktopWallpaper)
+        || String(wallpaperIntro) !== "" || String(allowedWallpaperLoop) !== ""
     property string wallpaperVideoError: ""
     property var wallpaperFullscreenOutputs: ({})
-    onSelectedWallpaperChanged: {
+
+    function isWallpaperVideo(source: url): bool {
+        return /\.(mp4|m4v|mov|webm|mkv|avi)$/i.test(String(source))
+    }
+
+    function requestWallpaper(source: url, picker: var): void {
+        if (!String(source).startsWith("file:///") || !desktopSettings.item) {
+            wallpaperVideoError = qsTr("Não foi possível abrir o papel de parede.")
+            picker?.confirmPresentation(picker.applyingSelection, false)
+            return
+        }
         wallpaperVideoError = ""
-        wallpaperIntro = ""
-        wallpaperLoop = ""
-        if (wallpaperIsVideo) wallpaperContextTimer.restart()
-        else {
-            wallpaperFullscreenOutputs = ({})
-            wallpaperLoopProcess.nextIntro = !wallpaperInitialLoading
-            Qt.callLater(() => shell.refreshWallpaperLoop())
+        requestedWallpaper = source
+        wallpaperRequest = { source: String(requestedWallpaper), theme: DesktopTheme.current, picker }
+        wallpaperApplyTimeout.restart()
+        Qt.callLater(confirmWallpaper)
+    }
+
+    function confirmWallpaper(): void {
+        const request = wallpaperRequest
+        if (!request || request.theme !== DesktopTheme.current || !primaryWallpaper
+                || String(primaryWallpaper.displayedSource) !== String(request.source))
+            return
+        wallpaperApplyTimeout.stop()
+        selectedWallpaper = requestedWallpaper
+        usingWallpaperFallback = false
+        const settings = desktopSettings.item
+        settings.setValue("wallpaper", String(request.source))
+        settings.setValue("wallpapers/" + request.theme, String(request.source))
+        settings.sync()
+        wallpaperRequest = null
+        request.picker?.confirmPresentation(request.source, true)
+    }
+
+    function cancelWallpaper(): void {
+        const request = wallpaperRequest
+        if (!request)
+            return
+        wallpaperApplyTimeout.stop()
+        wallpaperRequest = null
+        request.picker?.confirmPresentation(request.source, false)
+    }
+
+    function wallpaperFailed(output: var, video: bool, source: string): void {
+        if (output !== primaryWallpaper || source !== String(wallpaperSource))
+            return
+        wallpaperVideoError = video ? qsTr("Não foi possível reproduzir o vídeo.") : qsTr("Não foi possível abrir a imagem.")
+        if (wallpaperRequest) {
+            cancelWallpaper()
+        } else if (!String(output.displayedSource) || String(output.displayedSource) === String(source)) {
+            const first = DesktopTheme.directoryThemes.find(theme => theme.id === DesktopTheme.current)?.firstBackground ?? ""
+            wallpaperFallback = !usingWallpaperFallback && String(first) !== String(source) ? first : ""
+            usingWallpaperFallback = true
         }
     }
-    onWallpaperLoopChanged: {
-        if (wallpaperMotionActive) wallpaperContextTimer.restart()
+
+    Timer {
+        id: wallpaperApplyTimeout
+        interval: 12000
+        onTriggered: {
+            shell.wallpaperVideoError = qsTr("O papel de parede demorou para carregar.")
+            shell.cancelWallpaper()
+        }
+    }
+
+    onPrimaryWallpaperChanged: Qt.callLater(confirmWallpaper)
+    onWallpaperMotionActiveChanged: {
+        if (wallpaperMotionActive) scheduleWallpaperContext()
         else wallpaperFullscreenOutputs = ({})
+    }
+    onSelectedWallpaperChanged: {
+        wallpaperVideoError = ""
+        usingWallpaperFallback = false
+        wallpaperIntro = ""
+        wallpaperIntroOutputs = ({})
+        wallpaperLoop = ""
+        ++wallpaperLoopProcess.generation
+        wallpaperLoopProcess.nextIntro = !wallpaperInitialLoading
+        Qt.callLater(refreshWallpaperLoop)
+    }
+
+    function finishWallpaperIntro(name: string): void {
+        if (!wallpaperIntroOutputs[name])
+            return
+        const remaining = Object.assign({}, wallpaperIntroOutputs)
+        delete remaining[name]
+        wallpaperIntroOutputs = remaining
+        if (!Object.keys(remaining).length)
+            wallpaperIntro = ""
+    }
+
+    Connections {
+        target: Quickshell
+        function onScreensChanged() {
+            const names = Array.from(Quickshell.screens).map(screen => screen.name)
+            for (const name of Object.keys(shell.wallpaperIntroOutputs)) {
+                if (!names.includes(name))
+                    shell.finishWallpaperIntro(name)
+            }
+        }
     }
 
     function refreshWallpaperLoop(): void {
@@ -69,8 +160,9 @@ ShellRoot {
             wallpaperLoopProcess.pending = true
             return
         }
-        if (!String(desktopWallpaper).startsWith("file:") || wallpaperIsVideo) return
+        if (!String(desktopWallpaper).startsWith("file:") || isWallpaperVideo(desktopWallpaper)) return
         wallpaperLoopProcess.requested = String(desktopWallpaper)
+        wallpaperLoopProcess.requestGeneration = wallpaperLoopProcess.generation
         wallpaperLoopProcess.requestedIntro = wallpaperLoopProcess.nextIntro
         wallpaperLoopProcess.nextIntro = false
         wallpaperLoopProcess.command = ["/usr/bin/python3", Quickshell.shellDir + "/wallpaper_companion.py", wallpaperLoopProcess.requested]
@@ -83,13 +175,20 @@ ShellRoot {
         property bool pending: false
         property bool nextIntro: false
         property bool requestedIntro: false
+        property int generation: 0
+        property int requestGeneration: 0
         stdout: StdioCollector { id: wallpaperLoopReply }
         onExited: (code, status) => {
-            if (code === 0 && status === 0 && requested === String(shell.desktopWallpaper)) {
+            if (code === 0 && status === 0 && requestGeneration === generation) {
                 try {
                     const result = JSON.parse(wallpaperLoopReply.text)
-                    if (result.source === requested && requestedIntro && result.intro)
+                    if (result.source === requested && requestedIntro && result.intro && Quickshell.screens.length) {
+                        const screens = ({})
+                        for (const screen of Quickshell.screens)
+                            screens[screen.name] = true
+                        shell.wallpaperIntroOutputs = screens
                         shell.wallpaperIntro = result.intro
+                    }
                     shell.wallpaperLoop = result.source === requested ? result.loop : ""
                 } catch (error) { shell.wallpaperLoop = "" }
             }
@@ -150,8 +249,9 @@ ShellRoot {
             if (["monitoradded", "monitorremoved"].includes(event.name)) outputsChangedTimer.restart()
             if (["fullscreen", "activewindow", "activewindowv2", "focusedmon", "focusedmonv2", "workspace", "workspacev2", "closewindow", "movewindowv2"].includes(event.name) && shell.notificationsEnabled)
                 notificationContextTimer.restart()
-            if (["fullscreen", "activewindow", "activewindowv2", "focusedmon", "focusedmonv2", "workspace", "workspacev2", "closewindow", "movewindowv2", "monitoradded", "monitorremoved"].includes(event.name) && shell.wallpaperMotionActive)
-                wallpaperContextTimer.restart()
+            if (shell.wallpaperMotionActive && ["fullscreen", "activewindow", "activewindowv2", "focusedmon", "focusedmonv2",
+                    "workspace", "workspacev2", "activespecial", "closewindow", "movewindowv2", "monitoradded", "monitorremoved"].includes(event.name))
+                shell.scheduleWallpaperContext()
             if (event.name === "configreloaded") {
                 shell.refreshWindowDesign()
                 if (shell.desktopAppearance && desktopSettings.item)
@@ -204,6 +304,11 @@ ShellRoot {
         }
     }
 
+    function scheduleWallpaperContext(): void {
+        if (!wallpaperContextTimer.running)
+            wallpaperContextTimer.start()
+    }
+
     Timer {
         id: wallpaperContextTimer
         interval: 80
@@ -225,11 +330,11 @@ ShellRoot {
             }
             if (code === 0 && status === 0) {
                 try { shell.wallpaperFullscreenOutputs = JSON.parse(wallpaperContextReply.text) }
-                catch (error) { shell.wallpaperFullscreenOutputs = ({}) }
+                catch (error) {}
             }
             if (pending) {
                 pending = false
-                wallpaperContextTimer.restart()
+                shell.scheduleWallpaperContext()
             }
         }
     }
@@ -375,6 +480,7 @@ ShellRoot {
     function applyTheme(name: string): void {
         if (!desktopAppearance || !DesktopTheme.palettes[name])
             return
+        cancelWallpaper()
         requestedTheme = name
         if (themeProcess.running)
             return
@@ -396,6 +502,7 @@ ShellRoot {
         }
         if (code === 0 && status === 0) {
             if (finished !== persistedTheme) {
+                cancelWallpaper()
                 const settings = desktopSettings.item
                 if (/^[A-Za-z0-9_][A-Za-z0-9._+-]{0,63}$/.test(persistedTheme))
                     settings.setValue("wallpapers/" + persistedTheme, String(selectedWallpaper))
@@ -467,14 +574,17 @@ ShellRoot {
             }
             if (initializing) {
                 initializing = false
-                const storedTheme = desktopSettings.item.value("theme", "oraculo-dark")
+                const settings = desktopSettings.item
+                const storedTheme = settings.value("theme", "oraculo-dark")
                 shell.persistedTheme = storedTheme
                 const validTheme = !!DesktopTheme.palettes[storedTheme]
                 DesktopTheme.current = validTheme ? storedTheme : "oraculo-dark"
                 if (!validTheme) {
                     shell.themeCatalogError = ""
                 }
-                shell.selectedWallpaper = desktopSettings.item.value("wallpaper", "")
+                const first = DesktopTheme.directoryThemes.find(theme => theme.id === storedTheme)?.firstBackground ?? ""
+                const remembered = validTheme ? settings.value("wallpapers/" + storedTheme, first) : first
+                shell.selectedWallpaper = settings.value("wallpaper", remembered)
                 shell.wallpaperInitialLoading = false
                 Qt.callLater(() => shell.applyTheme(DesktopTheme.current))
             }
@@ -498,7 +608,6 @@ ShellRoot {
                 Qt.callLater(() => motionProcess.synchronize())
                 if (Quickshell.env("MYARCH_NOTIFICATIONS") === "disabled" && value("nativeNotifications", false))
                     notificationGate.running = true
-                shell.selectedWallpaper = value("wallpaper", "")
                 directoryThemeCatalog.initializing = true
                 directoryThemeCatalog.running = true
             }
@@ -513,9 +622,16 @@ ShellRoot {
             id: backgroundWindow
 
             required property ShellScreen modelData
-            readonly property var videoLoader: shell.wallpaperIsVideo ? artwork.videoLoader : wallpaperVideo
+            readonly property url displayedSource: artwork.displayedSource
+            readonly property var videoLoader: artwork.videoLoader ?? wallpaperVideo
             readonly property bool suspendVideo: !modelData || powerService.showing
                 || !!shell.wallpaperFullscreenOutputs[modelData.name]
+            readonly property bool intro: !!modelData && !!shell.wallpaperIntroOutputs[modelData.name]
+            readonly property url companionSource: shell.usingWallpaperFallback || shell.isWallpaperVideo(shell.desktopWallpaper)
+                || String(displayedSource) !== String(shell.desktopWallpaper)
+                ? "" : intro ? shell.wallpaperIntro : shell.allowedWallpaperLoop
+            property url failedCompanion: ""
+            onCompanionSourceChanged: if (String(companionSource) !== "") failedCompanion = ""
 
             screen: modelData
             anchors {
@@ -534,35 +650,49 @@ ShellRoot {
             WallpaperTransition {
                 id: artwork
                 anchors.fill: parent
-                source: shell.desktopWallpaper
+                source: shell.wallpaperSource
                 backgroundColor: DesktopTheme.colors.desktop
                 pixelRatio: backgroundWindow.devicePixelRatio
                 allowAudio: backgroundWindow.modelData === Quickshell.screens[0]
                 suspendVideo: backgroundWindow.suspendVideo
-                onLoadFailed: video => shell.wallpaperVideoError = video ? qsTr("Não foi possível reproduzir o vídeo.")
-                    : qsTr("Não foi possível abrir a imagem.")
+                onLoadFailed: (video, media) => shell.wallpaperFailed(backgroundWindow, video, media)
+                onPresented: if (backgroundWindow === shell.primaryWallpaper) shell.confirmWallpaper()
             }
 
             Loader {
                 id: wallpaperVideo
                 anchors.fill: parent
-                active: shell.wallpaperMotionActive && !shell.wallpaperIsVideo
-                opacity: (item?.hasVideo ?? false) && (item?.error ?? 1) === 0 ? 1 : 0
+                active: String(backgroundWindow.companionSource) !== ""
+                        && String(backgroundWindow.companionSource) !== String(backgroundWindow.failedCompanion)
+                opacity: !item?.frameReady ? 0 : artwork.transitioning ? 1 - artwork.pendingFrame.opacity : 1
+                Behavior on opacity {
+                    enabled: ShellStyle.animationsEnabled && wallpaperVideo.active && !artwork.transitioning
+                    NumberAnimation { duration: 180; easing.type: Easing.OutQuad }
+                }
                 source: active ? Qt.resolvedUrl("VideoWallpaper.qml") : ""
                 onLoaded: {
-                    item.oneShot = Qt.binding(() => String(shell.wallpaperIntro) !== "")
+                    item.oneShot = Qt.binding(() => backgroundWindow.intro)
                     item.suspended = Qt.binding(() => backgroundWindow.suspendVideo)
-                    item.wallpaperSource = Qt.binding(() => shell.wallpaperMotion)
+                    item.wallpaperSource = Qt.binding(() => backgroundWindow.companionSource)
                 }
-                onStatusChanged: if (status === Loader.Error)
-                    shell.wallpaperVideoError = qsTr("Reprodução de vídeo indisponível.")
+                function failCompanion(source: string): void {
+                    if (source !== String(backgroundWindow.companionSource))
+                        return
+                    if (backgroundWindow === shell.primaryWallpaper)
+                        shell.wallpaperVideoError = qsTr("Não foi possível reproduzir a animação do papel de parede.")
+                    backgroundWindow.failedCompanion = source
+                    if (backgroundWindow.intro)
+                        shell.finishWallpaperIntro(backgroundWindow.modelData.name)
+                }
+                onStatusChanged: if (status === Loader.Error) Qt.callLater(failCompanion, String(backgroundWindow.companionSource))
                 Connections {
                     target: wallpaperVideo.item
-                    ignoreUnknownSignals: true
-                    function onPlaybackError(message) { shell.wallpaperVideoError = qsTr("Não foi possível reproduzir o vídeo.") }
+                    function onPlaybackError(message) {
+                        Qt.callLater(wallpaperVideo.failCompanion, String(wallpaperVideo.item.wallpaperSource))
+                    }
                     function onFinished() {
-                        if (wallpaperVideo.item && String(wallpaperVideo.item.wallpaperSource) === String(shell.wallpaperIntro))
-                            shell.wallpaperIntro = ""
+                        if (backgroundWindow.intro)
+                            shell.finishWallpaperIntro(backgroundWindow.modelData.name)
                     }
                 }
             }
@@ -1738,6 +1868,7 @@ ShellRoot {
                     id: wallpaperPanel
                     parent: wallpapers.contentItem
                     themeCollection: true
+                    confirmOnDesktop: true
                     wallpaperPreviews: wallpaperCache.thumbnails
                     themeId: DesktopTheme.current
                     artworkDirectory: shell.appearanceArtwork
@@ -1745,15 +1876,14 @@ ShellRoot {
                     height: parent.height
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
-                    wallpaper: shell.desktopWallpaper
+                    wallpaper: shell.usingWallpaperFallback ? shell.primaryWallpaper?.displayedSource ?? "" : shell.desktopWallpaper
                     playbackError: shell.wallpaperVideoError
                     directoryBackground: DesktopTheme.names.find(entry => entry.key === DesktopTheme.current)?.backgroundDir ?? ""
                     directoryTheme: DesktopTheme.directoryThemes.some(entry => entry.id === DesktopTheme.current)
-                    onWallpaperRequested: source => {
-                        shell.selectedWallpaper = source
-                        desktopSettings.item.setValue("wallpaper", String(source))
-                        desktopSettings.item.setValue("wallpapers/" + DesktopTheme.current, String(source))
-                        desktopSettings.item.sync()
+                    onWallpaperRequested: source => shell.requestWallpaper(source, wallpaperPanel)
+                    onWallpaperCancelled: source => {
+                        if (shell.wallpaperRequest?.picker === wallpaperPanel && String(shell.wallpaperRequest.source) === String(source))
+                            shell.cancelWallpaper()
                     }
                 }
             }

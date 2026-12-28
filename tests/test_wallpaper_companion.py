@@ -1,8 +1,8 @@
 """Match image loops without rewriting user files or following loop symlinks."""
 import importlib.util
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 PATH = Path(__file__).resolve().parents[1] / "experiments/visual/straight-bar/wallpaper_companion.py"
 spec = importlib.util.spec_from_file_location("wallpaper_companion", PATH)
@@ -30,10 +30,12 @@ class WallpaperCompanionTest(unittest.TestCase):
             self.assertEqual(module.find_loop(image.as_uri()), "")
             intros = root / "intros"
             intros.mkdir()
-            intro = intros / "name with space.webm"
+            intro = intros / "name with space.WEBM"
             intro.touch()
             self.assertEqual(module.find_companion(image.as_uri(), "intros"), intro.as_uri())
             self.assertEqual(module.find_companion(image.as_uri(), "../intros"), "")
+            image.unlink()
+            self.assertEqual(module.find_companion(image.as_uri(), "intros"), "")
 
 
 if __name__ == "__main__":

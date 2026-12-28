@@ -69,17 +69,22 @@ Videos (MP4, M4V, MOV, WebM, MKV and AVI, as supported by the installed Qt
 multimedia backend) play in a loop on each output, with audio enabled only on
 the first output. Picker previews are muted. Video pauses on an output when a
 true fullscreen window covers its active workspace or the MyArch screensaver is
-active, and resumes when uncovered. The picker validates a
-video before applying it. Qt 6 Multimedia and its FFmpeg backend are required;
-if unavailable or decoding fails, the desktop falls back to the theme color and
-reports an error. A still image also uses a matching `loops/<same-name>.<video-extension>`
+active, and resumes when uncovered. A selected video first decodes a frame
+with audio muted, including when its output is covered. Playback stays paused
+on that output until it is uncovered. Qt 6 Multimedia and its FFmpeg backend
+are required. A failed candidate keeps the previously displayed wallpaper.
+When a wallpaper saved in an earlier session fails at startup, the desktop
+tries the theme's first background and then its solid color. A still image
+also uses a matching `loops/<same-name>.<video-extension>`
 video when present and the machine is not on battery; that loop is muted and
 the still remains the saved wallpaper. A matching `intros/<same-name>.<video-extension>`
-plays once when a still is selected, then hands off to its loop or still; it is
-silent and is not replayed on a shell reload. The MyArch crossfade covers
-changes between selected wallpaper files. Companion playback retains its
-existing intro and loop timing. Login intros and coverage by ordinary windows
-or external lock screens remain open. Video playback can consume more power.
+plays silently once when a still is selected. Each output hands off to its
+loop or still when its own intro ends. Companion video becomes visible after
+its first decoded frame. Shell reloads restore the still and its eligible loop.
+The fullscreen monitor checks follow the active workspaces and preserve the
+last observed coverage during a transient query failure.
+[Qt VideoOutput](https://doc.qt.io/qt-6/qml-qtmultimedia-videooutput.html) ·
+[Qt video sink](https://doc.qt.io/qt-6/qvideosink.html)
 
 A theme's `foot.ini` may override validated Foot color keys only; other options,
 including commands, are ignored. If no theme Foot file exists, a user
@@ -151,24 +156,30 @@ for personal images. For example, create
 BMP images or supported videos there; open the wallpaper picker for Oráculo
 in dark mode to see them. The collection directories and original files
 remain user-managed. Reopen the picker after creating a previously absent folder.
-The revised gallery displays artwork without filenames, search, folder browsing
-or an Apply button. Select an image or video with the pointer, or use the arrow
-keys and Enter; selection applies after the file is validated. Loading failures
-are reported in the picker. Add personal files through the collection directory.
+The gallery shows artwork and a play marker on video tiles. Select a tile with
+the pointer or use the arrow keys and Enter. Home and End jump to the first
+and last tiles. Reopening the gallery reveals the current selection. It stays
+open while presenting a new wallpaper, closes when the selection succeeds and
+shows an error if the desktop cannot load it. Escape cancels a pending change.
+Add personal files through the collection directory.
 The live picker prepares the active theme's first six previews in the
 background and prioritizes the selection and visible rows while open.
-ImageMagick creates previews up to 480 pixels in either dimension. The
+ImageMagick creates image previews, and FFmpeg extracts a video frame for each
+video preview. Both fit within 480 pixels in either dimension. The
 cache in `${XDG_CACHE_HOME:-$HOME/.cache}/myarchlinux/wallpaper-thumbnails/`
 keeps up to 256 previews and 64 MiB, keyed by the original file's
-metadata. The picker can use Qt to load originals if a preview is
-unavailable. It validates and applies the original file.
-[Qt Quick image loading](https://doc.qt.io/qt-6/qml-qtquick-image.html#sourceSize-prop)
+metadata. If thumbnailing is unavailable, still tiles can use the original with
+Qt's size limit. Video tiles keep their play marker. The desktop stages the
+original file directly when the user selects a tile.
+[Qt Quick image loading](https://doc.qt.io/qt-6/qml-qtquick-image.html#sourceSize-prop) ·
+[FFmpeg](https://ffmpeg.org/ffmpeg.html)
 
 Each output keeps its previous wallpaper visible while the selected
 image or video loads. The incoming wallpaper blends in over 280 ms,
-and the previous layer is released after the blend. Rapid selections
-converge on the latest choice. A failed load keeps the previous
-wallpaper visible and reports the error in the picker.
+and the previous layer is released after the blend. A superseding choice
+cancels the unfinished transition. The primary output confirms presentation
+before the selection is saved for the active theme. Each output retains the
+previous picture if its new file fails to load.
 
 Both appearance pickers use matching width and content-sized rows; larger
 collections scroll. In the theme search field, unmodified arrow keys navigate

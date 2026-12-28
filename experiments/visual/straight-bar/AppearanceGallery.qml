@@ -29,7 +29,7 @@ Popup {
     readonly property int baseSpacing: ShellStyle.inlineGap
     readonly property int themeCellHeight: Math.max(62, Math.floor(Math.floor((width - 2 * basePadding) / columns) * 0.65) + 23)
     readonly property int preferredHeight: 2 * basePadding + headerHeight + baseSpacing
-        + visibleRows * themeCellHeight + (statusText !== "" ? 20 : 0)
+        + visibleRows * themeCellHeight + (!wallpaperMode && statusText !== "" ? 20 : 0)
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color frameColor: DesktopTheme.colors.frame
     readonly property color secondary: DesktopTheme.colors.muted
@@ -55,7 +55,13 @@ Popup {
     focus: true
 
     onAboutToShow: resetSearch()
-    onOpened: wallpaperMode ? gallery.forceActiveFocus() : search.forceActiveFocus()
+    onOpened: {
+        if (wallpaperMode)
+            gallery.forceActiveFocus()
+        else
+            search.forceActiveFocus()
+        Qt.callLater(gallery.revealSelection)
+    }
     onChoicesChanged: {
         if (!choices.some(item => item.key === selectedKey))
             selectAppliedOrFirst()
@@ -195,7 +201,15 @@ Popup {
                 keyNavigationEnabled: false
                 Accessible.role: Accessible.List
                 Accessible.name: panel.wallpaperMode ? qsTr("Papéis de parede") : qsTr("Temas")
-                Keys.onPressed: event => panel.navigate(event)
+                Keys.onPressed: event => {
+                    if (panel.wallpaperMode && count && event.modifiers === Qt.NoModifier
+                            && (event.key === Qt.Key_Home || event.key === Qt.Key_End)) {
+                        panel.selectedKey = panel.choices[event.key === Qt.Key_Home ? 0 : count - 1].key
+                        event.accepted = true
+                    } else {
+                        panel.navigate(event)
+                    }
+                }
                 Keys.onReturnPressed: panel.activateSelection()
                 Keys.onEnterPressed: panel.activateSelection()
                 Keys.onSpacePressed: panel.activateSelection()
@@ -259,9 +273,9 @@ Popup {
                                 anchors.margins: card.artworkInset
                                 anchors.bottomMargin: panel.wallpaperMode ? card.artworkInset : 23
                                 visible: panel.wallpaperMode || !!tile.modelData.preview
-                                source: tile.modelData.directory || tile.modelData.video ? ""
+                                source: tile.modelData.directory ? ""
                                     : !panel.wallpaperMode ? (tile.modelData.preview ?? "")
-                                    : panel.wallpaperPreviews === null ? tile.modelData.source
+                                    : panel.wallpaperPreviews === null ? (tile.modelData.video ? "" : tile.modelData.source)
                                     : panel.wallpaperPreviews[tile.modelData.previewKey] ?? ""
                                 sourceSize.width: 380
                                 sourceSize.height: panel.wallpaperMode ? 380 : 0
@@ -279,12 +293,22 @@ Popup {
                                 font.pixelSize: 24
                             }
 
-                            Text {
-                                anchors.centerIn: parent
+                            Rectangle {
+                                anchors.top: parent.top
+                                anchors.left: parent.left
+                                anchors.margins: 4
+                                width: 20
+                                height: 18
+                                radius: Math.min(3, ShellStyle.controlRadius)
                                 visible: tile.modelData.video ?? false
-                                text: "▶"
-                                color: panel.foreground
-                                font.pixelSize: 20
+                                color: panel.frameColor
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "▶"
+                                    color: panel.foreground
+                                    font.pixelSize: ShellStyle.captionSize
+                                }
                             }
 
                             Item {

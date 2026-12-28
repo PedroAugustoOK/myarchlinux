@@ -9,6 +9,8 @@ AppearanceGallery {
     property url wallpaper: ""
     property url selection: ""
     property string pendingSelection: ""
+    property string applyingSelection: ""
+    property bool confirmOnDesktop: false
     property bool themeCollection: false
     property string themeId: ""
     property url collectionRoot: String(StandardPaths.writableLocation(StandardPaths.GenericConfigLocation)) + "/myarchlinux/backgrounds/"
@@ -18,17 +20,22 @@ AppearanceGallery {
     property bool directoryTheme: false
     property string playbackError: ""
     readonly property string safeThemeId: /^[A-Za-z0-9_][A-Za-z0-9._+-]{0,63}$/.test(themeId) ? themeId : ""
-    property var personalEntries: []
-    property var bundledEntries: []
-    property var directoryEntries: []
-    property var omarchyEntries: []
-    readonly property var collectionEntries: directoryEntries.concat(bundledEntries, omarchyEntries, personalEntries)
+    readonly property var collectionEntries: {
+        const seen = new Set()
+        return directoryImages.entries.concat(bundledImages.entries, omarchyImages.entries, personalImages.entries)
+            .filter(entry => {
+                if (seen.has(entry.key))
+                    return false
+                seen.add(entry.key)
+                return true
+            })
+    }
     readonly property var thumbnailCandidates: visible
         ? (choice ? [choice, ...visibleChoices] : visibleChoices) : entries.slice(0, 6)
     readonly property bool selectionReady: isVideo(selection)
-        ? (videoPreview.status === Loader.Ready && (videoPreview.item?.hasVideo ?? false)
-           && (videoPreview.item?.error ?? 1) === 0) : preview.status === Image.Ready
+        ? (videoPreview.item?.frameReady ?? false) : preview.status === Image.Ready
     signal wallpaperRequested(url source)
+    signal wallpaperCancelled(string source)
 
     function isVideo(source: url): bool {
         return /\.(mp4|m4v|mov|webm|mkv|avi)$/i.test(String(source))
@@ -54,10 +61,11 @@ AppearanceGallery {
     appliedKey: String(wallpaper)
     canApply: choice !== null
     emptyText: qsTr("Nenhum papel para este tema.")
-    statusText: playbackError || (isVideo(selection) && videoPreview.status === Loader.Error
-        ? qsTr("Reprodução de vídeo indisponível.") : isVideo(selection) && (videoPreview.item?.error ?? 0) !== 0
-        ? qsTr("Não foi possível abrir o vídeo.") : preview.status === Image.Error ? qsTr("Não foi possível abrir a imagem.")
-        : pendingSelection !== "" ? qsTr("Preparando papel de parede…") : "")
+    statusText: applyingSelection !== "" ? qsTr("Preparando papel de parede…")
+        : videoPreview.status === Loader.Error ? qsTr("Reprodução de vídeo indisponível.")
+        : (videoPreview.item?.failure ?? "") || (preview.status === Image.Error
+            ? qsTr("Não foi possível abrir a imagem.") : pendingSelection !== ""
+            ? qsTr("Preparando papel de parede…") : playbackError)
     onChoiceChanged: {
         const nextSource = choice?.source ?? ""
         if (String(selection) !== String(nextSource)) {
@@ -66,13 +74,28 @@ AppearanceGallery {
         }
     }
     onSelectionReadyChanged: if (selectionReady && pendingSelection !== "") Qt.callLater(confirmPending)
-    onClosed: pendingSelection = ""
+    onOpened: {
+        for (const folder of [directoryImages, bundledImages, omarchyImages, personalImages])
+            folder.refreshEmpty()
+    }
+    onClosed: {
+        pendingSelection = ""
+        const cancelled = applyingSelection
+        applyingSelection = ""
+        if (cancelled)
+            wallpaperCancelled(cancelled)
+    }
     onActivated: {
-        if (choice.key === appliedKey)
+        if (choice.key === appliedKey && !playbackError) {
             close()
-        else if (selectionReady && (isVideo(selection) || String(preview.source) === String(selection)))
+        } else if (confirmOnDesktop) {
+            if (applyingSelection !== String(selection)) {
+                applyingSelection = String(selection)
+                wallpaperRequested(selection)
+            }
+        } else if (selectionReady && (isVideo(selection) || String(preview.source) === String(selection))) {
             applySelection()
-        else {
+        } else {
             pendingSelection = String(selection)
             Qt.callLater(confirmPending)
         }
@@ -91,6 +114,14 @@ AppearanceGallery {
         }
     }
 
+    function confirmPresentation(source: string, success: bool): void {
+        if (applyingSelection !== source)
+            return
+        applyingSelection = ""
+        if (success)
+            close()
+    }
+
     function confirmPending(): void {
         if (visible && selectionReady && pendingSelection !== "" && pendingSelection === String(selection)
                 && (isVideo(selection) || String(preview.source) === pendingSelection))
@@ -102,69 +133,58 @@ AppearanceGallery {
             ? Array.from({length: folder.count}, (_, index) => {
                 const source = folder.get(index, "fileUrl")
                 const key = String(source)
-                const previewKey = key + "\n" + folder.get(index, "fileModified").getTime() + "\n" + folder.get(index, "fileSize")
+                const modified = folder.get(index, "fileModified")?.getTime() ?? 0
+                const previewKey = key + "\n" + modified + "\n" + folder.get(index, "fileSize")
                 return {key, previewKey, name: folder.get(index, "fileName"), source,
                     directory: false, video: picker.isVideo(source)}
             }) : []
     }
 
-    FolderListModel {
+    component WallpaperFolder: FolderListModel {
+        id: listing
+        property var entries: []
+        property url requestedFolder: ""
+        property bool refreshing: false
+        folder: refreshing ? "" : requestedFolder
+        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.mp4", "*.m4v", "*.mov", "*.webm", "*.mkv", "*.avi"]
+        showDirs: false
+        sortField: FolderListModel.Name
+        onFolderChanged: entries = []
+        onStatusChanged: updateEntries()
+        onCountChanged: updateEntries()
+        onDataChanged: updateEntries()
+        function updateEntries() {
+            entries = picker.imageEntries(listing)
+        }
+        function refreshEmpty(): void {
+            if (!entries.length && String(requestedFolder) !== "" && status !== FolderListModel.Loading) {
+                refreshing = true
+                Qt.callLater(() => listing.refreshing = false)
+            }
+        }
+    }
+
+    readonly property bool loadCollections: themeCollection && (wallpaperPreviews !== null || visible)
+
+    WallpaperFolder {
         id: directoryImages
-        folder: picker.themeCollection && (picker.wallpaperPreviews !== null || picker.visible) ? picker.directoryBackground : ""
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.mp4", "*.m4v", "*.mov", "*.webm", "*.mkv", "*.avi"]
-        showDirs: false
-        sortField: FolderListModel.Name
-        onStatusChanged: updateEntries()
-        onCountChanged: updateEntries()
-        onDataChanged: updateEntries()
-        function updateEntries() {
-            picker.directoryEntries = picker.imageEntries(this)
-        }
+        requestedFolder: picker.loadCollections ? picker.directoryBackground : ""
     }
 
-    FolderListModel {
+    WallpaperFolder {
         id: omarchyImages
-        folder: picker.themeCollection && (picker.wallpaperPreviews !== null || picker.visible) && picker.safeThemeId && picker.directoryTheme
+        requestedFolder: picker.loadCollections && picker.safeThemeId && picker.directoryTheme
             ? String(picker.omarchyRoot) + picker.safeThemeId : ""
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.mp4", "*.m4v", "*.mov", "*.webm", "*.mkv", "*.avi"]
-        showDirs: false
-        sortField: FolderListModel.Name
-        onStatusChanged: updateEntries()
-        onCountChanged: updateEntries()
-        onDataChanged: updateEntries()
-        function updateEntries() {
-            picker.omarchyEntries = picker.imageEntries(this)
-        }
     }
 
-    FolderListModel {
+    WallpaperFolder {
         id: personalImages
-        folder: picker.themeCollection && (picker.wallpaperPreviews !== null || picker.visible) && picker.safeThemeId
-            ? String(picker.collectionRoot) + picker.safeThemeId : ""
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.mp4", "*.m4v", "*.mov", "*.webm", "*.mkv", "*.avi"]
-        showDirs: false
-        sortField: FolderListModel.Name
-        onStatusChanged: updateEntries()
-        onCountChanged: updateEntries()
-        onDataChanged: updateEntries()
-        function updateEntries() {
-            picker.personalEntries = picker.imageEntries(this)
-        }
+        requestedFolder: picker.loadCollections && picker.safeThemeId ? String(picker.collectionRoot) + picker.safeThemeId : ""
     }
 
-    FolderListModel {
+    WallpaperFolder {
         id: bundledImages
-        folder: picker.themeCollection && (picker.wallpaperPreviews !== null || picker.visible) && picker.safeThemeId
-            ? String(picker.bundledRoot) + picker.safeThemeId : ""
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.mp4", "*.m4v", "*.mov", "*.webm", "*.mkv", "*.avi"]
-        showDirs: false
-        sortField: FolderListModel.Name
-        onStatusChanged: updateEntries()
-        onCountChanged: updateEntries()
-        onDataChanged: updateEntries()
-        function updateEntries() {
-            picker.bundledEntries = picker.imageEntries(this)
-        }
+        requestedFolder: picker.loadCollections && picker.safeThemeId ? String(picker.bundledRoot) + picker.safeThemeId : ""
     }
 
     Image {
@@ -174,17 +194,19 @@ AppearanceGallery {
         autoTransform: true
         sourceSize.width: 380
         sourceSize.height: 380
-        source: !picker.visible || picker.isVideo(picker.selection) ? ""
-            : picker.pendingSelection === "" && picker.wallpaperPreviews !== null && picker.choice?.key === String(picker.selection)
-                ? picker.wallpaperPreviews[picker.choice.previewKey] ?? "" : picker.selection
+        source: picker.confirmOnDesktop || !picker.visible || picker.isVideo(picker.selection) ? "" : picker.selection
     }
 
     Loader {
         id: videoPreview
-        active: picker.visible && picker.isVideo(picker.selection) && String(picker.selection).startsWith("file:")
+        active: !picker.confirmOnDesktop && picker.visible && picker.isVideo(picker.selection) && String(picker.selection).startsWith("file:")
         source: active ? Qt.resolvedUrl("VideoWallpaper.qml") : ""
         visible: false
-        onLoaded: item.wallpaperSource = Qt.binding(() => picker.selection)
+        onLoaded: {
+            item.suspended = true
+            item.prepareWhileSuspended = true
+            item.wallpaperSource = Qt.binding(() => picker.selection)
+        }
     }
 
 }

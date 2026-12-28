@@ -1,8 +1,7 @@
-#!/usr/bin/env python3
 """Resolve an image's sibling loop without altering the selected wallpaper."""
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 VIDEO_EXTENSIONS = (".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi")
@@ -17,7 +16,7 @@ def find_companion(source, kind):
         if url.scheme != "file" or url.netloc not in ("", "localhost") or url.query or url.fragment:
             return ""
         image = Path(unquote(url.path))
-        if not image.is_absolute() or image.suffix.lower() not in IMAGE_EXTENSIONS:
+        if not image.is_absolute() or image.suffix.lower() not in IMAGE_EXTENSIONS or not image.is_file():
             return ""
         folder = image.parent / kind
         if folder.is_symlink() or not folder.is_dir():
@@ -25,6 +24,10 @@ def find_companion(source, kind):
         for extension in VIDEO_EXTENSIONS:
             candidate = folder / (image.stem + extension)
             if not candidate.is_symlink() and candidate.is_file():
+                return candidate.as_uri()
+        for candidate in sorted(folder.iterdir()):
+            if (candidate.stem == image.stem and candidate.suffix.lower() in VIDEO_EXTENSIONS
+                    and not candidate.is_symlink() and candidate.is_file()):
                 return candidate.as_uri()
     except (OSError, ValueError):
         pass

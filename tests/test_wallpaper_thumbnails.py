@@ -45,3 +45,28 @@ class WallpaperThumbnailsTest(unittest.TestCase):
             self.assertTrue(Path(unquote(urlsplit(second).path)).is_file())
             image.write_bytes(b"Not an image")
             self.assertEqual(thumbnail(), "")
+
+    def test_video_poster_reuses_the_bounded_cache(self):
+        ffmpeg = shutil.which("ffmpeg")
+        if not ffmpeg:
+            self.skipTest("FFmpeg is unavailable")
+        with tempfile.TemporaryDirectory(prefix="myarch-poster-") as directory:
+            root = Path(directory)
+            video = root / "Clip #1.MP4"
+            env = dict(os.environ, XDG_CACHE_HOME=str(root / "cache"))
+            args = [sys.executable, str(SHELL / "wallpaper_thumbnails.py"), video.as_uri()]
+            subprocess.run([ffmpeg, "-v", "error", "-f", "lavfi", "-i", "color=c=blue:s=640x360:r=5",
+                            "-t", "1", "-c:v", "mpeg4", str(video)], check=True, timeout=10)
+
+            def poster():
+                return json.loads(subprocess.check_output(args, env=env, text=True, timeout=8))["thumbnail"]
+
+            first = poster()
+            self.assertTrue(first)
+            cached = Path(unquote(urlsplit(first).path))
+            self.assertEqual(struct.unpack(">II", cached.read_bytes()[16:24]), (480, 270))
+            inode = cached.stat().st_ino
+            self.assertEqual(poster(), first)
+            self.assertEqual(cached.stat().st_ino, inode)
+            video.write_bytes(b"Not a video")
+            self.assertEqual(poster(), "")
