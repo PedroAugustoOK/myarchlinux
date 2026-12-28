@@ -6,10 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [GTK portal file chooser update](docs/project/current-task.md) is installed.
-Open and Save dialogs follow the MyArch palette and open centered with a
-smaller size. Private Wayland verified Helium's actual save and native
-dialog refresh across all six variants.
+The [GTK file chooser contrast refinement](docs/project/current-task.md) is
+installed. Small folder outlines follow the theme foreground, and accent
+marks identify the current breadcrumb and selected sidebar location.
+Private Wayland verified light, dark and a fresh portal process using the
+saved palette. The [earlier round](docs/project/current-task.md#previous-round--center-and-theme-the-gtk-file-chooser)
+verified centered sizing and Helium's actual save.
 
 The [Do Not Disturb indicator](docs/project/current-task.md#previous-round--do-not-disturb-activity-indicator) is installed.
 The muted bell sits beside the clock while the notification service is

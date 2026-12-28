@@ -25,8 +25,10 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [GTK portal file chooser update](docs/project/current-task.md) is installed.
-Open and Save use centered geometry and the active MyArch palette.
+The [GTK file chooser contrast refinement](docs/project/current-task.md) is
+installed. Small folder outlines and selection cues follow the active
+MyArch palette. Private Wayland verified the contrast in both modes and
+after a fresh portal startup.
 
 The [Do Not Disturb indicator](docs/project/current-task.md#previous-round--do-not-disturb-activity-indicator) is installed.
 The bell uses the clock's shared activity slots and follows the existing

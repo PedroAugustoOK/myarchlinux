@@ -2,8 +2,10 @@
 
 - **Round** `portal-file-chooser-contrast`
 - **Comparison base** `ea7f84c` on `main`.
-- **Status** Prepared and authorized.
-- **Next action** Reproduce the dark folder icons with the installed Colloid artwork.
+- **Status** Installed and verified.
+- **Plan** `23b4025`.
+- **Delivery** `d02a22a`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -27,6 +29,41 @@ private Wayland. Verify light and dark themes, live refresh, and a fresh
 portal process with the previously published theme. Check the existing
 folder palette and icon fallback. Publish the verified runtime and profile
 the change with a rollback snapshot and a short guide update.
+
+## Result and verification
+
+The regular small Colloid folders use a fixed dark outline. The existing
+folder generator now publishes a chooser-only overlay using the palette
+foreground for that outline. The GTK style uses an accent underline on
+the current breadcrumb, an accent mark on the selected sidebar row and
+the sidebar surface color on column headers. The overlay inherits the
+active folder theme and falls back to the GTK default if compatible
+Colloid artwork is unavailable. [Open and save dialogs](hyprland/file-chooser.md)
+
+- Private Labwc and Hyprland at 125% reproduced the dark folder outlines
+  with the installed Colloid source. Pixel sampling of the regular folder
+  outlines and file list background measured 1.43:1 before the change,
+  13.45:1 in Veredas Dark and 13.39:1 in Oráculo Light. The same open
+  Save dialog followed both palettes, and a fresh portal process read the
+  published CSS. The installed files passed the same probe.
+- Reapplying Veredas Dark in the live session published a chooser overlay
+  with 379 small icon entries. The GTK portal stayed active in the same
+  process, and the desktop icon theme retained its existing folder overlay.
+- `python -m unittest discover -s tests -v` ran 205 cases with no failures
+  and three optional Minflair skips. The seven focused folder icon checks
+  and 16 theme checks passed, including inherited artwork, atomic publication
+  and rollback of the chooser CSS after a failed theme application.
+
+## Recovery
+
+The original files and both checksum manifests are in
+`/var/backups/myarch-polish/chooser-contrast-vtk9hlw7/`. Verify the installed
+paths with `after.sha256`, then restore `straight-bar/apply_theme.py`
+followed by `straight-bar/folder_icons.py` under
+`/usr/local/share/myarchlinux/experiments/visual/`. Preserve the saved modes
+and verify `before.sha256`. Reapply the selected theme through the Appearance
+menu to republish its chooser CSS. The running GTK portal picks up the
+restored stylesheet.
 
 ## Previous round — Center and theme the GTK file chooser
 
