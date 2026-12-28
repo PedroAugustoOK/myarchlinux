@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtCore
-import Qt.labs.folderlistmodel
+import "WallpaperMedia.js" as Media
 
 AppearanceGallery {
     id: picker
@@ -32,14 +32,10 @@ AppearanceGallery {
     }
     readonly property var thumbnailCandidates: visible
         ? (choice ? [choice, ...visibleChoices] : visibleChoices) : entries.slice(0, 6)
-    readonly property bool selectionReady: isVideo(selection)
+    readonly property bool selectionReady: Media.isVideo(selection)
         ? (videoPreview.item?.frameReady ?? false) : preview.status === Image.Ready
     signal wallpaperRequested(url source)
     signal wallpaperCancelled(string source)
-
-    function isVideo(source: url): bool {
-        return /\.(mp4|m4v|mov|webm|mkv|avi)$/i.test(String(source))
-    }
 
     readonly property var featured: [
         qsTr("Verde e ouro"), qsTr("Luz vertical"), qsTr("Azul e lilás"),
@@ -56,7 +52,7 @@ AppearanceGallery {
         if (!appliedKey || gallery.some(entry => entry.key === appliedKey))
             return gallery
         return [{ key: appliedKey, previewKey: appliedKey, name: qsTr("Papel atual"), source: wallpaper, directory: false,
-                  video: isVideo(wallpaper) }, ...gallery]
+                  video: Media.isVideo(wallpaper) }, ...gallery]
     }
     appliedKey: String(wallpaper)
     canApply: choice !== null
@@ -93,7 +89,7 @@ AppearanceGallery {
                 applyingSelection = String(selection)
                 wallpaperRequested(selection)
             }
-        } else if (selectionReady && (isVideo(selection) || String(preview.source) === String(selection))) {
+        } else if (selectionReady && (Media.isVideo(selection) || String(preview.source) === String(selection))) {
             applySelection()
         } else {
             pendingSelection = String(selection)
@@ -124,65 +120,29 @@ AppearanceGallery {
 
     function confirmPending(): void {
         if (visible && selectionReady && pendingSelection !== "" && pendingSelection === String(selection)
-                && (isVideo(selection) || String(preview.source) === pendingSelection))
+                && (Media.isVideo(selection) || String(preview.source) === pendingSelection))
             applySelection()
-    }
-
-    function imageEntries(folder): var {
-        return folder.status === FolderListModel.Ready
-            ? Array.from({length: folder.count}, (_, index) => {
-                const source = folder.get(index, "fileUrl")
-                const key = String(source)
-                const modified = folder.get(index, "fileModified")?.getTime() ?? 0
-                const previewKey = key + "\n" + modified + "\n" + folder.get(index, "fileSize")
-                return {key, previewKey, name: folder.get(index, "fileName"), source,
-                    directory: false, video: picker.isVideo(source)}
-            }) : []
-    }
-
-    component WallpaperFolder: FolderListModel {
-        id: listing
-        property var entries: []
-        property url requestedFolder: ""
-        property bool refreshing: false
-        folder: refreshing ? "" : requestedFolder
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.mp4", "*.m4v", "*.mov", "*.webm", "*.mkv", "*.avi"]
-        showDirs: false
-        sortField: FolderListModel.Name
-        onFolderChanged: entries = []
-        onStatusChanged: updateEntries()
-        onCountChanged: updateEntries()
-        onDataChanged: updateEntries()
-        function updateEntries() {
-            entries = picker.imageEntries(listing)
-        }
-        function refreshEmpty(): void {
-            if (!entries.length && String(requestedFolder) !== "" && status !== FolderListModel.Loading) {
-                refreshing = true
-                Qt.callLater(() => listing.refreshing = false)
-            }
-        }
     }
 
     readonly property bool loadCollections: themeCollection && (wallpaperPreviews !== null || visible)
 
-    WallpaperFolder {
+    WallpaperCollection {
         id: directoryImages
         requestedFolder: picker.loadCollections ? picker.directoryBackground : ""
     }
 
-    WallpaperFolder {
+    WallpaperCollection {
         id: omarchyImages
         requestedFolder: picker.loadCollections && picker.safeThemeId && picker.directoryTheme
             ? String(picker.omarchyRoot) + picker.safeThemeId : ""
     }
 
-    WallpaperFolder {
+    WallpaperCollection {
         id: personalImages
         requestedFolder: picker.loadCollections && picker.safeThemeId ? String(picker.collectionRoot) + picker.safeThemeId : ""
     }
 
-    WallpaperFolder {
+    WallpaperCollection {
         id: bundledImages
         requestedFolder: picker.loadCollections && picker.safeThemeId ? String(picker.bundledRoot) + picker.safeThemeId : ""
     }
@@ -194,12 +154,12 @@ AppearanceGallery {
         autoTransform: true
         sourceSize.width: 380
         sourceSize.height: 380
-        source: picker.confirmOnDesktop || !picker.visible || picker.isVideo(picker.selection) ? "" : picker.selection
+        source: picker.confirmOnDesktop || !picker.visible || Media.isVideo(picker.selection) ? "" : picker.selection
     }
 
     Loader {
         id: videoPreview
-        active: !picker.confirmOnDesktop && picker.visible && picker.isVideo(picker.selection) && String(picker.selection).startsWith("file:")
+        active: !picker.confirmOnDesktop && picker.visible && Media.isVideo(picker.selection) && String(picker.selection).startsWith("file:")
         source: active ? Qt.resolvedUrl("VideoWallpaper.qml") : ""
         visible: false
         onLoaded: {

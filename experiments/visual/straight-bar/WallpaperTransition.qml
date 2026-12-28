@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "appearance"
+import "WallpaperMedia.js" as Media
 
 Item {
     id: wallpaper
@@ -126,7 +127,7 @@ Item {
 
         property bool enabledMedia: false
         property url media: ""
-        readonly property bool video: /\.(mp4|m4v|mov|webm|mkv|avi)$/i.test(String(media))
+        readonly property bool video: Media.isVideo(media)
         readonly property alias player: videoLoader
         readonly property bool ready: enabledMedia && (String(media) === "" || (video
             ? (videoLoader.item?.frameReady ?? false)

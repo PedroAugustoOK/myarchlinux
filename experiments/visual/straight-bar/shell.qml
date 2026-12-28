@@ -10,6 +10,7 @@ import Quickshell.Wayland
 import "appearance"
 import "SessionCommands.js" as SessionCommands
 import "TrayNames.js" as TrayNames
+import "WallpaperMedia.js" as WallpaperMedia
 
 ShellRoot {
     id: shell
@@ -41,7 +42,7 @@ ShellRoot {
     property url wallpaperFallback: ""
     readonly property url wallpaperSource: wallpaperRequest ? requestedWallpaper
         : (usingWallpaperFallback ? wallpaperFallback : desktopWallpaper)
-    readonly property bool wallpaperIsVideo: isWallpaperVideo(wallpaperSource)
+    readonly property bool wallpaperIsVideo: WallpaperMedia.isVideo(wallpaperSource)
     readonly property var primaryWallpaper: Array.from(wallpaperOutputs.instances)
         .find(output => output.modelData === shell.barScreen) ?? null
     property url wallpaperLoop: ""
@@ -49,14 +50,10 @@ ShellRoot {
     property var wallpaperIntroOutputs: ({})
     property bool wallpaperInitialLoading: true
     readonly property url allowedWallpaperLoop: powerService.info.source === "battery" ? "" : wallpaperLoop
-    readonly property bool wallpaperMotionActive: wallpaperIsVideo || isWallpaperVideo(desktopWallpaper)
+    readonly property bool wallpaperMotionActive: wallpaperIsVideo || WallpaperMedia.isVideo(desktopWallpaper)
         || String(wallpaperIntro) !== "" || String(allowedWallpaperLoop) !== ""
     property string wallpaperVideoError: ""
     property var wallpaperFullscreenOutputs: ({})
-
-    function isWallpaperVideo(source: url): bool {
-        return /\.(mp4|m4v|mov|webm|mkv|avi)$/i.test(String(source))
-    }
 
     function requestWallpaper(source: url, picker: var): void {
         if (!String(source).startsWith("file:///") || !desktopSettings.item) {
@@ -160,7 +157,7 @@ ShellRoot {
             wallpaperLoopProcess.pending = true
             return
         }
-        if (!String(desktopWallpaper).startsWith("file:") || isWallpaperVideo(desktopWallpaper)) return
+        if (!String(desktopWallpaper).startsWith("file:") || WallpaperMedia.isVideo(desktopWallpaper)) return
         wallpaperLoopProcess.requested = String(desktopWallpaper)
         wallpaperLoopProcess.requestGeneration = wallpaperLoopProcess.generation
         wallpaperLoopProcess.requestedIntro = wallpaperLoopProcess.nextIntro
@@ -627,7 +624,7 @@ ShellRoot {
             readonly property bool suspendVideo: !modelData || powerService.showing
                 || !!shell.wallpaperFullscreenOutputs[modelData.name]
             readonly property bool intro: !!modelData && !!shell.wallpaperIntroOutputs[modelData.name]
-            readonly property url companionSource: shell.usingWallpaperFallback || shell.isWallpaperVideo(shell.desktopWallpaper)
+            readonly property url companionSource: shell.usingWallpaperFallback || WallpaperMedia.isVideo(shell.desktopWallpaper)
                 || String(displayedSource) !== String(shell.desktopWallpaper)
                 ? "" : intro ? shell.wallpaperIntro : shell.allowedWallpaperLoop
             property url failedCompanion: ""
