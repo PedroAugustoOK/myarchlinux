@@ -10,11 +10,11 @@ uses Home and End to jump to the first and last available entries.
 ### Browsers
 
 Open **Instalar → Navegadores** and choose a browser. The row shows its
-package source. The installer opens the exact package, with its version,
-installed status and metadata. Use **Revisar** to inspect the transaction
-and **Instalar** to confirm. An already installed browser can be inspected.
-Use **PKGBUILD** to review AUR recipes. Left, Escape and the back button
-return one menu level at a time.
+package source. The chosen package opens directly in the installation
+terminal, which checks the target and requests sudo authorization when
+needed. An already installed browser shows its installed version and skips
+authentication. Use **Pacotes oficiais** or **AUR** for package details,
+transaction review and AUR recipes.
 
 | Browser | Package |
 | --- | --- |
@@ -24,15 +24,20 @@ return one menu level at a time.
 | Google Chrome | `aur/google-chrome` |
 | Helium | `aur/helium-browser-bin` |
 
-Browser installation uses the existing official or AUR transaction flow.
-The browser default remains a separate desktop setting. Browser palette
-behavior is described in the [browser integration guide](../themes/browser-integration.md).
+Choose the browser for links and HTML under **Configuração → Aplicativos padrão**.
+The installer keeps the existing handlers for these supported desktop roles
+if a newly registered association would replace a previous fallback.
+An explicit preference is respected, including a preference for an app
+that becomes available during installation. Where no handler existed,
+the desktop can still offer its automatic fallback.
+[Default application specification](https://specifications.freedesktop.org/mime-apps/latest/default.html)
+[Browser palette integration](../themes/browser-integration.md)
 
 ### Text editors
 
-Open **Instalar → Editores de texto** and choose an editor. The installer
-shows the selected package and its source, then opens the usual review
-before confirmation. An installed editor is available for inspection.
+Open **Instalar → Editores de texto** and choose an editor. The terminal
+lists the exact package and uses the same direct installation flow as the
+browser menu. An installed editor shows its version in the terminal.
 
 | Editor | Package |
 | --- | --- |
@@ -124,11 +129,12 @@ final confirmation.
   [Flatpak commands](https://docs.flatpak.org/en/latest/flatpak-command-reference.html) ·
   [libflatpak transactions](https://docs.flatpak.org/en/latest/libflatpak-api-reference.html) ·
   [Flathub setup for Arch](https://flathub.org/en/setup/Arch)
-- **Terminal.** A dedicated Foot window opens centered and floating with the
-  installer dimensions when they fit below the bar on its output. On short
-  displays the terminal reduces its height to keep the first lines visible.
-  The GUI confirmation precedes the
-  terminal. Sudo authenticates once when needed. Yay's later sudo calls
+- **Terminal.** A dedicated Foot window opens centered and floating on the
+  menu's output. It uses the compositor's current resolution, scale,
+  rotation and reserved edges to compute logical dimensions. The maximum
+  is 900 × 480 logical px, with a smaller rectangle on compact outputs.
+  Package search keeps its GUI review. Curated apps open the terminal on
+  selection. Sudo authenticates once when needed. Yay's later sudo calls
   validate or use the credential without prompting. The terminal checks
   requested names in the installed database. After the result, press any key
   to close the window. Reopen the installer to refresh installed
@@ -169,8 +175,8 @@ installation effects.
 | Official packages | `F8` or **Instalar → Pacotes oficiais** | [Official packages](official-packages.png) |
 | AUR | `F9` or **Instalar → AUR** | [AUR with marked entry and warning](aur.png) · [Compact](aur-compact.png) |
 | Flatpak | `F10` or **Instalar → Flatpak** | [Flatpak](flatpak.png) |
-| Browsers | **Instalar → Navegadores** | Five fixture packages with transaction review |
-| Text editors | **Instalar → Editores de texto** | Six fixture packages with transaction review |
+| Browsers | **Instalar → Navegadores** | Five package shortcuts with a simulated terminal handoff |
+| Text editors | **Instalar → Editores de texto** | Six package shortcuts with a simulated terminal handoff |
 | Arch menu | Arch mark or `F11` | [Main menu](arch-window.png) · [Install submenu](arch-install.png) · [Compact submenu](arch-install-compact.png) |
 
 [Owner's installer sketches](../README.md#application-and-package-installer)

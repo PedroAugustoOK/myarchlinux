@@ -1,13 +1,12 @@
 """Check default application selection with private XDG files and stub applications."""
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import time
 import unittest
-
+from pathlib import Path
 
 LAUNCHER = Path(__file__).resolve().parents[1] / "experiments/visual/hyprland/launch_default.py"
 MENU = LAUNCHER.with_name("default_apps.py")
@@ -28,7 +27,8 @@ class DefaultApplicationsTest(unittest.TestCase):
             "PATH": f"{self.bin}:/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": str(self.root),
             "XDG_CONFIG_HOME": str(self.config), "XDG_DATA_HOME": str(self.data),
             "XDG_CACHE_HOME": str(self.root / "cache"), "XDG_RUNTIME_DIR": str(self.root / "runtime"),
-            "XDG_DATA_DIRS": str(self.root / "no-system-data"), "GSETTINGS_BACKEND": "memory",
+            "XDG_DATA_DIRS": str(self.root / "no-system-data"),
+            "XDG_CONFIG_DIRS": str(self.root / "no-system-config"), "GSETTINGS_BACKEND": "memory",
             "DBUS_SESSION_BUS_ADDRESS": f"unix:path={self.root}/no-session-bus",
             "DBUS_SYSTEM_BUS_ADDRESS": f"unix:path={self.root}/no-system-bus", "CALL_LOG": str(self.log),
         }
@@ -56,9 +56,9 @@ class DefaultApplicationsTest(unittest.TestCase):
     def invoke(self, role):
         return subprocess.run([str(LAUNCHER), role], env=self.env, capture_output=True, text=True, timeout=5)
 
-    def menu(self, *args):
+    def menu(self, *args, stdin=None):
         return subprocess.run(["/usr/bin/python3", str(MENU), *args], env=self.env,
-                              capture_output=True, text=True, timeout=10)
+                              input=stdin, capture_output=True, text=True, timeout=10)
 
     def desktop_entry(self, desktop_id, lines):
         (self.data / "applications" / desktop_id).write_text(
@@ -84,6 +84,34 @@ class DefaultApplicationsTest(unittest.TestCase):
                 mime], env=self.env, text=True)
             self.assertEqual(value.strip(), desktop_id)
         self.assertIn("text/plain=editor.desktop;", scoped.read_text())
+
+    def test_package_registration_keeps_existing_handlers_and_explicit_future_choices(self):
+        mimeapps = self.config / "mimeapps.list"
+        mimeapps.write_text("[Default Applications]\ntext/html=new.desktop;\ntext/plain=editor.desktop;\n")
+        types = ("x-scheme-handler/https", "x-scheme-handler/http", "text/html")
+        app_fields = ["Name=Browser", "Exec=/usr/bin/true %U", "Categories=WebBrowser;",
+                      "MimeType=" + ";".join(types) + ";"]
+        self.desktop_entry("old.desktop", app_fields)
+        cache = self.data / "applications" / "mimeinfo.cache"
+        cache.write_text("[MIME Cache]\n" + "".join(f"{mime}=old.desktop;\n" for mime in types))
+        before = self.menu("capture-defaults")
+        self.assertEqual(before.returncode, 0, before.stderr)
+        self.assertEqual(json.loads(before.stdout)["handlers"][types[0]], "old.desktop")
+        self.desktop_entry("new.desktop", app_fields)
+        cache.write_text("[MIME Cache]\n" + "".join(f"{mime}=new.desktop;old.desktop;\n" for mime in types))
+        defaults = json.loads(self.menu("capture-defaults").stdout)["handlers"]
+        self.assertEqual(defaults[types[0]], "new.desktop")
+        preserve = self.menu("preserve-defaults", stdin=before.stdout)
+        self.assertEqual(preserve.returncode, 0, preserve.stderr)
+        defaults = json.loads(self.menu("capture-defaults").stdout)["handlers"]
+        self.assertEqual([defaults[mime] for mime in types], ["old.desktop", "old.desktop", "new.desktop"])
+        self.assertIn("text/plain=editor.desktop;", mimeapps.read_text())
+        result = self.menu("set", "browser", "new.desktop")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        explicit = mimeapps.read_bytes()
+        preserve = self.menu("preserve-defaults", stdin=before.stdout)
+        self.assertEqual(preserve.returncode, 0, preserve.stderr)
+        self.assertEqual(mimeapps.read_bytes(), explicit)
 
     def test_music_shortcut_choice_and_automatic_reset(self):
         desktop_id = "streamer.desktop"

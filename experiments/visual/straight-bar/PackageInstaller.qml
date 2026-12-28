@@ -8,7 +8,6 @@ PackagePanel {
 
     required property string source
     required property string outputName
-    required property int terminalHeightLimit
     property string aurRevision: ""
     property bool staleArchive: false
     flatpakSource: source === "flatpak"
@@ -16,15 +15,13 @@ PackagePanel {
     remoteSearch: source === "aur"
     showsRecipe: remoteSearch
     heading: flatpakSource ? "Flatpak" : remoteSearch ? "AUR" : qsTr("Pacotes oficiais")
-    catalog: packageTarget ? (detailQuery.value ? [detailQuery.value] : [])
-        : (flatpakSource ? catalogQuery.value?.rows : catalogQuery.value) ?? []
+    catalog: (flatpakSource ? catalogQuery.value?.rows : catalogQuery.value) ?? []
     needsCatalogSource: flatpakSource && catalogQuery.value?.needsRemote === true
-    catalogBusy: packageTarget ? detailQuery.busy
-        : catalogQuery.busy || setupQuery.busy || (refreshQuery.busy && !catalog.length
-            && (flatpakSource || (remoteSearch && query.length >= 2)))
-    catalogError: packageTarget ? detailQuery.error : setupQuery.error || catalogQuery.error
+    catalogBusy: catalogQuery.busy || setupQuery.busy || (refreshQuery.busy && !catalog.length
+        && (flatpakSource || (remoteSearch && query.length >= 2)))
+    catalogError: setupQuery.error || catalogQuery.error
         || ((flatpakSource || (query.length >= 2 && !catalog.length)) ? refreshQuery.error : "")
-    catalogNotice: !packageTarget && staleArchive ? qsTr("Catálogo salvo") : ""
+    catalogNotice: staleArchive ? qsTr("Catálogo salvo") : ""
     metadata: detailQuery.value
     detailsBusy: detailQuery.busy
     detailsError: detailQuery.error
@@ -36,9 +33,7 @@ PackagePanel {
     onAboutToShow: refreshCatalog()
     onReviewRequested: transactionQuery.request = ["plan", source, ...marked]
     onCatalogSourceRequested: setupQuery.request = ["setup-flatpak"]
-    onLaunchRequested: transactionQuery.request = ["launch", "--width", String(Math.round(width)),
-        "--height", String(Math.min(Math.round(height), terminalHeightLimit)),
-        "--monitor", outputName, source, review.review, ...marked]
+    onLaunchRequested: transactionQuery.request = ["launch", "--monitor", outputName, source, review.review, ...marked]
     onClosed: transactionQuery.request = []
     onRetryRequested: {
         if (recipeVisible && recipeError) {
@@ -57,7 +52,7 @@ PackagePanel {
     }
 
     function refreshCatalog() {
-        if (packageTarget || (!remoteSearch && !flatpakSource) || refreshQuery.busy)
+        if ((!remoteSearch && !flatpakSource) || refreshQuery.busy)
             return
         if (refreshQuery.request.length)
             refreshQuery.reload(false)
@@ -99,7 +94,7 @@ PackagePanel {
         id: catalogQuery
         keepValue: !installer.remoteSearch
         sourceRevision: installer.aurRevision
-        request: !installer.visible || installer.packageTarget ? [] : installer.flatpakSource ? ["flatpak-catalog"]
+        request: !installer.visible ? [] : installer.flatpakSource ? ["flatpak-catalog"]
             : !installer.remoteSearch ? ["catalog"]
             : installer.query.length >= 2 ? ["search", "--", installer.query] : []
         interval: installer.remoteSearch ? (installer.aurRevision ? 45 : 180) : 0
@@ -108,9 +103,8 @@ PackagePanel {
     Query {
         id: detailQuery
         sourceRevision: installer.aurRevision
-        interval: installer.remoteSearch && !installer.aurRevision && !installer.packageTarget ? 75 : 0
-        request: !installer.visible ? [] : installer.packageTarget ? ["details", installer.packageTarget]
-            : installer.selection ? [installer.flatpakSource ? "flatpak-details" : "details",
+        interval: installer.remoteSearch && !installer.aurRevision ? 75 : 0
+        request: installer.visible && installer.selection ? [installer.flatpakSource ? "flatpak-details" : "details",
                 installer.entryKey(installer.selection)] : []
     }
 

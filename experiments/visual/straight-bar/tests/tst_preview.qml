@@ -1931,9 +1931,8 @@ TestCase {
             tryVerify(() => list.itemAtIndex(installerResult) !== null)
             mouseClick(findChild(list.itemAtIndex(installerResult), "archMenuRow"))
             tryCompare(menu, "visible", false)
-            tryCompare(preview.panels.packages, "packageTarget", "extra/firefox")
-            preview.panels.packages.close()
-            tryCompare(preview.panels.packages, "visible", false)
+            tryCompare(preview, "previewFeedback", "Terminal de instalação: extra/firefox")
+            verify(!preview.panels.packages.visible)
             preview.togglePanel("archMenu")
             tryCompare(menu, "opened", true)
             compare(search.visible, false)
@@ -2001,11 +2000,11 @@ TestCase {
     function test_curated_install_menu_data() {
         const sizes = [{ tag: "sharp", width: 800, height: 600, radius: 0 },
             { tag: "compact-rounded", width: 320, height: 220, radius: 12 }]
-        const browsers = { group: "Navegadores", pointerEntry: "Firefox", installedEntry: "Helium",
+        const browsers = { group: "Navegadores", pointerEntry: "Firefox",
             rows: [["Chromium", "packages", "extra/chromium"], ["Firefox", "packages", "extra/firefox"],
                 ["Brave", "aur", "aur/brave-bin"], ["Google Chrome", "aur", "aur/google-chrome"],
                 ["Helium", "aur", "aur/helium-browser-bin"]] }
-        const editors = { group: "Editores de texto", pointerEntry: "Zed", installedEntry: "Neovim",
+        const editors = { group: "Editores de texto", pointerEntry: "Zed",
             rows: [["Visual Studio Code", "aur", "aur/visual-studio-code-bin"], ["VSCodium", "aur", "aur/vscodium-bin"],
                 ["Neovim", "packages", "extra/neovim"], ["Zed", "packages", "extra/zed"],
                 ["Code - OSS", "packages", "extra/code"], ["Helix", "packages", "extra/helix"]] }
@@ -2059,9 +2058,7 @@ TestCase {
         tryCompare(menu, "visible", false)
 
         for (let index = 0; index < data.rows.length; ++index) {
-            const [name, route, target] = data.rows[index]
-            const panel = preview.panels[route]
-            const search = findChild(panel.contentItem, "packageSearch")
+            const [name, , target] = data.rows[index]
             openGroup()
             list.currentIndex = index
             if (name === data.pointerEntry) {
@@ -2072,28 +2069,9 @@ TestCase {
                 keyClick(Qt.Key_Return)
             }
             tryCompare(menu, "visible", false)
-            tryCompare(search, "activeFocus", true)
-            compare(panel.packageTarget, target)
-            compare(search.readOnly, true)
-            compare(panel.results.length, 1)
-            compare(panel.selection.name, target.split("/")[1])
-            verify(panel.review === null)
-            if (name === data.installedEntry) {
-                const install = findChild(panel.contentItem, "packageInstall")
-                compare(install.text, "Já instalado")
-                verify(!install.enabled)
-                keyClick(Qt.Key_Return)
-                verify(panel.review === null)
-            } else {
-                keyClick(Qt.Key_Return)
-                tryVerify(() => panel.reviewRows.length === 1)
-                compare(panel.reviewRows[0].name, target.split("/")[1])
-                keyClick(Qt.Key_Escape)
-                tryCompare(search, "activeFocus", true)
-            }
-            keyClick(Qt.Key_Escape)
-            tryCompare(panel, "visible", false)
-            compare(panel.packageTarget, "")
+            tryCompare(preview, "previewFeedback", "Terminal de instalação: " + target)
+            verify(!preview.panels.packages.visible)
+            verify(!preview.panels.aur.visible)
         }
 
         keyClick(Qt.Key_F9)

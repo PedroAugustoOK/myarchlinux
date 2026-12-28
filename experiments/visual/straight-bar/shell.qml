@@ -1050,9 +1050,6 @@ ShellRoot {
             Component.onCompleted: if (observedWorkspace > 0) activeWorkspace = observedWorkspace
             readonly property alias levelDisplay: levelOsd
             readonly property var audio: audioBackend.item
-            // The floating terminal sits below the overlay bar on short displays.
-            readonly property int packageTerminalHeight: Math.max(80,
-                screen.height - 2 * (margins.top + bar.implicitHeight + 6))
             readonly property var panels: Object.assign(
                 { archMenu, capture, record, calendar, clipboard, wifi, bluetooth, volume, monitor, resources, shortcuts,
                     notifications, ai: agent, systemTray: tray, trayAppMenu },
@@ -1552,6 +1549,18 @@ ShellRoot {
                 }
             }
 
+            Process {
+                id: curatedInstaller
+                stderr: StdioCollector { id: curatedInstallError }
+
+                onExited: (code, status) => {
+                    if (code !== 0 || status !== 0)
+                        Quickshell.execDetached(["/usr/bin/notify-send", "--app-name=MyArch",
+                            qsTr("Instalador MyArch"), curatedInstallError.text.trim()
+                                || qsTr("Não foi possível abrir o terminal de instalação.")])
+                }
+            }
+
             BarPanelSurface {
                 id: archMenu
                 dimBackground: true
@@ -1589,18 +1598,22 @@ ShellRoot {
                     onDefaultAppsRequested: defaultAppsProcess.request(["list"])
                     onDefaultAppRequested: (role, desktopId) => defaultAppsProcess.request(["set", role, desktopId])
                     onOpenRequested: (target, packageTarget) => {
-                        if (["logout", "reboot", "poweroff"].includes(target)) {
+                        if (packageTarget) {
+                            archMenu.closePanel()
+                            if (!curatedInstaller.running) {
+                                curatedInstaller.command = ["/usr/bin/python3", Quickshell.shellDir + "/package_installer.py",
+                                    "launch-curated", "--monitor", barWindow.screen?.name ?? "", packageTarget]
+                                curatedInstaller.running = true
+                            }
+                        } else if (["logout", "reboot", "poweroff"].includes(target)) {
                             sessionPanel.requestedAction = target
                             barWindow.togglePanel("session", true)
                         } else if (powerService.actions.includes(target))
                             powerService.request(target)
                         else if (target === "launcher")
                             barWindow.toggleLauncher()
-                        else {
-                            if (packageTarget)
-                                barWindow.panels[target].panel.packageTarget = packageTarget
+                        else
                             barWindow.togglePanel(target, true)
-                        }
                     }
                 }
             }
@@ -1621,8 +1634,7 @@ ShellRoot {
                     width: parent.width
                     height: parent.height
                     source: "official"
-                    outputName: packages.screen.name
-                    terminalHeightLimit: barWindow.packageTerminalHeight
+                    outputName: packages.screen?.name ?? ""
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }
@@ -1644,8 +1656,7 @@ ShellRoot {
                     width: parent.width
                     height: parent.height
                     source: "aur"
-                    outputName: aur.screen.name
-                    terminalHeightLimit: barWindow.packageTerminalHeight
+                    outputName: aur.screen?.name ?? ""
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }
@@ -1667,8 +1678,7 @@ ShellRoot {
                     width: parent.width
                     height: parent.height
                     source: "flatpak"
-                    outputName: flatpak.screen.name
-                    terminalHeightLimit: barWindow.packageTerminalHeight
+                    outputName: flatpak.screen?.name ?? ""
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }

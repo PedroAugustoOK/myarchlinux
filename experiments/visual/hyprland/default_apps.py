@@ -1,19 +1,28 @@
 #!/usr/bin/env python3
 """List and apply desktop defaults for the MyArch application roles."""
 import fcntl
+import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
+from pathlib import Path
 
-from launch_default import DESKTOP_ID, Gio, GioUnix, GLib, ROLES, config_home, user_choices
-
+from launch_default import (
+    DESKTOP_ID,
+    ROLES,
+    Gio,
+    GioUnix,
+    GLib,
+    config_home,
+    user_choices,
+)
 
 CATEGORIES = {"browser": "WebBrowser", "editor": "TextEditor", "files": "FileManager",
               "music": "Music", "terminal": "TerminalEmulator"}
 BROWSER_TYPES = (ROLES["browser"], "x-scheme-handler/http", "text/html")
+PROTECTED_TYPES = (*BROWSER_TYPES, ROLES["editor"], ROLES["files"], ROLES["music"])
 # These entries need a Foot server or start one without opening a terminal.
 FOOT_SERVER_ENTRIES = {"foot-server.desktop", "footclient.desktop"}
 
@@ -119,6 +128,59 @@ def set_mime_defaults(app, types, scoped):
             raise RuntimeError("Não foi possível salvar a associação do sistema.")
 
 
+def mime_default_state():
+    config = config_home()
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "applications"
+    config_dirs = (os.environ.get("XDG_CONFIG_DIRS") or "/etc/xdg").split(":")
+    data_dirs = (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
+    declared = {mime: [] for mime in PROTECTED_TYPES}
+    user_files = {}
+    for directory in (config, *(Path(path) for path in config_dirs if path), data,
+                      *(Path(path) / "applications" for path in data_dirs if path)):
+        for path in (*desktop_settings(directory, "mimeapps.list"), directory / "mimeapps.list"):
+            try:
+                content = path.read_bytes()
+            except FileNotFoundError:
+                continue
+            if directory in (config, data):
+                user_files[str(path)] = hashlib.sha256(content).hexdigest()
+            keyfile = GLib.KeyFile()
+            keyfile.load_from_data(content.decode(), len(content), GLib.KeyFileFlags.NONE)
+            keys = keyfile.get_keys("Default Applications")[0] if keyfile.has_group("Default Applications") else []
+            for mime, entries in declared.items():
+                if mime in keys:
+                    entries.extend(keyfile.get_string_list("Default Applications", mime))
+    handlers = {}
+    for mime in PROTECTED_TYPES:
+        app = Gio.AppInfo.get_default_for_type(mime, False)
+        if app:
+            handlers[mime] = app.get_id()
+    return {"handlers": handlers, "declared": declared, "userFiles": user_files}
+
+
+def preserve_mime_defaults(previous):
+    config = config_home()
+    directory = config / "myarchlinux"
+    directory.mkdir(parents=True, exist_ok=True)
+    with (directory / ".default-apps.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        current = mime_default_state()
+        if previous["userFiles"] != current["userFiles"]:
+            return
+        for mime in PROTECTED_TYPES:
+            before = previous["handlers"].get(mime)
+            after = current["handlers"].get(mime)
+            # Honor an explicit preference that can now resolve to an installed desktop entry.
+            if not before or before == after or after in current["declared"][mime]:
+                continue
+            if not DESKTOP_ID.fullmatch(before):
+                continue
+            app = GioUnix.DesktopAppInfo.new(before)
+            if app:
+                snapshot(config / "mimeapps.list")
+                set_mime_defaults(app, [mime], [])
+
+
 def apply(role, desktop_id):
     if role not in ROLES:
         raise ValueError("Categoria de aplicativo desconhecida.")
@@ -180,6 +242,12 @@ def apply(role, desktop_id):
 
 def main():
     try:
+        if sys.argv[1:] == ["capture-defaults"]:
+            print(json.dumps(mime_default_state()))
+            return 0
+        if sys.argv[1:] == ["preserve-defaults"]:
+            preserve_mime_defaults(json.load(sys.stdin))
+            return 0
         if sys.argv[1:] == ["list"]:
             pass
         elif len(sys.argv) == 4 and sys.argv[1] == "set":
@@ -187,7 +255,7 @@ def main():
         else:
             raise ValueError("Uso: list ou set CATEGORIA APLICATIVO")
         print(json.dumps(catalog(), ensure_ascii=False))
-    except (OSError, ValueError, RuntimeError, GLib.Error) as error:
+    except (OSError, ValueError, RuntimeError, KeyError, TypeError, GLib.Error) as error:
         print(str(error), file=sys.stderr)
         return 1
     return 0

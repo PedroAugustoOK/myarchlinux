@@ -395,10 +395,9 @@ Window {
         onOpenRequested: (target, packageTarget) => {
             if (target === "launcher")
                 preview.openLauncher()
-            else if (packageTarget) {
-                preview.panels[target].packageTarget = packageTarget
-                preview.togglePanel(target)
-            } else if (session.actions.some(entry => entry.action === target)) {
+            else if (packageTarget)
+                preview.showPreviewFeedback(qsTr("Terminal de instalação: %1").arg(packageTarget))
+            else if (session.actions.some(entry => entry.action === target)) {
                 session.requestedAction = target
                 preview.togglePanel("session")
             } else

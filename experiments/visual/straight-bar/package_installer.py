@@ -13,6 +13,7 @@ import subprocess
 import sys
 import termios
 import tty
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.error import URLError
@@ -28,6 +29,7 @@ SUDO = "/usr/bin/sudo"
 SUDO_WITHOUT_PROMPT = str(Path(__file__).resolve().with_name("package_sudo.sh"))
 TERMINAL = "/usr/bin/foot"
 HYPRCTL = "/usr/bin/hyprctl"
+DEFAULT_APPS = Path(__file__).resolve().parent.parent / "hyprland/default_apps.py"
 AUR = "https://aur.archlinux.org"
 IDENTIFIER = re.compile(r"[a-zA-Z0-9_@+.][a-zA-Z0-9_@+.-]*\Z")
 DEPENDENCY_NAME = re.compile(r"^[^<>=]+")
@@ -311,6 +313,29 @@ def run_transaction(command, source):
         raise RequestError(f"A instalação terminou com erro ({status}). Registro: {log_path}")
 
 
+@contextmanager
+def preserve_desktop_defaults():
+    def preferences(action, previous=None):
+        result = subprocess.run([sys.executable, str(DEFAULT_APPS), action], input=previous,
+                                check=True, capture_output=True, text=True, timeout=5)
+        return result.stdout
+
+    warning = "Não foi possível verificar os aplicativos padrão."
+    try:
+        previous = preferences("capture-defaults")
+    except (OSError, subprocess.SubprocessError):
+        print_status(warning, WARNING, sys.stderr)
+        previous = None
+    try:
+        yield
+    finally:
+        if previous:
+            try:
+                preferences("preserve-defaults", previous)
+            except (OSError, subprocess.SubprocessError):
+                print_status(warning, WARNING, sys.stderr)
+
+
 def install(source, review, targets):
     targets_for(source, targets)
     if os.geteuid() == 0 or not sys.stdin.isatty():
@@ -325,19 +350,32 @@ def install(source, review, targets):
         if source == "flatpak":
             print_status("MyArch · Flatpak", ACCENT)
             print_status("\nPreparando a instalação para esta conta…\n", ACCENT)
-            flatpak_backend.transaction(
-                targets, approve=lambda rows: review_signature(source, rows) == review,
-                started=lambda row: print_status(f"  Processando {row['name']} · {row['repository']}", ACCENT),
-                progressed=lambda row, percent: print(f"  {percent}% · {row['name']}", flush=True))
+            with preserve_desktop_defaults():
+                flatpak_backend.transaction(
+                    targets, approve=lambda rows: review_signature(source, rows) == review,
+                    started=lambda row: print_status(f"  Processando {row['name']} · {row['repository']}", ACCENT),
+                    progressed=lambda row, percent: print(f"  {percent}% · {row['name']}", flush=True))
             print_status("\nInstalação concluída", SUCCESS)
             print("\n".join(f"  {target.split('/')[2]}" for target in targets), flush=True)
             return
-        plan = installation_plan(source, targets)
-        if plan["review"] != review or not plan["canLaunch"]:
-            raise RequestError("O plano mudou ou ficou indisponível. Revise a seleção no MyArch.")
         title = "AUR" if source == "aur" else "Pacotes oficiais"
         print_status(f"MyArch · {title}", ACCENT)
-        print("\n".join(f"  {name}" for name in targets), flush=True)
+        print("\n".join(f"  {target}" for target in targets), flush=True)
+        if review is None:
+            name = targets[0].split("/")[1]
+            version = installed_versions().get(name)
+            if version:
+                print_status(f"\nJá instalado · {name} {version}", SUCCESS)
+                return
+            print_status("\nVerificando o pacote…", ACCENT)
+        plan = installation_plan(source, targets)
+        if review is None:
+            if plan["conflicts"]:
+                raise RequestError("Conflitos com pacotes instalados: " + ", ".join(plan["conflicts"]))
+            if not plan["canLaunch"]:
+                raise RequestError("A instalação está indisponível para este pacote.")
+        elif plan["review"] != review or not plan["canLaunch"]:
+            raise RequestError("O plano mudou ou ficou indisponível. Revise a seleção no MyArch.")
         print_status("\nAutorização sudo", ACCENT)
         if subprocess.run([SUDO, "-v"], check=False).returncode:
             raise RequestError("A autenticação sudo não foi concluída.")
@@ -351,7 +389,8 @@ def install(source, review, targets):
         else:
             print_status("\nInstalando pacotes oficiais…\n", ACCENT)
             command = [SUDO, "-n", "--", PACMAN, "-S", "--color", color, "--needed", "--noconfirm", "--", *targets]
-        run_transaction(command, source)
+        with preserve_desktop_defaults():
+            run_transaction(command, source)
         versions = installed_versions()
         missing = [target for target in targets if target.split("/")[1] not in versions]
         if missing:
@@ -362,16 +401,38 @@ def install(source, review, targets):
             print(f"  {name} {versions[name]}", flush=True)
 
 
-def launch(source, review, targets, width, height, monitor):
+def terminal_geometry(monitor):
+    result = subprocess.run([HYPRCTL, "-j", "monitors"], check=True, capture_output=True, text=True, timeout=5)
+    outputs = json.loads(result.stdout)
+    output = next((item for item in outputs if item["name"] == monitor), None)
+    if output is None:
+        output = next((item for item in outputs if item["focused"]), outputs[0] if outputs else None)
+    if output is None:
+        raise RequestError("Nenhuma tela disponível para o terminal de instalação.")
+    scale = output["scale"]
+    width, height = output["width"], output["height"]
+    if output["transform"] % 2:
+        width, height = height, width
+    left, top, right, bottom = output["reserved"]
+    # Leave matching clearance around the center even if only one edge is reserved.
+    usable_width = int(width / scale) - 2 * max(left, right) - 16
+    usable_height = int(height / scale) - 2 * max(top, bottom) - 16
+    if min(usable_width, usable_height) < 80:
+        raise RequestError("A área disponível é pequena demais para o terminal de instalação.")
+    return (min(900, usable_width, max(520, round(usable_width * 0.53))),
+            min(480, usable_height, max(300, round(usable_height * 0.5))), output["name"])
+
+
+def launch(source, review, targets, monitor):
     targets_for(source, targets)
-    if not re.fullmatch(r"[a-f0-9]{64}", review):
+    if review is not None and not re.fullmatch(r"[a-f0-9]{64}", review):
         raise RequestError("Revise o plano antes de instalar.")
-    if min(width, height) < 80 or max(width, height) > 8192:
-        raise RequestError("Dimensões inválidas para o terminal de instalação.")
     if not shutil.which(TERMINAL):
         raise RequestError("O terminal Foot não está disponível.")
+    width, height, monitor = terminal_geometry(monitor)
+    arguments = ["install-curated", *targets] if review is None else ["install", source, review, *targets]
     command = ["exec", TERMINAL, "--app-id=org.myarch.packages", "--title=Instalador MyArch",
-               "/usr/bin/python3", str(Path(__file__).resolve()), "install", source, review, *targets]
+               "/usr/bin/python3", str(Path(__file__).resolve()), *arguments]
     shell_command = shlex.join(command)
     if any(ord(char) < 32 for char in shell_command + monitor):
         raise RequestError("Argumentos inválidos para abrir o terminal.")
@@ -410,9 +471,14 @@ def dispatch(args):
         case "plan":
             return installation_plan(args.source, args.targets)
         case "launch":
-            return launch(args.source, args.review, args.targets, args.width, args.height, args.monitor)
+            return launch(args.source, args.review, args.targets, args.monitor)
         case "install":
             return install(args.source, args.review, args.targets)
+        case "launch-curated" | "install-curated":
+            source = "aur" if args.target.startswith("aur/") else "official"
+            if args.action == "launch-curated":
+                return launch(source, None, [args.target], args.monitor)
+            return install(source, None, [args.target])
 
 
 def wait_for_close():
@@ -445,18 +511,22 @@ def main():
     for action in ("plan", "launch", "install"):
         subparser = commands.add_parser(action)
         if action == "launch":
-            subparser.add_argument("--width", type=int, required=True)
-            subparser.add_argument("--height", type=int, required=True)
             subparser.add_argument("--monitor", default="")
         subparser.add_argument("source", choices=["official", "aur", "flatpak"])
         if action != "plan":
             subparser.add_argument("review")
         subparser.add_argument("targets", nargs="+")
+    for action in ("launch-curated", "install-curated"):
+        subparser = commands.add_parser(action)
+        if action == "launch-curated":
+            subparser.add_argument("--monitor", default="")
+        subparser.add_argument("target")
     args = parser.parse_args()
+    in_terminal = args.action in {"install", "install-curated"}
     status = 0
     try:
         data = dispatch(args)
-        if args.action != "install":
+        if not in_terminal:
             print(json.dumps(data, ensure_ascii=False))
     except (RequestError, flatpak_backend.FlatpakError, OSError, URLError, KeyError, ValueError, TypeError, EOFError,
             sqlite3.Error, subprocess.SubprocessError) as error:
@@ -465,16 +535,16 @@ def main():
             message = "Não foi possível acessar o AUR. Tente novamente."
         elif args.action == "refresh-aur":
             message = "Não foi possível preparar o catálogo do AUR. Tente novamente."
-        if args.action == "install":
+        if in_terminal:
             print_status(message, ERROR, sys.stderr)
         else:
             print(message, file=sys.stderr, flush=True)
         status = 1
     except KeyboardInterrupt:
         status = 130
-        if args.action == "install":
+        if in_terminal:
             print_status("\nInstalação interrompida.", WARNING, sys.stderr)
-    if args.action == "install":
+    if in_terminal:
         wait_for_close()
     return status
 

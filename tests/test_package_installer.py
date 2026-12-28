@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import nullcontext
 from pathlib import Path
 from unittest.mock import patch
 from urllib.error import URLError
@@ -94,7 +95,7 @@ class PackageInstallerTest(unittest.TestCase):
                                ("official", "extra/--noconfirm"), ("aur", "aur/../widget")):
             with self.subTest(source=source, target=target), patch.object(installer.subprocess, "run") as run:
                 with self.assertRaises(installer.RequestError):
-                    installer.launch(source, "a" * 64, [target], 900, 740, "eDP-1")
+                    installer.launch(source, "a" * 64, [target], "eDP-1")
                 run.assert_not_called()
         rows = {"widget-git": {"Version": "1-1", "LastModified": 11}}
         with patch.object(installer, "aur_info", return_value=rows):
@@ -115,16 +116,32 @@ class PackageInstallerTest(unittest.TestCase):
 
     def test_terminal_requests_launch_scoped_rules_and_passes_only_qualified_targets(self):
         with (patch.object(installer.shutil, "which", return_value=installer.TERMINAL),
+              patch.object(installer, "terminal_geometry", return_value=(806, 428, "eDP-1")),
               patch.object(installer.subprocess, "run", return_value=subprocess.CompletedProcess(
                   [], 0, "ok\n", "")) as run):
-            self.assertEqual(installer.launch("official", "a" * 64, ["extra/widget"], 900, 740, "eDP-1"),
+            self.assertEqual(installer.launch("official", "a" * 64, ["extra/widget"], "eDP-1"),
                              {"started": True})
+            reviewed = run.call_args.args[0][2]
+            self.assertIn("install official " + "a" * 64 + " extra/widget", reviewed)
+            installer.launch("aur", None, ["aur/widget-bin"], "eDP-1")
         broker, dispatch, expression = run.call_args.args[0]
         self.assertEqual((broker, dispatch), (installer.HYPRCTL, "dispatch"))
-        self.assertIn("float = true, center = true, size = {900, 740}", expression)
+        self.assertIn("float = true, center = true, size = {806, 428}", expression)
         self.assertIn('monitor = "eDP-1"', expression)
-        self.assertIn("extra/widget", expression)
+        self.assertIn("install-curated aur/widget-bin", expression)
         self.assertNotIn("--hold", expression)
+
+    def test_terminal_sizes_to_requested_output_and_focused_fallback(self):
+        outputs = [
+            {"name": "notebook", "width": 1920, "height": 1200, "scale": 1.25, "transform": 0,
+             "reserved": [0, 44, 0, 0], "focused": False},
+            {"name": "portrait", "width": 1920, "height": 1080, "scale": 2, "transform": 1,
+             "reserved": [10, 0, 0, 0], "focused": True},
+        ]
+        with patch.object(installer.subprocess, "run", return_value=subprocess.CompletedProcess(
+                [], 0, json.dumps(outputs), "")):
+            self.assertEqual(installer.terminal_geometry("notebook"), (806, 428, "notebook"))
+            self.assertEqual(installer.terminal_geometry("removed"), (504, 472, "portrait"))
 
     def test_flatpak_reviews_and_installs_resolved_refs_in_a_private_user_store(self):
         backend = installer.flatpak_backend
@@ -233,6 +250,7 @@ sys.exit(installer.main())
                   patch.object(installer, "installed_versions", return_value={"widget": "2-1"}),
                   patch.object(installer.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run,
                   patch.object(installer, "run_transaction") as transaction,
+                  patch.object(installer, "preserve_desktop_defaults", side_effect=nullcontext),
                   patch.object(installer, "use_color", return_value=True),
                   patch("builtins.print")):
                 with self.assertRaises(installer.RequestError):
@@ -255,6 +273,33 @@ sys.exit(installer.main())
                     self.assertNotIn("--useask", command)
                 else:
                     self.assertEqual(command[1:4], ["-n", "--", installer.PACMAN])
+
+    def test_curated_transactions_skip_installed_packages_and_gate_authentication(self):
+        with (tempfile.TemporaryDirectory() as runtime,
+              patch.dict(installer.os.environ, XDG_RUNTIME_DIR=runtime),
+              patch.object(installer.os, "geteuid", return_value=1000),
+              patch.object(installer.sys.stdin, "isatty", return_value=True),
+              patch.object(installer, "installed_versions") as installed,
+              patch.object(installer, "installation_plan") as plan,
+              patch.object(installer, "preserve_desktop_defaults", side_effect=nullcontext) as guard,
+              patch.object(installer.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run,
+              patch.object(installer, "run_transaction") as transaction,
+              patch("builtins.print")):
+            installed.return_value = {"widget": "1"}
+            installer.install("official", None, ["extra/widget"])
+            plan.assert_not_called()
+            installed.return_value = {}
+            plan.return_value = {"canLaunch": False, "conflicts": ["other"]}
+            with self.assertRaisesRegex(installer.RequestError, "Conflitos"):
+                installer.install("official", None, ["extra/widget"])
+            run.assert_not_called()
+            transaction.assert_not_called()
+            plan.return_value = {"canLaunch": True, "conflicts": []}
+            installed.side_effect = [{}, {"widget": "1"}]
+            installer.install("official", None, ["extra/widget"])
+            run.assert_called_once_with([installer.SUDO, "-v"], check=False)
+            guard.assert_called_once_with()
+            self.assertEqual(transaction.call_args.args[0][-1], "extra/widget")
 
     def test_native_colors_are_streamed_to_the_terminal_and_removed_from_the_log(self):
         chunks = [b"\x1b[?25lDownloading \x1b", b"[1;3", b"4mwidget\x1b[0m\n\x1b[?25h"]
