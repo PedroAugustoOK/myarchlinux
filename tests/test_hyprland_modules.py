@@ -2,6 +2,7 @@
 import importlib.util
 from pathlib import Path
 import re
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -24,6 +25,33 @@ class HyprlandModulesTest(unittest.TestCase):
         bindings = (root / "defaults/bindings.lua").read_text()
         self.assertCountEqual(re.findall(r'application \.\. " (\w+)"', bindings),
                               ["browser", "editor", "music", "files", "terminal"])
+
+    def test_window_controls_initialize_only_the_unset_stock_layout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "test.gschema.xml").write_text(
+                '<schemalist><schema id="org.gnome.desktop.wm.preferences" path="/test/wm/">'
+                '<key name="button-layout" type="s"><default>\'appmenu:close\'</default></key>'
+                '</schema></schemalist>')
+            subprocess.run(["glib-compile-schemas", "--strict", directory], check=True, timeout=5)
+            script = '''import runpy
+import sys
+from gi.repository import Gio
+
+settings = Gio.Settings.new('org.gnome.desktop.wm.preferences')
+key = 'button-layout'
+assert settings.get_user_value(key) is None
+runpy.run_path(sys.argv[1], run_name='__main__')
+assert settings.get_string(key) == ':'
+for choice in ('appmenu:close', ':minimize,maximize,close', ':'):
+    assert settings.set_string(key, choice)
+    runpy.run_path(sys.argv[1], run_name='__main__')
+    assert settings.get_string(key) == choice
+'''
+            subprocess.run(["/usr/bin/python3", "-B", "-c", script,
+                            migration.SOURCE / "hyprland/window_controls.py"], check=True, timeout=5,
+                           env={"HOME": directory, "GSETTINGS_BACKEND": "memory",
+                                "GSETTINGS_SCHEMA_DIR": directory, "XDG_DATA_DIRS": directory})
 
     def test_exchange_rollback_and_refusal(self):
         with tempfile.TemporaryDirectory() as directory:
