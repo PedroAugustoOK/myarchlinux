@@ -1,4 +1,33 @@
-# Current task — Give Fastfetch theme-colored sections
+# Current task — Hide standard window title buttons
+
+- **Round** `window-title-buttons`
+- **Comparison base** `decc2ad` on `main`.
+- **Status** Authorized.
+- **Next action** Verify the desktop setting and app behavior in private Wayland.
+
+## Owner instruction and authorization
+
+> agora pesquise como o omarchy faz para remover o botão X. (aqueles botoes de expandir, minizar e fechar).
+> Veja tudo certinho e implemente no sistema.
+
+The owner authorizes research and a reversible deployment that hides the
+standard close, maximize and minimize buttons on MyArch. Existing
+compositor shortcuts continue to operate on focused windows.
+
+## Plan
+
+Review the released Omarchy implementation and identify which code owns
+GTK buttons, Chromium frames and compositor titlebars. Verify the system
+preference in private Hyprland with GTK applications, Chromium variants,
+the installed editor and a file dialog. Use each app's supported native
+setting only where the shared mechanism needs help.
+
+Initialize the shared default in the MyArch session. Preserve explicit user
+preferences and keep theme changes independent of window controls. Apply
+the approved change to the current user with recovery recorded. Verify the
+installed configuration, app behavior and existing close shortcut.
+
+## Previous round — Give Fastfetch theme-colored sections
 
 - **Round** `fastfetch-section-frames`
 - **Comparison base** `c07b6d2` on `main`.
