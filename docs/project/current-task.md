@@ -1,4 +1,35 @@
-# Current task — Align Fastfetch dividers and usage readings
+# Current task — Give Fastfetch theme-colored sections
+
+- **Round** `fastfetch-section-frames`
+- **Comparison base** `c07b6d2` on `main`.
+- **Status** Authorized.
+- **Next action** Build the frames and check the normal command in private Foot.
+
+## Owner instruction and authorization
+
+> vamos remover as % da ram e ssd.
+> Observe nesse exemplo a posição das linhas e cores, vamos tentar fazer algo parecido, mas com a nossa cara.
+
+The owner supplied a terminal screenshot with titled boxes and colored groups.
+The request authorizes a MyArch layout inspired by the borders and colors,
+and removal of the visible percentages for RAM and the root disk.
+Standing authorization covers private tests and reversible deployment.
+
+## Plan
+
+Use titled frames around the label groups with a common divider and room
+for readings to extend. Use the terminal palette for the borders and a
+distinct color for each group's title and labels. Keep the Arch graphic
+and tune its vertical placement to the new section height. Retain
+Fastfetch's usage colors on the used sizes while suppressing the RAM and
+root disk percentages.
+
+Verify the group alignment, usage colors, unstyled output, and the usual
+Fastfetch options. Render a light and dark palette with varying widths and
+usage states. Compare installed files with the reviewed baseline, back them
+up, deploy and check the ordinary `fastfetch` command.
+
+## Previous round — Align Fastfetch dividers and usage readings
 
 - **Round** `fastfetch-usage-readings`
 - **Comparison base** `042261d` on `main`.
