@@ -2,8 +2,10 @@
 
 - **Round** `portal-file-chooser-appearance`
 - **Comparison base** `a9def63` on `main`.
-- **Status** Prepared and authorized.
-- **Next action** Verify the GTK portal dialog and implement its scoped appearance.
+- **Status** Installed and verified.
+- **Plan** `229fa65`.
+- **Delivery** `3faecdf`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -27,6 +29,47 @@ cancellation, theme changes and opening size. Keep the portal routing intact,
 verify the installed baseline and avoid interrupting an active chooser.
 Deploy with rollback data, verify service and compositor recovery, and
 document the scope and controls.
+
+## Result and verification
+
+The GTK FileChooser portal retains its native Open and Save dialogs.
+A portal-scoped GTK module identifies them for Hyprland and uses the active
+MyArch palette for the file list, sidebar, inputs, selections and primary
+button. The native light or dark variant covers the other controls. The
+dialog opens centered and floating with an 800 × 560 logical px cap.
+[Open and save dialogs](hyprland/file-chooser.md)
+
+- In private Labwc and Hyprland at 125%, a direct portal Save dialog changed
+  from 982 × 534 to 800 × 472 logical px. The updated window centered exactly.
+  Pixel checks confirmed Veredas Dark and Oráculo Light in the same
+  window. A new Open dialog also matched the light palette.
+- Private Helium used the public FileChooser portal with the installed
+  module. The same Save window repainted across all six theme variants.
+  The Save button and Enter wrote a disposable local HTML file in separate
+  probes. Cancel and Escape closed the Open dialog. The original file was
+  kept.
+- `python -m unittest discover -s tests -v` ran 204 cases with no failures
+  and three optional Minflair skips. The 16 focused theme cases passed,
+  including generated chooser CSS and rollback after a write failure.
+- The initial deployment inherited restrictive permissions on the two
+  added directories. After correcting them to 0755, the user manager
+  loaded the drop-in. The GTK, Hyprland and frontend portals were active.
+  A live Save probe rendered Veredas Dark at 800 × 560 logical px, floating
+  at the monitor center. Its test window was closed without saving.
+
+## Recovery
+
+The previous theme publisher and window module and both checksum manifests
+are under `/var/backups/myarch-polish/file-chooser-q59oustx/`.
+Verify the absolute installed paths in `after.sha256`. Close any open file
+dialogs, remove the checksum-matching
+`/etc/systemd/user/xdg-desktop-portal-gtk.service.d/60-myarch-file-chooser.conf`,
+reload the user units and restart `xdg-desktop-portal-gtk.service`. Restore
+the saved `straight-bar/apply_theme.py` and `hyprland/defaults/windows.lua`
+under `/usr/local/share/myarchlinux/experiments/visual/`. The added
+`straight-bar/file-chooser/libmyarch-file-chooser.so` may then be removed
+if it matches the deployed checksum. Run `hyprctl reload` and verify the
+portal and an Open or Save dialog. Keep personal GTK and file chooser data.
 
 ## Previous round — Do Not Disturb activity indicator
 

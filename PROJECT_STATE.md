@@ -6,7 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [Do Not Disturb indicator](docs/project/current-task.md) is installed.
+The [GTK portal file chooser update](docs/project/current-task.md) is installed.
+Open and Save dialogs follow the MyArch palette and open centered with a
+smaller size. Private Wayland verified Helium's actual save and native
+dialog refresh across all six variants.
+
+The [Do Not Disturb indicator](docs/project/current-task.md#previous-round--do-not-disturb-activity-indicator) is installed.
 The muted bell sits beside the clock while the notification service is
 quiet. Private Wayland verified the existing shortcut and the rendered icon.
 

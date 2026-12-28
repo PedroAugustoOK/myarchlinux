@@ -25,7 +25,10 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [Do Not Disturb indicator](docs/project/current-task.md) is installed.
+The [GTK portal file chooser update](docs/project/current-task.md) is installed.
+Open and Save use centered geometry and the active MyArch palette.
+
+The [Do Not Disturb indicator](docs/project/current-task.md#previous-round--do-not-disturb-activity-indicator) is installed.
 The bell uses the clock's shared activity slots and follows the existing
 notification state and shortcut.
 
