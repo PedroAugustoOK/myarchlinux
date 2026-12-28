@@ -1,4 +1,42 @@
-# Current task — Refine the straight bar frame and workspace updates
+# Current task — Streamline curated app installation
+
+- **Round** `curated-install-terminal`
+- **Comparison base** `5b800a5` on `main`.
+- **Status** Authorized.
+- **Next action** Implement the direct terminal route, output-aware sizing and default-app preservation.
+
+## Owner instruction and authorization
+
+> agora vamos rever algumas coisas no menu de instalação especificos.
+>
+> 1- Ao selecinar um aplcativo para baixar (browser, editores de texto etc), não precisa abrir a janela de instalação(quickshell), e sim a janela de senha do terminal (instalação).
+> 2- Instalei o chromium pelo menu e ele já foi definido como navegador padrão, isso não deve acontecer com os softwares, o usuário que deve escolher.
+> 3- Vamos dimiuuir o tamanho da janela de instalação (terminal) para ficar mais coeso com o tamanho da tela do usuário. Para isso o sistema precisa saber a tela e definir o tamanho da janela
+
+The owner authorized changes to curated installation, default handling
+and terminal sizing. Standing authorization covers isolated tests and
+reversible deployment.
+
+## Plan
+
+Route an exact curated selection straight into the existing installation
+terminal. Show the package there and keep resolution, conflict checks and
+authentication in that terminal. Preserve GUI review for package searches
+and provide feedback for already installed packages and launch failures.
+
+Check how package registration affects inferred defaults. Keep the
+effective browser and other MyArch role handlers that existed before the
+transaction when desktop registration would displace them. Preserve
+concurrent explicit choices and leave the existing desktop associations
+available for the owner to choose from.
+
+Size the centered terminal from the target output's logical dimensions
+and reserved area. Verify the curated Arch and AUR entry points, the
+generic package review, installed packages, default preservation and
+geometry at multiple scales and rotations in isolation. Deploy the
+verified runtime and record recovery.
+
+## Previous round — Refine the straight bar frame and workspace updates
 
 - **Round** `straight-bar-frame-and-workspaces`
 - **Comparison base** `034aa95` on `main`.
