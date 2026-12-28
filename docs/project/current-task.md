@@ -2,8 +2,10 @@
 
 - **Round** `editor-palette-adapters`
 - **Comparison base** `94854f5` on `main`.
-- **Status** Authorized.
-- **Next action** Verify each editor's native theme loader and select its integration path.
+- **Status** Installed and verified.
+- **Plan** `e1b43cc`.
+- **Delivery** `b2a6878`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -25,6 +27,50 @@ Test light and dark modes, syntax and selection colors, repeated writes,
 failed theme changes and personal configuration preservation. Validate with
 actual editor loaders in disposable profiles where available. Publish and
 deploy the runtime with a recovery snapshot, then verify the active palette.
+
+## Result and verification
+
+Appearance publishes a local theme extension for VS Code, Code - OSS and
+VSCodium, a Zed JSON theme and a Helix TOML theme using the active palette.
+The generated extension supplies a default theme and registers through the
+editor's CLI if its default profile has already created an extension registry.
+Each editor can keep a different theme selection. The publisher initializes
+Zed and Helix settings only when the settings file is absent. Individual
+editor write failures leave the desktop theme usable. [Editor palette guide](../visual/straight-bar/themes/editor-integration.md)
+
+- Private Labwc and Hyprland used disposable homes and a network namespace.
+  VS Code 1.151.1, Code - OSS 1.138.0, VSCodium 1.143.17232 and Zed 1.34.0
+  rendered Veredas Dark, Oráculo Light and Lula Dark in the same window.
+  The three Code builds accepted the generated offline VSIX when their
+  profile registry already existed. The probes ran extracted packages and
+  portable builds.
+- Helix 25.07.1 loaded its generated config and Veredas Dark at startup in
+  an isolated true-color terminal. The same process rendered Oráculo Light
+  after `:config-reload` and Lula Dark after `:theme myarch`.
+- The notebook retained Oráculo Dark when Appearance reapplied the theme.
+  The installed runtime published its editor background to both extension
+  directories and the Zed and Helix themes. The absent Zed and Helix settings
+  files were initialized with the MyArch choice.
+- The six bundled palettes produced at least 4.5:1 for the sampled syntax
+  and diagnostic inks on the normal, tile and selected backgrounds.
+- `python -m unittest discover -s tests -v` ran 208 cases, with three
+  optional Minflair skips and one Qt preview timeout at 55 seconds.
+  The isolated retry passed all 146 Qt cases in 54.6 seconds. The three
+  targeted editor cases passed, covering all six palettes, settings
+  preservation, conflicts, failed theme changes and opt-out.
+
+## Recovery
+
+The original publisher and checksum manifests are under
+`/var/backups/myarch-polish/editor-palette-jz71ytte/`. Verify installed files
+with `after.sha256`. Restore the saved `straight-bar/apply_theme.py` under
+`/usr/local/share/myarchlinux/experiments/visual/`, keeping its original mode.
+When it matches `before.sha256`, remove `straight-bar/editor_theme.py` if it
+still matches its deployed checksum. To stop publication without a runtime
+rollback, use the `editors` opt-out in the editor guide. Before removing
+generated editor themes, select another theme and uninstall the Code extension
+through the editor. Clear the initialized Zed or Helix choice only if the
+user wants it removed, preserving later settings edits.
 
 ## Previous round — Improve file chooser contrast
 

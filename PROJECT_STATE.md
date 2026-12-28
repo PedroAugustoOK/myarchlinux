@@ -6,8 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [GTK file chooser contrast refinement](docs/project/current-task.md) is
-installed. Small folder outlines follow the theme foreground, and accent
+The [editor palette adapters](docs/project/current-task.md) are installed.
+VS Code, Code - OSS, VSCodium and Zed refreshed open windows in private
+Wayland. Helix loaded the current palette at launch and on its native reload.
+The notebook's active palette has been published for all supported editors.
+
+The [GTK file chooser contrast refinement](docs/project/current-task.md#previous-round--improve-file-chooser-contrast)
+is installed. Small folder outlines follow the theme foreground, and accent
 marks identify the current breadcrumb and selected sidebar location.
 Private Wayland verified light, dark and a fresh portal process using the
 saved palette. The [earlier round](docs/project/current-task.md#previous-round--center-and-theme-the-gtk-file-chooser)

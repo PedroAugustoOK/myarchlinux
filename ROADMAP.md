@@ -25,8 +25,13 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [GTK file chooser contrast refinement](docs/project/current-task.md) is
-installed. Small folder outlines and selection cues follow the active
+The [editor palette adapters](docs/project/current-task.md) are installed.
+The catalog now has native MyArch themes for every listed editor. Private
+Wayland verified live updates in the graphical editors, and an isolated
+terminal verified Helix startup and reload.
+
+The [GTK file chooser contrast refinement](docs/project/current-task.md#previous-round--improve-file-chooser-contrast)
+is installed. Small folder outlines and selection cues follow the active
 MyArch palette. Private Wayland verified the contrast in both modes and
 after a fresh portal startup.
 
