@@ -59,30 +59,35 @@ windows load the changes.
 
 ## Fastfetch
 
-The [configuration](../../config/fastfetch/config.jsonc) groups system,
-session and hardware details, with Nerd Font icons and five palette circles.
+The [configuration](../../config/fastfetch/config.jsonc) groups readings under
+colored Sistema, Sessão and Hardware headings. Thin rules separate the
+groups and a muted vertical divider aligns labels and values. The headings,
+dividers, processor topology and five palette circles use the terminal's ANSI
+palette. RAM, disk and battery percentages use Fastfetch's native usage colors.
+When adding a metric, pad its key to match the existing fields. Fastfetch can
+then lay out plain and styled output with the same alignment.
+[Fastfetch format strings](https://github.com/fastfetch-cli/fastfetch/wiki/Format-String-Guide)
+
 The [launcher](../../config/fastfetch/bin/fastfetch) reads the active MyArch
-accent on each run and, in an interactive Foot terminal, shows a transparent
-PNG generated from the installed `/usr/share/pixmaps/archlinux-logo.svg` using
+accent for the name, labels and logo on every run. In an interactive Foot
+terminal it shows a transparent PNG generated from the installed
+`/usr/share/pixmaps/archlinux-logo.svg` using
 ImageMagick. The 512 × 512 PNG cache is stored under
 `myarchlinux/fastfetch/` in the XDG cache home (normally `~/.cache/`) and
-keyed by source and color. A theme change
-is visible the next time Fastfetch runs. The original SVG is provided by Arch's
-`filesystem` package; [Arch artwork](https://archlinux.org/art/) and its
-[trademark policy](https://terms.archlinux.org/docs/trademark-policy/) document
-its provenance and usage. The trademark declaration and proportions are kept.
+keyed by source and color. Arch's `filesystem` package provides the original
+SVG. The trademark declaration and proportions are kept.
+[Arch artwork](https://archlinux.org/art/) ·
+[Trademark policy](https://terms.archlinux.org/docs/trademark-policy/)
 
-The automatic image requires Foot, Sixel, ImageMagick and a terminal at least
-65 columns wide. When unavailable, when `NO_COLOR` is set or output is
-redirected, the command runs without an automatic logo. Explicit logo and
-configuration options are passed through. The earlier owner-provided
+The automatic image requires Foot, Sixel and ImageMagick. It reserves 16
+columns at terminal widths of 65–89 columns and 24 at widths of 90 or more,
+with a four-column gap before the readings. Narrower terminals, `NO_COLOR`
+and redirected output omit the automatic image. Explicit logo and configuration
+options are passed through. The earlier owner-provided
 [Braille artwork](../../config/fastfetch/owner-arch-logo.txt) and project-drawn
-[logo](../../config/fastfetch/arch-logo.txt) remain installed for recovery.
-The command does not run Fastfetch automatically.
+[logo](../../config/fastfetch/arch-logo.txt) are available in the repository.
 
-The previous launcher is saved at
-`~/.local/state/myarchlinux/backups/fastfetch-image-mw07gdv1/fastfetch`. To
-restore it, compare the installed launcher for later personal edits, preserve
-those changes and restore the saved file. Earlier configuration backups and
-artwork remain described in the [active round](current-task.md). The PNG cache
-can be removed after checking for active consumers; it is recreated on demand.
+The [layout round](current-task.md#fastfetch-layout-recovery)
+records the previous launcher and configuration for recovery. Compare the
+installed files with the delivered versions to identify later personal edits
+before restoring the saved copies. The PNG cache is recreated on demand.

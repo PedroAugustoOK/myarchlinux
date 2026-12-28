@@ -64,6 +64,7 @@ class FastfetchThemeTest(unittest.TestCase):
                 output = self.invoke(config_home, '--logo', 'none', '--pipe', 'true')
                 self.assertIn(b'CPU', output)
                 self.assertEqual(output.count('●'.encode()), 5)
+                self.assertNotIn(b'\x1b', output)
                 self.assertNotIn(b'JsonConfig Error', output)
                 fallback_logo = self.invoke(config_home, '--pipe', 'false', '--structure', 'break')
                 self.assertIn(b'\x1b[36m', fallback_logo)
@@ -75,7 +76,7 @@ class FastfetchThemeTest(unittest.TestCase):
             target.parent.mkdir()
             target.write_text('{"colors":{"accent":"#537b3f"}}')
             plain = self.invoke(home, '--pipe', 'true', '--logo', 'none')
-            self.assertNotRegex(plain, rb'\x1b\[(?:38;|3[0-7]m|9[0-7]m)')
+            self.assertNotIn(b'\x1b', plain)
             plain_logo = self.invoke(home, '--pipe', 'true', '--structure', 'break')
             self.assertIn('⣠⠟⠋⠁'.encode(), plain_logo)
             self.assertNotIn(b'$1', plain_logo)
@@ -85,7 +86,7 @@ class FastfetchThemeTest(unittest.TestCase):
                 self.assertTrue(line.startswith('$1'))
                 self.assertIn(line[2:].encode(), plain_logo)
             layout = self.invoke(home, '--pipe', 'true').decode()
-            for label in ('CPU', 'Battery'):
+            for label in ('CPU', 'Kernel'):
                 row = next(line for line in layout.splitlines() if label in line)
                 self.assertGreaterEqual(row.index(label), 32)
             overridden = self.invoke(home, '--pipe', 'false', '--structure', 'title',
@@ -94,6 +95,23 @@ class FastfetchThemeTest(unittest.TestCase):
             builtin = self.invoke(home, '--pipe', 'true', '--structure', 'break', '--logo', 'arch')
             self.assertNotIn('⣠⠟⠋⠁'.encode(), builtin)
             self.assertGreater(len(builtin), 500)
+
+    def test_section_rules_column_alignment_and_colored_readings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            layout = self.invoke(home, '--logo', 'none', '--pipe', 'true').decode()
+            lines = layout.splitlines()
+            sections = [line for line in lines if '─' in line]
+            self.assertEqual([line.split()[0] for line in sections], ['Sistema', 'Sessão', 'Hardware'])
+            self.assertEqual({len(line) for line in sections}, {38})
+            self.assertEqual({line.index('│') for line in lines if '│' in line}, {12})
+            for label in ('RAM', 'Disco'):
+                row = next(line for line in lines if f'  {label}' in line)
+                self.assertRegex(row, r'│.+ / .+  \d+%$')
+            colored = self.invoke(home, '--logo', 'none', '--pipe', 'false')
+            for label, color in (('Sistema', b'36'), ('Sessão', b'34'), ('Hardware', b'35')):
+                self.assertIn(b'\x1b[1;' + color + b'm' + label.encode(), colored)
+            self.assertRegex(colored, rb'\x1b\[3[123]m\d+%')
 
 
 if __name__ == '__main__':
