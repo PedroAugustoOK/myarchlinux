@@ -2,8 +2,10 @@
 
 - **Round** `fastfetch-section-frames`
 - **Comparison base** `c07b6d2` on `main`.
-- **Status** Authorized.
-- **Next action** Build the frames and check the normal command in private Foot.
+- **Status** Installed and verified.
+- **Plan** `1c35dcb`.
+- **Delivery** `b1e6073`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -28,6 +30,37 @@ Verify the group alignment, usage colors, unstyled output, and the usual
 Fastfetch options. Render a light and dark palette with varying widths and
 usage states. Compare installed files with the reviewed baseline, back them
 up, deploy and check the ordinary `fastfetch` command.
+
+## Result and verification
+
+The Sistema, Sessão and Hardware frames share a vertical divider. The
+right edge stays open so readings can use the available width. Each
+section's title, icons and labels share a terminal palette color. Neutral
+rules surround the labels and extend above and below the readings. The
+Arch image sits lower alongside the taller sections, and its medium size
+reserves 14 columns. [Fastfetch layout guide](terminal.md#fastfetch)
+
+RAM and the root disk show used and total sizes. Native usage thresholds
+still color the used size. Battery shows its charge percentage. With
+process-local fixtures at 0%, 70%, 71%, 90%, 91% and 100%, Fastfetch 2.73.1
+applied the expected green, amber and red to each used amount. No RAM or
+disk percentage appeared in styled or plain output.
+
+Eleven Fastfetch tests and sixteen theme tests passed. Private Foot showed
+the layout in Veredas Light at 100 columns, Oráculo Dark at 65 columns and
+Lula Dark at 48 columns. Those previews used simulated usage readings.
+The installed command was checked with real readings at the same widths,
+through redirection and with native JSON output. `git diff --check` passed.
+
+### Fastfetch section frame recovery
+
+The installed configuration and launcher matched `c07b6d2` before deployment.
+The previous files and their checksum manifest are saved at
+`~/.local/state/myarchlinux/backups/fastfetch-frames-mw3h21yp/`.
+Compare the installed files with `b1e6073` for later personal edits before
+restoring `config.jsonc` to `~/.config/fastfetch/config.jsonc` and `fastfetch`
+to `~/.local/bin/fastfetch` with their saved permissions. The next invocation
+uses the restored files.
 
 ## Previous round — Align Fastfetch dividers and usage readings
 

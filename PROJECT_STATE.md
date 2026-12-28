@@ -7,9 +7,9 @@ maps the design, tests and evidence.
 ## Current phase
 
 The [Fastfetch layout](docs/project/terminal.md#fastfetch) is installed.
-Section rules share a column and length. RAM and disk place the percentage
-before the sizes and use theme colors to mark usage states. Private Foot
-verified light, dark and narrow layouts with low and high readings.
+The titled frames use a theme color per section and share a divider. RAM
+and root disk show used and total sizes with usage colors on the used
+amounts. Private Foot verified light, dark and narrow layouts.
 
 System windows now fit their [output's usable area](docs/project/current-task.md#previous-round--fit-system-windows-to-their-output).
 This includes the bar panels, launcher, notices, file chooser, btop and
