@@ -60,12 +60,17 @@ windows load the changes.
 ## Fastfetch
 
 The [configuration](../../config/fastfetch/config.jsonc) groups readings under
-colored Sistema, Sessão and Hardware headings. Thin rules separate the
-groups and a muted vertical divider aligns labels and values. The headings,
-dividers, processor topology and five palette circles use the terminal's ANSI
-palette. RAM, disk and battery percentages use Fastfetch's native usage colors.
-When adding a metric, pad its key to match the existing fields. Fastfetch can
-then lay out plain and styled output with the same alignment.
+colored Sistema, Sessão and Hardware headings. Each heading uses the same
+thin rule, aligned with the value column. When adding a metric, pad its key
+to match the existing fields so plain and styled output align equally.
+
+RAM, root disk and battery percentages share a column. RAM and disk show
+the percentage first, with the used and total sizes beside it. Fastfetch
+selects green up through 70%, amber above 70% through 90%, and red above 90%,
+using the terminal palette. The shared Lua formatter repeats the percentage's
+color on the used amount. It keeps the total neutral and accepts plain
+percentages when output is redirected. This configuration uses Fastfetch's
+Lua support, verified with Arch's Fastfetch 2.73.1.
 [Fastfetch format strings](https://github.com/fastfetch-cli/fastfetch/wiki/Format-String-Guide)
 
 The [launcher](../../config/fastfetch/bin/fastfetch) reads the active MyArch
@@ -87,7 +92,7 @@ options are passed through. The earlier owner-provided
 [Braille artwork](../../config/fastfetch/owner-arch-logo.txt) and project-drawn
 [logo](../../config/fastfetch/arch-logo.txt) are available in the repository.
 
-The [layout round](current-task.md#fastfetch-layout-recovery)
+The [usage layout round](current-task.md#fastfetch-usage-layout-recovery)
 records the previous launcher and configuration for recovery. Compare the
 installed files with the delivered versions to identify later personal edits
 before restoring the saved copies. The PNG cache is recreated on demand.

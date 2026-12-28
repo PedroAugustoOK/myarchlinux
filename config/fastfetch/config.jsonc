@@ -1,11 +1,20 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "general": {
+    "preload": {
+      "lua": "function formatUsage(used, total, percent)\n  local prefix, suffix = percent:match('^(\\27%[[%d;:]*m)[^\\27]+(.*)$')\n  if prefix then\n    used = prefix .. used .. suffix\n  end\n  local capacity = used .. ' / ' .. total\n  if percent == '' then\n    return capacity\n  end\n  return percent .. '  ' .. capacity\nend"
+    }
+  },
   "display": {
-    "separator": " │ ",
+    "separator": "   ",
     "color": {
       "keys": "blue",
-      "title": "blue",
-      "separator": "light_black"
+      "title": "blue"
+    },
+    "constants": ["╶────────────────────────────╴"],
+    "percent": {
+      "width": 3,
+      "color": { "green": "green", "yellow": "yellow", "red": "red" }
     }
   },
   "modules": [
@@ -13,7 +22,7 @@
     "break",
     {
       "type": "custom",
-      "format": "{#bold_cyan}Sistema{#}  {#light_black}─────────────────────────────{#}"
+      "format": "{#bold_cyan}Sistema{#}       {#light_black}{$1}{#}"
     },
     {
       "type": "os",
@@ -37,7 +46,7 @@
     "break",
     {
       "type": "custom",
-      "format": "{#bold_blue}Sessão{#}  {#light_black}──────────────────────────────{#}"
+      "format": "{#bold_blue}Sessão{#}        {#light_black}{$1}{#}"
     },
     {
       "type": "wm",
@@ -55,7 +64,7 @@
     "break",
     {
       "type": "custom",
-      "format": "{#bold_magenta}Hardware{#}  {#light_black}────────────────────────────{#}"
+      "format": "{#bold_magenta}Hardware{#}      {#light_black}{$1}{#}"
     },
     {
       "type": "cpu",
@@ -70,13 +79,15 @@
     {
       "type": "memory",
       "key": "󰍛  RAM     ",
-      "format": "{used} / {total}{?percentage}  {percentage}{?}"
+      "percent": { "green": 70, "yellow": 90 },
+      "format": "lua:local args = ...; return formatUsage(args.used, args.total, args.percentage)"
     },
     {
       "type": "disk",
       "key": "󰋊  Disco   ",
       "folders": "/",
-      "format": "{size-used} / {size-total}{?size-percentage}  {size-percentage}{?}"
+      "percent": { "green": 70, "yellow": 90 },
+      "format": "lua:local args = ...; return formatUsage(args.sizeUsed, args.sizeTotal, args.sizePercentage)"
     },
     {
       "type": "battery",

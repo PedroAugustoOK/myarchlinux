@@ -17,7 +17,7 @@ THEMES = ROOT / "experiments/visual/straight-bar/appearance/themes"
 
 @unittest.skipUnless(Path('/usr/bin/fastfetch').is_file(), 'fastfetch is unavailable')
 class FastfetchThemeTest(unittest.TestCase):
-    def invoke(self, config_home, *args):
+    def invoke(self, config_home, *args, config=CONFIG):
         logo_dir = config_home / '.config/fastfetch'
         logo_dir.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / 'config/fastfetch/owner-arch-logo.txt', logo_dir / 'owner-arch-logo.txt')
@@ -25,7 +25,7 @@ class FastfetchThemeTest(unittest.TestCase):
         env['HOME'] = str(config_home)
         env.pop('NO_COLOR', None)
         env['XDG_CONFIG_HOME'] = str(config_home)
-        return subprocess.run([str(LAUNCHER), '--config', str(CONFIG), *args],
+        return subprocess.run([str(LAUNCHER), '--config', str(config), *args],
                               env=env, capture_output=True, check=True).stdout
 
     def test_all_six_theme_accents_reach_arch_logo_and_labels(self):
@@ -103,15 +103,37 @@ class FastfetchThemeTest(unittest.TestCase):
             lines = layout.splitlines()
             sections = [line for line in lines if '─' in line]
             self.assertEqual([line.split()[0] for line in sections], ['Sistema', 'Sessão', 'Hardware'])
-            self.assertEqual({len(line) for line in sections}, {38})
-            self.assertEqual({line.index('│') for line in lines if '│' in line}, {12})
+            self.assertEqual({len(line) for line in sections}, {44})
+            self.assertEqual({line.index('╶') for line in sections}, {14})
+            self.assertEqual({line.index('╴') for line in sections}, {43})
+            colored = self.invoke(home, '--logo', 'none', '--pipe', 'false')
             for label in ('RAM', 'Disco'):
                 row = next(line for line in lines if f'  {label}' in line)
-                self.assertRegex(row, r'│.+ / .+  \d+%$')
-            colored = self.invoke(home, '--logo', 'none', '--pipe', 'false')
+                self.assertEqual(row.index('%'), 17)
+                self.assertRegex(row[14:], r'^ *\d+%  .+ / .+$')
+                colored_row = next(line for line in colored.splitlines() if label.encode() in line)
+                self.assertRegex(colored_row, rb'(?P<color>\x1b\[3[123]m) *\d+%\x1b\[m  '
+                                 rb'(?P=color)[^\x1b]+\x1b\[m / [^\x1b]+$')
             for label, color in (('Sistema', b'36'), ('Sessão', b'34'), ('Hardware', b'35')):
                 self.assertIn(b'\x1b[1;' + color + b'm' + label.encode(), colored)
-            self.assertRegex(colored, rb'\x1b\[3[123]m\d+%')
+
+    def test_usage_formatter_reuses_color_and_preserves_plain_values(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            config = json.loads(CONFIG.read_text())
+            states = ((r'\27[32m  0%\27[m', b'\x1b[32m  0%\x1b[m  \x1b[32m64 GiB\x1b[m'),
+                      (r'\27[33m 80%\27[m', b'\x1b[33m 80%\x1b[m  \x1b[33m64 GiB\x1b[m'),
+                      (r'\27[31m100%\27[m', b'\x1b[31m100%\x1b[m  \x1b[31m64 GiB\x1b[m'),
+                      (' 80%', b' 80%  64 GiB'), ('', b'64 GiB'))
+            config['modules'] = [
+                {'type': 'custom', 'format': f"lua:return formatUsage('64 GiB', '80 GiB', '{percent}')"}
+                for percent, _ in states
+            ]
+            target = home / 'usage.jsonc'
+            target.write_text(json.dumps(config))
+            output = self.invoke(home, '--logo', 'none', '--pipe', 'false', config=target)
+            for row, (_, expected) in zip(output.splitlines(), states, strict=True):
+                self.assertTrue(row.endswith(expected + b' / 80 GiB'), row)
 
 
 if __name__ == '__main__':
