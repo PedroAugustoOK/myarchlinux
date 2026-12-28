@@ -1,4 +1,34 @@
-# Current task — Do Not Disturb activity indicator
+# Current task — Center and theme the GTK file chooser
+
+- **Round** `portal-file-chooser-appearance`
+- **Comparison base** `a9def63` on `main`.
+- **Status** Prepared and authorized.
+- **Next action** Verify the GTK portal dialog and implement its scoped appearance.
+
+## Owner instruction and authorization
+
+> Ao tentar salvar no navegador ou em outro software essa janela do FileManager aparece, como podemos melhorar ela? Pensei em centralizar o tamanho na tela, seguir temas (cores e claro e escuro)
+
+The owner requested a centered, smaller file dialog with MyArch colors
+and light and dark modes. Standing authorization covers reversible
+deployment and verification of the GTK file chooser used by the session.
+
+## Plan
+
+Use the existing GTK portal and native file chooser. Identify its open and
+save dialogs with a dedicated Wayland application ID so Hyprland can float,
+size and center them on the opening output. Use a GTK module scoped to the
+portal and publish the chooser CSS with the existing theme transaction.
+Support live light and dark colors while preserving normal file operations
+and user GTK CSS priority.
+
+Compare real portal dialogs in private Wayland, including open, save,
+cancellation, theme changes and opening size. Keep the portal routing intact,
+verify the installed baseline and avoid interrupting an active chooser.
+Deploy with rollback data, verify service and compositor recovery, and
+document the scope and controls.
+
+## Previous round — Do Not Disturb activity indicator
 
 - **Round** `notification-quiet-indicator`
 - **Comparison base** `c68b665` on `main`.
