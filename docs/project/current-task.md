@@ -2,8 +2,10 @@
 
 - **Round** `straight-bar-frame-and-workspaces`
 - **Comparison base** `034aa95` on `main`.
-- **Status** Authorized.
-- **Next action** Measure the current frame and capture workspace updates in a private session.
+- **Status** Installed and verified.
+- **Plan** `73f24c3`.
+- **Delivery** `9785f58`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -29,6 +31,61 @@ Validate rendered edges in Sharp and Rounded modes, integer and fractional
 scales, workspace navigation and rapid switches, plus compact layout and
 panel handoff. Deploy only the verified bar changes and record checks and
 recovery instructions.
+
+## Result and verification
+
+The bar frame uses an inset fill with the theme's configured stroke width
+aligned to the output pixel scale. It compensates for the trailing edge
+clipping at fractional sizes. The live layout is still 34 logical px high
+with 10 px margins and a 44 px reserved top area. The outline continues to
+follow the palette and the selected corner style.
+[Frame and workspace implementation](../../experiments/visual/straight-bar/TopBar.qml)
+
+The workspace strip follows the monitor hosting the bar. It keeps the
+last valid selection through missing workspace events and updates the
+workspace list by ID. The selection marker stays in the view while rows
+are added or removed. It still slides for 180 ms when animations are enabled.
+[Output binding](../../experiments/visual/straight-bar/shell.qml)
+
+- Native `grim` captures on the notebook's eDP-1 at 125% measured solid RGB
+  pixels in the theme accent across straight segments of each edge.
+  The top, bottom, left and right counts went from 3/2/3/3 to 3/3/3/3.
+- Private Hyprland captured the same four edges in Sharp and Rounded. At
+  100%, 125%, 150%, 175% and 200% the counts on each side were 2, 3, 3, 4
+  and 4 respectively, with the same two-logical-pixel theme border.
+  Fourteen captures during rapid workspace switching at 125% measured
+  three solid pixels at both horizontal edges in every sample.
+- In the private two-output test, the original bar highlighted workspace 1
+  when it was active on the other monitor. The updated bar kept its own
+  workspace 2 selected and still highlighted 1 when selected on its output.
+  The baseline replaced the workspace model six times in 81 sampled frames.
+  The delivered model, the workspace 2 delegate and the marker stayed
+  stable in all 82 sampled frames of the same sequence.
+- The private geometry probe exercised compact and wide layouts, all 18
+  panels, keyboard launcher activation, panel handoff, output removal
+  and rotation. The private configuration probe checked workspace
+  underlines with real windows, theme colors, and configuration reload.
+  The offscreen preview passed 146 cases, including keyboard and wheel
+  input, compact reflow, theme colors and marker identity.
+- The full `python -m unittest discover -s tests -v` run passed 208 of
+  211 cases, with the three optional Minflair cases skipped. The 26-case
+  surface matrix passed. `git diff --check` passed. Ruff reported the
+  same existing diagnostics in the configuration probe as the baseline.
+- A private baseline-to-final hot reload succeeded in the original
+  Quickshell process. The notebook then logged a successful reload in
+  its running process and its saved desktop settings matched the previous
+  bytes. The owner can review the intermittent visual report in daily use.
+
+## Recovery
+
+The installed runtime matched the two files from `9785f58`. Their previous
+versions and checksum manifests are in
+`/var/backups/myarch-polish/straight-bar-frame-suutl3hb/`. Check
+`after.sha256` there before restoring `TopBar.qml` and `shell.qml` from
+the `straight-bar` snapshot into
+`/usr/local/share/myarchlinux/experiments/visual/straight-bar/`. Restore
+`shell.qml` last, check `before.sha256`, and verify that Quickshell logs
+`Configuration Loaded`.
 
 ## Previous round — Refine wallpaper browsing and playback
 

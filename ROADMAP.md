@@ -25,6 +25,12 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+The [straight bar frame and workspace refinements](docs/project/current-task.md)
+are deployed. The notebook's lower outline now matches the other edges at
+125%. Private tests reproduced the wrong selection when a second monitor
+took focus and verified that the bar now follows its own output. The
+selection marker stays present through changes to the numbered workspace list.
+
 The [desktop startup preferences](docs/project/current-task.md#previous-round--restore-desktop-choices-at-startup)
 are installed.
 The scale reset is covered by a cold private Hyprland launch and live

@@ -6,7 +6,13 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [wallpaper gallery and playback refinements](docs/project/current-task.md)
+The [straight bar frame and workspace refinements](docs/project/current-task.md)
+are installed. The four edges measure three solid pixels on the notebook at
+125%. The workspace strip follows its own monitor and retains its selection
+marker while workspace membership changes. Private Wayland checked all
+five tested scales and both corner styles.
+
+The [wallpaper gallery and playback refinements](docs/project/current-task.md#previous-round--refine-wallpaper-browsing-and-playback)
 are installed. Video tiles show cached poster frames and the gallery saves
 the selection after presentation. Private Wayland verified that failed or
 cancelled choices preserve the previous wallpaper, playback pauses per
