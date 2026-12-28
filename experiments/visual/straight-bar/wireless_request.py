@@ -8,6 +8,8 @@ import time
 
 from gi.repository import Gio, GLib
 
+import desktop_preferences as preferences
+
 NM = "org.freedesktop.NetworkManager"
 NM_PATH = "/org/freedesktop/NetworkManager"
 PROPERTIES = "org.freedesktop.DBus.Properties"
@@ -101,11 +103,46 @@ def wait_for_activation(bus, active):
     raise ValueError("activation-timeout")
 
 
+def bluetooth_power(bus, adapter, request):
+    if not re.fullmatch(r"/org/bluez/hci[0-9]+", adapter):
+        raise ValueError("invalid-request")
+    path = preferences.state_path("bluetooth-power.json")
+    restore = request["action"] == "restore-power"
+    if restore and not path.exists():
+        return
+    interface = BLUEZ + ".Adapter1"
+    address = property_value(bus, BLUEZ, adapter, interface, "Address").upper()
+    if not re.fullmatch(r"(?:[0-9A-F]{2}:){5}[0-9A-F]{2}", address):
+        raise ValueError("invalid-request")
+    try:
+        with preferences.locked(path):
+            saved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+            if not isinstance(saved, dict):
+                raise ValueError("invalid-power-preferences")
+            if restore and address not in saved:
+                return
+            enabled = saved[address] if restore else request["enabled"]
+            if not isinstance(enabled, bool):
+                raise ValueError("invalid-power-preferences" if restore else "invalid-request")
+            if property_value(bus, BLUEZ, adapter, interface, "Powered") != enabled:
+                set_property(bus, BLUEZ, adapter, interface, "Powered", GLib.Variant("b", enabled))
+                if property_value(bus, BLUEZ, adapter, interface, "Powered") != enabled:
+                    raise ValueError("power-unconfirmed")
+            if not restore and saved.get(address) is not enabled:
+                saved[address] = enabled
+                try:
+                    preferences.write(path, json.dumps(saved, sort_keys=True) + "\n")
+                except OSError as error:
+                    raise ValueError("power-save-failed") from error
+    except (json.JSONDecodeError, UnicodeError, OSError) as error:
+        raise ValueError("invalid-power-preferences") from error
+
+
 def bluez(bus, request):
     action = request["action"]
     adapter = request["adapter"]
-    if action == "power":
-        set_property(bus, BLUEZ, adapter, BLUEZ + ".Adapter1", "Powered", GLib.Variant("b", request["enabled"]))
+    if action in ("power", "restore-power"):
+        bluetooth_power(bus, adapter, request)
         return
     if action == "scan":
         discover(bus, adapter)
@@ -277,6 +314,7 @@ def main():
         emit(error=str(error) if str(error) in {
             "invalid-ssid", "invalid-password", "unsupported-security",
             "activation-failed", "activation-timeout",
+            "invalid-power-preferences", "power-unconfirmed", "power-save-failed",
         } else "invalid-request")
     except (KeyError, TypeError, OSError):
         emit(error="invalid-request")

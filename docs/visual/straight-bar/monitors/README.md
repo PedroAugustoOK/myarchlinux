@@ -31,7 +31,7 @@ the reference.
 | Display tiles | Select an observed output. |
 | Brightness | Changes the local backlight immediately for a single internal output; external monitors are not controlled. A read or write error is displayed and the slider returns to the observed value. The control is disabled if more than one internal output is observed because the backend does not map backlight devices to outputs. |
 | Resolution, refresh rate, orientation | Show observed values and are read-only. |
-| Scale | Choose a supported value and use Apply or Discard in the header. Changes apply to the selected output for the current session; a compositor reload restores its configured scale. |
+| Scale | Choose a supported value and use Apply or Discard in the header. The confirmed scale is restored for that connector at startup and reload. Personal monitor rules keep precedence. [Monitor settings](../../../project/hyprland/monitors.md) |
 
 Brightness uses `brightnessctl` and the active graphical seat's logind access.
 The package was installed on the notebook. The slider requests a fresh value on

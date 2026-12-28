@@ -8,7 +8,9 @@ QtObject {
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property bool available: !!adapter
     readonly property bool enabled: adapter?.enabled ?? false
-    readonly property bool writable: available
+    readonly property bool writable: available && adapter.state !== BluetoothAdapterState.Blocked
+    readonly property bool powerStable: writable && adapter.state !== BluetoothAdapterState.Enabling
+        && adapter.state !== BluetoothAdapterState.Disabling
     readonly property bool scanning: discovery.busy
     readonly property bool busy: operation.busy
     readonly property var deviceModel: adapter?.devices
@@ -29,6 +31,7 @@ QtObject {
     property string prompt
     property string code
     property string pairingDevice
+    property bool restorePending: false
 
     readonly property WirelessRequest operation: WirelessRequest {
         onReceived: result => {
@@ -45,6 +48,16 @@ QtObject {
             bluetooth.pairingDevice = ""
             if (!success && !bluetooth.message)
                 bluetooth.message = qsTr("Não foi possível concluir a operação.")
+            bluetooth.queueRestore()
+        }
+    }
+
+    readonly property Timer restoreDelay: Timer {
+        interval: 500
+        onTriggered: {
+            if (bluetooth.restorePending && bluetooth.powerStable
+                    && bluetooth.run("restore-power", {}))
+                bluetooth.restorePending = false
         }
     }
 
@@ -60,6 +73,22 @@ QtObject {
             endDiscovery()
     }
 
+    Component.onCompleted: adapterReady()
+    onAdapterChanged: Qt.callLater(adapterReady)
+    onPowerStableChanged: Qt.callLater(queueRestore)
+
+    function adapterReady(): void {
+        restorePending = available
+        queueRestore()
+    }
+
+    function queueRestore(): void {
+        if (restorePending && powerStable && !busy)
+            restoreDelay.restart()
+        else
+            restoreDelay.stop()
+    }
+
     function errorMessage(error: string): string {
         switch (error) {
         case "AuthenticationRejected":
@@ -67,6 +96,10 @@ QtObject {
         case "AuthenticationFailed": return qsTr("O pareamento foi recusado ou a autenticação falhou.")
         case "AuthenticationTimeout": return qsTr("Tempo de pareamento esgotado.")
         case "NotReady": return qsTr("O adaptador Bluetooth não está pronto.")
+        case "Blocked": return qsTr("O adaptador Bluetooth está bloqueado.")
+        case "invalid-power-preferences": return qsTr("Não foi possível ler a preferência de Bluetooth.")
+        case "power-unconfirmed": return qsTr("O Bluetooth não confirmou o novo estado.")
+        case "power-save-failed": return qsTr("O Bluetooth mudou de estado, mas a preferência não pôde ser salva.")
         case "NotAuthorized":
         case "AccessDenied": return qsTr("O BlueZ negou a operação.")
         default: return qsTr("Não foi possível concluir a operação Bluetooth.")
@@ -83,7 +116,10 @@ QtObject {
     function setPower(value: bool): void {
         if (!value)
             endDiscovery()
-        run("power", { enabled: value })
+        if (powerStable && run("power", { enabled: value })) {
+            restorePending = false
+            restoreDelay.stop()
+        }
     }
 
     function toggleDiscovery(): void {

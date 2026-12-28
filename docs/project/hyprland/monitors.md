@@ -10,9 +10,12 @@ name. Replace the example output below with the name for the intended screen.
 hl.monitor({ output = "DP-1", mode = "preferred", position = "auto", scale = 1 })
 ```
 
-A specific output rule takes priority over the fallback. The monitor panel
-adjusts the current session. Reloading restores the file-defined scale.
-Keep a console available while testing changes, especially when disabling an
-output. Verify position, mode and scale with `hyprctl monitors`. Remove the
-personal rule and reload to return that output to automatic selection.
+A specific output rule takes priority over the fallback. **Monitores →
+Aplicar** remembers the scale per connector once Hyprland confirms it.
+The monitor module reads `${XDG_STATE_HOME:-$HOME/.local/state}/myarchlinux/monitor-scales`
+on startup and reload. Each row contains a connector and scale separated by
+a tab. Personal monitor rules load afterward and keep precedence on the
+fields they set. To return to automatic scale, remove the saved row and any
+personal scale rule for that connector, then reload. Verify position, mode
+and scale with `hyprctl monitors`.
 [Official monitor fields and fallback behavior](https://wiki.hypr.land/configuring/core/monitors/).

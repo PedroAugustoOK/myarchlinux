@@ -576,17 +576,21 @@ ShellRoot {
         property real requestedScale: 1
         property string message: ""
         property int scaleChecks: 0
+        property bool saving: false
 
-        command: ["/usr/bin/hyprctl", "eval",
+        command: saving ? ["/usr/bin/python3", Quickshell.shellDir + "/desktop_preferences.py", outputName, String(requestedScale)]
+            : ["/usr/bin/hyprctl", "eval",
             `hl.monitor({ output = "${outputName}", scale = ${requestedScale} })`]
         stdout: StdioCollector { id: scaleReply }
 
         onExited: (code, status) => {
-            if (code === 0 && status === 0 && scaleReply.text.trim() === "ok") {
+            if (saving) {
+                finish(code === 0 && status === 0 ? "" : qsTr("A escala foi aplicada, mas não pôde ser salva."))
+            } else if (code === 0 && status === 0 && scaleReply.text.trim() === "ok") {
                 scaleChecks = 0
                 verifyScale.restart()
             } else {
-                finish(false)
+                rejectScale()
             }
         }
 
@@ -601,9 +605,20 @@ ShellRoot {
             running = true
         }
 
-        function finish(success: bool): void {
+        function save(): void {
             verifyScale.stop()
-            message = success ? "" : qsTr("O Hyprland não aplicou a escala solicitada.")
+            saving = true
+            running = true
+        }
+
+        function rejectScale(): void {
+            finish(qsTr("O Hyprland não aplicou a escala solicitada."))
+        }
+
+        function finish(error: string): void {
+            verifyScale.stop()
+            saving = false
+            message = error
             outputName = ""
         }
     }
@@ -616,9 +631,9 @@ ShellRoot {
         onTriggered: {
             const monitor = Hyprland.monitors.values.find(entry => entry.name === monitorScale.outputName)
             if (monitor && Math.abs(monitor.scale - monitorScale.requestedScale) < 0.001)
-                monitorScale.finish(true)
+                monitorScale.save()
             else if (++monitorScale.scaleChecks >= 8)
-                monitorScale.finish(false)
+                monitorScale.rejectScale()
             else
                 Hyprland.refreshMonitors()
         }
@@ -884,6 +899,13 @@ ShellRoot {
         source: "NetworkManagerWifi.qml"
         onLoaded: item.panelOpen = Qt.binding(() => Array.from(outputs.instances)
             .some(window => window.panels.wifi.visible))
+    }
+
+    Loader {
+        id: bluetoothBackend
+
+        active: Quickshell.env("MYARCH_BLUETOOTH") === "bluez"
+        source: "BluezBluetooth.qml"
     }
 
     Variants {
@@ -1937,13 +1959,6 @@ ShellRoot {
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }
-            }
-
-            Loader {
-                id: bluetoothBackend
-
-                active: Quickshell.env("MYARCH_BLUETOOTH") === "bluez"
-                source: "BluezBluetooth.qml"
             }
 
             BarPanelSurface {

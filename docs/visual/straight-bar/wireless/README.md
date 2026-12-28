@@ -73,6 +73,22 @@ sign-in and institutional association remain acceptance tasks.
 [Guest portal before and after at compact height](portal-compact-refinement.png)
 [Quickshell network device model](https://quickshell.org/docs/v0.3.2/types/Quickshell.Networking/NetworkDevice/)
 
+## Radio preferences at startup
+
+NetworkManager saves the Wi-Fi switch in its persistent state and restores
+it when the service starts. Saved Wi-Fi connections retain their own
+autoconnect settings. The hardware switch can still block the radio.
+[NetworkManager radio state](https://networkmanager.dev/docs/rfkill/)
+
+The Bluetooth switch in the MyArch panel saves the adapter's confirmed
+power state under `${XDG_STATE_HOME:-$HOME/.local/state}/myarchlinux/bluetooth-power.json`.
+MyArch restores it when that adapter is ready in the desktop session.
+The preference belongs to the adapter's address so it follows the device
+if BlueZ changes its object path. A disconnected or blocked adapter keeps
+its saved preference and applies it when available. The saved setting
+covers adapter power. Pairing and reconnection use the BlueZ device settings.
+[BlueZ Adapter API](https://man.archlinux.org/man/org.bluez.Adapter.5.en)
+
 ## Connectivity pilot
 
 The repository's NetworkManager adapter includes the
