@@ -1,4 +1,37 @@
-# Current task — Apply the MyArch palette to more editors
+# Current task — Restore desktop choices at startup
+
+- **Round** `desktop-session-memory`
+- **Comparison base** `f3c556d` on `main`.
+- **Status** Authorized.
+- **Next action** Add persistent monitor scales and Bluetooth power preferences.
+
+## Owner instruction and authorization
+
+> vamos trabalhar na memória do "sistema" agora.
+>
+> Ao iniciar o sistema a escala sempre volta para 150%, o sistema deve lembrar configurações do sistema como temas, situação do blueooth e wifi.
+
+The owner requested recovery of display scale, theme, Wi-Fi state and
+Bluetooth state at startup. Standing authorization covers isolated tests
+and reversible deployment. Retain the observed notebook scale and radio
+choices when initializing the new preferences.
+
+## Plan
+
+Persist confirmed monitor scales per connector and load them in Hyprland
+at startup and reload, before personal overrides. Keep the confirmed live
+scale workflow and report a persistence error in the monitor panel.
+Save Bluetooth power choices made through MyArch for the corresponding
+adapter and restore them when that adapter becomes available at login.
+Use the saved Appearance theme and NetworkManager's native Wi-Fi state.
+
+Verify monitor apply, restart, reload and independent outputs with private
+Wayland. Verify Bluetooth off and on, unavailable adapters, rejected power
+requests and Wi-Fi state in an isolated service environment. Confirm the
+theme after a new shell process. Deploy with a rollback snapshot and verify
+the live configuration without a forced reboot or network disconnect.
+
+## Previous round — Apply the MyArch palette to more editors
 
 - **Round** `editor-palette-adapters`
 - **Comparison base** `94854f5` on `main`.
