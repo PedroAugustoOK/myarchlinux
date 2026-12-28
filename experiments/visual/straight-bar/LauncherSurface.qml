@@ -11,7 +11,7 @@ PanelWindow {
     readonly property string desktopProfile: Quickshell.env("MYARCH_LAUNCHER_TEST_PROFILE") ?? ""
     property bool sessionCatalog: false
     property bool externalDismiss: false
-    property int barClearance: 0
+    property rect workArea: Qt.rect(8, 8, Math.max(0, width - 16), Math.max(0, height - 16))
     readonly property var helper: ["/usr/bin/python3", Quickshell.shellDir + "/desktop_entries.py"]
         .concat(sessionCatalog ? ["--session"] : ["--profile", desktopProfile])
     property var desktopApps: []
@@ -51,7 +51,7 @@ PanelWindow {
         id: launcher
 
         parent: surface.contentItem
-        topClearance: surface.barClearance
+        workArea: surface.workArea
         fontFamily: surface.fontFamily
         desktopApplications: surface.sessionCatalog || surface.desktopProfile ? surface.desktopApps : null
         iconSource: name => {

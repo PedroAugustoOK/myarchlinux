@@ -1,17 +1,22 @@
 #!/bin/bash
 # Adapted from Omarchy bin/omarchy-hyprland-window-pop at
 # a596c920856f2967d7b41daa30abcb70d8f12493 (MIT); see licenses/omarchy-MIT.txt.
-# Modification: parse hyprctl JSON with Python 3 instead of jq.
+# Modifications: parse hyprctl JSON with Python and fit the target monitor.
 
 # omarchy:summary=Toggle to pop-out a tile to stay fixed on a display basis.
 # omarchy:args=[width height x y]
 
-width=${1:-1300}
-height=${2:-900}
+width=${1:-0}
+height=${2:-0}
 x=${3:-}
 y=${4:-}
 
-read -r pinned addr < <(hyprctl activewindow -j | /usr/bin/python3 -c 'import json,sys; d=json.load(sys.stdin); print("true" if d.get("pinned") else "false", d.get("address") or "")')
+read -r pinned addr monitor < <(hyprctl activewindow -j | /usr/bin/python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+if d.get("address"):
+    print("true" if d.get("pinned") else "false", d["address"], d.get("monitor", -1))
+')
 [[ -n $addr ]] || exit 0
 window="address:$addr"
 
@@ -55,7 +60,12 @@ if [[ $pinned == "true" ]]; then
     exit 1
   fi
 else
+  geometry_script="${BASH_SOURCE[0]%/*}/../straight-bar/output_geometry.py"
+  size=$(/usr/bin/python3 "$geometry_script" "$monitor" "$width" "$height") || exit 1
+  read -r width height <<< "$size"
+
   if [[ -n $x && -n $y ]]; then
+    [[ $x =~ ^-?[0-9]+$ && $y =~ ^-?[0-9]+$ ]] || exit 1
     move_lua="hl.dsp.window.move({ window = \"$window\", x = $x, y = $y })"
   else
     move_lua="hl.dsp.window.center({ window = \"$window\" })"

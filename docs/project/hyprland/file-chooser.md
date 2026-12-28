@@ -2,10 +2,14 @@
 
 Applications that request the desktop FileChooser portal use a shared GTK
 dialog in the MyArch Hyprland session. The window floats and opens in the
-center of the output, up to 800 × 560 logical pixels. On smaller outputs it
-uses up to 88% of the width and 82% of the height. It can still be resized.
+center of the output's usable area, up to 800 × 560 logical pixels.
+On smaller outputs it starts at up to 88% of the width and 82% of the
+height, with additional room for bars and other reserved screen edges.
+It can still be resized.
 The dialog keeps the application's requested file name, filters, folders
 and normal open, save and cancel actions.
+On compact outputs the file list and sidebar can scroll inside the window.
+The filename field can shrink without covering the dialog actions.
 [FileChooser portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.FileChooser.html) ·
 [Window rules](windows.md)
 
@@ -27,6 +31,8 @@ The [GTK module](../../../experiments/visual/straight-bar/file-chooser/portal-th
 is loaded only by the `xdg-desktop-portal-gtk` user service through the
 project [drop-in](../../../experiments/visual/straight-bar/file-chooser/60-myarch-file-chooser.conf).
 It tags portal file chooser windows with `myarch-file-chooser` for Hyprland.
+It also puts the chooser content in a scrollable viewport and lets the
+header's filename field shrink independently of its preferred width.
 The theme publisher updates `myarchlinux/file-chooser/colors.css` under
 the user's XDG cache directory. The module watches that directory and
 replaces the provider when the file is published.

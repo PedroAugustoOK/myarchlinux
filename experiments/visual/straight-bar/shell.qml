@@ -244,17 +244,28 @@ ShellRoot {
         target: Hyprland
         function onRawEvent(event) {
             if (["monitoradded", "monitorremoved"].includes(event.name)) outputsChangedTimer.restart()
+            const layer = event.data ?? ""
+            if (["openlayer", "closelayer"].includes(event.name)
+                    && (layer === "myarch-straight-bar" || !layer.startsWith("myarch-")))
+                workAreaRefresh.restart()
             if (["fullscreen", "activewindow", "activewindowv2", "focusedmon", "focusedmonv2", "workspace", "workspacev2", "closewindow", "movewindowv2"].includes(event.name) && shell.notificationsEnabled)
                 notificationContextTimer.restart()
             if (shell.wallpaperMotionActive && ["fullscreen", "activewindow", "activewindowv2", "focusedmon", "focusedmonv2",
                     "workspace", "workspacev2", "activespecial", "closewindow", "movewindowv2", "monitoradded", "monitorremoved"].includes(event.name))
                 shell.scheduleWallpaperContext()
             if (event.name === "configreloaded") {
+                workAreaRefresh.restart()
                 shell.refreshWindowDesign()
                 if (shell.desktopAppearance && desktopSettings.item)
                     motionProcess.synchronize()
             }
         }
+    }
+
+    Timer {
+        id: workAreaRefresh
+        interval: 80
+        onTriggered: Hyprland.refreshMonitors()
     }
 
     Process {
@@ -1044,7 +1055,18 @@ ShellRoot {
             id: barWindow
 
             required property ShellScreen modelData
-            readonly property int observedWorkspace: Hyprland.monitorFor(modelData)?.activeWorkspace?.id ?? 0
+            readonly property var monitorState: modelData ? Hyprland.monitorFor(modelData) : null
+            readonly property int observedWorkspace: monitorState?.activeWorkspace?.id ?? 0
+            readonly property var reserved: monitorState?.lastIpcObject?.reserved ?? []
+            readonly property int workAreaRightMargin: (reserved[2] ?? 0) + 8
+            readonly property int workAreaBottomMargin: (reserved[3] ?? 0) + 8
+            readonly property rect workArea: {
+                const left = (reserved[0] ?? 0) + 8
+                const top = Math.max(margins.top + bar.implicitHeight, reserved[1] ?? 0) + 8
+                return Qt.rect(left, top, Math.max(1, (modelData?.width ?? 1) - left - workAreaRightMargin),
+                    Math.max(1, (modelData?.height ?? 1) - top - workAreaBottomMargin))
+            }
+            readonly property real workAreaCenterX: workArea.x + workArea.width / 2
             property int activeWorkspace: 0
             onObservedWorkspaceChanged: if (observedWorkspace > 0) activeWorkspace = observedWorkspace
             Component.onCompleted: if (observedWorkspace > 0) activeWorkspace = observedWorkspace
@@ -1217,7 +1239,7 @@ ShellRoot {
             BarPanelSurface {
                 id: trayAppMenu
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 preferredWidth: trayAppMenuPanel.preferredWidth
                 preferredHeight: trayAppMenuPanel.preferredHeight
                 Behavior on preferredHeight {
@@ -1299,11 +1321,12 @@ ShellRoot {
                 color: "transparent"
                 anchors.top: true
                 anchors.left: true
-                margins.top: barWindow.margins.top + bar.height + 8
-                margins.left: Math.max(8, Math.min(screen.width - implicitWidth - 8,
-                              Math.round(barWindow.margins.left + bar.hoveredStatusX - implicitWidth / 2)))
+                margins.top: barWindow.workArea.y
+                margins.left: Math.max(barWindow.workArea.x,
+                    Math.min(barWindow.workArea.x + barWindow.workArea.width - implicitWidth,
+                             Math.round(barWindow.margins.left + bar.hoveredStatusX - implicitWidth / 2)))
                 implicitWidth: statusTooltip.implicitWidth
-                implicitHeight: Math.min(statusTooltip.implicitHeight, Math.max(1, screen.height - margins.top - 8))
+                implicitHeight: Math.min(statusTooltip.implicitHeight, barWindow.workArea.height)
                 exclusionMode: ExclusionMode.Ignore
                 WlrLayershell.namespace: "myarch-status-tooltip"
                 WlrLayershell.layer: WlrLayer.Overlay
@@ -1313,7 +1336,7 @@ ShellRoot {
                 StatusTooltip {
                     id: statusTooltip
                     anchors.fill: parent
-                    maximumWidth: Math.max(1, Math.min(280, statusTooltipWindow.screen.width - 16))
+                    maximumWidth: Math.min(280, barWindow.workArea.width)
                     fontFamily: bar.barTextFamily
                     message: bar.hoveredStatusText
                 }
@@ -1323,9 +1346,12 @@ ShellRoot {
                 screen: barWindow.screen
                 visible: levelOsd.showing
                 anchors.bottom: true
-                margins.bottom: screen.height <= 240 ? 12 : 32
-                implicitWidth: Math.min(levelOsd.implicitWidth, screen.width - 24)
-                implicitHeight: levelOsd.implicitHeight
+                anchors.left: true
+                margins.left: Math.round(barWindow.workAreaCenterX - implicitWidth / 2)
+                margins.bottom: barWindow.workAreaBottomMargin
+                    + Math.min(barWindow.workArea.height - implicitHeight, barWindow.workArea.height <= 188 ? 4 : 24)
+                implicitWidth: Math.min(levelOsd.implicitWidth, barWindow.workArea.width)
+                implicitHeight: Math.min(levelOsd.implicitHeight, barWindow.workArea.height)
                 exclusionMode: ExclusionMode.Ignore
                 color: "transparent"
                 WlrLayershell.namespace: "myarch-level-osd"
@@ -1381,7 +1407,7 @@ ShellRoot {
 
                 screen: barWindow.screen
                 externalDismiss: true
-                barClearance: barWindow.margins.top + bar.height + 8
+                workArea: barWindow.workArea
                 sessionCatalog: Quickshell.env("MYARCH_LAUNCHER") === "session"
                 fontFamily: bar.barTextFamily
                 onVisibleChanged: {
@@ -1402,9 +1428,9 @@ ShellRoot {
                     notificationBackend.item?.setBannerHovered(false)
                 anchors.top: true
                 anchors.right: true
-                margins.top: bar.height + barWindow.margins.top + 8
-                margins.right: 8
-                implicitWidth: Math.min(352, screen.width - 16)
+                margins.top: barWindow.workArea.y
+                margins.right: barWindow.workAreaRightMargin
+                implicitWidth: Math.min(352, barWindow.workArea.width)
                 implicitHeight: bannerContent.implicitHeight
                 color: "transparent"
                 exclusionMode: ExclusionMode.Ignore
@@ -1418,7 +1444,7 @@ ShellRoot {
                     anchors.fill: parent
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
-                    maximumHeight: Math.max(1, (barWindow.screen?.height ?? 600) - notificationBannerWindow.margins.top - 8)
+                    maximumHeight: barWindow.workArea.height
                     interactive: !lowBattery.running
                     animateUpdates: notificationBannerWindow.visible
                     entries: lowBattery.running ? [{ title: qsTr("Bateria baixa"), message: qsTr("Conecte o carregador"),
@@ -1437,9 +1463,11 @@ ShellRoot {
                 screen: barWindow.screen
                 visible: shell.recordingMessage !== ""
                 anchors.bottom: true
-                margins.bottom: 28
-                implicitWidth: Math.min(440, screen.width - 16)
-                implicitHeight: noticeText.implicitHeight + 28
+                anchors.left: true
+                margins.left: Math.round(barWindow.workAreaCenterX - implicitWidth / 2)
+                margins.bottom: barWindow.workAreaBottomMargin + Math.min(20, barWindow.workArea.height - implicitHeight)
+                implicitWidth: Math.min(440, barWindow.workArea.width)
+                implicitHeight: Math.min(noticeText.implicitHeight + 28, barWindow.workArea.height)
                 color: "transparent"
                 exclusionMode: ExclusionMode.Ignore
                 WlrLayershell.namespace: "myarch-recording-notice"
@@ -1470,7 +1498,7 @@ ShellRoot {
                 id: record
                 dimBackground: true
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 centered: true
                 verticallyCentered: true
                 preferredWidth: recordPanel.preferredWidth
@@ -1522,7 +1550,7 @@ ShellRoot {
                 id: capture
                 dimBackground: true
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 centered: true
                 verticallyCentered: true
                 preferredWidth: capturePanel.preferredWidth
@@ -1566,7 +1594,7 @@ ShellRoot {
                 dimBackground: true
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 centered: true
                 verticallyCentered: true
                 preferredWidth: archMenuPanel.preferredWidth
@@ -1578,7 +1606,7 @@ ShellRoot {
                     parent: archMenu.contentItem
                     width: parent.width
                     height: parent.height
-                    compact: archMenu.screen.height < 260
+                    compact: archMenu.heightBudget < 230
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                     allowCornerStyle: shell.desktopAppearance
@@ -1622,7 +1650,7 @@ ShellRoot {
                 id: packages
                 dimBackground: true
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 centered: true
                 verticallyCentered: true
                 preferredWidth: officialInstaller.preferredWidth
@@ -1644,7 +1672,7 @@ ShellRoot {
                 id: aur
                 dimBackground: true
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 centered: true
                 verticallyCentered: true
                 preferredWidth: aurInstaller.preferredWidth
@@ -1666,7 +1694,7 @@ ShellRoot {
                 id: flatpak
                 dimBackground: true
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 centered: true
                 verticallyCentered: true
                 preferredWidth: flatpakInstaller.preferredWidth
@@ -1688,7 +1716,7 @@ ShellRoot {
                 id: session
                 dimBackground: true
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 centered: true
                 verticallyCentered: true
                 preferredWidth: sessionPanel.preferredWidth
@@ -1699,7 +1727,7 @@ ShellRoot {
                     parent: session.contentItem
                     width: parent.width
                     height: parent.height
-                    compact: session.screen.height < 260
+                    compact: session.heightBudget < 230
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                     live: powerService.live
@@ -1728,7 +1756,7 @@ ShellRoot {
                 id: shortcuts
                 dimBackground: true
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 centered: true
                 verticallyCentered: true
                 preferredWidth: shortcutPanel.preferredWidth
@@ -1786,7 +1814,7 @@ ShellRoot {
             BarPanelSurface {
                 id: resources
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 anchorCenterX: barWindow.margins.left + bar.resourceCenterX
                 preferredWidth: 488
                 preferredHeight: 620
@@ -1842,7 +1870,7 @@ ShellRoot {
                 dimBackground: true
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 centered: true
                 verticallyCentered: true
                 preferredWidth: 680
@@ -1871,7 +1899,7 @@ ShellRoot {
                 dimBackground: true
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 centered: true
                 verticallyCentered: true
                 preferredWidth: 680
@@ -1912,7 +1940,7 @@ ShellRoot {
                 id: calendar
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 centered: true
                 preferredWidth: calendarPanel.preferredWidth
                 preferredHeight: calendarPanel.preferredHeight
@@ -1935,7 +1963,7 @@ ShellRoot {
                 dimBackground: true
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 centered: true
                 verticallyCentered: true
                 preferredWidth: clipboardPanel.preferredWidth
@@ -2054,7 +2082,7 @@ ShellRoot {
                 id: notifications
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 preferredWidth: notificationsPanel.preferredWidth
                 preferredHeight: notificationsPanel.preferredHeight
                 WlrLayershell.namespace: "myarch-notifications"
@@ -2087,7 +2115,7 @@ ShellRoot {
 
                 preferredWidth: wifiPanel.preferredWidth
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 preferredHeight: wifiPanel.panelHeight
                 WlrLayershell.namespace: "myarch-wifi"
                 panel: WifiPanel {
@@ -2096,7 +2124,7 @@ ShellRoot {
                     networkStatus: wifiBackend.active ? wifiBackend.item ?? unavailableWifi : null
                     backendLoadFailed: wifiBackend.active && wifiBackend.status === Loader.Error
                     parent: wifi.contentItem
-                    heightBudget: wifi.screen.height - wifi.barHeight - 8
+                    heightBudget: wifi.heightBudget + 8
                     width: parent.width
                     height: parent.height
                     fontFamily: bar.barTextFamily
@@ -2109,7 +2137,7 @@ ShellRoot {
 
                 preferredWidth: bluetoothPanel.preferredWidth
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 preferredHeight: bluetoothPanel.panelHeight
                 WlrLayershell.namespace: "myarch-bluetooth"
                 panel: BluetoothPanel {
@@ -2118,7 +2146,7 @@ ShellRoot {
                     bluetoothStatus: bluetoothBackend.active
                         ? bluetoothBackend.item ?? ({ available: false, enabled: false, entries: [] }) : null
                     parent: bluetooth.contentItem
-                    heightBudget: bluetooth.screen.height - bluetooth.barHeight - 8
+                    heightBudget: bluetooth.heightBudget + 8
                     width: parent.width
                     height: parent.height
                     fontFamily: bar.barTextFamily
@@ -2136,7 +2164,7 @@ ShellRoot {
             BarPanelSurface {
                 id: energy
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 preferredWidth: powerPanel.preferredWidth
                 preferredHeight: powerPanel.preferredHeight
                 WlrLayershell.namespace: "myarch-energy"
@@ -2157,7 +2185,7 @@ ShellRoot {
 
                 preferredWidth: volumePanel.preferredWidth
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 preferredHeight: volumePanel.preferredHeight
                 WlrLayershell.namespace: "myarch-volume"
                 panel: VolumePanel {
@@ -2178,7 +2206,7 @@ ShellRoot {
 
                 preferredWidth: 320
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 preferredHeight: monitorPanel.preferredHeight
                 Behavior on preferredHeight {
                     enabled: monitor.visible && ShellStyle.animationsEnabled
@@ -2218,7 +2246,7 @@ ShellRoot {
 
                 preferredWidth: 320
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 preferredHeight: agentPanel.preferredHeight
                 WlrLayershell.namespace: "myarch-agent"
                 panel: AgentPanel {
@@ -2243,7 +2271,7 @@ ShellRoot {
                 id: tray
 
                 screen: barWindow.screen
-                barHeight: bar.implicitHeight + barWindow.margins.top
+                workArea: barWindow.workArea
                 preferredWidth: trayPanel.preferredWidth
                 preferredHeight: trayPanel.preferredHeight
                 WlrLayershell.namespace: "myarch-tray"
@@ -2261,7 +2289,7 @@ ShellRoot {
                     iconFamily: bar.iconFamily
                     onMenuRequested: (item, anchorItem) => {
                         if (anchorItem)
-                            barWindow.openTrayAppMenu(item, tray.screen.width - tray.implicitWidth - tray.margins.right
+                            barWindow.openTrayAppMenu(item, tray.margins.left
                                 + anchorItem.mapToItem(tray.contentItem, anchorItem.width / 2, 0).x)
                     }
                 }

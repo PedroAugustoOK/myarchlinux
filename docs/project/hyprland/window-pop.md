@@ -1,7 +1,8 @@
 # Pop and pin a window
 
 `Super+O` operates on the focused Hyprland window. For an unpinned window it
-**toggles** floating, requests 1300 × 900, centers, pins, raises and adds the
+**toggles** floating, requests up to 80% of the usable output with a
+1300 × 900 cap, centers, pins, raises and adds the
 `pop` tag in that order. For a pinned window it unpins, toggles floating and
 removes the tag. There is no stored original geometry or original floating
 state. In particular, invoking it on an already-floating unpinned window can
@@ -10,9 +11,8 @@ by another mechanism follows the pinned branch. If there is no active window,
 the command does nothing.
 
 When a tagged window moves to a workspace on a different monitor, the event
-handler schedules a center operation after one event-loop turn. This does not
-change movement between workspaces on the same monitor. Hyprland may constrain
-geometry to the output and window rules. Optional width, height, x and y can
+handler centers it and clamps it to the destination work area. Layout
+changes also clamp a window that no longer fits. Optional width, height, x and y can
 be passed to the helper directly; both x and y select explicit positioning:
 
 ```sh
@@ -38,19 +38,17 @@ note. Both supplied files match Omarchy revision
 and [`default/hypr/pop.lua`](https://github.com/omacom/omarchy/blob/a596c920856f2967d7b41daa30abcb70d8f12493/default/hypr/pop.lua).
 They are adapted under the included [MIT license](../../../experiments/visual/hyprland/licenses/omarchy-MIT.txt),
 Copyright David Heinemeier Hansson. The shell script replaces `jq` with Python
-JSON parsing; the Lua module retains the event handle in `MyArch`. No runtime
-Omarchy dependency is introduced.
+JSON parsing and calculates the fitted opening size. The Lua module keeps
+the subscription handles in `MyArch` and fits existing tagged windows.
 
 ## Testing and limits
 
 The private Hyprland test registered a single Super+O binding, ran the command
-on a disposable tiled window, observed 1300 × 900, floating, pinning and the
-`pop` tag, and then unpinned it back to tiling. Its center was 22 logical pixels
-below the output center with a 44-pixel reserved bar; stacking order was not
-independently measured. Mock tests cover absent active
+on a disposable tiled window, verified floating, pinning and the
+`pop` tag, and then unpinned it back to tiling. A second private test moved a
+1216 × 720 logical-pixel window to a rotated monitor. It fitted to 458 × 720
+inside the destination's reserved edges. Mock tests cover absent active
 window, pinned and already-floating inputs, optional arguments, failed and
 partially successful batches, and event scheduling for cross-monitor moves.
-The private virtual-keyboard control did not trigger a simple test binding, so
-it does not establish physical Super+O input. Actual pre-floating and pre-pinned
-windows, cross-monitor movement and physical use remain to be checked on the
-owner's seat.
+Physical Super+O input and toggling pre-floating or pre-pinned windows
+remain for owner acceptance.

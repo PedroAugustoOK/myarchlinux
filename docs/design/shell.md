@@ -30,6 +30,13 @@ compositor can round the two ends of a layer separately. The bar fills
 its outer outline and insets the background by a pixel-aligned stroke,
 accounting for a clipped edge in the inset. The logical bar geometry
 and panel alignment stay constant across scales.
+
+Size each surface in the logical work area of its output. The work area
+excludes reserved edges and includes an 8 px gap. Position menus anchored
+to controls within that area, and center independent panels there. Give
+large content surfaces a preferred size and let their scrollable bodies
+reflow when that size exceeds the available space. Keep headers and
+primary actions reachable on short outputs.
 The [selected-row contrast review](../visual/straight-bar/contrast-review.md)
 uses foreground for small text on selection fills. The menu focus outline
 also uses foreground while state markers may retain the accent.

@@ -70,7 +70,7 @@ def run(labwc_root, render_node):
             const picker = surface.panel
             return JSON.stringify({visible: surface.visible, opened: picker.opened,
                 count: picker.choices.length, index: picker.choices.findIndex(entry => entry.key === picker.choice?.key),
-                width: picker.width, height: picker.height})
+                width: picker.width, height: picker.height, widthBudget: surface.widthBudget})
         }
         function clipboardState(): string {
             const panel = shell.currentBar.panels.clipboard.panel
@@ -423,7 +423,8 @@ def run(labwc_root, render_node):
             assert not picker_state("themes")["visible"]
             assert backdrop_addresses() == backdrop
             wall_size = picker_state("wallpapers")
-            assert wall_size["width"] == theme_size["width"] and 520 < wall_size["width"] <= 680, (theme_size, wall_size)
+            assert (wall_size["width"] == theme_size["width"]
+                    == min(680, wall_size["widthBudget"])), (theme_size, wall_size)
             assert abs(wall_size["height"] - theme_size["height"]) <= 2, (theme_size, wall_size)
             before_index = wall_size["index"]
             key = "Up" if before_index > 0 else "Down"

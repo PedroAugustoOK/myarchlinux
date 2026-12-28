@@ -54,6 +54,7 @@ Popup {
 
     onAboutToShow: {
         showingProcesses = false
+        overviewScroll.resetScroll()
         search.clear()
         sortKey = "cpu"
         descending = true
@@ -150,6 +151,18 @@ Popup {
         onActivated: panel.showProcesses(!panel.showingProcesses)
     }
 
+    Shortcut {
+        sequence: "PgDown"
+        enabled: panel.opened && overviewButton.activeFocus
+        onActivated: overviewScroll.scrollBy(overviewScroll.height)
+    }
+
+    Shortcut {
+        sequence: "PgUp"
+        enabled: panel.opened && overviewButton.activeFocus
+        onActivated: overviewScroll.scrollBy(-overviewScroll.height)
+    }
+
     background: PanelFrame {}
 
     contentItem: ColumnLayout {
@@ -217,87 +230,93 @@ Popup {
             }
         }
 
-        GridLayout {
-            objectName: "resourceMetrics"
+        PanelScroll {
+            id: overviewScroll
+
+            objectName: "resourceOverviewScroll"
             Layout.fillWidth: true
+            Layout.fillHeight: panel.compact
+            Layout.minimumHeight: 0
+            Layout.preferredHeight: bodyHeight
             visible: !panel.compact || !panel.showingProcesses
-            columns: 2
-            columnSpacing: panel.compact ? 12 : 24
-            rowSpacing: panel.compact ? 4 : 12
+            body: ColumnLayout {
+                spacing: panel.compact ? 4 : ShellStyle.sectionGap
 
-            ResourceMetric {
-                title: "CPU"
-                reading: panel.live ? panel.metricValue(panel.snapshot?.cpu) : history[history.length - 1] + "%"
-                detail: panel.live ? panel.temperature(panel.snapshot?.cpuTemp) : "48 °C"
-                history: panel.live ? (panel.snapshot?.cpuHistory ?? []) : [23, 31, 25, 36, 29, 20, 32, 50, 29, 24, 35, 24]
-                graph: true
+                GridLayout {
+                    objectName: "resourceMetrics"
+                    Layout.fillWidth: true
+                    columns: 2
+                    columnSpacing: panel.compact ? 12 : 24
+                    rowSpacing: panel.compact ? 4 : 12
+
+                    ResourceMetric {
+                        title: "CPU"
+                        reading: panel.live ? panel.metricValue(panel.snapshot?.cpu) : history[history.length - 1] + "%"
+                        detail: panel.live ? panel.temperature(panel.snapshot?.cpuTemp) : "48 °C"
+                        history: panel.live ? (panel.snapshot?.cpuHistory ?? []) : [23, 31, 25, 36, 29, 20, 32, 50, 29, 24, 35, 24]
+                        graph: true
+                    }
+
+                    ResourceMetric {
+                        title: "GPU"
+                        reading: panel.live ? panel.metricValue(panel.snapshot?.gpu) : history[history.length - 1] + "%"
+                        detail: panel.live ? panel.temperature(panel.snapshot?.gpuTemp) : "42 °C"
+                        history: panel.live ? (panel.snapshot?.gpuHistory ?? []) : [16, 24, 19, 26, 42, 21, 27, 33, 26, 34, 23, 16]
+                        graph: true
+                    }
+
+                    ResourceMetric {
+                        title: "RAM"
+                        reading: panel.live ? panel.usage(panel.snapshot?.memory) : qsTr("8,4 / 32 GiB")
+                        detail: panel.live ? (panel.snapshot?.memory ? panel.metricValue(panel.fraction(panel.snapshot.memory) * 100) : "—") : "26%"
+                        fraction: panel.live ? panel.fraction(panel.snapshot?.memory) : 8.4 / 32
+                    }
+
+                    ResourceMetric {
+                        title: qsTr("Disco")
+                        reading: panel.live ? panel.usage(panel.snapshot?.disk) : qsTr("186 / 512 GiB")
+                        detail: panel.live ? (panel.snapshot?.disk ? panel.metricValue(panel.fraction(panel.snapshot.disk) * 100) : "—") : "36%"
+                        fraction: panel.live ? panel.fraction(panel.snapshot?.disk) : 186 / 512
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 1
+                    color: panel.separator
+                }
+
+                RowLayout {
+                    objectName: "resourceNetwork"
+                    Layout.fillWidth: true
+                    spacing: panel.compact ? 5 : 8
+
+                    Text {
+                        text: "\ue63e"
+                        font.family: panel.iconFamily
+                        font.pixelSize: 15
+                        color: panel.accent
+                    }
+
+                    MetricLabel {
+                        Layout.fillWidth: true
+                        text: qsTr("Rede")
+                    }
+
+                    MetricLabel {
+                        text: panel.live ? "↓ " + panel.rate(panel.snapshot?.network?.down) : qsTr("↓ 2,4 MiB/s")
+                        Accessible.name: qsTr("Download: %1").arg(text)
+                        color: panel.foreground
+                    }
+
+                    MetricLabel {
+                        Layout.leftMargin: panel.compact ? 5 : 14
+                        text: panel.live ? "↑ " + panel.rate(panel.snapshot?.network?.up) : qsTr("↑ 320 KiB/s")
+                        Accessible.name: qsTr("Upload: %1").arg(text)
+                        color: panel.foreground
+                    }
+                }
             }
-
-            ResourceMetric {
-                title: "GPU"
-                reading: panel.live ? panel.metricValue(panel.snapshot?.gpu) : history[history.length - 1] + "%"
-                detail: panel.live ? panel.temperature(panel.snapshot?.gpuTemp) : "42 °C"
-                history: panel.live ? (panel.snapshot?.gpuHistory ?? []) : [16, 24, 19, 26, 42, 21, 27, 33, 26, 34, 23, 16]
-                graph: true
-            }
-
-            ResourceMetric {
-                title: "RAM"
-                reading: panel.live ? panel.usage(panel.snapshot?.memory) : qsTr("8,4 / 32 GiB")
-                detail: panel.live ? (panel.snapshot?.memory ? panel.metricValue(panel.fraction(panel.snapshot.memory) * 100) : "—") : "26%"
-                fraction: panel.live ? panel.fraction(panel.snapshot?.memory) : 8.4 / 32
-            }
-
-            ResourceMetric {
-                title: qsTr("Disco")
-                reading: panel.live ? panel.usage(panel.snapshot?.disk) : qsTr("186 / 512 GiB")
-                detail: panel.live ? (panel.snapshot?.disk ? panel.metricValue(panel.fraction(panel.snapshot.disk) * 100) : "—") : "36%"
-                fraction: panel.live ? panel.fraction(panel.snapshot?.disk) : 186 / 512
-            }
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: 1
-            color: panel.separator
-            visible: !panel.compact || !panel.showingProcesses
-        }
-
-        RowLayout {
-            objectName: "resourceNetwork"
-            Layout.fillWidth: true
-            visible: !panel.compact || !panel.showingProcesses
-            spacing: panel.compact ? 5 : 8
-
-            Text {
-                text: "\ue63e"
-                font.family: panel.iconFamily
-                font.pixelSize: 15
-                color: panel.accent
-            }
-
-            MetricLabel {
-                Layout.fillWidth: true
-                text: qsTr("Rede")
-            }
-
-            MetricLabel {
-                text: panel.live ? "↓ " + panel.rate(panel.snapshot?.network?.down) : qsTr("↓ 2,4 MiB/s")
-                Accessible.name: qsTr("Download: %1").arg(text)
-                color: panel.foreground
-            }
-
-            MetricLabel {
-                Layout.leftMargin: panel.compact ? 5 : 14
-                text: panel.live ? "↑ " + panel.rate(panel.snapshot?.network?.up) : qsTr("↑ 320 KiB/s")
-                Accessible.name: qsTr("Upload: %1").arg(text)
-                color: panel.foreground
-            }
-        }
-
-        Item {
-            Layout.fillHeight: true
-            visible: panel.compact && !panel.showingProcesses
         }
 
         ColumnLayout {

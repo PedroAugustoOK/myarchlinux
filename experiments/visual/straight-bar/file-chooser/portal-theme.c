@@ -70,6 +70,53 @@ static void identify_toplevel(GtkWidget *widget, gpointer data)
         gdk_wayland_window_set_application_id(window, chooser_id);
 }
 
+static void fit_chooser_content(GtkWidget *dialog)
+{
+    GtkWidget *area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
+    g_autoptr(GList) children = gtk_container_get_children(GTK_CONTAINER(area));
+    for (GList *item = children; item; item = item->next) {
+        GtkWidget *chooser = item->data;
+        if (!GTK_IS_FILE_CHOOSER_WIDGET(chooser))
+            continue;
+
+        GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
+        gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
+        gtk_scrolled_window_set_propagate_natural_width(GTK_SCROLLED_WINDOW(scroll), TRUE);
+        gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(scroll), TRUE);
+
+        /* Shrink the viewport below the file list's minimum while keeping
+         * the dialog actions and the chooser's own controls available. */
+        g_object_ref(chooser);
+        gtk_container_remove(GTK_CONTAINER(area), chooser);
+        gtk_container_add(GTK_CONTAINER(scroll), chooser);
+        g_object_unref(chooser);
+        gtk_box_pack_start(GTK_BOX(area), scroll, TRUE, TRUE, 0);
+        gtk_box_reorder_child(GTK_BOX(area), scroll, g_list_position(children, item));
+        gtk_widget_show(scroll);
+        return;
+    }
+}
+
+static void fit_chooser_header(GtkWidget *dialog)
+{
+    GtkWidget *header = gtk_dialog_get_header_bar(GTK_DIALOG(dialog));
+    if (!GTK_IS_HEADER_BAR(header))
+        return;
+
+    GtkWidget *title = gtk_header_bar_get_custom_title(GTK_HEADER_BAR(header));
+    if (!GTK_IS_CONTAINER(title))
+        return;
+
+    g_autoptr(GList) children = gtk_container_get_children(GTK_CONTAINER(title));
+    for (GList *item = children; item; item = item->next) {
+        if (GTK_IS_ENTRY(item->data)) {
+            GtkEntry *entry = GTK_ENTRY(item->data);
+            gtk_entry_set_width_chars(entry, 8);
+            gtk_entry_set_max_width_chars(entry, 48);
+        }
+    }
+}
+
 static gboolean prepare_chooser(GSignalInvocationHint *hint, guint count,
                                 const GValue *values, gpointer data)
 {
@@ -80,6 +127,9 @@ static gboolean prepare_chooser(GSignalInvocationHint *hint, guint count,
     gtk_style_context_add_class(gtk_widget_get_style_context(widget), chooser_id);
     if (!chooser_screen)
         monitor_palette(gtk_widget_get_screen(widget));
+
+    fit_chooser_header(widget);
+    fit_chooser_content(widget);
 
     /* GTK creates the Wayland toplevel during map, before its first draw. */
     g_signal_connect_after(widget, "map", G_CALLBACK(identify_toplevel), NULL);

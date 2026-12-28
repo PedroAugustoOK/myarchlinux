@@ -705,7 +705,7 @@ for line in sys.stdin:
             wait_for("private image preview", lambda: ipc("geometryTest", "clipboardPreview") == "true")
             assert ipc("panel", "toggle", "clipboard") == "true"
             print("private clipboard PNG preview loaded", flush=True)
-            baseline = {}
+            launcher_size = None
             for scale in (1, 1.25, 1.5, 2):
                 wait_for("monitor scale control", lambda: ipc("geometryTest", "requestScale", "eDP-PROBE", str(scale)) == "true")
                 output = wait_for("output scale", lambda: next(
@@ -740,8 +740,9 @@ for line in sys.stdin:
                             time.sleep(0.2)
                             command("grim", "-g", region, str(Path(capture_dir) / "archMenu-system.png"))
                     g = geometry(name)
-                    assert 0 <= layer["x"] and 0 <= layer["y"], (scale, name, layer)
-                    assert layer["x"] + layer["w"] <= width and layer["y"] + layer["h"] <= height, (scale, name, layer)
+                    assert 8 <= layer["x"] and 52 <= layer["y"], (scale, name, layer)
+                    assert (layer["x"] + layer["w"] <= width - 8
+                            and layer["y"] + layer["h"] <= height - 8), (scale, name, layer)
                     assert g["panelWidth"] <= g["width"] and g["panelHeight"] <= g["height"], (scale, name, g)
                     opened = wait_for("panel fractional ratio", lambda: next(
                         (item for item in [geometry(name)]
@@ -752,9 +753,11 @@ for line in sys.stdin:
                         assert layer["y"] == 52, (scale, layer)
                         assert abs(layer["x"] + layer["w"] / 2 - g["resourceCenterX"]) <= 2, (scale, layer, g)
                     if name == "clipboard":
-                        assert (layer["w"], layer["h"]) == (min(768, width - 16), min(500, height - 16)), (scale, layer)
+                        assert (layer["w"], layer["h"]) == (
+                            min(768, width - 16, max(360, int((width - 16) * .8))),
+                            min(500, height - 60, max(320, int((height - 60) * .76)))), (scale, layer)
                         assert abs(layer["x"] + layer["w"] / 2 - width / 2) <= 1, (scale, layer)
-                        assert abs(layer["y"] + layer["h"] / 2 - height / 2) <= 1, (scale, layer)
+                        assert abs(layer["y"] + layer["h"] / 2 - (height + 44) / 2) <= 1, (scale, layer)
                     if name == "monitor":
                         opened = wait_for("monitor height to settle", lambda: next(
                             (item for item in [geometry(name)]
@@ -774,13 +777,6 @@ for line in sys.stdin:
                             assert (clean_layer["address"], clean_layer["w"], clean_layer["h"]) == before
                             assert monitors()["eDP-PROBE"]["scale"] == 1
                             print("monitor draft and discard kept the same layer and size", flush=True)
-                    if scale == 1:
-                        baseline[name] = (layer["w"], layer["h"])
-                    else:
-                        original_width, original_height = baseline[name]
-                        assert layer["w"] == min(original_width, width - 16), (scale, name, layer, baseline[name])
-                        if original_height <= height - 60:
-                            assert layer["h"] == original_height, (scale, name, layer, baseline[name])
                     if name == "monitor":
                         monitor_ratio = opened["surfaceRatio"]
                         monitor_size = (layer["w"], layer["h"])
@@ -790,20 +786,63 @@ for line in sys.stdin:
                 layer = wait_for("launcher", lambda: layers().get("myarch-launcher"))
                 g = geometry("launcher")
                 assert layer["w"] == width and layer["h"] == height, (scale, layer)
-                assert 0 <= g["panelX"] and 0 <= g["panelY"], (scale, g)
-                assert g["panelX"] + g["panelWidth"] <= width and g["panelY"] + g["panelHeight"] <= height, (scale, g)
+                assert 8 <= g["panelX"] and 52 <= g["panelY"], (scale, g)
+                assert g["panelX"] + g["panelWidth"] <= width - 8 and g["panelY"] + g["panelHeight"] <= height - 8, (scale, g)
                 launcher_state = wait_for("launcher fractional ratio", lambda: next(
                     (item for item in [geometry("launcher")]
                      if abs(item.get("surfaceRatio", 0) - scale) < 0.01 and item.get("launcherStatus") == ""), None))
                 if scale == 1:
-                    baseline["launcher"] = (launcher_state["panelWidth"], launcher_state["panelHeight"])
+                    launcher_size = (launcher_state["panelWidth"], launcher_state["panelHeight"])
                 else:
-                    assert (launcher_state["panelWidth"], launcher_state["panelHeight"]) == baseline["launcher"], (scale, launcher_state)
+                    assert (launcher_state["panelWidth"], launcher_state["panelHeight"]) == launcher_size, (scale, launcher_state)
                 ipc("launcher", "toggle")
                 wait_for("launcher close", lambda: "myarch-launcher" not in layers())
                 print(f"scale={scale:g} logical={width}x{height} screenRatio={state['screenRatio']} "
                       f"windowRatio={state['windowRatio']} monitorRatio={monitor_ratio} monitorSize={monitor_size} "
                       f"panels={len(PANELS)} launcher=ok", flush=True)
+            # A third-party layer can change the usable area while a MyArch panel is open.
+            reserve_fixture = base / "reserve.qml"
+            reserve_fixture.write_text("""import Quickshell
+import Quickshell.Wayland
+ShellRoot {
+    PanelWindow {
+        anchors { top: true; left: true; right: true }
+        implicitHeight: 36
+        exclusiveZone: 36
+        WlrLayershell.namespace: "fixture-top-reserve"
+    }
+    PanelWindow {
+        anchors { top: true; bottom: true; right: true }
+        implicitWidth: 180
+        exclusiveZone: 180
+        WlrLayershell.namespace: "fixture-side-reserve"
+    }
+}
+""")
+            assert ipc("panel", "toggle", "clipboard") == "true"
+            original_clipboard = wait_for("clipboard before added reservations", lambda: layers().get(PANELS["clipboard"]))
+            reserve_process = start(["quickshell", "-n", "-p", str(reserve_fixture)], "work-area-reserve", env)
+            wait_for("external top and right reservations", lambda:
+                     monitors()["eDP-PROBE"]["reserved"] == [0, 80, 180, 0])
+
+            def fitted_clipboard():
+                layer = layers().get(PANELS["clipboard"])
+                if layer and layer["address"] == original_clipboard["address"]:
+                    if (layer["w"] < original_clipboard["w"] and layer["y"] >= 88
+                            and layer["x"] + layer["w"] <= width - 188):
+                        return layer
+                return None
+
+            wait_for("open clipboard fits external work area", fitted_clipboard)
+            stop(reserve_process)
+            def restored_clipboard():
+                layer = layers().get(PANELS["clipboard"])
+                return layer and all(layer[key] == original_clipboard[key] for key in ("address", "x", "y", "w", "h"))
+
+            wait_for("open clipboard returns to original work area", restored_clipboard)
+            assert ipc("panel", "toggle", "clipboard") == "true"
+            print("Existing panel fitted an external top and side layer and restored its previous size", flush=True)
+
             assert command("hyprctl", "output", "create", "headless", "MYARCH-ROTATED") == "ok"
             wait_for("second output", lambda: "MYARCH-ROTATED" in monitors())
             assert command("hyprctl", "eval", 'hl.monitor({ output = "MYARCH-ROTATED", mode = "1920x1080@60", position = "1920x0", scale = 1, transform = 1 })') == "ok"

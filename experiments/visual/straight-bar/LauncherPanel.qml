@@ -58,15 +58,18 @@ Popup {
     readonly property int labelInset: ShellStyle.rowInset + ShellStyle.iconColumn + ShellStyle.inlineGap
     readonly property int visibleRows: Math.max(2, Math.min(10, results.length))
     readonly property int footerHeight: 36
-    readonly property real heightAvailable: Math.max(0, (parent?.height ?? 0) - topClearance - 16)
+    readonly property real heightAvailable: workArea.height
     readonly property real fixedHeight: 2 * padding + inputHeight + footerHeight + 2 * ShellStyle.inlineGap
     readonly property real expandedHeight: Math.min(heightAvailable, fixedHeight + Math.max(2, Math.min(10, searchIndex.length)) * rowHeight)
     property int topClearance: 0
-    width: Math.max(0, Math.min(512, (parent?.width ?? 0) - 16))
+    property rect workArea: Qt.rect(8, topClearance, Math.max(0, (parent?.width ?? 0) - 16),
+        Math.max(0, (parent?.height ?? 0) - topClearance - 16))
+    width: Math.min(512, workArea.width)
     height: Math.min(heightAvailable, fixedHeight + visibleRows * rowHeight)
-    x: Math.round(((parent?.width ?? 0) - width) / 2)
+    x: Math.round(workArea.x + (workArea.width - width) / 2)
     // Anchor the search to the catalog's opening position while results change.
-    y: Math.max(topClearance, Math.round(((parent?.height ?? 0) - expandedHeight) / 2))
+    y: Math.max(workArea.y, Math.min(workArea.y + heightAvailable - expandedHeight,
+        Math.round(((parent?.height ?? 0) - expandedHeight) / 2)))
     padding: compact ? ShellStyle.compactInset : ShellStyle.panelInset
     focus: true
     modal: true

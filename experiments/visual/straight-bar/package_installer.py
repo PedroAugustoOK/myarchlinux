@@ -22,6 +22,7 @@ from urllib.request import Request, urlopen
 
 import aur_catalog
 import flatpak_backend
+from output_geometry import monitor_for, usable_size
 
 PACMAN = "/usr/bin/pacman"
 YAY = "/usr/bin/yay"
@@ -404,19 +405,10 @@ def install(source, review, targets):
 def terminal_geometry(monitor):
     result = subprocess.run([HYPRCTL, "-j", "monitors"], check=True, capture_output=True, text=True, timeout=5)
     outputs = json.loads(result.stdout)
-    output = next((item for item in outputs if item["name"] == monitor), None)
-    if output is None:
-        output = next((item for item in outputs if item["focused"]), outputs[0] if outputs else None)
+    output = monitor_for(outputs, monitor)
     if output is None:
         raise RequestError("Nenhuma tela disponível para o terminal de instalação.")
-    scale = output["scale"]
-    width, height = output["width"], output["height"]
-    if output["transform"] % 2:
-        width, height = height, width
-    left, top, right, bottom = output["reserved"]
-    # Leave matching clearance around the center even if only one edge is reserved.
-    usable_width = int(width / scale) - 2 * max(left, right) - 16
-    usable_height = int(height / scale) - 2 * max(top, bottom) - 16
+    usable_width, usable_height = usable_size(output, symmetric=True)
     if min(usable_width, usable_height) < 80:
         raise RequestError("A área disponível é pequena demais para o terminal de instalação.")
     return (min(900, usable_width, max(520, round(usable_width * 0.53))),

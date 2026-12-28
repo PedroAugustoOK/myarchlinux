@@ -1590,6 +1590,25 @@ TestCase {
         compare(panel.selectedPid, 1042)
     }
 
+    function test_resource_overview_scrolls_in_short_work_area() {
+        const preview = createTemporaryObject(Qt.createComponent(Qt.resolvedUrl("../main.qml")),
+                                              test, { width: 380, height: 154 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const panel = preview.panels.resources
+        preview.togglePanel("resources")
+        tryCompare(panel, "opened", true)
+        const overview = findChild(panel.contentItem, "resourceOverviewButton")
+        const scroll = findChild(panel.contentItem, "resourceOverviewScroll")
+        tryCompare(overview, "activeFocus", true)
+        tryVerify(() => scroll.contentItem.height > 0 && scroll.contentItem.contentHeight > scroll.contentItem.height)
+        keyClick(Qt.Key_PageDown)
+        tryVerify(() => scroll.contentItem.contentY > 0)
+        keyClick(Qt.Key_PageUp)
+        tryCompare(scroll.contentItem, "contentY", 0)
+    }
+
     function test_emoji(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
