@@ -1,4 +1,37 @@
-# Current task — Streamline curated app installation
+# Current task — Fit system windows to their output
+
+- **Round** `responsive-system-windows`
+- **Comparison base** `352db7d` on `main`.
+- **Status** Authorized.
+- **Next action** Verify the compositor's work-area inputs and apply them to the system surfaces.
+
+## Owner instruction and authorization
+
+> perfeito, aplique a mesma lógica a outras janelas do sistema. Revise tudo e depois arrume.
+
+The preceding request established sizing a window when it opens from its
+output's logical dimensions, scale, rotation and available area. The owner
+authorized a review and application of that behavior to the MyArch session.
+Standing authorization covers private tests and reversible deployment.
+
+## Plan
+
+Audit the MyArch panels, launcher, transient notices, native file picker,
+btop, viewer and pinned-window shortcut. Check that the full-screen
+surfaces and normal application entry points use the compositor or toolkit
+layout policy appropriate to them.
+
+Fit project windows inside their output's usable logical area. Keep useful
+limits for each type of content and preserve the alignment of menus
+attached to the bar. Allow a larger content panel to scroll on compact
+outputs. Clamp pinned windows on entry and when moved to a smaller output.
+
+Measure wide, short and rotated outputs at integer and fractional scale.
+Exercise real windows and shell panels, including keyboard focus, panel
+handoff and changes to reserved edges. Record measured results and deploy
+the verified changes with recovery instructions.
+
+## Previous round — Streamline curated app installation
 
 - **Round** `curated-install-terminal`
 - **Comparison base** `5b800a5` on `main`.
