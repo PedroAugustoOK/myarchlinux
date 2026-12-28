@@ -1,4 +1,35 @@
-# Current task — Refine the themed Fastfetch layout
+# Current task — Align Fastfetch dividers and usage readings
+
+- **Round** `fastfetch-usage-readings`
+- **Comparison base** `042261d` on `main`.
+- **Status** Authorized.
+- **Next action** Refine the layout and test the usage states in Fastfetch and private Foot.
+
+## Owner instruction and authorization
+
+> creio que dá pra melhorar.
+>
+> Vamos melhorar as linhas, além disso o número da ram e ssd pode ter diferentes cores para diferentes estados. (e depois colocar a % em um lugar melhor).
+
+The screenshot shows the installed layout on the notebook. The owner
+authorizes improving its dividers and the RAM and root disk readings.
+Standing authorization covers reversible deployment of the reviewed user
+configuration.
+
+## Plan
+
+Align the start and end of the horizontal section rules and use column
+spacing for labels and values. Put the RAM and root disk percentages in a
+shared column before the used and total sizes. Use the same terminal palette
+color for the percentage and the used amount, with green, amber and red
+states. Keep Fastfetch's native readings and check the resource states without
+allocating memory or filling the disk.
+
+Verify styled and plain output, percentage alignment, threshold boundaries,
+and the layout in private Foot with light and dark palettes. Check the installed
+baseline, save the prior configuration and verify the ordinary `fastfetch` command.
+
+## Previous round — Refine the themed Fastfetch layout
 
 - **Round** `fastfetch-visual-hierarchy`
 - **Comparison base** `8ae3f0d` on `main`.
