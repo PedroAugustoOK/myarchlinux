@@ -18,6 +18,8 @@ spec.loader.exec_module(folders)
 SVG = (b'<svg><style>.ColorScheme-Highlight { color:#60c0f0; }</style>'
        b'<path fill="currentColor"/></svg>')
 SMALL = b'<svg><path fill="#363636"/></svg>'
+OUTLINE = (b'<svg><style>.ColorScheme-Text { color:#363636; }</style>'
+           b'<path class="ColorScheme-Text" fill="currentColor"/></svg>')
 
 
 class FolderIconsTest(unittest.TestCase):
@@ -74,6 +76,25 @@ class FolderIconsTest(unittest.TestCase):
         self.assertNotEqual(name, replacement)
         self.assertEqual(altered.read_text(), "user change")
 
+    def test_chooser_recolors_only_small_regular_folder_outlines(self):
+        places = self.base / "places/16"
+        (places / "folder.svg").write_bytes(OUTLINE)
+        (places / "folder-documents.svg").symlink_to("folder.svg")
+        (places / "folder-documents-symbolic.svg").write_bytes(OUTLINE)
+        parent = folders.ensure(self.base, self.root, "#91b77d")
+        name = folders.ensure_chooser(self.base, self.root, "#dce6d8", parent)
+        variant = self.root / name
+        self.assertIn(f"Inherits={parent}", (variant / "index.theme").read_text())
+        self.assertEqual((variant / "places/16/folder.svg").read_bytes(),
+                         OUTLINE.replace(b"#363636", b"#dce6d8"))
+        self.assertEqual((variant / "places/16/folder-documents.svg").read_bytes(),
+                         (variant / "places/16/folder.svg").read_bytes())
+        self.assertFalse((variant / "places/16/folder-documents-symbolic.svg").exists())
+        self.assertFalse((variant / "places/scalable/folder.svg").exists())
+        self.assertEqual((self.root / parent / "places/16/folder.svg").read_bytes(), OUTLINE)
+        self.assertEqual((places / "folder.svg").read_bytes(), OUTLINE)
+        self.assertEqual(folders.ensure_chooser(self.base, self.root, "#dce6d8", parent), name)
+
     def test_concurrent_creation_and_invalid_sources(self):
         with ThreadPoolExecutor(max_workers=2) as pool:
             names = list(pool.map(lambda _: folders.ensure(self.base, self.root, "#537b3f"), range(2)))
@@ -105,6 +126,7 @@ class FolderIconsTest(unittest.TestCase):
         helper_spec = importlib.util.spec_from_file_location("myarch_folder_theme_helper", ROOT / "apply_theme.py")
         helper = importlib.util.module_from_spec(helper_spec)
         helper_spec.loader.exec_module(helper)
+        (self.base / "places/16/folder.svg").write_bytes(OUTLINE)
         state = {"color-scheme": "default", "icon-theme": "Colloid"}
 
         def setting(action, key, value=None):
@@ -113,6 +135,7 @@ class FolderIconsTest(unittest.TestCase):
             state[key] = value
 
         temp = Path(self.temporary.name)
+        chooser_css = temp / "cache/myarchlinux/file-chooser/colors.css"
         env = {"HOME": str(temp), "XDG_DATA_HOME": str(temp), "XDG_DATA_DIRS": str(temp / "empty"),
                "XDG_CONFIG_HOME": str(temp / "config"), "XDG_CACHE_HOME": str(temp / "cache"),
                "DBUS_SESSION_BUS_ADDRESS": "unix:path=/private", "MYARCH_THEME_TEST_NO_RETINT": "1"}
@@ -125,12 +148,16 @@ class FolderIconsTest(unittest.TestCase):
                 self.assertEqual(result["adapters"]["Folder icons"], "applied")
                 self.assertIn(entry["colors"]["accent"][1:].lower(), state["icon-theme"])
                 self.assertTrue((self.root / state["icon-theme"] / "index.theme").is_file())
+                foreground = entry["colors"]["foreground"][1:].lower()
+                self.assertIn(f'-gtk-icon-theme: "MyArch-Colloid-Chooser-{foreground}-', chooser_css.read_text())
             previous = dict(state)
+            previous_chooser = chooser_css.read_bytes()
             run.return_value = subprocess.CompletedProcess([], 1, "", "injected compositor failure")
             result = helper.apply(themes[0]["colors"])
             self.assertFalse(result["ok"])
             self.assertEqual(result["stage"], "Hyprland")
             self.assertEqual(state, previous)
+            self.assertEqual(chooser_css.read_bytes(), previous_chooser)
 
 
 if __name__ == "__main__":

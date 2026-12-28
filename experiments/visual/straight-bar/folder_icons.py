@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a folder-only overlay inheriting the locally installed Colloid theme.
+"""Build folder-only overlays inheriting the locally installed Colloid theme.
 
 The generated SVGs are derived from the user's installed Colloid artwork;
 each overlay includes its GPL license and a modification/provenance notice.
@@ -16,6 +16,8 @@ import tempfile
 
 COLOR = re.compile(r"#[0-9a-fA-F]{6}\Z")
 HIGHLIGHT = re.compile(rb"(\.ColorScheme-Highlight\s*\{\s*color:\s*)#60c0f0", re.I)
+OUTLINE = re.compile(rb"(\.ColorScheme-Text\s*\{\s*color:\s*)#363636\b", re.I)
+FOLDER_THEME = re.compile(r"Colloid|MyArch-Colloid-Folders-[0-9a-f]{6}-[0-9a-f]{12}")
 LINK = re.compile(rb"(?:xlink:href|href)\s*=\s*[\"']([^\"']+)", re.I)
 CSS_URL = re.compile(rb"url\(\s*[\"']?([^\s)\"']+)", re.I)
 PREFIXES = ("folder", "default-folder", "inode-directory", "user-home", "user-desktop",
@@ -35,11 +37,11 @@ def _icon_data(path, allowed_root):
     return data
 
 
-def _index(name):
+def _index(name, inherited="Colloid", comment="Colloid folders in the MyArch accent"):
     directories = [f"places/{size}" for size in SIZES]
     scaled = [f"places@2x/{size}" for size in SIZES]
-    lines = ["[Icon Theme]", f"Name={name}", "Comment=Colloid folders in the MyArch accent",
-             "Inherits=Colloid", "Example=folder", "Directories=" + ",".join(directories),
+    lines = ["[Icon Theme]", f"Name={name}", f"Comment={comment}",
+             f"Inherits={inherited}", "Example=folder", "Directories=" + ",".join(directories),
              "ScaledDirectories=" + ",".join(scaled), ""]
     for scale in (1, 2):
         for size in SIZES:
@@ -83,12 +85,7 @@ def _matches(directory, files):
     return found_dirs == expected_dirs and found_files == expected_files | {"places@2x"}
 
 
-def ensure(base, icons_root, accent):
-    """Return a validated overlay name, without changing any existing theme."""
-    if not isinstance(accent, str) or not COLOR.fullmatch(accent):
-        raise ValueError("Invalid folder accent")
-    accent = accent.lower()
-    base, icons_root = Path(base), Path(icons_root)
+def _read_license(base):
     allowed = base.resolve(strict=True).parent
     license_file = (base / "LICENSE").resolve(strict=True)
     if not license_file.is_relative_to(allowed) or license_file.stat().st_size > 262144:
@@ -96,6 +93,16 @@ def ensure(base, icons_root, accent):
     license_data = license_file.read_bytes()
     if b"GNU GENERAL PUBLIC LICENSE" not in license_data or b"Version 3" not in license_data:
         raise ValueError("Colloid GPLv3 license not found")
+    return allowed, license_data
+
+
+def ensure(base, icons_root, accent):
+    """Return a validated overlay name, without changing any existing theme."""
+    if not isinstance(accent, str) or not COLOR.fullmatch(accent):
+        raise ValueError("Invalid folder accent")
+    accent = accent.lower()
+    base, icons_root = Path(base), Path(icons_root)
+    allowed, license_data = _read_license(base)
 
     selected = {}
     scalable = base / "places/scalable"
@@ -132,7 +139,50 @@ def ensure(base, icons_root, accent):
         f"Source and generated folder content fingerprint: {digest}\n"
         "The accompanying GPLv3 license applies to the derived artwork.\n"
     ).encode()
+    return _publish(icons_root, name, files)
 
+
+def ensure_chooser(base, icons_root, foreground, inherited):
+    """Retint Colloid's small outlined folders for the file chooser stylesheet."""
+    if not COLOR.fullmatch(foreground) or not FOLDER_THEME.fullmatch(inherited):
+        raise ValueError("Invalid file chooser icon theme parameters")
+    foreground = foreground.lower()
+    base, icons_root = Path(base), Path(icons_root)
+    allowed, license_data = _read_license(base)
+    files = {}
+    for size in SIZES[:-1]:
+        directory = base / "places" / size
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.glob("*.svg")):
+            if path.stem.endswith("-symbolic") or not path.name.startswith(PREFIXES) or not path.is_file():
+                continue
+            original = _icon_data(path, allowed)
+            changed = OUTLINE.sub(lambda match: match.group(1) + foreground.encode(), original)
+            if changed != original:
+                files[f"places/{size}/{path.name}"] = changed
+    if not any(f"places/{size}/folder.svg" in files for size in SIZES[:-1]):
+        raise ValueError("Unsupported Colloid folder outlines")
+
+    fingerprint = hashlib.sha256(b"myarch-colloid-chooser-overlay-v1\0" + inherited.encode() + license_data)
+    for path, content in sorted(files.items()):
+        fingerprint.update(path.encode() + b"\0" + hashlib.sha256(content).digest())
+    digest = fingerprint.hexdigest()
+    name = f"MyArch-Colloid-Chooser-{foreground[1:]}-{digest[:12]}"
+    files["index.theme"] = _index(name, inherited, "Colloid folder outlines for GTK file dialogs")
+    files["LICENSE"] = license_data
+    files["MYARCH-NOTICE.txt"] = (
+        "Folder-only overlay derived from the locally installed Colloid icon theme.\n"
+        "Source: https://github.com/vinceliuice/Colloid-icon-theme; installed revision unknown.\n"
+        f"MyArch modification: recolor small monochrome folder outlines to {foreground}.\n"
+        f"Other icons inherit from {inherited}, which uses Colloid artwork.\n"
+        f"Generated folder content fingerprint: {digest}\n"
+        "The accompanying GPLv3 license applies to the derived artwork.\n"
+    ).encode()
+    return _publish(icons_root, name, files)
+
+
+def _publish(icons_root, name, files):
     icons_root.mkdir(parents=True, exist_ok=True)
     destination = icons_root / name
     if destination.exists() or destination.is_symlink():

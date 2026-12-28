@@ -14,6 +14,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from theme_templates import render
 from folder_icons import ensure as ensure_folder_icons
+from folder_icons import ensure_chooser as ensure_chooser_icons
 from browser_theme import apply_chromium_browsers, apply_helium, firefox_css
 import btop_theme
 
@@ -30,19 +31,36 @@ def validate_icon_theme(palette):
         raise ValueError("Invalid icon theme")
 
 
-def available_icon_theme(palette):
-    validate_icon_theme(palette)
+def colloid_source():
     data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
     data_dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
     roots = [data_home, *(Path(path) for path in data_dirs.split(":") if path)]
     for root in roots:
         base = root / "icons" / "Colloid"
         if (base / "index.theme").is_file() and (base / "places/scalable/folder.svg").is_file():
-            try:
-                return ensure_folder_icons(base, data_home / "icons", palette["accent"])
-            except (OSError, ValueError):
-                # Preserve a usable icon theme if source artwork or user storage is unavailable.
-                return "Colloid"
+            return base, data_home / "icons"
+    return None
+
+
+def available_icon_theme(palette):
+    validate_icon_theme(palette)
+    source = colloid_source()
+    if source:
+        try:
+            return ensure_folder_icons(*source, palette["accent"])
+        except (OSError, ValueError):
+            # Preserve a usable icon theme if source artwork or user storage is unavailable.
+            return "Colloid"
+    return None
+
+
+def chooser_icon_theme(palette, inherited):
+    source = colloid_source()
+    if source:
+        try:
+            return ensure_chooser_icons(*source, palette["foreground"], inherited or "Colloid")
+        except (OSError, ValueError):
+            pass
     return None
 
 
@@ -110,7 +128,7 @@ def nautilus_css(palette):
     return ":root {\n" + "".join(f"  --{name}: {value};\n" for name, value in colors.items()) + "}\n"
 
 
-def file_chooser_css(palette):
+def file_chooser_css(palette, icon_theme=None):
     """Build scoped GTK 3 CSS from the validated semantic colors."""
     frame = palette["frame"]
     foreground = palette["foreground"]
@@ -126,13 +144,17 @@ def file_chooser_css(palette):
         return (f"{selectors} {{\n  background-color: {background};\n  background-image: none;\n"
                 f"  color: {ink};\n  border-color: {edge};\n}}\n")
 
-    return f"/* MyArch file chooser: {palette.get('mode', 'dark')} */\n" + "".join((
+    icons = f'{window} filechooser {{ -gtk-icon-theme: "{icon_theme}"; }}\n' if icon_theme else ""
+    return f"/* MyArch file chooser: {palette.get('mode', 'dark')} */\n" + icons + "".join((
         style(("", "filechooser", ".view", "entry"), frame),
-        style(("headerbar", ".dialog-action-area", "placessidebar", "placessidebar list"), tile),
+        style(("headerbar", ".dialog-action-area", "placessidebar", "placessidebar list",
+               "treeview.view header button"), tile),
         style(("button",), raised),
         style(("button:hover", "button:checked", "placessidebar row:hover"), selected),
         style((".view:selected", "placessidebar row:selected", "entry selection"), selected),
         style(("button.suggested-action", "button.suggested-action:hover"), accent, frame, accent),
+        f"{window} .path-bar button:checked {{ box-shadow: inset 0 -2px {accent}; }}\n",
+        f"{window} placessidebar row:selected {{ box-shadow: inset 3px 0 {accent}; }}\n",
         f"{window} entry:focus {{ border-color: {accent}; box-shadow: inset 0 0 0 1px {accent}; }}\n",
     ))
 
@@ -293,6 +315,7 @@ def apply(palette):
         fcntl.flock(lock, fcntl.LOCK_EX)
         try:
             stage = "Desktop"
+            icon_theme = None
             if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
                 icon_theme = available_icon_theme(palette)
                 statuses["Folder icons"] = "applied" if icon_theme and icon_theme != "Colloid" else "unavailable"
@@ -303,7 +326,8 @@ def apply(palette):
                         changed_settings.append(key)
                         setting("set", key, value)
                 statuses["Desktop"] = "applied"
-            outputs = [("Nautilus", css), ("File chooser", file_chooser_css(palette).encode()),
+            file_icons = chooser_icon_theme(palette, icon_theme)
+            outputs = [("Nautilus", css), ("File chooser", file_chooser_css(palette, file_icons).encode()),
                        ("Palette", semantic), ("Neovim", colors),
                        ("Foot", foot), ("btop", btop)]
             if not paths["btop profile"].exists():

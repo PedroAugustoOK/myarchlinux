@@ -11,6 +11,11 @@ and normal open, save and cancel actions.
 
 The file list, sidebar, input, selection and main button use the current
 MyArch palette. Light and dark mode update in an open chooser too.
+The file list uses a chooser-specific Colloid overlay that makes small
+monochrome folder outlines follow the palette foreground. It inherits
+the regular MyArch folder theme and preserves symbolic icons and previews.
+The current breadcrumb and selected sidebar location use accent marks,
+and the column headers use the sidebar surface color.
 The GTK service's native light or dark variant covers controls without
 an explicit MyArch color. Personal GTK CSS retains its higher priority.
 Applications that draw their own file dialog use their toolkit's appearance.
@@ -25,6 +30,9 @@ It tags portal file chooser windows with `myarch-file-chooser` for Hyprland.
 The theme publisher updates `myarchlinux/file-chooser/colors.css` under
 the user's XDG cache directory. The module watches that directory and
 replaces the provider when the file is published.
+The chooser overlay uses the [licensed Colloid folder generator](../../visual/straight-bar/themes/nautilus.md#folder-colors)
+and is selected only in the chooser's CSS. If compatible outlined artwork
+is unavailable, GTK uses its regular icon theme.
 [GTK module loading](https://docs.gtk.org/gtk3/running.html) ·
 [CSS providers](https://docs.gtk.org/gtk3/class.CssProvider.html)
 
