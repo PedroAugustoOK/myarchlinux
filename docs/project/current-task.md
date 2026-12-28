@@ -1,4 +1,36 @@
-# Current task — Refine wallpaper browsing and playback
+# Current task — Refine the straight bar frame and workspace updates
+
+- **Round** `straight-bar-frame-and-workspaces`
+- **Comparison base** `034aa95` on `main`.
+- **Status** Authorized.
+- **Next action** Measure the current frame and capture workspace updates in a private session.
+
+## Owner instruction and authorization
+
+> faça o mesmo com a bar agora.
+> Antes de tudo gostaria de apontar duas melhorias já de cara:
+> 1- a linha de baixo parece mais fina e as vezes pisca por algum motivo
+> 2- ao passar de uma workspace para outra tem um atualização geral bem sútil que mostra a workspace 1 piscando, bem rápido.
+
+The owner requested a review of the bar, starting with the uneven lower
+edge and the workspace 1 flash. Standing authorization covers isolated
+tests and reversible deployment.
+
+## Plan
+
+Trace the bar frame, output geometry, workspace state, clock and status
+layout, input and tooltip paths. Prioritize confirmed frame and workspace
+defects. Measure the outline on the fractional-scale output and capture
+the intermediate workspace highlight during live compositor events. Keep
+the existing visual design and interaction paths while improving the
+updates, and address other bounded findings from the review.
+
+Validate rendered edges in Sharp and Rounded modes, integer and fractional
+scales, workspace navigation and rapid switches, plus compact layout and
+panel handoff. Deploy only the verified bar changes and record checks and
+recovery instructions.
+
+## Previous round — Refine wallpaper browsing and playback
 
 - **Round** `wallpaper-reliability-and-gallery`
 - **Comparison base** `22b2d3f` on `main`.
