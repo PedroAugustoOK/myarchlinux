@@ -6,6 +6,9 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+Manual and locked-idle hibernation are in progress. The current ThinkPad
+uses systemd-boot and zram. Persistent resume needs separate preparation.
+
 [Screen protection](docs/project/notebook-power.md#screen-saver-and-idle-settings)
 is installed. Energy exposes persistent idle deadlines and a saver
 preview. Private Wayland verified the themed lock, monitor hotplug and

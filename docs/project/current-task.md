@@ -1,4 +1,33 @@
-# Current task — Screen saver, themed lock and idle controls
+# Current task — Hibernation
+
+- **Round** `hibernation`
+- **Comparison base** `f89586f` on `main`.
+- **Status** Authorized for implementation. Unencrypted storage activation pending owner choice.
+- **Next action** Implement the capability, lock and inactivity gates.
+
+## Owner instructions
+
+> agora trabalhe no hibernar.
+
+> e também na tela de bloqueio se ficar muito tempo inativo.
+
+## Plan
+
+1. Recheck the current notebook against the previous power evidence.
+   Inspect boot, swap, initramfs and logind. Keep the current session running.
+2. Reuse both manual routes. Require a usable resume target and confirmed lock.
+   Add a separate persistent locked-idle duration in Energy (30 minutes
+   proposed, with Never), respecting input, stay awake and inhibitors.
+3. Verify policy, UI and isolated Wayland dispatch with a substitute for
+   system sleep. Review and deploy the shell with backups. Keep host
+   activation separate. Record the unencrypted disk decision before
+   reserving persistent swap or changing boot configuration.
+4. For approved host activation, retain the original boot files and a recovery
+   entry, verify the swap mapping and early resume hook, and require a
+   normal boot into the prepared entry before offering hibernation.
+   Document rollback and outstanding physical acceptance.
+
+## Previous round — Screen saver, themed lock and idle controls
 
 - **Round** `screen-protection`
 - **Comparison base** `d360b98` on `main`.
