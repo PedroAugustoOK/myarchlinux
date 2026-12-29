@@ -1,4 +1,39 @@
-# Current task — Add package removal to the central menu
+# Current task — Diagnose the Codex account switcher
+
+- **Round** `cx-switch-diagnosis`
+- **Comparison base** `ad99a81` on `main`.
+- **Status** Cause verified. Profile recovery requires the owner to sign in.
+- **Next action** Use the current login directly. If the owner requests recovery,
+  renew the other logins through the official sign-in flow in separate Codex homes.
+
+## Owner instruction and authorization
+
+> verifique por que o cx-switch parou de funcionar
+
+This authorizes diagnosis of the installed switcher. The checks inspected
+local metadata and authentication errors without switching live accounts.
+
+## Plan, result and review
+
+Compare the installed switcher with the repository, verify CLI compatibility
+in a disposable Codex home, and compare profile expiry with local failure logs.
+
+The installed script matched `tools/cx-switch` at `ad99a81`. The installed Codex
+CLI 0.180.0 accepted `--no-daemon`. In a disposable `CODEX_HOME`, all three
+profile selections copied their fixture and wrote the correct active marker.
+Those runs exercised selection and launch with `--version`.
+
+Read-only checks found all three numbered copies had expired access tokens.
+The local Codex log recorded `token_expired` and `refresh_token_reused` on
+December 28. The active authentication file had a newer, unexpired access
+token. The [switcher](../../tools/cx-switch#L34) restores a numbered copy on
+every launch, while Codex refreshes the active file during use. The copies
+therefore fall behind the active login. The log establishes a rejected
+refresh, and the checks did not test the server-side status of each saved
+profile individually. The active login and the saved profiles were preserved.
+[Codex authentication guide](https://learn.chatgpt.com/docs/auth#login-caching)
+
+## Previous round — Add package removal to the central menu
 
 - **Round** `package-removal`
 - **Comparison base** `58ee913` on `main`.

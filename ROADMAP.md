@@ -25,6 +25,10 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+The [Codex account switcher](docs/project/current-task.md#current-task--diagnose-the-codex-account-switcher)
+restores expired credential snapshots. The local log confirmed a rejected
+refresh. Recovery of affected saved logins is pending owner sign-in.
+
 The [package removal menu](docs/visual/straight-bar/installer-menu/README.md#remove-installed-packages)
 is installed for Arch, foreign packages and Flatpaks. Disposable package
 stores verified the removal review, dependency handling and cancellation.

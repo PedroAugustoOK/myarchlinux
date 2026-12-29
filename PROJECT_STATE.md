@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The [Codex account switcher diagnosis](docs/project/current-task.md) found
+expired saved profiles and a rejected refresh token in the local log.
+The installed switcher passed selection and launch with disposable profiles.
+The active login can be used directly while the saved profiles await recovery.
+
 The [package removal routes](docs/visual/straight-bar/installer-menu/README.md#remove-installed-packages)
 are installed. The central menu opens the existing installer interface for
 installed Arch, AUR and Flatpak removal. Private tests verified the review,
