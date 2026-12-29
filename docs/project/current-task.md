@@ -1,4 +1,34 @@
-# Current task — Preserve Codex credentials across account switches
+# Current task — Confirm package removal in the review window
+
+- **Round** `package-removal-confirmation`
+- **Comparison base** `a2be619` on `main`.
+- **Status** Authorized.
+- **Next action** Update review focus and the pacman terminal handoff.
+
+## Owner instruction and authorization
+
+> vamos corrigir algumas coisas:
+> 1- ao aparecer a janela para confirmar faça a opção já pré-confirmada ser a de remover, e não a de voltar
+> 2- faça não precisar confirmar nada na desinstalação (terminal), assim como é na instalação.
+
+This authorizes changing the default action in the review and making the
+terminal execute the confirmed transaction after normal authorization.
+Tests use disposable package stores. The account switcher's remaining live
+renewal stays recorded in its previous round.
+
+## Plan
+
+Focus Remove when the review is actionable. Keep Escape as the way back
+and ignore repeated Enter events. Recheck the Arch review through native
+resolution before and after authentication. Pass the reviewed package names
+to pacman with its noninteractive option and its usual dependency checks.
+Keep the Flatpak review guard and the existing terminal result and exit flow.
+
+Check the keyboard interaction, the exact transaction arguments and a real
+disposable pacman removal. Deploy the two runtime changes, verify the live
+review without executing a host package removal, and update recovery.
+
+## Previous round — Preserve Codex credentials across account switches
 
 - **Round** `cx-switch-repair`
 - **Comparison base** `9a1f567` on `main`.
