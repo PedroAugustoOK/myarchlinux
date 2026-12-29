@@ -25,6 +25,10 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+The [package removal menu](docs/visual/straight-bar/installer-menu/README.md#remove-installed-packages)
+is installed for Arch, foreign packages and Flatpaks. Disposable package
+stores verified the removal review, dependency handling and cancellation.
+
 The [window title button default](docs/project/hyprland/windows.md#title-bar-buttons)
 is applied on the notebook. GTK and Chromium-family applications were checked
 in private Hyprland, and the existing close shortcut remains registered.

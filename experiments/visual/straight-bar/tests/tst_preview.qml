@@ -1865,7 +1865,7 @@ TestCase {
         const list = findChild(menu.contentItem, "archMenuList")
         preview.togglePanel("archMenu")
         tryCompare(list, "activeFocus", true)
-        for (const index of [1, 2, 3, 4, 7]) {
+        for (const index of [1, 2, 3, 4, 5, 7]) {
             list.currentIndex = index
             keyClick(Qt.Key_Right)
             compare(menu.groupIndex, index)
@@ -1874,7 +1874,7 @@ TestCase {
             compare(menu.groupIndex, -1)
             compare(list.currentIndex, index)
         }
-        list.currentIndex = 5
+        list.currentIndex = 6
         keyClick(Qt.Key_Right)
         compare(menu.groupIndex, -1)
         compare(menu.visible, true)

@@ -2,8 +2,10 @@
 
 - **Round** `package-removal`
 - **Comparison base** `58ee913` on `main`.
-- **Status** Authorized.
-- **Next action** Add the installed catalog and reviewed removal routes to the installer.
+- **Status** Installed and verified.
+- **Plan** `993923a`.
+- **Delivery** `61e0290`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -31,6 +33,48 @@ Recheck the reviewed transaction before changes. Preserve Flatpak app data
 and use explicit confirmation. Verify cancel, dependency failures, changed
 plans, both package sources and Flatpak in private tests. Verify menu
 navigation and the installer design in private Wayland before deployment.
+
+## Result and verification
+
+The central menu exposes **Remover → Pacotes (Arch e AUR)** and
+**Remover → Flatpaks**. Both reuse the installer layout, search, details,
+multi-select, review and centered terminal. The removal review focuses
+**Voltar** first. Pacman shows its final confirmation in Foot. Flatpak
+validates the exact installed refs and commits before applying the review.
+Flatpak selections share one installation per transaction. Arch's recursive
+removal retains eligible `.pacsave` backups, and Flatpak leaves app data and
+unused runtimes in place. [Package menu and removal guide](../visual/straight-bar/installer-menu/README.md)
+
+The owner's Omarchy 4.6.1 installation and recovery study documented the
+package picker, dependency closure and launcher Flatpak path. Omarchy
+4.6.3 source at `470ba00c2fc246eaa5903863d9a81c48225687e1` confirmed
+the explicitly installed package list and native `pacman -Rns` transaction.
+MyArch displays the installed package database and keeps native confirmation.
+It distinguishes packages in configured repositories from foreign ones.
+
+- The standalone Qt suite passed 148 cases and the themed surface matrix
+  passed 26. The focused Python suite passed 17 tests, including rejecting
+  an invalidated review after sudo and retaining the native confirmation.
+- A disposable pacman root verified dependency refusal, the resolved
+  recursive list, cancellation, successful removal and `.pacsave` retention.
+  A real system-scope Flatpak removal in a disposable installation left the
+  user copy, runtime and fixture data intact. The Python suite also verified
+  user-scope Flatpak removal in a disposable store.
+- Private Wayland mapped both removal panels, reviewed repository and
+  foreign packages together, and handed off to a fitted floating Foot
+  terminal with a simulated mutation. The installed Quickshell process
+  opened both live pickers after reload. The installed runtime matched the
+  six published files. Notebook checks used read-only queries and no
+  installed package or application was removed. `git diff --check` passed.
+
+### Package removal recovery
+
+The previous six runtime files and `before.sha256` and `after.sha256` are
+in `/var/backups/myarch-polish/package-removal-vq8_cg61/`. Verify the
+installed files against `after.sha256` before restoring the corresponding
+paths under `/usr/local/share/myarchlinux/experiments/visual/`. Restore the
+helpers and components before `straight-bar/shell.qml`, verify
+`before.sha256`, and check that the running Quickshell reloads.
 
 ## Previous round — Hide standard window title buttons
 

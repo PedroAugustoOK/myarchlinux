@@ -6,6 +6,11 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The [package removal routes](docs/visual/straight-bar/installer-menu/README.md#remove-installed-packages)
+are installed. The central menu opens the existing installer interface for
+installed Arch, AUR and Flatpak removal. Private tests verified the review,
+dependency checks, data retention and terminal handoff.
+
 The [window title buttons](docs/project/hyprland/windows.md#title-bar-buttons)
 are hidden through the desktop preference on the notebook. Private Hyprland
 verified live Nautilus, reopened Chromium and Helium, and the GTK Save

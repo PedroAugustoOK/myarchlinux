@@ -33,7 +33,7 @@ TestCase {
         compare(findChild(preview.contentItem, "topBar").radius, data.radius ? 8 : 0)
 
         const surfaces = Object.keys(preview.panels)
-        compare(surfaces.length, 22)
+        compare(surfaces.length, 24)
         for (const name of surfaces) {
             preview.togglePanel(name)
             checkSurface(preview, preview.panels[name], name, data.radius)
