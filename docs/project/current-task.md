@@ -28,6 +28,17 @@ remain installed and gated. Do not use credentials from the conversation.
    Verify external restore and rescue boot with the owner before a
    physical cutover. Obtain specific consent for any irreversible step.
 
+## Physical preparation checkpoint
+
+> vamos começar
+
+Continuing from `e119de1`. Check power, storage and existing media.
+Stage an official Arch rescue ISO in Downloads, verify its published hash,
+signature and required tools. Inventory backup sizes without copying
+personal data. Confirm the scope and the physical targets with the owner.
+Preparing the ISO does not authorize erasing a drive or restarting the
+running session.
+
 ## Result and review
 
 Reviewed `3097232..a3bf017` against the plan. The
