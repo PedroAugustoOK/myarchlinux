@@ -1,4 +1,38 @@
-# Current task — Hide standard window title buttons
+# Current task — Add package removal to the central menu
+
+- **Round** `package-removal`
+- **Comparison base** `58ee913` on `main`.
+- **Status** Authorized.
+- **Next action** Add the installed catalog and reviewed removal routes to the installer.
+
+## Owner instruction and authorization
+
+> agora vamos adicionar a opção de remover pacotes.
+> Pesquise como o omarchy faz e implemente.
+> Deve incluir os pacotes do packages e aur. E outra opção para flatpaks.
+> Deve ter o mesmo design e lógica do instalador.
+> Deixei uma pasta com todos os arquivos de estudos em downloads, veja se algo pode ajudar.
+
+This authorizes Omarchy research, reading the supplied studies, implementing
+and deploying the removal feature, and testing against disposable package
+stores. The notebook's installed applications are outside the test targets.
+
+## Plan
+
+Open **Remover → Pacotes** and **Remover → Flatpaks** through the existing
+installer panel. List installed packages, keep search and multi-selection,
+show the exact removal review and use the centered transaction terminal.
+Use pacman's installed database for both repository and foreign packages.
+Review its recursive removal closure, keep native dependency checks and
+preserve package configuration backups. Use the installed Flatpak refs and
+native transaction review for user and system installations.
+
+Recheck the reviewed transaction before changes. Preserve Flatpak app data
+and use explicit confirmation. Verify cancel, dependency failures, changed
+plans, both package sources and Flatpak in private tests. Verify menu
+navigation and the installer design in private Wayland before deployment.
+
+## Previous round — Hide standard window title buttons
 
 - **Round** `window-title-buttons`
 - **Comparison base** `decc2ad` on `main`.
