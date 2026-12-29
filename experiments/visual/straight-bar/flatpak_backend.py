@@ -1,4 +1,4 @@
-"""Read and resolve Flatpak applications in the current user's installation."""
+"""Read and resolve Flatpak application transactions."""
 
 import json
 import os
@@ -138,20 +138,138 @@ def details(target):
                 remote, flatpak.RefKind.APP, name, arch, branch, flags)
         except glib.Error:
             entry = installation.fetch_remote_ref_sync(remote, flatpak.RefKind.APP, name, arch, branch)
-        values = {}
-        if data := entry.get_metadata():
-            metadata = glib.KeyFile()
-            metadata.load_from_bytes(data, glib.KeyFileFlags.NONE)
-            for key, group in (("runtime", "Application"), ("filesystems", "Context"),
-                               ("sockets", "Context"), ("shared", "Context"), ("devices", "Context")):
-                try:
-                    values[key] = metadata.get_string(group, key).replace(";", " ").strip()
-                except glib.Error:
-                    pass
+        values = metadata_fields(entry.get_metadata(), glib)
         return dict(values, download=glib.format_size(entry.get_download_size()),
                     size=glib.format_size(entry.get_installed_size()))
     except glib.Error as error:
         raise FlatpakError(error.message) from error
+
+
+def metadata_fields(data, glib):
+    values = {}
+    if data:
+        metadata = glib.KeyFile()
+        metadata.load_from_bytes(data, glib.KeyFileFlags.NONE)
+        for key, group in (("runtime", "Application"), ("filesystems", "Context"),
+                           ("sockets", "Context"), ("shared", "Context"), ("devices", "Context")):
+            try:
+                values[key] = metadata.get_string(group, key).replace(";", " ").strip()
+            except glib.Error:
+                pass
+    return values
+
+
+def removal_installations():
+    flatpak, glib, user = open_installation()
+    try:
+        system = {f"system.{installation.get_id()}": installation
+                  for installation in flatpak.get_system_installations()}
+    except glib.Error as error:
+        # Flatpak reports NOT_INSTALLED on systems with no system installation.
+        if not error.matches(flatpak.Error.quark(), flatpak.Error.NOT_INSTALLED):
+            raise FlatpakError(error.message) from error
+        system = {}
+    return flatpak, glib, {"user": user, **system}
+
+
+def installation_label(scope):
+    if scope == "user":
+        return "Usuário"
+    return "Sistema" if scope == "system.default" else "Sistema · " + scope.removeprefix("system.")
+
+
+def removal_catalog():
+    flatpak, glib, installations = removal_installations()
+    rows = []
+    try:
+        for scope, installation in installations.items():
+            for ref, entry in installed_apps(flatpak, installation).items():
+                display_name = entry.get_appdata_name() or entry.get_name()
+                version = entry.get_appdata_version() or entry.get_branch()
+                label = installation_label(scope)
+                rows.append({"target": f"{scope}/{ref}", "name": display_name, "applicationId": entry.get_name(),
+                             "summary": entry.get_appdata_summary() or "", "repository": label,
+                             "installed": version, "version": version, "branch": entry.get_branch(),
+                             "architecture": entry.get_arch(), "origin": entry.get_origin() or ""})
+    except glib.Error as error:
+        raise FlatpakError(error.message) from error
+    return sorted(rows, key=lambda row: (row["name"].casefold(), row["target"]))
+
+
+def removal_details(target):
+    scope, ref = application_target(target)
+    flatpak, glib, installations = removal_installations()
+    try:
+        entry = installed_apps(flatpak, installations[scope])[ref]
+        return dict(metadata_fields(entry.load_metadata(), glib), size=glib.format_size(entry.get_installed_size()))
+    except KeyError as error:
+        raise FlatpakError("O aplicativo Flatpak selecionado não está mais instalado.") from error
+    except glib.Error as error:
+        raise FlatpakError(error.message) from error
+
+
+def uninstall(targets, approve=None, started=None):
+    selected = [application_target(target) for target in targets]
+    scope = selected[0][0]
+    if any(target_scope != scope for target_scope, _ in selected):
+        raise FlatpakError("Selecione Flatpaks da mesma instalação para cada remoção.")
+    flatpak, glib, installations = removal_installations()
+    if scope not in installations:
+        raise FlatpakError("A instalação Flatpak selecionada não está disponível.")
+    installation = installations[scope]
+    refs = {ref for _, ref in selected}
+    rows = []
+    resolved = False
+    issue = ""
+
+    def ready(transaction):
+        nonlocal resolved, rows, issue
+        current = {entry.format_ref(): entry for entry in installation.list_installed_refs()}
+        for operation in transaction.get_operations():
+            ref = operation.get_ref()
+            entry = current.get(ref)
+            if operation.get_operation_type() != flatpak.TransactionOperationType.UNINSTALL or entry is None:
+                issue = "O Flatpak propôs operações fora do escopo de remoção."
+                return False
+            rows.append({"target": f"{scope}/{ref}", "repository": installation_label(scope),
+                         "name": entry.get_appdata_name() or entry.get_name(), "version": entry.get_branch(),
+                         "commit": entry.get_commit(), "kind": ref.split("/", 1)[0], "action": "uninstall"})
+        if not set(targets).issubset(row["target"] for row in rows):
+            issue = "O plano Flatpak mudou. Revise a seleção no MyArch."
+            return False
+        resolved = True
+        if approve is None:
+            return False
+        if not approve(rows):
+            issue = "O plano Flatpak mudou. Revise a seleção no MyArch."
+            return False
+        return True
+
+    try:
+        if not refs.issubset(installed_apps(flatpak, installation)):
+            raise FlatpakError("A seleção de Flatpaks mudou. Revise a lista no MyArch.")
+        transaction = flatpak.Transaction.new_for_installation(installation)
+        transaction.set_no_interaction(approve is None)
+        transaction.set_no_pull(True)
+        transaction.set_include_unused_uninstall_ops(False)
+        transaction.connect("ready-pre-auth", ready)
+        if started is not None:
+            transaction.connect("new-operation", lambda _, operation, _progress:
+                                started(next(row for row in rows if row["target"] == f"{scope}/{operation.get_ref()}")))
+        for _, ref in selected:
+            transaction.add_uninstall(ref)
+        transaction.run()
+        if approve is not None:
+            installation.drop_caches()
+            remaining = {entry.format_ref() for entry in installation.list_installed_refs()}
+            if any(row["target"].split("/", 1)[1] in remaining for row in rows):
+                raise FlatpakError("A remoção não confirmou todos os itens da revisão Flatpak.")
+    except glib.Error as error:
+        if issue:
+            raise FlatpakError(issue) from error
+        if not (approve is None and resolved and error.matches(flatpak.Error.quark(), flatpak.Error.ABORTED)):
+            raise FlatpakError(error.message) from error
+    return rows
 
 
 def operation_row(operation):

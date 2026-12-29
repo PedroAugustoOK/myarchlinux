@@ -16,6 +16,7 @@ Popup {
     property bool live: false
     property bool remoteSearch: false
     property bool flatpakSource: false
+    property bool removing: false
     property bool needsCatalogSource: false
     property bool catalogBusy: false
     property string catalogError: ""
@@ -29,7 +30,7 @@ Popup {
     property bool transactionBusy: false
     property var review: null
     readonly property string query: search.text.trim()
-    readonly property var selectedDetails: flatpakSource && metadata ? Object.assign({}, selection, metadata)
+    readonly property var selectedDetails: (flatpakSource || removing) && metadata ? Object.assign({}, selection, metadata)
         : metadata ?? selection
     signal reviewRequested()
     signal launchRequested()
@@ -40,12 +41,13 @@ Popup {
     readonly property color foreground: DesktopTheme.colors.foreground
     readonly property color secondary: DesktopTheme.colors.muted
     readonly property color accent: DesktopTheme.colors.accent
+    readonly property color actionColor: removing && review ? DesktopTheme.colors.error : accent
     readonly property color separator: DesktopTheme.colors.divider
     readonly property int detailPadding: compact ? 9 : 16
     readonly property var reviewRows: review?.rows ?? []
     readonly property string reviewWarning: review?.conflicts?.length
         ? qsTr("Conflitos com pacotes instalados: %1. Revise a seleção para continuar.").arg(review.conflicts.join(", "))
-        : review?.notes || (review && !review.toolsReady ? qsTr("Ferramenta de instalação indisponível.") : "")
+        : review?.notes || (review && !review.toolsReady ? qsTr("Ferramenta de pacotes indisponível.") : "")
     readonly property int resultRowHeight: compact ? 27 : 36
     readonly property bool showDetailPane: review !== null
         || ((!compact || showingDetails) && (!live || selection !== null))
@@ -86,14 +88,15 @@ Popup {
                 [qsTr("Fornece"), selection.provides, "tokens"], [qsTr("Conflita"), selection.conflicts, "tokens"],
                 [qsTr("Grupos"), selection.groups], [qsTr("Substitui"), selection.replaces, "tokens"],
                 [qsTr("ID do aplicativo"), selection.applicationId], [qsTr("Ramo"), selection.branch],
-                [qsTr("Runtime"), selection.runtime]] },
+                [qsTr("Fonte"), selection.origin], [qsTr("Runtime"), selection.runtime]] },
             { title: qsTr("Permissões declaradas"), fields: [
                 [qsTr("Sistema de arquivos"), selection.filesystems, "tokens"],
                 [qsTr("Sockets"), selection.sockets, "tokens"],
                 [qsTr("Recursos compartilhados"), selection.shared, "tokens"],
                 [qsTr("Dispositivos"), selection.devices, "tokens"]] },
             { title: qsTr("Dependências"), fields: [
-                [qsTr("Requer"), selection.requires, "tokens"], [qsTr("Opcionais"), selection.optional],
+                [qsTr("Requer"), selection.requires, "tokens"], [qsTr("Exigido por"), selection.requiredBy, "tokens"],
+                [qsTr("Opcionais"), selection.optional],
                 [qsTr("Compilação"), selection.build, "tokens"], [qsTr("Verificação"), selection.check, "tokens"]] },
             { title: qsTr("Comunidade"), fields: [
                 [qsTr("Mantenedor"), selection.maintainer], [qsTr("Votos"), selection.votes],
@@ -140,8 +143,12 @@ Popup {
         Qt.callLater(details.resetScroll)
     }
     onReviewChanged: {
-        if (review && visible)
-            details.forceActiveFocus()
+        if (review && visible) {
+            if (removing)
+                reviewBack.forceActiveFocus()
+            else
+                details.forceActiveFocus()
+        }
         Qt.callLater(details.resetScroll)
     }
 
@@ -209,7 +216,7 @@ Popup {
             return
         const name = entryKey(selection)
         if (live && marked.length >= 64 && !marked.includes(name)) {
-            feedback = qsTr("Limite de 64 pacotes por instalação.")
+            feedback = qsTr("Limite de 64 pacotes por operação.")
             return
         }
         marked = marked.includes(name) ? marked.filter(entry => entry !== name) : [...marked, name]
@@ -223,7 +230,8 @@ Popup {
 
     function accentText(): color {
         const linear = value => value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4)
-        const luminance = 0.2126 * linear(accent.r) + 0.7152 * linear(accent.g) + 0.0722 * linear(accent.b)
+        const color = actionColor
+        const luminance = 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b)
         return luminance >= 0.179 ? "#000000" : "#ffffff"
     }
 
@@ -534,7 +542,7 @@ Popup {
                                 elide: Text.ElideRight
                             }
                             PackageLabel {
-                                visible: panel.live && Boolean(row.modelData.installed)
+                                visible: panel.live && !panel.removing && Boolean(row.modelData.installed)
                                 text: "✓"
                                 color: DesktopTheme.colors.success
                                 Accessible.name: qsTr("Já instalado")
@@ -542,7 +550,7 @@ Popup {
                             PackageLabel {
                                 objectName: "packageResultSource"
                                 visible: !panel.showsRecipe && resultsList.width >= 185
-                                text: panel.flatpakSource && row.modelData.branch !== "stable"
+                                text: panel.flatpakSource && !panel.removing && row.modelData.branch !== "stable"
                                     ? row.modelData.branch : row.modelData.repository
                                 Layout.maximumWidth: 78
                                 color: row.marked || row.selected ? panel.foreground : panel.secondary
@@ -567,6 +575,7 @@ Popup {
                             : panel.catalogBusy ? qsTr("Buscando pacotes…")
                             : panel.needsCatalogSource ? qsTr("Conectar ao Flathub")
                             : panel.remoteSearch && panel.query.length < 2 ? qsTr("Buscar no AUR")
+                            : panel.removing && !panel.query ? qsTr("Nenhum pacote instalado")
                             : qsTr("Nenhum pacote encontrado")
                         font.pixelSize: panel.compact ? 13 : 18
                         font.weight: Font.DemiBold
@@ -607,11 +616,11 @@ Popup {
                     Keys.onDownPressed: panel.moveSelection(1)
                     Keys.onPressed: event => panel.scrollKey(event)
                     Keys.onReturnPressed: event => {
-                        if (!event.isAutoRepeat)
+                        if (!event.isAutoRepeat && !panel.removing)
                             panel.installAction()
                     }
                     Keys.onEnterPressed: event => {
-                        if (!event.isAutoRepeat)
+                        if (!event.isAutoRepeat && !panel.removing)
                             panel.installAction()
                     }
 
@@ -660,7 +669,7 @@ Popup {
                                 PackageDetailTag {
                                     fontFamily: panel.fontFamily
                                     compact: panel.compact
-                                    text: panel.selectedDetails?.version ?? ""
+                                    text: panel.removing ? "" : panel.selectedDetails?.version ?? ""
                                 }
                                 PackageDetailTag {
                                     fontFamily: panel.fontFamily
@@ -804,13 +813,16 @@ Popup {
                                 color: panel.foreground
                                 font.weight: Font.DemiBold
                                 font.pixelSize: ShellStyle.titleSize
-                                text: qsTr("Revisar instalação")
+                                text: panel.removing ? qsTr("Revisar remoção") : qsTr("Revisar instalação")
                             }
 
                             PackageLabel {
                                 Layout.fillWidth: true
                                 text: !panel.live
                                     ? qsTr("Simulação com dados de exemplo.")
+                                    : panel.removing ? (panel.flatpakSource
+                                        ? qsTr("O Flatpak removerá os itens abaixo e manterá os dados dos aplicativos.")
+                                        : qsTr("O pacman removerá os itens abaixo após a confirmação no terminal."))
                                     : !panel.reviewRows.length
                                     ? (panel.flatpakSource ? qsTr("Os aplicativos selecionados já estão instalados.")
                                         : qsTr("Os pacotes selecionados já estão atualizados."))
@@ -825,6 +837,7 @@ Popup {
                             PackageDetailTag {
                                 fontFamily: panel.fontFamily
                                 compact: panel.compact
+                                visible: !panel.removing
                                 text: !panel.live ? "" : panel.remoteSearch ? qsTr("Compilação do AUR")
                                     : panel.reviewRows.length ? panel.downloadLabel() : ""
                             }
@@ -907,7 +920,10 @@ Popup {
                 objectName: "packageFeedback"
                 Layout.fillWidth: true
                 text: panel.feedback || (panel.transactionBusy ? qsTr("Preparando…")
-                    : panel.review ? (panel.review.canLaunch ? qsTr("Enter confirmar · Esc voltar") : qsTr("Esc voltar"))
+                    : panel.review ? (panel.review.canLaunch ? (panel.removing
+                        ? (panel.compact ? qsTr("Tab escolher ação · Esc voltar")
+                            : qsTr("Tab escolher ação · PgUp/PgDn rolar · Esc voltar"))
+                        : qsTr("Enter confirmar · Esc voltar")) : qsTr("Esc voltar"))
                     : panel.needsCatalogSource ? (panel.catalogBusy ? qsTr("Preparando catálogo…") : qsTr("Enter adicionar Flathub"))
                     : (panel.detailKeys || panel.recipeVisible) ? qsTr("↑/↓ rolar · Esc voltar")
                     : panel.compact ? qsTr("↑/↓ navegar · Tab marcar")
@@ -935,6 +951,7 @@ Popup {
                 }
 
                 RadioRow {
+                    id: reviewBack
                     objectName: "packageBack"
                     visible: panel.review !== null
                     enabled: !panel.transactionBusy
@@ -944,6 +961,15 @@ Popup {
                     implicitHeight: 30
                     fill: DesktopTheme.colors.tile
                     onClicked: panel.leaveReview()
+                    Keys.onPressed: event => panel.scrollKey(event)
+                    Keys.onReturnPressed: event => {
+                        if (!event.isAutoRepeat)
+                            panel.leaveReview()
+                    }
+                    Keys.onEnterPressed: event => {
+                        if (!event.isAutoRepeat)
+                            panel.leaveReview()
+                    }
                 }
 
                 RadioRow {
@@ -973,13 +999,22 @@ Popup {
                     implicitWidth: Math.max(90, contentItem.implicitWidth + 24)
                     font.family: panel.fontFamily
                     font.pixelSize: panel.compact ? ShellStyle.captionSize : ShellStyle.textSize
-                    text: panel.review ? (panel.live ? qsTr("Instalar") : qsTr("Simular"))
+                    text: panel.review ? (panel.live ? (panel.removing ? qsTr("Remover") : qsTr("Instalar")) : qsTr("Simular"))
                         : panel.needsCatalogSource ? qsTr("Adicionar Flathub") : qsTr("Revisar")
                     onClicked: panel.installAction()
+                    Keys.onPressed: event => panel.scrollKey(event)
+                    Keys.onReturnPressed: event => {
+                        if (!event.isAutoRepeat)
+                            panel.installAction()
+                    }
+                    Keys.onEnterPressed: event => {
+                        if (!event.isAutoRepeat)
+                            panel.installAction()
+                    }
 
                     background: Rectangle {
                         radius: Math.min(6, DesktopTheme.windowRadius)
-                        color: installButton.enabled ? panel.accent : DesktopTheme.colors.tile
+                        color: installButton.enabled ? panel.actionColor : DesktopTheme.colors.tile
                         opacity: installButton.down ? 0.85 : 1
                         border.width: installButton.activeFocus ? ShellStyle.focusStroke : 0
                         border.color: panel.foreground

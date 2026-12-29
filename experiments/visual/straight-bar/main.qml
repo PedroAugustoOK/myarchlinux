@@ -10,7 +10,7 @@ Window {
     readonly property int windowGap: 8
     readonly property var panels: ({
         archMenu, themes, wallpapers, packages, aur, flatpak, calendar, clipboard, energy, session, emoji, resources, shortcuts,
-        capture, record,
+        capture, record, removePackages, removeFlatpaks,
         wifi, bluetooth, volume, monitor, notifications, ai: agent, systemTray: tray
     })
     readonly property bool levelShortcutsEnabled: !launcher.visible && bar.activePanel === ""
@@ -65,7 +65,7 @@ Window {
     }
 
     function togglePanel(name: string) {
-        if (launcher.visible && ["archMenu", "packages", "aur", "flatpak", "calendar", "clipboard", "capture", "record",
+        if (launcher.visible && ["archMenu", "packages", "aur", "flatpak", "removePackages", "removeFlatpaks", "calendar", "clipboard", "capture", "record",
                 "energy", "session", "emoji", "resources", "shortcuts", "notifications", "ai", "themes", "wallpapers"].includes(name))
             launcher.close()
         const target = panels[name]
@@ -371,6 +371,33 @@ Window {
         sequence: "F11"
         context: Qt.ApplicationShortcut
         onActivated: preview.togglePanel("archMenu")
+    }
+
+    PackagePanel {
+        id: removePackages
+        objectName: "removePackagesPanel"
+        parent: preview.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        heading: qsTr("Remover pacotes")
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+        removing: true
+        catalog: PackageSamples.removePackages
+    }
+
+    PackagePanel {
+        id: removeFlatpaks
+        objectName: "removeFlatpaksPanel"
+        parent: preview.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        heading: qsTr("Remover Flatpaks")
+        fontFamily: bar.textFamily
+        iconFamily: bar.iconFamily
+        removing: true
+        flatpakSource: true
+        catalog: PackageSamples.removeFlatpaks
     }
 
     ArchMenu {

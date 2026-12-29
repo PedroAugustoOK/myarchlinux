@@ -66,3 +66,13 @@ const flatpak = [
         summary: qsTr("Reprodutor de áudio e vídeo."), applicationId: "org.videolan.VLC",
         branch: "stable", runtime: "org.kde.Platform", architecture: "x86_64" }
 ]
+
+const removePackages = [
+    Object.assign({}, official[3], { repository: qsTr("Repositório") }),
+    Object.assign({}, aur[8], { repository: qsTr("AUR / local") })
+]
+
+const removeFlatpaks = [
+    Object.assign({}, flatpak[0], { repository: qsTr("Usuário"), origin: "flathub", installed: flatpak[0].version }),
+    Object.assign({}, flatpak[2], { repository: qsTr("Sistema"), origin: "flathub", installed: flatpak[2].version })
+]

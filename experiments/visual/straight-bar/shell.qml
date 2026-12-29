@@ -1075,7 +1075,8 @@ ShellRoot {
             readonly property var panels: Object.assign(
                 { archMenu, capture, record, calendar, clipboard, wifi, bluetooth, volume, monitor, resources, shortcuts,
                     notifications, ai: agent, systemTray: tray, trayAppMenu },
-                shell.desktopAppearance ? { themes, wallpapers, energy, session, packages, aur, flatpak } : {})
+                shell.desktopAppearance ? { themes, wallpapers, energy, session, packages, aur, flatpak,
+                    removePackages, removeFlatpaks } : {})
             readonly property var activeSurface: launcherSurface.visible ? launcherSurface
                 : Object.values(panels).find(surface => surface.visible) ?? null
             screen: modelData
@@ -1707,6 +1708,52 @@ ShellRoot {
                     height: parent.height
                     source: "flatpak"
                     outputName: flatpak.screen?.name ?? ""
+                    fontFamily: bar.barTextFamily
+                    iconFamily: bar.iconFamily
+                }
+            }
+
+            BarPanelSurface {
+                id: removePackages
+                dimBackground: true
+                screen: barWindow.screen
+                workArea: barWindow.workArea
+                centered: true
+                verticallyCentered: true
+                preferredWidth: archRemover.preferredWidth
+                preferredHeight: archRemover.preferredHeight
+                WlrLayershell.namespace: "myarch-remove-packages"
+                panel: PackageInstaller {
+                    id: archRemover
+                    parent: removePackages.contentItem
+                    width: parent.width
+                    height: parent.height
+                    source: "arch"
+                    removing: true
+                    outputName: removePackages.screen?.name ?? ""
+                    fontFamily: bar.barTextFamily
+                    iconFamily: bar.iconFamily
+                }
+            }
+
+            BarPanelSurface {
+                id: removeFlatpaks
+                dimBackground: true
+                screen: barWindow.screen
+                workArea: barWindow.workArea
+                centered: true
+                verticallyCentered: true
+                preferredWidth: flatpakRemover.preferredWidth
+                preferredHeight: flatpakRemover.preferredHeight
+                WlrLayershell.namespace: "myarch-remove-flatpaks"
+                panel: PackageInstaller {
+                    id: flatpakRemover
+                    parent: removeFlatpaks.contentItem
+                    width: parent.width
+                    height: parent.height
+                    source: "flatpak"
+                    removing: true
+                    outputName: removeFlatpaks.screen?.name ?? ""
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
                 }

@@ -33,6 +33,43 @@ class PackageInstallerTest(unittest.TestCase):
         self.assertEqual([(row["repository"], row["installed"], row["summary"]) for row in entries],
                          [("first", "1-1", "Widget utility"), ("second", "1-1", "Alternative")])
 
+    def test_removal_catalog_and_review_use_the_installed_database(self):
+        installed = "local/editor 1-1\n    Local editor\nlocal/editor-git 2-1 (editors)\n    Development build\n"
+        with patch.object(installer, "pacman", side_effect=[("editor-git\n", ""), (installed, "")]):
+            rows = installer.installed_catalog()
+        self.assertEqual([(row["target"], row["repository"], row["installed"]) for row in rows],
+                         [("editor", "Repositório", "1-1"), ("editor-git", "AUR / local", "2-1")])
+        versions = {"editor": "1-1", "editor-git": "2-1", "private-lib": "3-1"}
+        with patch.object(installer, "installed_versions", return_value=versions), \
+                patch.object(installer, "pacman", side_effect=[("editor\t1-1\neditor-git\t2-1\nprivate-lib\t3-1\n", ""),
+                                                             ("editor-git\n", "")]) as query, \
+                patch.object(installer.shutil, "which", side_effect=lambda path: path):
+            plan = installer.removal_plan("arch", ["editor", "editor-git"])
+        self.assertTrue(plan["canLaunch"])
+        self.assertEqual([row["target"] for row in plan["rows"]], ["editor", "editor-git", "private-lib"])
+        query.assert_any_call("-Rsp", "--print-format", "%n\t%v", "--", "editor", "editor-git",
+                              include_resolution_errors=True)
+        with patch.object(installer, "installed_versions", return_value=versions), \
+                patch.object(installer, "pacman", side_effect=installer.RequestError("breaks dependency")):
+            blocked = installer.removal_plan("arch", ["editor"])
+        self.assertFalse(blocked["canLaunch"])
+        self.assertIn("breaks dependency", blocked["notes"])
+
+    def test_removal_checks_review_after_authentication_and_keeps_native_prompt(self):
+        plan = {"review": "original", "canLaunch": True, "notes": "", "rows": [{"name": "test-app"}]}
+        with patch.object(installer, "transaction_lock", side_effect=nullcontext), \
+                patch.object(installer.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)), \
+                patch.object(installer, "run_transaction") as mutation, \
+                patch.object(installer, "installed_versions", return_value={}), \
+                patch.object(installer, "removal_plan", side_effect=[plan, dict(plan, review="changed"), plan, plan]):
+            with self.assertRaisesRegex(installer.RequestError, "plano de remoção mudou"):
+                installer.remove("arch", "original", ["test-app"])
+            mutation.assert_not_called()
+            installer.remove("arch", "original", ["test-app"])
+            mutation.assert_called_once_with(
+                [installer.SUDO, "-n", "--", installer.PACMAN, "-Rs", "--color", "never", "--", "test-app"],
+                "remove-arch", interactive=True)
+
     def test_cached_aur_browse_and_details_work_offline_and_keep_stale_data(self):
         catalog = installer.aur_catalog
         rows = [
@@ -190,6 +227,22 @@ class PackageInstallerTest(unittest.TestCase):
                 self.assertIn("org.myarch.Runtime", backend.command("list", "--runtime", "--columns=ref"))
                 self.assertEqual(backend.catalog()["rows"][0]["installed"], "stable")
                 self.assertEqual(backend.transaction([target]), [])
+                removal_target = f"user/app/org.myarch.Test/{arch}/stable"
+                self.assertEqual(next(row for row in backend.removal_catalog()
+                                      if row["target"] == removal_target)["repository"], "Usuário")
+                self.assertEqual(backend.removal_details(removal_target)["sockets"], "wayland")
+                rows = backend.uninstall([removal_target])
+                self.assertEqual([row["target"] for row in rows], [removal_target])
+                self.assertEqual(rows[0]["action"], "uninstall")
+                self.assertTrue(rows[0]["commit"])
+                with self.assertRaisesRegex(backend.FlatpakError, "plano Flatpak mudou"):
+                    backend.uninstall([removal_target], approve=lambda rows: False)
+                self.assertIn("org.myarch.Test", backend.command("list", "--app", "--columns=ref"))
+                signature = installer.review_signature("flatpak", rows)
+                backend.uninstall([removal_target],
+                                  approve=lambda rows: installer.review_signature("flatpak", rows) == signature)
+                self.assertNotIn("org.myarch.Test", backend.command("list", "--app", "--columns=ref"))
+                self.assertIn("org.myarch.Runtime", backend.command("list", "--runtime", "--columns=ref"))
 
     def test_terminal_waits_for_one_key_and_preserves_the_transaction_status(self):
         driver = """

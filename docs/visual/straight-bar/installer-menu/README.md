@@ -1,4 +1,4 @@
-# Package installer and Arch menu
+# Package installer and removal menu
 
 On the installed MyArch desktop, open the central menu with
 **Super+Alt+Space** and choose **Instalar → Pacotes oficiais**, **AUR** or
@@ -6,6 +6,42 @@ On the installed MyArch desktop, open the central menu with
 menu is open.
 The central menu skips unavailable entries, accepts initial letters, and
 uses Home and End to jump to the first and last available entries.
+
+## Remove installed packages
+
+Open **Super+Alt+Space → Remover → Pacotes (Arch e AUR)** or **Flatpaks**.
+Both routes use the installer's search, details, multi-selection and review.
+Use Tab or Ctrl+Space to mark entries and Enter to open the review. The
+review starts on **Voltar**. Use Tab to reach **Remover** and Enter to open
+the same centered, output-aware terminal. Escape returns to the list.
+
+- **Arch and AUR.** The local pacman database supplies installed names,
+  versions and details. Packages in the configured repositories are labeled
+  **Repositório**. Foreign packages are labeled **AUR / local** because the
+  local database alone cannot distinguish AUR builds from other sources.
+  Pacman prepares the complete `-Rs` removal list, including dependencies
+  that are eligible for removal. Required dependencies can block the
+  review. The terminal checks the plan again before and after authentication.
+  Pacman shows its final list and asks for confirmation. Modified package
+  configuration files eligible for backup are kept as `.pacsave` files.
+  Terminal output is recorded in `remove-arch.log` under the package log
+  directory. [pacman removal options](https://man.archlinux.org/man/pacman.8.en#REMOVE_OPTIONS_(APPLY_TO_-R))
+- **Flatpaks.** Choose installed apps by name or ID. The list labels user
+  and system installations, including separately configured system stores.
+  Select from one installation per transaction. The review checks the
+  exact refs and installed commits before the native removal. System
+  removals can prompt through Flatpak's normal authorization. App data
+  and unused runtimes are retained. A configured remote and network access
+  are unnecessary. [Flatpak transactions](https://docs.flatpak.org/en/latest/libflatpak-api-reference.html#flatpak-transaction-add-uninstall)
+
+The removal flow was informed by the Omarchy 4.6.1 installation and recovery
+study supplied by the owner and checked against the Omarchy 4.6.3 source.
+Omarchy starts its multi-select picker with explicitly installed packages
+and uses one `pacman -Rns` transaction. Its launcher resolves a Flatpak
+application and invokes the Flatpak uninstaller. MyArch keeps the review
+in its own installer surface and retains the native confirmation for Arch
+removal. [Omarchy package removal](https://github.com/omacom/omarchy/blob/v4.6.3/bin/omarchy-pkg-remove) ·
+[Omarchy launcher removal](https://github.com/omacom/omarchy/blob/v4.6.3/bin/omarchy-remove-launcher-entry)
 
 ### Browsers
 
@@ -167,14 +203,15 @@ rules, and puts native transaction output in a temporary terminal.
 ### Fixture preview
 
 Run `./experiments/visual/straight-bar/run.sh` from the repository root.
-All three routes in that standalone preview use fixture data and simulated
-installation effects.
+The standalone preview uses fixture data and simulated package operations.
 
 | Surface | Open | Capture |
 | --- | --- | --- |
 | Official packages | `F8` or **Instalar → Pacotes oficiais** | [Official packages](official-packages.png) |
 | AUR | `F9` or **Instalar → AUR** | [AUR with marked entry and warning](aur.png) · [Compact](aur-compact.png) |
 | Flatpak | `F10` or **Instalar → Flatpak** | [Flatpak](flatpak.png) |
+| Remove packages | **Remover → Pacotes (Arch e AUR)** | Installed repository and foreign package samples |
+| Remove Flatpaks | **Remover → Flatpaks** | User and system installation samples |
 | Browsers | **Instalar → Navegadores** | Five package shortcuts with a simulated terminal handoff |
 | Text editors | **Instalar → Editores de texto** | Six package shortcuts with a simulated terminal handoff |
 | Arch menu | Arch mark or `F11` | [Main menu](arch-window.png) · [Install submenu](arch-install.png) · [Compact submenu](arch-install-compact.png) |
@@ -184,7 +221,7 @@ installation effects.
 ## Arch menu
 
 The centered window uses a short list of icon-led categories. **Instalar**
-opens the package routes. **Acionar**, **Configuração** and **Sistema**
+and **Remover** open the package routes. **Acionar**, **Configuração** and **Sistema**
 group the other surfaces. Use Up and Down to
 select, Right or Enter to enter a category, and Left or Escape to go back.
 Escape from the root closes the window.

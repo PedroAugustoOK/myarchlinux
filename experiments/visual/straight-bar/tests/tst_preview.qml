@@ -1032,6 +1032,52 @@ TestCase {
         return test_wireless_data()
     }
 
+    function test_removal_routes_use_review_and_focus_back() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 1000, height: 700 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const menu = findChild(preview, "archMenu")
+        const menuList = findChild(menu.contentItem, "archMenuList")
+        for (const [target, name] of [["removePackages", "helium"], ["removeFlatpaks", "flatseal"]]) {
+            preview.togglePanel("archMenu")
+            tryCompare(menu, "opened", true)
+            tryCompare(menuList, "activeFocus", true)
+            menuList.currentIndex = menu.entries.findIndex(entry => entry.title === "Remover")
+            verify(menuList.currentIndex >= 0)
+            keyClick(Qt.Key_Right)
+            compare(menu.entries.map(entry => entry.target), ["removePackages", "removeFlatpaks"])
+            if (target === "removeFlatpaks")
+                keyClick(Qt.Key_Down)
+            keyClick(Qt.Key_Return)
+            const remover = preview.panels[target]
+            tryCompare(remover, "opened", true)
+            const search = findChild(remover.contentItem, "packageSearch")
+            const back = findChild(remover.contentItem, "packageBack")
+            const action = findChild(remover.contentItem, "packageInstall")
+            search.text = name
+            compare(remover.results.length, 1)
+            keyClick(Qt.Key_Return)
+            tryCompare(back, "activeFocus", true)
+            compare(remover.reviewRows.length, 1)
+            compare(findChild(remover.contentItem, "packageReviewHeading").text, "Revisar remoção")
+            keyClick(Qt.Key_Escape)
+            tryCompare(search, "activeFocus", true)
+            compare(search.text, name)
+            keyClick(Qt.Key_Return)
+            tryCompare(back, "activeFocus", true)
+            keyClick(Qt.Key_Tab)
+            tryCompare(action, "activeFocus", true)
+            keyClick(Qt.Key_Return)
+            tryCompare(search, "activeFocus", true)
+            compare(remover.review, null)
+            keyClick(Qt.Key_Escape)
+            tryCompare(remover, "visible", false)
+        }
+    }
+
     function test_installers_and_arch_menu(data) {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())

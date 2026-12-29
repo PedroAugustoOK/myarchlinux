@@ -73,12 +73,18 @@ def targets_for(source, targets):
     return targets
 
 
-def pacman(*args, accepted=(0,)):
+def pacman(*args, accepted=(0,), include_resolution_errors=False):
     result = subprocess.run([PACMAN, *args], check=False, capture_output=True, text=True,
                             encoding="utf-8", errors="replace", timeout=15,
                             env=dict(os.environ, LC_ALL="C"))
     if result.returncode not in accepted or (result.returncode == 1 and result.stderr.strip()):
-        raise RequestError(result.stderr.strip() or "A consulta ao pacman falhou.")
+        message = result.stderr.strip() or "A consulta ao pacman falhou."
+        if include_resolution_errors and result.stdout.strip():
+            lines = result.stdout.strip().splitlines()
+            message += "\n" + "\n".join(lines[:20])
+            if len(lines) > 20:
+                message += f"\nMais {len(lines) - 20} ocorrências."
+        raise RequestError(message)
     return result.stdout, result.stderr
 
 
@@ -102,6 +108,21 @@ def official_catalog():
     return entries
 
 
+def installed_catalog():
+    foreign = set(pacman("-Qmq", accepted=(0, 1))[0].splitlines())
+    output, _ = pacman("-Qs", ".", accepted=(0, 1))
+    rows = []
+    for line in output.splitlines():
+        if line.startswith("    ") and rows:
+            rows[-1]["summary"] = line.strip()
+        elif line.startswith("local/"):
+            target, version, *_ = line.split()
+            name = target.removeprefix("local/")
+            rows.append({"target": name, "name": name, "version": version, "installed": version,
+                         "repository": "AUR / local" if name in foreign else "Repositório", "summary": ""})
+    return rows
+
+
 def info_fields(output):
     fields = {}
     key = ""
@@ -114,6 +135,19 @@ def info_fields(output):
             if key:
                 fields[key] = value.strip()
     return {key: value for key, value in fields.items() if value and value != "None"}
+
+
+def installed_details(target):
+    name = identifier(target)
+    fields = info_fields(pacman("-Qi", "--", name)[0])
+    if fields.get("Name") != name:
+        raise RequestError("O pacote selecionado não está instalado.")
+    keys = {"version": "Version", "summary": "Description", "architecture": "Architecture",
+            "sourceUrl": "URL", "license": "Licenses", "groups": "Groups", "provides": "Provides",
+            "requires": "Depends On", "optional": "Optional Deps", "requiredBy": "Required By",
+            "size": "Installed Size"}
+    return dict({key: fields.get(label, "") for key, label in keys.items()},
+                name=name, installed=fields.get("Version", ""))
 
 
 def installed_conflicts(name, relations):
@@ -260,15 +294,56 @@ def installation_plan(source, targets):
             fields = selected.get(f"{repo}/{name}", {})
             conflicts.extend(f"{name} · {item}" for item in
                              installed_conflicts(name, fields.get("Conflicts With", "").split()))
-    signature = review_signature(source, rows)
+    return review_result(source, rows, notes.strip(), conflicts)
+
+
+def review_result(source, rows, notes="", conflicts=()):
     tools = [TERMINAL, HYPRCTL]
     if source != "flatpak":
         tools.append(SUDO)
     if source == "aur":
         tools.extend((YAY, SUDO_WITHOUT_PROMPT))
     tools_ready = all(shutil.which(tool) for tool in tools)
-    return {"rows": rows, "notes": notes.strip(), "review": signature, "conflicts": conflicts,
+    return {"rows": rows, "notes": notes, "review": review_signature(source, rows), "conflicts": list(conflicts),
             "toolsReady": tools_ready, "canLaunch": bool(rows) and tools_ready and not conflicts}
+
+
+def validate_removal(source, targets):
+    if not 1 <= len(targets) <= MAX_TARGETS or len(set(targets)) != len(targets):
+        raise RequestError(f"Marque de 1 a {MAX_TARGETS} pacotes distintos.")
+    for target in targets:
+        if source == "flatpak":
+            flatpak_backend.application_target(target)
+        else:
+            identifier(target)
+
+
+def removal_plan(source, targets):
+    validate_removal(source, targets)
+    if source == "flatpak":
+        try:
+            return review_result(source, flatpak_backend.uninstall(targets))
+        except flatpak_backend.FlatpakError as error:
+            return review_result(source, [], str(error))
+
+    installed = installed_versions()
+    if any(target not in installed for target in targets):
+        raise RequestError("A seleção mudou. Reabra a lista de pacotes instalados.")
+    try:
+        output, notes = pacman("-Rsp", "--print-format", "%n\t%v", "--", *targets, include_resolution_errors=True)
+    except RequestError as error:
+        return review_result(source, [], str(error))
+    foreign = set(pacman("-Qmq", accepted=(0, 1))[0].splitlines())
+    rows = []
+    for line in output.splitlines():
+        name, version = line.split("\t", 1)
+        if installed.get(name) != version:
+            raise RequestError("A lista de pacotes mudou. Revise a seleção no MyArch.")
+        rows.append({"target": name, "repository": "AUR / local" if name in foreign else "Repositório",
+                     "name": name, "version": version, "action": "remove"})
+    if not set(targets).issubset(row["target"] for row in rows):
+        raise RequestError("O pacman não confirmou todos os pacotes selecionados.")
+    return review_result(source, rows, notes.strip())
 
 
 def review_signature(source, rows):
@@ -288,14 +363,14 @@ def print_status(message, color, stream=None):
     print(message, file=stream, flush=True)
 
 
-def run_transaction(command, source):
+def run_transaction(command, source, *, interactive=False):
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
     directory = state / "myarchlinux/packages"
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     log_path = directory / f"{source}.log"
     fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb", buffering=0) as log, subprocess.Popen(
-            command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            command, stdin=None if interactive else subprocess.DEVNULL, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT) as child:
         pending = b""
         while chunk := child.stdout.read1(8192):
@@ -311,7 +386,8 @@ def run_transaction(command, source):
             sys.stdout.buffer.flush()
         status = child.wait()
     if status:
-        raise RequestError(f"A instalação terminou com erro ({status}). Registro: {log_path}")
+        operation = "remoção" if interactive else "instalação"
+        raise RequestError(f"A {operation} terminou com erro ({status}). Registro: {log_path}")
 
 
 @contextmanager
@@ -337,17 +413,23 @@ def preserve_desktop_defaults():
                 print_status(warning, WARNING, sys.stderr)
 
 
-def install(source, review, targets):
-    targets_for(source, targets)
+@contextmanager
+def transaction_lock():
     if os.geteuid() == 0 or not sys.stdin.isatty():
-        raise RequestError("Abra a instalação em um terminal na sua conta de usuário.")
+        raise RequestError("Abra a operação em um terminal na sua conta de usuário.")
     lock = Path(os.environ["XDG_RUNTIME_DIR"]) / "myarch-package-installer.lock"
     fd = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
     with os.fdopen(fd, "r+") as stream:
         try:
             fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
-            raise RequestError("Já há uma instalação do MyArch em andamento.") from error
+            raise RequestError("Já há uma operação de pacotes do MyArch em andamento.") from error
+        yield
+
+
+def install(source, review, targets):
+    targets_for(source, targets)
+    with transaction_lock():
         if source == "flatpak":
             print_status("MyArch · Flatpak", ACCENT)
             print_status("\nPreparando a instalação para esta conta…\n", ACCENT)
@@ -402,6 +484,38 @@ def install(source, review, targets):
             print(f"  {name} {versions[name]}", flush=True)
 
 
+def remove(source, review, targets):
+    validate_removal(source, targets)
+    with transaction_lock():
+        print_status("MyArch · " + ("Remover Flatpaks" if source == "flatpak" else "Remover pacotes"), ACCENT)
+        if source == "flatpak":
+            flatpak_backend.uninstall(
+                targets, approve=lambda rows: review_signature(source, rows) == review,
+                started=lambda row: print_status(f"  Removendo {row['name']} · {row['repository']}", ACCENT))
+        else:
+            plan = removal_plan(source, targets)
+            if not plan["canLaunch"] or plan["review"] != review:
+                raise RequestError(plan["notes"] or "O plano de remoção mudou. Revise a seleção no MyArch.")
+            print_status("\nAutorização sudo", ACCENT)
+            if subprocess.run([SUDO, "-v"], check=False).returncode:
+                raise RequestError("A autenticação sudo não foi concluída.")
+            current = removal_plan(source, targets)
+            if not current["canLaunch"] or current["review"] != review:
+                raise RequestError("O plano de remoção mudou. Revise a seleção no MyArch.")
+            print_status("\nConfira a lista final e confirme a remoção no pacman.\n", ACCENT)
+            color = "always" if use_color(sys.stdout) else "never"
+            run_transaction([SUDO, "-n", "--", PACMAN, "-Rs", "--color", color, "--", *targets],
+                            "remove-arch", interactive=True)
+            installed = installed_versions()
+            remaining = [row["name"] for row in plan["rows"] if row["name"] in installed]
+            if len(remaining) == len(plan["rows"]):
+                print_status("\nRemoção cancelada.", WARNING)
+                return
+            if remaining:
+                raise RequestError("O pacman não confirmou a remoção de: " + ", ".join(remaining))
+        print_status("\nRemoção concluída", SUCCESS)
+
+
 def terminal_geometry(monitor):
     result = subprocess.run([HYPRCTL, "-j", "monitors"], check=True, capture_output=True, text=True, timeout=5)
     outputs = json.loads(result.stdout)
@@ -415,15 +529,20 @@ def terminal_geometry(monitor):
             min(480, usable_height, max(300, round(usable_height * 0.5))), output["name"])
 
 
-def launch(source, review, targets, monitor):
-    targets_for(source, targets)
-    if review is not None and not re.fullmatch(r"[a-f0-9]{64}", review):
-        raise RequestError("Revise o plano antes de instalar.")
+def launch(source, review, targets, monitor, *, removing=False):
+    if removing:
+        validate_removal(source, targets)
+    else:
+        targets_for(source, targets)
+    if (removing or review is not None) and not re.fullmatch(r"[a-f0-9]{64}", review or ""):
+        raise RequestError("Revise o plano antes de continuar.")
     if not shutil.which(TERMINAL):
         raise RequestError("O terminal Foot não está disponível.")
     width, height, monitor = terminal_geometry(monitor)
-    arguments = ["install-curated", *targets] if review is None else ["install", source, review, *targets]
-    command = ["exec", TERMINAL, "--app-id=org.myarch.packages", "--title=Instalador MyArch",
+    action = "remove" if removing else "install"
+    arguments = ["install-curated", *targets] if review is None else [action, source, review, *targets]
+    title = "Remover pacotes · MyArch" if removing else "Instalador MyArch"
+    command = ["exec", TERMINAL, "--app-id=org.myarch.packages", f"--title={title}",
                "/usr/bin/python3", str(Path(__file__).resolve()), *arguments]
     shell_command = shlex.join(command)
     if any(ord(char) < 32 for char in shell_command + monitor):
@@ -436,7 +555,7 @@ def launch(source, review, targets, monitor):
                             text=True, timeout=5)
     if result.returncode or result.stdout.strip() != "ok":
         raise RequestError(result.stderr.strip() or result.stdout.strip()
-                           or "Não foi possível abrir o terminal de instalação.")
+                           or "Não foi possível abrir o terminal de pacotes.")
     return {"started": True}
 
 
@@ -444,10 +563,18 @@ def dispatch(args):
     match args.action:
         case "catalog":
             return official_catalog()
+        case "installed-catalog":
+            return installed_catalog()
+        case "installed-details":
+            return installed_details(args.value)
         case "refresh-aur":
             return aur_catalog.refresh(AUR)
         case "flatpak-catalog":
             return flatpak_backend.catalog()
+        case "installed-flatpaks":
+            return flatpak_backend.removal_catalog()
+        case "installed-flatpak-details":
+            return flatpak_backend.removal_details(args.value)
         case "refresh-flatpak":
             return flatpak_backend.refresh()
         case "setup-flatpak":
@@ -466,6 +593,12 @@ def dispatch(args):
             return launch(args.source, args.review, args.targets, args.monitor)
         case "install":
             return install(args.source, args.review, args.targets)
+        case "plan-remove":
+            return removal_plan(args.source, args.targets)
+        case "launch-remove":
+            return launch(args.source, args.review, args.targets, args.monitor, removing=True)
+        case "remove":
+            return remove(args.source, args.review, args.targets)
         case "launch-curated" | "install-curated":
             source = "aur" if args.target.startswith("aur/") else "official"
             if args.action == "launch-curated":
@@ -493,19 +626,19 @@ def wait_for_close():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    commands.add_parser("catalog")
-    commands.add_parser("refresh-aur")
-    commands.add_parser("flatpak-catalog")
-    commands.add_parser("refresh-flatpak")
-    commands.add_parser("setup-flatpak")
-    for action in ("search", "details", "recipe", "flatpak-details"):
+    for action in ("catalog", "installed-catalog", "refresh-aur", "flatpak-catalog", "installed-flatpaks",
+                   "refresh-flatpak", "setup-flatpak"):
+        commands.add_parser(action)
+    for action in ("search", "details", "recipe", "flatpak-details", "installed-details", "installed-flatpak-details"):
         commands.add_parser(action).add_argument("value")
-    for action in ("plan", "launch", "install"):
+    removal_actions = {"plan-remove", "launch-remove", "remove"}
+    for action in ("plan", "launch", "install", "plan-remove", "launch-remove", "remove"):
         subparser = commands.add_parser(action)
-        if action == "launch":
+        if action in {"launch", "launch-remove"}:
             subparser.add_argument("--monitor", default="")
-        subparser.add_argument("source", choices=["official", "aur", "flatpak"])
-        if action != "plan":
+        sources = ["arch", "flatpak"] if action in removal_actions else ["official", "aur", "flatpak"]
+        subparser.add_argument("source", choices=sources)
+        if action not in {"plan", "plan-remove"}:
             subparser.add_argument("review")
         subparser.add_argument("targets", nargs="+")
     for action in ("launch-curated", "install-curated"):
@@ -514,7 +647,7 @@ def main():
             subparser.add_argument("--monitor", default="")
         subparser.add_argument("target")
     args = parser.parse_args()
-    in_terminal = args.action in {"install", "install-curated"}
+    in_terminal = args.action in {"install", "install-curated", "remove"}
     status = 0
     try:
         data = dispatch(args)
@@ -535,7 +668,8 @@ def main():
     except KeyboardInterrupt:
         status = 130
         if in_terminal:
-            print_status("\nInstalação interrompida.", WARNING, sys.stderr)
+            operation = "Remoção" if args.action == "remove" else "Instalação"
+            print_status(f"\n{operation} interrompida.", WARNING, sys.stderr)
     if in_terminal:
         wait_for_close()
     return status
