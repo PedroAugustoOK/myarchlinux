@@ -7,7 +7,9 @@ maps the design, tests and evidence.
 ## Current phase
 
 The central menu [update action](docs/visual/straight-bar/installer-menu/README.md#update-the-system)
-passed private terminal handoff and theme refresh checks. Deployment is pending.
+is installed. It opens the package terminal directly for Arch, AUR,
+Flatpak, global mise tools and the six owner palettes. Private Wayland
+verified the handoff and palette retry. The notebook upgrade is user-initiated.
 
 The [package removal review](docs/visual/straight-bar/installer-menu/README.md#remove-installed-packages)
 focuses Remove and supplies the operation's confirmation. The terminal

@@ -2,10 +2,10 @@
 
 - **Round** `central-update`
 - **Comparison base** `8b7b3f4` on `main`.
-- **Status** Ready for review.
+- **Status** Installed and verified.
 - **Plan** `b832900`.
-- **Delivery** The commit publishing this entry.
-- **Next action** Review the published diff, verify the complete suite and deploy the four runtime files.
+- **Delivery** `1c6555b`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -54,6 +54,43 @@ until the new one has been applied successfully.
   disposable home. An isolated yay invocation reached its pacman refresh
   through a deliberately failing sudo stub after correcting a test mount
   that had hidden the stub. The notebook was never upgraded.
+
+### Review and deployment
+
+Reviewed `8b7b3f4..1c6555b` and checked the command targets, lock,
+noninteractive arguments and fallback paths. In a repeated private
+Wayland check a failed theme adapter left the previous colors available.
+A retry with the same new data reached the adapter and succeeded.
+An unchanged refresh caused no extra application.
+
+The four runtime files matched the comparison base before deployment
+and `1c6555b` afterward. Quickshell reloaded in place. Its new theme
+refresh IPC accepted a request and reported the same active selection
+without an error. The live central menu opened and closed. No package
+transaction was requested in the live session. The desktop has yay and
+Flatpak. The mise stage will be skipped here until mise is installed.
+
+An offline namespace also ran the installed terminal helper on a PTY
+with stubbed sudo and yay, native Flatpak on empty stores and an extracted
+mise binary. It attempted both Flatpak scopes and global tools, reported
+the expected unavailable palette host, waited for a key and exited with
+status 1. The extracted Arch package files were checked against the local
+sync database hashes.
+
+The full `python -m unittest discover -s tests` run completed with 225
+passes and three skips out of 228 cases. `git diff --check` passed.
+
+### Update recovery
+
+The previous files and both SHA-256 manifests are in
+`/var/backups/myarch-polish/central-update-q9xmjr7g/`. From
+`/usr/local/share/myarchlinux/experiments/visual/straight-bar/`, check
+`after.sha256` against the live files before restoring. If they match,
+restore the saved `theme_catalog.py`, `package_installer.py`, `ArchMenu.qml`
+and `shell.qml` with their saved permissions. Verify `before.sha256` and
+the Quickshell reload. This restores the menu implementation. A future
+package upgrade has its own transaction history. For color recovery see
+[palette updates](../visual/straight-bar/themes/paired-owner-themes.md#palette-updates).
 
 ## Previous round — Confirm package removal in the review window
 

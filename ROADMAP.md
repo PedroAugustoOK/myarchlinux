@@ -25,6 +25,10 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+The [central update action](docs/visual/straight-bar/installer-menu/README.md#update-the-system)
+is deployed. Package transactions share a lock and report failures per
+stage. The first full notebook upgrade remains with the owner.
+
 The [Codex account switcher repair](docs/project/current-task.md#previous-round--preserve-codex-credentials-across-account-switches)
 preserves refreshed credentials and passed disposable profile checks with the
 installed CLI. Existing invalid logins require the owner's device authorization.
