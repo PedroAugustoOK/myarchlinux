@@ -9,7 +9,9 @@ maps the design, tests and evidence.
 The [hibernation controls](docs/project/notebook-power.md#hibernation) are
 installed. Private Wayland verified the locked-idle timer with simulated
 sleep. The ThinkPad still has zram only. The owner selected LUKS2.
-Encrypted resume preparation is in progress.
+[Encrypted resume](docs/audits/2026-12-29-encrypted-resume.md) passed
+in a disposable Btrfs VM. The physical migration requires an independent
+restore and rescue boot with the owner.
 
 [Screen protection](docs/project/notebook-power.md#screen-saver-and-idle-settings)
 is installed. Energy exposes persistent idle deadlines and a saver

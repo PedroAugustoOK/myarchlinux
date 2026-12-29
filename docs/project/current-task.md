@@ -2,8 +2,13 @@
 
 - **Round** `protected-resume`
 - **Comparison base** `3097232` on `main`.
-- **Status** Authorized for preparation and rehearsal. No unencrypted swap.
-- **Next action** Verify boot and recovery behavior on disposable media.
+- **Plan** `4cec98c`. **Lab delivery** `a3bf017`.
+- **Status** Encrypted guest resume verified. Host migration awaits the
+  coverage and independent media decision. No unencrypted swap.
+- **Next action** Confirm whether the owner wants the whole data
+  partition or only swap protected and which media are available.
+  Identify any connected media read-only with the owner. Test a protected
+  external restore and rescue boot before scheduling any migration.
 
 ## Owner instruction
 
@@ -22,6 +27,29 @@ remain installed and gated. Do not use credentials from the conversation.
 3. Document the migration, backup and rollback path for this notebook.
    Verify external restore and rescue boot with the owner before a
    physical cutover. Obtain specific consent for any irreversible step.
+
+## Result and review
+
+Reviewed `3097232..a3bf017` against the plan. The
+[rehearsal and physical migration guide](../audits/2026-12-29-encrypted-resume.md)
+records the layout, dependencies, first failures, fixes and recovery.
+The ordinary-user lab generated private test files and attached only
+virtual drives. No passphrase, image or serial log was published.
+
+- The final `experiments/integration/security/resume/lab.py` run passed
+  with QEMU/KVM, OVMF and the Arch kernel. It tested wrong-key rejection,
+  header restoration on a copy, daily and recovery unlocks, a real
+  hibernation and the same guest boot ID after a second QEMU launch.
+  Clean swap and mount teardown passed. Ruff, BusyBox ash syntax and
+  `git diff --check` passed.
+- A temporary build with the notebook hooks passed inspection. Removed
+  all test images and temporary credentials. No host partition, fstab,
+  initramfs, boot entry, key enrollment or active swap was changed.
+  The shell still reports hibernation unavailable as expected.
+- No external backup or rescue medium was connected at the final
+  inspection. Physical recovery, failed boot rollback, migration and
+  owner acceptance on the notebook remain open. Keep manual and timed
+  hibernation gated until the encrypted target is ready.
 
 ## Previous round — Hibernation
 
