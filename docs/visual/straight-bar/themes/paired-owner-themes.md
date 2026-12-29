@@ -33,3 +33,20 @@ wallpaper data are preserved, though only these three families are selectable.
 The automatic mode control is not provided; the light and dark buttons select
 an explicit persistent mode. Folder-only variants use the selected accent and
 inherit all other icons from Colloid; see the [Nautilus guide](nautilus.md).
+
+## Palette updates
+
+[Atualizar](../installer-menu/README.md#update-the-system) checks the
+default branch of each source above for `colors.toml`. It accepts bounded
+palette data with the expected mode, required colors and validated gradients.
+Only a complete set can replace the last generation. The installed palettes,
+license notices, local artwork, personal templates, mode and wallpaper
+selections remain in place. The updater downloads no scripts or artwork.
+
+Changed palettes are stored together in
+`${XDG_DATA_HOME:-$HOME/.local/share}/myarchlinux/theme-updates.json`.
+The directory catalog falls back to bundled colors if the file is missing
+or invalid. The session accepts changes to the current palette after the
+theme application succeeds. A busy or unavailable shell can load the new
+colors on the next login. To restore the installed colors, move that JSON
+file aside, then sign in again. Keep the file to reverse the change.

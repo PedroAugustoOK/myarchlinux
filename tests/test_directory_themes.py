@@ -1,5 +1,6 @@
 """Validate directory theme discovery without the user's desktop or files."""
 import importlib.util
+import io
 import tempfile
 import json
 import os
@@ -14,6 +15,35 @@ spec.loader.exec_module(module)
 
 
 class DirectoryThemeTest(unittest.TestCase):
+    def test_updates_publish_only_complete_valid_pairs_and_retain_local_artwork(self):
+        root = ROOT.parent / "appearance/themes"
+        by_suffix = {suffix: name for name, suffix in module.PALETTE_SOURCES.items()}
+        self.assertEqual(set(by_suffix.values()), set(module.PAIRED_THEMES))
+
+        def source(url, timeout):
+            suffix = url.split("/")[-3].removeprefix("omarchy-").removesuffix("-theme")
+            data = (root / by_suffix[suffix] / "colors.toml").read_bytes()
+            return io.BytesIO(data.replace(b"#E63950", b"#112233") + b'command = "ignored"')
+
+        with (tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, XDG_DATA_HOME=tmp),
+              mock.patch.object(module, "urlopen", side_effect=source) as download):
+            self.assertTrue(module.refresh_palettes())
+            self.assertFalse(module.refresh_palettes())
+            path = module.updates_path()
+            saved = path.read_bytes()
+            self.assertNotIn(b"command", saved)
+            catalog = module.discover([root], module.PAIRED_THEMES, root, updates=module.read_updates())
+            entry = next(entry for entry in catalog["themes"] if entry["id"] == "lula-dark")
+            self.assertEqual(entry["colors"]["accent"], "#112233")
+            self.assertEqual(entry["backgroundDir"], (root / "lula-dark/backgrounds").as_uri())
+            for data in (b"bad", b"x" * 65537, b'mode = "light"'):
+                download.side_effect = lambda *args, **kwargs: io.BytesIO(data)
+                with self.assertRaises(ValueError):
+                    module.refresh_palettes()
+                self.assertEqual(path.read_bytes(), saved)
+            path.write_text("broken")
+            self.assertEqual(module.read_updates(), {})
+
     def test_owned_pairs_keep_modes_and_local_artwork(self):
         root = ROOT.parent / "appearance"
         source = json.loads((root / "themes.json").read_text())["themes"]

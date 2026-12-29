@@ -22,6 +22,7 @@ from urllib.request import Request, urlopen
 
 import aur_catalog
 import flatpak_backend
+import theme_catalog
 from output_geometry import monitor_for, usable_size
 
 PACMAN = "/usr/bin/pacman"
@@ -426,6 +427,13 @@ def transaction_lock():
         yield
 
 
+def yay_command(action, color):
+    return [YAY, action, "--color", color, "--noconfirm", "--noremovemake",
+            "--answerclean", "None", "--answerdiff", "None", "--answeredit", "None",
+            "--sudoloop", "--sudo", SUDO_WITHOUT_PROMPT, "--sudoflags=-n",
+            "--aururl", AUR, "--aurrpcurl", AUR + "/rpc"]
+
+
 def install(source, review, targets):
     targets_for(source, targets)
     with transaction_lock():
@@ -464,10 +472,7 @@ def install(source, review, targets):
         color = "always" if use_color(sys.stdout) else "never"
         if source == "aur":
             print_status("\nPreparando e instalando pacotes do AUR…\n", ACCENT)
-            command = [YAY, "-S", "--color", color, "--needed", "--noconfirm", "--noremovemake",
-                       "--answerclean", "None", "--answerdiff", "None", "--answeredit", "None",
-                       "--sudoloop", "--sudo", SUDO_WITHOUT_PROMPT, "--sudoflags=-n",
-                       "--aururl", AUR, "--aurrpcurl", AUR + "/rpc", "--", *targets]
+            command = [*yay_command("-S", color), "--needed", "--", *targets]
         else:
             print_status("\nInstalando pacotes oficiais…\n", ACCENT)
             command = [SUDO, "-n", "--", PACMAN, "-S", "--color", color, "--needed", "--noconfirm", "--", *targets]
@@ -515,15 +520,80 @@ def remove(source, review, targets):
         print_status("\nRemoção concluída", SUCCESS)
 
 
+def update_themes():
+    changed = theme_catalog.refresh_palettes()
+    print("  Seis paletas atualizadas." if changed else "  As seis paletas já estão em dia.", flush=True)
+    if changed:
+        shell = Path(__file__).resolve().with_name("shell.qml")
+        try:
+            result = subprocess.run(["/usr/bin/quickshell", "ipc", "-p", str(shell), "call", "theme", "refresh"],
+                                    text=True, capture_output=True, timeout=5, check=True)
+            if result.stdout.strip() == "true":
+                return
+        except (OSError, subprocess.SubprocessError):
+            pass
+        print_status("  As novas cores serão carregadas na próxima sessão.", WARNING)
+
+
+def update():
+    with transaction_lock():
+        print_status("MyArch · Atualização do sistema", ACCENT)
+        print_status("\nAutorização sudo", ACCENT)
+        if subprocess.run([SUDO, "-v"], check=False).returncode:
+            raise RequestError("A autenticação sudo não foi concluída.")
+
+        failures = []
+
+        def step(label, source, command):
+            print_status(f"\n{label}\n", ACCENT)
+            try:
+                run_transaction(command, source, operation="atualização")
+            except (RequestError, OSError, subprocess.SubprocessError) as error:
+                failures.append(label)
+                print_status(str(error), ERROR, sys.stderr)
+
+        color = "always" if use_color(sys.stdout) else "never"
+        with preserve_desktop_defaults():
+            if shutil.which(YAY):
+                step("Arch e AUR", "update-arch", yay_command("-Syu", color))
+            else:
+                print_status("AUR ignorado · yay não instalado.", WARNING)
+                step("Arch", "update-arch", [SUDO, "-n", "--", PACMAN, "-Syu", "--color", color, "--noconfirm"])
+
+            if shutil.which(flatpak_backend.FLATPAK):
+                for scope, name in (("user", "usuário"), ("system", "sistema")):
+                    step(f"Flatpak · {name}", f"update-flatpak-{scope}",
+                         [flatpak_backend.FLATPAK, "update", f"--{scope}", "--noninteractive", "-y"])
+            else:
+                print_status("\nFlatpak ignorado · não instalado.", WARNING)
+
+        mise = shutil.which("mise") or shutil.which(str(Path.home() / ".local/bin/mise"))
+        if mise:
+            step("Ferramentas globais do mise", "update-mise", [mise, "upgrade", "--global", "--yes"])
+        else:
+            print_status("\nmise ignorado · não instalado.", WARNING)
+
+        print_status("\nTemas MyArch", ACCENT)
+        try:
+            update_themes()
+        except (OSError, ValueError) as error:
+            failures.append("Temas MyArch")
+            print_status(str(error), ERROR, sys.stderr)
+
+        if failures:
+            raise RequestError("\nFalha ao atualizar: " + ", ".join(failures))
+        print_status("\nAtualização concluída", SUCCESS)
+
+
 def terminal_geometry(monitor):
     result = subprocess.run([HYPRCTL, "-j", "monitors"], check=True, capture_output=True, text=True, timeout=5)
     outputs = json.loads(result.stdout)
     output = monitor_for(outputs, monitor)
     if output is None:
-        raise RequestError("Nenhuma tela disponível para o terminal de instalação.")
+        raise RequestError("Nenhuma tela disponível para o terminal de pacotes.")
     usable_width, usable_height = usable_size(output, symmetric=True)
     if min(usable_width, usable_height) < 80:
-        raise RequestError("A área disponível é pequena demais para o terminal de instalação.")
+        raise RequestError("A área disponível é pequena demais para o terminal de pacotes.")
     return (min(900, usable_width, max(520, round(usable_width * 0.53))),
             min(480, usable_height, max(300, round(usable_height * 0.5))), output["name"])
 
@@ -535,12 +605,16 @@ def launch(source, review, targets, monitor, *, removing=False):
         targets_for(source, targets)
     if (removing or review is not None) and not re.fullmatch(r"[a-f0-9]{64}", review or ""):
         raise RequestError("Revise o plano antes de continuar.")
-    if not shutil.which(TERMINAL):
-        raise RequestError("O terminal Foot não está disponível.")
-    width, height, monitor = terminal_geometry(monitor)
     action = "remove" if removing else "install"
     arguments = ["install-curated", *targets] if review is None else [action, source, review, *targets]
     title = "Remover pacotes · MyArch" if removing else "Instalador MyArch"
+    return launch_terminal(monitor, title, arguments)
+
+
+def launch_terminal(monitor, title, arguments):
+    if not shutil.which(TERMINAL):
+        raise RequestError("O terminal Foot não está disponível.")
+    width, height, monitor = terminal_geometry(monitor)
     command = ["exec", TERMINAL, "--app-id=org.myarch.packages", f"--title={title}",
                "/usr/bin/python3", str(Path(__file__).resolve()), *arguments]
     shell_command = shlex.join(command)
@@ -560,6 +634,10 @@ def launch(source, review, targets, monitor, *, removing=False):
 
 def dispatch(args):
     match args.action:
+        case "launch-update":
+            return launch_terminal(args.monitor, "Atualizar · MyArch", ["update"])
+        case "update":
+            return update()
         case "catalog":
             return official_catalog()
         case "installed-catalog":
@@ -645,8 +723,10 @@ def main():
         if action == "launch-curated":
             subparser.add_argument("--monitor", default="")
         subparser.add_argument("target")
+    commands.add_parser("launch-update").add_argument("--monitor", default="")
+    commands.add_parser("update")
     args = parser.parse_args()
-    in_terminal = args.action in {"install", "install-curated", "remove"}
+    in_terminal = args.action in {"install", "install-curated", "remove", "update"}
     status = 0
     try:
         data = dispatch(args)
@@ -667,7 +747,7 @@ def main():
     except KeyboardInterrupt:
         status = 130
         if in_terminal:
-            operation = "Remoção" if args.action == "remove" else "Instalação"
+            operation = {"remove": "Remoção", "update": "Atualização"}.get(args.action, "Instalação")
             print_status(f"\n{operation} interrompida.", WARNING, sys.stderr)
     if in_terminal:
         wait_for_close()

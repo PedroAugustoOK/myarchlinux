@@ -169,6 +169,59 @@ class PackageInstallerTest(unittest.TestCase):
         self.assertIn("install-curated aur/widget-bin", expression)
         self.assertNotIn("--hold", expression)
 
+    def test_update_handoff_has_no_package_or_review_arguments(self):
+        with (patch.object(installer.sys, "argv", ["installer", "launch-update", "--monitor", "DP-2"]),
+              patch.object(installer, "launch_terminal", return_value={"started": True}) as launch,
+              patch("builtins.print")):
+            self.assertEqual(installer.main(), 0)
+            launch.assert_called_once_with("DP-2", "Atualizar · MyArch", ["update"])
+
+    def test_update_scopes_lock_authentication_and_independent_failures(self):
+        with (tempfile.TemporaryDirectory() as runtime,
+              patch.dict(installer.os.environ, XDG_RUNTIME_DIR=runtime),
+              patch.object(installer.os, "geteuid", return_value=1000),
+              patch.object(installer.sys.stdin, "isatty", return_value=True),
+              patch.object(installer.shutil, "which", side_effect=lambda name: name),
+              patch.object(installer, "preserve_desktop_defaults", side_effect=nullcontext) as guard,
+              patch.object(installer.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)) as run,
+              patch.object(installer, "run_transaction") as transaction,
+              patch.object(installer, "update_themes") as themes,
+              patch("builtins.print")):
+            with installer.transaction_lock(), self.assertRaisesRegex(installer.RequestError, "em andamento"):
+                installer.update()
+            run.assert_not_called()
+            with self.assertRaisesRegex(installer.RequestError, "sudo"):
+                installer.update()
+            run.assert_called_once_with([installer.SUDO, "-v"], check=False)
+            transaction.assert_not_called()
+            themes.assert_not_called()
+            run.return_value = subprocess.CompletedProcess([], 0)
+            transaction.side_effect = [None, installer.RequestError("failed"), None, None]
+            with self.assertRaisesRegex(installer.RequestError, "Flatpak · usuário"):
+                installer.update()
+            guard.assert_called_once_with()
+            arch, user, system, mise = [call.args[0] for call in transaction.call_args_list]
+            self.assertEqual(arch[:2], [installer.YAY, "-Syu"])
+            self.assertIn("--sudoflags=-n", arch)
+            self.assertIn("--noconfirm", arch)
+            for command, scope in ((user, "--user"), (system, "--system")):
+                self.assertEqual(command, [installer.flatpak_backend.FLATPAK, "update", scope, "--noninteractive", "-y"])
+            self.assertEqual(mise, ["mise", "upgrade", "--global", "--yes"])
+            themes.assert_called_once_with()
+
+    def test_update_falls_back_to_full_pacman_upgrade_and_reports_theme_errors(self):
+        with (patch.object(installer, "transaction_lock", side_effect=nullcontext),
+              patch.object(installer, "preserve_desktop_defaults", side_effect=nullcontext),
+              patch.object(installer.shutil, "which", return_value=None),
+              patch.object(installer.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)),
+              patch.object(installer, "run_transaction") as transaction,
+              patch.object(installer.theme_catalog, "refresh_palettes", side_effect=ValueError("offline")),
+              patch("builtins.print")):
+            with self.assertRaisesRegex(installer.RequestError, "Temas MyArch"):
+                installer.update()
+            transaction.assert_called_once()
+            self.assertEqual(transaction.call_args.args[0][:5], [installer.SUDO, "-n", "--", installer.PACMAN, "-Syu"])
+
     def test_terminal_sizes_to_requested_output_and_focused_fallback(self):
         outputs = [
             {"name": "notebook", "width": 1920, "height": 1200, "scale": 1.25, "transform": 0,

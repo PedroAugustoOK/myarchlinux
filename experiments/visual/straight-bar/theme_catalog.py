@@ -3,10 +3,13 @@
 import json
 import configparser
 import os
+from http.client import HTTPException
 from pathlib import Path
 import re
 import sys
+import tempfile
 import tomllib
+from urllib.request import urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from theme_templates import render
@@ -204,7 +207,81 @@ def shell_overrides(directory, translated):
     return unsupported
 
 
-def discover(roots, reserved=(), bundled_root=None, template_roots=()):
+# Repository suffixes follow the owner's published light/dark pairs.
+PALETTE_SOURCES = {
+    "lula-dark": "lula", "lula-light": "lula-light",
+    "oraculo-dark": "oraculo", "oraculo-light": "oraculo-light",
+    "veredas-dark": "veredas-dark", "veredas-light": "veredas",
+}
+
+
+def updates_path():
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    return data / "myarchlinux/theme-updates.json"
+
+
+def validate_update(name, palette):
+    if not isinstance(palette, dict) or palette.get("mode") != name.split("-")[-1]:
+        raise ValueError(f"Modo inválido em {name}.")
+    for key in ("background", "foreground", "accent", *NAMES[1:7]):
+        if not color(palette.get(key)):
+            raise ValueError(f"Cor inválida em {name} ({key}).")
+    result = {key: value for key, value in palette.items() if color(value)}
+    result["mode"] = palette["mode"]
+    for key in ("hyprland_active_border", "hyprland_inactive_border"):
+        if key in palette:
+            render("{{ hypr_gradient value fallback }}", {"value": palette[key]})
+            result[key] = palette[key]
+    return result
+
+
+def read_updates():
+    path = updates_path()
+    try:
+        if path.is_symlink() or path.stat().st_size > 524288:
+            return {}
+        palettes = json.loads(path.read_text())
+        if isinstance(palettes, dict) and palettes.keys() == PAIRED_THEMES.keys():
+            return {name: validate_update(name, data) for name, data in palettes.items()}
+    except (OSError, ValueError, RecursionError):
+        pass
+    return {}
+
+
+def refresh_palettes():
+    """Publish only validated palette data, as one atomic generation."""
+    palettes = {}
+    for name, suffix in PALETTE_SOURCES.items():
+        url = f"https://raw.githubusercontent.com/PedroAugustoOK/omarchy-{suffix}-theme/HEAD/colors.toml"
+        try:
+            with urlopen(url, timeout=12) as response:
+                raw = response.read(65537)
+            if len(raw) > 65536:
+                raise ValueError("Arquivo de cores muito grande.")
+            palette = tomllib.loads(raw.decode())
+            palettes[name] = validate_update(name, palette)
+        except (HTTPException, OSError, ValueError, RecursionError) as error:
+            raise ValueError(f"Falha ao atualizar {name}: {error}") from error
+    encoded = json.dumps(palettes, ensure_ascii=False, allow_nan=False).encode()
+    if len(encoded) > 524288:
+        raise ValueError("Catálogo de cores muito grande.")
+    previous = read_updates()
+    if previous == palettes:
+        return False
+    if not previous:
+        bundled = Path(__file__).resolve().parent / "appearance/themes"
+        if all(palette == parse_toml(bundled / name / "colors.toml") for name, palette in palettes.items()):
+            return False
+    path = updates_path()
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as temp:
+        staged = Path(temp) / path.name
+        staged.write_bytes(encoded)
+        staged.replace(path)
+    return True
+
+
+def discover(roots, reserved=(), bundled_root=None, template_roots=(), updates=None):
     entries, problems = [], []
     seen = set(reserved)
     for root in roots:
@@ -223,7 +300,10 @@ def discover(roots, reserved=(), bundled_root=None, template_roots=()):
                 continue
             try:
                 modern = directory / "colors.toml"
-                palette = parse_toml(modern) if modern.exists() else legacy_palette(parse_toml(directory / "alacritty.toml"))
+                if bundled and updates and name in updates:
+                    palette = updates[name]
+                else:
+                    palette = parse_toml(modern) if modern.exists() else legacy_palette(parse_toml(directory / "alacritty.toml"))
                 if (directory / "light.mode").is_file() and "mode" not in palette:
                     palette["mode"] = "light"
                 translated = translate(palette)
@@ -318,7 +398,8 @@ def main():
     roots = [bundled_root]
     reserved = json.loads((shell / "appearance/themes.json").read_text())["themes"]
     templates = [config / "myarchlinux/themed", config / "omarchy/themed"]
-    print(json.dumps(discover(roots, [entry["id"] for entry in reserved], bundled_root, templates), ensure_ascii=True))
+    result = discover(roots, [entry["id"] for entry in reserved], bundled_root, templates, read_updates())
+    print(json.dumps(result, ensure_ascii=True))
 
 
 if __name__ == "__main__":

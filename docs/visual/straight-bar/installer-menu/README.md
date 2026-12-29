@@ -1,4 +1,4 @@
-# Package installer and removal menu
+# Package installation, removal and updates
 
 On the installed MyArch desktop, open the central menu with
 **Super+Alt+Space** and choose **Instalar → Pacotes oficiais**, **AUR** or
@@ -6,6 +6,33 @@ On the installed MyArch desktop, open the central menu with
 menu is open.
 The central menu skips unavailable entries, accepts initial letters, and
 uses Home and End to jump to the first and last available entries.
+
+## Update the system
+
+Open **Super+Alt+Space → Atualizar** or search for **Atualizar**.
+The menu releases the keyboard and opens the centered Foot terminal on
+its output. Selecting this action starts the update. After normal sudo
+authentication it accepts the package managers' defaults, including AUR
+builds without diff review. A cached sudo credential can skip the password
+prompt. Use the individual package managers directly for manual review.
+
+| Stage | Operation |
+| --- | --- |
+| Arch and AUR | `yay -Syu` as the desktop user with the installer's sudo wrapper. Without yay, run a full `pacman -Syu` and report the skipped AUR step. |
+| Flatpak | Run `flatpak update` for the user and the default system installation separately, including runtimes. System changes can require authorization. |
+| mise | Run [`mise upgrade --global --yes`](https://mise.jdx.dev/cli/upgrade.html) within configured version ranges. Look on PATH and in `~/.local/bin`. |
+| Themes | Check the six [owner palettes](../themes/paired-owner-themes.md#palette-updates) and request live refresh when changed. |
+
+The updater shares the install and removal lock. It preserves default
+application associations around package transactions. Missing optional
+tools are reported and skipped. Failed authentication stops the run.
+Independent stages continue after a transaction error and the final status
+names the failures. Review the output before pressing a key to close.
+The last command output per package stage is in
+`${XDG_STATE_HOME:-$HOME/.local/state}/myarchlinux/packages/update-*.log`.
+Successful stages remain applied if another stage fails. Resolve any
+package manager error before retrying a full upgrade. The action does
+not update a Git checkout or replace the installed MyArch shell.
 
 ## Remove installed packages
 

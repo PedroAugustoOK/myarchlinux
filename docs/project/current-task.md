@@ -2,8 +2,10 @@
 
 - **Round** `central-update`
 - **Comparison base** `8b7b3f4` on `main`.
-- **Status** Authorized.
-- **Next action** Implement the terminal route and verify in isolation.
+- **Status** Ready for review.
+- **Plan** `b832900`.
+- **Delivery** The commit publishing this entry.
+- **Next action** Review the published diff, verify the complete suite and deploy the four runtime files.
 
 ## Owner instruction and authorization
 
@@ -27,6 +29,31 @@ Verify menu navigation, command scope, failure handling and palette
 recovery with fixtures. Check live source compatibility read-only. Review
 the published diff, deploy matching files with a backup and document
 runtime verification, rollback and the next action.
+
+## Result and verification
+
+[Atualizar](../visual/straight-bar/installer-menu/README.md#update-the-system)
+opens the package terminal directly. The same per-session lock excludes
+other package operations. The update uses yay for a full upgrade, falls
+back to pacman without yay, and runs Flatpak, global mise and owner palette
+updates with separate error reporting. The active palette stays visible
+until the new one has been applied successfully.
+
+- `PYTHONPATH=tests python -m unittest test_package_installer test_directory_themes`
+  passed 32 tests. The menu suite initially expected the disabled Update
+  row. Its corrected wide and compact navigation checks passed alongside
+  the new direct handoff check. `test_straight_bar_preview.py` reported
+  149 Qt preview and 26 matrix passes.
+- A disposable Wayland session exercised search, Return, focused floating
+  Foot, exit and reopen twice. Authentication and mutations were stubbed.
+  Changed palette data reached a test adapter through the theme refresh
+  IPC while preserving the selection. The six upstream palettes currently
+  match the bundled files.
+- A private Flatpak store upgraded a real test runtime with closed stdin.
+  The Arch mise binary ran the global upgrade command with an empty
+  disposable home. An isolated yay invocation reached its pacman refresh
+  through a deliberately failing sudo stub after correcting a test mount
+  that had hidden the stub. The notebook was never upgraded.
 
 ## Previous round — Confirm package removal in the review window
 

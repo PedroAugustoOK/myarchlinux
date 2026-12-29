@@ -411,7 +411,7 @@ Window {
         allowCornerStyle: true
         allowAnimationControl: true
         defaultApps: preview.sampleDefaultApps
-        availableTargets: Object.keys(preview.panels).concat(["launcher"],
+        availableTargets: Object.keys(preview.panels).concat(["launcher", "update"],
             session.actions.filter(entry => entry.action !== "hibernate").map(entry => entry.action))
         onCornerStyleRequested: style => DesktopTheme.cornerStyle = style
         onAnimationsRequested: enabled => ShellStyle.animationsEnabled = enabled
@@ -422,6 +422,8 @@ Window {
         onOpenRequested: (target, packageTarget) => {
             if (target === "launcher")
                 preview.openLauncher()
+            else if (target === "update")
+                preview.showPreviewFeedback(qsTr("Terminal de atualização simulado"))
             else if (packageTarget)
                 preview.showPreviewFeedback(qsTr("Terminal de instalação: %1").arg(packageTarget))
             else if (session.actions.some(entry => entry.action === target)) {

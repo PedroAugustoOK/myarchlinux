@@ -494,8 +494,9 @@ ShellRoot {
             return
         themeApplyError = ""
         applyingTheme = name
-        themeProcess.command = ["/usr/bin/python3", Quickshell.shellDir + "/apply_theme.py",
-            JSON.stringify(DesktopTheme.palettes[name])]
+        const refreshed = directoryThemeCatalog.pendingEntry
+        const colors = refreshed?.id === name ? refreshed.colors : DesktopTheme.palettes[name]
+        themeProcess.command = ["/usr/bin/python3", Quickshell.shellDir + "/apply_theme.py", JSON.stringify(colors)]
         themeProcess.running = true
     }
 
@@ -508,7 +509,11 @@ ShellRoot {
         } catch (error) {
             themeAdapterStatus = ({})
         }
+        const refreshed = directoryThemeCatalog.pendingEntry
+        directoryThemeCatalog.pendingEntry = null
         if (code === 0 && status === 0) {
+            if (refreshed?.id === finished)
+                DesktopTheme.loadDirectories(DesktopTheme.directoryThemes.map(entry => entry.id === finished ? refreshed : entry))
             if (finished !== persistedTheme) {
                 cancelWallpaper()
                 const settings = desktopSettings.item
@@ -561,10 +566,15 @@ ShellRoot {
         id: directoryThemeCatalog
         command: ["/usr/bin/python3", Quickshell.shellDir + "/theme_catalog.py"]
         property bool initializing: false
+        property bool refreshing: false
+        property var pendingEntry: null
         stdout: StdioCollector { id: directoryThemeReply }
         onExited: (code, status) => {
             try {
                 const result = JSON.parse(directoryThemeReply.text)
+                // Keep the current palette visible until its adapters have succeeded.
+                const next = refreshing && !themeProcess.running && !shell.themeUnavailable
+                    ? result.themes.find(entry => entry.id === DesktopTheme.current) : null
                 if (!initializing) {
                     const protectedIds = [DesktopTheme.current, shell.applyingTheme, shell.requestedTheme]
                     for (const current of DesktopTheme.directoryThemes.filter(entry => protectedIds.includes(entry.id))) {
@@ -577,9 +587,14 @@ ShellRoot {
                     throw new Error("invalid catalog")
                 shell.directoryThemeError = result.invalid?.length
                     ? qsTr("Temas inválidos: %1").arg(result.invalid.slice(0, 3).join(", ")) : ""
+                if (next && JSON.stringify(next.colors) !== JSON.stringify(DesktopTheme.colors)) {
+                    pendingEntry = next
+                    shell.applyTheme(DesktopTheme.current)
+                }
             } catch (error) {
                 shell.directoryThemeError = qsTr("Não foi possível carregar os temas em pastas.")
             }
+            refreshing = false
             if (initializing) {
                 initializing = false
                 const settings = desktopSettings.item
@@ -904,6 +919,14 @@ ShellRoot {
 
     IpcHandler {
         target: "theme"
+
+        function refresh(): bool {
+            if (!shell.desktopAppearance || directoryThemeCatalog.running || themeProcess.running || shell.themeUnavailable)
+                return false
+            directoryThemeCatalog.refreshing = true
+            directoryThemeCatalog.running = true
+            return true
+        }
 
         function apply(name: string): bool {
             if (!shell.desktopAppearance || !DesktopTheme.palettes[name])
@@ -1579,14 +1602,14 @@ ShellRoot {
             }
 
             Process {
-                id: curatedInstaller
-                stderr: StdioCollector { id: curatedInstallError }
+                id: packageTerminal
+                stderr: StdioCollector { id: packageTerminalError }
 
                 onExited: (code, status) => {
                     if (code !== 0 || status !== 0)
                         Quickshell.execDetached(["/usr/bin/notify-send", "--app-name=MyArch",
-                            qsTr("Instalador MyArch"), curatedInstallError.text.trim()
-                                || qsTr("Não foi possível abrir o terminal de instalação.")])
+                            qsTr("Pacotes MyArch"), packageTerminalError.text.trim()
+                                || qsTr("Não foi possível abrir o terminal de pacotes.")])
                 }
             }
 
@@ -1619,7 +1642,8 @@ ShellRoot {
                     defaultApps: shell.desktopAppearance ? shell.defaultApps : null
                     defaultAppsBusy: defaultAppsProcess.running
                     defaultAppsError: shell.defaultAppsError
-                    availableTargets: Object.keys(barWindow.panels).concat(["launcher"], powerService.actions,
+                    availableTargets: Object.keys(barWindow.panels).concat(["launcher"], shell.desktopAppearance ? ["update"] : [],
+                        powerService.actions,
                         powerService.live ? ["logout", "reboot", "poweroff"] : [])
                     showPreviewShortcuts: false
                     onCornerStyleRequested: style => designProcess.apply(style, true)
@@ -1627,12 +1651,14 @@ ShellRoot {
                     onDefaultAppsRequested: defaultAppsProcess.request(["list"])
                     onDefaultAppRequested: (role, desktopId) => defaultAppsProcess.request(["set", role, desktopId])
                     onOpenRequested: (target, packageTarget) => {
-                        if (packageTarget) {
+                        if (target === "update" || packageTarget) {
                             archMenu.closePanel()
-                            if (!curatedInstaller.running) {
-                                curatedInstaller.command = ["/usr/bin/python3", Quickshell.shellDir + "/package_installer.py",
-                                    "launch-curated", "--monitor", barWindow.screen?.name ?? "", packageTarget]
-                                curatedInstaller.running = true
+                            if (!packageTerminal.running) {
+                                const monitor = barWindow.screen?.name ?? ""
+                                const args = target === "update" ? ["launch-update", "--monitor", monitor]
+                                    : ["launch-curated", "--monitor", monitor, packageTarget]
+                                packageTerminal.command = ["/usr/bin/python3", Quickshell.shellDir + "/package_installer.py", ...args]
+                                packageTerminal.running = true
                             }
                         } else if (["logout", "reboot", "poweroff"].includes(target)) {
                             sessionPanel.requestedAction = target

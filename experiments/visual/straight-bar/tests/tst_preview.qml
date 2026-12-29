@@ -1032,6 +1032,33 @@ TestCase {
         return test_wireless_data()
     }
 
+    function test_update_opens_only_the_terminal() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, { width: 640, height: 480 })
+        verify(preview)
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const menu = findChild(preview, "archMenu")
+        const list = findChild(menu.contentItem, "archMenuList")
+        preview.togglePanel("archMenu")
+        tryCompare(list, "activeFocus", true)
+        const index = menu.entries.findIndex(entry => entry.target === "update")
+        verify(index >= 0)
+        verify(menu.isAvailable(menu.entries[index]))
+        list.currentIndex = index
+        keyClick(Qt.Key_Return)
+        tryCompare(menu, "visible", false)
+        tryCompare(preview, "previewFeedback", "Terminal de atualização simulado")
+        verify(!preview.panels.packages.visible)
+        preview.togglePanel("archMenu")
+        tryCompare(list, "activeFocus", true)
+        menu.availableTargets = ["packages"]
+        verify(!menu.isAvailable(menu.entries[index]))
+        menu.openEntry(index)
+        verify(menu.opened)
+    }
+
     function test_removal_routes_focus_the_confirmation_action() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
@@ -1880,9 +1907,13 @@ TestCase {
             compare(list.currentIndex, index)
         }
         list.currentIndex = 6
+        compare(menu.entries[6].target, "update")
         keyClick(Qt.Key_Right)
+        tryCompare(menu, "visible", false)
+        tryCompare(preview, "previewFeedback", "Terminal de atualização simulado")
+        preview.togglePanel("archMenu")
+        tryCompare(list, "activeFocus", true)
         compare(menu.groupIndex, -1)
-        compare(menu.visible, true)
         keyClick(Qt.Key_Left)
         tryCompare(menu, "visible", false)
 

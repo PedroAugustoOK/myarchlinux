@@ -28,7 +28,7 @@ Popup {
     signal defaultAppsRequested()
     signal defaultAppRequested(string role, string desktopId)
 
-    readonly property var packageTargets: ["packages", "aur", "flatpak", "removePackages", "removeFlatpaks"]
+    readonly property var packageTargets: ["packages", "aur", "flatpak", "removePackages", "removeFlatpaks", "update"]
     readonly property bool roundedCorners: DesktopTheme.windowRadius > 0
     readonly property var menuEntries: captureMode ? [
         { title: qsTr("Capturar tela"), detail: qsTr("Selecionar e editar uma imagem"), glyph: Icons.screenshot, target: "screenshot" },
@@ -92,7 +92,7 @@ Popup {
             { title: qsTr("Pacotes (Arch e AUR)"), glyph: Icons.packageBox, target: "removePackages" },
             { title: qsTr("Flatpaks"), glyph: Icons.packageBox, target: "removeFlatpaks" }
         ] },
-        { title: qsTr("Atualizar"), glyph: Icons.update, unavailable: true },
+        { title: qsTr("Atualizar"), glyph: Icons.update, target: "update" },
         { title: qsTr("Sistema"), glyph: Icons.system, separator: true, children: [
             { title: qsTr("Proteção de tela"), glyph: Icons.screensaver, target: "screensaver", unavailable: menu.availableTargets === null },
             { title: qsTr("Bloquear"), glyph: Icons.lock, target: "lock", unavailable: menu.availableTargets === null },

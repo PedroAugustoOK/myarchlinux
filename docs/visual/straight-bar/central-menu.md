@@ -25,7 +25,9 @@ keyboard navigation. The preview exposes simulated session actions in the
 System group so the route to confirmation is reviewable from either menu.
 
 The design's main sections are Applications, Appearance, Trigger, Settings,
-Install, Remove, Update and System. Existing launcher, themes, wallpapers,
+Install, Remove, Update and System. [**Atualizar**](installer-menu/README.md#update-the-system)
+starts the system update directly in the package terminal.
+Existing launcher, themes, wallpapers,
 clipboard, calendar, notifications, wireless, volume, display and resource
 panels are connected where available. **Configuração → Atalhos de teclado**
 opens the [live shortcuts window](shortcuts/README.md). Package and system actions that have no
