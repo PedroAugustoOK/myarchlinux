@@ -6,6 +6,8 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The central menu update action is authorized for implementation and isolated verification.
+
 The [package removal review](docs/visual/straight-bar/installer-menu/README.md#remove-installed-packages)
 focuses Remove and supplies the operation's confirmation. The terminal
 applies the reviewed list after normal authentication. Private checks

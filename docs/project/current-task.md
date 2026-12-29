@@ -1,4 +1,34 @@
-# Current task — Confirm package removal in the review window
+# Current task — Update from the central menu
+
+- **Round** `central-update`
+- **Comparison base** `8b7b3f4` on `main`.
+- **Status** Authorized.
+- **Next action** Implement the terminal route and verify in isolation.
+
+## Owner instruction and authorization
+
+> agora vamos adicionar a opção de atualizar, ele deve atualizar os pacotes, aur, temas, flatpaks, mise tools etc.
+> Não precisa de uma janela no quickshell, apenas uma opção no menu central.
+
+The owner authorizes implementing and deploying the update action. Test
+transactions in isolation and leave the notebook upgrade to the owner.
+
+## Plan
+
+Enable the existing central menu entry in the desktop session. Hand off
+directly to the output-aware package terminal and reuse the operation lock,
+authentication, progress, default application preservation and result flow.
+Run a full Arch upgrade, include AUR with yay, update user and system
+Flatpaks and global mise tools when available. Report skips and failures.
+Refresh the six owner theme palettes from their documented sources as
+validated data while keeping personal wallpapers and theme selection.
+
+Verify menu navigation, command scope, failure handling and palette
+recovery with fixtures. Check live source compatibility read-only. Review
+the published diff, deploy matching files with a backup and document
+runtime verification, rollback and the next action.
+
+## Previous round — Confirm package removal in the review window
 
 - **Round** `package-removal-confirmation`
 - **Comparison base** `a2be619` on `main`.
