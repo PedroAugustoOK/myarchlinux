@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Sign into a numbered Codex profile without replacing the active session."""
+"""Register, renew and switch numbered Codex profiles."""
 import argparse
 import base64
+from datetime import datetime
 import fcntl
 import json
 import os
@@ -14,12 +15,17 @@ import sys
 import tempfile
 
 
+PROFILE_NAME = re.compile(r'([1-9][0-9]*)(?:-.*)?\.json')
+
+
 def identity(data):
     """Return comparable account identifiers without displaying them."""
     try:
         tokens = data['tokens']
         payload = tokens['id_token'].split('.')[1]
         claims = json.loads(base64.urlsafe_b64decode(payload + '=' * (-len(payload) % 4)))
+        if not isinstance(claims, dict):
+            return None
         subject, account = claims.get('sub'), tokens.get('account_id')
         return (subject, account) if isinstance(subject, str) and subject and isinstance(account, str) and account else None
     except (KeyError, ValueError, TypeError, IndexError):
@@ -34,14 +40,33 @@ def read_auth(path):
     raw = path.read_bytes()
     data = json.loads(raw)
     tokens = data.get('tokens') if isinstance(data, dict) else None
-    if (not isinstance(data, dict) or data.get('auth_mode') != 'chatgpt' or not isinstance(tokens, dict)
+    if (not isinstance(data, dict) or data.get('auth_mode') not in (None, 'chatgpt') or not isinstance(tokens, dict)
             or not all(isinstance(tokens.get(key), str) and tokens[key] for key in ('id_token', 'access_token', 'refresh_token'))):
         raise ValueError('The login did not produce a complete ChatGPT authentication')
     return raw, data
 
 
-def add_profile(number):
-    os.umask(0o077)
+def profile_paths(profiles, number):
+    return sorted(path for path in profiles.glob('*.json')
+                  if (match := PROFILE_NAME.fullmatch(path.name)) and match[1] == number)
+
+
+def write_private(path, raw, *, replace=True):
+    fd, temporary = tempfile.mkstemp(prefix='.cx-write-', dir=path.parent)
+    try:
+        with os.fdopen(fd, 'wb') as output:
+            output.write(raw)
+            output.flush()
+            os.fsync(output.fileno())
+        if replace:
+            os.replace(temporary, path)
+        else:
+            os.link(temporary, path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+def profile_context():
     home = Path(os.environ.get('CODEX_HOME') or (Path.home() / '.codex')).expanduser()
     if home.is_symlink() or not home.is_dir() or home.stat().st_uid != os.getuid():
         raise ValueError('Codex home is missing, symlinked or not owned by this user')
@@ -55,14 +80,28 @@ def add_profile(number):
     codex = shutil.which('codex')
     if not codex:
         raise ValueError('Codex executable was not found in PATH')
+    return home, profiles, codex
+
+
+def add_profile(number, renew):
+    home, profiles, codex = profile_context()
     lockfd = os.open(profiles / '.cx-add.lock', os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     staging = None
     saved = False
     try:
         fcntl.flock(lockfd, fcntl.LOCK_EX)
-        destination = profiles / f'{number}.json'
-        if destination.exists() or destination.is_symlink() or any(profiles.glob(f'{number}-*.json')):
-            raise ValueError(f'Profile {number} already exists; nothing was overwritten')
+        existing_paths = profile_paths(profiles, number)
+        if renew:
+            if len(existing_paths) != 1:
+                raise ValueError(f'Expected exactly one saved profile for account {number}')
+            destination = existing_paths[0]
+            previous_raw, previous = read_auth(destination)
+            if identity(previous) is None:
+                raise ValueError(f'Cannot verify the identity of saved profile {number}')
+        else:
+            if existing_paths:
+                raise ValueError(f'Profile {number} already exists. Use cx-add --renew {number} to renew it.')
+            destination = profiles / f'{number}.json'
         staging = Path(tempfile.mkdtemp(prefix=f'.cx-login-{number}-', dir=home))
         environment = {**os.environ, 'CODEX_HOME': str(staging)}
         # A managed keyring policy must not alter the current session's keyring.
@@ -77,26 +116,23 @@ def add_profile(number):
             raise ValueError(f'Login did not complete (exit {result.returncode})')
         raw, data = read_auth(staging / 'auth.json')
         new_identity = identity(data)
-        if new_identity:
-            for existing in profiles.glob('*.json'):
-                try:
-                    _, previous = read_auth(existing)
-                except (OSError, ValueError):
-                    continue
-                if identity(previous) == new_identity:
-                    raise ValueError('This account and workspace are already saved in another profile')
-        # Recheck all slot variants after the interactive login.
-        if destination.exists() or destination.is_symlink() or any(profiles.glob(f'{number}-*.json')):
-            raise ValueError(f'Profile {number} appeared during login; nothing was overwritten')
-        fd = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-        try:
-            with os.fdopen(fd, 'wb') as output:
-                output.write(raw)
-                output.flush()
-                os.fsync(output.fileno())
-        except Exception:
-            destination.unlink(missing_ok=True)
-            raise
+        if new_identity is None:
+            raise ValueError('Cannot verify the identity returned by the browser login')
+        if renew and identity(previous) != new_identity:
+            raise ValueError(f'The browser login does not match saved profile {number}')
+        for existing in profiles.glob('*.json'):
+            if existing == destination or not PROFILE_NAME.fullmatch(existing.name):
+                continue
+            try:
+                _, other = read_auth(existing)
+            except (OSError, ValueError):
+                continue
+            if identity(other) == new_identity:
+                raise ValueError('This account and workspace are already saved in another profile')
+        if (profile_paths(profiles, number) != existing_paths or
+                (renew and read_auth(destination)[0] != previous_raw)):
+            raise ValueError(f'Profile {number} changed during login')
+        write_private(destination, raw, replace=renew)
         if destination.read_bytes() != raw or stat.S_IMODE(destination.stat().st_mode) != 0o600:
             raise ValueError('Saved profile verification failed; the isolated login was preserved')
         saved = True
@@ -111,16 +147,102 @@ def add_profile(number):
         os.close(lockfd)
 
 
+def last_refresh(auth):
+    value = auth.get('last_refresh')
+    try:
+        stamp = datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+    return stamp if stamp.tzinfo is not None else None
+
+
+def newer(candidate, baseline):
+    candidate_stamp = last_refresh(candidate)
+    baseline_stamp = last_refresh(baseline)
+    return candidate_stamp is not None and (baseline_stamp is None or candidate_stamp > baseline_stamp)
+
+
+def select_profile(home, profiles, number):
+    paths = profile_paths(profiles, number)
+    if len(paths) != 1:
+        raise ValueError(f'Expected exactly one saved profile for account {number}')
+    target = paths[0]
+    target_raw, target_auth = read_auth(target)
+    if identity(target_auth) is None:
+        raise ValueError(f'Cannot verify the identity of saved profile {number}')
+
+    active_path = home / 'auth.json'
+    if active_path.exists() or active_path.is_symlink():
+        active_raw, active_auth = read_auth(active_path)
+        active_identity = identity(active_auth)
+        # The marker is for display. A regular Codex login can leave it stale.
+        matches = []
+        for path in profiles.glob('*.json'):
+            match = PROFILE_NAME.fullmatch(path.name)
+            if not match:
+                continue
+            try:
+                _, saved_auth = read_auth(path)
+            except (OSError, ValueError):
+                continue
+            if active_identity is not None and identity(saved_auth) == active_identity:
+                matches.append((path, saved_auth, match[1]))
+        if len(matches) != 1:
+            raise ValueError('The active login does not match exactly one saved profile')
+        active_profile, saved_auth, active_number = matches[0]
+        if len(profile_paths(profiles, active_number)) != 1:
+            raise ValueError(f'Profile {active_number} has ambiguous filenames')
+        if active_profile == target and not newer(target_auth, active_auth):
+            target_raw = active_raw
+        if newer(active_auth, saved_auth):
+            write_private(active_profile, active_raw)
+        if target_raw != active_raw:
+            write_private(active_path, target_raw)
+    else:
+        write_private(active_path, target_raw)
+    write_private(home / 'active_account', f'{number}\n'.encode())
+
+
+def switch_profile(number, args):
+    home, profiles, codex = profile_context()
+    session = os.open(profiles / '.cx-switch.lock', os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    try:
+        try:
+            fcntl.flock(session, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError('Close the other cx-switch session before switching accounts') from None
+        lock = os.open(profiles / '.cx-add.lock', os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            select_profile(home, profiles, number)
+        finally:
+            os.close(lock)
+        print(f'Conta {number} selecionada.', flush=True)
+        os.set_inheritable(session, True)
+        os.execv(codex, [codex, '--no-daemon', *args])
+    finally:
+        os.close(session)
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    os.umask(0o077)
+    switching = Path(sys.argv[0]).name == 'cx-switch'
+    parser = argparse.ArgumentParser(description='Switch Codex profiles' if switching else 'Sign into a Codex profile')
+    if not switching:
+        parser.add_argument('--renew', action='store_true', help='renew the same login in a saved profile')
     parser.add_argument('profile', help='positive profile number')
+    if switching:
+        parser.add_argument('codex_args', nargs=argparse.REMAINDER)
     args = parser.parse_args()
     if not re.fullmatch(r'[1-9][0-9]*', args.profile):
         parser.error('profile must be a positive number')
     try:
-        return add_profile(args.profile)
-    except (OSError, ValueError, json.JSONDecodeError) as error:
-        print(f'Não foi possível salvar o perfil: {error}', file=sys.stderr)
+        if switching:
+            return switch_profile(args.profile, args.codex_args)
+        return add_profile(args.profile, args.renew)
+    except (OSError, ValueError) as error:
+        action = 'selecionar' if switching else 'salvar'
+        print(f'Não foi possível {action} o perfil: {error}', file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         print('\nLogin cancelado.', file=sys.stderr)

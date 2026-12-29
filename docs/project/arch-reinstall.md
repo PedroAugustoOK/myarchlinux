@@ -238,24 +238,21 @@ install -D -m 755 tools/cx-add ~/.local/bin/cx-add
 
 Restore the profiles from the owner's encrypted backup to
 `~/.codex/accounts/`. Existing numbered filenames work. Use one file
-per account, for example `1.json` or `1-label.json`, with mode `600`.
-The script uses `CODEX_HOME` when it is set. If the profiles are missing
-or expired, sign in again and recreate the private copies. A saved profile is
-an independent snapshot: `cx-switch` does not automatically copy subsequently
-refreshed credentials back to it. When updating a snapshot, first verify which
-account is active, protect the file with mode `600`, and preserve other profiles.
-Never commit authentication files or tokens.
+per ChatGPT login and workspace, for example `1.json` or `1-label.json`, with
+mode `600` in the private `accounts` directory. The tools use `CODEX_HOME`
+when it is set. Keep these credentials private.
 
 To register another ChatGPT account on a headless notebook, run `cx-add 2`
 from a separate SSH terminal, complete the device login in your own browser,
 then repeat with `cx-add 3` for a third account. Use a separate private browser
 session for each identity, and never paste device codes or authentication
 files into chat. The helper uses an isolated private Codex home, requests
-file-based authentication, verifies the result, refuses existing profile
-numbers and refuses a previously saved account/workspace when it can identify
-one. It does not change the active session. If login returns a credential file
-but saving fails, the helper prints the private staging directory for recovery;
-protect that directory as carefully as the final profile.
+file-based authentication and checks the login identity. For a saved profile
+that needs a new login, run `cx-add --renew 2`. In the browser, choose the same
+ChatGPT account and workspace as the original profile. The helper verifies the
+identity before updating the existing file. The renewed login takes effect
+when selected with `cx-switch 2`. If device login succeeds and the profile
+cannot be saved, keep the reported staging directory private for recovery.
 
 Device login may need to be enabled in each account's security settings or by
 the workspace administrator. See [OpenAI's authentication guide](https://learn.chatgpt.com/docs/auth#login-on-headless-devices).
@@ -263,10 +260,14 @@ The helper's temporary home uses file-based storage; admin-enforced restrictions
 can override that setting. No browser login is complete until the user performs
 it and the helper confirms the numbered profile was saved.
 
-Finish other sessions sharing the same Codex home before switching.
-Run `cx-switch 1` with `~/.local/bin` on `PATH`. The script replaces
-the active authentication file and launches Codex with `--no-daemon`.
-Arguments after the number are passed to Codex.
+Finish other CLI or IDE sessions sharing the same Codex home before switching.
+Run `cx-switch 1` with `~/.local/bin` on `PATH`. The switcher identifies the
+active login by ChatGPT account and workspace, saves any newer credentials to
+its numbered profile, then selects the requested login and launches Codex
+with `--no-daemon`. Arguments after the number are passed to Codex. If the
+current login predates the switcher, save its file-based authentication under
+an unused number with mode `600` before the first switch. The switcher stops
+when the current identity has no unique saved profile.
 
 ## Restore the Quickshell MCP
 

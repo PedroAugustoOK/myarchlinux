@@ -2,8 +2,12 @@
 
 - **Round** `cx-switch-repair`
 - **Comparison base** `9a1f567` on `main`.
-- **Status** Plan authorized.
-- **Next action** Implement the credential preservation and profile renewal paths.
+- **Status** Installed and verified with disposable profiles. Live renewal awaits the owner.
+- **Plan** `f77bde2`.
+- **Delivery** The commit containing this result.
+- **Next action** After closing the current Codex session, run `cx-switch 2`
+  to save the newer active credentials. If another profile needs a new login,
+  run `cx-add --renew 1` or `cx-add --renew 3` and complete device authorization.
 
 ## Owner instruction and authorization
 
@@ -31,6 +35,33 @@ The active marker disagreed with the identity in the live file during the
 read-only inspection. The existing workspace identifier alone was shared
 among the profiles. The existing `cx-add` comparison uses both the ChatGPT
 subject and the workspace identifier.
+
+## Result and verification
+
+`cx-switch N` preserves the shared Codex home and existing numbered filenames.
+It saves newer outgoing credentials to the verified profile and keeps an
+already active credential when the saved version is older. It serializes
+profile updates and holds a lock for the Codex session it launches. A Codex
+process started directly, or by an IDE, must still be closed before switching
+accounts. `cx-add --renew N` runs device login in a private staging directory,
+checks the identity and updates the existing profile atomically. The active
+file is updated when the renewed profile is selected.
+
+The nine tests in `python -m unittest discover -s tests -p test_cx_add.py -v`
+passed. They covered the stale marker, distinct subjects sharing a workspace
+identifier, an unknown active identity, concurrent switches, incorrect login
+identity and successful renewal of a labeled filename. Actual installed
+executables selected `2`, `1`, and `2` in a disposable `CODEX_HOME` and each
+launched Codex 0.180.0 with `--version`. The first selection retained the
+existing active file, and the saved profile persisted the newer credentials
+with mode `600`. No device login, network refresh, or switch of a real profile
+was performed. `git diff --check` passed.
+
+The deployed scripts match this checkout. The prior executables are in
+`~/.local/state/myarchlinux/cx-switch-before-9a1f567/`. If a rollback is needed,
+restore both executables from that directory with mode `755`. Use `codex`
+directly while resolving profile credentials because the prior selector can
+restore stale snapshots. [Account tools guide](arch-reinstall.md#restore-the-codex-account-switcher)
 
 ## Previous round — Diagnose the Codex account switcher
 
