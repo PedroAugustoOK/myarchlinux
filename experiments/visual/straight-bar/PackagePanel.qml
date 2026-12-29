@@ -144,10 +144,14 @@ Popup {
     }
     onReviewChanged: {
         if (review && visible) {
-            if (removing)
-                reviewBack.forceActiveFocus()
-            else
+            if (removing) {
+                Qt.callLater(() => {
+                    if (panel.visible && panel.review)
+                        (installButton.enabled ? installButton : reviewBack).forceActiveFocus()
+                })
+            } else {
                 details.forceActiveFocus()
+            }
         }
         Qt.callLater(details.resetScroll)
     }
@@ -822,7 +826,7 @@ Popup {
                                     ? qsTr("Simulação com dados de exemplo.")
                                     : panel.removing ? (panel.flatpakSource
                                         ? qsTr("O Flatpak removerá os itens abaixo e manterá os dados dos aplicativos.")
-                                        : qsTr("O pacman removerá os itens abaixo após a confirmação no terminal."))
+                                        : qsTr("O pacman removerá os itens abaixo após a autorização sudo."))
                                     : !panel.reviewRows.length
                                     ? (panel.flatpakSource ? qsTr("Os aplicativos selecionados já estão instalados.")
                                         : qsTr("Os pacotes selecionados já estão atualizados."))
@@ -920,9 +924,8 @@ Popup {
                 objectName: "packageFeedback"
                 Layout.fillWidth: true
                 text: panel.feedback || (panel.transactionBusy ? qsTr("Preparando…")
-                    : panel.review ? (panel.review.canLaunch ? (panel.removing
-                        ? (panel.compact ? qsTr("Tab escolher ação · Esc voltar")
-                            : qsTr("Tab escolher ação · PgUp/PgDn rolar · Esc voltar"))
+                    : panel.review ? (panel.review.canLaunch ? (panel.removing && !panel.compact
+                        ? qsTr("Enter confirmar · PgUp/PgDn rolar · Esc voltar")
                         : qsTr("Enter confirmar · Esc voltar")) : qsTr("Esc voltar"))
                     : panel.needsCatalogSource ? (panel.catalogBusy ? qsTr("Preparando catálogo…") : qsTr("Enter adicionar Flathub"))
                     : (panel.detailKeys || panel.recipeVisible) ? qsTr("↑/↓ rolar · Esc voltar")

@@ -55,8 +55,9 @@ class PackageInstallerTest(unittest.TestCase):
         self.assertFalse(blocked["canLaunch"])
         self.assertIn("breaks dependency", blocked["notes"])
 
-    def test_removal_checks_review_after_authentication_and_keeps_native_prompt(self):
-        plan = {"review": "original", "canLaunch": True, "notes": "", "rows": [{"name": "test-app"}]}
+    def test_removal_rechecks_after_authentication_and_executes_the_review_without_a_prompt(self):
+        plan = {"review": "original", "canLaunch": True, "notes": "",
+                "rows": [{"name": "test-app"}, {"name": "test-dependency"}]}
         with patch.object(installer, "transaction_lock", side_effect=nullcontext), \
                 patch.object(installer.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)), \
                 patch.object(installer, "run_transaction") as mutation, \
@@ -67,8 +68,8 @@ class PackageInstallerTest(unittest.TestCase):
             mutation.assert_not_called()
             installer.remove("arch", "original", ["test-app"])
             mutation.assert_called_once_with(
-                [installer.SUDO, "-n", "--", installer.PACMAN, "-Rs", "--color", "never", "--", "test-app"],
-                "remove-arch", interactive=True)
+                [installer.SUDO, "-n", "--", installer.PACMAN, "-R", "--color", "never", "--noconfirm",
+                 "--", "test-app", "test-dependency"], "remove-arch", operation="remoção")
 
     def test_cached_aur_browse_and_details_work_offline_and_keep_stale_data(self):
         catalog = installer.aur_catalog

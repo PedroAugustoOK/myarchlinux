@@ -11,9 +11,9 @@ uses Home and End to jump to the first and last available entries.
 
 Open **Super+Alt+Space → Remover → Pacotes (Arch e AUR)** or **Flatpaks**.
 Both routes use the installer's search, details, multi-selection and review.
-Use Tab or Ctrl+Space to mark entries and Enter to open the review. The
-review starts on **Voltar**. Use Tab to reach **Remover** and Enter to open
-the same centered, output-aware terminal. Escape returns to the list.
+Use Tab or Ctrl+Space to mark entries and Enter to open the review. When
+the plan is ready, **Remover** has focus. Enter confirms and opens the
+centered, output-aware terminal. Escape returns to the list.
 
 - **Arch and AUR.** The local pacman database supplies installed names,
   versions and details. Packages in the configured repositories are labeled
@@ -22,7 +22,8 @@ the same centered, output-aware terminal. Escape returns to the list.
   Pacman prepares the complete `-Rs` removal list, including dependencies
   that are eligible for removal. Required dependencies can block the
   review. The terminal checks the plan again before and after authentication.
-  Pacman shows its final list and asks for confirmation. Modified package
+  Pacman removes the reviewed package list with `-R --noconfirm` and applies
+  its native dependency checks. Modified package
   configuration files eligible for backup are kept as `.pacsave` files.
   Terminal output is recorded in `remove-arch.log` under the package log
   directory. [pacman removal options](https://man.archlinux.org/man/pacman.8.en#REMOVE_OPTIONS_(APPLY_TO_-R))
@@ -38,9 +39,9 @@ The removal flow was informed by the Omarchy 4.6.1 installation and recovery
 study supplied by the owner and checked against the Omarchy 4.6.3 source.
 Omarchy starts its multi-select picker with explicitly installed packages
 and uses one `pacman -Rns` transaction. Its launcher resolves a Flatpak
-application and invokes the Flatpak uninstaller. MyArch keeps the review
-in its own installer surface and retains the native confirmation for Arch
-removal. [Omarchy package removal](https://github.com/omacom/omarchy/blob/v4.6.3/bin/omarchy-pkg-remove) ·
+application and invokes the Flatpak uninstaller. MyArch confirms the exact
+package list in its own installer surface, then uses the terminal for
+authorization and progress. [Omarchy package removal](https://github.com/omacom/omarchy/blob/v4.6.3/bin/omarchy-pkg-remove) ·
 [Omarchy launcher removal](https://github.com/omacom/omarchy/blob/v4.6.3/bin/omarchy-remove-launcher-entry)
 
 ### Browsers

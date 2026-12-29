@@ -363,14 +363,14 @@ def print_status(message, color, stream=None):
     print(message, file=stream, flush=True)
 
 
-def run_transaction(command, source, *, interactive=False):
+def run_transaction(command, source, *, operation="instalação"):
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
     directory = state / "myarchlinux/packages"
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     log_path = directory / f"{source}.log"
     fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb", buffering=0) as log, subprocess.Popen(
-            command, stdin=None if interactive else subprocess.DEVNULL, stdout=subprocess.PIPE,
+            command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT) as child:
         pending = b""
         while chunk := child.stdout.read1(8192):
@@ -386,7 +386,6 @@ def run_transaction(command, source, *, interactive=False):
             sys.stdout.buffer.flush()
         status = child.wait()
     if status:
-        operation = "remoção" if interactive else "instalação"
         raise RequestError(f"A {operation} terminou com erro ({status}). Registro: {log_path}")
 
 
@@ -502,15 +501,15 @@ def remove(source, review, targets):
             current = removal_plan(source, targets)
             if not current["canLaunch"] or current["review"] != review:
                 raise RequestError("O plano de remoção mudou. Revise a seleção no MyArch.")
-            print_status("\nConfira a lista final e confirme a remoção no pacman.\n", ACCENT)
+            # The review already includes the recursive closure. Pass it explicitly
+            # so pacman cannot add unreviewed dependencies during the transaction.
+            names = [row["name"] for row in current["rows"]]
+            print_status("\nRemovendo os pacotes revisados…\n", ACCENT)
             color = "always" if use_color(sys.stdout) else "never"
-            run_transaction([SUDO, "-n", "--", PACMAN, "-Rs", "--color", color, "--", *targets],
-                            "remove-arch", interactive=True)
+            run_transaction([SUDO, "-n", "--", PACMAN, "-R", "--color", color, "--noconfirm", "--", *names],
+                            "remove-arch", operation="remoção")
             installed = installed_versions()
-            remaining = [row["name"] for row in plan["rows"] if row["name"] in installed]
-            if len(remaining) == len(plan["rows"]):
-                print_status("\nRemoção cancelada.", WARNING)
-                return
+            remaining = [name for name in names if name in installed]
             if remaining:
                 raise RequestError("O pacman não confirmou a remoção de: " + ", ".join(remaining))
         print_status("\nRemoção concluída", SUCCESS)

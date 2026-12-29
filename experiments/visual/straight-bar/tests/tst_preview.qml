@@ -1032,7 +1032,7 @@ TestCase {
         return test_wireless_data()
     }
 
-    function test_removal_routes_use_review_and_focus_back() {
+    function test_removal_routes_focus_the_confirmation_action() {
         const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
         compare(component.status, Component.Ready, component.errorString())
         const preview = createTemporaryObject(component, test, { width: 1000, height: 700 })
@@ -1059,16 +1059,21 @@ TestCase {
             const action = findChild(remover.contentItem, "packageInstall")
             search.text = name
             compare(remover.results.length, 1)
-            keyClick(Qt.Key_Return)
-            tryCompare(back, "activeFocus", true)
+            keyPress(Qt.Key_Return)
+            tryCompare(action, "activeFocus", true)
+            keyRelease(Qt.Key_Return)
             compare(remover.reviewRows.length, 1)
             compare(findChild(remover.contentItem, "packageReviewHeading").text, "Revisar remoção")
             keyClick(Qt.Key_Escape)
             tryCompare(search, "activeFocus", true)
             compare(search.text, name)
             keyClick(Qt.Key_Return)
+            tryCompare(action, "activeFocus", true)
+            const review = remover.review
+            remover.review = Object.assign({}, review, {canLaunch: false})
             tryCompare(back, "activeFocus", true)
-            keyClick(Qt.Key_Tab)
+            verify(!action.enabled)
+            remover.review = review
             tryCompare(action, "activeFocus", true)
             keyClick(Qt.Key_Return)
             tryCompare(search, "activeFocus", true)
