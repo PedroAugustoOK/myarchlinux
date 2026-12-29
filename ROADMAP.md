@@ -25,7 +25,7 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [Codex account switcher](docs/project/current-task.md#current-task--diagnose-the-codex-account-switcher)
+The [Codex account switcher](docs/project/current-task.md#previous-round--diagnose-the-codex-account-switcher)
 restores expired credential snapshots. The local log confirmed a rejected
 refresh. Recovery of affected saved logins is pending owner sign-in.
 

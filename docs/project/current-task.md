@@ -1,4 +1,38 @@
-# Current task — Diagnose the Codex account switcher
+# Current task — Preserve Codex credentials across account switches
+
+- **Round** `cx-switch-repair`
+- **Comparison base** `9a1f567` on `main`.
+- **Status** Plan authorized.
+- **Next action** Implement the credential preservation and profile renewal paths.
+
+## Owner instruction and authorization
+
+> como podemos arrumar?
+
+This follows the request to diagnose the broken switcher and authorizes a
+bounded repair of the existing commands. Device login requires the owner's
+browser. Live credentials are outside implementation and deployment checks.
+
+## Plan
+
+Keep `cx-switch N` and the shared Codex home. Identify the outgoing login by
+account and workspace, save its newer credentials before switching, and keep
+the newer credential when selecting the same account. An active marker can
+be stale and must never decide where credentials are written. Add
+`cx-add --renew N` to refresh an existing numbered profile through isolated
+device login. Check the new login against the saved identity before writing.
+
+Verify the two commands together with synthetic profiles, including a stale
+marker, a concurrent switch, failed renewal and old labeled filenames.
+Verify the installed command with a disposable Codex home. Publish the
+repair and record the owner's remaining sign-in steps.
+
+The active marker disagreed with the identity in the live file during the
+read-only inspection. The existing workspace identifier alone was shared
+among the profiles. The existing `cx-add` comparison uses both the ChatGPT
+subject and the workspace identifier.
+
+## Previous round — Diagnose the Codex account switcher
 
 - **Round** `cx-switch-diagnosis`
 - **Comparison base** `ad99a81` on `main`.
