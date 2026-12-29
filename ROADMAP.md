@@ -25,6 +25,11 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
+[Screen protection](docs/project/notebook-power.md#screen-saver-and-idle-settings)
+is deployed. Private Wayland verified settings, a focused idle inhibitor,
+clock dismissal after unplug and display wake under swaylock. Physical
+authentication, sleep and dock wake remain to be checked.
+
 The [central update action](docs/visual/straight-bar/installer-menu/README.md#update-the-system)
 is deployed. Package transactions share a lock and report failures per
 stage. The first full notebook upgrade remains with the owner.

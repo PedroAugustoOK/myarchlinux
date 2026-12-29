@@ -2,10 +2,10 @@
 
 - **Round** `screen-protection`
 - **Comparison base** `d360b98` on `main`.
-- **Status** Ready for review.
+- **Status** Installed and verified. Physical unlock and sleep remain open.
 - **Plan** `f1bda0a`.
-- **Delivery** The commit publishing this entry.
-- **Next action** Review the published diff, back up and install the session files.
+- **Delivery** `dd80b8a`.
+- **Next action** Resume from published `main` for the next requested round. The owner can review the clock through Energy and test authentication from the physical seat.
 
 ## Owner instruction and authorization
 
@@ -63,6 +63,44 @@ when enabled. Wake input is also enabled in the Hyprland defaults.
   stages ran in order. Hyprland reported locked before cover teardown,
   then DPMS off. Keyboard wake restored power with the session still locked.
   No host password entry or physical sleep was tested.
+
+### Review and deployment
+
+Reviewed `d360b98..dd80b8a` against the plan and repeated the private
+Wayland test with the final files. The keyboard adjustments, unplug,
+inhibitor release, saver, native lock, DPMS off and locked wake passed.
+This used a focused test client, not a specific browser or media player.
+The first layer-surface inhibitor experiment was inconclusive and
+Wayland traces showed idle events during that experiment. The focused
+application fixture verified suppression and release.
+`git diff --check` passed.
+
+The five existing runtime files matched the baseline, and both new
+paths were absent. All seven installed files matched the delivery after
+atomic per-file replacement. Hot reload reported `Deadline is not a type`
+and retained the old shell. A preflight and a bar-only restart via
+Hyprland and the installed `run_live.py` loaded the delivery cleanly.
+The session stayed unlocked. Energy opened and closed. Power reported
+monitoring active, stay awake still on, 150/300/600 and both visual
+preferences enabled. The swayidle process used the shared lock helper,
+notifications were ready, the active theme reported no error, both
+compositor wake settings were enabled and the output kept its scale.
+Physical suspend, authentication and dock wake remain owner checks.
+
+### Screen protection recovery
+
+The backup at `/var/backups/myarch-polish/screen-protection-1lvmy03g/`
+contains five originals and relative checksum manifests. Work from
+`/usr/local/share/myarchlinux/experiments/visual/` and compare the live
+files with `after.sha256` first. Preserve subsequent edits. Restore
+`straight-bar/power.py`, `PowerService.qml`, `PowerPanel.qml`, `shell.qml`
+in that directory and `hyprland/defaults/layers.lua` from the corresponding
+backup paths. Move the new `straight-bar/ScreenSaver.qml` and
+`straight-bar/IdleSettings.qml` aside once unreferenced. Keep personal
+`idle.json` and power state. Verify `before.sha256`, Hyprland configuration,
+the swayidle process, notification service and power IPC. Keep manual
+locking available during a bar restart. No startup services or PAM
+configuration were changed.
 
 ## Previous round — Update from the central menu
 

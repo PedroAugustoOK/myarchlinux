@@ -7,7 +7,9 @@ maps the design, tests and evidence.
 ## Current phase
 
 [Screen protection](docs/project/notebook-power.md#screen-saver-and-idle-settings)
-passed private saver, lock and display wake checks. Session deployment is pending.
+is installed. Energy exposes persistent idle deadlines and a saver
+preview. Private Wayland verified the themed lock, monitor hotplug and
+locked wake. Physical unlock and sleep checks remain open.
 
 The central menu [update action](docs/visual/straight-bar/installer-menu/README.md#update-the-system)
 is installed. It opens the package terminal directly for Arch, AUR,
