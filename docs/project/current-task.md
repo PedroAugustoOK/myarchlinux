@@ -1,13 +1,34 @@
-# Current task — Hibernation
+# Current task — LUKS2 and protected hibernation
+
+- **Round** `protected-resume`
+- **Comparison base** `3097232` on `main`.
+- **Status** Authorized for preparation and rehearsal. No unencrypted swap.
+- **Next action** Verify boot and recovery behavior on disposable media.
+
+## Owner instruction
+
+> vamos implementar a criptografia luks juntos
+
+This supersedes the unencrypted option below. The hibernation controls
+remain installed and gated. Do not use credentials from the conversation.
+
+## Plan
+
+1. Recheck the [ThinkPad storage boundary](../audits/2026-12-16-thinkpad-security-readiness.md#storage-boundary).
+   Confirm preferred coverage and available independent media with the owner.
+2. Rehearse LUKS2 with Btrfs, early unlock, recovery and a mapped
+   resume target on disposable storage. Keep host boot and user data
+   unchanged. Verify the actual limits of the laboratory.
+3. Document the migration, backup and rollback path for this notebook.
+   Verify external restore and rescue boot with the owner before a
+   physical cutover. Obtain specific consent for any irreversible step.
+
+## Previous round — Hibernation
 
 - **Round** `hibernation`
 - **Comparison base** `f89586f` on `main`.
 - **Plan** `ed9c7ee`. **Shell delivery** `1ea5f9e`.
-- **Status** Shell installed. Disk activation pending the storage decision.
-- **Next action** The owner decides whether to accept unencrypted swap for
-  the memory image. If approved, follow the [host preparation and recovery
-  guide](notebook-power.md#preparing-a-machine), verify a normal boot,
-  and then check a physical hibernation and resume.
+- **Status** Shell installed. Owner selected LUKS for the storage follow-up.
 
 ## Owner instructions
 
