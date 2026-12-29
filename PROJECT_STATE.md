@@ -6,6 +6,8 @@ maps the design, tests and evidence.
 
 ## Current phase
 
+The screen saver, themed lock and idle settings round is authorized.
+
 The central menu [update action](docs/visual/straight-bar/installer-menu/README.md#update-the-system)
 is installed. It opens the package terminal directly for Arch, AUR,
 Flatpak, global mise tools and the six owner palettes. Private Wayland

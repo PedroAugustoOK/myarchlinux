@@ -1,4 +1,39 @@
-# Current task — Update from the central menu
+# Current task — Screen saver, themed lock and idle controls
+
+- **Round** `screen-protection`
+- **Comparison base** `d360b98` on `main`.
+- **Status** Authorized.
+- **Next action** Implement and exercise the idle sequence in isolation.
+
+## Owner instruction and authorization
+
+> agora vamos trabalhar na nossa proteção de tela (código, funcionamento e design).
+> Como vamos fazer?
+
+> implemente tudo, leve o tempo que for
+
+This approves all three parts of the proposed design, including deployment.
+Preserve the current stay-awake choice. Keep disruptive tests off the live seat.
+
+## Plan
+
+1. Extract a responsive saver for each output. Use a dark theme-derived
+   background, large clock, accent colon, local day and date, optional
+   battery and restrained periodic movement. Respect motion preferences,
+   stop wallpaper video and suppress banners while covering the desktop.
+2. Keep authentication in swaylock. Share palette and launch behavior
+   across idle, manual, sleep and logind entry points. Hold the saver
+   through lock acquisition. Check failure handling and input dismissal.
+3. Add persistent saver, lock and monitor-off deadlines (150, 300 and
+   600 seconds), motion and battery controls plus preview to Energy.
+   Honor inhibitors and manual actions. Verify display wake and lock
+   ordering, adapter persistence, compact keyboard navigation and themes.
+4. Run isolated Qt, Python and Wayland checks, including a real private
+   locker. Review and publish. Compare and back up the installed files,
+   deploy, verify session readiness and record recovery and remaining
+   physical checks.
+
+## Previous round — Update from the central menu
 
 - **Round** `central-update`
 - **Comparison base** `8b7b3f4` on `main`.
