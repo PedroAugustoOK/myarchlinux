@@ -25,13 +25,14 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 ## Defect register
 
-The [Codex account switcher repair](docs/project/current-task.md#current-task--preserve-codex-credentials-across-account-switches)
+The [Codex account switcher repair](docs/project/current-task.md#previous-round--preserve-codex-credentials-across-account-switches)
 preserves refreshed credentials and passed disposable profile checks with the
 installed CLI. Existing invalid logins require the owner's device authorization.
 
 The [package removal menu](docs/visual/straight-bar/installer-menu/README.md#remove-installed-packages)
-is installed for Arch, foreign packages and Flatpaks. Disposable package
-stores verified the removal review, dependency handling and cancellation.
+is installed for Arch, foreign packages and Flatpaks. The review focuses
+Remove, and the terminal applies the approved list without a second
+confirmation. Disposable package stores verified dependency handling.
 
 The [window title button default](docs/project/hyprland/windows.md#title-bar-buttons)
 is applied on the notebook. GTK and Chromium-family applications were checked

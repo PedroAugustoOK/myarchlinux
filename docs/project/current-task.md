@@ -2,8 +2,10 @@
 
 - **Round** `package-removal-confirmation`
 - **Comparison base** `a2be619` on `main`.
-- **Status** Authorized.
-- **Next action** Update review focus and the pacman terminal handoff.
+- **Status** Installed and verified.
+- **Plan** `d9ec82f`.
+- **Delivery** `030a5ec`.
+- **Next action** Resume from published `main` on the next requested round.
 
 ## Owner instruction and authorization
 
@@ -27,6 +29,38 @@ Keep the Flatpak review guard and the existing terminal result and exit flow.
 Check the keyboard interaction, the exact transaction arguments and a real
 disposable pacman removal. Deploy the two runtime changes, verify the live
 review without executing a host package removal, and update recovery.
+
+## Result and verification
+
+Both removal reviews focus **Remover** when actionable. Enter confirms
+from that focus and Escape returns to the search. A blocked review focuses
+**Voltar**. The terminal still authenticates when required. After the two
+Arch plan checks, pacman runs with `-R --noconfirm` against the exact list
+in the review, including its eligible dependencies. Its native dependency
+checks and `.pacsave` handling still apply. Flatpak keeps its exact-ref
+review guard. [Package removal guide](../visual/straight-bar/installer-menu/README.md#remove-installed-packages) ·
+[pacman manual](https://man.archlinux.org/man/pacman.8.en#REMOVE_OPTIONS_(APPLY_TO_-R))
+
+- Seventeen Python package tests and six focused Qt checks passed. The
+  Qt removal test exercised both routes, Escape, the blocked state and
+  keyboard confirmation from the default focus.
+- Private Wayland confirmed focus after an asynchronous native dry-run
+  review. In a disposable pacman root, the reviewed packages were removed
+  with closed stdin. A dependency that became eligible after the final
+  review survived. Native dependency refusal and `.pacsave` were checked.
+- Both runtime files match `030a5ec`, and the installed Quickshell process
+  opened both package removal panels after reload. The notebook check
+  opened the catalogs only. `git diff --check` passed.
+
+### Removal confirmation recovery
+
+The previous `straight-bar/PackagePanel.qml` and
+`straight-bar/package_installer.py` are saved in
+`/var/backups/myarch-polish/removal-confirmation-hq5wf3pg/` with both checksum
+manifests. Compare `after.sha256` against the installed files before restoring
+the saved paths under `/usr/local/share/myarchlinux/experiments/visual/`.
+Restore the Python helper before the QML panel. Verify `before.sha256` and
+that Quickshell successfully reloads.
 
 ## Previous round — Preserve Codex credentials across account switches
 

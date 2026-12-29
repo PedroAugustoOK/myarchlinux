@@ -6,7 +6,12 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-The [Codex account switcher repair](docs/project/current-task.md) is installed.
+The [package removal review](docs/visual/straight-bar/installer-menu/README.md#remove-installed-packages)
+focuses Remove and supplies the operation's confirmation. The terminal
+applies the reviewed list after normal authentication. Private checks
+verified the focus and a noninteractive native pacman transaction.
+
+The [Codex account switcher repair](docs/project/current-task.md#previous-round--preserve-codex-credentials-across-account-switches) is installed.
 Switching preserves newer credentials for the verified account, and
 `cx-add --renew N` supports device login for an existing numbered profile.
 Disposable profiles passed with the installed CLI. Live renewal awaits the
