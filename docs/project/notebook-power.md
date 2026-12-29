@@ -169,7 +169,9 @@ its configured duration.
 
 Hibernation writes a snapshot of memory that can contain credentials.
 A screen lock and file permissions do not protect an unencrypted drive
-against offline access. Obtain the owner's storage decision first.
+against offline access. The owner selected
+[LUKS2 for the ThinkPad](../audits/2026-12-29-encrypted-resume.md).
+Keep hibernation disabled on the existing plaintext installation.
 Keep a working kernel, initramfs, recovery entry and external recovery
 option before modifying startup. Never mount or modify a hibernated
 system's filesystems from a second boot. Resume before mounting root.
@@ -186,11 +188,11 @@ The old Limine notes refer to a different machine. For this layout:
    and `btrfs inspect-internal map-swapfile -r`. Record the active
    mapping and configure persistent swap. Recheck after any recreation.
    [Btrfs swap files](https://btrfs.readthedocs.io/en/latest/Swapfile.html)
-2. In the udev image place the resume hook after block device discovery
-   and before filesystems. Verify the generated image using `lsinitcpio`.
-   Use the backing partition for `resume=` and the page offset above for
-   `resume_offset=`. Keep the original kernel and image bootable with
-   `noresume` for cold boot recovery. Avoid changing entries while a
+2. In the udev image place encrypt after block device discovery,
+   followed by resume before filesystems. Verify the generated image using `lsinitcpio`.
+   Use the unlocked LUKS mapper for `resume=` and the page offset above for
+   `resume_offset=`. Keep a tested LUKS-capable kernel and image bootable
+   with `noresume` for cold boot recovery. Avoid changing entries while a
    saved session exists. [Resume parameters](https://man.archlinux.org/man/systemd-hibernate-resume-generator.8.en)
 3. Boot normally into the prepared entry. Check the command line,
    `/sys/power/resume`, `/sys/power/resume_offset`, `swapon --show` and
