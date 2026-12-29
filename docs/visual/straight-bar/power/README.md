@@ -20,6 +20,11 @@ long stationary periods. Only the first output captures keyboard input.
 The lock uses a centered indicator on the same palette. No password
 input is collected by the saver.
 
+The [locked-idle setting](locked-idle.png) shows a keyboard adjustment
+to 15 minutes in a private session with simulated hibernation capability.
+The default is 30 minutes. [Hibernation checks](../../../project/notebook-power.md#hibernation)
+control availability in both menus.
+
 In the standalone preview, use F4 and **Pré-visualizar** for a fixed-time
 fixture. On the desktop, follow the [idle settings guide](../../../project/notebook-power.md#screen-saver-and-idle-settings).
 For regression checks use an isolated compositor. Exercise changing a

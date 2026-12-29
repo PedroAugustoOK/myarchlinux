@@ -23,7 +23,8 @@ SUPPLIES = Path("/sys/class/power_supply")
 CHARGE_HELPER = Path("/usr/local/libexec/myarch-charge")
 CHARGE_POLICY = Path("/usr/share/polkit-1/actions/org.myarchlinux.charge.policy")
 KNOWN = ("power-saver", "balanced", "performance")
-IDLE_DEFAULTS = {"saver": 150, "lock": 300, "off": 600, "motion": True, "battery": True}
+IDLE_DEFAULTS = {"saver": 150, "lock": 300, "off": 600, "lockedHibernate": 1800,
+                 "motion": True, "battery": True}
 STATE = Path(os.getenv("XDG_STATE_HOME") or Path.home()/".local/state") / "myarchlinux/power.json"
 CONFIG = Path(os.getenv("XDG_CONFIG_HOME") or Path.home()/".config") / "myarchlinux/idle.json"
 
@@ -51,7 +52,7 @@ def idle_settings(config):
 
 
 def change_idle(action):
-    match = re.fullmatch(r"idle:(saver|lock|off|motion|battery):([0-9]{1,5})", action)
+    match = re.fullmatch(r"idle:(saver|lock|off|lockedHibernate|motion|battery):([0-9]{1,5})", action)
     if not match or CONFIG.is_symlink():
         raise ValueError()
     key, value = match[1], int(match[2])
@@ -349,12 +350,12 @@ class Service:
         if action == "awake":
             self.state["awake"] = data["awake"] = not data["awake"]
         try:
-            for key, method in (("suspend", self.login.CanSuspend), ("hibernate", self.login.CanHibernate)):
-                data[key] = method(timeout=2) in ("yes", "challenge") and bool(shutil.which("swaylock"))
-            if not resume_ready():
-                data["hibernate"] = False
+            data["suspend"] = self.login.CanSuspend(timeout=2) in ("yes", "challenge") and bool(shutil.which("swaylock"))
         except (OSError, dbus.DBusException):
-            data.update(suspend=False, hibernate=False)
+            data["suspend"] = False
+        data["hibernateReason"] = hibernate_reason(self.login)
+        data["hibernate"] = not data["hibernateReason"]
+        data["locked"] = bool(data["hibernate"] and data["lockedHibernate"] and session_locked())
         try:
             status, device = battery(self.bus)
             data.update(status)
@@ -456,26 +457,76 @@ def update_lid(closed):
 
 
 def resume_ready():
-    return (read(CONFIG).get("hibernate") is True
-            and "disk" in Path("/sys/power/state").read_text().split()
-            and Path("/sys/power/resume").read_text().strip() != "0:0"
-            and any("zram" not in row for row in Path("/proc/swaps").read_text().splitlines()[1:]))
+    """Require early resume and a matching kind of active swap. Logind checks the mapping."""
+    try:
+        args = Path("/proc/cmdline").read_text().split()
+        device = Path("/sys/power/resume").read_text().strip()
+        offset = int(Path("/sys/power/resume_offset").read_text())
+        if ("noresume" in args or "disk" not in Path("/sys/power/state").read_text().split()
+                or not re.fullmatch(r"[0-9]+:[0-9]+", device) or device == "0:0"
+                or not any(arg.startswith("resume=") for arg in args)):
+            return False
+        for line in Path("/proc/swaps").read_text().splitlines()[1:]:
+            name, kind, size, used, _ = line.split()
+            if name.startswith("/dev/zram") or int(size) <= int(used):
+                continue
+            if kind == "file" and offset > 0 and f"resume_offset={offset}" in args:
+                return True
+            if kind == "partition" and offset == 0:
+                number = os.stat(name).st_rdev
+                if device == f"{os.major(number)}:{os.minor(number)}":
+                    return True
+    except (OSError, ValueError):
+        pass
+    return False
+
+
+def hibernate_reason(login=None):
+    if read(CONFIG).get("hibernate") is not True:
+        return "Hibernação indisponível · configure a retomada em disco"
+    if not resume_ready():
+        return "Retomada indisponível · verifique a inicialização e a swap"
+    if not Path("/usr/lib/modules", os.uname().release, "vmlinuz").is_file():
+        return "Kernel atualizado · reinicie antes de hibernar"
+    if not shutil.which("swaylock"):
+        return "Bloqueio de tela indisponível"
+    try:
+        if login is None:
+            obj = dbus.SystemBus().get_object(LOGIN, "/org/freedesktop/login1")
+            login = dbus.Interface(obj, LOGIN + ".Manager")
+        if login.CanHibernate(timeout=2) == "yes":
+            return ""
+    except dbus.DBusException:
+        pass
+    return "Hibernação indisponível no momento · verifique o logind"
 
 
 def session_action(action):
     if action in ("display-off", "display-on"):
         return display_power(action)
-    if action == "hibernate" and not resume_ready():
-        notify("Hibernação indisponível · verifique a retomada")
-        return 1
+    automatic = action == "hibernate-idle"
+    if automatic:
+        if not idle_settings(read(CONFIG))["lockedHibernate"] or read(STATE).get("awake"):
+            return 1
+        action = "hibernate"
+    if action == "hibernate":
+        reason = hibernate_reason()
+        if reason:
+            notify(reason)
+            return 1
     if action not in ("lock", "suspend", "hibernate"):
         return 1
     # -f returns only once swaylock has acquired the Wayland lock.
-    if not session_locked() and subprocess.run(lock_command()).returncode:
+    if not automatic and not session_locked() and subprocess.run(lock_command()).returncode:
         notify("Não foi possível confirmar o bloqueio")
         return 1
     if action != "lock":
-        result = subprocess.call(["systemctl", action])
+        command = ["systemctl", action]
+        if action == "hibernate":
+            if not session_locked():
+                return 1
+            command = ["systemctl", "--no-ask-password", "--check-inhibitors=yes", action]
+        result = subprocess.call(command)
         if result:
             notify("Operação de energia recusada")
         return result

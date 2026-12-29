@@ -41,23 +41,24 @@ class NotebookPower(unittest.TestCase):
         self.assertFalse(power.charging_once({"once": "upower:BAT0"}, {}))
 
     def test_idle_preferences_keep_other_settings_and_enforce_order(self):
-        self.assertEqual(power.idle_settings({}), dict(saver=150, lock=300, off=600, motion=True, battery=True))
+        self.assertEqual(power.idle_settings({}), dict(saver=150, lock=300, off=600, lockedHibernate=1800, motion=True, battery=True))
         self.assertEqual(power.idle_settings({"lock": 90})["saver"], 0)
         self.assertEqual(power.idle_settings({"lock": 900})["off"], 0)
         self.assertEqual(power.idle_settings({"lock": False, "motion": 1, "off": -1}), power.IDLE_DEFAULTS)
         with tempfile.TemporaryDirectory() as tmp, patch.object(power, "CONFIG", Path(tmp)/"idle.json"):
             power.CONFIG.write_text('{"hibernate": true, "custom": 7}')
-            for action in ("idle:motion:0", "idle:battery:0", "idle:saver:180", "idle:off:900", "idle:lock:450"):
+            for action in ("idle:motion:0", "idle:battery:0", "idle:saver:180", "idle:off:900", "idle:lock:450",
+                           "idle:lockedHibernate:300"):
                 power.change_idle(action)
             snapshot = power.CONFIG.read_bytes()
             self.assertEqual(json.loads(snapshot), dict(hibernate=True, custom=7, motion=False, battery=False,
-                                                       saver=180, lock=450, off=900))
+                                                       saver=180, lock=450, off=900, lockedHibernate=300))
             for action in ("idle:saver:450", "idle:lock:150", "idle:lock:900", "idle:off:99999",
-                           "idle:motion:2", "idle:hibernate:0", "idle:lock:-1"):
+                           "idle:motion:2", "idle:lockedHibernate:99999", "idle:hibernate:0", "idle:lock:-1"):
                 with self.assertRaises(ValueError):
                     power.change_idle(action)
                 self.assertEqual(power.CONFIG.read_bytes(), snapshot)
-            for key in ("off", "lock", "saver"):
+            for key in ("off", "lock", "saver", "lockedHibernate"):
                 power.change_idle(f"idle:{key}:0")
                 self.assertEqual(power.read(power.CONFIG)[key], 0)
             power.CONFIG.write_text("{")
@@ -106,6 +107,71 @@ class NotebookPower(unittest.TestCase):
             self.assertNotEqual(power.session_action("hibernate"), 0)
             lock.assert_not_called()
             sleep.assert_not_called()
+
+    def test_resume_requires_boot_target_and_active_swap(self):
+        files = {"/sys/power/state": "mem disk", "/sys/power/resume": "8:1",
+                 "/sys/power/resume_offset": "42", "/proc/cmdline": "resume=/dev/sda1 resume_offset=42",
+                 "/proc/swaps": "header\n/dev/zram0 partition 100 0 100\n/swap/file file 500 0 10"}
+        with patch.object(Path, "read_text", lambda path: files[str(path)]):
+            self.assertTrue(power.resume_ready())
+            for key, bad in (("/sys/power/state", "mem"), ("/sys/power/resume", "0:0"),
+                             ("/sys/power/resume_offset", "40"), ("/sys/power/resume_offset", "bad"),
+                             ("/proc/cmdline", files["/proc/cmdline"] + " noresume"),
+                             ("/proc/swaps", "header\n/dev/zram0 partition 100 0 100"),
+                             ("/proc/swaps", "header\n/swap/file file 500 500 10")):
+                with patch.dict(files, {key: bad}):
+                    self.assertFalse(power.resume_ready(), key)
+            files.update({"/sys/power/resume_offset": "0", "/proc/cmdline": "resume=/dev/sda1",
+                          "/proc/swaps": "header\n/dev/sda1 partition 100 0 10"})
+            with patch.object(power.os, "stat") as stat:
+                stat.return_value.st_rdev = power.os.makedev(8, 1)
+                self.assertTrue(power.resume_ready())
+                stat.return_value.st_rdev = power.os.makedev(8, 2)
+                self.assertFalse(power.resume_ready())
+
+    def test_hibernate_capability_needs_noninteractive_permission(self):
+        login = Mock()
+        with patch.object(power, "read", return_value={"hibernate": True}), \
+                patch.object(power, "resume_ready", return_value=True), \
+                patch.object(power.shutil, "which", return_value="swaylock"), \
+                patch.object(Path, "is_file", return_value=True) as kernel:
+            for response in ("no", "na", "challenge"):
+                login.CanHibernate.return_value = response
+                self.assertTrue(power.hibernate_reason(login))
+            login.CanHibernate.return_value = "yes"
+            self.assertEqual(power.hibernate_reason(login), "")
+            kernel.return_value = False
+            self.assertTrue(power.hibernate_reason(login))
+
+    def test_hibernate_requires_confirmed_lock_and_never_relocks_on_timeout(self):
+        config, state = {}, {}
+        with patch.object(power, "read", side_effect=lambda path: state if path == power.STATE else config), \
+                patch.object(power, "hibernate_reason", return_value=""), patch.object(power, "notify"), \
+                patch.object(power, "session_locked", return_value=False) as locked, \
+                patch.object(power.subprocess, "run") as lock, patch.object(power.subprocess, "call", return_value=0) as sleep:
+            self.assertEqual(power.session_action("hibernate-idle"), 1)
+            lock.assert_not_called()
+            locked.return_value = True
+            config["lockedHibernate"] = 0
+            self.assertEqual(power.session_action("hibernate-idle"), 1)
+            config["lockedHibernate"] = 1800
+            state["awake"] = True
+            self.assertEqual(power.session_action("hibernate-idle"), 1)
+            state.clear()
+            sleep.assert_not_called()
+            self.assertEqual(power.session_action("hibernate-idle"), 0)
+            lock.assert_not_called()
+            sleep.assert_called_once_with(["systemctl", "--no-ask-password", "--check-inhibitors=yes", "hibernate"])
+            sleep.reset_mock()
+            locked.return_value = False
+            lock.return_value.returncode = 1
+            self.assertEqual(power.session_action("hibernate"), 1)
+            lock.return_value.returncode = 0
+            self.assertEqual(power.session_action("hibernate"), 1)
+            sleep.assert_not_called()
+            locked.side_effect = [False, True]
+            self.assertEqual(power.session_action("hibernate"), 0)
+            sleep.assert_called_once()
 
     def test_limit_reading_distinguishes_zero_rate_from_charging(self):
         bus = Mock()

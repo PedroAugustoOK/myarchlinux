@@ -35,7 +35,7 @@ live implementation are marked **Em breve** and cannot be activated. The
 fixture preview can expose simulated installer surfaces; these are not live
 package management. The System submenu now opens the saver, requests a lock and
 offers sleep according to [session capabilities](../../project/notebook-power.md).
-Disk hibernation remains disabled. Logout, restart and poweroff open the
+Both menus enable [hibernation](../../project/notebook-power.md#hibernation) when the adapter confirms resume support. Logout, restart and poweroff open the
 session menu with the requested action selected for confirmation.
 
 **Super+Escape** opens the session menu directly. Up and Down select an action;

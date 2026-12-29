@@ -69,7 +69,7 @@ Start the live bar from the graphical seat. Check `power status` for `chargeMini
   session menu opens with **Super+Escape** and confirms logout, restart and
   poweroff; see the [menu guide](../visual/straight-bar/central-menu.md).
   Moving the pointer or pressing a key dismisses the clock overlay. Only
-  swaylock authenticates. Idle deadlines start at the last activity.
+  swaylock authenticates. The hibernation deadline starts on the locked screen.
 - Application dependencies include python-dbus, python-gobject, UPower,
   swayidle, swaylock, PAM, logind, libnotify and the existing shell and
   brightness controls. Keyboard illumination uses UPower where available.
@@ -100,6 +100,7 @@ dismiss it before lock. After lock, authenticate with swaylock.
 | Ativar após | 2 min 30 s | Cover all outputs with a clock, local weekday and date. |
 | Bloquear após | 5 min | Request a lock and keep the cover until acquisition completes. |
 | Apagar telas após | 10 min | Turn displays off with Hyprland DPMS. Mouse movement or a key wakes them. |
+| Hibernar após bloqueio | 30 min | Count idle time while locked on a resume-capable system. |
 | Mover relógio | On | Move the clock every 45 seconds when global animations are enabled. |
 | Exibir bateria | On | Show the percentage when a battery is present. |
 
@@ -115,7 +116,7 @@ The optional `${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/idle.json` uses
 seconds (0 through 86400) and two booleans. Example defaults follow.
 
 ```json
-{"saver":150,"lock":300,"off":600,"motion":true,"battery":true}
+{"saver":150,"lock":300,"off":600,"lockedHibernate":1800,"motion":true,"battery":true}
 ```
 
 Panel changes apply immediately and preserve other keys, including the
@@ -124,7 +125,7 @@ Wayland idle notifications respect compositor inhibitors. When it can own
 the ScreenSaver D-Bus name, the adapter also honors Inhibit and UnInhibit
 and releases cookies for disconnected clients. Applications must request
 inhibition for playback or presentations. **Super+Ctrl+I** is the manual
-override. It pauses all three automatic stages. Manual lock and the sleep
+override. It pauses all automatic stages. Manual lock and the sleep
 guard remain available.
 
 `PowerService.qml` owns one Wayland deadline per enabled stage and one
@@ -137,21 +138,74 @@ wake input even if Quickshell restarts.
 [Hyprland dispatchers](https://wiki.hypr.land/0.57.0/configuring/core/dispatchers/) ·
 [swaylock manual](https://man.archlinux.org/man/swaylock.1.en)
 
-## Deferred hibernation
+## Hibernation
 
-The owner chose to leave disk hibernation off. The inspected system has only
-zram, unencrypted Btrfs, Limine and a udev mkinitcpio configuration without
-resume. Kernel disk support alone is insufficient. The UI and helper require
-explicit opt-in, persistent swap and a configured resume device. The menu also
-checks logind. Do not enable the flag on this installation.
+On prepared systems select **Super+Escape → Hibernar** or **Sistema →
+Hibernar**. The adapter checks capability again, obtains the lock if
+needed and checks the compositor immediately before requesting sleep.
+It uses noninteractive systemctl with inhibitor checks enabled.
+If the request fails, the screen stays locked. Sign back in to check
+the notification and the system journal.
 
-For a future authorized round, review encryption and recovery media, verify
-the actual boot entry, reserve sufficient disk space, validate the Btrfs
-swapfile mapping and resume offset, retain a known working initramfs and boot
-entry, and validate a cold boot before attempting a saved-session resume.
-Recheck the [Arch sleep guide](https://wiki.archlinux.org/title/Power_management/Suspend_and_hibernate)
-against the installed versions. Verify authentication, the original session,
-displays, network and audio after wake.
+In **Super+Ctrl+P → Proteção de tela**, set **Hibernar após bloqueio**.
+The interval is independent of display power. With default times, the
+session locks after five idle minutes, the displays turn off after ten,
+and hibernation follows around minute 35. With a manual lock the same
+30-minute interval begins at lock. Activity on the lock screen resets
+the interval. **Nunca** disables automatic hibernation only. The timer
+requires an awake computer and a running shell. Closing the lid still
+follows logind policy. Time spent suspended has no scheduled wake alarm.
+
+The shell registers a separate Wayland idle monitor after it observes a
+locked session. It refreshes immediately after its own lock requests and
+on regular adapter updates (every 30 seconds for an external lock without
+other events). The helper checks the lock again and cancels an obsolete
+timeout without relocking the desktop. One idle event issues at most one
+request. Inspect `hibernateReason`, `lockedHibernate` and `hibernateArmed`
+in the `power status` IPC response. A paused or unavailable timer retains
+its configured duration.
+
+### Preparing a machine
+
+Hibernation writes a snapshot of memory that can contain credentials.
+A screen lock and file permissions do not protect an unencrypted drive
+against offline access. Obtain the owner's storage decision first.
+Keep a working kernel, initramfs, recovery entry and external recovery
+option before modifying startup. Never mount or modify a hibernated
+system's filesystems from a second boot. Resume before mounting root.
+[Linux kernel sleep warnings](https://docs.kernel.org/power/swsusp.html)
+
+The ThinkPad inspected at `f89586f` uses systemd-boot, a single-device
+unencrypted Btrfs root, a udev mkinitcpio image and only 4 GiB of zram.
+The old Limine notes refer to a different machine. For this layout:
+
+1. Keep zram first. Reserve a lower-priority, mode 0600 swap file in a
+   dedicated subvolume excluded from snapshots. For this host the plan
+   reserves 32 GiB. Verify available space, the single data profile and
+   the impact on scrub and balance. Use `btrfs filesystem mkswapfile`
+   and `btrfs inspect-internal map-swapfile -r`. Record the active
+   mapping and configure persistent swap. Recheck after any recreation.
+   [Btrfs swap files](https://btrfs.readthedocs.io/en/latest/Swapfile.html)
+2. In the udev image place the resume hook after block device discovery
+   and before filesystems. Verify the generated image using `lsinitcpio`.
+   Use the backing partition for `resume=` and the page offset above for
+   `resume_offset=`. Keep the original kernel and image bootable with
+   `noresume` for cold boot recovery. Avoid changing entries while a
+   saved session exists. [Resume parameters](https://man.archlinux.org/man/systemd-hibernate-resume-generator.8.en)
+3. Boot normally into the prepared entry. Check the command line,
+   `/sys/power/resume`, `/sys/power/resume_offset`, `swapon --show` and
+   logind's `CanHibernate`. Explicitly opt in with `"hibernate": true`
+   in the existing idle JSON. This adapter targets an explicit resume
+   device. It checks the active swap kind and delegates swap file mapping
+   and memory checks to logind. An EFI-only setup is outside this path.
+   A missing Arch kernel image under the running modules directory also
+   disables hibernation until the current kernel is booted.
+4. Save work first. Verify one manual cycle from the physical seat,
+   including the password prompt, original applications, displays, audio
+   and network. Then check automatic hibernation. To roll back, disable
+   the opt-in, ensure a normal running session with sufficient memory,
+   deactivate only the added swap, restore the saved startup configuration
+   and fstab, and verify a cold boot before retiring recovery files.
 
 ## Recovery
 

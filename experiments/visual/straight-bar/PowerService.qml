@@ -42,6 +42,7 @@ Scope {
     Process {
         id: operation
         onExited: (code, status) => {
+            if (adapter.running) adapter.write("refresh\n")
             // swaylock -f returns after acquiring the lock. Until then keep the cover.
             if (code === 0 && status === 0)
                 service.showing = false
@@ -103,6 +104,16 @@ Scope {
         id: offMonitor
         seconds: service.info.off ?? 0
     }
+    // Register a fresh Wayland deadline only after Hyprland confirms the lock.
+    Deadline {
+        id: hibernateMonitor
+        seconds: service.info.hibernate && service.info.locked ? service.info.lockedHibernate : 0
+        onIdleChanged: {
+            if (!idle || !service.automatic || !service.info.locked || operation.running) return
+            operation.command = ["/usr/bin/python3", service.helper, "hibernate-idle"]
+            operation.running = true
+        }
+    }
     // Serialize opposite requests if the user wakes the display during dispatch.
     onDisplaysIdleChanged: display.apply()
     Process {
@@ -129,6 +140,8 @@ Scope {
                 end: service.info.end, chargeMinimum: service.info.chargeMinimum, once: service.info.once,
                 awake: service.info.awake, saver: service.info.saver, lock: service.info.lock,
                 off: service.info.off, motion: service.info.motion, battery: service.info.battery,
+                lockedHibernate: service.info.lockedHibernate, hibernateReason: service.info.hibernateReason,
+                hibernateArmed: hibernateMonitor.instances.length > 0,
                 showing: service.showing, displaysIdle: service.displaysIdle,
                 inhibited: service.info.inhibited, actions: service.actions, error: service.info.error})
         }

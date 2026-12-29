@@ -76,7 +76,9 @@ ColumnLayout {
             : field === "lock" ? (settings.info.saver || 0) : 0
         readonly property int upper: field === "saver" ? (settings.info.lock || settings.info.off || 86401)
             : field === "lock" ? (settings.info.off || 86401) : 86401
-        readonly property var choices: timer
+        readonly property var choices: field === "lockedHibernate"
+            ? [0, 300, 600, 900, 1800, 2700, 3600, 7200, 14400]
+            : timer
             ? [0, 30, 60, 90, 120, 150, 180, 240, 300, 450, 600, 900, 1200, 1800, 2700, 3600, 7200, 14400]
                 .filter(t => t === 0 || (t > lower && t < upper)) : []
         readonly property int previous: choices.filter(t => t < value).pop() ?? -1
@@ -148,6 +150,18 @@ ColumnLayout {
     Setting { field: "saver"; timer: true; text: qsTr("Ativar após") }
     Setting { field: "lock"; timer: true; text: qsTr("Bloquear após") }
     Setting { field: "off"; timer: true; text: qsTr("Apagar telas após") }
+    Setting { field: "lockedHibernate"; timer: true; text: qsTr("Hibernar após bloqueio") }
+    Text {
+        Layout.fillWidth: true
+        Layout.leftMargin: 8
+        Layout.bottomMargin: 4
+        visible: !!settings.info.lockedHibernate
+        color: DesktopTheme.colors.muted
+        font.family: settings.fontFamily
+        font.pixelSize: ShellStyle.captionSize
+        wrapMode: Text.Wrap
+        text: settings.info.hibernateReason || qsTr("Conta só o tempo ocioso na tela bloqueada.")
+    }
     Setting { field: "motion"; text: qsTr("Mover relógio") }
     Setting { field: "battery"; text: qsTr("Exibir bateria"); visible: settings.info.percent !== undefined }
 

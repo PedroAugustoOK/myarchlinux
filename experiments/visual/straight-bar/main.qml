@@ -17,7 +17,7 @@ Window {
     property int sampleBrightness: 58
     property bool samplePowerDesktop: false
     property var samplePower: ({
-        saver: 150, lock: 300, off: 600, motion: true, battery: true,
+        saver: 150, lock: 300, off: 600, lockedHibernate: 1800, motion: true, battery: true,
         percent: 72, state: 1, source: "ac", seconds: 8040, limit: true, end: 80, chargeMinimum: 30,
         profile: "balanced", profiles: ["power-saver", "balanced", "performance"],
         health: 97, history: [{value: 70}, {value: 71}, {value: 72}]
