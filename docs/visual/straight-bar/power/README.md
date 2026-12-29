@@ -6,6 +6,29 @@ The main panel fits its visible controls. A short output keeps the header
 and battery summary visible while the lower controls scroll. The fixed
 charge preset displays a rail only when it has an active threshold.
 
+## Screen protection
+
+[Idle controls](idle-settings.png) · [Clock](saver.png) · [Locked session](swaylock.png)
+
+Captured in private Hyprland at 1280 × 720 with Oráculo dark, simulated
+power readings and real swaylock. The settings capture shows the default
+deadlines with stay awake enabled. The saver centers a local date and
+minute clock in IBM Plex Mono on each output. Accent punctuation and the
+optional battery share the theme color. Light themes keep a dark backdrop
+with lightened accents. With motion enabled, short moves alternate with
+long stationary periods. Only the first output captures keyboard input.
+The lock uses a centered indicator on the same palette. No password
+input is collected by the saver.
+
+In the standalone preview, use F4 and **Pré-visualizar** for a fixed-time
+fixture. On the desktop, follow the [idle settings guide](../../../project/notebook-power.md#screen-saver-and-idle-settings).
+For regression checks use an isolated compositor. Exercise changing a
+deadline, dismissing the preview after removing a second output, a focused
+Wayland inhibitor and its release, then lock and wake. Use disposable
+2, 4 and 6 second deadlines and stop the private compositor after checking
+that wake leaves the lock active. Keep the host D-Bus and Wayland sockets
+outside the test environment.
+
 ## Power panel refinement
 
 Run `./experiments/visual/straight-bar/run.sh`. Press `F4` for Energy and

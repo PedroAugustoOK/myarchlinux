@@ -70,11 +70,6 @@ Start the live bar from the graphical seat. Check `power status` for `chargeMini
   poweroff; see the [menu guide](../visual/straight-bar/central-menu.md).
   Moving the pointer or pressing a key dismisses the clock overlay. Only
   swaylock authenticates. Idle deadlines start at the last activity.
-- The optional `~/.config/myarchlinux/idle.json` accepts
-  `{"saver":150,"lock":300}` in seconds. Zero disables that timer.
-  Changes are read at the next adapter refresh. The Wayland monitors respect
-  inhibitors. The adapter handles ScreenSaver Inhibit and UnInhibit when its
-  D-Bus name is free and releases cookies when clients disappear.
 - Application dependencies include python-dbus, python-gobject, UPower,
   swayidle, swaylock, PAM, logind, libnotify and the existing shell and
   brightness controls. Keyboard illumination uses UPower where available.
@@ -89,6 +84,58 @@ Start the live bar from the graphical seat. Check `power status` for `chargeMini
   display active, the adapter withdraws the internal panel. Reopening or
   undocking reloads the saved monitor configuration if MyArch withdrew it.
   This can reset unsaved compositor settings.
+
+### Screen saver and idle settings
+
+Open **Super+Ctrl+P → Proteção de tela**. The section is inside the
+scrolling energy panel. Use Tab to reach the rows, Up and Down to move
+between them and Left and Right or the chevrons to adjust a time.
+Space or Enter toggles a switch. **Pré-visualizar** starts the real saver
+even during stay awake. Press a key, click, scroll or move the pointer to
+dismiss it before lock. After lock, authenticate with swaylock.
+[Screen captures and design](../visual/straight-bar/power/README.md#screen-protection)
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| Ativar após | 2 min 30 s | Cover all outputs with a clock, local weekday and date. |
+| Bloquear após | 5 min | Request a lock and keep the cover until acquisition completes. |
+| Apagar telas após | 10 min | Turn displays off with Hyprland DPMS. Mouse movement or a key wakes them. |
+| Mover relógio | On | Move the clock every 45 seconds when global animations are enabled. |
+| Exibir bateria | On | Show the percentage when a battery is present. |
+
+Deadlines are measured from activity. **Nunca** disables only the selected
+stage. **Bloquear após → Nunca** allows the displays to turn off without
+locking. When automatic locking is enabled, the display-off helper first
+checks the compositor lock. The controls constrain active deadlines to
+saver, lock, then off. To extend an earlier time, extend the later deadline
+first. The adapter preserves an existing lock deadline by disabling
+conflicting saver or display deadlines.
+
+The optional `${XDG_CONFIG_HOME:-$HOME/.config}/myarchlinux/idle.json` uses
+seconds (0 through 86400) and two booleans. Example defaults follow.
+
+```json
+{"saver":150,"lock":300,"off":600,"motion":true,"battery":true}
+```
+
+Panel changes apply immediately and preserve other keys, including the
+hibernate opt-in. Manual edits are read on the next adapter refresh.
+Wayland idle notifications respect compositor inhibitors. When it can own
+the ScreenSaver D-Bus name, the adapter also honors Inhibit and UnInhibit
+and releases cookies for disconnected clients. Applications must request
+inhibition for playback or presentations. **Super+Ctrl+I** is the manual
+override. It pauses all three automatic stages. Manual lock and the sleep
+guard remain available.
+
+`PowerService.qml` owns one Wayland deadline per enabled stage and one
+`ScreenSaver.qml` per screen. The first output takes exclusive keyboard
+focus. Wallpaper video and notification banners pause while covered.
+The shortcut, menus, idle action and swayidle sleep guard use the same
+`power.py lock` path and validated `theme-colors.json` palette. Swaylock
+retains password handling. The display defaults in `layers.lua` enable
+wake input even if Quickshell restarts.
+[Hyprland dispatchers](https://wiki.hypr.land/0.57.0/configuring/core/dispatchers/) ·
+[swaylock manual](https://man.archlinux.org/man/swaylock.1.en)
 
 ## Deferred hibernation
 

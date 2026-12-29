@@ -647,7 +647,7 @@ ShellRoot {
             required property ShellScreen modelData
             readonly property url displayedSource: artwork.displayedSource
             readonly property var videoLoader: artwork.videoLoader ?? wallpaperVideo
-            readonly property bool suspendVideo: !modelData || powerService.showing
+            readonly property bool suspendVideo: !modelData || powerService.covering
                 || !!shell.wallpaperFullscreenOutputs[modelData.name]
             readonly property bool intro: !!modelData && !!shell.wallpaperIntroOutputs[modelData.name]
             readonly property url companionSource: shell.usingWallpaperFallback || WallpaperMedia.isVideo(shell.desktopWallpaper)
@@ -1446,7 +1446,8 @@ ShellRoot {
             PanelWindow {
                 id: notificationBannerWindow
                 screen: barWindow.screen
-                visible: (lowBattery.running || (!!notificationBackend.item?.banner && !notifications.visible))
+                visible: !powerService.covering
+                    && (lowBattery.running || (!!notificationBackend.item?.banner && !notifications.visible))
                     && barWindow.screen?.name === shell.availableNotificationOutput
                 onVisibleChanged: if (!visible && barWindow.screen?.name === shell.availableNotificationOutput)
                     notificationBackend.item?.setBannerHovered(false)
@@ -2249,7 +2250,12 @@ ShellRoot {
                     dataSource: powerService.info
                     fontFamily: bar.barTextFamily
                     iconFamily: bar.iconFamily
-                    onRequested: action => powerService.request(action)
+                    onRequested: action => {
+                        if (action === "screensaver") {
+                            energy.closePanel()
+                            Qt.callLater(() => powerService.request("screensaver"))
+                        } else powerService.request(action)
+                    }
                 }
             }
 

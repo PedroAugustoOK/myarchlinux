@@ -1,5 +1,6 @@
 """Power policy checks with no live D-Bus connection or session changes."""
 import importlib.util
+import json
 from pathlib import Path
 import runpy
 import tempfile
@@ -39,7 +40,57 @@ class NotebookPower(unittest.TestCase):
         self.assertTrue(power.automatic({"once": "upower:BAT0"}, data)[1])
         self.assertFalse(power.charging_once({"once": "upower:BAT0"}, {}))
 
-    def test_failed_lock_prevents_sleep(self):
+    def test_idle_preferences_keep_other_settings_and_enforce_order(self):
+        self.assertEqual(power.idle_settings({}), dict(saver=150, lock=300, off=600, motion=True, battery=True))
+        self.assertEqual(power.idle_settings({"lock": 90})["saver"], 0)
+        self.assertEqual(power.idle_settings({"lock": 900})["off"], 0)
+        self.assertEqual(power.idle_settings({"lock": False, "motion": 1, "off": -1}), power.IDLE_DEFAULTS)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(power, "CONFIG", Path(tmp)/"idle.json"):
+            power.CONFIG.write_text('{"hibernate": true, "custom": 7}')
+            for action in ("idle:motion:0", "idle:battery:0", "idle:saver:180", "idle:off:900", "idle:lock:450"):
+                power.change_idle(action)
+            snapshot = power.CONFIG.read_bytes()
+            self.assertEqual(json.loads(snapshot), dict(hibernate=True, custom=7, motion=False, battery=False,
+                                                       saver=180, lock=450, off=900))
+            for action in ("idle:saver:450", "idle:lock:150", "idle:lock:900", "idle:off:99999",
+                           "idle:motion:2", "idle:hibernate:0", "idle:lock:-1"):
+                with self.assertRaises(ValueError):
+                    power.change_idle(action)
+                self.assertEqual(power.CONFIG.read_bytes(), snapshot)
+            for key in ("off", "lock", "saver"):
+                power.change_idle(f"idle:{key}:0")
+                self.assertEqual(power.read(power.CONFIG)[key], 0)
+            power.CONFIG.write_text("{")
+            with self.assertRaises(ValueError):
+                power.change_idle("idle:saver:60")
+            self.assertEqual(power.CONFIG.read_text(), "{")
+
+    def test_themed_lock_falls_back_on_invalid_colors(self):
+        for mode in ("light", "dark"):
+            theme = {"mode": mode, "colors": {"accent": "#123456", "frame": "#102030", "error": "bad"}}
+            with patch.object(power, "read", return_value=theme):
+                args = power.lock_command()
+                self.assertIn("-f", args)
+                self.assertEqual(args[args.index("--ring-wrong-color")+1], "ee8787")
+                self.assertEqual(args[args.index("--ring-color")+1], "123456" if mode == "dark" else "71859a")
+
+    def test_display_wake_and_lock_gate(self):
+        with patch.object(power, "read", return_value={}) as config, \
+                patch.object(power, "session_locked", return_value=False) as locked, \
+                patch.object(power.subprocess, "check_output", return_value=b"ok\n") as dispatch:
+            self.assertEqual(power.session_action("display-off"), 1)
+            dispatch.assert_not_called()
+            self.assertEqual(power.session_action("display-on"), 0)
+            self.assertIn('"enable"', dispatch.call_args.args[0][-1])
+            locked.return_value = True
+            self.assertEqual(power.session_action("display-off"), 0)
+            self.assertIn('"disable"', dispatch.call_args.args[0][-1])
+            config.return_value = {"lock": 0}
+            locked.return_value = False
+            self.assertEqual(power.session_action("display-off"), 0)
+
+    @patch.object(power, "session_locked", return_value=False)
+    def test_failed_lock_prevents_sleep(self, locked):
         with patch.object(power, "notify"), patch.object(power.subprocess, "run") as lock, \
                 patch.object(power.subprocess, "call") as sleep:
             lock.return_value.returncode = 1

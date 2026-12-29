@@ -17,6 +17,7 @@ Window {
     property int sampleBrightness: 58
     property bool samplePowerDesktop: false
     property var samplePower: ({
+        saver: 150, lock: 300, off: 600, motion: true, battery: true,
         percent: 72, state: 1, source: "ac", seconds: 8040, limit: true, end: 80, chargeMinimum: 30,
         profile: "balanced", profiles: ["power-saver", "balanced", "performance"],
         health: 97, history: [{value: 70}, {value: 71}, {value: 72}]
@@ -86,7 +87,15 @@ Window {
 
     function updateSamplePower(action: string) {
         const info = samplePower
-        if (action === "example") {
+        if (action === "screensaver") {
+            energy.close()
+            saverPreview.active = true
+        } else if (action.startsWith("idle:")) {
+            const [, field, value] = action.split(":")
+            const change = {}
+            change[field] = ["motion", "battery"].includes(field) ? value === "1" : Number(value)
+            samplePower = Object.assign({}, info, change)
+        } else if (action === "example") {
             samplePowerDesktop = !samplePowerDesktop
         } else if (info.profiles.includes(action)) {
             samplePower = Object.assign({}, info, {profile: action})
@@ -235,6 +244,20 @@ Window {
         onActivated: bar.panelRequested("energy")
     }
 
+    Loader {
+        id: saverPreview
+        objectName: "saverPreview"
+        anchors.fill: parent
+        z: 100
+        active: false
+        focus: active
+        sourceComponent: ScreenSaver {
+            now: new Date(2026, 11, 29, 19, 42)
+            info: energy.dataSource
+            onDismissed: saverPreview.active = false
+        }
+    }
+
     PowerPanel {
         id: energy
 
@@ -245,7 +268,8 @@ Window {
         iconFamily: bar.iconFamily
         dataSource: preview.samplePowerDesktop
             ? {source: "ac", profile: preview.samplePower.profile, profiles: preview.samplePower.profiles,
-                awake: preview.samplePower.awake}
+                awake: preview.samplePower.awake, saver: preview.samplePower.saver, lock: preview.samplePower.lock,
+                off: preview.samplePower.off, motion: preview.samplePower.motion}
             : preview.samplePower
         allowExample: true
         onRequested: action => preview.updateSamplePower(action)

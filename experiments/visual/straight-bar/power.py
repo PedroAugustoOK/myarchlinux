@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 import dbus
@@ -22,7 +23,7 @@ SUPPLIES = Path("/sys/class/power_supply")
 CHARGE_HELPER = Path("/usr/local/libexec/myarch-charge")
 CHARGE_POLICY = Path("/usr/share/polkit-1/actions/org.myarchlinux.charge.policy")
 KNOWN = ("power-saver", "balanced", "performance")
-LOCK = ["swaylock", "-f", "-e", "-k", "-c", "191721", "--ring-color", "cbb8f4"]
+IDLE_DEFAULTS = {"saver": 150, "lock": 300, "off": 600, "motion": True, "battery": True}
 STATE = Path(os.getenv("XDG_STATE_HOME") or Path.home()/".local/state") / "myarchlinux/power.json"
 CONFIG = Path(os.getenv("XDG_CONFIG_HOME") or Path.home()/".config") / "myarchlinux/idle.json"
 
@@ -33,6 +34,89 @@ def read(path):
         return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def idle_settings(config):
+    result = {}
+    for key, default in IDLE_DEFAULTS.items():
+        value = config.get(key, default)
+        valid = type(value) is type(default) and (type(value) is bool or 0 <= value <= 86400)
+        result[key] = value if valid else default
+    # An old custom lock deadline always takes priority over newer stages.
+    if result["lock"] and result["saver"] >= result["lock"]:
+        result["saver"] = 0
+    if result["off"] <= max(result["saver"], result["lock"]):
+        result["off"] = 0
+    return result
+
+
+def change_idle(action):
+    match = re.fullmatch(r"idle:(saver|lock|off|motion|battery):([0-9]{1,5})", action)
+    if not match or CONFIG.is_symlink():
+        raise ValueError()
+    key, value = match[1], int(match[2])
+    if type(IDLE_DEFAULTS[key]) is bool:
+        if value > 1:
+            raise ValueError()
+        value = bool(value)
+    config = json.loads(CONFIG.read_text()) if CONFIG.exists() else {}
+    if not isinstance(config, dict):
+        raise ValueError()
+    settings = idle_settings(config)
+    settings[key] = value
+    if idle_settings(settings) != settings:
+        raise ValueError()
+    config.update(settings)
+    CONFIG.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=CONFIG.parent) as directory:
+        path = Path(directory) / CONFIG.name
+        path.write_text(json.dumps(config, indent=2) + "\n")
+        path.replace(CONFIG)
+
+
+def lock_command():
+    theme = read(CONFIG.with_name("theme-colors.json"))
+    colors = theme.get("colors")
+    if not isinstance(colors, dict):
+        colors = {}
+    light = theme.get("mode") == "light"
+
+    def shade(key, fallback, factor=1, base=0):
+        value = colors.get(key)
+        if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+            return fallback
+        return "".join(f"{round(base + factor * int(value[i:i+2], 16)):02x}" for i in (1, 3, 5))
+
+    background = shade("foreground", "0b0e0c", .25) if light else shade("frame", "0b0e0c", .5)
+    ink = shade("frame" if light else "foreground", "dce6d8")
+    accent = shade("accent", "91b77d", .6 if light else 1, 102 if light else 0)
+    warning = shade("warning", "edc980", .6 if light else 1, 102 if light else 0)
+    error = shade("error", "ee8787", .6 if light else 1, 102 if light else 0)
+    args = ["swaylock", "-f", "-e", "-k", "-c", background, "--font", "IBM Plex Mono",
+            "--indicator-idle-visible", "--indicator-radius", "58", "--indicator-thickness", "4",
+            "--line-uses-inside", "--key-hl-color", ink, "--bs-hl-color", warning,
+            "--separator-color", background, "--layout-bg-color", background,
+            "--layout-border-color", background, "--layout-text-color", ink]
+    for suffix, ring in (("", accent), ("-ver", ink), ("-clear", accent),
+                         ("-caps-lock", warning), ("-wrong", error)):
+        args.extend([f"--inside{suffix}-color", background, f"--ring{suffix}-color", ring,
+                     f"--text{suffix}-color", ink])
+    return args
+
+
+def session_locked():
+    try:
+        return json.loads(subprocess.check_output(["hyprctl", "-j", "locked"], timeout=2))["locked"] is True
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        return False
+
+
+def display_power(action):
+    if action == "display-off" and idle_settings(read(CONFIG))["lock"] and not session_locked():
+        return 1
+    mode = "disable" if action == "display-off" else "enable"
+    command = 'hl.dsp.dpms({action = "' + mode + '"})'
+    return 0 if subprocess.check_output(["hyprctl", "dispatch", command], timeout=3).strip() == b"ok" else 1
 
 
 def properties(obj, interface):
@@ -243,11 +327,13 @@ class Service:
     def refresh(self, action=""):
         self.error = ""
         before = json.dumps(self.state)
-        config = read(CONFIG)
+        if action.startswith("idle:"):
+            try:
+                change_idle(action)
+            except (OSError, ValueError):
+                self.error = "Não foi possível salvar a proteção de tela"
         data = dict(awake=bool(self.state.get("awake")), inhibited=bool(self.inhibitors and self.inhibitors.clients))
-        for key, default in (("saver", 150), ("lock", 300)):
-            value = config.get(key, default)
-            data[key] = value if type(value) is int and 0 <= value <= 86400 else default
+        data.update(idle_settings(read(CONFIG)))
         if action in ("kbd-up", "kbd-down", "kbd-toggle"):
             try:
                 keyboard = dbus.Interface(self.bus.get_object(UP, "/org/freedesktop/UPower/KbdBacklight"),
@@ -310,7 +396,7 @@ class Service:
                 data.update(confirmed)
                 self.state["once"] = charge_control(data) if action == "once" else False
         except (dbus.DBusException, KeyError, ValueError, OSError, subprocess.SubprocessError):
-            self.error = "Confira a bateria e a permissão de carga"
+            self.error = self.error or "Confira a bateria e a permissão de carga"
         data["once"] = charging_once(self.state, data)
         try:
             obj = self.bus.get_object(PP, "/net/hadess/PowerProfiles")
@@ -377,13 +463,15 @@ def resume_ready():
 
 
 def session_action(action):
+    if action in ("display-off", "display-on"):
+        return display_power(action)
     if action == "hibernate" and not resume_ready():
         notify("Hibernação indisponível · verifique a retomada")
         return 1
     if action not in ("lock", "suspend", "hibernate"):
         return 1
     # -f returns only once swaylock has acquired the Wayland lock.
-    if subprocess.run(LOCK).returncode:
+    if not session_locked() and subprocess.run(lock_command()).returncode:
         notify("Não foi possível confirmar o bloqueio")
         return 1
     if action != "lock":

@@ -3,13 +3,23 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import "appearance"
 
 Scope {
     id: service
     required property bool live
     property var info: ({})
     property bool showing: false
+    property string lockError: ""
+    readonly property bool displaysIdle: offMonitor.idle
+    readonly property bool covering: showing || displaysIdle || lockMonitor.idle
+    readonly property string helper: Quickshell.shellDir + "/power.py"
+
+    function dismiss(): void {
+        if (!operation.running) {
+            showing = false
+            lockError = ""
+        }
+    }
     readonly property bool monitoring: sleepGuard.running && adapter.running
     readonly property bool automatic: live && !info.awake && !info.inhibited
     readonly property var actions: live ? ["screensaver", "lock"]
@@ -18,21 +28,31 @@ Scope {
     function request(action: string): void {
         if (!live) return
         if (action === "screensaver") {
-            showing = true
+            if (!operation.running) showing = true
         } else if (actions.includes(action)) {
-            showing = false
             if (!operation.running) {
-                operation.command = ["/usr/bin/python3", Quickshell.shellDir + "/power.py", action]
+                lockError = ""
+                operation.command = ["/usr/bin/python3", helper, action]
                 operation.running = true
             }
         } else if (adapter.running) {
             adapter.write(action + "\n")
         }
     }
-    Process { id: operation }
+    Process {
+        id: operation
+        onExited: (code, status) => {
+            // swaylock -f returns after acquiring the lock. Until then keep the cover.
+            if (code === 0 && status === 0)
+                service.showing = false
+            else if (service.showing)
+                service.lockError = qsTr("Falha ao bloquear a sessão")
+        }
+    }
     Process {
         id: sleepGuard
-        readonly property string secure: "swaylock -f -e -k -c 191721 --ring-color cbb8f4"
+        // swayidle interprets actions through a shell.
+        readonly property string secure: "exec /usr/bin/python3 '" + service.helper.replace(/'/g, "'\\''") + "' lock"
         command: ["swayidle", "-C", "/dev/null", "-w", "before-sleep", secure, "lock", secure]
         running: service.live
         onExited: guardRetry.restart()
@@ -40,7 +60,7 @@ Scope {
     Timer { id: guardRetry; interval: 5000; onTriggered: if (service.live) sleepGuard.running = true }
     Process {
         id: adapter
-        command: ["/usr/bin/python3", Quickshell.shellDir + "/power.py"]
+        command: ["/usr/bin/python3", service.helper]
         stdinEnabled: true
         running: service.live
         stdout: SplitParser {
@@ -55,17 +75,51 @@ Scope {
         }
     }
     Timer { id: retry; interval: 5000; onTriggered: if (service.live) adapter.running = true }
-    IdleMonitor {
-        enabled: service.automatic && timeout > 0
-        timeout: service.info.saver ?? 0
-        respectInhibitors: true
-        onIsIdleChanged: service.showing = isIdle
+    // Key each Wayland monitor by its deadline. A live timeout change must
+    // replace its notification without resetting the other deadlines.
+    component Deadline: Variants {
+        required property int seconds
+        readonly property bool idle: instances.length > 0 && instances[0].isIdle
+        model: service.automatic && seconds > 0 ? [seconds] : []
+        IdleMonitor {
+            required property int modelData
+            timeout: modelData
+            respectInhibitors: true
+        }
     }
-    IdleMonitor {
-        enabled: service.automatic && timeout > 0
-        timeout: service.info.lock ?? 300
-        respectInhibitors: true
-        onIsIdleChanged: if (isIdle) service.request("lock")
+    Deadline {
+        seconds: service.info.saver ?? 0
+        onIdleChanged: {
+            if (idle) service.showing = true
+            else service.dismiss()
+        }
+    }
+    Deadline {
+        id: lockMonitor
+        seconds: service.info.lock ?? 300
+        onIdleChanged: if (idle) service.request("lock")
+    }
+    Deadline {
+        id: offMonitor
+        seconds: service.info.off ?? 0
+    }
+    // Serialize opposite requests if the user wakes the display during dispatch.
+    onDisplaysIdleChanged: display.apply()
+    Process {
+        id: display
+        property bool turningOff: false
+        function apply(): void {
+            if (running || !service.live) return
+            turningOff = service.displaysIdle
+            command = ["/usr/bin/python3", service.helper, turningOff ? "display-off" : "display-on"]
+            running = true
+        }
+        onExited: (code, status) => {
+            if (code !== 0 || status !== 0)
+                console.warn("Display power request failed")
+            if (turningOff !== service.displaysIdle)
+                apply()
+        }
     }
     IpcHandler {
         target: "power"
@@ -74,6 +128,8 @@ Scope {
                 percent: service.info.percent, profile: service.info.profile, limit: service.info.limit,
                 end: service.info.end, chargeMinimum: service.info.chargeMinimum, once: service.info.once,
                 awake: service.info.awake, saver: service.info.saver, lock: service.info.lock,
+                off: service.info.off, motion: service.info.motion, battery: service.info.battery,
+                showing: service.showing, displaysIdle: service.displaysIdle,
                 inhibited: service.info.inhibited, actions: service.actions, error: service.info.error})
         }
         function run(action: string): void { service.request(action) }
@@ -87,35 +143,16 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "myarch-saver"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-            color: "#09090d"
-            Text {
-                id: clockText
-                anchors.centerIn: parent
-                color: DesktopTheme.colors.accent
-                font.pixelSize: 56
-                font.family: "IBM Plex Mono"
-                text: Qt.formatTime(clock.date, "hh:mm")
-                SystemClock { id: clock; precision: SystemClock.Minutes }
-                SequentialAnimation on opacity {
-                    running: ShellStyle.animationsEnabled
-                    onRunningChanged: if (!running) clockText.opacity = 1
-                    loops: Animation.Infinite
-                    NumberAnimation { to: 0.35; duration: 4000 }
-                    NumberAnimation { to: 1; duration: 4000 }
-                }
-            }
-            MouseArea {
+            // One keyboard owner prevents competing grabs during output changes.
+            WlrLayershell.keyboardFocus: modelData === Quickshell.screens[0] ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            color: "black"
+            ScreenSaver {
                 anchors.fill: parent
-                hoverEnabled: true
-                focus: true
-                cursorShape: Qt.BlankCursor
-                property bool armed: false
-                Timer { running: true; interval: 300; onTriggered: parent.armed = true }
-                onPositionChanged: if (armed) service.showing = false
-                onPressed: service.showing = false
-                onWheel: service.showing = false
-                Keys.onPressed: event => { event.accepted = true; service.showing = false }
+                info: service.info
+                warning: service.lockError
+                now: clock.date
+                onDismissed: service.dismiss()
+                SystemClock { id: clock; precision: SystemClock.Minutes }
             }
         }
     }

@@ -1413,6 +1413,69 @@ TestCase {
         tryCompare(panel, "visible", false)
     }
 
+    function test_saver_preview_data() {
+        return test_central_menu_search_data()
+    }
+
+    function test_saver_preview(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../main.qml"))
+        compare(component.status, Component.Ready, component.errorString())
+        const preview = createTemporaryObject(component, test, {width: data.width, height: data.height})
+        preview.requestActivate()
+        tryCompare(preview, "active", true)
+        const previousStyle = Appearance.DesktopTheme.cornerStyle
+        Appearance.DesktopTheme.cornerStyle = data.style
+        const energy = preview.panels.energy
+        preview.togglePanel("energy")
+        tryCompare(energy, "opened", true)
+        const saver = findChild(energy.contentItem, "idle-saver")
+        const lock = findChild(energy.contentItem, "idle-lock")
+        const off = findChild(energy.contentItem, "idle-off")
+        compare(saver.value, 150)
+        saver.forceActiveFocus()
+        tryCompare(saver, "activeFocus", true)
+        keyClick(Qt.Key_Right)
+        compare(preview.samplePower.saver, 180)
+        keyClick(Qt.Key_Down)
+        tryCompare(lock, "activeFocus", true)
+        keyClick(Qt.Key_Left)
+        compare(preview.samplePower.lock, 240)
+        compare(lock.previous, 0)
+        keyClick(Qt.Key_Down)
+        tryCompare(off, "activeFocus", true)
+        keyClick(Qt.Key_Right)
+        compare(preview.samplePower.off, 900)
+        findChild(energy.contentItem, "idle-motion").forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(preview.samplePower.motion, false)
+        findChild(energy.contentItem, "idle-preview").forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        tryCompare(energy, "visible", false)
+        const loader = findChild(preview, "saverPreview")
+        tryCompare(loader, "active", true)
+        const clock = findChild(loader.item, "saverClock")
+        const battery = findChild(loader.item, "saverBattery")
+        verify(battery.visible)
+        verify(!loader.item.drifting)
+        const previousTheme = Appearance.DesktopTheme.current
+        try {
+            for (const theme of Appearance.DesktopTheme.names) {
+                Appearance.DesktopTheme.current = theme.key
+                verify(contrast(loader.item.ink, loader.item.color) > 7)
+                verify(contrast(loader.item.accent, loader.item.color) > 3)
+                verify(clock.x >= 0 && clock.x + clock.width <= loader.width + 1)
+                verify(clock.y >= 0 && clock.y + clock.height <= loader.height + 1)
+            }
+        } finally {
+            Appearance.DesktopTheme.current = previousTheme
+            Appearance.DesktopTheme.cornerStyle = previousStyle
+        }
+        preview.updateSamplePower("idle:battery:0")
+        tryCompare(battery, "visible", false)
+        keyClick(Qt.Key_Escape)
+        tryCompare(loader, "active", false)
+    }
+
     function test_live_power_controls() {
         const component = Qt.createComponent(Qt.resolvedUrl("../PowerPanel.qml"))
         compare(component.status, Component.Ready, component.errorString())

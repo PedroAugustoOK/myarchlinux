@@ -2,8 +2,10 @@
 
 - **Round** `screen-protection`
 - **Comparison base** `d360b98` on `main`.
-- **Status** Authorized.
-- **Next action** Implement and exercise the idle sequence in isolation.
+- **Status** Ready for review.
+- **Plan** `f1bda0a`.
+- **Delivery** The commit publishing this entry.
+- **Next action** Review the published diff, back up and install the session files.
 
 ## Owner instruction and authorization
 
@@ -32,6 +34,35 @@ Preserve the current stay-awake choice. Keep disruptive tests off the live seat.
    locker. Review and publish. Compare and back up the installed files,
    deploy, verify session readiness and record recovery and remaining
    physical checks.
+
+## Result and verification
+
+The new [screen protection](../visual/straight-bar/power/README.md#screen-protection)
+uses an independent clock surface on each output and a themed native
+swaylock. The [energy settings](notebook-power.md#screen-saver-and-idle-settings)
+persist three ordered deadlines and both visual choices. The saver stays
+up during lock acquisition. Automatic display power checks the lock
+when enabled. Wake input is also enabled in the Hyprland defaults.
+
+- `python -m unittest discover -s tests` completed with 228 passes and
+  three skips. An earlier run was interrupted. The completed run included
+  151 straight-bar Qt passes and 26 matrix passes. The final focused rerun
+  passed all eight Qt checks after exercising actual style selection and
+  arrow navigation. Twelve notebook power tests passed.
+- A private Labwc and Hyprland session used Quickshell, a synthetic power
+  provider, wtype, a focused Wayland idle inhibitor and real swaylock.
+  The test changed settings via the keyboard, previewed while stay awake
+  was on and dismissed via Return. A second output exposed a lost focus
+  issue on unplug. A single exclusive keyboard owner fixed Escape on the
+  remaining display. A Qt-incompatible string method in the sleep guard
+  command was replaced.
+- Live timeout changes initially delivered Wayland idle events without
+  the expected shell action. The new monitors are keyed by deadline.
+  With a focused application holding the inhibitor there was no saver or
+  lock through the test lock deadline. After release the 2, 4 and 6 second
+  stages ran in order. Hyprland reported locked before cover teardown,
+  then DPMS off. Keyboard wake restored power with the session still locked.
+  No host password entry or physical sleep was tested.
 
 ## Previous round — Update from the central menu
 

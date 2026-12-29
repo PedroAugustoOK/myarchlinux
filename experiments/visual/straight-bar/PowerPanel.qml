@@ -475,6 +475,14 @@ Popup {
                     }
                     Rectangle { anchors.fill: parent; color: "transparent"; visible: limitSection.activeFocus || threshold.visualFocus; border.color: DesktopTheme.colors.accent; border.width: 1 }
                 }
+                IdleSettings {
+                    Layout.fillWidth: true
+                    visible: panel.info.saver !== undefined
+                    info: panel.info
+                    fontFamily: panel.fontFamily
+                    iconFamily: panel.iconFamily
+                    onRequested: action => panel.requested(action)
+                }
                 Text {
                     Layout.fillWidth: true
                     text: panel.info.error || ""
