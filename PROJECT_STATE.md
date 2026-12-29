@@ -6,8 +6,10 @@ maps the design, tests and evidence.
 
 ## Current phase
 
-Manual and locked-idle hibernation are in progress. The current ThinkPad
-uses systemd-boot and zram. Persistent resume needs separate preparation.
+The [hibernation controls](docs/project/notebook-power.md#hibernation) are
+installed. Private Wayland verified the locked-idle timer with simulated
+sleep. The ThinkPad still has zram only. Activation awaits the owner's
+decision about saving memory on unencrypted storage.
 
 [Screen protection](docs/project/notebook-power.md#screen-saver-and-idle-settings)
 is installed. Energy exposes persistent idle deadlines and a saver
@@ -526,8 +528,8 @@ Continue from published `main`. Older deployments below refer to the Galaxy Book
 
 - **Notebook power and session protection.** The [energy panel and idle controls](docs/project/notebook-power.md)
   are deployed with TuneD, UPower, swayidle and swaylock. Physical unlock,
-  sleep and dock acceptance remain open. Disk hibernation is deferred by
-  owner choice. See the [power round](https://github.com/PedroAugustoOK/myarchlinux/blob/edfcc5e/docs/project/current-task.md).
+  sleep and dock acceptance remain open. Disk hibernation requires the
+  [separate resume setup](docs/project/notebook-power.md#preparing-a-machine). See the [power round](https://github.com/PedroAugustoOK/myarchlinux/blob/edfcc5e/docs/project/current-task.md).
 
 - **Clipboard window size.** The deployed clipboard window is 768 × 500
   logical pixels when space permits, with a taller history list. It remains

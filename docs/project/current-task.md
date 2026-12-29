@@ -2,8 +2,12 @@
 
 - **Round** `hibernation`
 - **Comparison base** `f89586f` on `main`.
-- **Status** Authorized for implementation. Unencrypted storage activation pending owner choice.
-- **Next action** Implement the capability, lock and inactivity gates.
+- **Plan** `ed9c7ee`. **Shell delivery** `1ea5f9e`.
+- **Status** Shell installed. Disk activation pending the storage decision.
+- **Next action** The owner decides whether to accept unencrypted swap for
+  the memory image. If approved, follow the [host preparation and recovery
+  guide](notebook-power.md#preparing-a-machine), verify a normal boot,
+  and then check a physical hibernation and resume.
 
 ## Owner instructions
 
@@ -26,6 +30,52 @@
    entry, verify the swap mapping and early resume hook, and require a
    normal boot into the prepared entry before offering hibernation.
    Document rollback and outstanding physical acceptance.
+
+## Result and review
+
+Reviewed `f89586f..1ea5f9e`. Both session routes share the capability
+gate. The helper repeats the check and verifies the compositor lock
+before requesting hibernation. A fresh Wayland timer starts while
+locked. The separate persistent setting accepts Never. Manual use
+remains possible with automatic stages paused on capable machines.
+[Energy panel fixture](../visual/straight-bar/power/locked-idle.png)
+
+- `python -m unittest discover -s tests` completed with 231 passes and
+  three skips. The straight-bar preview and matrix reported 151 and 26
+  passes respectively. `git diff --check` passed.
+- All 15 notebook power tests and eight focused offscreen Qt checks
+  passed, including wide Sharp and compact Rounded navigation.
+- In disposable Labwc and Hyprland sessions with real swaylock, a
+  synthetic power adapter and intercepted systemctl calls, checked
+  keyboard adjustment, no request on an unlocked desktop, stay awake,
+  simulated inhibition, input reset, one request per idle episode
+  and manual dispatch with the automatic setting at zero. A separate
+  2/4/6 second saver, lock and DPMS cycle requested hibernation 4.26
+  seconds after lock with a four-second locked interval. Wake input
+  left the session locked. No host sleep command was sent.
+- Host inspection found a single-device Btrfs root without encryption,
+  systemd-boot, a matching installed Arch kernel, 4 GiB zram only,
+  resume device 0:0 and logind CanHibernate returning na. A private
+  mkinitcpio build for the running kernel passed. lsinitcpio showed
+  resume before Plymouth and included systemd-hibernate-resume.
+  Removed the temporary build. Boot entries, fstab, swap and the
+  installed initramfs are unchanged. No physical resume was tested.
+- Compared all three live files with the baseline. After deployment
+  the original and installed checksum manifests verified. Restarted
+  just the bar through the installed launcher. Energy opened and
+  closed, notifications reported ready and power IPC reported monitoring
+  active, stay awake retained, the 1800-second setting disarmed and
+  the expected unavailable reason. The physical session stayed unlocked.
+
+### Shell recovery
+
+Keep later changes. Compare `after.sha256` with the files under
+`/usr/local/share/myarchlinux/experiments/visual/`. The backup at
+`/var/backups/myarch-polish/hibernation-b1v1tfoj/` has the originals
+and `before.sha256`. Restore the three relative straight-bar files
+(power.py, IdleSettings.qml and PowerService.qml) with atomic renames,
+verify and restart the installed bar with run_live.py. Recheck power
+and notification readiness.
 
 ## Previous round — Screen saver, themed lock and idle controls
 
