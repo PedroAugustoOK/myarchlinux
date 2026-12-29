@@ -39,6 +39,23 @@ personal data. Confirm the scope and the physical targets with the owner.
 Preparing the ISO does not authorize erasing a drive or restarting the
 running session.
 
+### Physical preparation result
+
+Plan `a4661a9`. The read-only GPT verification passed. Corrected the
+previous free-gap estimate from the GPT sector count. The mounted
+inventory was about 24 GiB in apparent size before backup overhead.
+The [rescue ISO](../audits/2026-12-29-encrypted-resume.md#rescue-iso)
+passed both published digests and the release signature check.
+Checked the EFI loader, kernel, package manifest and recovery paths in
+the actual SquashFS. No package installation or boot changes were needed.
+
+The machine was discharging. Only zram and the internal NVMe appeared
+in lsblk. No external media were written. The ISO and its signature
+are the only staged downloads. Removing those two files reverses the
+staging step. The next step requires physical media and the owner's
+choice of coverage. Verify the intended backup and rescue targets before
+any write. No repository runtime code changed in this checkpoint.
+
 ## Result and review
 
 Reviewed `3097232..a3bf017` against the plan. The

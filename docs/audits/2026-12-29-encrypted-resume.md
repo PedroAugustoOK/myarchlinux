@@ -9,8 +9,9 @@ Git, a boot entry or an unprotected initramfs.
 
 At `3097232`, the only internal disk contained a 1 GiB EFI partition
 and a 953 GiB Btrfs partition shared by root, home, logs and the package
-cache. The remaining space outside partitions was under 1 MiB. The
-roughly 932 GiB free reported by df is inside Btrfs. The internal disk
+cache. The later GPT check found only about 2.3 MiB outside the
+partitions, with a largest gap of 1.3 MiB. The roughly 932 GiB free
+reported by df is inside Btrfs. The internal disk
 had no LUKS layer, and zram was the only active swap. No independent
 rescue or backup device was visible during inspection. This does not
 establish what the owner has offline.
@@ -20,6 +21,47 @@ booted kernel matched the installed image. The udev mkinitcpio preset
 had neither encrypt nor resume. The console keymap was br-abnt. A TPM
 was visible. This round uses a passphrase and an independent recovery
 credential. It does not enroll a TPM or change firmware trust.
+
+## Physical preparation
+
+The read-only inventory after `e119de1` verified the GPT and the running
+kernel against the EFI copy. Btrfs device error counters were zero.
+There was no prior scrub result to evaluate. The existing initramfs
+contains the keyboard layout and Plymouth without disk unlock or resume.
+
+The apparent file sizes across the mounted subvolumes and boot files
+totaled around 24 GiB excluding the rescue download. The inventory
+included the package cache. Count @, @home, @log, @pkg, nested
+var/lib/portables and var/lib/machines and the separate EFI filesystem.
+The two nested subvolumes were empty during inspection. Check again
+offline before copying. Capture partition metadata separately.
+
+Allow space for an independent restore test in addition to the protected
+file backup. For this inventory 64 GiB free is a planning estimate for
+both copies. Recalculate after changes. A raw whole-disk image would
+require a different capacity calculation. Do not count the downloaded
+ISO as a backup or as a tested external boot device.
+
+### Rescue ISO
+
+Verified the [Arch installation image](https://archlinux.org/download/)
+for 2026.12.01 before placing it and its detached signature in Downloads.
+The release SHA256 and BLAKE2b matched. GnuPG verified the signature
+against the packaged Arch public keys with signer fingerprint
+`3E80CA1A8B89F69CBA57D98A76A5EF9054449A5C`. The exact ISO was
+1,333,084,160 bytes. Recheck a local copy before writing any media.
+
+```sh
+cd "$(xdg-user-dir DOWNLOAD)"
+echo 'f8afaefe7db7f33017f6b510526f565867b4482977c68e8b2d3b6471f274f468  archlinux-2026.12.01-x86_64.iso' | sha256sum -c -
+```
+
+The ISO contains the x86-64 EFI loader, kernel and a SquashFS root.
+Inspection of the package list and filesystem found cryptsetup,
+btrfs-progs, arch-chroot, rsync, mkinitcpio, bootctl, efibootmgr,
+partitioning tools, loadkeys and the br-abnt console keymap. These
+are static checks. Verify actual UEFI boot, input, storage visibility
+and access to the protected backup from independent media.
 
 ## Reproduce the disposable test
 
